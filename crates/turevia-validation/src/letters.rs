@@ -43,16 +43,17 @@ pub(crate) fn trim(text: &str) -> &str {
     text.trim_matches(is_blank)
 }
 
-/// Yazıdaki rakamların sayısı.
-pub(crate) fn count_digits(text: &str) -> usize {
-    text.chars()
-        .filter(|letter| plain_digit(*letter).is_ascii_digit())
-        .count()
+/// Rakam, hangi alfabeyle yazılırsa yazılsın.
+pub(crate) fn is_digit(letter: char) -> bool {
+    plain_digit(letter).is_ascii_digit()
 }
 
-/// Dolan kutuya bir rakam daha yazıldı mı? Yapıştırmada birden çok rakam birden gelir.
-pub(crate) fn one_digit_more(before: &str, after: &str) -> bool {
-    count_digits(after) == count_digits(before) + 1
+/// Yazıya yalnız bir karakter mi eklendi?
+pub(crate) fn one_letter_more(before: &str, after: &str) -> bool {
+    let same = before.chars().zip(after.chars());
+    let start = same.take_while(|(old, new)| old == new).count();
+    let mut rest = after.chars().skip(start);
+    rest.next().is_some() && rest.eq(before.chars().skip(start))
 }
 
 /// Düzeltilen yazıda imlecin yeri: sağında kalan `own` karakterlerinin sayısı değişmez.

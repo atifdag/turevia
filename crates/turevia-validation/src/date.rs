@@ -3,8 +3,8 @@
 use std::fmt;
 use std::str::FromStr;
 
-use crate::letters::{caret_by, is_invisible, plain_digit, plain_digits, trim};
-use crate::{Code, Error, Limit, Locale, Rule};
+use crate::letters::{is_invisible, plain_digits, trim};
+use crate::{Code, Error, Input, Limit, Locale, Rule};
 
 /// Günün, ayın ve yılın sırası.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -212,17 +212,11 @@ impl Rule for DateRule {
     type Value = Date;
 
     /// Rakam ve ayırıcı dışındakileri atar.
-    fn typed(&self, locale: &Locale, _: &str, after: &str) -> String {
-        after
-            .chars()
-            .map(plain_digit)
-            .filter(|letter| is_date_letter(locale, *letter))
-            .collect()
-    }
-
-    fn caret(&self, locale: &Locale, typed: &str, at: usize, text: &str) -> usize {
-        caret_by(typed, at, text, |letter| {
-            is_date_letter(locale, plain_digit(letter))
+    fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
+        let mut text = plain_digits(&after.text);
+        text.retain(|letter| letter.is_ascii_digit() || locale.dates.is_separator(letter));
+        after.corrected(before, text, |letter| {
+            !letter.is_alphabetic() && !is_invisible(letter)
         })
     }
 
@@ -256,10 +250,6 @@ impl Rule for DateRule {
             None => trim(text).to_owned(),
         }
     }
-}
-
-fn is_date_letter(locale: &Locale, letter: char) -> bool {
-    letter.is_ascii_digit() || locale.dates.is_separator(letter)
 }
 
 #[cfg(test)]
@@ -367,8 +357,8 @@ mod tests {
     #[test]
     fn dates_are_cleaned_tidied_and_rewritten() {
         let rule = DateRule::new();
-        assert_eq!(rule.typed(TR, "", "25a.12"), "25.12");
-        assert_eq!(rule.caret(TR, "2a5.12", 2, "25.12"), 1);
+        let typed = rule.edit(TR, &Input::at_end("25.12"), Input::new("2a5.12", 2));
+        assert_eq!((typed.text.as_str(), typed.caret), ("25.12", 1));
         assert_eq!(rule.tidy(TR, "5/1/2026"), "05.01.2026");
         assert_eq!(rule.tidy(TR, "31.02.2026"), "31.02.2026");
         assert_eq!(rule.rewrite("5.1.2026", TR, EN), "01/05/2026");

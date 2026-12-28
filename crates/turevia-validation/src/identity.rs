@@ -1,7 +1,7 @@
 //! T.C. kimlik numarası kuralı.
 
-use crate::letters::{caret_by, is_blank, one_digit_more, plain_digit, plain_digits};
-use crate::{Code, Error, Locale, Rule};
+use crate::letters::{is_blank, is_digit, plain_digits};
+use crate::{Code, Error, Input, Locale, Rule};
 
 /// Numaranın rakam sayısı.
 const LENGTH: usize = 11;
@@ -14,19 +14,15 @@ impl Rule for IdentityNumberRule {
     type Value = String;
 
     /// Rakam dışındakileri atar. Dolu kutuya bir rakam daha yazılınca kutu değişmez.
-    fn typed(&self, _: &Locale, before: &str, after: &str) -> String {
-        let mut digits = plain_digits(after);
+    fn edit(&self, _: &Locale, before: &Input, after: Input) -> Input {
+        let mut digits = plain_digits(&after.text);
         digits.retain(|letter| letter.is_ascii_digit());
-        if digits.len() > LENGTH && one_digit_more(before, after) {
-            return before.to_owned();
+        if digits.len() > LENGTH
+            && let Some(unchanged) = after.unchanged(before)
+        {
+            return unchanged;
         }
-        digits
-    }
-
-    fn caret(&self, _: &Locale, typed: &str, at: usize, text: &str) -> usize {
-        caret_by(typed, at, text, |letter| {
-            plain_digit(letter).is_ascii_digit()
-        })
+        after.corrected(before, digits, is_digit)
     }
 
     fn read(&self, _: &Locale, text: &str) -> Result<Option<String>, Error> {
@@ -93,11 +89,11 @@ mod tests {
 
     #[test]
     fn only_eleven_digits_can_be_typed() {
-        let mut seen = String::new();
+        let mut seen = Input::default();
         for letter in "123 456x789507".chars() {
-            let after = format!("{seen}{letter}");
-            seen = IdentityNumberRule.typed(TR, &seen, &after);
+            let after = Input::at_end(format!("{}{letter}", seen.text));
+            seen = IdentityNumberRule.edit(TR, &seen, after);
         }
-        assert_eq!(seen, "12345678950");
+        assert_eq!(seen.text, "12345678950");
     }
 }

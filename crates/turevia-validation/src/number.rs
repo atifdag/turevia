@@ -1,7 +1,7 @@
 //! Sayı yazımı ve kuralı. Hesap rakamlarla yapılır; kesirli sayı türü yuvarlama hatası getirirdi.
 
-use crate::letters::{caret_by, is_invisible, plain_digit, trim};
-use crate::{Code, Error, Limit, Locale, Rule};
+use crate::letters::{is_invisible, plain_digit, trim};
+use crate::{Code, Error, Input, Limit, Locale, Rule};
 
 /// Dilin sayı işaretleri.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -48,8 +48,10 @@ impl NumberStyle {
         }
 
         let groups: Vec<&str> = whole.split(self.group).collect();
+        // Binliklere ayrılan sayı sıfırla başlamaz; `0.500` başka bir dilin kesirli sayısıdır.
         let grouped = groups.len() == 1
             || (1..=3).contains(&groups[0].len())
+                && !groups[0].starts_with('0')
                 && groups[1..].iter().all(|group| group.len() == 3);
         let digits = format!("{}{fraction}{}", groups.concat(), "0".repeat(missing));
         (grouped && digits.chars().all(|letter| letter.is_ascii_digit()))
@@ -165,30 +167,22 @@ impl NumberRule {
 impl Rule for NumberRule {
     type Value = i64;
 
-    /// Gösterilen sayı değiştirilirken binlik işaretleri kalkar. Yeni yazılan ve yapıştırılan
-    /// işaretler kalır; onları atmak `12.5` yazısını sessizce `125` yapardı.
-    fn typed(&self, locale: &Locale, before: &str, after: &str) -> String {
+    /// Gösterilen sayının binlik işaretlerini kaldırır; `tidy` onları geri koyar.
+    fn focus(&self, locale: &Locale, text: &str) -> String {
         let style = locale.numbers;
-        let (before, after) = (style.clean(before), style.clean(after));
-        if !before.contains(style.group) || style.parse(&before, self.decimals).is_none() {
-            return after;
+        if style.parse(text, self.decimals).is_none() {
+            return text.to_owned();
         }
-        let old: Vec<char> = before.chars().collect();
-        let new: Vec<char> = after.chars().collect();
-        let start = same(old.iter(), new.iter());
-        let end = same(old[start..].iter().rev(), new[start..].iter().rev());
-        let written = start..new.len() - end;
-        new.iter()
-            .enumerate()
-            .filter(|(index, letter)| **letter != style.group || written.contains(index))
-            .map(|(_, letter)| letter)
-            .collect()
+        let mut plain = style.clean(trim(text));
+        plain.retain(|letter| letter != style.group);
+        plain
     }
 
-    fn caret(&self, locale: &Locale, typed: &str, at: usize, text: &str) -> usize {
-        caret_by(typed, at, text, |letter| {
-            letter != locale.numbers.group && !is_invisible(letter)
-        })
+    /// Kullanıcının yazdığı işaretlere ve harflere dokunmaz; `12.5` yazısındaki noktayı atmak
+    /// sayıyı sessizce `125` yapardı.
+    fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
+        let text = locale.numbers.clean(&after.text);
+        after.corrected(before, text, |letter| !is_invisible(letter))
     }
 
     fn read(&self, locale: &Locale, text: &str) -> Result<Option<i64>, Error> {
@@ -198,7 +192,10 @@ impl Rule for NumberRule {
         let amount = locale
             .numbers
             .parse(text, self.decimals)
-            .ok_or(Error::new(Code::InvalidNumber))?;
+            .ok_or(Error::with_limit(
+                Code::InvalidNumber,
+                Limit::Decimals(self.decimals),
+            ))?;
         match amount.value() {
             Some(value) if value < self.min => Err(self.limit(Code::TooSmall, self.min)),
             Some(value) if value > self.max => Err(self.limit(Code::TooLarge, self.max)),
@@ -221,11 +218,6 @@ impl Rule for NumberRule {
     }
 }
 
-/// İki yazının baştan kaç karakteri aynı?
-fn same<'a>(old: impl Iterator<Item = &'a char>, new: impl Iterator<Item = &'a char>) -> usize {
-    old.zip(new).take_while(|(old, new)| old == new).count()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -233,6 +225,7 @@ mod tests {
     const TR: &Locale = &Locale::TURKISH;
     const EN: &Locale = &Locale::ENGLISH;
     const RULE: NumberRule = NumberRule::new(2).min(0).max(1_000_000);
+    const INVALID: Error = Error::with_limit(Code::InvalidNumber, Limit::Decimals(2));
 
     #[test]
     fn numbers_follow_the_locale() {
@@ -258,13 +251,9 @@ mod tests {
     fn numbers_of_another_locale_are_refused() {
         for text in [
             "1,234.50", "12.5", "12.34,5", "1,234", "-", ",", "on", "1,234,5", "12\n34", "1 234",
-            "1.234.", ".123",
+            "1.234.", ".123", "0.500", "-0.250", "00.500",
         ] {
-            assert_eq!(
-                RULE.read(TR, text),
-                Err(Error::new(Code::InvalidNumber)),
-                "{text}"
-            );
+            assert_eq!(RULE.read(TR, text), Err(INVALID), "{text}");
         }
     }
 
@@ -296,22 +285,36 @@ mod tests {
         );
     }
 
+    fn edit(before: &str, after: &str) -> String {
+        RULE.edit(TR, &Input::at_end(before), Input::at_end(after))
+            .text
+    }
+
     #[test]
-    fn group_marks_leave_while_typing_and_return_on_leave() {
-        assert_eq!(RULE.typed(TR, "1.234", "1.2345"), "12345");
-        assert_eq!(RULE.typed(TR, "1.234.567", "1.2934.567"), "12934567");
-        assert_eq!(RULE.typed(TR, "12", "12."), "12.");
-        assert_eq!(RULE.typed(TR, "12.", "12.5"), "12.5");
-        assert_eq!(RULE.typed(TR, "", "1.234,5"), "1.234,5");
-        assert_eq!(RULE.caret(TR, "1.2934.567", 4, "12934567"), 3);
+    fn group_marks_leave_on_focus_and_return_on_leave() {
+        assert_eq!(RULE.focus(TR, "1.234,50"), "1234,50");
+        assert_eq!(RULE.focus(TR, "12.5"), "12.5");
+        assert_eq!(RULE.focus(TR, "on"), "on");
         assert_eq!(RULE.tidy(TR, "1234,5"), "1.234,50");
         assert_eq!(RULE.tidy(TR, "on"), "on");
     }
 
     #[test]
-    fn a_pasted_number_is_not_changed_silently() {
-        let seen = RULE.typed(TR, "1.234", "12.5");
-        assert_eq!(RULE.read(TR, &seen), Err(Error::new(Code::InvalidNumber)));
+    fn marks_written_by_the_user_stay() {
+        let mut seen = String::new();
+        for letter in "1.234.567,50".chars() {
+            seen = edit(&seen, &format!("{seen}{letter}"));
+        }
+        assert_eq!(seen, "1.234.567,50");
+        for (before, pasted) in [
+            ("1.500,00", "1.25"),
+            ("1.234,50", "1.5"),
+            ("12.500,00", "12.75"),
+            ("1.234,50", "1.50"),
+        ] {
+            assert_eq!(edit(before, pasted), pasted);
+            assert_eq!(RULE.read(TR, pasted), Err(INVALID), "{pasted}");
+        }
     }
 
     #[test]

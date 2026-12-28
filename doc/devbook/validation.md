@@ -18,14 +18,14 @@ Her kuralın üç işi vardır:
 
 - Zorunlu olmayan boş alan hata değildir. Yalnız boşluk ve görünmeyen karakter içeren alan boş sayılır.
 - Başka dilin işaretleriyle yazılan sayı çevrilmez, reddedilir. Çok uzun sayı okunamadı sayılmaz, sınır hatası alır.
-- Yazarken binlik işaretleri kalkar, alandan çıkınca geri gelir. Sayı alanı harfi ayıklamaz; harfi atılan `1e5` sessizce `15` olurdu. Hata alandan çıkınca görünür.
+- Kullanıcı alana girince sayının binlik işaretleri kalkar, çıkınca geri gelir. Yazarken veya yapıştırırken konan işarete dokunulmaz; `12.5` yazısındaki noktayı atmak sayıyı sessizce `125` yapardı. Sıfırla başlayan `0.500` binlik sayılmaz, reddedilir. Sayı alanı harfi ayıklamaz; harfi atılan `1e5` sessizce `15` olurdu. Hata alandan çıkınca görünür.
 - Alana sığmayan yapıştırılmış yazı kesilmez, reddedilir. Kesilen numara veya adres başkasınınki olabilir.
 - Dil değişince okunabilen sayı ve tarih yeni yazıma çevrilir; sınırı aşan değer de çevrilir.
 - En küçük sınırı en büyüğünden büyük olan kural, açık bir iletiyle programı durdurur.
 - Arap rakamları (`١٢٣` ve `۱۲۳`) sayı, tarih, telefon ve kimlik numarasında okunur.
 - Türkiye ve Kuzey Amerika telefonlarında ülke kodundan sonra 10 rakam beklenir. 444'lü yedi rakamlı numaralar geçerlidir. Öteki ülkelerde yalnız uzunluk denetlenir: ülke koduyla birlikte 7 ile 15 rakam. Alan ve operatör kodlarının listesi tutulmaz. 112 gibi kısa numaralar kabul edilmez.
 - Telefon yazarken gruplanır: Türkiye'de `0312 000 00 00`, 444'lü numarada `444 1 000`, Kuzey Amerika'da `+1 202 555 0100`. Öteki ülkelerde kullanıcının ayırdığı kalır. Alandan çıkınca ülke kodu eklenir: `+90 312 000 00 00`.
-- Telefonun başındaki `00`, `+` sayılır. `+` yalnız başta yazılır, `(0)` atılır. En çok 15 rakam yazılır; dolu kutunun ortasına yazılan rakam sondakini silmez. Okurken fazla rakam veya harf atılmaz, numara reddedilir.
+- Telefonun başındaki `00`, `+` sayılır. `+` yalnız başta yazılır, `(0)` ve `+90` sonrasındaki sıfır atılır. En çok 15 rakam yazılır; dolu kutunun ortasına yazılan rakam sondakini silmez. Okurken fazla rakam veya harf atılmaz, numara reddedilir.
 - E-postanın alan adında en az bir nokta bulunur. Türkçe ve başka alfabelerdeki harfler kabul edilir. Büyük ve küçük harfler yazıldığı gibi saklanır.
 - Sayı ve tarih yazımı seçilen dilden gelir. Türkçede `1.234,50` ve `25.12.2026`, İngilizcede `1,234.50` ve `12/25/2026`, Arapçada `1,234.50` ve `25/12/2026` yazılır. Uygulama başka bir yazım da verebilir.
 - Bugünün tarihini paket kendisi okumaz, uygulama verir.
@@ -43,7 +43,7 @@ Hata; kodu ve gerekiyorsa sınır değerini taşır. Kullanıcının yazdığı 
 | `invalid_email` | E-posta biçimi yanlış | |
 | `invalid_phone` | Telefon biçimi yanlış | |
 | `invalid_identity_number` | Kimlik numarası yanlış | |
-| `invalid_number` | Yazılan sayı okunamadı | |
+| `invalid_number` | Yazılan sayı okunamadı | Kesir basamaklarının sayısı |
 | `too_small`, `too_large` | Sayı sınırın dışında | Sınır |
 | `invalid_date` | Tarih okunamadı veya takvimde yok | |
 | `too_early`, `too_late` | Tarih sınırın dışında | Sınır |

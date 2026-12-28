@@ -1,7 +1,7 @@
 //! Telefon numarası kuralı.
 
-use crate::letters::{caret_by, is_invisible, one_digit_more, plain_digit, trim};
-use crate::{Code, Error, Locale, Rule};
+use crate::letters::{is_digit, is_invisible, plain_digit, trim};
+use crate::{Code, Error, Input, Locale, Rule};
 
 /// Numarayı bölmek için yazılabilen işaretler.
 const SEPARATORS: [char; 6] = [' ', '-', '.', '(', ')', '/'];
@@ -19,23 +19,16 @@ impl Rule for PhoneRule {
     type Value = String;
 
     /// Harfleri atar, rakamları gruplar. Dolu kutuya bir rakam daha yazılınca kutu değişmez.
-    fn typed(&self, _: &Locale, before: &str, after: &str) -> String {
-        let mut kept = clean(after);
+    fn edit(&self, _: &Locale, before: &Input, after: Input) -> Input {
+        let mut kept = clean(&after.text);
         kept.retain(is_phone_letter);
         let number = Number::new(&kept);
         if !number.is_too_long() {
-            number.as_typed()
-        } else if one_digit_more(before, after) {
-            before.to_owned()
-        } else {
-            kept
+            kept = number.as_typed();
+        } else if let Some(unchanged) = after.unchanged(before) {
+            return unchanged;
         }
-    }
-
-    fn caret(&self, _: &Locale, typed: &str, at: usize, text: &str) -> usize {
-        caret_by(typed, at, text, |letter| {
-            letter == '+' || plain_digit(letter).is_ascii_digit()
-        })
+        after.corrected(before, kept, |letter| letter == '+' || is_digit(letter))
     }
 
     fn read(&self, _: &Locale, text: &str) -> Result<Option<String>, Error> {
@@ -136,6 +129,8 @@ impl Number {
                 national.unwrap_or(&digits),
             )
         } else if let Some(national) = digits.strip_prefix("90") {
+            // Alan kodu sıfırla başlamaz; `+90 0532` yazımındaki sıfır alışkanlıkla eklenir.
+            let national = national.strip_prefix('0').unwrap_or(national);
             (Plan::Turkey, false, national)
         } else if let Some(national) = digits.strip_prefix('1') {
             (Plan::NorthAmerica, false, national)
@@ -244,11 +239,14 @@ mod tests {
         PhoneRule.read(TR, text)
     }
 
+    fn edit(before: &str, after: Input) -> Input {
+        PhoneRule.edit(TR, &Input::at_end(before), after)
+    }
+
     fn type_all(text: &str) -> String {
         let mut seen = String::new();
         for letter in text.chars() {
-            let after = format!("{seen}{letter}");
-            seen = PhoneRule.typed(TR, &seen, &after);
+            seen = edit(&seen, Input::at_end(format!("{seen}{letter}"))).text;
         }
         seen
     }
@@ -317,7 +315,7 @@ mod tests {
             Ok(Some("+903120000000".into()))
         );
         assert_eq!(
-            PhoneRule.typed(TR, "", "+44 (0)20 79460000"),
+            edit("", Input::at_end("+44 (0)20 79460000")).text,
             "+44 20 79460000"
         );
     }
@@ -342,17 +340,39 @@ mod tests {
     }
 
     #[test]
-    fn a_full_phone_box_keeps_its_digits() {
-        assert_eq!(
-            PhoneRule.typed(TR, "0312 345 67 89", "03192 345 67 89"),
-            "0312 345 67 89"
-        );
-        assert_eq!(PhoneRule.caret(TR, "0312 5000", 6, "0312 500 0"), 6);
+    fn the_zero_after_the_turkish_country_code_is_dropped() {
+        for keys in [
+            "+90 0532 123 45 67",
+            "+90 (0)532 123 45 67",
+            "+9005321234567",
+        ] {
+            assert_eq!(type_all(keys), "+90 532 123 45 67", "{keys}");
+        }
     }
 
     #[test]
-    fn a_pasted_long_phone_is_not_cut() {
-        let seen = PhoneRule.typed(TR, "", "0312 000 00 00 000");
-        assert_eq!(read(&seen), Err(Error::new(Code::InvalidPhone)));
+    fn a_full_phone_box_keeps_its_digits() {
+        let full = edit("0312 345 67 89", Input::new("03192 345 67 89", 4));
+        assert_eq!((full.text.as_str(), full.caret), ("0312 345 67 89", 3));
+    }
+
+    #[test]
+    fn the_caret_stays_next_to_the_changed_digit() {
+        let typed = edit("0312 000", Input::new("0312 5000", 6));
+        assert_eq!((typed.text.as_str(), typed.caret), ("0312 500 0", 6));
+        // Geri tuşu boşluğu sildi: imleç boşluğun soluna geçer.
+        let back = PhoneRule.edit(TR, &Input::new("0312 500", 5), Input::new("0312500", 4));
+        assert_eq!((back.text.as_str(), back.caret), ("0312 500", 4));
+        // Silme tuşu boşluğu sildi: imleç boşluğun sağına geçer.
+        let delete = PhoneRule.edit(TR, &Input::new("0312 500", 4), Input::new("0312500", 4));
+        assert_eq!((delete.text.as_str(), delete.caret), ("0312 500", 5));
+    }
+
+    #[test]
+    fn a_pasted_long_phone_is_neither_cut_nor_ignored() {
+        for before in ["", "0312 345 67 89"] {
+            let seen = edit(before, Input::at_end("0532 123 45 678")).text;
+            assert_eq!(read(&seen), Err(Error::new(Code::InvalidPhone)), "{before}");
+        }
     }
 }

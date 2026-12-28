@@ -23,7 +23,7 @@ macro_rules! messages {
     ($($(#[$doc:meta])* $field:ident, $code:ident: $tr:literal, $en:literal, $ar:literal;)*) => {
         /// Bir dilin cümleleri. Uygulama istediği cümleyi değiştirebilir.
         ///
-        /// Cümledeki `{limit}` aşılan sınırla, `{example}` örnek bir günle doldurulur; ikisi de
+        /// Cümledeki `{limit}` aşılan sınırla, `{example}` örnek bir günle veya sayıyla doldurulur; ikisi de
         /// dilin yazımıyla görünür.
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub struct Messages {
@@ -79,11 +79,11 @@ messages! {
         "Kimlik numarasının 11 rakamını kontrol edin.",
         "Check the 11 digits of the ID number.",
         "تحقّق من أرقام الهوية الأحد عشر.";
-    /// Sayı okunamadı.
+    /// Sayı okunamadı; `{example}` dilin yazımıyla örnek bir sayıdır.
     invalid_number, InvalidNumber:
-        "Geçerli bir sayı yazın.",
-        "Enter a valid number.",
-        "اكتب رقمًا صالحًا.";
+        "Sayıyı {example} biçiminde yazın.",
+        "Enter the number like {example}.",
+        "اكتب الرقم بهذا الشكل: {example}";
     /// Sayı küçük; `{limit}` en küçük değerdir.
     too_small, TooSmall:
         "{limit} veya daha büyük bir sayı yazın.",
@@ -127,22 +127,38 @@ impl Messages {
     #[must_use]
     pub fn text(&self, error: &Error, locale: &Locale) -> Option<String> {
         let sentence = self.sentence(error.code)?;
-        let limit = error.limit.map_or_else(String::new, |limit| match limit {
-            Limit::Length(length) => isolate(length.to_string(), locale),
-            Limit::Number { value, decimals } => {
-                isolate(locale.numbers.format(value, decimals), locale)
+        let written = |text: String| isolate(text, locale);
+        let limit = match error.limit {
+            Some(Limit::Length(length)) => written(length.to_string()),
+            Some(Limit::Number { value, decimals }) => {
+                written(locale.numbers.format(value, decimals))
             }
-            Limit::Date(date) => isolate(locale.dates.format(date), locale),
-        });
-        let example = Date::new(2026, 12, 25).map_or_else(String::new, |date| {
-            isolate(locale.dates.format(date), locale)
-        });
+            Some(Limit::Date(date)) => written(locale.dates.format(date)),
+            _ => String::new(),
+        };
+        let example = match (error.code, error.limit) {
+            (Code::InvalidNumber, Some(Limit::Decimals(decimals))) => {
+                written(example_number(locale, decimals))
+            }
+            (Code::InvalidNumber, _) => written(example_number(locale, 0)),
+            _ => Date::new(2026, 12, 25)
+                .map(|date| written(locale.dates.format(date)))
+                .unwrap_or_default(),
+        };
         Some(
             sentence
                 .replace("{limit}", &limit)
                 .replace("{example}", &example),
         )
     }
+}
+
+/// İki işareti de gösteren örnek sayı: `1.234,50`, basamaksız sayıda `1.234`.
+fn example_number(locale: &Locale, decimals: u8) -> String {
+    // On beşten çok basamak `i64` içine sığmaz; örnek için o kadarı yeter.
+    let decimals = decimals.min(15);
+    let unit = 10_i64.pow(decimals.into());
+    locale.numbers.format(1_234 * unit + unit / 2, decimals)
 }
 
 fn isolate(value: String, locale: &Locale) -> String {
@@ -171,7 +187,8 @@ mod tests {
                     Code::TooEarly | Code::TooLate => Some(Limit::Date(day)),
                     _ => None,
                 };
-                let error = Error { code: *code, limit };
+                let error =
+                    limit.map_or(Error::new(*code), |limit| Error::with_limit(*code, limit));
                 let text = messages.text(&error, &Locale::ENGLISH).unwrap();
                 assert!(
                     !text.is_empty() && !text.contains('{'),
@@ -218,6 +235,27 @@ mod tests {
                 .unwrap(),
             "Tarihi 25.12.2026 biçiminde yazın."
         );
+    }
+
+    #[test]
+    fn an_unreadable_number_shows_how_to_write_it() {
+        let text = |decimals, messages: Messages, locale| {
+            let error = Error::with_limit(Code::InvalidNumber, Limit::Decimals(decimals));
+            messages.text(&error, &locale).unwrap()
+        };
+        assert_eq!(
+            text(2, Messages::TURKISH, Locale::TURKISH),
+            "Sayıyı 1.234,50 biçiminde yazın."
+        );
+        assert_eq!(
+            text(0, Messages::TURKISH, Locale::TURKISH),
+            "Sayıyı 1.234 biçiminde yazın."
+        );
+        assert_eq!(
+            text(1, Messages::ENGLISH, Locale::ENGLISH),
+            "Enter the number like 1,234.5."
+        );
+        assert!(text(18, Messages::ARABIC, Locale::ARABIC).contains("1,234.5"));
     }
 
     #[test]

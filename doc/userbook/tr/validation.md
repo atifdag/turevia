@@ -57,19 +57,20 @@ assert_eq!(email("").unwrap_err().code, Code::Required);
 
 ## Yazarken düzeltme
 
-Kullanıcı her tuşa bastığında `typed` kutuda duracak yazıyı, `caret` imlecin yerini verir. Alandan çıkınca `tidy` doğru yazıyı alışılmış biçime getirir; okunamayan yazıya dokunmaz.
+Kullanıcı alana girince `focus` sayının binlik işaretlerini kaldırır. Her değişiklikte `edit`, kutunun önceki ve yeni durumunu alır; kutuda duracak yazıyı ve imlecin yerini verir. Alandan çıkınca `tidy` doğru yazıyı alışılmış biçime getirir; okunamayan yazıya dokunmaz. İmlecin yerini bilmiyorsanız `Input::at_end` kullanın.
 
 ```rust
-use turevia::validation::{Locale, PhoneRule, Rule};
+use turevia::validation::{Input, Locale, NumberRule, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
-let (before, after, caret) = ("0312", "03125", 5);
-
-let text = PhoneRule.typed(&locale, before, after);
-assert_eq!(text, "0312 5");
-assert_eq!(PhoneRule.caret(&locale, after, caret, &text), 6);
-
+let input = PhoneRule.edit(&locale, &Input::new("0312", 4), Input::new("03125", 5));
+assert_eq!(input.text, "0312 5");
+assert_eq!(input.caret, 6);
 assert_eq!(PhoneRule.tidy(&locale, "0312 500 00 00"), "+90 312 500 00 00");
+
+let price = NumberRule::new(2);
+assert_eq!(price.focus(&locale, "1.234,50"), "1234,50");
+assert_eq!(price.tidy(&locale, "1234,5"), "1.234,50");
 ```
 
 Kullanıcı dili değiştirince `rewrite`, sayıyı ve tarihi yeni dilin yazımına çevirir.

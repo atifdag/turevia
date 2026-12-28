@@ -58,14 +58,6 @@ impl TextRule {
 impl Rule for TextRule {
     type Value = String;
 
-    fn typed(&self, _: &Locale, _: &str, after: &str) -> String {
-        after.to_owned()
-    }
-
-    fn caret(&self, _: &Locale, _: &str, at: usize, text: &str) -> usize {
-        at.min(text.chars().count())
-    }
-
     fn read(&self, _: &Locale, text: &str) -> Result<Option<String>, Error> {
         let text = trim(text);
         if text.is_empty() {

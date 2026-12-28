@@ -75,21 +75,22 @@ assert_eq!(email("").unwrap_err().code, Code::Required);
 
 ## التصحيح أثناء الكتابة
 
-بعد كل ضغطة مفتاح تعطي `typed` النص الذي يظهر في الحقل، وتعطي `caret` موضع المؤشر. وعند مغادرة الحقل تكتب `tidy` القيمة الصحيحة بشكلها المعتاد، ولا تغيّر النص الذي لا يمكن قراءته.
+عند الدخول إلى الحقل تزيل `focus` فواصل الآلاف من الرقم. وبعد كل تغيير تأخذ `edit` حالة الحقل السابقة والجديدة، وتعطي النص الذي يظهر فيه وموضع المؤشر. وعند مغادرة الحقل تكتب `tidy` القيمة الصحيحة بشكلها المعتاد، ولا تغيّر النص الذي لا يمكن قراءته. إذا كنت لا تعرف موضع المؤشر فاستخدم `Input::at_end`.
 
 </div>
 
 ```rust
-use turevia::validation::{Locale, PhoneRule, Rule};
+use turevia::validation::{Input, Locale, NumberRule, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
-let (before, after, caret) = ("0312", "03125", 5);
-
-let text = PhoneRule.typed(&locale, before, after);
-assert_eq!(text, "0312 5");
-assert_eq!(PhoneRule.caret(&locale, after, caret, &text), 6);
-
+let input = PhoneRule.edit(&locale, &Input::new("0312", 4), Input::new("03125", 5));
+assert_eq!(input.text, "0312 5");
+assert_eq!(input.caret, 6);
 assert_eq!(PhoneRule.tidy(&locale, "0312 500 00 00"), "+90 312 500 00 00");
+
+let price = NumberRule::new(2);
+assert_eq!(price.focus(&locale, "1.234,50"), "1234,50");
+assert_eq!(price.tidy(&locale, "1234,5"), "1.234,50");
 ```
 
 <div dir="rtl">

@@ -1,7 +1,7 @@
 //! E-posta adresi kuralı.
 
-use crate::letters::{caret_by, is_blank, trim};
-use crate::{Code, Error, Locale, Rule};
+use crate::letters::{is_blank, trim};
+use crate::{Code, Error, Input, Locale, Rule};
 
 /// Adresin en çok karakter sayısı.
 const LONGEST: usize = 254;
@@ -18,12 +18,9 @@ impl Rule for EmailRule {
     type Value = String;
 
     /// Boşlukları atar. Uzun adresi kesmez; kesilen adres başka birinin adresi olabilir.
-    fn typed(&self, _: &Locale, _: &str, after: &str) -> String {
-        after.chars().filter(|letter| !is_blank(*letter)).collect()
-    }
-
-    fn caret(&self, _: &Locale, typed: &str, at: usize, text: &str) -> usize {
-        caret_by(typed, at, text, |letter| !is_blank(letter))
+    fn edit(&self, _: &Locale, before: &Input, after: Input) -> Input {
+        let text = after.text.chars().filter(|letter| !is_blank(*letter));
+        after.corrected(before, text.collect(), |letter| !is_blank(letter))
     }
 
     fn read(&self, _: &Locale, text: &str) -> Result<Option<String>, Error> {
@@ -126,7 +123,9 @@ mod tests {
             assert!(!is_read(text), "{text}");
         }
         assert_eq!(
-            EmailRule.typed(TR, "", " ada @example.com"),
+            EmailRule
+                .edit(TR, &Input::default(), Input::at_end(" ada @example.com"))
+                .text,
             "ada@example.com"
         );
     }

@@ -29,5 +29,5 @@ pub use identity::IdentityNumberRule;
 pub use locale::{Direction, Locale};
 pub use number::{NumberRule, NumberStyle};
 pub use phone::PhoneRule;
-pub use rule::{Rule, require};
+pub use rule::{Input, Rule, require};
 pub use text::TextRule;

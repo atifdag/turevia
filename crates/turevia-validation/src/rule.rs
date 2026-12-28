@@ -1,6 +1,69 @@
 //! Bütün kuralların ortak arayüzü.
 
+use std::fmt;
+
+use crate::letters::{caret_by, one_letter_more};
 use crate::{Code, Error, Locale};
+
+/// Yazı kutusunun içi ve imlecin yeri.
+///
+/// Yazı kişisel bilgi olabilir; hata ayıklama çıktısında görünmez.
+#[derive(Clone, PartialEq, Eq, Default)]
+#[non_exhaustive]
+pub struct Input {
+    /// Kutudaki yazı.
+    pub text: String,
+    /// İmlecin solundaki karakterlerin sayısı.
+    pub caret: usize,
+}
+
+impl Input {
+    /// İmleci belli bir yerde duran kutu. Yazının sonunu aşan yer sona çekilir.
+    #[must_use]
+    pub fn new(text: impl Into<String>, caret: usize) -> Self {
+        let text = text.into();
+        let caret = caret.min(text.chars().count());
+        Self { text, caret }
+    }
+
+    /// İmleci sonda duran kutu. İmlecin yerini bildirmeyen ekranlar da bunu kullanır.
+    #[must_use]
+    pub fn at_end(text: impl Into<String>) -> Self {
+        Self::new(text, usize::MAX)
+    }
+
+    /// Yazıyı düzeltir ve imleci, kullanıcının bıraktığı `own` karakterinin yanında tutar.
+    pub(crate) fn corrected(&self, before: &Self, text: String, own: fn(char) -> bool) -> Self {
+        let mut caret = caret_by(&self.text, self.caret, &text, own);
+        // Silme tuşu bir ayırıcıya denk geldi: ayırıcı yerine geldiği için imleç onu atlar,
+        // yoksa tuş hiçbir şey yapmıyor gibi görünürdü.
+        let deleted_forward = before.caret == self.caret
+            && before.text == text
+            && self.text.chars().count() < text.chars().count();
+        if deleted_forward {
+            caret += text
+                .chars()
+                .skip(caret)
+                .take_while(|letter| !own(*letter))
+                .count();
+        }
+        Self::new(text, caret)
+    }
+
+    /// Dolu kutuya tek bir karakter daha yazıldıysa önceki durum; yapıştırmada `None`.
+    pub(crate) fn unchanged(&self, before: &Self) -> Option<Self> {
+        one_letter_more(&before.text, &self.text)
+            .then(|| Self::new(before.text.clone(), self.caret.saturating_sub(1)))
+    }
+}
+
+impl fmt::Debug for Input {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Input")
+            .field("caret", &self.caret)
+            .finish_non_exhaustive()
+    }
+}
 
 /// Bir alanın kuralı: yazarken düzeltir, okur ve düzgün biçimde yazar.
 ///
@@ -9,15 +72,20 @@ pub trait Rule {
     /// Saklanacak değer.
     type Value;
 
-    /// Bir tuştan veya yapıştırmadan sonra kutuda duracak yazı.
-    ///
-    /// `before` önceki yazı, `after` kullanıcının değiştirdiği hâlidir.
-    fn typed(&self, locale: &Locale, before: &str, after: &str) -> String;
+    /// Kullanıcı alana girince kutuda duracak yazı. Yazmayı zorlaştıran işaretler burada kalkar.
+    fn focus(&self, locale: &Locale, text: &str) -> String {
+        let _ = locale;
+        text.to_owned()
+    }
 
-    /// Yazı düzeltilince imlecin yeri.
+    /// Bir tuştan veya yapıştırmadan sonra kutunun durumu.
     ///
-    /// `typed` kullanıcının bıraktığı, `text` düzeltilmiş yazıdır. Yerler karakter sayısıdır.
-    fn caret(&self, locale: &Locale, typed: &str, at: usize, text: &str) -> usize;
+    /// `before` önceki, `after` kullanıcının değiştirdiği durumdur. Kural hiçbir yazıyı sessizce
+    /// başka bir değere çevirmez; okunamayan yazı kutuda kalır.
+    fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
+        let _ = (locale, before);
+        after
+    }
 
     /// Yazılanı saklanacak değere çevirir. Boş kutu hata değildir, `Ok(None)` döner.
     ///
@@ -43,4 +111,16 @@ pub trait Rule {
 /// Değer yoksa [`Code::Required`] döner.
 pub fn require<T>(value: Option<T>) -> Result<T, Error> {
     value.ok_or(Error::new(Code::Required))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn typed_text_is_not_written_to_logs() {
+        let input = Input::at_end("ada@example.com");
+        assert_eq!(input.caret, 15);
+        assert!(!format!("{input:?}").contains("ada"));
+    }
 }

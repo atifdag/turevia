@@ -64,9 +64,12 @@ codes! {
 
 /// Aşılan sınır. Hata cümlesi bu değeri gösterir.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Limit {
     /// Karakter sayısı.
     Length(usize),
+    /// Yazılabilen kesir basamaklarının sayısı; okunamayan sayının cümlesi buna göre örnek verir.
+    Decimals(u8),
     /// Tam sayı olarak saklanan sayı ve kesir basamaklarının sayısı.
     Number {
         /// Basamaklar dahil tam sayı: iki basamakta `10,00` için `1000`.
@@ -82,6 +85,7 @@ pub enum Limit {
 ///
 /// Kullanıcının yazdığını taşımaz; bu yüzden hata kaydına kişisel bilgi girmez.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Error {
     /// Neden kabul edilmediği.
     pub code: Code,

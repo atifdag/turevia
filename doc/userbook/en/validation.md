@@ -57,19 +57,20 @@ assert_eq!(email("").unwrap_err().code, Code::Required);
 
 ## Correct while typing
 
-After each key press, `typed` gives the text the box should show and `caret` gives the cursor position. When the user leaves the field, `tidy` writes a valid value in its usual form and leaves unreadable text alone.
+When the user enters the field, `focus` removes a number's thousands marks. After each change, `edit` takes the previous and new state of the box and gives the text and cursor position it should have. When the user leaves the field, `tidy` writes a valid value in its usual form and leaves unreadable text alone. If you do not know the cursor position, use `Input::at_end`.
 
 ```rust
-use turevia::validation::{Locale, PhoneRule, Rule};
+use turevia::validation::{Input, Locale, NumberRule, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
-let (before, after, caret) = ("0312", "03125", 5);
-
-let text = PhoneRule.typed(&locale, before, after);
-assert_eq!(text, "0312 5");
-assert_eq!(PhoneRule.caret(&locale, after, caret, &text), 6);
-
+let input = PhoneRule.edit(&locale, &Input::new("0312", 4), Input::new("03125", 5));
+assert_eq!(input.text, "0312 5");
+assert_eq!(input.caret, 6);
 assert_eq!(PhoneRule.tidy(&locale, "0312 500 00 00"), "+90 312 500 00 00");
+
+let price = NumberRule::new(2);
+assert_eq!(price.focus(&locale, "1.234,50"), "1234,50");
+assert_eq!(price.tidy(&locale, "1234,5"), "1.234,50");
 ```
 
 When the user switches language, `rewrite` converts numbers and dates to the new language's format.

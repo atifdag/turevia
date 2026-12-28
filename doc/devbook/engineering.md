@@ -24,6 +24,7 @@ Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sır
 ## Değişiklik yapmak
 
 - Yeni bir çözüm yazmadan önce aynı işi yapan bir parça aranır. Varsa o kullanılır veya genişletilir.
+- Commit mesajı yapılan işi edilgen ve geçmiş zamanla anlatır: “Tarih kuralı eklendi”, “Sayı okuma hatası düzeltildi”. İmza, ortak yazar veya araç adı taşımaz.
 - Davranışı değiştirmeyen düzenleme ile davranış değişikliği ayrı commit'lerdedir. Düzenlemede testlerin beklediği sonuç değişmez.
 - Önce Rust'ın standart kütüphanesine bakılır. Yeni bir bağımlılığın bakım ve lisans yükünü karşılayan somut bir yararı olur.
 - Bağımlılık güncellemesi ayrı bir commit'tir. `Cargo.lock` farkı okunur; beklenmeyen bir paket varsa nedeni bulunmadan kaydedilmez.
