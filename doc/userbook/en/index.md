@@ -5,4 +5,5 @@
 - [Language, numbers and dates](locale.md): write numbers and dates in the user's language, search in every language
 - [Appearance](appearance.md): themes, icons and the typeface
 - [Web components](web.md): use buttons, choices, tooltips and layout components with Leptos
+- [Desktop components](desktop.md): use the same components on Windows, macOS and Linux with Iced
 - [Validation](validation.md): read and correct what users type, and show error messages

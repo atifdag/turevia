@@ -1,0 +1,75 @@
+use accesskit::Role;
+use iced::widget::scrollable::{self, Direction, Scrollbar};
+use iced::widget::{container, space};
+use iced::{Border, Element, Length};
+use turevia_theme::{GLASS_COVER, size};
+
+use crate::part::Part;
+use crate::ui::{Ui, paint};
+
+impl Ui {
+    /// İlgili içeriği opak bir zeminde toplar.
+    pub fn card<'a, Message: 'a>(
+        &self,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Element<'a, Message> {
+        let colors = *self.colors();
+        container(content)
+            .padding(size::GAP * 2.0)
+            .width(Length::Fill)
+            .style(move |_| {
+                container::background(paint(colors.surface)).border(Border {
+                    color: paint(colors.line),
+                    width: 1.0,
+                    radius: size::PANEL_RADIUS.into(),
+                })
+            })
+            .into()
+    }
+
+    /// Bölümleri ayıran ince çizgi.
+    #[must_use]
+    pub fn separator<'a, Message: 'a>(&self) -> Element<'a, Message> {
+        let color = paint(self.colors().line);
+        container(space().width(Length::Fill).height(1))
+            .style(move |_| container::background(color))
+            .into()
+    }
+
+    /// Pencerenin zemini. `glass` doğruysa arkası bulanık görünür; değeri [`crate::glass`] verir.
+    pub fn ground<'a, Message: 'a>(
+        &self,
+        glass: bool,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Element<'a, Message> {
+        let cover = if glass { GLASS_COVER } else { 1.0 };
+        let color = paint(self.colors().background).scale_alpha(cover);
+        container(content)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .style(move |_| container::background(color))
+            .into()
+    }
+
+    /// Sığmayan içeriği kendi içinde kaydırır. `label` ekran okuyucuda okunur.
+    pub fn scroll<'a, Message: Clone + 'a>(
+        &self,
+        label: impl Into<String>,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Element<'a, Message> {
+        let (control, muted) = (paint(self.colors().control), paint(self.colors().muted));
+        let area = iced::widget::scrollable(content)
+            .direction(Direction::Vertical(Scrollbar::default()))
+            .style(move |theme, status| {
+                let mut style = scrollable::default(theme, status);
+                let held = !matches!(status, scrollable::Status::Active { .. });
+                let color = if held { muted } else { control };
+                style.vertical_rail.scroller.background = color.into();
+                style.vertical_rail.background = None;
+                style
+            });
+        Part::new(Role::ScrollView, label, area)
+            .scrolls(self)
+            .into()
+    }
+}

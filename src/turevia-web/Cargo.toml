@@ -13,7 +13,7 @@ repository.workspace = true
 leptos.workspace = true
 turevia-locale.workspace = true
 turevia-theme.workspace = true
-web-sys = { workspace = true, features = ["DomRect", "HtmlElement", "PointerEvent", "Window"] }
+web-sys = { workspace = true, features = ["Document", "DomRect", "Element", "HtmlElement", "Navigator", "PointerEvent", "Window"] }
 
 [dev-dependencies]
 leptos = { workspace = true, features = ["ssr"] }

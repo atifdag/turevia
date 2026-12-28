@@ -1,0 +1,278 @@
+//! Örnek uygulamanın masaüstü sürümü.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use gallery_common::{Choices, LANGUAGES, PEOPLE};
+use iced::widget::{container, space};
+use iced::window::{self, Id};
+use iced::{Element, Event, Length, Subscription, Task, event, system, theme};
+use turevia::desktop::{self, Button, Reader, Segments, Settings, Ui};
+use turevia::fonts;
+use turevia::theme::{ButtonKind, Icon, Look, Theme, size};
+
+fn main() -> iced::Result {
+    let mut app = iced::daemon(App::open, App::update, App::view)
+        .title(|app: &App, _| app.choices.texts().title.to_owned())
+        .theme(|app: &App, _| app.ui().iced())
+        // Camın görünmesi için zemini ekranın kendisi boyar.
+        .style(|_, theme| theme::Style {
+            background_color: iced::Color::TRANSPARENT,
+            text_color: theme.palette().text,
+        })
+        .scale_factor(|app: &App, _| app.scale())
+        .subscription(App::listen);
+    for family in fonts::ALL {
+        app = app.font(family.regular).font(family.semibold);
+    }
+    app.run()
+}
+
+struct App {
+    reader: Reader,
+    choices: Choices,
+    settings: Option<Settings>,
+    system_dark: Option<bool>,
+    glass: bool,
+    busy: bool,
+    count: u32,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Opened(Id),
+    Returned(Id),
+    Read(Settings),
+    Glass(bool),
+    System(theme::Mode),
+    Reader,
+    Tab(bool),
+    Choose(Choices),
+    Press,
+    Wait,
+    Closed,
+}
+
+impl App {
+    fn new() -> Self {
+        Self {
+            reader: Reader::default(),
+            choices: Choices::read("", desktop::system_locale()),
+            settings: None,
+            system_dark: None,
+            glass: false,
+            busy: false,
+            count: 0,
+        }
+    }
+
+    /// Pencere gizli açılır; ekran okuyucuya bağlanınca gösterilir.
+    fn open() -> (Self, Task<Message>) {
+        let (_, open) = window::open(window::Settings {
+            size: iced::Size::new(760.0, 760.0),
+            min_size: Some(iced::Size::new(360.0, 400.0)),
+            visible: false,
+            transparent: true,
+            blur: true,
+            ..window::Settings::default()
+        });
+        let system = system::theme().map(Message::System);
+        (
+            Self::new(),
+            Task::batch([open.map(Message::Opened), system]),
+        )
+    }
+
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::Opened(id) => {
+                return self
+                    .reader
+                    .attach(id)
+                    .chain(ask(id))
+                    .chain(window::set_mode(id, window::Mode::Windowed));
+            }
+            Message::Returned(id) => return ask(id),
+            Message::Read(settings) => self.settings = Some(settings),
+            Message::Glass(glass) => self.glass = glass,
+            Message::System(mode) => self.system_dark = Some(mode == theme::Mode::Dark),
+            Message::Tab(back) => return desktop::tab(back),
+            Message::Choose(choices) => self.choices = choices,
+            Message::Press => self.count += 1,
+            Message::Wait => self.busy = !self.busy,
+            Message::Closed => return iced::exit(),
+            Message::Reader => {}
+        }
+        Task::none()
+    }
+
+    fn listen(&self) -> Subscription<Message> {
+        Subscription::batch([
+            desktop::tabs().map(Message::Tab),
+            self.reader.requests().map(|()| Message::Reader),
+            system::theme_changes().map(Message::System),
+            window::close_events().map(|_| Message::Closed),
+            event::listen_with(|event, _, id| match event {
+                Event::Window(window::Event::Focused) => Some(Message::Returned(id)),
+                _ => None,
+            }),
+        ])
+    }
+
+    fn scale(&self) -> f32 {
+        self.settings.map_or(1.0, |settings| settings.text_scale)
+    }
+
+    fn ui(&self) -> Ui {
+        Ui {
+            locale: self.choices.locale,
+            still: self.settings.is_some_and(|settings| settings.still),
+            ..Ui::new(
+                self.choices.theme,
+                self.choices.look.is_dark(self.system_dark),
+            )
+        }
+    }
+
+    fn view(&self, _window: Id) -> Element<'_, Message> {
+        let (ui, texts) = (self.ui(), self.choices.texts());
+        let content = ui
+            .column(vec![
+                ui.title(texts.title).into(),
+                self.selectors(&ui),
+                self.buttons(&ui),
+                ui.card(ui.column(vec![
+                    ui.strong_text(texts.icons).into(),
+                    Element::from(ui.row(icons(&ui)).wrap()),
+                ])),
+                self.people(&ui),
+            ])
+            .spacing(size::GAP * 2.0);
+        let page = ui.scroll(texts.title, container(content).padding(size::GAP * 2.0));
+        self.reader
+            .screen(texts.title, self.scale(), ui.ground(self.glass, page))
+    }
+
+    fn selectors(&self, ui: &Ui) -> Element<'_, Message> {
+        let (choices, texts) = (self.choices, self.choices.texts());
+        let languages = LANGUAGES.map(|(locale, name)| (locale, name.to_owned()));
+        let themes = Theme::ALL.into_iter().zip(texts.themes.map(str::to_owned));
+        let looks = Look::ALL.into_iter().zip(texts.looks.map(str::to_owned));
+        ui.card(
+            ui.column(vec![
+                Segments::new(ui, texts.language, languages, &choices.locale, |locale| {
+                    Message::Choose(Choices { locale, ..choices })
+                })
+                .into(),
+                Segments::new(ui, texts.theme, themes, &choices.theme, |theme| {
+                    Message::Choose(Choices { theme, ..choices })
+                })
+                .into(),
+                Segments::new(ui, texts.look, looks, &choices.look, |look| {
+                    Message::Choose(Choices { look, ..choices })
+                })
+                .into(),
+            ])
+            .spacing(size::GAP * 2.0),
+        )
+    }
+
+    fn buttons(&self, ui: &Ui) -> Element<'_, Message> {
+        let texts = self.choices.texts();
+        let buttons = vec![
+            Button::new(ui, texts.save)
+                .kind(ButtonKind::Primary)
+                .icon(Icon::Save)
+                .busy(self.busy)
+                .on_press(Message::Press)
+                .into(),
+            Button::new(ui, texts.cancel)
+                .on_press(Message::Press)
+                .into(),
+            Button::new(ui, texts.details)
+                .kind(ButtonKind::Quiet)
+                .tip(texts.details_tip)
+                .on_press(Message::Press)
+                .into(),
+            Button::new(ui, texts.delete)
+                .kind(ButtonKind::Danger)
+                .icon(Icon::Delete)
+                .on_press(Message::Press)
+                .into(),
+            Button::new(ui, texts.disabled).into(),
+            Button::only_icon(ui, Icon::Refresh, texts.wait)
+                .on_press(Message::Wait)
+                .into(),
+        ];
+        ui.card(ui.column(vec![
+            ui.strong_text(texts.buttons).into(),
+            ui.row(buttons).wrap().into(),
+            ui.muted(format!("{}: {}", texts.pressed, self.count)).into(),
+        ]))
+    }
+
+    fn people(&self, ui: &Ui) -> Element<'_, Message> {
+        let texts = self.choices.texts();
+        let mut lines = vec![ui.strong_text(texts.people).into()];
+        for (name, amount) in PEOPLE {
+            let amount = self.choices.locale.numbers.format(amount, 2);
+            lines.push(
+                ui.row(vec![
+                    ui.text(name).into(),
+                    space().width(Length::Fill).into(),
+                    ui.text(amount).into(),
+                ])
+                .into(),
+            );
+        }
+        lines.push(ui.separator());
+        lines.push(ui.muted(texts.about).into());
+        ui.card(ui.column(lines))
+    }
+}
+
+fn icons<'a>(ui: &Ui) -> Vec<Element<'a, Message>> {
+    let icons = Icon::ALL.iter();
+    icons.map(|icon| ui.icon(*icon, ui.colors().text)).collect()
+}
+
+/// Kullanıcının bilgisayardaki seçimlerini okur.
+fn ask(id: Id) -> Task<Message> {
+    Task::batch([
+        desktop::settings(id).map(Message::Read),
+        desktop::glass(id).map(Message::Glass),
+    ])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use iced_test::Simulator;
+
+    /// `SHOTS` klasörüne her temanın görüntüsünü yazar; gözle bakmak içindir.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_every_theme() {
+        let folder = std::env::var("SHOTS").expect("SHOTS klasörü");
+        for (theme, query) in Theme::ALL.into_iter().zip([
+            "lang=tr&look=light",
+            "lang=ar&look=dark",
+            "lang=en&look=light",
+            "lang=ar&look=light",
+            "lang=tr&look=dark",
+        ]) {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            app.choices.theme = theme;
+            app.busy = app.choices.look == Look::Dark;
+            let fonts = fonts::ALL
+                .iter()
+                .flat_map(|one| [one.regular, one.semibold]);
+            let settings = iced::Settings {
+                fonts: fonts.map(Into::into).collect(),
+                ..iced::Settings::default()
+            };
+            let mut screen = Simulator::with_size(settings, (760.0, 760.0), app.view(Id::unique()));
+            let shot = screen.snapshot(&app.ui().iced()).expect("görüntü");
+            let _ = shot.matches_image(format!("{folder}/{}", theme.id));
+        }
+    }
+}

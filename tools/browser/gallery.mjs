@@ -18,7 +18,7 @@ const site = createServer((request, answer) => {
   if (!existsSync(file)) return answer.writeHead(404).end();
   let body = readFileSync(file);
   if (pathname === "/hydrate/") {
-    const html = execFileSync(server, [search.slice(1)], { encoding: "utf8" }).trim();
+    const html = execFileSync(server, [search.slice(1), request.headers["accept-language"] ?? ""], { encoding: "utf8" }).trim();
     body = body.toString().replace("<body>", () => `<body>${html}`);
   }
   answer.writeHead(200, { "content-type": TYPES[extname(file)] ?? "text/plain" }).end(body);
@@ -116,6 +116,17 @@ const tests = {
     assert.equal(await page.run(chosen), "الربيع");
     const group = (await page.reader("radiogroup")).map(({ name }) => name);
     assert.deepEqual(group, ["اللغة", "السمة", "المظهر"]);
+  },
+
+  async "dil seçilmemişse tarayıcının dili, hazır değilse İngilizce kullanılır"(page) {
+    const userAgent = await page.run("navigator.userAgent");
+    for (const [asked, used] of [["tr-TR,tr", "tr"], ["ar-EG,en", "ar"], ["de-DE,de", "en"]]) {
+      await page.send("Emulation.setUserAgentOverride", { userAgent, acceptLanguage: asked });
+      for (const way of ["csr", "hydrate"]) {
+        await ready(page, `/${way}/`);
+        assert.equal(await page.run(`document.querySelector(".tv-root").lang`), used, `${way} ${asked}`);
+      }
+    }
   },
 
   async "dil değişince odak yerinde kalır"(page) {

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["src/turevia*", "examples/gallery/common", "examples/gallery/web", "tools/book"]
+members = ["src/turevia*", "examples/gallery/*", "tools/book"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,8 +9,12 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/atifdag/turevia"
 
 [workspace.dependencies]
+accesskit = "0.25.2"
+iced = { version = "0.14.0", default-features = false }
+iced_test = "0.14.0"
 leptos = "0.8.23"
 web-sys = "0.3.108"
+turevia-desktop = { path = "src/turevia-desktop", version = "0.1.0" }
 turevia-fonts = { path = "src/turevia-fonts", version = "0.1.0" }
 turevia-locale = { path = "src/turevia-locale", version = "0.1.0" }
 turevia-theme = { path = "src/turevia-theme", version = "0.1.0" }

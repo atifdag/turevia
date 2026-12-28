@@ -54,7 +54,7 @@ Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sır
 - Geliştirme belgeleri gereken bilgiyi kendileri taşır, kullanana yazılan belgeye dayanmaz.
 - README yalnız depo kökünde bulunur; iç klasörlerin giriş sayfası `index.md` adını taşır.
 - README'nin başında İngilizce ve Arapça kitabın bağlantısı bulunur.
-- Kitaptaki Rust örnekleri testlerle birlikte derlenir.
+- Kitaptaki Rust örnekleri testlerle birlikte derlenir. Örnekte ekranda görünen veya ekran okuyucuda okunan her yazı seçili dilden alınır; tek dilde sabit etiket yazılmaz.
 
 ## Denetimler
 

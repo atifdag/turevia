@@ -21,6 +21,19 @@ assert_eq!(search::find(name, "yilmaz").map(|at| &name[at]), Some("Yılmaz"));
 - Metnin yönünü ilk harfi belirler. Harfi olmayan metin için `None` döner.
 - Bugünün tarihini siz verirsiniz; paket bilgisayarın saatini okumaz.
 
+## Dilin seçilmesi
+
+Dil vermezseniz ekran parçaları ortamın dilini kullanır: masaüstünde işletim sisteminin, web'de tarayıcının dili. Hazır olmayan dillerde İngilizce kullanılır. Kullanıcıya dil seçtiriyorsanız seçilen dili parçalara siz verin; o zaman ortamın dili kullanılmaz.
+
+```rust
+use turevia::locale::Locale;
+
+assert_eq!(Locale::choose("tr-TR,tr;q=0.9,en;q=0.8"), Locale::TURKISH);
+assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
+```
+
+`Locale::choose`, tarayıcının `Accept-Language` başlığını ve işletim sisteminin dil yazımını okur.
+
 ## Diller
 
 | Dil | Kısa adı | Sayı | Tarih |

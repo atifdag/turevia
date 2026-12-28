@@ -56,4 +56,4 @@ Seçme, sıralama, taşıma, grafiği yerleştirme ve bir tuşun ne yapacağı g
 
 ## Web
 
-Parça tek bir Leptos kaynağından hem sunucuda hem tarayıcıda çizilir. `turevia-web`, Leptos'un `csr`, `ssr` ve `hydrate` özelliklerinden hiçbirini açmaz; hangisinin kullanılacağını uygulama seçer. İki yolda aynı HTML'in çıktığı testle denetlenir. Parça ilk çiziminde ekran genişliği, saat veya tarayıcı ayarı okumaz; yoksa sunucudan gelen sayfa tarayıcıda değişirdi.
+Parça tek bir Leptos kaynağından hem sunucuda hem tarayıcıda çizilir. `turevia-web`, Leptos'un `csr`, `ssr` ve `hydrate` özelliklerinden hiçbirini açmaz; hangisinin kullanılacağını uygulama seçer. İki yolda aynı HTML'in çıktığı testle denetlenir. Parça ilk çiziminde ekran genişliği, saat veya tarayıcı ayarı okumaz; yoksa sunucudan gelen sayfa tarayıcıda değişirdi. Sunucunun çizdiği sayfanın dili sayfanın kendisinden okunur.

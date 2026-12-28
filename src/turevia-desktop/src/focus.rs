@@ -1,0 +1,189 @@
+//! Tab ile gezinme ve odağı görünür tutma.
+
+use iced::advanced::widget::operation::scrollable::AbsoluteOffset;
+use iced::advanced::widget::operation::{Focusable, Outcome, Scrollable, focusable};
+use iced::advanced::widget::{Id, Operation, operate};
+use iced::keyboard::{self, Key, key::Named};
+use iced::{Rectangle, Subscription, Task, Vector};
+
+/// Tab tuşuna basılınca haber verir; Shift ile basılmışsa `true` gelir. Gelen değer [`tab`]
+/// işlevine verilir.
+pub fn tabs() -> Subscription<bool> {
+    keyboard::listen().filter_map(|event| match event {
+        keyboard::Event::KeyPressed {
+            key: Key::Named(Named::Tab),
+            modifiers,
+            ..
+        } if !modifiers.command() && !modifiers.alt() => Some(modifiers.shift()),
+        _ => None,
+    })
+}
+
+/// Odağı sıradaki öğeye, `back` doğruysa öncekine verir ve öğeyi görünür kılar.
+pub fn tab<T: Send + 'static>(back: bool) -> Task<T> {
+    let step: Task<()> = if back {
+        operate(focusable::focus_previous())
+    } else {
+        operate(focusable::focus_next())
+    };
+    step.chain(operate(show())).discard()
+}
+
+/// Odaktaki öğeyi, içinde bulunduğu kaydırma alanlarında görünür kılan iş.
+pub(crate) fn show() -> impl Operation {
+    Find::default()
+}
+
+/// Bir kaydırma alanının sırası ve odağın görünmesi için gereken kayma.
+type Move = (usize, Vector);
+
+#[derive(Default)]
+struct Find {
+    count: usize,
+    /// İçinde bulunulan alanlar, dıştan içe: sırası ve görünen yeri.
+    inside: Vec<(usize, Rectangle)>,
+    entered: Option<(usize, Rectangle)>,
+    moves: Vec<Move>,
+}
+
+impl Operation for Find {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        let entered = self.entered.take();
+        self.inside.extend(entered);
+        operate(self);
+        self.entered = None;
+        if entered.is_some() {
+            self.inside.pop();
+        }
+    }
+
+    fn scrollable(
+        &mut self,
+        _id: Option<&Id>,
+        bounds: Rectangle,
+        _content: Rectangle,
+        translation: Vector,
+        _state: &mut dyn Scrollable,
+    ) {
+        self.entered = Some((self.count, bounds + translation));
+        self.count += 1;
+    }
+
+    fn focusable(&mut self, _id: Option<&Id>, bounds: Rectangle, state: &mut dyn Focusable) {
+        if !state.is_focused() {
+            return;
+        }
+        // Dıştaki alan, içtekinin kendisini görünür kılar.
+        let mut target = bounds;
+        for (index, seen) in self.inside.iter().rev() {
+            let by = Vector::new(
+                missing(target.x, target.width, seen.x, seen.width),
+                missing(target.y, target.height, seen.y, seen.height),
+            );
+            if by != Vector::ZERO {
+                self.moves.push((*index, by));
+            }
+            target = *seen;
+        }
+    }
+
+    fn finish(&self) -> Outcome<()> {
+        if self.moves.is_empty() {
+            Outcome::None
+        } else {
+            Outcome::Chain(Box::new(Scroll {
+                count: 0,
+                moves: self.moves.clone(),
+            }))
+        }
+    }
+}
+
+/// Öğenin tamamının görünmesi için gereken kayma; sığmayan öğenin başı görünür.
+fn missing(start: f32, length: f32, seen: f32, room: f32) -> f32 {
+    if start < seen || length > room {
+        start - seen
+    } else {
+        (start + length - seen - room).max(0.0)
+    }
+}
+
+struct Scroll {
+    count: usize,
+    moves: Vec<Move>,
+}
+
+impl Operation for Scroll {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        operate(self);
+    }
+
+    fn scrollable(
+        &mut self,
+        _id: Option<&Id>,
+        bounds: Rectangle,
+        content: Rectangle,
+        _translation: Vector,
+        state: &mut dyn Scrollable,
+    ) {
+        for (_, by) in self.moves.iter().filter(|one| one.0 == self.count) {
+            state.scroll_by(AbsoluteOffset { x: by.x, y: by.y }, bounds, content);
+        }
+        self.count += 1;
+    }
+}
+
+/// Odaktaki kaydırma alanını tuşla kaydıran iş. Yalnız ilk alan kayar.
+pub(crate) struct Push {
+    pub key: Named,
+    pub done: bool,
+}
+
+impl Push {
+    /// Tuş kaydırma tuşu mu?
+    pub(crate) fn accepts(key: Named) -> bool {
+        matches!(
+            key,
+            Named::ArrowUp
+                | Named::ArrowDown
+                | Named::ArrowLeft
+                | Named::ArrowRight
+                | Named::PageUp
+                | Named::PageDown
+                | Named::Home
+                | Named::End
+        )
+    }
+}
+
+impl Operation for Push {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        if !self.done {
+            operate(self);
+        }
+    }
+
+    fn scrollable(
+        &mut self,
+        _id: Option<&Id>,
+        bounds: Rectangle,
+        content: Rectangle,
+        _translation: Vector,
+        state: &mut dyn Scrollable,
+    ) {
+        const LINE: f32 = 40.0;
+        let page = bounds.height * 0.9;
+        let (x, y) = match self.key {
+            Named::ArrowUp => (0.0, -LINE),
+            Named::ArrowDown => (0.0, LINE),
+            Named::ArrowLeft => (-LINE, 0.0),
+            Named::ArrowRight => (LINE, 0.0),
+            Named::PageUp => (0.0, -page),
+            Named::PageDown => (0.0, page),
+            Named::Home => (0.0, -content.height),
+            _ => (0.0, content.height),
+        };
+        state.scroll_by(AbsoluteOffset { x, y }, bounds, content);
+        self.done = true;
+    }
+}

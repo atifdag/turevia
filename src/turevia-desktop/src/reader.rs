@@ -1,0 +1,264 @@
+//! Ekrandaki parçaları ekran okuyucunun ağacına çevirir.
+
+use std::any::Any;
+use std::collections::HashSet;
+use std::hash::{DefaultHasher, Hash, Hasher};
+
+use accesskit::{
+    Action, ActionRequest, Affine, Node, NodeId, Rect, Role, Toggled, TreeId, TreeInfo, TreeUpdate,
+};
+use iced::advanced::widget::operation::{Focusable, Scrollable};
+use iced::advanced::widget::{Id, Operation};
+use iced::{Rectangle, Size, Vector};
+
+use crate::part::{Facts, Talk};
+
+const WINDOW: u64 = 1;
+
+/// Ekranı ekran okuyucunun göreceği biçimde okur; testler içindir.
+///
+/// `scale` bir birimin kaç piksel olduğudur. `operate`, verilen işi ekranda çalıştırır:
+/// `|operation| ui.operate(&renderer, operation)`.
+pub fn read(
+    title: &str,
+    size: Size,
+    scale: f32,
+    operate: impl FnOnce(&mut dyn Operation),
+) -> TreeUpdate {
+    let mut walk = Walk::new(size, None);
+    operate(&mut walk);
+    walk.finish(title, scale)
+}
+
+/// Ekran okuyucunun isteğini ekrana iletir. Basma isteği, ekran bir sonraki olayı alınca
+/// uygulamanın iletisine dönüşür.
+pub fn answer(request: &ActionRequest, size: Size, operate: impl FnOnce(&mut dyn Operation)) {
+    if matches!(request.action, Action::Click | Action::Focus) {
+        operate(&mut Walk::new(
+            size,
+            Some((request.target_node.0, request.action)),
+        ));
+    }
+}
+
+struct Item {
+    id: u64,
+    facts: Facts,
+    /// Pencerede görünen bölümü.
+    bounds: Option<Rectangle>,
+    texts: Vec<String>,
+    children: Vec<usize>,
+}
+
+/// Ekranı gezen iş.
+struct Walk {
+    /// İlki penceredir.
+    items: Vec<Item>,
+    /// İçinde bulunulan öğeler, dıştan içe.
+    inside: Vec<usize>,
+    /// Tanıtılan son öğe; hemen ardından içeriği gezilir.
+    next: Option<usize>,
+    /// Kaydırılan içeriğin kayması ve görünen bölüm; bir sonraki alanınki `scrolled` içindedir.
+    shift: Vector,
+    seen: Rectangle,
+    scrolled: Option<(Vector, Rectangle)>,
+    used: HashSet<u64>,
+    focus: usize,
+    wish: Option<(u64, Action)>,
+}
+
+impl Walk {
+    fn new(size: Size, wish: Option<(u64, Action)>) -> Self {
+        let window = Rectangle::with_size(size);
+        let facts = Facts {
+            role: Role::Window,
+            ..Facts::default()
+        };
+        Self {
+            items: vec![Item {
+                id: WINDOW,
+                facts,
+                bounds: Some(window),
+                texts: Vec::new(),
+                children: Vec::new(),
+            }],
+            inside: vec![0],
+            next: None,
+            shift: Vector::ZERO,
+            seen: window,
+            scrolled: None,
+            used: HashSet::from([WINDOW]),
+            focus: 0,
+            wish,
+        }
+    }
+
+    fn parent(&self) -> usize {
+        *self.inside.last().expect("pencere hep içindedir")
+    }
+
+    /// Kimlik yerden, türden ve addan gelir; aynı öğe her çizimde aynı kimliği alır.
+    fn add(&mut self, facts: Facts, bounds: Rectangle, texts: Vec<String>) -> usize {
+        let parent = self.parent();
+        let mut hasher = DefaultHasher::new();
+        (self.items[parent].id, facts.role as u8, &facts.name).hash(&mut hasher);
+        let mut id = hasher.finish();
+        while !self.used.insert(id) {
+            id = id.wrapping_add(1);
+        }
+        let index = self.items.len();
+        self.items.push(Item {
+            id,
+            facts,
+            bounds: (bounds + self.shift).intersection(&self.seen),
+            texts,
+            children: Vec::new(),
+        });
+        self.items[parent].children.push(index);
+        index
+    }
+
+    fn wished(&self, index: usize, action: Action) -> bool {
+        self.wish == Some((self.items[index].id, action))
+    }
+
+    fn finish(mut self, title: &str, scale: f32) -> TreeUpdate {
+        title.clone_into(&mut self.items[0].facts.name);
+        // Odaktaki grubun yerine seçili öğesi okunur.
+        let mut focus = self.items[self.focus].children.iter().copied();
+        let focus = focus
+            .find(|&index| self.items[index].facts.checked == Some(true))
+            .unwrap_or(self.focus);
+        let mut nodes = Vec::new();
+        for (index, item) in self.items.iter().enumerate() {
+            let mut node = item.node();
+            if index == 0 {
+                node.set_transform(Affine::scale(scale.into()));
+            }
+            let children = item.children.iter();
+            node.set_children(
+                children
+                    .map(|&child| NodeId(self.items[child].id))
+                    .collect::<Vec<_>>(),
+            );
+            nodes.push((NodeId(item.id), node));
+        }
+        let mut tree = TreeInfo::new(NodeId(WINDOW));
+        tree.toolkit_name = Some("Turevia".into());
+        TreeUpdate {
+            nodes,
+            tree: Some(tree),
+            tree_id: TreeId::ROOT,
+            focus: NodeId(self.items[focus].id),
+        }
+    }
+}
+
+impl Item {
+    fn node(&self) -> Node {
+        let facts = &self.facts;
+        let mut node = Node::new(facts.role);
+        if facts.role == Role::Label {
+            node.set_value(self.texts.concat());
+        } else if !facts.name.is_empty() {
+            node.set_label(facts.name.as_str());
+        }
+        if let Some(text) = &facts.description {
+            node.set_description(text.as_str());
+        }
+        if let Some(checked) = facts.checked {
+            node.set_toggled(Toggled::from(checked));
+        }
+        if facts.busy {
+            node.set_busy();
+        }
+        if facts.disabled || facts.busy {
+            node.set_disabled();
+        }
+        if facts.focusable {
+            node.add_action(Action::Focus);
+        }
+        if facts.pressable {
+            node.add_action(Action::Click);
+        }
+        if let Some(bounds) = self.bounds {
+            node.set_bounds(Rect {
+                x0: bounds.x.into(),
+                y0: bounds.y.into(),
+                x1: (bounds.x + bounds.width).into(),
+                y1: (bounds.y + bounds.height).into(),
+            });
+        }
+        node
+    }
+}
+
+impl Operation for Walk {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        let before = (self.shift, self.seen);
+        let entered = self.next.take();
+        self.inside.extend(entered);
+        if let Some((shift, seen)) = self.scrolled.take() {
+            (self.shift, self.seen) = (shift, seen);
+        }
+        operate(self);
+        (self.next, self.scrolled) = (None, None);
+        if entered.is_some() {
+            self.inside.pop();
+        }
+        (self.shift, self.seen) = before;
+    }
+
+    fn scrollable(
+        &mut self,
+        _id: Option<&Id>,
+        bounds: Rectangle,
+        _content: Rectangle,
+        translation: Vector,
+        _state: &mut dyn Scrollable,
+    ) {
+        let seen = (bounds + self.shift).intersection(&self.seen);
+        self.scrolled = Some((
+            self.shift - translation,
+            seen.unwrap_or(Rectangle::with_size(Size::ZERO)),
+        ));
+    }
+
+    fn text(&mut self, _id: Option<&Id>, bounds: Rectangle, text: &str) {
+        // Düğmenin içindeki yazı zaten onun adıdır.
+        let role = self.items[self.parent()].facts.role;
+        if text.trim().is_empty() || matches!(role, Role::Button | Role::RadioButton) {
+            return;
+        }
+        let facts = Facts {
+            role: Role::Label,
+            ..Facts::default()
+        };
+        self.add(facts, bounds, vec![text.to_owned()]);
+    }
+
+    fn focusable(&mut self, _id: Option<&Id>, _bounds: Rectangle, state: &mut dyn Focusable) {
+        let index = self.parent();
+        if !self.items[index].facts.focusable {
+            return;
+        }
+        if self.wish.is_some_and(|(_, action)| action == Action::Focus) {
+            if self.wished(index, Action::Focus) {
+                state.focus();
+            } else {
+                state.unfocus();
+            }
+        }
+        if state.is_focused() {
+            self.focus = index;
+        }
+    }
+
+    fn custom(&mut self, _id: Option<&Id>, bounds: Rectangle, state: &mut dyn Any) {
+        if let Some(talk) = state.downcast_mut::<Talk>() {
+            let index = self.add(std::mem::take(&mut talk.facts), bounds, Vec::new());
+            talk.press = self.wished(index, Action::Click);
+            self.next = Some(index);
+        }
+    }
+}

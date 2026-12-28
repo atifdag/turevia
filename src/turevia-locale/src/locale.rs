@@ -60,6 +60,39 @@ pub struct Locale {
 }
 
 impl Locale {
+    /// Hazır diller.
+    pub const ALL: [Self; 3] = [Self::TURKISH, Self::ENGLISH, Self::ARABIC];
+
+    /// Kısa adı verilen hazır dil.
+    #[must_use]
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|locale| locale.id.eq_ignore_ascii_case(id))
+    }
+
+    /// Kullanıcının dil listesindeki ilk hazır dil; hiçbiri hazır değilse İngilizce.
+    ///
+    /// Tarayıcının `Accept-Language` başlığını ve işletim sistemlerinin yazımını okur.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    ///
+    /// assert_eq!(Locale::choose("tr-TR,tr;q=0.9,en;q=0.8"), Locale::TURKISH);
+    /// assert_eq!(Locale::choose("de-DE,ar;q=0.5"), Locale::ARABIC);
+    /// assert_eq!(Locale::choose("ar_EG.UTF-8"), Locale::ARABIC);
+    /// assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
+    /// assert_eq!(Locale::choose(""), Locale::ENGLISH);
+    /// ```
+    #[must_use]
+    pub fn choose(languages: &str) -> Self {
+        languages
+            .split([',', ':'])
+            .filter_map(|one| one.trim().split(['-', '_', '.', ';', '@']).next())
+            .find_map(Self::from_id)
+            .unwrap_or(Self::ENGLISH)
+    }
+
     /// Türkçe: `1.234,50` ve `25.12.2026`.
     pub const TURKISH: Self = Self {
         id: "tr",

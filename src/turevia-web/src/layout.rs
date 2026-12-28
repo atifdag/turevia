@@ -11,12 +11,13 @@ pub fn ThemeRoot(
     /// Açık, koyu veya sistemin seçimi.
     #[prop(optional, into)]
     look: Signal<Look>,
-    /// Arayüzün dili.
-    #[prop(into)]
-    locale: Signal<Locale>,
+    /// Arayüzün dili; verilmezse tarayıcınınki kullanılır.
+    #[prop(optional, into)]
+    locale: Option<Signal<Locale>>,
     /// Sayfanın içeriği.
     children: Children,
 ) -> impl IntoView {
+    let locale = locale.unwrap_or_else(|| Signal::stored(browser_locale()));
     view! {
         <div
             class="tv-root"
@@ -28,6 +29,25 @@ pub fn ThemeRoot(
             {children()}
         </div>
     }
+}
+
+/// Tarayıcının dil listesindeki ilk hazır dil; hiçbiri hazır değilse İngilizce.
+///
+/// Sunucu sayfayı çizdiyse onun seçtiği dili verir. Sunucuda çalışırken tarayıcıyı bilmez ve
+/// İngilizce verir; orada dil `Accept-Language` başlığından [`Locale::choose`] ile seçilir.
+#[must_use]
+pub fn browser_locale() -> Locale {
+    if !cfg!(target_arch = "wasm32") {
+        return Locale::ENGLISH;
+    }
+    let drawn = document().query_selector(".tv-root[lang]").ok().flatten();
+    drawn
+        .and_then(|root| root.get_attribute("lang"))
+        .and_then(|id| Locale::from_id(&id))
+        .unwrap_or_else(|| {
+            let languages = window().navigator().languages();
+            Locale::choose(&String::from(languages.join(",")))
+        })
 }
 
 /// Simge. Yanındaki yazı anlamını söylediği için ekran okuyucuda okunmaz.

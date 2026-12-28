@@ -1,0 +1,42 @@
+[package]
+name = "turevia-desktop"
+description = "Iced ile yazılan Turevia ekran parçaları"
+keywords = ["iced", "ui", "components", "accessibility", "rtl"]
+categories = ["gui", "accessibility"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Ekranı ekran kartının mı işlemcinin mi çizeceğini uygulama seçer.
+[dependencies]
+accesskit.workspace = true
+# Iced, yürütücüsü seçilmeden derlenmez. Uygulama `tokio` veya `smol` seçerse o kullanılır.
+iced = { workspace = true, features = ["advanced", "svg", "thread-pool"] }
+turevia-locale.workspace = true
+turevia-theme.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+accesskit_windows = "0.35.3"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_System_Registry", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+accesskit_macos = "0.27.3"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSAccessibility", "NSWorkspace"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSLocale", "NSString", "NSThread"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+accesskit_unix = "0.24.2"
+
+[dev-dependencies]
+iced = { workspace = true, features = ["tiny-skia"] }
+iced_test.workspace = true
+
+# `unsafe` yalnız sistem çağrılarının toplandığı `system` klasöründe açılır.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

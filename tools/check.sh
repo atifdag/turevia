@@ -81,6 +81,7 @@ features() {
     run cargo check -p turevia --no-default-features --features validation --locked
     run cargo check -p turevia --no-default-features --features messages --locked
     run cargo check -p turevia --no-default-features --features theme --locked
+    run cargo check -p turevia --no-default-features --features desktop --locked
 
     wasm=wasm32-unknown-unknown
     [ -d "$(rustc --print sysroot)/lib/rustlib/$wasm/lib" ] || missing "Rust hedefi $wasm"

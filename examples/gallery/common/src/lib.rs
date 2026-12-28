@@ -21,21 +21,16 @@ pub struct Choices {
     pub look: Look,
 }
 
-impl Default for Choices {
-    fn default() -> Self {
-        Self {
-            locale: Locale::TURKISH,
-            theme: Theme::TUREVIA,
-            look: Look::System,
-        }
-    }
-}
-
 impl Choices {
     /// `lang=ar&theme=spring&look=dark` yazısından okur; tanınmayan değer yok sayılır.
+    /// Dil yazılmamışsa ortamın dili olan `locale` kullanılır.
     #[must_use]
-    pub fn read(text: &str) -> Self {
-        let mut choices = Self::default();
+    pub fn read(text: &str, locale: Locale) -> Self {
+        let mut choices = Self {
+            locale,
+            theme: Theme::TUREVIA,
+            look: Look::System,
+        };
         for (key, value) in text.split('&').filter_map(|part| part.split_once('=')) {
             match key {
                 "lang" => {
@@ -66,9 +61,9 @@ impl Choices {
     #[must_use]
     pub fn texts(&self) -> &'static Texts {
         match self.locale.id {
-            "en" => &ENGLISH,
+            "tr" => &TURKISH,
             "ar" => &ARABIC,
-            _ => &TURKISH,
+            _ => &ENGLISH,
         }
     }
 }
@@ -175,12 +170,11 @@ mod tests {
 
     #[test]
     fn choices_are_read_back_and_unknown_ones_are_ignored() {
-        let choices = Choices::read("lang=ar&theme=autumn&look=dark");
+        let read = |text: &str| Choices::read(text, Locale::ENGLISH);
+        let choices = read("lang=ar&theme=autumn&look=dark");
         assert_eq!(choices.texts().save, "حفظ");
-        assert_eq!(Choices::read(&choices.write()), choices);
-        assert_eq!(
-            Choices::read("lang=xx&theme=\"><b>&look"),
-            Choices::default()
-        );
+        assert_eq!(read(&choices.write()), choices);
+        assert_eq!(read("lang=xx&theme=\"><b>&look"), read(""));
+        assert_eq!(read("").texts().save, "Save");
     }
 }

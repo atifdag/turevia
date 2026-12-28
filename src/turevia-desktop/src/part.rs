@@ -1,0 +1,522 @@
+use std::time::{Duration, Instant};
+
+use accesskit::Role;
+use iced::advanced::widget::{Id, Operation, Tree, operation, tree};
+use iced::advanced::{Clipboard, Layout, Renderer as _, Shell, Widget, layout, overlay, renderer};
+use iced::keyboard::{self, Key, key::Named};
+use iced::widget::{container, text};
+use iced::{
+    Border, Element, Event, Length, Point, Rectangle, Size, Theme, Vector, mouse, touch, window,
+};
+use turevia_theme::size;
+
+use crate::focus::Push;
+use crate::ui::{Ui, paint};
+
+/// Fare bu kadar bekleyince ipucu açılır.
+const DELAY: Duration = Duration::from_millis(500);
+
+type OnKey<'a, Message> = Box<dyn Fn(Named) -> Option<Message> + 'a>;
+
+/// Parçanın ekran okuyucuya söyledikleri.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Facts {
+    pub role: Role,
+    pub name: String,
+    pub description: Option<String>,
+    /// Seçim düğmesi seçili mi?
+    pub checked: Option<bool>,
+    pub busy: bool,
+    pub disabled: bool,
+    pub focusable: bool,
+    pub pressable: bool,
+}
+
+/// Parçanın, ekranı gezen işe verdiği bilgi ve aldığı yanıt.
+#[derive(Default)]
+pub(crate) struct Talk {
+    pub facts: Facts,
+    /// Ekran okuyucu bu parçaya basılmasını istedi.
+    pub press: bool,
+}
+
+/// İçeriğini ekran okuyucuya tanıtan ve istenirse klavye odağı alan sarmal.
+///
+/// Uygulamanın kendi çizdiği öğeler içindir; hazır parçalar zaten sarılıdır.
+pub struct Part<'a, Message> {
+    content: Element<'a, Message>,
+    pub(crate) facts: Facts,
+    id: Option<Id>,
+    on_key: Option<OnKey<'a, Message>>,
+    on_press: Option<Message>,
+    ring: Option<(iced::Color, f32)>,
+    tip: Option<Element<'a, Message>>,
+    scrolls: bool,
+}
+
+impl<'a, Message: Clone + 'a> Part<'a, Message> {
+    /// Tab sırasına girmeyen, yalnız tanıtılan öğe.
+    pub fn new(
+        role: Role,
+        name: impl Into<String>,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Self {
+        Self {
+            content: content.into(),
+            facts: Facts {
+                role,
+                name: name.into(),
+                ..Facts::default()
+            },
+            id: None,
+            on_key: None,
+            on_press: None,
+            ring: None,
+            tip: None,
+            scrolls: false,
+        }
+    }
+
+    /// Klavye odağı alır; odaktayken basılan tuş iletiye çevrilir. `None` dönen tuş uygulamaya
+    /// kalır.
+    #[must_use]
+    pub fn keys(mut self, ui: &Ui, on_key: impl Fn(Named) -> Option<Message> + 'a) -> Self {
+        self.ring = Some((paint(ui.colors().accent), size::CONTROL_RADIUS));
+        self.facts.focusable = true;
+        self.on_key = Some(Box::new(on_key));
+        self
+    }
+
+    /// Ekran okuyucu basınca gönderilecek ileti.
+    #[must_use]
+    pub fn on_press(mut self, message: Message) -> Self {
+        self.facts.pressable = true;
+        self.on_press = Some(message);
+        self
+    }
+
+    /// Addan sonra okunan açıklama.
+    #[must_use]
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.facts.description = Some(text.into());
+        self
+    }
+
+    /// Fare bekleyince ve klavyeyle odaklanınca açılan ipucu. Esc ile ve basınca kapanır.
+    #[must_use]
+    pub fn tip(mut self, ui: &Ui, tip: impl Into<String>) -> Self {
+        let tip = tip.into();
+        if tip != self.facts.name {
+            self.facts.description = Some(tip.clone());
+        }
+        let colors = ui.colors();
+        let (ground, ink) = (paint(colors.text), paint(colors.background));
+        let words = text(tip).size(size::SMALL_TEXT).font(ui.font()).color(ink);
+        let bubble = container(words)
+            .max_width(320)
+            .padding([size::GAP / 2.0, size::GAP])
+            .style(move |_| {
+                container::background(ground).border(iced::border::rounded(size::SMALL_RADIUS))
+            });
+        self.tip = Some(bubble.into());
+        self
+    }
+
+    /// Odaktayken yön tuşları içindeki alanı kaydırır.
+    pub(crate) fn scrolls(self, ui: &Ui) -> Self {
+        let mut own = self.keys(ui, |_| None);
+        own.scrolls = true;
+        own
+    }
+
+    /// Aynı yere gelebilen öğeleri ayırır; kimliği değişen öğe odağı devralmaz.
+    #[must_use]
+    pub fn id(mut self, id: impl Into<Id>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+}
+
+#[derive(Default)]
+struct State {
+    id: Option<Id>,
+    focused: bool,
+    /// Odak klavyeyle geldi; fareyle basılan öğe çerçevelenmez.
+    ring: bool,
+    /// Ekran okuyucunun isteği; sonraki olayda iletiye çevrilir.
+    press: bool,
+    /// Farenin öğenin üstüne geldiği an.
+    hovered: Option<Instant>,
+    /// Kullanıcı ipucunu kapattı; fare veya odak gidip gelene kadar açılmaz.
+    closed: bool,
+}
+
+impl State {
+    fn shows_tip(&self, now: Instant) -> bool {
+        let waited = self.hovered.is_some_and(|since| now >= since + DELAY);
+        !self.closed && (self.ring || waited)
+    }
+}
+
+impl operation::Focusable for State {
+    fn is_focused(&self) -> bool {
+        self.focused
+    }
+
+    fn focus(&mut self) {
+        self.closed &= self.focused;
+        (self.focused, self.ring) = (true, true);
+    }
+
+    fn unfocus(&mut self) {
+        (self.focused, self.ring) = (false, false);
+    }
+}
+
+impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message> {
+    fn tag(&self) -> tree::Tag {
+        tree::Tag::of::<State>()
+    }
+
+    fn state(&self) -> tree::State {
+        tree::State::new(State {
+            id: self.id.clone(),
+            ..State::default()
+        })
+    }
+
+    fn children(&self) -> Vec<Tree> {
+        let mut all = vec![Tree::new(&self.content)];
+        all.extend(self.tip.as_ref().map(Tree::new));
+        all
+    }
+
+    fn diff(&self, tree: &mut Tree) {
+        let state: &mut State = tree.state.downcast_mut();
+        if state.id != self.id {
+            *state = State {
+                id: self.id.clone(),
+                ..State::default()
+            };
+        } else if self.on_key.is_none() {
+            (state.focused, state.ring) = (false, false);
+        }
+        let mut all = vec![&self.content];
+        all.extend(&self.tip);
+        tree.diff_children(&all);
+    }
+
+    fn size(&self) -> Size<Length> {
+        self.content.as_widget().size()
+    }
+
+    fn size_hint(&self) -> Size<Length> {
+        self.content.as_widget().size_hint()
+    }
+
+    fn layout(
+        &mut self,
+        tree: &mut Tree,
+        renderer: &iced::Renderer,
+        limits: &layout::Limits,
+    ) -> layout::Node {
+        let content = self.content.as_widget_mut();
+        content.layout(&mut tree.children[0], renderer, limits)
+    }
+
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        renderer: &iced::Renderer,
+        operation: &mut dyn Operation,
+    ) {
+        let state: &mut State = tree.state.downcast_mut();
+        let mut talk = Talk {
+            facts: self.facts.clone(),
+            press: false,
+        };
+        operation.custom(self.id.as_ref(), layout.bounds(), &mut talk);
+        state.press |= talk.press;
+        operation.traverse(&mut |operation| {
+            if self.on_key.is_some() {
+                operation.focusable(self.id.as_ref(), layout.bounds(), state);
+            }
+            let content = self.content.as_widget_mut();
+            content.operate(&mut tree.children[0], layout, renderer, operation);
+        });
+    }
+
+    fn update(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        renderer: &iced::Renderer,
+        clipboard: &mut dyn Clipboard,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        // Önce içerik: içerideki bir öğe odaktaysa tuş onundur.
+        self.content.as_widget_mut().update(
+            &mut tree.children[0],
+            event,
+            layout,
+            cursor,
+            renderer,
+            clipboard,
+            shell,
+            viewport,
+        );
+        let state: &mut State = tree.state.downcast_mut();
+        if std::mem::take(&mut state.press)
+            && let Some(message) = &self.on_press
+        {
+            shell.publish(message.clone());
+        }
+        if self.tip.is_some() {
+            follow_tip(state, event, cursor.is_over(layout.bounds()), shell);
+        }
+        let Some(on_key) = &self.on_key else {
+            return;
+        };
+        match event {
+            Event::Mouse(mouse::Event::ButtonPressed(_))
+            | Event::Touch(touch::Event::FingerPressed { .. }) => {
+                if state.ring {
+                    shell.request_redraw();
+                }
+                state.focused = cursor.is_over(layout.bounds()) && cursor.is_over(*viewport);
+                state.ring = false;
+            }
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: Key::Named(key),
+                modifiers,
+                repeat,
+                ..
+            }) if state.focused && modifiers.is_empty() && !shell.is_event_captured() => {
+                // Basılı tutulan Enter işi yinelemez.
+                if *repeat && matches!(key, Named::Enter | Named::Space) {
+                    return;
+                }
+                if self.scrolls && Push::accepts(*key) {
+                    let mut push = Push {
+                        key: *key,
+                        done: false,
+                    };
+                    let content = self.content.as_widget_mut();
+                    content.operate(&mut tree.children[0], layout, renderer, &mut push);
+                    shell.request_redraw();
+                    shell.capture_event();
+                } else if let Some(message) = on_key(*key) {
+                    shell.publish(message);
+                    shell.capture_event();
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn mouse_interaction(
+        &self,
+        tree: &Tree,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+        renderer: &iced::Renderer,
+    ) -> mouse::Interaction {
+        let content = self.content.as_widget();
+        content.mouse_interaction(&tree.children[0], layout, cursor, viewport, renderer)
+    }
+
+    fn draw(
+        &self,
+        tree: &Tree,
+        renderer: &mut iced::Renderer,
+        theme: &Theme,
+        style: &renderer::Style,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+    ) {
+        self.content.as_widget().draw(
+            &tree.children[0],
+            renderer,
+            theme,
+            style,
+            layout,
+            cursor,
+            viewport,
+        );
+        let Some((color, radius)) = self.ring else {
+            return;
+        };
+        let bounds = layout.bounds().expand(size::FOCUS * 2.0);
+        if let Some(visible) = bounds.intersection(viewport)
+            && tree.state.downcast_ref::<State>().ring
+        {
+            // Kendi katmanında çizilir; yoksa içerideki kaydırma alanının altında kalırdı.
+            renderer.with_layer(visible, |renderer| {
+                let border = Border {
+                    color,
+                    width: size::FOCUS,
+                    radius: (radius + size::FOCUS * 2.0).into(),
+                };
+                let ring = renderer::Quad {
+                    bounds,
+                    border,
+                    ..renderer::Quad::default()
+                };
+                renderer.fill_quad(ring, iced::Color::TRANSPARENT);
+            });
+        }
+    }
+
+    fn overlay<'b>(
+        &'b mut self,
+        tree: &'b mut Tree,
+        layout: Layout<'b>,
+        renderer: &iced::Renderer,
+        viewport: &Rectangle,
+        translation: Vector,
+    ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
+        let shown = tree.state.downcast_ref::<State>().shows_tip(Instant::now());
+        let (first, rest) = tree.children.split_at_mut(1);
+        let content = self.content.as_widget_mut();
+        let inner = content.overlay(&mut first[0], layout, renderer, viewport, translation);
+        let tip = self.tip.as_mut().filter(|_| shown).map(|content| {
+            overlay::Element::new(Box::new(Bubble {
+                content,
+                tree: &mut rest[0],
+                owner: layout.bounds() + translation,
+            }))
+        });
+        match (inner, tip) {
+            (Some(inner), Some(tip)) => {
+                Some(overlay::Group::with_children(vec![inner, tip]).overlay())
+            }
+            (inner, tip) => inner.or(tip),
+        }
+    }
+}
+
+/// İpucunun açılıp kapanacağı anları izler.
+fn follow_tip<Message>(
+    state: &mut State,
+    event: &Event,
+    over: bool,
+    shell: &mut Shell<'_, Message>,
+) {
+    match event {
+        Event::Mouse(mouse::Event::CursorMoved { .. } | mouse::Event::CursorLeft) => {
+            if over && state.hovered.is_none() {
+                let now = Instant::now();
+                (state.hovered, state.closed) = (Some(now), false);
+                shell.request_redraw_at(now + DELAY);
+            } else if !over && state.hovered.take().is_some() {
+                shell.invalidate_layout();
+                shell.request_redraw();
+            }
+        }
+        Event::Window(window::Event::RedrawRequested(now)) => {
+            if let Some(since) = state.hovered
+                && *now < since + DELAY
+            {
+                shell.request_redraw_at(since + DELAY);
+            }
+        }
+        Event::Mouse(mouse::Event::ButtonPressed(_))
+        | Event::Keyboard(keyboard::Event::KeyPressed {
+            key: Key::Named(Named::Escape | Named::Enter | Named::Space),
+            ..
+        }) if state.shows_tip(Instant::now()) || state.hovered.is_some() => {
+            state.closed = true;
+            shell.request_redraw();
+        }
+        _ => {}
+    }
+}
+
+/// Açık ipucu. Öğenin altında durur; sığmazsa üstüne geçer, pencereden taşmaz.
+struct Bubble<'a, 'b, Message> {
+    content: &'b mut Element<'a, Message>,
+    tree: &'b mut Tree,
+    owner: Rectangle,
+}
+
+impl<Message> overlay::Overlay<Message, Theme, iced::Renderer> for Bubble<'_, '_, Message> {
+    fn layout(&mut self, renderer: &iced::Renderer, window: Size) -> layout::Node {
+        let limits = layout::Limits::new(Size::ZERO, window);
+        let node = self
+            .content
+            .as_widget_mut()
+            .layout(self.tree, renderer, &limits);
+        let place = place(self.owner, node.size(), window);
+        node.move_to(place)
+    }
+
+    fn draw(
+        &self,
+        renderer: &mut iced::Renderer,
+        theme: &Theme,
+        style: &renderer::Style,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+    ) {
+        let bounds = layout.bounds();
+        let content = self.content.as_widget();
+        content.draw(self.tree, renderer, theme, style, layout, cursor, &bounds);
+    }
+}
+
+/// İpucunun yeri: altta ortalı, alta sığmazsa üstte, hep pencerenin içinde.
+fn place(owner: Rectangle, tip: Size, window: Size) -> Point {
+    let gap = size::GAP;
+    let below = owner.y + owner.height + gap;
+    let y = if below + tip.height <= window.height {
+        below
+    } else {
+        owner.y - gap - tip.height
+    };
+    let x = owner.center_x() - tip.width / 2.0;
+    Point::new(
+        x.min(window.width - tip.width).max(0.0),
+        y.min(window.height - tip.height).max(0.0),
+    )
+}
+
+impl<'a, Message: Clone + 'a> From<Part<'a, Message>> for Element<'a, Message> {
+    fn from(part: Part<'a, Message>) -> Self {
+        Element::new(part)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tip_stays_inside_the_window() {
+        let (window, tip) = (Size::new(300.0, 200.0), Size::new(120.0, 24.0));
+        let corner = Rectangle::new(Point::new(270.0, 170.0), Size::new(30.0, 30.0));
+        assert_eq!(place(corner, tip, window), Point::new(180.0, 138.0));
+        let top = Rectangle::new(Point::ORIGIN, Size::new(30.0, 30.0));
+        assert_eq!(place(top, tip, window), Point::new(0.0, 38.0));
+    }
+
+    #[test]
+    fn a_tip_waits_for_the_mouse_but_not_for_the_keyboard() {
+        let now = Instant::now();
+        let mut state = State {
+            hovered: Some(now),
+            ..State::default()
+        };
+        assert!(!state.shows_tip(now) && state.shows_tip(now + DELAY));
+        state.closed = true;
+        assert!(!state.shows_tip(now + DELAY));
+        state = State::default();
+        operation::Focusable::focus(&mut state);
+        assert!(state.shows_tip(now));
+    }
+}

@@ -1,4 +1,5 @@
-//! Örnek uygulamanın web sürümü. `ssr` özelliğiyle derlenince verilen seçimlerin sayfasını yazar.
+//! Örnek uygulamanın web sürümü. `ssr` özelliğiyle derlenince, verilen seçimlerin ve
+//! tarayıcının dil listesinin sayfasını yazar.
 
 use gallery_common::{Choices, LANGUAGES, PEOPLE, Texts};
 use leptos::prelude::*;
@@ -26,7 +27,10 @@ fn main() {
     console_error_panic_hook::set_once();
     #[cfg(feature = "ssr")]
     {
-        let choices = Choices::read(&std::env::args().nth(1).unwrap_or_default());
+        let choices = Choices::read(
+            &std::env::args().nth(1).unwrap_or_default(),
+            turevia::locale::Locale::choose(&std::env::args().nth(2).unwrap_or_default()),
+        );
         println!(
             "{}",
             Owner::new().with(|| view! { <Gallery first=choices /> }.to_html())
@@ -42,7 +46,10 @@ fn main() {
 #[cfg(any(feature = "csr", feature = "hydrate"))]
 fn from_address() -> Choices {
     let query = window().location().search().unwrap_or_default();
-    Choices::read(query.trim_start_matches('?'))
+    Choices::read(
+        query.trim_start_matches('?'),
+        turevia::web::browser_locale(),
+    )
 }
 
 fn to_address(choices: &Choices) {

@@ -53,15 +53,16 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 
 | Paket | Görevi |
 | --- | --- |
-| `turevia` | Giriş paketi. `locale`, `validation`, `messages`, `theme`, `fonts` ve `web` özelliklerinden seçileni açar. |
+| `turevia` | Giriş paketi. `locale`, `validation`, `messages`, `theme`, `fonts`, `web` ve `desktop` özelliklerinden seçileni açar. |
 | `turevia-locale` | Dillerin yönü, sayı ve tarih yazımı, arama |
 | `turevia-validation` | Metin, e-posta, telefon, T.C. kimlik numarası, sayı ve tarih kuralları; hata kodları |
 | `turevia-messages` | Türkçe, İngilizce ve Arapça hazır hata cümleleri |
 | `turevia-theme` | Temalar, ölçüler ve simgeler; CSS, Kotlin ve Swift karşılıkları |
 | `turevia-fonts` | Temaların yazı tipleri: Turevia Sans ve Turevia Serif |
 | `turevia-web` | Leptos ile yazılan web parçaları |
+| `turevia-desktop` | Iced ile yazılan masaüstü parçaları; klavye ve ekran okuyucu bağı |
 
-`turevia-web` dışındaki paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Platformların koşulları [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
+`turevia-web` ve `turevia-desktop` dışındaki paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Platformların koşulları [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
 
 ## Belgeler
 

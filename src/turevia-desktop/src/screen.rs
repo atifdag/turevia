@@ -1,0 +1,344 @@
+use std::hash::{Hash, Hasher};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use accesskit::{ActionRequest, TreeUpdate};
+use iced::advanced::widget::{Operation, Tree, tree};
+use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer};
+use iced::futures::channel::mpsc::{UnboundedSender, unbounded};
+use iced::window::{self, Id};
+use iced::{Element, Event, Length, Rectangle, Size, Subscription, Task, Theme, Vector, mouse};
+
+use crate::reader::{answer, read};
+use crate::system::link;
+
+/// Bir pencerenin ekran okuyucuyla bağı. Kopyaları aynı bağı gösterir.
+///
+/// 1. Pencere gizli açılır, gösterilmeden önce [`Reader::attach`] çalıştırılır.
+/// 2. Ekranın tamamı [`Reader::screen`] ile sarılır.
+/// 3. [`Reader::requests`] dinlenir. Gelen haberde iş yoktur; ekran okuyucunun isteği, haberin
+///    ardından çizilen ekranda yerine gelir.
+///
+/// Ekran okuyucu çalışmıyorsa hiçbir şey toplanmaz.
+#[derive(Debug, Clone, Default)]
+pub struct Reader(Arc<Shared>);
+
+/// Pencerenin ve sistemin birlikte kullandığı bilgiler.
+#[derive(Debug, Default)]
+pub(crate) struct Shared {
+    listening: AtomicBool,
+    /// Ekran ölçeği, `f32` bitleriyle; 0 bilinmediğini gösterir.
+    scale: AtomicU32,
+    requests: Mutex<Vec<ActionRequest>>,
+    wake: Mutex<Option<UnboundedSender<()>>>,
+    /// Sisteme en son verilen ekran; değişmeyen ekran yeniden verilmez.
+    last: Mutex<Option<TreeUpdate>>,
+}
+
+fn lock<T>(value: &Mutex<T>) -> MutexGuard<'_, T> {
+    value.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+impl Shared {
+    pub(crate) fn listen(&self, on: bool) {
+        *lock(&self.last) = None;
+        self.listening.store(on, Ordering::Relaxed);
+        self.wake();
+    }
+
+    pub(crate) fn ask(&self, request: ActionRequest) {
+        lock(&self.requests).push(request);
+        self.wake();
+    }
+
+    fn wake(&self) {
+        if let Some(sender) = &*lock(&self.wake) {
+            // Dinleyen kalmadıysa ekran da yoktur.
+            let _ = sender.unbounded_send(());
+        }
+    }
+
+    fn scale(&self) -> f32 {
+        let scale = f32::from_bits(self.scale.load(Ordering::Relaxed));
+        if scale > 0.0 { scale } else { 1.0 }
+    }
+}
+
+impl Drop for Shared {
+    fn drop(&mut self) {
+        link::close(std::ptr::from_ref(self) as usize);
+    }
+}
+
+impl Hash for Reader {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.key().hash(state);
+    }
+}
+
+impl Reader {
+    fn key(&self) -> usize {
+        Arc::as_ptr(&self.0) as usize
+    }
+
+    /// Pencereyi ekran okuyucuya bağlar. Windows'ta görünen pencere artık bağlanamaz.
+    pub fn attach<T: Send + 'static>(&self, window: Id) -> Task<T> {
+        let (scale, reader) = (self.clone(), self.clone());
+        window::scale_factor(window)
+            .map(move |factor| scale.0.scale.store(factor.to_bits(), Ordering::Relaxed))
+            .chain(window::run(window, move |window| {
+                link::open(reader.key(), window, &reader.0);
+            }))
+            .discard()
+    }
+
+    /// Ekran okuyucu bir şey istediğinde haber verir.
+    pub fn requests(&self) -> Subscription<()> {
+        Subscription::run_with(self.clone(), |reader| {
+            let (sender, receiver) = unbounded();
+            *lock(&reader.0.wake) = Some(sender);
+            // İstek, dinlemeye başlamadan önce gelmiş olabilir.
+            reader.0.wake();
+            receiver
+        })
+    }
+
+    /// Ekranın tamamını sarar. `title` pencerenin adı, `scale` Iced'e verilen `scale_factor`
+    /// değeridir.
+    pub fn screen<'a, Message: 'a>(
+        &self,
+        title: impl Into<String>,
+        scale: f32,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Element<'a, Message> {
+        Element::new(Screen {
+            content: content.into(),
+            reader: self.clone(),
+            title: title.into(),
+            scale,
+        })
+    }
+}
+
+struct Screen<'a, Message> {
+    content: Element<'a, Message>,
+    reader: Reader,
+    title: String,
+    scale: f32,
+}
+
+impl<Message> Screen<'_, Message> {
+    /// İşi içerikte ve onun üstünde açılan yüzeylerde çalıştırır.
+    fn walk(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        renderer: &iced::Renderer,
+        viewport: &Rectangle,
+        operation: &mut dyn Operation,
+    ) {
+        let content = self.content.as_widget_mut();
+        content.operate(tree, layout, renderer, operation);
+        if let Some(open) = content.overlay(tree, layout, renderer, viewport, Vector::ZERO) {
+            let mut open = overlay::Nested::new(open);
+            let node = open.layout(renderer, viewport.size());
+            open.operate(Layout::new(&node), renderer, operation);
+        }
+    }
+}
+
+impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
+    fn tag(&self) -> tree::Tag {
+        self.content.as_widget().tag()
+    }
+
+    fn state(&self) -> tree::State {
+        self.content.as_widget().state()
+    }
+
+    fn children(&self) -> Vec<Tree> {
+        self.content.as_widget().children()
+    }
+
+    fn diff(&self, tree: &mut Tree) {
+        self.content.as_widget().diff(tree);
+    }
+
+    fn size(&self) -> Size<Length> {
+        self.content.as_widget().size()
+    }
+
+    fn size_hint(&self) -> Size<Length> {
+        self.content.as_widget().size_hint()
+    }
+
+    fn layout(
+        &mut self,
+        tree: &mut Tree,
+        renderer: &iced::Renderer,
+        limits: &layout::Limits,
+    ) -> layout::Node {
+        self.content.as_widget_mut().layout(tree, renderer, limits)
+    }
+
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        renderer: &iced::Renderer,
+        operation: &mut dyn Operation,
+    ) {
+        let content = self.content.as_widget_mut();
+        content.operate(tree, layout, renderer, operation);
+    }
+
+    fn update(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        renderer: &iced::Renderer,
+        clipboard: &mut dyn Clipboard,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        let reader = self.reader.clone();
+        let mut draws = false;
+        match event {
+            Event::Window(window::Event::RedrawRequested(_)) => draws = true,
+            Event::Window(window::Event::Focused) => link::focus(reader.key(), true),
+            Event::Window(window::Event::Unfocused) => link::focus(reader.key(), false),
+            Event::Window(window::Event::Rescaled(scale)) => {
+                reader.0.scale.store(scale.to_bits(), Ordering::Relaxed);
+            }
+            _ => {}
+        }
+        if draws {
+            let requests = std::mem::take(&mut *lock(&reader.0.requests));
+            for request in &requests {
+                answer(request, viewport.size(), |operation| {
+                    self.walk(tree, layout, renderer, viewport, operation);
+                });
+                // Üstte açılan yüzey isteği bir sonraki çizimde görür.
+                shell.request_redraw();
+            }
+        }
+        self.content.as_widget_mut().update(
+            tree, event, layout, cursor, renderer, clipboard, shell, viewport,
+        );
+        // Yeri değişecek ekran okunmaz; dizilince bu olay yeniden gelir.
+        if !draws || !reader.0.listening.load(Ordering::Relaxed) || shell.is_layout_invalid() {
+            return;
+        }
+        let title = self.title.clone();
+        let scale = self.scale * reader.0.scale();
+        let screen = read(&title, viewport.size(), scale, |operation| {
+            self.walk(tree, layout, renderer, viewport, operation);
+        });
+        let mut last = lock(&reader.0.last);
+        if last.as_ref() != Some(&screen) {
+            *last = Some(screen.clone());
+            // Sistem bu çağrının içinden ekranı yeniden isteyebilir.
+            drop(last);
+            link::publish(reader.key(), screen);
+        }
+    }
+
+    fn mouse_interaction(
+        &self,
+        tree: &Tree,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+        renderer: &iced::Renderer,
+    ) -> mouse::Interaction {
+        let content = self.content.as_widget();
+        content.mouse_interaction(tree, layout, cursor, viewport, renderer)
+    }
+
+    fn draw(
+        &self,
+        tree: &Tree,
+        renderer: &mut iced::Renderer,
+        theme: &Theme,
+        style: &renderer::Style,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+    ) {
+        let content = self.content.as_widget();
+        content.draw(tree, renderer, theme, style, layout, cursor, viewport);
+    }
+
+    fn overlay<'b>(
+        &'b mut self,
+        tree: &'b mut Tree,
+        layout: Layout<'b>,
+        renderer: &iced::Renderer,
+        viewport: &Rectangle,
+        translation: Vector,
+    ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
+        let content = self.content.as_widget_mut();
+        content.overlay(tree, layout, renderer, viewport, translation)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Button, Ui};
+    use accesskit::{Action, TreeId};
+    use iced::advanced::clipboard;
+    use iced::advanced::renderer::Headless;
+    use iced::{Font, Pixels};
+    use iced_test::runtime::{UserInterface, user_interface};
+    use std::time::Instant;
+
+    fn draw(reader: &Reader) -> Vec<u8> {
+        let mut renderer = iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
+            Font::DEFAULT,
+            Pixels(14.0),
+            Some("tiny-skia"),
+        ))
+        .expect("çizici");
+        let look = Ui::new(turevia_theme::Theme::TUREVIA, false);
+        let button = Button::new(&look, "Kaydet").on_press(7);
+        let screen = reader.screen("Deneme", 2.0, button);
+        let cache = user_interface::Cache::default();
+        let mut ui = UserInterface::build(screen, Size::new(400.0, 300.0), cache, &mut renderer);
+        let mut messages = Vec::new();
+        let _ = ui.update(
+            &[Event::Window(
+                window::Event::RedrawRequested(Instant::now()),
+            )],
+            mouse::Cursor::Unavailable,
+            &mut renderer,
+            &mut clipboard::Null,
+            &mut messages,
+        );
+        messages
+    }
+
+    #[test]
+    fn the_screen_is_read_only_while_a_reader_listens() {
+        let reader = Reader::default();
+        draw(&reader);
+        assert!(lock(&reader.0.last).is_none());
+
+        reader.0.listen(true);
+        assert!(draw(&reader).is_empty());
+        let screen = lock(&reader.0.last).clone().expect("ekran");
+        let names: Vec<_> = screen.nodes.iter().map(|(_, node)| node.label()).collect();
+        assert_eq!(names, [Some("Deneme"), Some("Kaydet")]);
+
+        reader.0.ask(ActionRequest {
+            action: Action::Click,
+            target_tree: TreeId::ROOT,
+            target_node: screen.nodes[1].0,
+            data: None,
+        });
+        assert_eq!(draw(&reader), [7]);
+        assert!(draw(&reader).is_empty());
+    }
+}
