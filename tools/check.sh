@@ -94,14 +94,6 @@ licenses() {
     done
 }
 
-msrv() {
-    version="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
-    [ -n "$version" ] || missing "Cargo.toml içinde rust-version"
-    command -v rustup >/dev/null || missing "rustup"
-    rustup toolchain list | grep -q "^$version" || missing "Rust $version"
-    run cargo "+$version" check --workspace --all-features --locked
-}
-
 command -v cargo >/dev/null || missing "cargo"
 case "${1:-all}" in
     comments) comments ;;
@@ -109,7 +101,6 @@ case "${1:-all}" in
     test) tests ;;
     features) features ;;
     licenses) licenses ;;
-    msrv) msrv ;;
     all)
         licenses
         comments
@@ -118,7 +109,7 @@ case "${1:-all}" in
         features
         ;;
     *)
-        echo "Kullanım: sh tools/check.sh [comments|lint|test|features|licenses|msrv]" >&2
+        echo "Kullanım: sh tools/check.sh [comments|lint|test|features|licenses]" >&2
         exit 2
         ;;
 esac

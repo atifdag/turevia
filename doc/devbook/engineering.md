@@ -53,13 +53,12 @@ Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır; geliştirici de GitHub
 - Üç dilin kitabında aynı sayfaların ve aynı kod örneklerinin bulunması.
 - Giriş paketinin her özelliğinin tek başına ve birlikte derlenmesi.
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.
-- `Cargo.toml` içinde yazan en düşük Rust sürümüyle derleme.
 - Web parçalarının Chrome ve Firefox'ta test edilmesi.
 - Android kitaplığının ve örneğinin derlenmesi.
 
 Betik sorun yoksa `0`, kurala uymayan bir yer varsa `1`, gereken bir araç eksikse `2` döndürür. Tamamlanamayan denetim geçmiş sayılmaz.
 
-Araçlar `PATH`, `JAVA_HOME`, `ANDROID_HOME` ve `ANDROID_NDK_HOME` üzerinden bulunur. Depoya bilgisayara özgü yol yazılmaz.
+Araçlar `PATH`, `JAVA_HOME`, `ANDROID_HOME` ve `ANDROID_NDK_HOME` üzerinden bulunur. Hangi sürümün kullanılacağını bilgisayarın ortamı belirler; depoya bilgisayara özgü yol, Rust sürümü veya en düşük Rust sürümü yazılmaz. Denetimler `PATH` üzerindeki `cargo` ile çalışır, GitHub Actions Rust'ın güncel kararlı sürümünü kullanır.
 
 Doğrulama örnekleri tek bir dosyadadır. Rust testi, tarayıcı testi ve Android testi aynı dosyayı okur ve aynı sonucu bekler.
 

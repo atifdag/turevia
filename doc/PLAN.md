@@ -18,7 +18,7 @@ Her aşamanın ayrıntılı görev planı `doc/plans/` klasöründedir. Sonraki 
 
 ## Geliştirirken verilecek kararlar
 
-- Kütüphanelerin sürümleri ve en düşük Rust sürümü. En düşük sürümü bağımlılıkların istediği en yüksek sürüm belirler.
+- Kütüphanelerin sürümleri.
 - Renklerin kendisi. Karşıtlık sınırına uyulur.
 - Dosyaların paket içindeki dağılımı ve genel olmayan adlar.
 - Test araçlarının seçimi.

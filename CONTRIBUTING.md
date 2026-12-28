@@ -11,7 +11,7 @@ rustup target add wasm32-unknown-unknown
 sh tools/check.sh
 ```
 
-Betik biçimi, testleri, kitaptaki örnekleri, özellikleri ve lisansları denetler. Tek bölümü çalıştırmak için adını yazın: `sh tools/check.sh test`. En düşük Rust sürümünü `sh tools/check.sh msrv` sınar; o sürümün kurulu olması gerekir.
+Betik biçimi, testleri, kitaptaki örnekleri, özellikleri ve lisansları denetler. Tek bölümü çalıştırmak için adını yazın: `sh tools/check.sh test`.
 
 ## Kurallar
 
