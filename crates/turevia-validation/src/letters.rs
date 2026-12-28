@@ -42,6 +42,41 @@ pub(crate) fn trim(text: &str) -> &str {
     text.trim_matches(is_blank)
 }
 
+/// Yazıdaki rakamların sayısı.
+pub(crate) fn count_digits(text: &str) -> usize {
+    text.chars()
+        .filter(|letter| plain_digit(*letter).is_ascii_digit())
+        .count()
+}
+
+/// Dolan kutuya bir rakam daha yazıldı mı? Yapıştırmada birden çok rakam birden gelir.
+pub(crate) fn one_digit_more(before: &str, after: &str) -> bool {
+    count_digits(after) == count_digits(before) + 1
+}
+
+/// Düzeltilen yazıda imlecin yeri: sağında kalan `own` karakterlerinin sayısı değişmez.
+pub(crate) fn caret_by(typed: &str, at: usize, text: &str, own: impl Fn(char) -> bool) -> usize {
+    if typed == text {
+        return at;
+    }
+    let letters: Vec<char> = text.chars().collect();
+    if at >= typed.chars().count() {
+        return letters.len();
+    }
+    let mut right = typed.chars().skip(at).filter(|letter| own(*letter)).count();
+    let mut place = letters.len();
+    while place > 0 {
+        if own(letters[place - 1]) {
+            if right == 0 {
+                break;
+            }
+            right -= 1;
+        }
+        place -= 1;
+    }
+    place
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

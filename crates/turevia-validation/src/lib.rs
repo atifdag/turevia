@@ -12,16 +12,22 @@
 //! ```
 
 mod date;
+mod email;
 mod error;
+mod identity;
 mod letters;
 mod locale;
 mod number;
+mod phone;
 mod rule;
 mod text;
 
 pub use date::{Date, DateOrder, DateStyle};
+pub use email::EmailRule;
 pub use error::{Code, Error, Limit};
+pub use identity::IdentityNumberRule;
 pub use locale::{Direction, Locale};
 pub use number::NumberStyle;
+pub use phone::PhoneRule;
 pub use rule::{Rule, require};
 pub use text::TextRule;
