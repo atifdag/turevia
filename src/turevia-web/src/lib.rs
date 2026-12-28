@@ -26,3 +26,21 @@ use turevia_theme::{Theme, output};
 pub fn style(themes: &[Theme]) -> String {
     output::css(themes) + include_str!("style.css")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Tanımsız bir değişken, tarayıcının bütün satırı sessizce atmasına yol açar.
+    #[test]
+    fn every_variable_in_the_style_has_one_meaning() {
+        let variables = output::css(&[Theme::TUREVIA]);
+        for used in include_str!("style.css").split("var(").skip(1) {
+            let name = &used[..used.find([')', ',']).expect("kapanan ayraç")];
+            if name.starts_with("--tv-") {
+                let count = variables.matches(&format!("{name}:")).count();
+                assert_eq!(count, 1, "{name}");
+            }
+        }
+    }
+}

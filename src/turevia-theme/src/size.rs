@@ -39,7 +39,7 @@ pub const ALL: [(&str, f32); 13] = [
     ("panel_radius", PANEL_RADIUS),
     ("small_radius", SMALL_RADIUS),
     ("focus", FOCUS),
-    ("text", TEXT),
+    ("text_size", TEXT),
     ("small_text", SMALL_TEXT),
     ("title", TITLE),
 ];

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["src/turevia*", "tools/book"]
+members = ["src/turevia*", "examples/gallery/common", "examples/gallery/web", "tools/book"]
 
 [workspace.package]
 version = "0.1.0"

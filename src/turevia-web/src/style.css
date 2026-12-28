@@ -54,6 +54,7 @@
 .tv-segments {
     display: inline-flex;
     flex-wrap: wrap;
+    inline-size: fit-content;
     max-inline-size: 100%;
     border: 1px solid var(--tv-control);
     border-radius: var(--tv-control-radius);
@@ -109,8 +110,7 @@
 }
 
 @media (pointer: coarse) {
-    .tv-button, .tv-segment { min-block-size: var(--tv-touch); }
-    .tv-only-icon { min-inline-size: var(--tv-touch); }
+    .tv-button, .tv-segment { min-block-size: var(--tv-touch); min-inline-size: var(--tv-touch); }
 }
 @media (prefers-reduced-motion: reduce) {
     .tv-spinner { animation: none; }

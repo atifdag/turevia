@@ -29,7 +29,7 @@ doc_mentions() {
 
 comments() {
     echo "> kod açıklamalarında belge adı"
-    if mentions="$(doc_mentions src tools)" || [ -n "$mentions" ]; then
+    if mentions="$(doc_mentions src tools examples)" || [ -n "$mentions" ]; then
         echo "Kod açıklaması belgeye gönderme yapamaz:" >&2
         echo "$mentions" >&2
         exit 1
@@ -44,8 +44,8 @@ comments() {
 
 lint() {
     run cargo fmt --all -- --check
-    run cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
-    run env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
+    run cargo clippy --workspace --exclude gallery-web --all-targets --all-features --locked -- -D warnings
+    run env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --exclude gallery-web --all-features --no-deps --locked
 }
 
 rust_blocks() {
@@ -72,7 +72,7 @@ book() {
 
 tests() {
     book
-    run cargo test --workspace --all-features --locked
+    run cargo test --workspace --exclude gallery-web --all-features --locked
 }
 
 features() {
@@ -99,6 +99,21 @@ features() {
     fi
 }
 
+# Örnek uygulamanın iki sayfasını derler ve gerçek tarayıcıda sınar.
+web() {
+    command -v trunk >/dev/null || missing "trunk"
+    command -v node >/dev/null || missing "node"
+    pages="$(pwd)/target/gallery"
+    for mode in csr hydrate; do
+        run cargo clippy -p gallery-web --features "$mode" --target wasm32-unknown-unknown --locked -- -D warnings
+        run trunk --skip-version-check --config examples/gallery/web/Trunk.toml build --features "$mode" --dist "$pages/$mode"
+    done
+    run cargo build -p gallery-web --features ssr --locked
+    program=target/debug/gallery-web
+    [ -f "$program" ] || program="$program.exe"
+    run node tools/browser/gallery.mjs "$pages" "$program"
+}
+
 licenses() {
     for crate in src/turevia*/; do
         for file in LICENSE-MIT LICENSE-APACHE; do
@@ -120,15 +135,17 @@ case "${1:-all}" in
     test) tests ;;
     features) features ;;
     licenses) licenses ;;
+    web) web ;;
     all)
         licenses
         comments
         lint
         tests
         features
+        web
         ;;
     *)
-        echo "Kullanım: sh tools/check.sh [comments|lint|test|features|licenses]" >&2
+        echo "Kullanım: sh tools/check.sh [comments|lint|test|features|licenses|web]" >&2
         exit 2
         ;;
 esac

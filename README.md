@@ -1,6 +1,6 @@
 # Turevia
 
-[English guide](https://github.com/atifdag/turevia/blob/main/doc/userbook/en/README.md) | [دليل الاستخدام بالعربية](https://github.com/atifdag/turevia/blob/main/doc/userbook/ar/README.md)
+[English guide](https://github.com/atifdag/turevia/blob/main/doc/userbook/en/index.md) | [دليل الاستخدام بالعربية](https://github.com/atifdag/turevia/blob/main/doc/userbook/ar/index.md)
 
 Turevia, Rust ile web, masaüstü ve telefon uygulaması geliştirenler için açık kaynak bir arayüz kütüphanesidir. Bir uygulamanın ekranını kuran parçaları, bu parçaların ortak davranışını ve görünümünü birlikte verir: düğmeden form alanına, veri tablosundan grafiğe, menüden takvim ekranına kadar.
 
@@ -53,19 +53,20 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 
 | Paket | Görevi |
 | --- | --- |
-| `turevia` | Giriş paketi. `locale`, `validation`, `messages`, `theme` ve `fonts` özelliklerinden seçileni açar. |
+| `turevia` | Giriş paketi. `locale`, `validation`, `messages`, `theme`, `fonts` ve `web` özelliklerinden seçileni açar. |
 | `turevia-locale` | Dillerin yönü, sayı ve tarih yazımı, arama |
 | `turevia-validation` | Metin, e-posta, telefon, T.C. kimlik numarası, sayı ve tarih kuralları; hata kodları |
 | `turevia-messages` | Türkçe, İngilizce ve Arapça hazır hata cümleleri |
 | `turevia-theme` | Temalar, ölçüler ve simgeler; CSS, Kotlin ve Swift karşılıkları |
 | `turevia-fonts` | Temaların yazı tipleri: Turevia Sans ve Turevia Serif |
+| `turevia-web` | Leptos ile yazılan web parçaları |
 
-Bu paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Platformların koşulları [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
+`turevia-web` dışındaki paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Platformların koşulları [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
 
 ## Belgeler
 
-- [Kullanım kitabı](https://github.com/atifdag/turevia/blob/main/doc/userbook/tr/README.md)
-- [Geliştirme belgeleri](https://github.com/atifdag/turevia/blob/main/doc/devbook/README.md)
+- [Kullanım kitabı](https://github.com/atifdag/turevia/blob/main/doc/userbook/tr/index.md)
+- [Geliştirme belgeleri](https://github.com/atifdag/turevia/blob/main/doc/devbook/index.md)
 - [Değişiklik listesi](https://github.com/atifdag/turevia/blob/main/CHANGELOG.md)
 - [Katkı](https://github.com/atifdag/turevia/blob/main/CONTRIBUTING.md) ve [güvenlik açığı bildirme](https://github.com/atifdag/turevia/blob/main/SECURITY.md)
 

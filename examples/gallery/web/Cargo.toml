@@ -1,0 +1,24 @@
+[package]
+name = "gallery-web"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# Sayfayı yalnız tarayıcı çizer.
+csr = ["leptos/csr"]
+# Sunucudan gelen sayfayı tarayıcı devralır.
+hydrate = ["leptos/hydrate"]
+# Sayfayı sunucu hazırlar.
+ssr = ["leptos/ssr"]
+
+[dependencies]
+console_error_panic_hook = "0.1.7"
+gallery-common = { path = "../common" }
+leptos.workspace = true
+turevia = { path = "../../../src/turevia", features = ["fonts", "web"] }
+
+[lints]
+workspace = true

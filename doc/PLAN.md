@@ -1,12 +1,12 @@
 # Açık işler
 
-Bu liste yalnız açık işleri tutar. Biten iş aynı commit'te buradan silinir ve [değişiklik listesine](../CHANGELOG.md) yazılır. Kurallar ve sözleşmeler [geliştirme belgelerindedir](devbook/README.md); plan onları yinelemez.
+Bu liste yalnız açık işleri tutar. Biten iş aynı commit'te buradan silinir ve [değişiklik listesine](../CHANGELOG.md) yazılır. Kurallar ve sözleşmeler [geliştirme belgelerindedir](devbook/index.md); plan onları yinelemez.
 
 ## 0.1.0
 
 Sürüm altı grubun hepsi bitince yayımlanır.
 
-- [ ] [Temel](devbook/components.md#temel): web, masaüstü, Android ve iPhone parçaları, örnek uygulama
+- [ ] [Temel](devbook/components.md#temel): masaüstü, Android ve iPhone parçaları ile örnek uygulamaları
 - [ ] [Form](devbook/components.md#form)
 - [ ] [Geri bildirim](devbook/components.md#geri-bildirim). Veriden öncedir; kayıt silmek onay ve bildirim ister.
 - [ ] [Veri](devbook/components.md#veri)
