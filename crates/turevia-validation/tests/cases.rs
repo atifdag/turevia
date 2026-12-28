@@ -1,0 +1,176 @@
+//! Bütün platformların okuduğu ortak örnekleri çalıştırır.
+
+use std::fmt::Display;
+
+use turevia_validation::{
+    Code, DateRule, EmailRule, Error, IdentityNumberRule, Locale, NumberRule, PhoneRule, Rule,
+    TextRule, require,
+};
+
+const CASES: &str = include_str!("cases.tsv");
+
+struct Case<'a> {
+    line: usize,
+    rule: &'a str,
+    locale: &'a str,
+    options: &'a str,
+    text: String,
+    expected: &'a str,
+}
+
+/// Bozuk satır atlanmaz; atlanan satır çalıştığı sanılan bir örnek bırakırdı.
+fn cases() -> Vec<Case<'static>> {
+    CASES
+        .lines()
+        .enumerate()
+        .filter(|(_, line)| !line.is_empty() && !line.starts_with('#'))
+        .map(|(index, line)| {
+            let columns: Vec<&str> = line.split('\t').collect();
+            let [rule, locale, options, text, expected] = columns[..] else {
+                panic!("{}. satırda beş sütun yok", index + 1);
+            };
+            let text = text
+                .strip_prefix('"')
+                .and_then(|text| text.strip_suffix('"'))
+                .unwrap_or_else(|| panic!("{}. satırda yazı tırnak içinde değil", index + 1));
+            Case {
+                line: index + 1,
+                rule,
+                locale,
+                options,
+                text: unescape(text),
+                expected,
+            }
+        })
+        .collect()
+}
+
+fn unescape(text: &str) -> String {
+    let mut parts = text.split(r"\u{");
+    let mut plain = parts.next().unwrap().to_owned();
+    for part in parts {
+        let (code, rest) = part.split_once('}').expect("kapanmayan karakter");
+        let code = u32::from_str_radix(code, 16).expect("onaltılık karakter numarası");
+        plain.push(char::from_u32(code).expect("geçerli karakter"));
+        plain.push_str(rest);
+    }
+    plain
+}
+
+impl Case<'_> {
+    fn locale(&self) -> &'static Locale {
+        match self.locale {
+            "tr" => &Locale::TURKISH,
+            "en" => &Locale::ENGLISH,
+            "ar" => &Locale::ARABIC,
+            other => panic!("{}. satırda bilinmeyen dil: {other}", self.line),
+        }
+    }
+
+    fn options(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.options
+            .split(';')
+            .filter(|option| !option.is_empty() && *option != "required")
+            .map(|option| option.split_once('=').expect("ad=değer"))
+    }
+
+    fn unknown(&self, option: &str) -> ! {
+        panic!("{}. satırda bilinmeyen seçenek: {option}", self.line)
+    }
+
+    fn result(&self) -> String {
+        match self.rule {
+            "text" => {
+                let mut rule = TextRule::new();
+                for (name, value) in self.options() {
+                    let value = value.parse().unwrap();
+                    rule = match name {
+                        "min" => rule.min(value),
+                        "max" => rule.max(value),
+                        _ => self.unknown(name),
+                    };
+                }
+                self.read(&rule)
+            }
+            "number" => {
+                let decimals = self.options().find(|(name, _)| *name == "decimals");
+                let mut rule =
+                    NumberRule::new(decimals.map_or(0, |(_, value)| value.parse().unwrap()));
+                for (name, value) in self.options() {
+                    rule = match name {
+                        "decimals" => rule,
+                        "min" => rule.min(value.parse().unwrap()),
+                        "max" => rule.max(value.parse().unwrap()),
+                        _ => self.unknown(name),
+                    };
+                }
+                self.read(&rule)
+            }
+            "date" => {
+                let mut rule = DateRule::new();
+                for (name, value) in self.options() {
+                    let value = value.parse().unwrap();
+                    rule = match name {
+                        "first" => rule.first(value),
+                        "last" => rule.last(value),
+                        _ => self.unknown(name),
+                    };
+                }
+                self.read(&rule)
+            }
+            "email" => self.read(&EmailRule),
+            "phone" => self.read(&PhoneRule),
+            "identity_number" => self.read(&IdentityNumberRule),
+            other => panic!("{}. satırda bilinmeyen kural: {other}", self.line),
+        }
+    }
+
+    fn read<R: Rule>(&self, rule: &R) -> String
+    where
+        R::Value: Display,
+    {
+        let is_required = self.options.split(';').any(|option| option == "required");
+        let result = rule.read(self.locale(), &self.text).and_then(|value| {
+            if is_required {
+                require(value).map(Some)
+            } else {
+                Ok(value)
+            }
+        });
+        match result {
+            Ok(Some(value)) => format!("={value}"),
+            Ok(None) => "-".to_owned(),
+            Err(Error { code, .. }) => format!("!{}", code.id()),
+        }
+    }
+}
+
+#[test]
+fn every_case_gives_the_expected_result() {
+    let wrong: Vec<String> = cases()
+        .iter()
+        .filter_map(|case| {
+            let result = case.result();
+            (result != case.expected).then(|| {
+                format!(
+                    "{}. satır: {:?} için {} bekleniyordu, {result} geldi",
+                    case.line, case.text, case.expected
+                )
+            })
+        })
+        .collect();
+    assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
+}
+
+#[test]
+fn every_code_has_a_case() {
+    let cases = cases();
+    for code in Code::ALL {
+        let expected = format!("!{}", code.id());
+        assert!(
+            cases.iter().any(|case| case.expected == expected),
+            "{} kodunun örneği yok",
+            code.id()
+        );
+    }
+}
