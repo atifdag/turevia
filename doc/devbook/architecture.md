@@ -14,7 +14,7 @@ crates/
   turevia/              seçilen paketleri tek adla veren giriş paketi
 android/                Kotlin ekran parçaları
 examples/profile/       örnek form: ortak tanım, web, desktop, android
-tools/                  denetim ve derleme betikleri
+tools/                  denetim ve derleme betikleri, kitap örneklerini derleyen paket
 doc/devbook/            geliştirme belgeleri, Türkçe
 doc/userbook/           kullanım kitabı: tr, en, ar
 ```

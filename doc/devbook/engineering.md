@@ -50,6 +50,7 @@ Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır; geliştirici de GitHub
 
 - Biçim, derleyici uyarıları, testler ve belge üretimi.
 - Kod açıklamalarında belge adı geçmemesi.
+- Üç dilin kitabında aynı sayfaların ve aynı kod örneklerinin bulunması.
 - Giriş paketinin her özelliğinin tek başına ve birlikte derlenmesi.
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.
 - `Cargo.toml` içinde yazan en düşük Rust sürümüyle derleme.

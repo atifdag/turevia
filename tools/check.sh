@@ -41,7 +41,30 @@ lint() {
     run env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
 }
 
+rust_blocks() {
+    awk '/^```rust$/ { on = 1 } on { print } /^```$/ { on = 0 }' "$1"
+}
+
+# Üç dilin kitabında aynı sayfalar ve aynı kod bulunur; çevirisi unutulan sayfa burada görünür.
+book() {
+    echo "> üç dilin kitabı"
+    pages="$(ls doc/userbook/tr)"
+    for language in en ar; do
+        [ "$(ls "doc/userbook/$language")" = "$pages" ] || {
+            echo "doc/userbook/$language sayfaları Türkçe kitapla aynı değil" >&2
+            exit 1
+        }
+        for page in $pages; do
+            [ "$(rust_blocks "doc/userbook/$language/$page")" = "$(rust_blocks "doc/userbook/tr/$page")" ] || {
+                echo "doc/userbook/$language/$page örnekleri Türkçe kitapla aynı değil" >&2
+                exit 1
+            }
+        done
+    done
+}
+
 tests() {
+    book
     run cargo test --workspace --all-features --locked
 }
 

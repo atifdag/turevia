@@ -1,0 +1,14 @@
+[package]
+name = "turevia-book"
+description = "Kitaptaki örnekleri test olarak derler"
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dev-dependencies]
+turevia = { path = "../../crates/turevia", features = ["messages"] }
+
+[lints]
+workspace = true

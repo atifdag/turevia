@@ -11,6 +11,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "turevia-book"
+version = "0.1.0"
+dependencies = [
+ "turevia",
+]
+
+[[package]]
 name = "turevia-messages"
 version = "0.1.0"
 dependencies = [

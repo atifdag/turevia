@@ -1,0 +1,196 @@
+<div dir="rtl">
+
+# التحقق من المدخلات
+
+يقرأ ما يُكتب في حقل النموذج، ويحوّله إلى القيمة التي ستُحفظ، ويبيّن السبب عند الخطأ. لا يرسم أي واجهة، لذلك يعمل الكود نفسه على الخادم وسطح المكتب والهاتف وفي المتصفح.
+
+## التثبيت
+
+</div>
+
+```toml
+[dependencies]
+turevia = { git = "https://github.com/atifdag/turevia", features = ["messages"] }
+```
+
+<div dir="rtl">
+
+إذا كنت تحتاج إلى القواعد فقط فاكتب `validation` بدلًا من `messages`. كلاهما لا يضيف أي حزمة من جهة أخرى.
+
+## قراءة قيمة
+
+لكل قاعدة دالة `read`. الحقل الفارغ ليس خطأً، ويُرجع `Ok(None)`.
+
+</div>
+
+```rust
+use turevia::validation::{Code, Locale, PhoneRule, Rule};
+
+let locale = Locale::TURKISH;
+assert_eq!(PhoneRule.read(&locale, "0312 000 00 00"), Ok(Some("+903120000000".to_owned())));
+
+let error = PhoneRule.read(&locale, "0312").unwrap_err();
+assert_eq!(error.code, Code::InvalidPhone);
+assert_eq!(error.code.id(), "invalid_phone");
+```
+
+<div dir="rtl">
+
+يُحفظ الرقم عددًا صحيحًا: مع منزلتين عشريتين يصبح `1,234.50` القيمة `123450`، وتُكتب الحدود بالطريقة نفسها. تاريخ اليوم يقدّمه تطبيقك.
+
+</div>
+
+```rust
+use turevia::validation::{Code, Date, DateRule, Limit, Locale, NumberRule, Rule};
+
+let price = NumberRule::new(2).min(0).max(1_000_000);
+assert_eq!(price.read(&Locale::TURKISH, "1.234,50"), Ok(Some(123_450)));
+assert_eq!(price.read(&Locale::ENGLISH, "1,234.50"), Ok(Some(123_450)));
+
+let today = Date::new(2026, 12, 25).unwrap();
+let birthday = DateRule::new().last(today);
+let error = birthday.read(&Locale::TURKISH, "26.12.2026").unwrap_err();
+assert_eq!(error.code, Code::TooLate);
+assert_eq!(error.limit, Some(Limit::Date(today)));
+```
+
+<div dir="rtl">
+
+## الحقول المطلوبة
+
+</div>
+
+```rust
+use turevia::validation::{Code, EmailRule, Error, Locale, Rule, require};
+
+fn email(text: &str) -> Result<String, Error> {
+    require(EmailRule.read(&Locale::TURKISH, text)?)
+}
+
+assert_eq!(email("ada@example.com"), Ok("ada@example.com".to_owned()));
+assert_eq!(email("").unwrap_err().code, Code::Required);
+```
+
+<div dir="rtl">
+
+## التصحيح أثناء الكتابة
+
+بعد كل ضغطة مفتاح تعطي `typed` النص الذي يظهر في الحقل، وتعطي `caret` موضع المؤشر. وعند مغادرة الحقل تكتب `tidy` القيمة الصحيحة بشكلها المعتاد، ولا تغيّر النص الذي لا يمكن قراءته.
+
+</div>
+
+```rust
+use turevia::validation::{Locale, PhoneRule, Rule};
+
+let locale = Locale::TURKISH;
+let (before, after, caret) = ("0312", "03125", 5);
+
+let text = PhoneRule.typed(&locale, before, after);
+assert_eq!(text, "0312 5");
+assert_eq!(PhoneRule.caret(&locale, after, caret, &text), 6);
+
+assert_eq!(PhoneRule.tidy(&locale, "0312 500 00 00"), "+90 312 500 00 00");
+```
+
+<div dir="rtl">
+
+عندما يغيّر المستخدم اللغة تحوّل `rewrite` الأرقام والتواريخ إلى طريقة كتابة اللغة الجديدة.
+
+</div>
+
+```rust
+use turevia::validation::{Locale, NumberRule, Rule};
+
+let price = NumberRule::new(2);
+assert_eq!(price.rewrite("1.234,50", &Locale::TURKISH, &Locale::ENGLISH), "1,234.50");
+```
+
+<div dir="rtl">
+
+## رسائل الخطأ
+
+توفّر `turevia::messages` جملة جاهزة لكل خطأ بالتركية والإنجليزية والعربية. لا يحمل الخطأ ما كتبه المستخدم.
+
+</div>
+
+```rust
+use turevia::messages::Messages;
+use turevia::validation::{Locale, PhoneRule, Rule};
+
+let locale = Locale::TURKISH;
+let error = PhoneRule.read(&locale, "0312").unwrap_err();
+assert_eq!(
+    Messages::TURKISH.text(&error, &locale).unwrap(),
+    "Numarayı ülke ve alan koduyla yazın: +90 312 000 00 00",
+);
+```
+
+<div dir="rtl">
+
+إذا كان إعداد اللغة لديك `tr` أو `en` أو `ar` فإن `Messages::of` تجد الجمل المناسبة.
+
+## جملك ولغتك ورموزك الخاصة
+
+يمكنك تغيير أي جملة، وتحديد طريقة كتابة الأرقام والتواريخ في لغة أخرى، وإضافة رموز خطأ خاصة بك. جمل رموزك الخاصة تكتبها أنت.
+
+</div>
+
+```rust
+use turevia::messages::Messages;
+use turevia::validation::{Code, DateOrder, DateStyle, Direction, Error, Locale, NumberStyle};
+
+const GERMAN: Locale = Locale {
+    id: "de",
+    direction: Direction::LeftToRight,
+    numbers: NumberStyle { decimal: ',', group: '.' },
+    dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+};
+const MESSAGES: Messages = Messages {
+    required: "Bitte ausfüllen.",
+    ..Messages::ENGLISH
+};
+
+assert_eq!(MESSAGES.text(&Error::new(Code::Required), &GERMAN).unwrap(), "Bitte ausfüllen.");
+
+let taken = Error::new(Code::Custom("name_taken"));
+assert_eq!(taken.code.id(), "name_taken");
+assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
+```
+
+<div dir="rtl">
+
+## القواعد
+
+| القاعدة | ما تقبله | ما تعطيه |
+| --- | --- | --- |
+| `TextRule` | نص يقع عدد أحرفه بين الحدّين الأدنى والأقصى | النص دون مسافات في أوله وآخره |
+| `EmailRule` | عنوان لا يزيد على 254 حرفًا وفي نطاقه نقطة | العنوان كما كُتب |
+| `PhoneRule` | رقم مع رمز البلد، ومن دونه يُعدّ رقمًا تركيًا | `+903120000000` |
+| `IdentityNumberRule` | رقم هوية تركي من 11 رقمًا يتوافق آخر رقمين فيه مع بقية الأرقام | 11 رقمًا |
+| `NumberRule` | رقم مكتوب بعلامات اللغة | عدد صحيح يشمل المنازل العشرية |
+| `DateRule` | يوم موجود في التقويم، وسنته من أربعة أرقام | السنة والشهر واليوم |
+
+تُقرأ الأرقام العربية المشرقية والفارسية في الأعداد والتواريخ وأرقام الهاتف والهوية.
+
+## رموز الخطأ
+
+| الرمز | السبب |
+| --- | --- |
+| `required` | حقل مطلوب فارغ |
+| `too_short`، `too_long` | النص قصير أو طويل |
+| `invalid_email`، `invalid_phone`، `invalid_identity_number` | العنوان أو الرقم مكتوب بشكل غير صحيح |
+| `invalid_number` | الرقم لا يتبع طريقة الكتابة في هذه اللغة |
+| `too_small`، `too_large` | الرقم خارج الحدود |
+| `invalid_date` | اليوم غير موجود أو مكتوب بشكل غير صحيح |
+| `too_early`، `too_late` | التاريخ خارج الحدود |
+
+قد تضيف الإصدارات الجديدة رموزًا أخرى، لذلك أبقِ الفرع `_` عند استخدام `match`.
+
+## الحدود
+
+- يُفحص الشكل فقط، ولا يمكن معرفة ما إذا كان العنوان أو الرقم أو الشخص موجودًا فعلًا.
+- يجب أن يفحص الخادم أيضًا القيم التي تصله.
+- خارج تركيا وأمريكا الشمالية يُفحص طول رقم الهاتف فقط. الأرقام القصيرة مثل 112 غير مقبولة.
+- الرقم المكتوب بعلامات لغة أخرى يُرفض ولا يُحوَّل. في التركية تعني `1.234` ألفًا ومئتين وأربعة وثلاثين.
+
+</div>

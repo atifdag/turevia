@@ -1,0 +1,160 @@
+# Validation
+
+Reads what someone typed into a form field, turns it into the value you store, and tells you why when it is wrong. It draws nothing, so the same code runs on servers, desktops, phones and in browsers.
+
+## Install
+
+```toml
+[dependencies]
+turevia = { git = "https://github.com/atifdag/turevia", features = ["messages"] }
+```
+
+If you only need the rules, write `validation` instead of `messages`. Neither brings in third-party packages.
+
+## Read a value
+
+Every rule has a `read` method. An empty field is not an error; it returns `Ok(None)`.
+
+```rust
+use turevia::validation::{Code, Locale, PhoneRule, Rule};
+
+let locale = Locale::TURKISH;
+assert_eq!(PhoneRule.read(&locale, "0312 000 00 00"), Ok(Some("+903120000000".to_owned())));
+
+let error = PhoneRule.read(&locale, "0312").unwrap_err();
+assert_eq!(error.code, Code::InvalidPhone);
+assert_eq!(error.code.id(), "invalid_phone");
+```
+
+Numbers are stored as integers: with two decimals, `1,234.50` becomes `123450`. Limits are given the same way. Your app supplies today's date.
+
+```rust
+use turevia::validation::{Code, Date, DateRule, Limit, Locale, NumberRule, Rule};
+
+let price = NumberRule::new(2).min(0).max(1_000_000);
+assert_eq!(price.read(&Locale::TURKISH, "1.234,50"), Ok(Some(123_450)));
+assert_eq!(price.read(&Locale::ENGLISH, "1,234.50"), Ok(Some(123_450)));
+
+let today = Date::new(2026, 12, 25).unwrap();
+let birthday = DateRule::new().last(today);
+let error = birthday.read(&Locale::TURKISH, "26.12.2026").unwrap_err();
+assert_eq!(error.code, Code::TooLate);
+assert_eq!(error.limit, Some(Limit::Date(today)));
+```
+
+## Required fields
+
+```rust
+use turevia::validation::{Code, EmailRule, Error, Locale, Rule, require};
+
+fn email(text: &str) -> Result<String, Error> {
+    require(EmailRule.read(&Locale::TURKISH, text)?)
+}
+
+assert_eq!(email("ada@example.com"), Ok("ada@example.com".to_owned()));
+assert_eq!(email("").unwrap_err().code, Code::Required);
+```
+
+## Correct while typing
+
+After each key press, `typed` gives the text the box should show and `caret` gives the cursor position. When the user leaves the field, `tidy` writes a valid value in its usual form and leaves unreadable text alone.
+
+```rust
+use turevia::validation::{Locale, PhoneRule, Rule};
+
+let locale = Locale::TURKISH;
+let (before, after, caret) = ("0312", "03125", 5);
+
+let text = PhoneRule.typed(&locale, before, after);
+assert_eq!(text, "0312 5");
+assert_eq!(PhoneRule.caret(&locale, after, caret, &text), 6);
+
+assert_eq!(PhoneRule.tidy(&locale, "0312 500 00 00"), "+90 312 500 00 00");
+```
+
+When the user switches language, `rewrite` converts numbers and dates to the new language's format.
+
+```rust
+use turevia::validation::{Locale, NumberRule, Rule};
+
+let price = NumberRule::new(2);
+assert_eq!(price.rewrite("1.234,50", &Locale::TURKISH, &Locale::ENGLISH), "1,234.50");
+```
+
+## Error messages
+
+`turevia::messages` has a ready sentence for every error in Turkish, English and Arabic. Errors never carry what the user typed.
+
+```rust
+use turevia::messages::Messages;
+use turevia::validation::{Locale, PhoneRule, Rule};
+
+let locale = Locale::TURKISH;
+let error = PhoneRule.read(&locale, "0312").unwrap_err();
+assert_eq!(
+    Messages::TURKISH.text(&error, &locale).unwrap(),
+    "Numarayı ülke ve alan koduyla yazın: +90 312 000 00 00",
+);
+```
+
+If your language setting is `tr`, `en` or `ar`, `Messages::of` finds the right sentences.
+
+## Your own sentences, language and codes
+
+You can replace any sentence, describe how another language writes numbers and dates, and add your own error codes. You write the sentences for your own codes.
+
+```rust
+use turevia::messages::Messages;
+use turevia::validation::{Code, DateOrder, DateStyle, Direction, Error, Locale, NumberStyle};
+
+const GERMAN: Locale = Locale {
+    id: "de",
+    direction: Direction::LeftToRight,
+    numbers: NumberStyle { decimal: ',', group: '.' },
+    dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+};
+const MESSAGES: Messages = Messages {
+    required: "Bitte ausfüllen.",
+    ..Messages::ENGLISH
+};
+
+assert_eq!(MESSAGES.text(&Error::new(Code::Required), &GERMAN).unwrap(), "Bitte ausfüllen.");
+
+let taken = Error::new(Code::Custom("name_taken"));
+assert_eq!(taken.code.id(), "name_taken");
+assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
+```
+
+## Rules
+
+| Rule | Accepts | Gives |
+| --- | --- | --- |
+| `TextRule` | Text between the minimum and maximum number of characters | Text without leading and trailing spaces |
+| `EmailRule` | An address of up to 254 characters with a dot in its domain | The address as typed |
+| `PhoneRule` | A number with its country code; without one it is treated as Turkish | `+903120000000` |
+| `IdentityNumberRule` | An 11-digit Turkish ID number whose last two digits match the rest | 11 digits |
+| `NumberRule` | A number written with the language's marks | An integer that includes the decimals |
+| `DateRule` | A day that exists, with a four-digit year | Year, month and day |
+
+Arabic and Persian digits are read in numbers, dates, phone numbers and ID numbers.
+
+## Error codes
+
+| Code | Reason |
+| --- | --- |
+| `required` | A required field is empty |
+| `too_short`, `too_long` | The text is too short or too long |
+| `invalid_email`, `invalid_phone`, `invalid_identity_number` | The address or number is not written correctly |
+| `invalid_number` | The number does not follow this language's format |
+| `too_small`, `too_large` | The number is outside its limits |
+| `invalid_date` | The day does not exist or is not written correctly |
+| `too_early`, `too_late` | The date is outside its limits |
+
+New versions may add codes. Keep a `_` arm when you `match` on them.
+
+## Limits
+
+- Only the format is checked. The rules cannot know whether an address, number or person exists.
+- Your server must check the values it receives as well.
+- Outside Turkey and North America, only the length of a phone number is checked. Short numbers such as 112 are refused.
+- A number written with another language's marks is refused, not converted. In Turkish, `1.234` is one thousand two hundred and thirty-four.
