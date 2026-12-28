@@ -4,9 +4,9 @@
 | --- | --- | --- |
 | Web | Leptos; tarayıcıda ve sunucuda | Chrome, Firefox ve Safari |
 | Windows | Iced | Windows 11 |
-| macOS | Iced | Apple işlemcili Mac |
+| macOS | Iced | macOS'in güncel sürümü |
 | Linux | Iced | Ubuntu; GNOME ve KDE |
-| Android | Jetpack Compose, UniFFI | Android 11 ve üstü; ARM telefon ve Intel tabanlı sanal telefon |
+| Android | Jetpack Compose, UniFFI | Android 11 ve üstü; telefon ve sanal telefon |
 | iPhone | SwiftUI, UniFFI | Sanal telefon ve gerçek iPhone |
 
 ## Durum
@@ -20,10 +20,10 @@ Dört durum vardır: denendi, yalnızca derlendi, denenmedi, çalışan parças�
 
 ## Deneme
 
-- **Otomatik:** Derleme ve testler `sh tools/check.sh` ile her sistemin kendisinde çalışır. Windows bilgisayarında Linux denetimi WSL içindeki Ubuntu'da yapılır; başka bir dağıtım veya boş bir ortam gerekirse Docker kullanılır. macOS ve iPhone denetimini proje sahibi kendi Mac'inde başlatır; her grubun sonunda bir kez yeterlidir.
-- **Elle:** Ekran okuyucuyu, macOS'i, Linux'u ve gerçek telefonları proje sahibi hazır bir adım listesiyle dener. Her grubun sonunda o grubun listesi verilir. Ekran okuyucular Windows Ekran Okuyucusu, VoiceOver, Orca ve TalkBack'tir.
+- **Otomatik:** Derleme ve testler `sh tools/check.sh` ile her sistemin kendisinde çalışır. macOS ve iPhone denetimi Mac gerektirir; her grubun sonunda bir kez yapılır.
+- **Elle:** Ekran okuyucu, gerçek pencere ve gerçek telefon, her grubun sonunda hazır bir adım listesiyle denenir. Ekran okuyucular Windows Ekran Okuyucusu, VoiceOver, Orca ve TalkBack'tir.
 
-Sonuçlar kullanılan sürümlerle birlikte bu belgeye yazılır. Sürüm, bütün denemeler geçince yayımlanır.
+Sonuçlar işletim sisteminin sürümüyle birlikte bu belgeye yazılır; deneyenin adı ve bilgisayarının bilgileri yazılmaz. Sürüm, bütün denemeler geçince yayımlanır.
 
 ## Telefon uygulaması kurmak
 

@@ -14,7 +14,7 @@ Sürüm, altı grubun hepsi bütün platformlarda bitince yayımlanır. Sıra ş
 - [ ] **Hazır ekranlar:** Takvim, iş panosu, yazışma, e-posta, notlar, zaman çizelgesi, kişiler, tanıtım sayfaları, kod düzenleyicisi ve konsol.
 - [ ] **Yayın hazırlığı:** Son denemeler, sürüm notları, yayın provası ve paket adlarının boş olduğunun kontrolü. crates.io'da yayın ayrı bir onayla ve proje sahibinin hesabıyla yapılır.
 
-Bir grup şu dört koşulla biter: kuralları geliştirme belgesinde yazar; parçaları bütün platformlarda çalışır ve denetimlerden geçer; kitabı üç dilde ve örnek uygulamadaki bölümü hazırdır; proje sahibi deneme listesini almıştır.
+Bir grup şu dört koşulla biter: kuralları geliştirme belgesinde yazar; parçaları bütün platformlarda çalışır ve denetimlerden geçer; kitabı üç dilde ve örnek uygulamadaki bölümü hazırdır; elle deneme listesi yazılmıştır.
 
 Her grubun ayrıntılı görev planı `doc/plans/` klasöründedir ve önceki grup bitince yazılır. Biten plan dosyası silinir.
 

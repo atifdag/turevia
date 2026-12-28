@@ -36,6 +36,7 @@ Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sır
 - Kod açıklamaları, README ve `doc/devbook` sade Türkçeyle, Türkçe karakterlerle yazılır. Gereksiz teknik terim kullanılmaz.
 - Koddaki adlar, dosya ve klasör adları İngilizcedir.
 - Kod açıklaması nedeni ve sınırı anlatır, koddan anlaşılanı yinelemez. Tek başına okunur; belgeye, konuşmaya veya iş listesine gönderme yapmaz.
+- Depoya kişiye veya bilgisayara ait bilgi girmez: kullanıcı ve bilgisayar adı, yerel yol, e-posta, telefon, cihaz adı. Örnekler uydurmadır; e-posta örneği `example.com` veya `ornek.com` alan adını kullanır.
 - Emoji hiçbir yerde kullanılmaz.
 - `doc/devbook` ve README yalnız geçerli kuralı anlatır. “Şimdilik”, “ileride”, “eskiden” gibi zaman anlatan sözler ve yapılacak işler oraya yazılmaz. Verilmiş önemli bir kararın gerekçesi `doc/devbook/decisions` klasöründe kendi dosyasında durur.
 - Yeni veya değişen davranış önce ilgili belgeye yazılır, kod ve testler ona göre hazırlanır. Belge ile kod aynı işte biter.
