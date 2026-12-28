@@ -8,7 +8,7 @@
 | Tekrar etmeme (DRY) | Ekran her platformda ayrı çizilir. Doğrulama ve form davranışı ekran koduna yazılmaz. |
 | Açık sorumluluklar (SOLID) | Her paketin tek görevi vardır. Bağımlılık hep ekrandan kurala doğrudur; kural ekranı bilmez. |
 
-Bugün aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ortak bir paket, en az iki kullanıcısı varsa açılır.
+Aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ortak bir paket, en az iki kullanıcısı varsa açılır.
 
 ## Çözüm seçmek
 
@@ -38,7 +38,7 @@ Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sır
 - Kod açıklaması nedeni ve sınırı anlatır, koddan anlaşılanı yinelemez. Tek başına okunur; belgeye, konuşmaya veya iş listesine gönderme yapmaz.
 - Depoya kişiye veya bilgisayara ait bilgi girmez: kullanıcı ve bilgisayar adı, yerel yol, e-posta, telefon, cihaz adı. Örnekler uydurmadır; e-posta örneği `example.com` veya `ornek.com` alan adını kullanır.
 - Emoji hiçbir yerde kullanılmaz.
-- `doc/devbook` ve README yalnız geçerli kuralı anlatır. “Şimdilik”, “ileride”, “eskiden” gibi zaman anlatan sözler ve yapılacak işler oraya yazılmaz. README'deki bölüm tablosu bunun tek istisnasıdır: her bölümün kullanılabilir, geliştiriliyor veya sırada olduğunu yazar ve bölüm bitince güncellenir. Verilmiş önemli bir kararın gerekçesi `doc/devbook/decisions` klasöründe kendi dosyasında durur.
+- Kanonik belgeler README, `doc/devbook` ve `doc/userbook` dosyalarıdır; yalnız geçerli kuralı ve kapsamı anlatır. Durum bildirmezler: “geliştiriliyor”, “sırada”, “denendi”, “henüz yok”, “şimdilik”, “ileride” gibi sözler, durum tabloları ve yapılacak işler oraya yazılmaz. Durum ve açık işler `doc/PLAN.md` dosyasında, yapılanlar değişiklik listesindedir. Verilmiş önemli bir kararın gerekçesi `doc/devbook/decisions` klasöründe kendi dosyasında durur.
 - Yeni veya değişen davranış önce ilgili belgeye yazılır, kod ve testler ona göre hazırlanır. Belge ile kod aynı işte biter.
 - Her sürümde değişenler [CHANGELOG](../../CHANGELOG.md) dosyasına, değişiklikle aynı işte yazılır.
 - `doc/userbook` Türkçe, İngilizce ve Arapçadır. Kaynak metin Türkçedir. Bir özellik değiştiğinde üç dil aynı işte güncellenir; kitap güncellenmeden özellik bitmiş sayılmaz.

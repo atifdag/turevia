@@ -10,25 +10,22 @@ Turevia, Rust ile web, masaüstü ve telefon uygulaması geliştirenler için a�
 - **Herkes için kullanım:** Her parça klavyeyle, ekran okuyucuyla ve büyütülmüş yazıyla kullanılır.
 - **Parça parça kurulum:** Yalnız gereken paket eklenir. Doğrulama isteyen bir servis ekran kütüphanesi indirmez.
 
-## Bölümler ve durumları
+## Bölümler
 
-İlk sürüm bütün bölümleri içerir.
-
-| Bölüm | İçindekiler | Durum |
-| --- | --- | --- |
-| Temel | Temalar, yazı tipi, simgeler, ölçüler, cam etkisi, düğme, klavye ve ekran okuyucu altyapısı | Geliştiriliyor |
-| Form | Doğrulama kuralları ve hata cümleleri | Kullanılabilir |
-| Form | Metin, sayı, tarih, seçim, renk ve dosya alanları, adım adım form | Sırada |
-| Geri bildirim | Bildirim, onay penceresi, uyarı, ilerleme, rozet | Sırada |
-| Veri | Tablo, filtre, arama, ağaç, grafik, özet kartları, hesap tablosu, Excel ve PDF'e aktarma | Sırada |
-| Uygulama çerçevesi | Gezinme, paneller, menüler, komut paleti, kısayollar, ayarlar, giriş ekranı | Sırada |
-| Hazır ekranlar | Takvim, iş panosu, yazışma, e-posta, notlar, zaman çizelgesi, kişiler, tanıtım sayfaları, kod düzenleyicisi | Sırada |
+| Bölüm | İçindekiler |
+| --- | --- |
+| Temel | Temalar, yazı tipi, simgeler, ölçüler, cam etkisi, düğme, klavye ve ekran okuyucu altyapısı |
+| Form | Doğrulama, hata cümleleri, metin, sayı, tarih, seçim, renk ve dosya alanları, adım adım form |
+| Geri bildirim | Bildirim, onay penceresi, uyarı, ilerleme, rozet |
+| Veri | Tablo, filtre, arama, ağaç, grafik, özet kartları, hesap tablosu, Excel ve PDF'e aktarma |
+| Uygulama çerçevesi | Gezinme, paneller, menüler, komut paleti, kısayollar, ayarlar, giriş ekranı |
+| Hazır ekranlar | Takvim, iş panosu, yazışma, e-posta, notlar, zaman çizelgesi, kişiler, tanıtım sayfaları, kod düzenleyicisi |
 
 Parçaların tam listesi [geliştirme belgelerindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/components.md).
 
 ## Örnek
 
-Kullanılabilir bölümden bir örnek: telefon numarasını okumak ve hatayı Türkçe anlatmak.
+Telefon numarasını okumak ve hatayı Türkçe anlatmak:
 
 ```toml
 [dependencies]
@@ -51,7 +48,7 @@ assert_eq!(
 assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(), "required");
 ```
 
-## Kullanılabilen paketler
+## Paketler
 
 | Paket | Görevi |
 | --- | --- |
@@ -59,12 +56,13 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | `turevia-validation` | Metin, e-posta, telefon, T.C. kimlik numarası, sayı ve tarih kuralları; hata kodları |
 | `turevia-messages` | Türkçe, İngilizce ve Arapça hazır hata cümleleri |
 
-Bu paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Her platformun deneme durumu [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
+Bu paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Platformların koşulları [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
 
 ## Belgeler
 
 - [Kullanım kitabı](https://github.com/atifdag/turevia/blob/main/doc/userbook/tr/README.md)
 - [Geliştirme belgeleri](https://github.com/atifdag/turevia/blob/main/doc/devbook/README.md)
+- [Açık işler](https://github.com/atifdag/turevia/blob/main/doc/PLAN.md)
 - [Değişiklik listesi](https://github.com/atifdag/turevia/blob/main/CHANGELOG.md)
 - [Katkı](https://github.com/atifdag/turevia/blob/main/CONTRIBUTING.md) ve [güvenlik açığı bildirme](https://github.com/atifdag/turevia/blob/main/SECURITY.md)
 

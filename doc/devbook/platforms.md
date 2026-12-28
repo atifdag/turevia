@@ -1,6 +1,6 @@
 # Platformlar
 
-| Platform | Ekran kütüphanesi | Desteklenmesi için denendiği yer |
+| Platform | Ekran kütüphanesi | Deneme yeri |
 | --- | --- | --- |
 | Web | Leptos; tarayıcıda ve sunucuda | Chrome, Firefox ve Safari |
 | Windows | Iced | Windows 11 |
@@ -9,21 +9,12 @@
 | Android | Jetpack Compose, UniFFI | Android 11 ve üstü; telefon ve sanal telefon |
 | iPhone | SwiftUI, UniFFI | Sanal telefon ve gerçek iPhone |
 
-## Durum
-
-Dört durum vardır: denendi, yalnızca derlendi, denenmedi, çalışan parçası yok. Denenmemiş platform için “denendi” yazılmaz.
-
-| Bölüm | Windows | macOS | Linux | Web | Android | iPhone |
-| --- | --- | --- | --- | --- | --- | --- |
-| Kurallar ve hata cümleleri | Denendi | Denenmedi | Denendi (Ubuntu 24.04) | Yalnızca derlendi | Denenmedi | Denenmedi |
-| Ekran parçaları | Yok | Yok | Yok | Yok | Yok | Yok |
-
 ## Deneme
 
 - **Otomatik:** Derleme ve testler `sh tools/check.sh` ile her sistemin kendisinde çalışır. macOS ve iPhone denetimi Mac gerektirir; her grubun sonunda bir kez yapılır.
 - **Elle:** Ekran okuyucu, gerçek pencere ve gerçek telefon, her grubun sonunda hazır bir adım listesiyle denenir. Ekran okuyucular Windows Ekran Okuyucusu, VoiceOver, Orca ve TalkBack'tir.
 
-Sonuçlar işletim sisteminin sürümüyle birlikte bu belgeye yazılır; deneyenin adı ve bilgisayarının bilgileri yazılmaz. Sürüm, bütün denemeler geçince yayımlanır.
+Sürüm, bütün denemeler geçince yayımlanır. Denenen işletim sistemlerinin sürümleri o sürümün değişiklik listesine yazılır; deneyenin adı ve bilgisayarının bilgileri yazılmaz.
 
 ## Telefon uygulaması kurmak
 

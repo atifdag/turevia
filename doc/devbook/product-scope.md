@@ -15,7 +15,7 @@ Benzer kütüphanelerden farkı dört noktadadır:
 
 ## Kapsam
 
-İlk sürüm altı grubun hepsini, bütün platformlarda içerir. Gruplar tamamlanmadan sürüm yayımlanmaz.
+Turevia altı grubun hepsini bütün platformlarda içerir.
 
 | Grup | İçindekiler |
 | --- | --- |

@@ -20,6 +20,7 @@ Her grubun ayrıntılı görev planı `doc/plans/` klasöründedir ve önceki gr
 
 ## Doğrulamada kalan küçük işler
 
+- [ ] Doğrulama kurallarının ve hata cümlelerinin macOS'te, tarayıcıda, Android'de ve iPhone'da denenmesi. Windows'ta ve Ubuntu'da denendi, WebAssembly için yalnız derlendi.
 - [ ] Hint alfabesindeki alan adları e-posta adresinde reddediliyor.
 - [ ] `U+2800` ve `U+1160` gibi boş görünen birkaç karakter dolu sayılıyor.
 - [ ] E-posta kutusuna yapıştırılan yazının ortasındaki boşluk atılınca iki sözcük birleşiyor.

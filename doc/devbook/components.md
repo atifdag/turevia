@@ -17,7 +17,7 @@
 
 | Parça | Bulunduğu yer |
 | --- | --- |
-| Düğme, simgeli düğme, ikili düğme, yan yana seçim düğmesi | Her yerde |
+| Düğme, simgeli düğme, yan yana seçim düğmesi | Her yerde |
 | Simge, ayırma çizgisi, kart, kaydırma alanı, ipucu | Her yerde |
 | Cam etkisi | Web, Windows 11, macOS; iPhone kendi camını kullanır. Öteki yerlerde zemin opaktır. |
 
@@ -55,7 +55,7 @@
 
 | Parça | Bulunduğu yer |
 | --- | --- |
-| Gezinme, sayfa başlığı, sekmeler, açılıp kapanan bölüm, menü | Her yerde |
+| Gezinme, sayfa başlığı, sekmeler, açılıp kapanan bölüm, menü, ikili düğme | Her yerde |
 | Yan ve alt paneller, durum çubuğu, komut paleti, kısayollar | Web ve bilgisayar |
 | Sağ tık menüsü; telefonda basılı tutunca açılır | Her yerde |
 | Pencere başlığı ve pencere düğmeleri | Bilgisayar |
