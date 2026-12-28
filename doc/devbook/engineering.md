@@ -54,7 +54,7 @@ Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sır
 - Geliştirme belgeleri gereken bilgiyi kendileri taşır, kullanana yazılan belgeye dayanmaz.
 - README yalnız depo kökünde bulunur; iç klasörlerin giriş sayfası `index.md` adını taşır.
 - README'nin başında İngilizce ve Arapça kitabın bağlantısı bulunur.
-- Kitaptaki Rust örnekleri testlerle birlikte derlenir. Örnekte ekranda görünen veya ekran okuyucuda okunan her yazı seçili dilden alınır; tek dilde sabit etiket yazılmaz.
+- Kitaptaki Rust ve Kotlin örnekleri testlerle birlikte derlenir. Uygulamanın kendi paketini kuran örnek `ignore` ile yazılır; aynı kod örnek uygulamada derlenir. Örnekte ekranda görünen veya ekran okuyucuda okunan her yazı seçili dilden alınır; tek dilde sabit etiket yazılmaz.
 
 ## Denetimler
 
@@ -67,7 +67,7 @@ Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır. Windows, macOS ve Linu
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.
 - Web parçalarının Chrome'da test edilmesi, sunucuda ve tarayıcıda aynı HTML'i vermesi.
 - Masaüstü parçalarının Windows, macOS ve Linux'ta derlenip test edilmesi.
-- Android ve iPhone kitaplıklarının ve örneklerinin derlenmesi.
+- Android ve iPhone kitaplıklarının ve örneklerinin derlenmesi, parçaların telefonda veya sanal telefonda test edilmesi. Telefon gerektirdiği için ayrı komuttur: `sh tools/check.sh android`.
 
 Betik sorun yoksa `0`, kurala uymayan bir yer varsa `1`, gereken bir araç eksikse `2` döndürür. Tamamlanamayan denetim geçmiş sayılmaz.
 

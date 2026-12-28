@@ -61,8 +61,11 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | `turevia-fonts` | Temaların yazı tipleri: Turevia Sans ve Turevia Serif |
 | `turevia-web` | Leptos ile yazılan web parçaları |
 | `turevia-desktop` | Iced ile yazılan masaüstü parçaları; klavye ve ekran okuyucu bağı |
+| `turevia-mobile` | Kuralları ve yazıları UniFFI ile Kotlin'e ve Swift'e açan köprü; depodan kullanılır |
 
-`turevia-web` ve `turevia-desktop` dışındaki paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Platformların koşulları [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
+Android parçaları Jetpack Compose ile yazılmıştır ve [`src/android`](https://github.com/atifdag/turevia/blob/main/src/android) klasöründedir.
+
+`turevia-web`, `turevia-desktop` ve `turevia-mobile` dışındaki paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Platformların koşulları [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
 
 ## Belgeler
 

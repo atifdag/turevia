@@ -4,7 +4,7 @@
 
 use std::fmt::Write;
 
-use crate::{Color, GLASS_COVER, HOVER, Icon, PRESS, Theme, size};
+use crate::{ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS, Theme, size};
 
 /// Web'in değişkenleri. Tema `data-theme`, görünüm `data-look` özelliğinden okunur.
 ///
@@ -61,7 +61,7 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     for (name, _) in Theme::TUREVIA.light.named() {
         let _ = writeln!(out, "    val {}: Color,", camel(name));
     }
-    out.push_str(")\n\nenum class TureviaThemeId(val id: String, val font: String?, val light: TureviaColors, val dark: TureviaColors) {\n");
+    out.push_str(")\n\nenum class TureviaTheme(val id: String, val font: String?, val light: TureviaColors, val dark: TureviaColors) {\n");
     for theme in themes {
         checked(theme);
         let font = theme
@@ -92,7 +92,28 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     }
     let _ = writeln!(
         out,
-        "}}\n\nenum class TureviaIcon(val id: String, val path: String, val turns: Boolean) {{"
+        "}}\n\ninternal const val HOVER = {HOVER}f\ninternal const val PRESS = {PRESS}f\n\nenum class TureviaLook(val id: String) {{"
+    );
+    for look in Look::ALL {
+        let _ = writeln!(out, "    {}(\"{}\"),", pascal(look.id()), look.id());
+    }
+    out.push_str("}\n\nenum class TureviaButtonKind(\n    val id: String,\n    internal val text: (TureviaColors) -> Color,\n    internal val ground: ((TureviaColors) -> Color)?,\n    internal val border: ((TureviaColors) -> Color)?,\n) {\n");
+    for kind in ButtonKind::ALL {
+        let role = |name: Option<&str>| {
+            name.map_or("null".to_owned(), |name| {
+                format!("{{ it.{} }}", camel(name))
+            })
+        };
+        let [text, ground, border] = button_roles(kind).map(role);
+        let _ = writeln!(
+            out,
+            "    {}(\"{}\", {text}, {ground}, {border}),",
+            pascal(kind.id()),
+            kind.id()
+        );
+    }
+    out.push_str(
+        "}\n\nenum class TureviaIcon(val id: String, internal val path: String, internal val turns: Boolean) {\n",
     );
     for icon in Icon::ALL {
         let _ = writeln!(
@@ -106,7 +127,7 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     }
     let _ = writeln!(
         out,
-        "    ;\n\n    companion object {{\n        const val STROKE = {}f\n    }}\n}}",
+        "    ;\n\n    companion object {{\n        internal const val STROKE = {}f\n    }}\n}}",
         Icon::STROKE
     );
     out
@@ -205,6 +226,18 @@ fn checked(theme: &Theme) {
     );
 }
 
+/// Düğmenin yazısında, zemininde ve çerçevesinde kullanılan renklerin görevleri.
+fn button_roles(kind: ButtonKind) -> [Option<&'static str>; 3] {
+    let probe = Colors::distinct();
+    let colors = kind.colors(&probe);
+    [Some(colors.text), colors.ground, colors.border].map(|color| {
+        let mut named = probe.named().into_iter();
+        named
+            .find(|(_, one)| Some(*one) == color)
+            .map(|(name, _)| name)
+    })
+}
+
 fn dashed(name: &str) -> String {
     name.replace('_', "-")
 }
@@ -215,7 +248,10 @@ fn pascal(name: &str) -> String {
         .collect()
 }
 
-fn camel(name: &str) -> String {
+/// Alanın Kotlin ve Swift'teki adı: `on_accent`, `onAccent` olur.
+#[doc(hidden)]
+#[must_use]
+pub fn camel(name: &str) -> String {
     let name = pascal(name);
     name[..1].to_ascii_lowercase() + &name[1..]
 }
@@ -241,6 +277,8 @@ mod tests {
         let kotlin = kotlin(&themes, "com.example");
         assert!(kotlin.contains("    MyShop(\n        \"my-shop\", null,"));
         assert!(kotlin.contains("onAccent = Color(0xFF010203)"));
+        assert!(kotlin.contains("    Primary(\"primary\", { it.onAccent }, { it.accent }, null),"));
+        assert!(kotlin.contains("    Quiet(\"quiet\", { it.text }, null, null),"));
 
         let swift = swift(&themes);
         assert!(swift.contains("case myShop = \"my-shop\""));

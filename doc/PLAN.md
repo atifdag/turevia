@@ -6,7 +6,7 @@ Bu liste yalnız açık işleri tutar. Biten iş aynı commit'te buradan silinir
 
 Sürüm altı grubun hepsi bitince yayımlanır.
 
-- [ ] [Temel](devbook/components.md#temel): Android ve iPhone parçaları ile örnek uygulamaları; masaüstü parçalarının macOS'te ve ekran okuyucuyla denenmesi
+- [ ] [Temel](devbook/components.md#temel): iPhone parçaları ve örnek uygulaması; masaüstü parçalarının macOS'te, masaüstü ve Android parçalarının ekran okuyucuyla, Android parçalarının gerçek telefonda denenmesi
 - [ ] [Form](devbook/components.md#form)
 - [ ] [Geri bildirim](devbook/components.md#geri-bildirim). Veriden öncedir; kayıt silmek onay ve bildirim ister.
 - [ ] [Veri](devbook/components.md#veri)

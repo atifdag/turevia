@@ -1,0 +1,17 @@
+[package]
+name = "turevia-mobile"
+description = "Turevia kurallarını Kotlin'e ve Swift'e açan köprü"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+turevia-locale.workspace = true
+turevia-messages.workspace = true
+# Bu özellik kapalıyken üretilen Kotlin ve Swift kodu hata vermeden boş çıkar.
+uniffi = { workspace = true, features = ["macro-scaffolding"] }
+
+[lints]
+workspace = true

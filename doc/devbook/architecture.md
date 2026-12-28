@@ -6,8 +6,8 @@
 src/turevia*/           Rust paketleri
 src/android/            Kotlin ekran parçaları
 src/ios/                Swift ekran parçaları
-examples/gallery/       örnek uygulama: ortak bölüm, web, desktop, android, ios
-tools/                  denetim ve derleme betikleri, kitap örneklerini derleyen paket
+examples/gallery/       örnek uygulama: common, web, desktop, mobile (telefonların Rust bölümü), android, ios
+tools/                  denetim ve derleme betikleri, telefon hazırlığı, kitap örneklerini derleyen paket
 doc/devbook/            geliştirme belgeleri, Türkçe
 doc/userbook/           kullanım kitabı: tr, en, ar
 ```
@@ -43,11 +43,11 @@ Seçme, sıralama, taşıma, grafiği yerleştirme ve bir tuşun ne yapacağı g
 | `turevia-fonts` | Açık lisanslı yazı tipi dosyalarını taşır | Yok | crates.io |
 | `turevia-web` | Leptos ile yazılan ekran parçaları | Kurallar, davranış, görünüm | crates.io |
 | `turevia-desktop` | Iced ile yazılan ekran parçaları | Kurallar, davranış, görünüm | crates.io |
-| `turevia-mobile` | UniFFI ile kuralları ve davranışı Kotlin'e ve Swift'e açar | Kurallar, davranış | Yayımlanmaz |
+| `turevia-mobile` | UniFFI ile kuralları, yazıları ve davranışı Kotlin'e ve Swift'e açar | Kurallar, davranış | Yayımlanmaz |
 | `turevia` | Paketleri özellik adıyla açar; kendi kodu yoktur | Seçilenler | crates.io |
 
 - Kurallar katmanı, `form`, `data`, `shell`, `screens` ve `theme` başka üreticinin paketine bağlı değildir. `export` yalnız dosya biçimlerinin gerektirdiği paketleri kullanır.
-- Leptos'a yalnız `turevia-web`, Iced'e yalnız `turevia-desktop`, UniFFI'ye yalnız `turevia-mobile` bağlıdır.
+- Leptos'a yalnız `turevia-web`, Iced'e yalnız `turevia-desktop`, UniFFI'ye yalnız `turevia-mobile` ve onun kodunu üreten `tools/phone` bağlıdır.
 - Yazı tipi dosyaları büyüktür ve kendi lisansını taşır; bu yüzden ayrı pakettedir ve istemeyen uygulamaya inmez.
 
 ## Giriş paketi

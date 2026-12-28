@@ -13,14 +13,16 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `turevia-fonts`: temaların yazı tipleri, TTF ve WOFF2: Turevia Sans ve Turevia Serif. İkisinde de Latin ve Arapça harfler, eşit genişlikte rakamlar ve ₺ vardır; `tools/fonts/build.py` onları açık lisanslı kaynaklardan üretir.
 - `turevia-web`: Leptos ile düğme, simgeli düğme, yan yana seçim düğmesi, ipucu, kart, cam çubuk, ayırma çizgisi, kaydırma alanı ve simge. Aynı kaynak sunucuda ve tarayıcıda çizilir.
 - `turevia-desktop`: Iced ile aynı parçalar; Tab ile gezinme, ekran okuyucu bağı, yazı boyutu ve hareket ayarları, Windows 11 ve macOS'te cam zemin.
+- Android: Jetpack Compose ile aynı parçalar. Kurallar, hazır sözler ve uygulamanın çeviri dosyaları `turevia-mobile` köprüsüyle Rust'tan gelir; `tools/phone` Kotlin kodunu, temaları ve kitaplığı tek komutla hazırlar.
 - Arayüz, uygulama dil vermezse işletim sisteminin veya tarayıcının dilinde açılır; o dil hazır değilse İngilizce kullanılır.
-- `examples/gallery`: örnek uygulamanın web ve masaüstü sürümleri.
+- `examples/gallery`: örnek uygulamanın web, masaüstü ve Android sürümleri.
 - `turevia`: her paketi kendi adındaki özellikle açan giriş paketi.
 - `tools/check.sh`: biçim, uyarı, test, kitap, özellik, lisans ve belge kurallarının denetimi.
-- Üç dilde kullanım kitabının dil, görünüm, doğrulama, web ve masaüstü sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
+- Üç dilde kullanım kitabının dil, görünüm, doğrulama, web, masaüstü ve Android sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
 
 ### Denenen sistemler
 
 - Doğrulama kuralları ve hata cümleleri: Windows 11 ve Ubuntu 24.04.
 - Web parçaları: Chrome.
 - Masaüstü parçaları: Windows 11, gerçek pencerede; Ubuntu 24.04, penceresiz testlerle.
+- Android parçaları: Android 16, sanal telefonda; dokunma ve klavyeyle.

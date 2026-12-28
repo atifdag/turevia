@@ -25,6 +25,16 @@ macro_rules! colors {
                 [$((stringify!($name), self.$name),)*]
             }
 
+            /// Her görevi ayrı renkte olan, yalnız görevleri ayırt etmeye yarayan renkler.
+            pub(crate) fn distinct() -> Self {
+                let mut count = 0;
+                let mut next = || {
+                    count += 1;
+                    Color { red: count, ..Color::BLACK }
+                };
+                Self { $($name: next(),)* }
+            }
+
             const COUNT: usize = [$(stringify!($name),)*].len();
         }
     };

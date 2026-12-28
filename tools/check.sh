@@ -48,8 +48,8 @@ lint() {
     run env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --exclude gallery-web --all-features --no-deps --locked
 }
 
-rust_blocks() {
-    awk '/^```rust$/ { on = 1 } on { print } /^```$/ { on = 0 }' "$1"
+code_blocks() {
+    awk '/^```(rust|kotlin)/ { on = 1 } on { print } /^```$/ { on = 0 }' "$1"
 }
 
 # Üç dilin kitabında aynı sayfalar ve aynı kod bulunur; çevirisi unutulan sayfa burada görünür.
@@ -62,7 +62,7 @@ book() {
             exit 1
         }
         for page in $pages; do
-            [ "$(rust_blocks "doc/userbook/$language/$page")" = "$(rust_blocks "doc/userbook/tr/$page")" ] || {
+            [ "$(code_blocks "doc/userbook/$language/$page")" = "$(code_blocks "doc/userbook/tr/$page")" ] || {
                 echo "doc/userbook/$language/$page örnekleri Türkçe kitapla aynı değil" >&2
                 exit 1
             }
@@ -115,6 +115,33 @@ web() {
     run node tools/browser/gallery.mjs "$pages" "$program"
 }
 
+# Kitaptaki her Kotlin örneğini ayrı dosyaya yazar.
+kotlin_book() {
+    rm -f "$1"/*.kt
+    mkdir -p "$1" || exit 1
+    cp tools/book/*.kt "$1" || exit 1
+    awk -v folder="$1" '
+        /^```kotlin$/ { count++; on = 1; next }
+        /^```$/ { on = 0 }
+        on { print > (folder "/Example" count ".kt") }
+    ' doc/userbook/tr/*.md
+}
+
+# Örnek uygulamayı derler, parçaları bağlı telefonda veya sanal telefonda sınar.
+android() {
+    for tool in gradle adb; do
+        command -v "$tool" >/dev/null || missing "$tool"
+    done
+    [ -d "${ANDROID_HOME:-}" ] || missing "ANDROID_HOME klasörü"
+    [ "$(adb get-state 2>/dev/null)" = device ] || missing "bağlı bir Android telefonu veya açık bir sanal telefon"
+    run cargo run -p gallery-mobile --example phone --locked -- android
+    kotlin_book target/android/book
+    cd examples/gallery/android || exit 1
+    run gradle --console=plain --quiet --project-cache-dir ../../../target/android/cache \
+        -Pturevia.book=../../../target/android/book assembleDebug :turevia:connectedDebugAndroidTest
+    cd ../../..
+}
+
 licenses() {
     for crate in src/turevia*/; do
         for file in LICENSE-MIT LICENSE-APACHE; do
@@ -137,6 +164,7 @@ case "${1:-all}" in
     features) features ;;
     licenses) licenses ;;
     web) web ;;
+    android) android ;;
     all)
         licenses
         comments
@@ -146,7 +174,7 @@ case "${1:-all}" in
         web
         ;;
     *)
-        echo "Kullanım: sh tools/check.sh [comments|lint|test|features|licenses|web]" >&2
+        echo "Kullanım: sh tools/check.sh [comments|lint|test|features|licenses|web|android]" >&2
         exit 2
         ;;
 esac

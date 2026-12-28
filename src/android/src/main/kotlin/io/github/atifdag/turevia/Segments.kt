@@ -1,0 +1,121 @@
+package io.github.atifdag.turevia
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+
+/**
+ * Yan yana duran, biri hep seçili olan seçenekler. Klavye odağı grupta bir kez durur, ok tuşları
+ * seçer.
+ *
+ * @param label ekran okuyucuda okunan adı.
+ * @param options değerler ve yazıları.
+ */
+@Composable
+fun <T> TureviaSegments(
+    label: String,
+    options: List<Pair<T, String>>,
+    selected: T,
+    modifier: Modifier = Modifier,
+    onSelect: (T) -> Unit,
+) {
+    val colors = Turevia.colors
+    val rightToLeft = Turevia.language.rightToLeft
+    val source = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(TureviaSize.controlRadius)
+    val now = options.indexOfFirst { it.first == selected }
+
+    FlowRow(
+        modifier
+            .focusRing(keyboardFocus(source), TureviaSize.controlRadius)
+            .background(colors.surface, shape)
+            .border(1.dp, colors.control, shape)
+            .semantics {
+                contentDescription = label
+                options.getOrNull(now)?.let { stateDescription = it.second }
+            }
+            .selectableGroup()
+            .onKeyEvent {
+                val step = step(it.key, rightToLeft) ?: return@onKeyEvent false
+                if (it.type == KeyEventType.KeyDown && options.isNotEmpty()) {
+                    onSelect(options[(now.coerceAtLeast(0) + step).mod(options.size)].first)
+                }
+                true
+            }
+            .focusable(interactionSource = source),
+    ) {
+        for ((value, text) in options) Segment(text, value == selected) { onSelect(value) }
+    }
+}
+
+@Composable
+private fun Segment(text: String, selected: Boolean, onSelect: () -> Unit) {
+    val colors = Turevia.colors
+    val source = remember { MutableInteractionSource() }
+    val hovered by source.collectIsHoveredAsState()
+    val ground = when {
+        selected -> colors.selected
+        hovered -> colors.surface.mix(colors.text, HOVER)
+        else -> colors.surface
+    }
+    Box(
+        Modifier
+            .focusProperties { canFocus = false }
+            .selectable(selected, source, indication = null, role = Role.RadioButton, onClick = onSelect)
+            .padding(1.dp)
+            .background(ground, RoundedCornerShape(TureviaSize.controlRadius - 1.dp))
+            .drawBehind {
+                // Seçili olan yalnız renkle değil, altındaki çizgiyle de belli olur.
+                if (selected) {
+                    val side = TureviaSize.controlRadius.toPx()
+                    val line = 3.dp.toPx()
+                    drawRect(
+                        colors.accent,
+                        Offset(side, size.height - line),
+                        Size(size.width - side * 2, line),
+                    )
+                }
+            }
+            .sizeIn(minWidth = TureviaSize.touch, minHeight = TureviaSize.touch)
+            .padding(horizontal = TureviaSize.gap * 1.5f, vertical = TureviaSize.gap),
+        Alignment.Center,
+    ) { Text(text, color = colors.text) }
+}
+
+/** Ok tuşunun kaç seçenek ilerlettiği. Sağdan sola dilde sağ ve sol yer değiştirir. */
+private fun step(key: Key, rightToLeft: Boolean): Int? = when (key) {
+    Key.DirectionDown -> 1
+    Key.DirectionUp -> -1
+    Key.DirectionRight -> if (rightToLeft) -1 else 1
+    Key.DirectionLeft -> if (rightToLeft) 1 else -1
+    else -> null
+}

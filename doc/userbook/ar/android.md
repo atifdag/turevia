@@ -1,0 +1,252 @@
+<div dir="rtl">
+
+# مكوّنات Android
+
+كُتبت مكوّنات Android باستخدام Jetpack Compose، وتعمل على Android 11 وما بعده. تبقى اللغة والترجمة وكتابة الأرقام في Rust، ويستخدمها Kotlin عبر دوال جاهزة.
+
+يحتاج جهازك إلى Rust وAndroid SDK وNDK وJDK وGradle. يشير المتغير `ANDROID_HOME` إلى مجلد SDK. أضف هدفين إلى Rust، أحدهما للهاتف الحقيقي والآخر للهاتف الافتراضي.
+
+</div>
+
+```sh
+rustup target add aarch64-linux-android x86_64-linux-android
+git clone https://github.com/atifdag/turevia
+```
+
+<div dir="rtl">
+
+في المثال التالي تقع المجلدات `turevia` و`shop-mobile` (قسم Rust) و`shop-android` (مشروع Android) جنبًا إلى جنب.
+
+## قسم Rust
+
+أنشئ حزمة Rust صغيرة. ملفات الترجمة الخاصة بك موجودة في هذه الحزمة.
+
+</div>
+
+```toml
+[package]
+name = "shop-mobile"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+turevia = { path = "../turevia/src/turevia", features = ["locale"] }
+turevia-mobile = { path = "../turevia/src/turevia-mobile" }
+uniffi = { version = "0.33", default-features = false, features = ["macro-scaffolding"] }
+
+[dev-dependencies]
+turevia-phone = { path = "../turevia/tools/phone" }
+turevia-theme = { path = "../turevia/src/turevia-theme" }
+```
+
+```toml
+# uniffi.toml
+[bindings.kotlin]
+package_name = "com.example.shop"
+android = true
+generate_immutable_records = true
+kotlin_target_version = "2.0"
+```
+
+```rust,ignore
+// src/lib.rs
+use std::collections::HashMap;
+
+use turevia_mobile::{Language, texts};
+
+uniffi::setup_scaffolding!();
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+#[uniffi::export]
+pub fn shop_texts(language: &Language) -> HashMap<String, String> {
+    texts::<ShopTexts>(language)
+}
+```
+
+<div dir="rtl">
+
+يجهّز هذا البرنامج شيفرة Kotlin المولّدة والمكتبة:
+
+</div>
+
+```rust,ignore
+// examples/phone.rs
+use shop_mobile::ShopTexts;
+use turevia_phone::Phone;
+use turevia_theme::Theme;
+
+fn main() -> std::process::ExitCode {
+    Phone::new("shop-mobile", &Theme::ALL)
+        .texts::<ShopTexts>("com.example.shop", "ShopTexts")
+        .run()
+}
+```
+
+```sh
+cargo run --example phone -- android
+```
+
+<div dir="rtl">
+
+شغّل هذا الأمر من جديد عندما تغيّر شيفرة Rust أو السمات أو ملفات الترجمة. أثناء التجربة يكون البناء للهاتف الافتراضي وحده أسرع: أضف `x86_64` إلى نهاية الأمر.
+
+- أضف سمتك الخاصة إلى القائمة التي تعطيها بدلًا من `Theme::ALL`. تُستخدم السمة الأولى إذا لم يُختر شيء. السمة التي لا يتميز نصها عن خلفيتها توقف الأمر ويُذكر اسم اللون.
+- تأتي الخطوط الجاهزة تلقائيًا. ضع خطك الخاص في المجلد `assets/fonts` في التطبيق: إذا كان اسمه في السمة `My Font` فالملفان هما `MyFont-Regular.ttf` و`MyFont-SemiBold.ttf`.
+
+## مشروع Android
+
+عرّف المشروع بمكان الملفات المولّدة ومجلد المكوّنات:
+
+</div>
+
+```properties
+# gradle.properties
+turevia.generated=../shop-mobile/target/phone/shop-mobile/android
+android.useAndroidX=true
+```
+
+```text
+// settings.gradle.kts
+include(":turevia")
+project(":turevia").projectDir = file("../turevia/src/android")
+
+// build.gradle.kts
+buildscript {
+    dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21") }
+}
+plugins {
+    id("com.android.application") version "9.4.1"
+    id("com.android.library") version "9.4.1" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"
+}
+dependencies {
+    implementation(project(":turevia"))
+    implementation("androidx.activity:activity-compose:1.13.0")
+}
+```
+
+<div dir="rtl">
+
+غلّف الشاشة بواسطة `Turevia`:
+
+</div>
+
+```kotlin
+package com.example.shop
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import io.github.atifdag.turevia.TextValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaButton
+import io.github.atifdag.turevia.TureviaButtonKind
+import io.github.atifdag.turevia.TureviaCard
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.fillText
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent { Turevia { Basket() } }
+    }
+}
+
+@Composable
+fun Basket() {
+    val language = Turevia.language
+    val texts = remember(language) { ShopTexts(shopTexts(language)) }
+    var saving by remember { mutableStateOf(false) }
+    Column(Modifier.safeDrawingPadding()) {
+        Text(texts.basket, style = MaterialTheme.typography.titleLarge)
+        TureviaCard {
+            Text(fillText(texts.items, language, mapOf("count" to TextValue.Number(3))))
+            TureviaButton(
+                Turevia.words.save,
+                kind = TureviaButtonKind.Primary,
+                icon = TureviaIcon.Save,
+                busy = saving,
+            ) { saving = true }
+        }
+    }
+}
+```
+
+<div dir="rtl">
+
+- يأخذ `Turevia` السمة والمظهر واللغة. إذا لم تحددها تُستخدم السمة الأولى وإعداد الهاتف الفاتح أو الداكن ولغة الهاتف، أو الإنجليزية إن لم تكن تلك اللغة جاهزة. مرّر اللغة التي اختارها المستخدم بواسطة `chooseLanguage("ar")`.
+- تعطي `Turevia.words` الكلمات الجاهزة بلغة الشاشة. كل نص في ملف الترجمة حقل في `ShopTexts`: المفتاح `select_all` يصبح `selectAll`.
+- تكتب `formatNumber` الرقم بطريقة اللغة.
+- تأخذ مكوّنات Material الألوان والخط نفسيهما. إذا احتجت إلى لون فاستخدم `Turevia.colors`.
+
+إذا كنت تغيّر الكلمات الجاهزة في Rust بواسطة `Words::replace` أو تضيف لغة بواسطة `Locale::offer`، فأتح دالة Rust تقوم بذلك مع `#[uniffi::export]` واستدعها قبل `setContent`.
+
+## الأزرار والخيارات
+
+</div>
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaIconButton
+import io.github.atifdag.turevia.TureviaLook
+import io.github.atifdag.turevia.TureviaSegments
+
+@Composable
+fun Tools(look: TureviaLook, onLook: (TureviaLook) -> Unit, onDelete: () -> Unit) {
+    val words = Turevia.words
+    val names = listOf(words.system, words.light, words.dark)
+    Row {
+        TureviaSegments(words.look, TureviaLook.entries.zip(names), look, onSelect = onLook)
+        TureviaIconButton(TureviaIcon.Delete, words.delete, onClick = onDelete)
+    }
+}
+```
+
+<div dir="rtl">
+
+| النوع | الاستخدام |
+| --- | --- |
+| `Primary` | العمل الأساسي في الشاشة. اجعل في كل شاشة زرًا واحدًا منه. |
+| `Secondary` | العمل الثاني؛ يُستخدم إذا لم تحدد نوعًا. |
+| `Quiet` | عمل يبقى في الخلفية مثل «إلغاء» و«التفاصيل». |
+| `Danger` | عمل يصعب التراجع عنه مثل الحذف. |
+
+- اجعل `busy` صحيحًا أثناء تنفيذ العمل: يتجاهل الزر الضغط ويعرض أيقونة دوّارة ويخبر قارئ الشاشة بأنه ينتظر.
+- `tip` شرح إضافي يظهر عند الضغط المطوّل ويقرؤه قارئ الشاشة. لا تضع معلومة ضرورية في التلميح وحده.
+- يبقى أحد خيارات `TureviaSegments` محددًا دائمًا. الخيار الذي لا يتسع ينتقل إلى السطر التالي.
+
+## التخطيط
+
+| المكوّن | وظيفته |
+| --- | --- |
+| `TureviaCard` | يجمع المحتوى المترابط عموديًا على خلفية معتمة. |
+| `TureviaScroll` | يمرّر المحتوى الذي لا يتسع، ويقرأ قارئ الشاشة اسمه. |
+| `TureviaSeparator` | يفصل الأقسام بخط. |
+| `TureviaIcon` | يرسم أيقونة. أعطه `label` إذا لم يكن بجانبه نص. |
+
+يأتي حجم النص وإيقاف الحركة من إعدادات الهاتف. إذا كان التصغير مفعّلًا عند نشر التطبيق فلا تحتاج إلى كتابة قواعد إضافية.
+
+</div>

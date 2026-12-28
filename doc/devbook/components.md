@@ -104,7 +104,7 @@ Seçeneklerden biri hep seçilidir. Tab grupta bir kez durur, ok tuşları seçe
 
 ### İpucu
 
-Fare üstünde yarım saniye bekleyince ve klavyeyle odaklanınca açılır; Esc ile, düğmeye basınca ve odak gidince kapanır. Pencerenin dışına taşmaz. Yapmak için bilinmesi şart olan bilgi yalnız ipucunda durmaz.
+Fare üstünde yarım saniye bekleyince, klavyeyle odaklanınca ve dokunmatik ekranda basılı tutunca açılır; basılı tutmak düğmeye basmaz. Esc ile, düğmeye basınca ve odak gidince kapanır. Pencerenin dışına taşmaz. Yapmak için bilinmesi şart olan bilgi yalnız ipucunda durmaz.
 
 ### Kaydırma alanı
 

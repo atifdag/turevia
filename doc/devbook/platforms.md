@@ -21,8 +21,10 @@ Sürüm, bütün denemeler geçince yayımlanır. Denenen işletim sistemlerinin
 Kotlin parçaları `src/android/` klasöründe bir Gradle kitaplığı, Swift parçaları `src/ios/` klasöründe bir Swift paketidir. Kotlin paketinin adı `io.github.atifdag.turevia` olur. Bir uygulama şöyle kurulur:
 
 1. Uygulama depoyu sürüm etiketiyle indirir.
-2. Form tanımını ve kendi kurallarını küçük bir Rust paketinde yazar. Bu paket `turevia-mobile` üzerine kurulur ve UniFFI'yi kendisi de ekler. Aynı tanım web ve masaüstü uygulamasında da kullanılır.
-3. Depodaki derleme betiği bu paketi telefon için derler, Kotlin ve Swift kodunu üretir.
+2. Çeviri dosyalarını, form tanımını ve kendi kurallarını küçük bir Rust paketinde yazar. Bu paket `turevia-mobile` üzerine kurulur ve UniFFI'yi kendisi de ekler. Aynı tanım web ve masaüstü uygulamasında da kullanılır.
+3. Aynı pakette `tools/phone` kitaplığını çağıran birkaç satırlık hazırlık programını çalıştırır. Program temaları ve çeviri dosyalarını uygulamadan alır; Rust paketini telefon için derler, Kotlin ve Swift kodunu, temaları ve yazı tiplerini `target/phone/<paket>` klasörüne yazar. Okunmayan renk taşıyan tema programı durdurur.
 4. Uygulama ekranını Kotlin veya Swift ile, hazır parçaları kullanarak kurar.
 
 Android için Rust, Android SDK, NDK, JDK ve Gradle; iPhone için Mac, Rust ve Xcode gerekir. Derlenmiş hazır kitaplık dağıtılmaz. Örnek uygulama aynı yolu izler, adımları kullanım kitabı anlatır.
+
+En düşük Android sürümü `src/android/build.gradle.kts` dosyasında yazar; Rust kitaplığı da o sürüme göre derlenir. Android kitaplığı gerçek telefon (`arm64-v8a`) ve sanal telefon (`x86_64`) için üretilir. Uygulama küçültülünce köprünün gerektirdiği kurallar kitaplıkla birlikte gelir.

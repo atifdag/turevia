@@ -1,0 +1,133 @@
+//! Kuralları ve yazıları Kotlin'e ve Swift'e açar.
+//!
+//! Uygulama kendi küçük Rust paketini bunun üzerine kurar; çeviri dosyaları, kendi dilleri ve
+//! kuralları o pakettedir.
+
+use std::collections::HashMap;
+
+use turevia_locale::{Direction, Locale, Texts, Value, fill};
+use turevia_messages::Words;
+
+uniffi::setup_scaffolding!();
+
+/// Arayüzün dili.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct Language {
+    /// Kısa adı, örneğin `tr`. Kullanıcının seçimi bununla saklanır.
+    pub id: String,
+    /// Sağdan sola mı yazılıyor?
+    pub right_to_left: bool,
+}
+
+impl Language {
+    /// Dilin yazım kuralları. Uygulamanın sunmadığı dilde İngilizce kullanılır.
+    #[must_use]
+    pub fn locale(&self) -> Locale {
+        Locale::choose(&self.id)
+    }
+}
+
+impl From<Locale> for Language {
+    fn from(locale: Locale) -> Self {
+        Self {
+            id: locale.id.to_owned(),
+            right_to_left: locale.direction == Direction::RightToLeft,
+        }
+    }
+}
+
+/// Yazıya konacak değer.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum TextValue {
+    /// Tam sayı; dilin yazımıyla görünür ve yazının sayıya göre biçimini seçer.
+    Number {
+        /// Sayı.
+        number: i64,
+    },
+    /// Hazır yazı.
+    Text {
+        /// Yazı.
+        text: String,
+    },
+}
+
+/// Uygulamanın sunduğu diller.
+#[must_use]
+#[uniffi::export]
+pub fn languages() -> Vec<Language> {
+    let offered = Locale::offered().iter();
+    offered.copied().map(Language::from).collect()
+}
+
+/// Kullanıcının dil listesinden (`tr-TR,en-US`) sunulan ilk dil; hiçbiri yoksa İngilizce.
+#[must_use]
+#[uniffi::export]
+pub fn choose_language(languages: &str) -> Language {
+    Locale::choose(languages).into()
+}
+
+/// Hazır ortak sözler, anahtarlarıyla.
+#[must_use]
+#[uniffi::export]
+pub fn ready_words(language: &Language) -> HashMap<String, String> {
+    texts::<Words>(language)
+}
+
+/// `{ $ad }` yerlerini değerlerle doldurur, sayıya göre biçimi seçer.
+#[must_use]
+#[uniffi::export]
+pub fn fill_text(text: &str, language: &Language, values: HashMap<String, TextValue>) -> String {
+    let values: Vec<(&str, Value)> = values
+        .iter()
+        .map(|(name, value)| {
+            let value = match value {
+                TextValue::Number { number } => Value::Number(*number),
+                TextValue::Text { text } => Value::Text(text.clone()),
+            };
+            (name.as_str(), value)
+        })
+        .collect();
+    fill(text, &language.locale(), &values)
+}
+
+/// Tam sayı olarak saklanan değerin yazımı: iki basamakta `123450`, Türkçede `1.234,50` olur.
+#[must_use]
+#[uniffi::export]
+pub fn format_number(value: i64, decimals: u8, language: &Language) -> String {
+    language.locale().numbers.format(value, decimals)
+}
+
+/// Çeviri dosyasının bir dildeki yazıları, anahtarlarıyla. Uygulama kendi yazılarını bununla açar.
+#[must_use]
+pub fn texts<T: Texts>(language: &Language) -> HashMap<String, String> {
+    let named = T::of(&language.locale()).named();
+    named
+        .into_iter()
+        .map(|(key, text)| (key.to_owned(), text.to_owned()))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_language_carries_its_direction_words_and_number_marks() {
+        let arabic = choose_language("ar-EG,en-US");
+        assert!(arabic.right_to_left);
+        assert_eq!(ready_words(&arabic)["save"], "حفظ");
+        let turkish = choose_language("tr-TR");
+        assert_eq!(format_number(123_450, 2, &turkish), "1.234,50");
+        assert_eq!(choose_language("de-DE").id, "en");
+        assert_eq!(languages().len(), 3);
+    }
+
+    #[test]
+    fn a_number_reaches_the_text_with_its_form() {
+        let text = "{ $count ->\n [one] one item\n *[other] { $count } items\n}";
+        let count = |number| HashMap::from([("count".to_owned(), TextValue::Number { number })]);
+        let english = choose_language("en");
+        assert_eq!(fill_text(text, &english, count(1)), "one item");
+        assert_eq!(fill_text(text, &english, count(1_200)), "1,200 items");
+    }
+}

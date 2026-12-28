@@ -13,6 +13,12 @@ sh tools/check.sh
 
 Betik biçimi, testleri, kitaptaki örnekleri, özellikleri ve lisansları denetler. Tek bölümü çalıştırmak için adını yazın: `sh tools/check.sh test`.
 
+Android parçalarını değiştirdiyseniz telefonu bağlayın veya sanal telefonu açın ve `sh tools/check.sh android` çalıştırın. Android SDK, NDK, JDK, Gradle ve iki Rust hedefi gerekir:
+
+```sh
+rustup target add aarch64-linux-android x86_64-linux-android
+```
+
 ## Kurallar
 
 Kod, belge, test ve commit kuralları [mühendislik belgesindedir](doc/devbook/engineering.md). Kullanım kitabının üç dilinden birini bilmiyorsanız bunu isteğinizde belirtin.

@@ -1,0 +1,18 @@
+[package]
+name = "turevia-phone"
+description = "Telefon uygulamasının Rust bölümünü derleyen ve Kotlin kodunu üreten araç"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+turevia-fonts.workspace = true
+turevia-locale.workspace = true
+turevia-messages.workspace = true
+turevia-theme.workspace = true
+uniffi = { workspace = true, features = ["bindgen", "cargo-metadata"] }
+
+[lints]
+workspace = true

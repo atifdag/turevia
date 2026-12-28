@@ -6,4 +6,5 @@
 - [Appearance](appearance.md): themes, icons and the typeface
 - [Web components](web.md): use buttons, choices, tooltips and layout components with Leptos
 - [Desktop components](desktop.md): use the same components on Windows, macOS and Linux with Iced
+- [Android components](android.md): use the same components on phones with Jetpack Compose
 - [Validation](validation.md): read and correct what users type, and show error messages
