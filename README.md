@@ -2,9 +2,9 @@
 
 [English guide](https://github.com/atifdag/turevia/blob/main/doc/userbook/en/README.md) | [دليل الاستخدام بالعربية](https://github.com/atifdag/turevia/blob/main/doc/userbook/ar/README.md)
 
-Turevia, form alanlarını web, Windows ve Android'de aynı kurallarla denetleyen bir Rust kütüphanesidir. E-postayı, telefonu, T.C. kimlik numarasını, sayıyı ve tarihi okur; yazarken düzeltir; hatayı Türkçe, İngilizce veya Arapça bir cümleyle anlatır.
+Turevia; web, Windows, macOS, Linux, Android ve iPhone uygulamaları için açık kaynak bir Rust arayüz kütüphanesidir. Kapsamında temalar, form alanları, veri tablosu, grafik, uygulama çerçevesi ve hazır ekranlar bulunur. Türkçe, İngilizce ve Arapçayı destekler.
 
-Geliştirme aşamasındadır, crates.io'da yayımlanmamıştır.
+Geliştirme aşamasındadır, crates.io'da yayımlanmamıştır. Çalışan bölümü doğrulamadır: e-postayı, telefonu, T.C. kimlik numarasını, sayıyı ve tarihi okur, yazarken düzeltir, hatayı üç dilden birinde bir cümleyle anlatır. Hazır ekran parçası yoktur.
 
 ## Örnek
 
@@ -41,7 +41,7 @@ Bu paketler başka üreticinin paketine bağlı değildir.
 
 ## Platformlar
 
-Kurallar ve cümleler Rust'ın çalıştığı her yerde kullanılır; denetimler Windows, Linux ve WebAssembly için derler. Web, Windows ve Android için hazır ekran parçası yoktur.
+Kurallar ve cümleler başka pakete bağlı olmadan her Rust projesinde kullanılır. Her platformun deneme durumu [platformlar belgesinde](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md) yazar.
 
 ## Belgeler
 

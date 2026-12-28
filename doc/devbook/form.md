@@ -1,6 +1,6 @@
 # Form davranışı
 
-Davranış `turevia-form` paketindedir ve ekran kütüphanesi bilmez. Üç platformun ekranı da aynı olayları iletir ve aynı durumu gösterir.
+Davranış `turevia-form` paketindedir ve ekran kütüphanesi bilmez. Bütün platformların ekranı aynı olayları iletir ve aynı durumu gösterir.
 
 ```rust
 let mut form = Form::new(Locale::TURKISH, [
@@ -27,4 +27,6 @@ form.finish(saved);           // kayıt bitti: başarılı veya başarısız
 - Kayıt başarısız olursa yazılanlar korunur ve yeniden gönderilebilir. Hatanın metnini uygulama verir.
 - Sunucudan dönen alan hatası `form.reject("email", kod)` ile alana yazılır; kullanıcı alanı değiştirince kalkar.
 - Dil değişince hata kodu aynı kalır, cümle değişir. Doğru okunan sayı ve tarih yeni dilin yazımına çevrilir.
+- Okunamayan yazının hatası dil değişince kalkmaz; yazı yeni dilde okunabilir görünse de kullanıcı alanı değiştirene kadar kabul edilmez.
+- Adım adım formda yalnız geçilen adımın alanları denetlenir. Geri dönünce yazılanlar durur.
 - Hata ayıklama çıktısında alanların değeri görünmez.

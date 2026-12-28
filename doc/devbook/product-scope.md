@@ -1,36 +1,40 @@
 # Ürün kapsamı
 
-Turevia, Rust ile web, masaüstü ve telefon uygulaması geliştirenler için açık kaynak bir kütüphane ailesidir.
+Turevia, Rust ile web, masaüstü ve telefon uygulaması geliştirenler için açık kaynak bir arayüz kütüphanesidir. Renklerden veri tablosuna, form alanından takvim ekranına kadar bir uygulamanın arayüzünü kuran parçaları ve bunların kullanım kurallarını verir.
 
 ## Amaç
 
-Bir geliştirici form alanının kuralını bir kez yazar. Aynı kural tarayıcıda, Windows'ta ve Android'de aynı sonucu verir. Yalnız doğrulama isteyen bir servis hiçbir ekran kütüphanesi indirmez.
+Bir uygulamanın kuralı ve davranışı bir kez yazılır; web'de, bilgisayarda ve telefonda aynı sonucu verir. Ekran ise her platformun alışkanlığına uyar.
 
-Genel amaçlı doğrulama paketlerinden farkı üç noktadadır:
+Benzer kütüphanelerden farkı dört noktadadır:
 
 - Türkiye'ye özgü bilgileri tanır: T.C. kimlik numarası, telefon, sayı ve tarih yazımı.
-- Her hata için hem değişmeyen bir kod hem de Türkçe, İngilizce ve Arapça hazır cümle verir.
-- Doğrulama ile form ekranı arasındaki davranışı da üstlenir: hatanın ne zaman görüneceği, odağın nereye gideceği, ikinci gönderimin nasıl engelleneceği.
+- Türkçe, İngilizce ve Arapça hazırdır; sağdan sola yazılan dillerde yerleşim baştan sona döner.
+- Klavye, ekran okuyucu ve büyütülmüş yazı her parçanın bitme koşuludur.
+- Parçalar birbirinden ayrı kullanılır. Yalnız doğrulama isteyen bir servis hiçbir ekran kütüphanesi indirmez.
 
 ## Kapsam
 
-### İlk sürümde olanlar
+İlk sürüm altı grubun hepsini, bütün platformlarda içerir. Gruplar tamamlanmadan sürüm yayımlanmaz.
 
-- Doğrulama: zorunlu alan, metin uzunluğu, e-posta, telefon, T.C. kimlik numarası, sayı ve tarih.
-- Hata kodları ve üç dilde hazır hata cümleleri.
-- Form davranışı.
-- Dört ekran parçası: metin kutusu, onay kutusu, düğme ve bunları etiket, açıklama ve hatayla birleştiren form alanı.
-- Açık ve koyu görünüm, sağdan sola yazılan dillerde doğru yerleşim.
-- Web, Windows ve Android'de çalışan aynı profil formu örneği.
-- Türkçe, İngilizce ve Arapça kullanım kitabı.
+| Grup | İçindekiler |
+| --- | --- |
+| Temel | Renkler, beş tema, açık ve koyu görünüm, cam etkisi, yazı tipi, simgeler, ölçüler, düğme, klavye ve ekran okuyucu altyapısı |
+| Form | Doğrulama, hata cümleleri, form davranışı, bütün form alanları, dosya yükleme, adım adım form |
+| Geri bildirim | Bildirim, onay penceresi, uyarı şeridi, ilerleme, rozet |
+| Veri | Tablo, filtre, arama, sıralama, ağaç, grafik, özet kartları, hesap tablosu, dışa aktarma |
+| Uygulama çerçevesi | Gezinme, paneller, menüler, komut paleti, kısayollar, ayarlar, giriş ve açılış ekranı |
+| Hazır ekranlar | Takvim, iş panosu, yazışma, e-posta, notlar, zaman çizelgesi, kişiler, tanıtım sayfaları, kod düzenleyicisi ve konsol |
 
-### İlk sürümde olmayanlar
+Parçaların tam listesi ve hangi platformda bulundukları [ekran parçaları](components.md) belgesindedir. Platformlar web, Windows, macOS, Linux, Android ve iPhone'dur; koşulları [platformlar](platforms.md) belgesindedir.
 
-- iPhone, macOS ve Linux uygulamaları.
-- Takvim penceresi, seçim listesi, tablo ve menü. Sayı ve tarih metin kutusuna yazılır.
-- Sunucuda çizilen web sayfası.
-- Ağ istekleri, oturum açma, önbellek ve veritabanı.
+### Kapsam dışında kalanlar
+
+- Ağ istekleri, oturum yönetimi, önbellek ve veritabanı. Giriş ekranı yalnız ekrandır; kimliği uygulama denetler.
+- Kullanıcının verisini ve ayarlarını saklamak. Kütüphane neyin saklanacağını bildirir, uygulama saklar.
 - Yeni bir çizim altyapısı.
+- Tarayıcıda betik kapalıyken çalışan sayfa. Sunucuda hazırlanan sayfa betiksiz okunur, etkileşimi betikle çalışır.
+- Hesap tablosunda formül.
 
 ### Kaçınılacak sonuçlar
 
@@ -40,9 +44,25 @@ Genel amaçlı doğrulama paketlerinden farkı üç noktadadır:
 
 ## Örnek uygulama
 
-Profil formunda ad, e-posta, isteğe bağlı telefon, isteğe bağlı doğum tarihi ve bildirim tercihi bulunur. Alanların tanımı, etiketleri ve sahte kayıt işlemi ortak pakettedir; üç uygulama yalnız ekranı çizer. Kayıt hiçbir yere gönderilmez. Kısa bir bekleme ve istenirse hata üretir. Dil ve görünüm uygulamanın içinden değişir.
+`examples/gallery`, bütün parçaları gruplarına göre gösteren tek bir uygulamadır ve her platformda çalışır. Kayıtları uydurmadır; hiçbir yere bilgi göndermez. Dil, tema, açık veya koyu görünüm ve yazı boyutu uygulamanın içinden değişir. Elle yapılan denemeler bu uygulamayla yapılır.
+
+Form bölümünde ad, e-posta, telefon, doğum tarihi ve bildirim tercihi olan bir profil formu bulunur. Sahte kayıt işlemi kısa bir süre bekler ve istenirse hata üretir.
 
 ## Kabul koşulları
+
+### Her parça
+
+| Durum | Beklenen sonuç |
+| --- | --- |
+| Yalnız klavye kullanılıyor | Parçanın her işi yapılır, odağın yeri görünür. |
+| Ekran okuyucu kullanılıyor | Adı, türü, durumu ve hatası okunur. |
+| Dil Arapça | Yerleşim ve yön tuşları döner; telefon ve e-posta soldan sağa yazılır. |
+| Görünüm veya tema değişiyor | Yazı okunur kalır, hiçbir bilgi yalnız renkle anlatılmaz. |
+| Yazı iki katına büyütülüyor | Yazı kesilmez, düğmeler ulaşılır kalır. |
+| Sistemde hareket azaltılmış | Süs için olan hareket durur. |
+| Ekran dar | İçerik sığar veya yalnız kendi bölümü kayar. |
+
+### Form
 
 | Durum | Beklenen sonuç |
 | --- | --- |
@@ -50,11 +70,11 @@ Profil formunda ad, e-posta, isteğe bağlı telefon, isteğe bağlı doğum tar
 | Ad “Çağrı”, e-posta doğru | Türkçe harfler korunur, kayıt bir kez çağrılır. |
 | Düğmeye art arda basılıyor | İlk kayıt bitmeden ikincisi başlamaz. |
 | Kayıt başarısız oluyor | Yazılanlar korunur, yeniden denenebilir. |
-| Dil değişiyor | Kod aynı kalır, cümle ve yazım değişir. |
-| Dil Arapça | Form sağdan sola dizilir, telefon ve e-posta soldan sağa yazılır. |
-| Yalnız klavye kullanılıyor | Form baştan sona doldurulur ve gönderilir. |
-| Ekran okuyucu kullanılıyor | Etiket, açıklama, hata ve bekleme durumu okunur. |
-| Android'de ekran klavyesi açık | Yazılan alan ve hatası görünür kalır. |
-| Boş bir projeye yalnız doğrulama ekleniyor | Hiçbir ekran kütüphanesi indirilmez. |
+| Dil değişiyor | Hata kodu aynı kalır, cümle ve yazım değişir. |
+| Telefonda ekran klavyesi açık | Yazılan alan ve hatası görünür kalır. |
 
-Bu durumlar üç platformda denenir. Ekran okuyucu denemesi web'de ve Windows'ta Windows Ekran Okuyucusu, Android'de TalkBack ile yapılır. Sesli okumayı ve gerçek Android telefondaki denemeyi proje sahibi, hazır bir adım listesiyle yapar; sürüm bu denemeler geçince yayımlanır. Sonuçlar kullanılan sürümlerle birlikte `doc/devbook/platforms.md` dosyasına yazılır.
+### Bağımsız kullanım
+
+Boş bir projeye yalnız doğrulama eklendiğinde hiçbir ekran kütüphanesi indirilmez.
+
+Bir grubun kendine özgü koşulları, o grubun kurallarıyla birlikte kendi belgesinde yazar.

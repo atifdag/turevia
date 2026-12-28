@@ -1,8 +1,8 @@
 [package]
 name = "turevia"
-description = "Web, Windows ve Android formları için ortak doğrulama kuralları ve hazır hata cümleleri"
-keywords = ["validation", "form", "turkish", "localization"]
-categories = ["value-formatting", "localization"]
+description = "Web, masaüstü ve telefon uygulamaları için arayüz kütüphanesi"
+keywords = ["ui", "components", "form", "validation", "localization"]
+categories = ["gui", "localization"]
 readme = "../../README.md"
 version.workspace = true
 edition.workspace = true
