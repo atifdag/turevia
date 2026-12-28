@@ -58,7 +58,7 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | `turevia-validation` | Metin, e-posta, telefon, T.C. kimlik numarası, sayı ve tarih kuralları; hata kodları |
 | `turevia-messages` | Türkçe, İngilizce ve Arapça hazır hata cümleleri |
 | `turevia-theme` | Temalar, ölçüler ve simgeler; CSS, Kotlin ve Swift karşılıkları |
-| `turevia-fonts` | Vazirmatn yazı tipi |
+| `turevia-fonts` | Temaların yazı tipleri: Turevia Sans ve Turevia Serif |
 
 Bu paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Platformların koşulları [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
 

@@ -1,13 +1,16 @@
 [package]
 name = "turevia-fonts"
-description = "Turevia arayüzünün yazı tipi: Vazirmatn, Latin ve Arapça harfleriyle"
+description = "Turevia temalarının yazı tipleri, Latin ve Arapça harfleriyle"
 keywords = ["font", "arabic", "turkish", "ui"]
 categories = ["gui", "internationalization"]
 readme = "../../README.md"
-license = "(MIT OR Apache-2.0) AND OFL-1.1"
+license = "(MIT OR Apache-2.0) AND OFL-1.1 AND LPPL-1.3c AND Apache-2.0"
 version.workspace = true
 edition.workspace = true
 repository.workspace = true
+
+[dev-dependencies]
+turevia-theme.workspace = true
 
 [lints]
 workspace = true

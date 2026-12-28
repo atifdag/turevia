@@ -18,7 +18,7 @@ pub mod size;
 mod theme;
 mod themes;
 
-pub use button::{ButtonColors, ButtonKind};
+pub use button::{ButtonColors, ButtonKind, HOVER, PRESS};
 pub use color::Color;
 pub use icon::Icon;
 pub use theme::{Colors, GLASS_COVER, Look, Theme, Unreadable};

@@ -1,0 +1,22 @@
+[package]
+name = "turevia-web"
+description = "Leptos ile yazılan Turevia ekran parçaları"
+keywords = ["leptos", "ui", "components", "accessibility", "rtl"]
+categories = ["gui", "web-programming", "accessibility"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+leptos.workspace = true
+turevia-locale.workspace = true
+turevia-theme.workspace = true
+web-sys = { workspace = true, features = ["DomRect", "HtmlElement", "PointerEvent", "Window"] }
+
+[dev-dependencies]
+leptos = { workspace = true, features = ["ssr"] }
+
+[lints]
+workspace = true

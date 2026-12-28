@@ -1,0 +1,122 @@
+.tv-root, .tv-root * { box-sizing: border-box; }
+.tv-root {
+    min-height: 100dvh;
+    background: var(--tv-background);
+    color: var(--tv-text);
+    accent-color: var(--tv-accent);
+    font: 400 var(--tv-text-size) / 1.5 var(--tv-font), system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+.tv-root :focus-visible {
+    outline: var(--tv-focus) solid var(--tv-accent);
+    outline-offset: var(--tv-focus);
+}
+
+.tv-icon { flex: none; inline-size: var(--tv-icon); block-size: var(--tv-icon); }
+.tv-turns:dir(rtl) { transform: scaleX(-1); }
+
+.tv-button {
+    --ground: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tv-gap);
+    min-block-size: var(--tv-button);
+    padding: calc(var(--tv-gap) / 2) calc(var(--tv-gap) * 2);
+    border: 1px solid transparent;
+    border-radius: var(--tv-control-radius);
+    background: var(--ground);
+    color: var(--tv-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.tv-primary { --ground: var(--tv-accent); color: var(--tv-on-accent); }
+.tv-danger { --ground: var(--tv-danger); color: var(--tv-on-danger); }
+.tv-secondary { --ground: var(--tv-surface); border-color: var(--tv-control); }
+.tv-only-icon { min-inline-size: var(--tv-button); padding-inline: 0; }
+.tv-button:hover { background: color-mix(in srgb, var(--ground), var(--tv-text) var(--tv-hover)); }
+.tv-button:active { background: color-mix(in srgb, var(--ground), var(--tv-text) var(--tv-press)); }
+.tv-button:disabled { opacity: .5; }
+.tv-button:disabled, .tv-button[aria-disabled=true] { background: var(--ground); cursor: default; }
+
+.tv-spinner {
+    flex: none;
+    inline-size: var(--tv-icon);
+    block-size: var(--tv-icon);
+    border: 2px solid;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: tv-spin 1s linear infinite;
+}
+@keyframes tv-spin { to { transform: rotate(1turn); } }
+
+.tv-segments {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    border: 1px solid var(--tv-control);
+    border-radius: var(--tv-control-radius);
+    background: var(--tv-surface);
+}
+.tv-segment {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--tv-button);
+    padding-inline: calc(var(--tv-gap) * 1.5);
+    border-radius: calc(var(--tv-control-radius) - 1px);
+    cursor: pointer;
+}
+.tv-segment input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.tv-segment:hover { background: color-mix(in srgb, var(--tv-surface), var(--tv-text) var(--tv-hover)); }
+.tv-segment:has(:checked) { background: var(--tv-selected); box-shadow: inset 0 -3px var(--tv-accent); }
+.tv-segment:has(:focus-visible) { outline: var(--tv-focus) solid var(--tv-accent); outline-offset: var(--tv-focus); }
+
+.tv-card {
+    padding: calc(var(--tv-gap) * 2);
+    border: 1px solid var(--tv-line);
+    border-radius: var(--tv-panel-radius);
+    background: var(--tv-surface);
+}
+.tv-separator { inline-size: 100%; margin: 0; border: 0; border-block-start: 1px solid var(--tv-line); }
+.tv-scroll { max-inline-size: 100%; overflow: auto; }
+
+.tv-glass { background: var(--tv-background); color: var(--tv-text); --tv-muted: var(--tv-text); }
+@supports (backdrop-filter: blur(1px)) {
+    @media not (prefers-reduced-transparency: reduce) {
+        .tv-glass {
+            background: color-mix(in srgb, var(--tv-background) var(--tv-glass-cover), transparent);
+            backdrop-filter: blur(1.5rem);
+        }
+    }
+}
+
+.tv-tooltip-host { display: inline-flex; }
+.tv-tooltip {
+    position: fixed;
+    inset: auto;
+    max-inline-size: min(20rem, 100vw);
+    margin: 0;
+    padding: calc(var(--tv-gap) / 2) var(--tv-gap);
+    border: calc(var(--tv-gap) / 2) solid transparent;
+    border-radius: calc(var(--tv-small-radius) + var(--tv-gap) / 2);
+    background: var(--tv-text) padding-box;
+    color: var(--tv-background);
+    font-size: var(--tv-small-text);
+    font-weight: 400;
+}
+
+@media (pointer: coarse) {
+    .tv-button, .tv-segment { min-block-size: var(--tv-touch); }
+    .tv-only-icon { min-inline-size: var(--tv-touch); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tv-spinner { animation: none; }
+}
+@media (forced-colors: active) {
+    .tv-button { border-color: ButtonText; }
+    .tv-segment:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .tv-tooltip { border: 1px solid; }
+}

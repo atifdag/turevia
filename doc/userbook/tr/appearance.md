@@ -6,17 +6,19 @@
 
 Beş tema hazır gelir: Turevia (`turevia`), Bahar (`spring`), Yaz (`summer`), Güz (`autumn`) ve Kış (`winter`). Her birinin açık ve koyu hâli vardır.
 
-Kendi temanızı hazır bir temadan başlayarak yazın. `check`, zemininde okunmayan renkleri söyler; hata dönerse temayı kullanmayın.
+Hazır temalar yalnız varsayılandır: renkleri ve yazı tipini uygulamanız değiştirebilir. Kendi temanızı hazır bir temadan başlayarak yazın. `check`, zemininde okunmayan renkleri söyler; hata dönerse temayı kullanmayın.
 
 ```rust
 use turevia::theme::{Color, Theme, output};
 
 let mut shop = Theme::SPRING;
 shop.id = "shop";
+shop.font = Some("Shop Sans");
 shop.light.accent = Color::hex("#1F6F43");
 assert_eq!(shop.check(), Ok(()));
 
 let css = output::css(&[shop, Theme::TUREVIA]);
+assert!(css.contains("--tv-font:\"Shop Sans\";"));
 assert!(css.contains("--tv-accent:light-dark(#1F6F43,"));
 ```
 
@@ -44,8 +46,16 @@ Simge, bulunduğu yazının rengini alır. `Icon::ALL` bütün simgeleri verir. 
 ```rust
 use turevia::fonts;
 
-assert_eq!(fonts::FAMILY, "Vazirmatn");
-assert!(fonts::LICENSE.contains("SIL OPEN FONT LICENSE"));
+let css = fonts::css(&fonts::ALL, "/fonts");
+assert!(css.contains("/fonts/TureviaSans-Regular.woff2"));
+
+let (file, bytes) = fonts::TUREVIA_SANS.web[0];
+assert_eq!(file, "TureviaSans-Regular.woff2");
+assert!(!bytes.is_empty() && !fonts::TUREVIA_SANS.license.is_empty());
 ```
 
-Vazirmatn, Latin ve Arapça harfleri birlikte taşır. Web için `WEB_REGULAR` ve `WEB_SEMIBOLD`, masaüstü ve telefon için `REGULAR` ve `SEMIBOLD` dosyalarını kullanın. Yazı tipini dağıtan uygulama `LICENSE` metnini de dağıtır.
+Yazı tipini tema seçer: Turevia, Bahar ve Kış Turevia Sans, Yaz ve Güz Turevia Serif kullanır. İkisinde de Latin ve Arapça harfler bulunur.
+
+Web'de `css` metnini sayfanın stiline ekleyin ve `web` dosyalarını verdiğiniz adreste sunun; tarayıcı yalnız seçili temanınkileri indirir. Masaüstünde ve telefonda `regular` ve `semibold` dosyalarını kullanın. Yazı tipini dağıtan uygulama `license` metnini de gösterir.
+
+Kendi yazı tipinizi kullanmak için `font` alanına ailenin adını yazın ve dosyasını uygulamanızla birlikte verin: web'de `@font-face` ile tanıtın, masaüstünde ve telefonda uygulamaya ekleyin. Bu durumda `fonts` özelliğini açmanız gerekmez. `None` sistemin yazı tipini kullanır.

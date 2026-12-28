@@ -86,6 +86,10 @@ features() {
     [ -d "$(rustc --print sysroot)/lib/rustlib/$wasm/lib" ] || missing "Rust hedefi $wasm"
     run cargo check -p turevia --features messages,theme --target "$wasm" --locked
 
+    for mode in csr hydrate; do
+        run cargo check -p turevia-web --features "leptos/$mode" --target "$wasm" --locked
+    done
+
     tree="$(cargo tree -p turevia --no-default-features --features messages,theme \
         -e normal --prefix none --locked)" || exit 1
     if others="$(echo "$tree" | foreign)"; then
@@ -100,6 +104,12 @@ licenses() {
         for file in LICENSE-MIT LICENSE-APACHE; do
             run cmp "$file" "$crate$file"
         done
+    done
+    for font in src/turevia-fonts/fonts/*-Regular.ttf; do
+        [ -s "${font%-Regular.ttf}-LICENSE.txt" ] || {
+            echo "$font lisans metni yok" >&2
+            exit 1
+        }
     done
 }
 

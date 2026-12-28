@@ -8,7 +8,7 @@
 
 خمس سمات جاهزة: Turevia (`turevia`) والربيع (`spring`) والصيف (`summer`) والخريف (`autumn`) والشتاء (`winter`). لكل منها مظهر فاتح ومظهر داكن.
 
-ابدأ سمتك الخاصة من سمة جاهزة. تخبرك `check` بالألوان التي لا تُقرأ على خلفيتها؛ لا تستخدم السمة إذا أعادت خطأ.
+السمات الجاهزة قيم افتراضية فقط: يمكن لتطبيقك تغيير ألوانها وخطها. ابدأ سمتك الخاصة من سمة جاهزة. تخبرك `check` بالألوان التي لا تُقرأ على خلفيتها؛ لا تستخدم السمة إذا أعادت خطأ.
 
 </div>
 
@@ -17,10 +17,12 @@ use turevia::theme::{Color, Theme, output};
 
 let mut shop = Theme::SPRING;
 shop.id = "shop";
+shop.font = Some("Shop Sans");
 shop.light.accent = Color::hex("#1F6F43");
 assert_eq!(shop.check(), Ok(()));
 
 let css = output::css(&[shop, Theme::TUREVIA]);
+assert!(css.contains("--tv-font:\"Shop Sans\";"));
 assert!(css.contains("--tv-accent:light-dark(#1F6F43,"));
 ```
 
@@ -60,12 +62,20 @@ assert!(Icon::Save.svg().starts_with("<svg"));
 ```rust
 use turevia::fonts;
 
-assert_eq!(fonts::FAMILY, "Vazirmatn");
-assert!(fonts::LICENSE.contains("SIL OPEN FONT LICENSE"));
+let css = fonts::css(&fonts::ALL, "/fonts");
+assert!(css.contains("/fonts/TureviaSans-Regular.woff2"));
+
+let (file, bytes) = fonts::TUREVIA_SANS.web[0];
+assert_eq!(file, "TureviaSans-Regular.woff2");
+assert!(!bytes.is_empty() && !fonts::TUREVIA_SANS.license.is_empty());
 ```
 
 <div dir="rtl">
 
-يحتوي Vazirmatn على الأحرف اللاتينية والعربية معًا. استخدم `WEB_REGULAR` و`WEB_SEMIBOLD` للويب، و`REGULAR` و`SEMIBOLD` لسطح المكتب والهاتف. التطبيق الذي يوزّع الخط يوزّع معه نص `LICENSE`.
+السمة هي التي تختار الخط: تستخدم Turevia والربيع والشتاء خط Turevia Sans، ويستخدم الصيف والخريف خط Turevia Serif. يحتوي كلاهما على الأحرف اللاتينية والعربية.
+
+في الويب أضف نص `css` إلى أنماط الصفحة وقدّم ملفات `web` من العنوان الذي كتبته؛ لا ينزّل المتصفح إلا ملفات السمة المختارة. في سطح المكتب والهاتف استخدم ملفي `regular` و`semibold`. التطبيق الذي يوزّع الخط يعرض معه نص `license`.
+
+لاستخدام خطك الخاص اكتب اسمه في الحقل `font` وقدّم ملفه مع تطبيقك: عرّفه بـ `@font-face` في الويب، وأضفه إلى التطبيق في سطح المكتب والهاتف. لا تحتاج عندئذ إلى ميزة `fonts`. القيمة `None` تستخدم خط النظام.
 
 </div>

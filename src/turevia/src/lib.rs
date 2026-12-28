@@ -15,3 +15,6 @@ pub use turevia_theme as theme;
 #[cfg(feature = "validation")]
 #[doc(inline)]
 pub use turevia_validation as validation;
+#[cfg(feature = "web")]
+#[doc(inline)]
+pub use turevia_web as web;

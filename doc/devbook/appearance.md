@@ -13,7 +13,7 @@ Renkler, ölçüler ve simgeler `turevia-theme` içinde bir kez tanımlanır; de
 | Kış | `winter` |
 
 - Her temanın açık ve koyu hâli vardır. Görünüm `system`, `light` veya `dark` olur; `system` işletim sisteminin seçimine uyar, seçim okunamıyorsa açık görünüm kullanılır.
-- Uygulama kendi temasını ekleyebilir. Karşıtlık koşulunu sağlamayan tema kurulmaz; hangi rengin hangi zeminde kaldığı söylenir.
+- Hazır temalar varsayılan değerleri verir, uygulamayı bağlamaz. Uygulama hazır bir temanın istediği rengini ve yazı tipini değiştirebilir veya baştan kendi temasını yazabilir; kendi yazı tipi dosyasını kendisi sunar. `turevia-fonts` bunun için gerekmez. Karşıtlık koşulunu sağlamayan tema kurulmaz; hangi rengin hangi zeminde kaldığı söylenir.
 
 ## Renk görevleri
 
@@ -34,13 +34,26 @@ Parça renk değeri değil, görev adı kullanır.
 
 Yazı renkleri dört zeminin (`background`, `surface`, `field`, `selected`) hepsinde en az 4,5'e 1, `control` ise `selected` dışındaki üçünde en az 3'e 1 karşıtlık verir. `on_accent` ve `on_danger` kendi zeminlerinde 4,5'e 1 verir. Karşıtlık WCAG 2 formülüyle ölçülür.
 
+Fare üstüne gelince ve basınca zemin, `text` rengine biraz yaklaşır; yazının karşıtlığı bu sırada da yeterli kalır.
+
 ## Cam
 
-Cam yalnız pencere zemininde ve çerçevesinde kullanılır; kart, kutu ve açılan pencere opaktır. Arkadaki görüntü ne olursa olsun `text` rengi 4,5'e 1 karşıtlığı korur. Sistemde saydamlık azaltılmışsa veya sistem camı desteklemiyorsa zemin opak çizilir.
+Cam yalnız pencere zemininde ve çerçevesinde, web'de sayfanın üstünde sabit duran çubukta kullanılır; kart, kutu ve açılan pencere opaktır. Cam üstündeki bütün yazılar `text` rengindedir; arkadaki görüntü ne olursa olsun 4,5'e 1 karşıtlığı korur. Sistemde saydamlık azaltılmışsa veya sistem camı desteklemiyorsa zemin opak çizilir.
 
 ## Yazı tipi
 
-Yazı tipi Vazirmatn'dır ve `turevia-fonts` ile, değiştirilmeden, normal ve yarı kalın hâliyle gelir. Latin ve Arapça harfler tek ailededir, rakamlar eşit genişliktedir. Lisansı SIL Open Font License 1.1'dir. Uygulama isterse sistemin yazı tipini kullanır.
+Yazı tipini tema seçer. Dosyalar `turevia-fonts` ile normal ve yarı kalın hâliyle gelir.
+
+| Yazı tipi | Temalar | Latin harflerin kaynağı | Arapça harflerin kaynağı |
+| --- | --- | --- | --- |
+| Turevia Sans | Turevia, Bahar, Kış | TeX Gyre Heros, Helvetica'ya en yakın açık yazı tipi | Noto Kufi Arabic 1.02 |
+| Turevia Serif | Yaz, Güz | Source Serif 4 | Noto Naskh Arabic |
+
+- Dosyalar `tools/fonts/build.py` ile üretilir, elle değiştirilmez. Betik gereken bir harf eksikse dosyayı yazmaz.
+- İkisinde de Türkçe, öteki Latin harfli Avrupa dilleri, Arapça ve Farsçanın harfleri ile ₺ bulunur. Bulunmayan harf sistemin yazı tipiyle çizilir.
+- Rakamlar eşit genişliktedir; satır yüksekliği ikisinde aynıdır.
+- Turevia Sans'ın lisansı GUST Font License (LPPL 1.3c) ve Apache License 2.0, Turevia Serif'inki SIL Open Font License 1.1'dir. İki lisans aynı dosyada birleşmez; bu yüzden Turevia Sans'a SIL lisanslı harf eklenmez.
+- Yazı tipi belirtmeyen tema sistemin yazı tipini kullanır.
 
 ## Simgeler
 
@@ -54,5 +67,7 @@ Simge 24 birimlik kareye 1,75 kalınlıkta, yuvarlak uçlu çizgiyle çizilir ve
 ## Web sözleşmesi
 
 - Sınıf adları `tv-`, değişkenler `--tv-` ile başlar. `on_accent` görevi `--tv-on-accent` olur.
+- Temanın yazı tipinin adı `--tv-font` değişkenindedir.
+- Ölçüler `rem` ile yazılır; tarayıcıda yazıyı büyüten kullanıcı için parçalar da büyür.
 - Tema `data-theme`, görünüm `data-look` özelliğinden okunur. `data-look` yoksa `system` geçerlidir.
 - Sunucudan gelen sayfanın ilk çizimi kullanıcının seçtiği tema ve görünümdedir; sonradan renk değiştirmez.

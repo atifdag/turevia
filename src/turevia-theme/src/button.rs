@@ -2,6 +2,11 @@
 
 use crate::{Color, Colors};
 
+/// Fare üstündeyken zeminin yazı rengine yaklaşma oranı.
+pub const HOVER: f32 = 0.08;
+/// Basılıyken zeminin yazı rengine yaklaşma oranı.
+pub const PRESS: f32 = 0.16;
+
 /// Düğmenin türü.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum ButtonKind {

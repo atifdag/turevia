@@ -68,6 +68,8 @@ colors! {
 pub struct Theme {
     /// Değişmeyen kısa adı; küçük harf, rakam ve tire içerir.
     pub id: &'static str,
+    /// Yazı tipi ailesinin adı; yoksa sistemin yazı tipi kullanılır.
+    pub font: Option<&'static str>,
     /// Açık görünümün renkleri.
     pub light: Colors,
     /// Koyu görünümün renkleri.

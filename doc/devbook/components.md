@@ -94,16 +94,21 @@ Türleri ana (`primary`), ikinci (`secondary`), sessiz (`quiet`) ve silme (`dang
 
 - Enter ve boşluk tuşu basar.
 - Pasif düğme basılmaz.
-- Bekleyen düğme basılmaz ama odağı kaybetmez ve beklediğini ekran okuyucuya bildirir.
+- Bekleyen düğme basılmaz ama odağı kaybetmez, dönen simge gösterir ve beklediğini ekran okuyucuya bildirir. Hareket azaltılmışsa simge dönmez.
+- Formu gönderen düğme beklerken form yeniden gönderilmez.
 - Yalnız simge taşıyan düğmenin adı ekran okuyucuda okunur ve ipucunda görünür.
 
 ### Yan yana seçim düğmesi
 
-Seçeneklerden biri hep seçilidir. Tab grupta bir kez durur, ok tuşları seçer; sağdan sola dilde sağ ve sol ok yer değiştirir.
+Seçeneklerden biri hep seçilidir. Tab grupta bir kez durur, ok tuşları seçer; sağdan sola dilde sağ ve sol ok yer değiştirir. Seçili olan, renginden başka altındaki çizgiyle de belli olur.
 
 ### İpucu
 
-Fare üstünde bekleyince ve klavyeyle odaklanınca açılır, Esc ile kapanır. Yapmak için bilinmesi şart olan bilgi yalnız ipucunda durmaz.
+Fare üstünde yarım saniye bekleyince ve klavyeyle odaklanınca açılır; Esc ile, düğmeye basınca ve odak gidince kapanır. Pencerenin dışına taşmaz. Yapmak için bilinmesi şart olan bilgi yalnız ipucunda durmaz.
+
+### Kaydırma alanı
+
+Adı ekran okuyucuda okunur. Tab ile odaklanır ve ok tuşlarıyla kayar.
 
 ### Form parçaları
 

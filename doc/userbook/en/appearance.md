@@ -6,17 +6,19 @@ The `theme` feature gives you themes, sizes and icons; the `fonts` feature gives
 
 Five themes are ready to use: Turevia (`turevia`), Spring (`spring`), Summer (`summer`), Autumn (`autumn`) and Winter (`winter`). Each has a light and a dark look.
 
-Start your own theme from a ready one. `check` names the colours that cannot be read on their background; do not use the theme if it returns an error.
+The ready themes are only defaults: your application can change their colours and typeface. Start your own theme from a ready one. `check` names the colours that cannot be read on their background; do not use the theme if it returns an error.
 
 ```rust
 use turevia::theme::{Color, Theme, output};
 
 let mut shop = Theme::SPRING;
 shop.id = "shop";
+shop.font = Some("Shop Sans");
 shop.light.accent = Color::hex("#1F6F43");
 assert_eq!(shop.check(), Ok(()));
 
 let css = output::css(&[shop, Theme::TUREVIA]);
+assert!(css.contains("--tv-font:\"Shop Sans\";"));
 assert!(css.contains("--tv-accent:light-dark(#1F6F43,"));
 ```
 
@@ -44,8 +46,16 @@ An icon takes the colour of the text around it. `Icon::ALL` lists every icon. If
 ```rust
 use turevia::fonts;
 
-assert_eq!(fonts::FAMILY, "Vazirmatn");
-assert!(fonts::LICENSE.contains("SIL OPEN FONT LICENSE"));
+let css = fonts::css(&fonts::ALL, "/fonts");
+assert!(css.contains("/fonts/TureviaSans-Regular.woff2"));
+
+let (file, bytes) = fonts::TUREVIA_SANS.web[0];
+assert_eq!(file, "TureviaSans-Regular.woff2");
+assert!(!bytes.is_empty() && !fonts::TUREVIA_SANS.license.is_empty());
 ```
 
-Vazirmatn contains both Latin and Arabic letters. Use `WEB_REGULAR` and `WEB_SEMIBOLD` on the web, `REGULAR` and `SEMIBOLD` on desktop and phones. An application that ships the typeface also ships the `LICENSE` text.
+The theme chooses the typeface: Turevia, Spring and Winter use Turevia Sans; Summer and Autumn use Turevia Serif. Both contain Latin and Arabic letters.
+
+On the web, add the `css` text to the style of your page and serve the `web` files from the address you gave; the browser downloads only those of the chosen theme. On desktop and phones, use the `regular` and `semibold` files. An application that ships a typeface also shows its `license` text.
+
+To use your own typeface, write its family name in the `font` field and ship its file with your application: declare it with `@font-face` on the web, and add it to the application on desktop and phones. You do not need the `fonts` feature for this. `None` uses the system typeface.

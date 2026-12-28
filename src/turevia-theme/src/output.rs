@@ -4,8 +4,7 @@
 
 use std::fmt::Write;
 
-use crate::icon::STROKE;
-use crate::{Color, Icon, Theme, size};
+use crate::{Color, GLASS_COVER, HOVER, Icon, PRESS, Theme, size};
 
 /// Web'in değişkenleri. Tema `data-theme`, görünüm `data-look` özelliğinden okunur.
 ///
@@ -13,7 +12,8 @@ use crate::{Color, Icon, Theme, size};
 ///
 /// # Panics
 ///
-/// Temanın kısa adı küçük harf, rakam ve tireden başka karakter içeriyorsa durur.
+/// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
+/// tireden başka karakter varsa durur.
 #[must_use]
 pub fn css(themes: &[Theme]) -> String {
     let mut out = String::from(
@@ -22,13 +22,23 @@ pub fn css(themes: &[Theme]) -> String {
     for (name, value) in size::ALL {
         let _ = write!(out, "--tv-{}:{}rem;", dashed(name), value / 16.0);
     }
+    for (name, share) in [
+        ("glass-cover", GLASS_COVER),
+        ("hover", HOVER),
+        ("press", PRESS),
+    ] {
+        let _ = write!(out, "--tv-{name}:{}%;", (share * 100.0).round());
+    }
     out.push_str("}\n");
     for (index, theme) in themes.iter().enumerate() {
         checked(theme);
         if index == 0 {
             out.push_str(":root,");
         }
-        let _ = write!(out, "[data-theme=\"{}\"]{{", theme.id);
+        let font = theme
+            .font
+            .map_or("system-ui".to_owned(), |font| format!("\"{font}\""));
+        let _ = write!(out, "[data-theme=\"{}\"]{{--tv-font:{font};", theme.id);
         for ((name, light), (_, dark)) in theme.light.named().iter().zip(theme.dark.named()) {
             let _ = write!(out, "--tv-{}:light-dark({light},{dark});", dashed(name));
         }
@@ -41,7 +51,8 @@ pub fn css(themes: &[Theme]) -> String {
 ///
 /// # Panics
 ///
-/// Temanın kısa adı küçük harf, rakam ve tireden başka karakter içeriyorsa durur.
+/// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
+/// tireden başka karakter varsa durur.
 #[must_use]
 pub fn kotlin(themes: &[Theme], package: &str) -> String {
     let mut out = format!(
@@ -50,10 +61,18 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     for (name, _) in Theme::TUREVIA.light.named() {
         let _ = writeln!(out, "    val {}: Color,", camel(name));
     }
-    out.push_str(")\n\nenum class TureviaThemeId(val id: String, val light: TureviaColors, val dark: TureviaColors) {\n");
+    out.push_str(")\n\nenum class TureviaThemeId(val id: String, val font: String?, val light: TureviaColors, val dark: TureviaColors) {\n");
     for theme in themes {
         checked(theme);
-        let _ = writeln!(out, "    {}(\n        \"{}\",", pascal(theme.id), theme.id);
+        let font = theme
+            .font
+            .map_or("null".to_owned(), |font| format!("\"{font}\""));
+        let _ = writeln!(
+            out,
+            "    {}(\n        \"{}\", {font},",
+            pascal(theme.id),
+            theme.id
+        );
         for dark in [false, true] {
             out.push_str("        TureviaColors(\n");
             for (name, Color { red, green, blue }) in theme.colors(dark).named() {
@@ -87,7 +106,8 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     }
     let _ = writeln!(
         out,
-        "    ;\n\n    companion object {{\n        const val STROKE = {STROKE}f\n    }}\n}}"
+        "    ;\n\n    companion object {{\n        const val STROKE = {}f\n    }}\n}}",
+        Icon::STROKE
     );
     out
 }
@@ -96,7 +116,8 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
 ///
 /// # Panics
 ///
-/// Temanın kısa adı küçük harf, rakam ve tireden başka karakter içeriyorsa durur.
+/// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
+/// tireden başka karakter varsa durur.
 #[must_use]
 pub fn swift(themes: &[Theme]) -> String {
     let mut out = String::from(
@@ -110,6 +131,14 @@ pub fn swift(themes: &[Theme]) -> String {
         checked(theme);
         let _ = writeln!(out, "    case {} = \"{}\"", camel(theme.id), theme.id);
     }
+    out.push_str("\n    public var font: String? {\n        switch self {\n");
+    for theme in themes {
+        let font = theme
+            .font
+            .map_or("nil".to_owned(), |font| format!("\"{font}\""));
+        let _ = writeln!(out, "        case .{}: {font}", camel(theme.id));
+    }
+    out.push_str("        }\n    }\n");
     out.push_str(
         "\n    public func colors(dark: Bool) -> TureviaColors {\n        switch (self, dark) {\n",
     );
@@ -166,6 +195,14 @@ fn checked(theme: &Theme) {
         "temanın kısa adı küçük harfle başlar; küçük harf, rakam ve tire içerir: {:?}",
         theme.id
     );
+    assert!(
+        theme.font.is_none_or(|font| {
+            font.chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == ' ' || c == '-')
+        }),
+        "yazı tipinin adı yalnız harf, rakam, boşluk ve tire içerir: {:?}",
+        theme.font
+    );
 }
 
 fn dashed(name: &str) -> String {
@@ -191,6 +228,7 @@ mod tests {
     fn an_added_theme_reaches_every_platform() {
         let mut own = Theme::WINTER;
         own.id = "my-shop";
+        own.font = None;
         own.dark.on_accent = Color::hex("#010203");
         let themes = [Theme::TUREVIA, own];
 
@@ -201,7 +239,7 @@ mod tests {
         assert!(own_rule.contains(&format!("--tv-on-accent:light-dark({light},#010203);")));
 
         let kotlin = kotlin(&themes, "com.example");
-        assert!(kotlin.contains("    MyShop(\n        \"my-shop\","));
+        assert!(kotlin.contains("    MyShop(\n        \"my-shop\", null,"));
         assert!(kotlin.contains("onAccent = Color(0xFF010203)"));
 
         let swift = swift(&themes);

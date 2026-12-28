@@ -15,6 +15,7 @@ impl Theme {
     /// Çivit mavisi; seçilmemişse kullanılan tema.
     pub const TUREVIA: Self = Self {
         id: "turevia",
+        font: Some("Turevia Sans"),
         light: Colors {
             background: Color::hex("#EDF0F8"),
             surface: Color::hex("#FFFFFF"),
@@ -54,6 +55,7 @@ impl Theme {
     /// Bahar: yaprak yeşili.
     pub const SPRING: Self = Self {
         id: "spring",
+        font: Some("Turevia Sans"),
         light: Colors {
             background: Color::hex("#ECF2EC"),
             surface: Color::hex("#FFFFFF"),
@@ -93,6 +95,7 @@ impl Theme {
     /// Yaz: deniz mavisi.
     pub const SUMMER: Self = Self {
         id: "summer",
+        font: Some("Turevia Serif"),
         light: Colors {
             background: Color::hex("#E9F2F6"),
             surface: Color::hex("#FFFFFF"),
@@ -132,6 +135,7 @@ impl Theme {
     /// Güz: toprak kahvesi.
     pub const AUTUMN: Self = Self {
         id: "autumn",
+        font: Some("Turevia Serif"),
         light: Colors {
             background: Color::hex("#F6EEE9"),
             surface: Color::hex("#FFFFFF"),
@@ -171,6 +175,7 @@ impl Theme {
     /// Kış: buz grisi.
     pub const WINTER: Self = Self {
         id: "winter",
+        font: Some("Turevia Sans"),
         light: Colors {
             background: Color::hex("#ECF1F5"),
             surface: Color::hex("#FFFFFF"),

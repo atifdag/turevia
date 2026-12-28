@@ -1,9 +1,6 @@
 //! Simgeler. Her simge 24 birimlik karede tek bir çizgi yoludur; bu yüzden aynı çizim SVG'ye,
 //! Android ve iPhone simgesine çevrilebilir.
 
-/// Çizgi kalınlığı, 24 birimlik karede.
-pub(crate) const STROKE: f32 = 1.75;
-
 macro_rules! icons {
     ($($(#[doc = $about:literal])+ $name:ident $id:literal $path:expr,)*) => {
         /// Arayüz simgesi. Adı görünüşünü değil anlamını söyler.
@@ -14,6 +11,9 @@ macro_rules! icons {
         }
 
         impl Icon {
+            /// Çizgi kalınlığı, 24 birimlik karede.
+            pub const STROKE: f32 = 1.75;
+
             /// Bütün simgeler.
             pub const ALL: &[Self] = &[$(Self::$name,)*];
 
@@ -129,7 +129,7 @@ impl Icon {
                 r#"stroke="currentColor" stroke-width="{}" stroke-linecap="round" "#,
                 r#"stroke-linejoin="round"><path d="{}"/></svg>"#
             ),
-            STROKE,
+            Self::STROKE,
             self.path()
         )
     }
