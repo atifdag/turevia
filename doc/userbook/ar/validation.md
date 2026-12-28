@@ -24,7 +24,8 @@ turevia = { git = "https://github.com/atifdag/turevia", features = ["messages"] 
 </div>
 
 ```rust
-use turevia::validation::{Code, Locale, PhoneRule, Rule};
+use turevia::locale::Locale;
+use turevia::validation::{Code, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
 assert_eq!(PhoneRule.read(&locale, "0312 000 00 00"), Ok(Some("+903120000000".to_owned())));
@@ -41,7 +42,8 @@ assert_eq!(error.code.id(), "invalid_phone");
 </div>
 
 ```rust
-use turevia::validation::{Code, Date, DateRule, Limit, Locale, NumberRule, Rule};
+use turevia::locale::{Date, Locale};
+use turevia::validation::{Code, DateRule, Limit, NumberRule, Rule};
 
 let price = NumberRule::new(2).min(0).max(1_000_000);
 assert_eq!(price.read(&Locale::TURKISH, "1.234,50"), Ok(Some(123_450)));
@@ -61,7 +63,8 @@ assert_eq!(error.limit, Some(Limit::Date(today)));
 </div>
 
 ```rust
-use turevia::validation::{Code, EmailRule, Error, Locale, Rule, require};
+use turevia::locale::Locale;
+use turevia::validation::{Code, EmailRule, Error, Rule, require};
 
 fn email(text: &str) -> Result<String, Error> {
     require(EmailRule.read(&Locale::TURKISH, text)?)
@@ -80,7 +83,8 @@ assert_eq!(email("").unwrap_err().code, Code::Required);
 </div>
 
 ```rust
-use turevia::validation::{Input, Locale, NumberRule, PhoneRule, Rule};
+use turevia::locale::Locale;
+use turevia::validation::{Input, NumberRule, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
 let input = PhoneRule.edit(&locale, &Input::new("0312", 4), Input::new("03125", 5));
@@ -100,7 +104,8 @@ assert_eq!(price.tidy(&locale, "1234,5"), "1.234,50");
 </div>
 
 ```rust
-use turevia::validation::{Locale, NumberRule, Rule};
+use turevia::locale::Locale;
+use turevia::validation::{NumberRule, Rule};
 
 let price = NumberRule::new(2);
 assert_eq!(price.rewrite("1.234,50", &Locale::TURKISH, &Locale::ENGLISH), "1,234.50");
@@ -116,7 +121,8 @@ assert_eq!(price.rewrite("1.234,50", &Locale::TURKISH, &Locale::ENGLISH), "1,234
 
 ```rust
 use turevia::messages::Messages;
-use turevia::validation::{Locale, PhoneRule, Rule};
+use turevia::locale::Locale;
+use turevia::validation::{PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
 let error = PhoneRule.read(&locale, "0312").unwrap_err();
@@ -138,7 +144,8 @@ assert_eq!(
 
 ```rust
 use turevia::messages::Messages;
-use turevia::validation::{Code, DateOrder, DateStyle, Direction, Error, Locale, NumberStyle};
+use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle};
+use turevia::validation::{Code, Error};
 
 const GERMAN: Locale = Locale {
     id: "de",

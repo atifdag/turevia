@@ -9,6 +9,7 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/atifdag/turevia"
 
 [workspace.dependencies]
+turevia-locale = { path = "crates/turevia-locale", version = "0.1.0" }
 turevia-validation = { path = "crates/turevia-validation", version = "0.1.0" }
 turevia-messages = { path = "crates/turevia-messages", version = "0.1.0" }
 

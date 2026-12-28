@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use crate::Date;
+use turevia_locale::Date;
 
 /// Kodları, adlarını ve bütün kodların listesini tek satırdan üretir; biri unutulamaz.
 macro_rules! codes {

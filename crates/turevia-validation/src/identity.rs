@@ -1,7 +1,9 @@
 //! T.C. kimlik numarası kuralı.
 
-use crate::letters::{is_blank, is_digit, plain_digits};
-use crate::{Code, Error, Input, Locale, Rule};
+use turevia_locale::Locale;
+use turevia_locale::letters::{is_blank, is_digit, plain_digits};
+
+use crate::{Code, Error, Input, Rule};
 
 /// Numaranın rakam sayısı.
 const LENGTH: usize = 11;

@@ -34,7 +34,8 @@ turevia = { git = "https://github.com/atifdag/turevia", features = ["messages"] 
 
 ```rust
 use turevia::messages::Messages;
-use turevia::validation::{Locale, PhoneRule, Rule, require};
+use turevia::locale::Locale;
+use turevia::validation::{PhoneRule, Rule, require};
 
 let locale = Locale::TURKISH;
 assert_eq!(PhoneRule.read(&locale, "0312 000 00 00"), Ok(Some("+903120000000".to_owned())));
@@ -52,7 +53,8 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 
 | Paket | Görevi |
 | --- | --- |
-| `turevia` | Giriş paketi. `validation` ve `messages` özelliklerinden seçileni açar. |
+| `turevia` | Giriş paketi. `locale`, `validation` ve `messages` özelliklerinden seçileni açar. |
+| `turevia-locale` | Dillerin yönü, sayı ve tarih yazımı, arama |
 | `turevia-validation` | Metin, e-posta, telefon, T.C. kimlik numarası, sayı ve tarih kuralları; hata kodları |
 | `turevia-messages` | Türkçe, İngilizce ve Arapça hazır hata cümleleri |
 

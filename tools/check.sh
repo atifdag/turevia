@@ -77,6 +77,7 @@ tests() {
 
 features() {
     run cargo check -p turevia --no-default-features --locked
+    run cargo check -p turevia --no-default-features --features locale --locked
     run cargo check -p turevia --no-default-features --features validation --locked
     run cargo check -p turevia --no-default-features --features messages --locked
 

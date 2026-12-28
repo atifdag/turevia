@@ -11,10 +11,12 @@ repository.workspace = true
 
 [features]
 default = []
-validation = ["dep:turevia-validation"]
+locale = ["dep:turevia-locale"]
+validation = ["locale", "dep:turevia-validation"]
 messages = ["validation", "dep:turevia-messages"]
 
 [dependencies]
+turevia-locale = { workspace = true, optional = true }
 turevia-messages = { workspace = true, optional = true }
 turevia-validation = { workspace = true, optional = true }
 

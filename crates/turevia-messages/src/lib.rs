@@ -2,7 +2,8 @@
 //!
 //! ```
 //! use turevia_messages::Messages;
-//! use turevia_validation::{Locale, PhoneRule, Rule};
+//! use turevia_locale::Locale;
+//! use turevia_validation::{PhoneRule, Rule};
 //!
 //! let error = PhoneRule.read(&Locale::TURKISH, "0312").unwrap_err();
 //! assert_eq!(
@@ -11,7 +12,8 @@
 //! );
 //! ```
 
-use turevia_validation::{Code, Date, Direction, Error, Limit, Locale};
+use turevia_locale::{Date, Direction, Locale};
+use turevia_validation::{Code, Error, Limit};
 
 /// Soldan sağa okunan bir parçayı sağdan sola yazının içinde ayırır; yoksa rakamların sırası
 /// bozuk görünür.

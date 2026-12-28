@@ -2,9 +2,10 @@
 
 use std::fmt::Display;
 
+use turevia_locale::Locale;
 use turevia_validation::{
-    Code, DateRule, EmailRule, Error, IdentityNumberRule, Locale, NumberRule, PhoneRule, Rule,
-    TextRule, require,
+    Code, DateRule, EmailRule, Error, IdentityNumberRule, NumberRule, PhoneRule, Rule, TextRule,
+    require,
 };
 
 const CASES: &str = include_str!("cases.tsv");

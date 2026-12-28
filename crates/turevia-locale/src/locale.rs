@@ -11,6 +11,41 @@ pub enum Direction {
     RightToLeft,
 }
 
+impl Direction {
+    /// Sayfanın `dir` değeri.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::LeftToRight => "ltr",
+            Self::RightToLeft => "rtl",
+        }
+    }
+
+    /// Metnin kendi yönü. İlk harfi belirler; harfi olmayan metnin yönü yoktur.
+    ///
+    /// ```
+    /// use turevia_locale::Direction;
+    ///
+    /// assert_eq!(Direction::of("(1) Merhaba"), Some(Direction::LeftToRight));
+    /// assert_eq!(Direction::of("2026: مرحبا Ada"), Some(Direction::RightToLeft));
+    /// assert_eq!(Direction::of("10:42"), None);
+    /// ```
+    #[must_use]
+    pub fn of(text: &str) -> Option<Self> {
+        let first = text.chars().find(|letter| letter.is_alphabetic())?;
+        // İbranice, Arapça ve onların eski yazılışları.
+        let right_to_left = matches!(
+            first,
+            '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{fefc}'
+        );
+        Some(if right_to_left {
+            Self::RightToLeft
+        } else {
+            Self::LeftToRight
+        })
+    }
+}
+
 /// Bir dilin yönü, sayı ve tarih yazımı. Uygulama başka bir dil için kendi değerini kurabilir.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Locale {

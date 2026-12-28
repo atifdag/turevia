@@ -1,7 +1,9 @@
 //! Telefon numarası kuralı.
 
-use crate::letters::{is_digit, is_invisible, plain_digit, trim};
-use crate::{Code, Error, Input, Locale, Rule};
+use turevia_locale::Locale;
+use turevia_locale::letters::{is_digit, is_invisible, plain_digit, trim};
+
+use crate::{Code, Error, Input, Rule};
 
 /// Numarayı bölmek için yazılabilen işaretler.
 const SEPARATORS: [char; 6] = [' ', '-', '.', '(', ')', '/'];

@@ -2,8 +2,10 @@
 
 use std::fmt;
 
-use crate::letters::{caret_by, one_letter_more};
-use crate::{Code, Error, Locale};
+use turevia_locale::Locale;
+
+use crate::caret::{caret_by, one_letter_more};
+use crate::{Code, Error};
 
 /// Yazı kutusunun içi ve imlecin yeri.
 ///

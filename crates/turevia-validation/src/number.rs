@@ -1,105 +1,9 @@
-//! Sayı yazımı ve kuralı. Hesap rakamlarla yapılır; kesirli sayı türü yuvarlama hatası getirirdi.
+//! Sayı kuralı.
 
-use crate::letters::{is_invisible, plain_digit, trim};
-use crate::{Code, Error, Input, Limit, Locale, Rule};
+use turevia_locale::Locale;
+use turevia_locale::letters::{is_invisible, trim};
 
-/// Dilin sayı işaretleri.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct NumberStyle {
-    /// Kesri ayıran işaret.
-    pub decimal: char,
-    /// Binlikleri ayıran işaret.
-    pub group: char,
-}
-
-impl NumberStyle {
-    /// Tam sayı olarak saklanan değerin yazımı: iki basamakta `123450`, Türkçede `1.234,50` olur.
-    #[must_use]
-    pub fn format(self, value: i64, decimals: u8) -> String {
-        Amount::new(value < 0, &value.unsigned_abs().to_string()).format(self, decimals)
-    }
-
-    /// Rakamları ve işaretleri dilin yazımına getirir, görünmeyen karakterleri atar.
-    fn clean(self, text: &str) -> String {
-        text.chars()
-            .filter(|letter| !is_invisible(*letter))
-            .map(|letter| match letter {
-                '\u{66b}' => self.decimal,
-                '\u{66c}' => self.group,
-                '\u{2212}' => '-',
-                _ if letter.is_whitespace() && self.group.is_whitespace() => self.group,
-                _ => plain_digit(letter),
-            })
-            .collect()
-    }
-
-    /// Yazılan sayı; bu dilin yazımına uymuyorsa `None`.
-    fn parse(self, text: &str, decimals: u8) -> Option<Amount> {
-        let text = self.clean(trim(text));
-        let (negative, text) = match text.strip_prefix('-') {
-            Some(rest) => (true, rest),
-            None => (false, text.as_str()),
-        };
-        let (whole, fraction) = text.split_once(self.decimal).unwrap_or((text, ""));
-        let missing = usize::from(decimals).checked_sub(fraction.len())?;
-        let has_mark = whole.len() < text.len();
-        if (has_mark && decimals == 0) || (whole.is_empty() && fraction.is_empty()) {
-            return None;
-        }
-
-        let groups: Vec<&str> = whole.split(self.group).collect();
-        // Binliklere ayrılan sayı sıfırla başlamaz; `0.500` başka bir dilin kesirli sayısıdır.
-        let grouped = groups.len() == 1
-            || (1..=3).contains(&groups[0].len())
-                && !groups[0].starts_with('0')
-                && groups[1..].iter().all(|group| group.len() == 3);
-        let digits = format!("{}{fraction}{}", groups.concat(), "0".repeat(missing));
-        (grouped && digits.chars().all(|letter| letter.is_ascii_digit()))
-            .then(|| Amount::new(negative, &digits))
-    }
-}
-
-/// Okunan sayı. `i64` içine sığmayan sayı da burada durur; böylece okunamadı sayılmaz.
-struct Amount {
-    negative: bool,
-    /// Kesir basamakları dahil, başında sıfır olmayan rakamlar. Sıfır için boştur.
-    digits: String,
-}
-
-impl Amount {
-    fn new(negative: bool, digits: &str) -> Self {
-        let digits = digits.trim_start_matches('0').to_owned();
-        Self {
-            negative: negative && !digits.is_empty(),
-            digits,
-        }
-    }
-
-    /// Saklanacak tam sayı; sığmıyorsa `None`.
-    fn value(&self) -> Option<i64> {
-        let sign = if self.negative { "-" } else { "" };
-        format!("{sign}0{}", self.digits).parse().ok()
-    }
-
-    fn format(&self, style: NumberStyle, decimals: u8) -> String {
-        let decimals = usize::from(decimals);
-        let digits = format!("{:0>1$}", self.digits, decimals + 1);
-        let (whole, fraction) = digits.split_at(digits.len() - decimals);
-
-        let mut text = String::from(if self.negative { "-" } else { "" });
-        for (index, digit) in whole.chars().enumerate() {
-            if index > 0 && (whole.len() - index).is_multiple_of(3) {
-                text.push(style.group);
-            }
-            text.push(digit);
-        }
-        if decimals > 0 {
-            text.push(style.decimal);
-            text.push_str(fraction);
-        }
-        text
-    }
-}
+use crate::{Code, Error, Input, Limit, Rule};
 
 /// Kesir basamağı ve sınırları belli sayı. Değer tam sayı olarak saklanır.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -200,7 +104,7 @@ impl Rule for NumberRule {
             Some(value) if value < self.min => Err(self.limit(Code::TooSmall, self.min)),
             Some(value) if value > self.max => Err(self.limit(Code::TooLarge, self.max)),
             Some(value) => Ok(Some(value)),
-            None if amount.negative => Err(self.limit(Code::TooSmall, self.min)),
+            None if amount.is_negative() => Err(self.limit(Code::TooSmall, self.min)),
             None => Err(self.limit(Code::TooLarge, self.max)),
         }
     }

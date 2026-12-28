@@ -16,7 +16,8 @@ If you only need the rules, write `validation` instead of `messages`. Neither br
 Every rule has a `read` method. An empty field is not an error; it returns `Ok(None)`.
 
 ```rust
-use turevia::validation::{Code, Locale, PhoneRule, Rule};
+use turevia::locale::Locale;
+use turevia::validation::{Code, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
 assert_eq!(PhoneRule.read(&locale, "0312 000 00 00"), Ok(Some("+903120000000".to_owned())));
@@ -29,7 +30,8 @@ assert_eq!(error.code.id(), "invalid_phone");
 Numbers are stored as integers: with two decimals, `1,234.50` becomes `123450`. Limits are given the same way. Your app supplies today's date.
 
 ```rust
-use turevia::validation::{Code, Date, DateRule, Limit, Locale, NumberRule, Rule};
+use turevia::locale::{Date, Locale};
+use turevia::validation::{Code, DateRule, Limit, NumberRule, Rule};
 
 let price = NumberRule::new(2).min(0).max(1_000_000);
 assert_eq!(price.read(&Locale::TURKISH, "1.234,50"), Ok(Some(123_450)));
@@ -45,7 +47,8 @@ assert_eq!(error.limit, Some(Limit::Date(today)));
 ## Required fields
 
 ```rust
-use turevia::validation::{Code, EmailRule, Error, Locale, Rule, require};
+use turevia::locale::Locale;
+use turevia::validation::{Code, EmailRule, Error, Rule, require};
 
 fn email(text: &str) -> Result<String, Error> {
     require(EmailRule.read(&Locale::TURKISH, text)?)
@@ -60,7 +63,8 @@ assert_eq!(email("").unwrap_err().code, Code::Required);
 When the user enters the field, `focus` removes a number's thousands marks. After each change, `edit` takes the previous and new state of the box and gives the text and cursor position it should have. When the user leaves the field, `tidy` writes a valid value in its usual form and leaves unreadable text alone. If you do not know the cursor position, use `Input::at_end`.
 
 ```rust
-use turevia::validation::{Input, Locale, NumberRule, PhoneRule, Rule};
+use turevia::locale::Locale;
+use turevia::validation::{Input, NumberRule, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
 let input = PhoneRule.edit(&locale, &Input::new("0312", 4), Input::new("03125", 5));
@@ -76,7 +80,8 @@ assert_eq!(price.tidy(&locale, "1234,5"), "1.234,50");
 When the user switches language, `rewrite` converts numbers and dates to the new language's format.
 
 ```rust
-use turevia::validation::{Locale, NumberRule, Rule};
+use turevia::locale::Locale;
+use turevia::validation::{NumberRule, Rule};
 
 let price = NumberRule::new(2);
 assert_eq!(price.rewrite("1.234,50", &Locale::TURKISH, &Locale::ENGLISH), "1,234.50");
@@ -88,7 +93,8 @@ assert_eq!(price.rewrite("1.234,50", &Locale::TURKISH, &Locale::ENGLISH), "1,234
 
 ```rust
 use turevia::messages::Messages;
-use turevia::validation::{Locale, PhoneRule, Rule};
+use turevia::locale::Locale;
+use turevia::validation::{PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
 let error = PhoneRule.read(&locale, "0312").unwrap_err();
@@ -106,7 +112,8 @@ You can replace any sentence, describe how another language writes numbers and d
 
 ```rust
 use turevia::messages::Messages;
-use turevia::validation::{Code, DateOrder, DateStyle, Direction, Error, Locale, NumberStyle};
+use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle};
+use turevia::validation::{Code, Error};
 
 const GERMAN: Locale = Locale {
     id: "de",

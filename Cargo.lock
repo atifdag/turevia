@@ -6,6 +6,7 @@ version = 4
 name = "turevia"
 version = "0.1.0"
 dependencies = [
+ "turevia-locale",
  "turevia-messages",
  "turevia-validation",
 ]
@@ -18,12 +19,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "turevia-locale"
+version = "0.1.0"
+
+[[package]]
 name = "turevia-messages"
 version = "0.1.0"
 dependencies = [
+ "turevia-locale",
  "turevia-validation",
 ]
 
 [[package]]
 name = "turevia-validation"
 version = "0.1.0"
+dependencies = [
+ "turevia-locale",
+]

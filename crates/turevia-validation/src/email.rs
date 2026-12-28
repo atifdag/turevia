@@ -1,7 +1,9 @@
 //! E-posta adresi kuralı.
 
-use crate::letters::{is_blank, trim};
-use crate::{Code, Error, Input, Locale, Rule};
+use turevia_locale::Locale;
+use turevia_locale::letters::{is_blank, trim};
+
+use crate::{Code, Error, Input, Rule};
 
 /// Adresin en çok karakter sayısı.
 const LONGEST: usize = 254;

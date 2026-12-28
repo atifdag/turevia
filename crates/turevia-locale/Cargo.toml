@@ -1,0 +1,13 @@
+[package]
+name = "turevia-locale"
+description = "Dillerin yönü, sayı ve tarih yazımı, her dilde çalışan arama"
+keywords = ["locale", "number", "date", "turkish", "arabic"]
+categories = ["localization", "internationalization", "value-formatting"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true

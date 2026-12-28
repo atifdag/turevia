@@ -1,7 +1,9 @@
 //! Serbest metin kuralı.
 
-use crate::letters::trim;
-use crate::{Code, Error, Limit, Locale, Rule};
+use turevia_locale::Locale;
+use turevia_locale::letters::trim;
+
+use crate::{Code, Error, Limit, Rule};
 
 /// Uzunluğu denetlenen metin.
 ///
