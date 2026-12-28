@@ -104,7 +104,7 @@ assert_eq!(
 );
 ```
 
-If your language setting is `tr`, `en` or `ar`, `Messages::of` finds the right sentences.
+`Messages::of(&locale)` gives the sentences of the language, or the English ones if there are none in that language.
 
 ## Your own sentences, language and codes
 
@@ -112,7 +112,7 @@ You can replace any sentence, describe how another language writes numbers and d
 
 ```rust
 use turevia::messages::Messages;
-use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle};
+use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plurals};
 use turevia::validation::{Code, Error};
 
 const GERMAN: Locale = Locale {
@@ -120,6 +120,7 @@ const GERMAN: Locale = Locale {
     direction: Direction::LeftToRight,
     numbers: NumberStyle { decimal: ',', group: '.' },
     dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+    plurals: Plurals::One,
 };
 const MESSAGES: Messages = Messages {
     required: "Bitte ausfüllen.",

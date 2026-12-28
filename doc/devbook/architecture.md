@@ -31,9 +31,9 @@ Seçme, sıralama, taşıma, grafiği yerleştirme ve bir tuşun ne yapacağı g
 
 | Paket | Görevi | Bağlı olduğu Turevia paketleri | Yayın |
 | --- | --- | --- | --- |
-| `turevia-locale` | Dili ve yönünü tanımlar; sayı, para, tarih ve saati yazar ve okur; takvimi hesaplar; I, ı, İ ve i harflerini ayırmadan arar | Yok | crates.io |
+| `turevia-locale` | Dili ve yönünü tanımlar; çeviri dosyalarını okur; sayı, para, tarih ve saati yazar ve okur; takvimi hesaplar; I, ı, İ ve i harflerini ayırmadan arar | Yok | crates.io |
 | `turevia-validation` | Yazılanı okur, düzeltir ve denetler; hatayı kodla bildirir | locale | crates.io |
-| `turevia-messages` | Hata kodunu cümleye çevirir; “Temizle”, “Bugün” gibi parça sözlerini üç dilde verir | locale, validation | crates.io |
+| `turevia-messages` | Hata kodunu cümleye çevirir; “Kaydet”, “Bugün” gibi ortak sözleri üç dilde verir | locale, validation | crates.io |
 | `turevia-form` | Alanların değerini, görünen hatayı, gönderme durumunu ve adımları tutar | locale, validation | crates.io |
 | `turevia-data` | Süzer, sıralar, seçer, sayfalar; ağacı, hesap tablosunu ve grafiği hesaplar | locale, validation | crates.io |
 | `turevia-export` | Kayıtları Excel ve PDF dosyasına yazar | locale, data | crates.io |

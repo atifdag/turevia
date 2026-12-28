@@ -17,20 +17,14 @@ use iced::window::{self, Id};
 use iced::{Element, Subscription, Task};
 use turevia::desktop::{self, Button, Reader, Ui};
 use turevia::fonts;
-use turevia::locale::Locale;
+use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Theme};
 
-struct Texts {
-    title: &'static str,
-    save: &'static str,
-}
-
-fn texts(locale: Locale) -> Texts {
-    match locale.id {
-        "tr" => Texts { title: "Kayıt", save: "Kaydet" },
-        "ar" => Texts { title: "التسجيل", save: "حفظ" },
-        _ => Texts { title: "Record", save: "Save" },
-    }
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
 }
 
 #[derive(Default)]
@@ -50,7 +44,7 @@ enum Message {
 
 fn main() -> iced::Result {
     let mut app = iced::daemon(App::open, App::update, App::view)
-        .title(|_: &App, _| texts(ui().locale).title.to_owned())
+        .title(|_: &App, _| ShopTexts::of(&ui().locale).basket.to_owned())
         .theme(|_: &App, _| ui().iced())
         .subscription(App::listen);
     for family in fonts::ALL {
@@ -96,14 +90,14 @@ impl App {
 
     fn view(&self, _window: Id) -> Element<'_, Message> {
         let ui = ui();
-        let texts = texts(ui.locale);
-        let save = Button::new(&ui, texts.save)
+        let title = ShopTexts::of(&ui.locale).basket;
+        let save = Button::new(&ui, Words::of(&ui.locale).save)
             .kind(ButtonKind::Primary)
             .icon(Icon::Save)
             .busy(self.saving)
             .on_press(Message::Save);
         let content = ui.ground(false, ui.card(save));
-        self.reader.screen(texts.title, 1.0, content)
+        self.reader.screen(title, 1.0, content)
     }
 }
 ```
@@ -111,7 +105,7 @@ impl App {
 <div dir="rtl">
 
 - يحمل `Ui` السمة والمظهر الداكن أو الفاتح واللغة، ويأخذه كل مكوّن. اللغة هي لغة نظام التشغيل، أو الإنجليزية إن لم تكن تلك اللغة جاهزة. غيّر الحقل `locale` لاستخدام لغة أخرى.
-- تطبيقك هو من يعطي التسميات مثل `حفظ`، والمكتبة لا تترجمها. خذ نصوصك من اللغة المحددة كما في المثال، فتظهر التسميات بلغة الواجهة.
+- تعطي `Words` الكلمات الجاهزة بلغة الواجهة. ضع نصوصك في ملفات الترجمة ولا تكتب التسمية بلغة واحدة في الشيفرة.
 - تطبيقك هو من يحمّل الخط. إذا حمّلت خطك الخاص فاكتب اسمه في الحقل `font` في السمة.
 
 ## لوحة المفاتيح وقارئ الشاشة
@@ -131,34 +125,8 @@ impl App {
 ```rust
 use iced::Element;
 use turevia::desktop::{Button, Segments, Ui};
-use turevia::locale::Locale;
+use turevia::messages::Words;
 use turevia::theme::{Icon, Look};
-
-struct Texts {
-    look: &'static str,
-    looks: [&'static str; 3],
-    delete: &'static str,
-}
-
-fn texts(locale: Locale) -> Texts {
-    match locale.id {
-        "tr" => Texts {
-            look: "Görünüm",
-            looks: ["Sistem", "Açık", "Koyu"],
-            delete: "Sil",
-        },
-        "ar" => Texts {
-            look: "المظهر",
-            looks: ["النظام", "فاتح", "داكن"],
-            delete: "حذف",
-        },
-        _ => Texts {
-            look: "Look",
-            looks: ["System", "Light", "Dark"],
-            delete: "Delete",
-        },
-    }
-}
 
 #[derive(Clone)]
 enum Message {
@@ -167,11 +135,12 @@ enum Message {
 }
 
 fn tools<'a>(ui: &Ui, look: Look) -> Element<'a, Message> {
-    let texts = texts(ui.locale);
-    let options = Look::ALL.into_iter().zip(texts.looks.map(str::to_owned));
+    let words = Words::of(&ui.locale);
+    let names = [words.system, words.light, words.dark].map(str::to_owned);
+    let options = Look::ALL.into_iter().zip(names);
     ui.row(vec![
-        Segments::new(ui, texts.look, options, &look, Message::Look).into(),
-        Button::only_icon(ui, Icon::Delete, texts.delete)
+        Segments::new(ui, words.look, options, &look, Message::Look).into(),
+        Button::only_icon(ui, Icon::Delete, words.delete)
             .on_press(Message::Delete)
             .into(),
     ])

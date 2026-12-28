@@ -21,43 +21,26 @@ turevia = { git = "https://github.com/atifdag/turevia", features = ["fonts", "we
 ```rust
 use leptos::prelude::*;
 use turevia::fonts;
-use turevia::locale::Locale;
+use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Look, Theme};
-use turevia::web::{Button, Card, ThemeRoot, browser_locale, style};
-
-struct Texts {
-    save: &'static str,
-    cancel: &'static str,
-}
-
-fn texts(locale: Locale) -> Texts {
-    match locale.id {
-        "tr" => Texts { save: "Kaydet", cancel: "Vazgeç" },
-        "ar" => Texts { save: "حفظ", cancel: "إلغاء" },
-        _ => Texts { save: "Save", cancel: "Cancel" },
-    }
-}
+use turevia::web::{Button, Card, ThemeRoot, style, text};
 
 #[component]
 fn App() -> impl IntoView {
-    let locale = RwSignal::new(browser_locale());
     let look = RwSignal::new(Look::System);
     let saving = RwSignal::new(false);
     view! {
         <style inner_html=fonts::css(&fonts::ALL, "/fonts") + &style(&Theme::ALL)></style>
-        <ThemeRoot theme=Theme::TUREVIA look locale>
+        <ThemeRoot theme=Theme::TUREVIA look>
             <Card>
                 <Button
-                    label=Signal::derive(move || texts(locale.get()).save.to_owned())
+                    label=text(|w: &Words| w.save)
                     kind=ButtonKind::Primary
                     icon=Icon::Save
                     busy=saving
                     on_press=move || saving.set(true)
                 />
-                <Button
-                    label=Signal::derive(move || texts(locale.get()).cancel.to_owned())
-                    on_press=move || saving.set(false)
-                />
+                <Button label=text(|w: &Words| w.cancel) on_press=move || saving.set(false) />
             </Card>
         </ThemeRoot>
     }
@@ -68,7 +51,7 @@ fn App() -> impl IntoView {
 
 توضع كل المكوّنات داخل `ThemeRoot`، وهو يحدد السمة والمظهر واللغة واتجاه الكتابة. تغييرها لا يعيد تحميل الصفحة. إذا لم تكتب `locale` تُستخدم لغة المتصفح، أو الإنجليزية إن لم تكن تلك اللغة جاهزة. إذا كنت تجهّز الصفحة على الخادم فاختر اللغة من ترويسة `Accept-Language` بواسطة `Locale::choose` ومرّرها إلى `ThemeRoot`؛ وفي المتصفح تعطي `browser_locale()` اللغة نفسها.
 
-تطبيقك هو من يعطي التسميات مثل `حفظ`، والمكتبة لا تترجمها. خذ نصوصك من اللغة المحددة كما في المثال، فتتغير التسميات مع تغيّر اللغة.
+تعطي `text` النص بلغة الواجهة ويتغير بتغيّرها. تضم `Words` الكلمات الجاهزة. ضع نصوصك في ملفات الترجمة ولا تكتب التسمية بلغة واحدة في الشيفرة.
 
 ## الأزرار
 
@@ -90,65 +73,37 @@ fn App() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
-use turevia::locale::Locale;
+use turevia::messages::Words;
 use turevia::theme::{Icon, Look};
-use turevia::web::{IconButton, Segments, Tooltip};
+use turevia::web::{IconButton, Segments, Tooltip, text, use_locale};
 
-struct Texts {
-    look: &'static str,
-    looks: [&'static str; 3],
-    delete: &'static str,
-    price: &'static str,
-    tax: &'static str,
-}
-
-fn texts(locale: Locale) -> Texts {
-    match locale.id {
-        "tr" => Texts {
-            look: "Görünüm",
-            looks: ["Sistem", "Açık", "Koyu"],
-            delete: "Sil",
-            price: "Fiyat",
-            tax: "Vergi dahildir",
-        },
-        "ar" => Texts {
-            look: "المظهر",
-            looks: ["النظام", "فاتح", "داكن"],
-            delete: "حذف",
-            price: "السعر",
-            tax: "يشمل الضريبة",
-        },
-        _ => Texts {
-            look: "Look",
-            looks: ["System", "Light", "Dark"],
-            delete: "Delete",
-            price: "Price",
-            tax: "Tax included",
-        },
-    }
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
 }
 
 #[component]
-fn Tools(#[prop(into)] locale: Signal<Locale>) -> impl IntoView {
+fn Tools() -> impl IntoView {
+    let locale = use_locale();
     let look = RwSignal::new(Look::System);
-    let text = move |pick: fn(&Texts) -> &'static str| {
-        Signal::derive(move || pick(&texts(locale.get())).to_owned())
-    };
     let options = Signal::derive(move || {
-        let names = texts(locale.get()).looks.map(str::to_owned);
+        let words = Words::of(&locale.get());
+        let names = [words.system, words.light, words.dark].map(str::to_owned);
         Look::ALL.into_iter().zip(names).collect::<Vec<_>>()
     });
     view! {
         <Segments
             name="look"
-            label=text(|t| t.look)
+            label=text(|w: &Words| w.look)
             options
             selected=look
             on_select=move |value| look.set(value)
         />
-        <IconButton icon=Icon::Delete label=text(|t| t.delete) on_press=|| () />
-        <Tooltip id="price-tip" text=text(|t| t.tax)>
-            <a href="/price" aria-describedby="price-tip">{text(|t| t.price)}</a>
+        <IconButton icon=Icon::Delete label=text(|w: &Words| w.delete) on_press=|| () />
+        <Tooltip id="price-tip" text=text(|t: &ShopTexts| t.tax)>
+            <a href="/price" aria-describedby="price-tip">{text(|t: &ShopTexts| t.price)}</a>
         </Tooltip>
     }
 }

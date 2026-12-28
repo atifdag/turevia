@@ -34,6 +34,77 @@ assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 
 `Locale::choose` reads the browser's `Accept-Language` header and the way operating systems write languages.
 
+## Texts and translations
+
+Common words such as “Save”, “Cancel” and “Today” are ready in three languages in `Words`. For your own texts, add one file per language. A text you forget in one language stops the build.
+
+```text
+# texts/en.ftl
+basket = Basket
+price = Price
+tax = Tax included
+items = { $count ->
+    [0] Your basket is empty
+    [one] { $count } item
+   *[other] { $count } items
+}
+```
+
+```rust
+use turevia::locale::{Locale, fill};
+use turevia::messages::Words;
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+let locale = Locale::ENGLISH;
+assert_eq!(Words::of(&locale).save, "Save");
+
+let texts = ShopTexts::of(&locale);
+assert_eq!(texts.basket, "Basket");
+assert_eq!(fill(texts.items, &locale, &[("count", 3.into())]), "3 items");
+```
+
+`fill` puts the value in place of `{ $count }` and picks the form that fits the number. The files are in Fluent format, which translation tools can open. Only `{ $name }` and choosing by number are supported.
+
+## Changing ready texts and adding a language
+
+Write only the words you change; the rest come from the language you start from. `Locale::offer` states the languages your application offers, and only these are considered when the language is chosen automatically. Call both once when the program starts. Error messages change the same way with `Messages::replace`.
+
+```rust
+use turevia::locale::{Locale, NumberStyle, Plurals};
+use turevia::messages::Words;
+
+const GERMAN: Locale = Locale {
+    id: "de",
+    numbers: NumberStyle { decimal: ',', group: '.' },
+    plurals: Plurals::One,
+    ..Locale::TURKISH
+};
+
+static WORDS: [(&str, Words); 2] = [
+    ("tr", Words::TURKISH.with(
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/texts/words.tr.ftl")),
+    )),
+    ("de", Words::ENGLISH.with(
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/texts/words.de.ftl")),
+    )),
+];
+
+fn main() {
+    Locale::offer(&[Locale::TURKISH, Locale::ENGLISH, GERMAN]);
+    Words::replace(&WORDS);
+
+    assert_eq!(Locale::choose("de-DE"), GERMAN);
+    assert_eq!(Words::of(&GERMAN).save, "Speichern");
+    assert_eq!(Words::of(&Locale::TURKISH).save, "Sakla");
+}
+```
+
 ## Languages
 
 | Language | Short name | Number | Date |
@@ -42,4 +113,4 @@ assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 | English | `en` | `1,234.50` | `12/25/2026` |
 | Arabic | `ar` | `1,234.50` | `25/12/2026` |
 
-For another language, write your own `Locale` value: a short name, a direction, the number marks and the date order are enough.
+For another language, write your own `Locale` value: a short name, a direction, the number marks, the date order and the number forms are enough.

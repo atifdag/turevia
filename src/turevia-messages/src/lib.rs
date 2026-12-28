@@ -1,4 +1,4 @@
-//! Doğrulama hataları için hazır cümleler: Türkçe, İngilizce ve Arapça.
+//! Türkçe, İngilizce ve Arapça hazır hata cümleleri ve ortak sözler.
 //!
 //! ```
 //! use turevia_messages::Messages;
@@ -12,146 +12,216 @@
 //! );
 //! ```
 
-use turevia_locale::{Date, Direction, Locale};
+use turevia_locale::{Date, Locale, Texts, Value, fill};
 use turevia_validation::{Code, Error, Limit};
 
-/// Soldan sağa okunan bir parçayı sağdan sola yazının içinde ayırır; yoksa rakamların sırası
-/// bozuk görünür.
-const LEFT_TO_RIGHT: &str = "\u{2066}";
-const END: &str = "\u{2069}";
-
-/// Üç dilin aynı koddaki cümlesini yan yana tutar; biri eksikse derlenmez.
-macro_rules! messages {
-    ($($(#[$doc:meta])* $field:ident, $code:ident: $tr:literal, $en:literal, $ar:literal;)*) => {
-        /// Bir dilin cümleleri. Uygulama istediği cümleyi değiştirebilir.
-        ///
-        /// Cümledeki `{limit}` aşılan sınırla, `{example}` örnek bir günle veya sayıyla doldurulur; ikisi de
-        /// dilin yazımıyla görünür.
-        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-        pub struct Messages {
-            $($(#[$doc])* pub $field: &'static str,)*
-        }
-
-        impl Messages {
-            /// Türkçe cümleler.
-            pub const TURKISH: Self = Self { $($field: $tr,)* };
-            /// İngilizce cümleler.
-            pub const ENGLISH: Self = Self { $($field: $en,)* };
-            /// Arapça cümleler.
-            pub const ARABIC: Self = Self { $($field: $ar,)* };
-
-            const fn sentence(&self, code: Code) -> Option<&'static str> {
-                match code {
-                    $(Code::$code => Some(self.$field),)*
-                    _ => None,
-                }
-            }
-        }
-    };
+turevia_locale::texts! {
+    /// Bir dilin hata cümleleri. Uygulama istediği cümleyi değiştirebilir.
+    ///
+    /// Cümledeki `{ $limit }` aşılan sınırla, `{ $example }` doğru yazılmış bir örnekle doldurulur; ikisi
+    /// de dilin yazımıyla görünür.
+    pub struct Messages {
+        /// Zorunlu alan boş.
+        required,
+        /// Metin kısa; `{ $limit }` en az karakter sayısıdır.
+        too_short,
+        /// Metin uzun; `{ $limit }` en çok karakter sayısıdır.
+        too_long,
+        /// E-posta adresi yanlış; `{ $example }` örnek adrestir.
+        invalid_email,
+        /// Telefon numarası yanlış; `{ $example }` örnek numaradır.
+        invalid_phone,
+        /// T.C. kimlik numarası yanlış.
+        invalid_identity_number,
+        /// Sayı okunamadı; `{ $example }` dilin yazımıyla örnek bir sayıdır.
+        invalid_number,
+        /// Sayı küçük; `{ $limit }` en küçük değerdir.
+        too_small,
+        /// Sayı büyük; `{ $limit }` en büyük değerdir.
+        too_large,
+        /// Tarih okunamadı; `{ $example }` dilin yazımıyla örnek bir gündür.
+        invalid_date,
+        /// Tarih erken; `{ $limit }` ilk gündür.
+        too_early,
+        /// Tarih geç; `{ $limit }` son gündür.
+        too_late,
+        /// Örnek e-posta adresi.
+        email_example,
+    }
+    "tr" = "texts/messages/tr.ftl",
+    "en" = "texts/messages/en.ftl",
+    "ar" = "texts/messages/ar.ftl",
 }
 
-messages! {
-    /// Zorunlu alan boş.
-    required, Required:
-        "Bu alanı doldurun.",
-        "Fill in this field.",
-        "املأ هذا الحقل.";
-    /// Metin kısa; `{limit}` en az karakter sayısıdır.
-    too_short, TooShort:
-        "En az {limit} karakter yazın.",
-        "Use {limit} or more characters.",
-        "الحد الأدنى لعدد الأحرف: {limit}";
-    /// Metin uzun; `{limit}` en çok karakter sayısıdır.
-    too_long, TooLong:
-        "En çok {limit} karakter yazın.",
-        "Use {limit} or fewer characters.",
-        "الحد الأقصى لعدد الأحرف: {limit}";
-    /// E-posta adresi yanlış.
-    invalid_email, InvalidEmail:
-        "E-posta adresini ad@ornek.com biçiminde yazın.",
-        "Enter an email address like name@example.com.",
-        "اكتب البريد الإلكتروني بهذا الشكل: \u{2066}name@example.com\u{2069}";
-    /// Telefon numarası yanlış.
-    invalid_phone, InvalidPhone:
-        "Numarayı ülke ve alan koduyla yazın: +90 312 000 00 00",
-        "Enter the number with its country and area code: +90 312 000 00 00",
-        "اكتب الرقم مع رمز البلد ورمز المنطقة: \u{2066}+90 312 000 00 00\u{2069}";
-    /// T.C. kimlik numarası yanlış.
-    invalid_identity_number, InvalidIdentityNumber:
-        "Kimlik numarasının 11 rakamını kontrol edin.",
-        "Check the 11 digits of the ID number.",
-        "تحقّق من أرقام الهوية الأحد عشر.";
-    /// Sayı okunamadı; `{example}` dilin yazımıyla örnek bir sayıdır.
-    invalid_number, InvalidNumber:
-        "Sayıyı {example} biçiminde yazın.",
-        "Enter the number like {example}.",
-        "اكتب الرقم بهذا الشكل: {example}";
-    /// Sayı küçük; `{limit}` en küçük değerdir.
-    too_small, TooSmall:
-        "{limit} veya daha büyük bir sayı yazın.",
-        "Enter {limit} or a larger number.",
-        "اكتب رقمًا لا يقل عن {limit}.";
-    /// Sayı büyük; `{limit}` en büyük değerdir.
-    too_large, TooLarge:
-        "{limit} veya daha küçük bir sayı yazın.",
-        "Enter {limit} or a smaller number.",
-        "اكتب رقمًا لا يزيد على {limit}.";
-    /// Tarih okunamadı; `{example}` dilin yazımıyla örnek bir gündür.
-    invalid_date, InvalidDate:
-        "Tarihi {example} biçiminde yazın.",
-        "Enter the date like {example}.",
-        "اكتب التاريخ بهذا الشكل: {example}";
-    /// Tarih erken; `{limit}` ilk gündür.
-    too_early, TooEarly:
-        "{limit} veya daha sonraki bir tarih yazın.",
-        "Enter {limit} or a later date.",
-        "اكتب تاريخًا لا يسبق {limit}.";
-    /// Tarih geç; `{limit}` son gündür.
-    too_late, TooLate:
-        "{limit} veya daha önceki bir tarih yazın.",
-        "Enter {limit} or an earlier date.",
-        "اكتب تاريخًا لا يتجاوز {limit}.";
+turevia_locale::texts! {
+    /// Düğmelerde, menülerde ve ayarlarda geçen ortak sözler.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_messages::Words;
+    ///
+    /// assert_eq!(Words::of(&Locale::TURKISH).save, "Kaydet");
+    /// assert_eq!(Words::of(&Locale::ENGLISH).save, "Save");
+    /// ```
+    pub struct Words {
+        /// Kaydet.
+        save,
+        /// Vazgeç.
+        cancel,
+        /// Sil.
+        delete,
+        /// Düzenle.
+        edit,
+        /// Ekle.
+        add,
+        /// Kaldır.
+        remove,
+        /// Uygula.
+        apply,
+        /// Geri al.
+        undo,
+        /// Tamam.
+        ok,
+        /// Evet.
+        yes,
+        /// Hayır.
+        no,
+        /// Aç.
+        open,
+        /// Kapat.
+        close,
+        /// Geri.
+        back,
+        /// İleri.
+        next,
+        /// Önceki.
+        previous,
+        /// Bitir.
+        finish,
+        /// Yeniden dene.
+        retry,
+        /// Yenile.
+        refresh,
+        /// Yükleniyor.
+        loading,
+        /// Ara.
+        search,
+        /// Filtrele.
+        filter,
+        /// Sırala.
+        sort,
+        /// Temizle.
+        clear,
+        /// Tümünü seç.
+        select_all,
+        /// Kopyala.
+        copy,
+        /// İndir.
+        download,
+        /// Yükle.
+        upload,
+        /// Yazdır.
+        print,
+        /// Daha fazla.
+        more,
+        /// Ayrıntılar.
+        details,
+        /// Yardım.
+        help,
+        /// Ayarlar.
+        settings,
+        /// Giriş yap.
+        sign_in,
+        /// Çıkış yap.
+        sign_out,
+        /// Bugün.
+        today,
+        /// Dil.
+        language,
+        /// Tema.
+        theme,
+        /// Bahar.
+        spring,
+        /// Yaz.
+        summer,
+        /// Güz.
+        autumn,
+        /// Kış.
+        winter,
+        /// Görünüm.
+        look,
+        /// Sistem.
+        system,
+        /// Açık.
+        light,
+        /// Koyu.
+        dark,
+    }
+    "tr" = "texts/words/tr.ftl",
+    "en" = "texts/words/en.ftl",
+    "ar" = "texts/words/ar.ftl",
+}
+
+impl Words {
+    /// Türkçe sözler.
+    pub const TURKISH: Self = <Self as Texts>::ALL[0].1;
+    /// İngilizce sözler.
+    pub const ENGLISH: Self = <Self as Texts>::ALL[1].1;
+    /// Arapça sözler.
+    pub const ARABIC: Self = <Self as Texts>::ALL[2].1;
 }
 
 impl Messages {
-    /// Hazır dilin cümleleri: `tr`, `en` veya `ar`.
-    #[must_use]
-    pub fn of(id: &str) -> Option<&'static Self> {
-        match id {
-            "tr" => Some(&Self::TURKISH),
-            "en" => Some(&Self::ENGLISH),
-            "ar" => Some(&Self::ARABIC),
-            _ => None,
-        }
+    /// Türkçe cümleler.
+    pub const TURKISH: Self = <Self as Texts>::ALL[0].1;
+    /// İngilizce cümleler.
+    pub const ENGLISH: Self = <Self as Texts>::ALL[1].1;
+    /// Arapça cümleler.
+    pub const ARABIC: Self = <Self as Texts>::ALL[2].1;
+
+    const fn sentence(&self, code: Code) -> Option<&'static str> {
+        Some(match code {
+            Code::Required => self.required,
+            Code::TooShort => self.too_short,
+            Code::TooLong => self.too_long,
+            Code::InvalidEmail => self.invalid_email,
+            Code::InvalidPhone => self.invalid_phone,
+            Code::InvalidIdentityNumber => self.invalid_identity_number,
+            Code::InvalidNumber => self.invalid_number,
+            Code::TooSmall => self.too_small,
+            Code::TooLarge => self.too_large,
+            Code::InvalidDate => self.invalid_date,
+            Code::TooEarly => self.too_early,
+            Code::TooLate => self.too_late,
+            _ => return None,
+        })
     }
 
     /// Hatanın cümlesi. Uygulamanın kendi kodunda `None` döner; onun cümlesini uygulama yazar.
     #[must_use]
     pub fn text(&self, error: &Error, locale: &Locale) -> Option<String> {
         let sentence = self.sentence(error.code)?;
-        let written = |text: String| isolate(text, locale);
         let limit = match error.limit {
-            Some(Limit::Length(length)) => written(length.to_string()),
+            Some(Limit::Length(length)) => i64::try_from(length).unwrap_or(i64::MAX).into(),
             Some(Limit::Number { value, decimals }) => {
-                written(locale.numbers.format(value, decimals))
+                Value::Text(locale.numbers.format(value, decimals))
             }
-            Some(Limit::Date(date)) => written(locale.dates.format(date)),
-            _ => String::new(),
+            Some(Limit::Date(date)) => Value::Text(locale.dates.format(date)),
+            _ => Value::Text(String::new()),
         };
         let example = match (error.code, error.limit) {
             (Code::InvalidNumber, Some(Limit::Decimals(decimals))) => {
-                written(example_number(locale, decimals))
+                example_number(locale, decimals)
             }
-            (Code::InvalidNumber, _) => written(example_number(locale, 0)),
+            (Code::InvalidNumber, _) => example_number(locale, 0),
+            (Code::InvalidEmail, _) => self.email_example.to_owned(),
+            (Code::InvalidPhone, _) => "+90 312 000 00 00".to_owned(),
             _ => Date::new(2026, 12, 25)
-                .map(|date| written(locale.dates.format(date)))
+                .map(|date| locale.dates.format(date))
                 .unwrap_or_default(),
         };
-        Some(
-            sentence
-                .replace("{limit}", &limit)
-                .replace("{example}", &example),
-        )
+        let values = [("limit", limit), ("example", Value::Text(example))];
+        Some(fill(sentence, locale, &values))
     }
 }
 
@@ -163,13 +233,6 @@ fn example_number(locale: &Locale, decimals: u8) -> String {
     locale.numbers.format(1_234 * unit + unit / 2, decimals)
 }
 
-fn isolate(value: String, locale: &Locale) -> String {
-    match locale.direction {
-        Direction::LeftToRight => value,
-        Direction::RightToLeft => format!("{LEFT_TO_RIGHT}{value}{END}"),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -177,8 +240,7 @@ mod tests {
     #[test]
     fn every_code_has_a_sentence_in_every_language() {
         let day = Date::new(2026, 12, 25).unwrap();
-        for id in ["tr", "en", "ar"] {
-            let messages = Messages::of(id).unwrap();
+        for (id, messages) in Messages::ALL {
             for code in Code::ALL {
                 let limit = match code {
                     Code::TooShort | Code::TooLong => Some(Limit::Length(3)),
@@ -269,6 +331,10 @@ mod tests {
         let text = |code| own.text(&Error::new(code), &Locale::TURKISH);
         assert_eq!(text(Code::Required).unwrap(), "Boş bırakmayın.");
         assert_eq!(text(Code::Custom("taken")), None);
-        assert_eq!(Messages::of("de"), None);
+        let german = Locale {
+            id: "de",
+            ..Locale::TURKISH
+        };
+        assert_eq!(Messages::of(&german), &Messages::ENGLISH);
     }
 }

@@ -1,0 +1,341 @@
+//! Çeviri dosyaları.
+
+use std::sync::{PoisonError, RwLock};
+
+use crate::Locale;
+
+/// Çeviri dosyalarından gelen yazılar. [`texts!`](crate::texts!) kurar.
+pub trait Texts: Sized + 'static {
+    /// Dillerin kısa adları ve yazıları, dosyaların sırasıyla.
+    const ALL: &'static [(&'static str, Self)];
+
+    /// Uygulamanın değiştirdiği veya eklediği diller.
+    #[doc(hidden)]
+    fn own() -> &'static RwLock<&'static [(&'static str, Self)]>;
+
+    /// Yazıların anahtarları ve kendileri.
+    fn named(&self) -> Vec<(&'static str, &'static str)>;
+
+    /// Dilin yazıları. O dil yoksa İngilizce, o da yoksa ilk dil kullanılır.
+    #[must_use]
+    fn of(locale: &Locale) -> &'static Self {
+        let own: &'static [_] = *Self::own().read().unwrap_or_else(PoisonError::into_inner);
+        let find = |id: &str| own.iter().chain(Self::ALL).find(|(one, _)| *one == id);
+        let (_, texts) = find(locale.id)
+            .or_else(|| find(Locale::ENGLISH.id))
+            .unwrap_or(&Self::ALL[0]);
+        texts
+    }
+}
+
+/// Çeviri dosyalarını derlenirken okur ve her yazıyı bir alan yapar.
+///
+/// Dosyalar Fluent biçimindedir (`.ftl`): `anahtar = yazı`. Yolu paketin klasöründen başlar. Bir
+/// dilde eksik veya fazla yazı derlemeyi durdurur. İçinde `{ $ad }` bulunan yazı
+/// [`fill`](crate::fill) ile doldurulur.
+///
+/// ```ignore
+/// turevia_locale::texts! {
+///     /// Uygulamanın yazıları.
+///     pub struct ShopTexts { basket, price }
+///     "tr" = "texts/tr.ftl",
+///     "en" = "texts/en.ftl",
+/// }
+///
+/// let title = ShopTexts::of(&locale).basket;
+/// ```
+#[macro_export]
+macro_rules! texts {
+    (
+        $(#[$about:meta])*
+        $see:vis struct $name:ident { $($(#[$doc:meta])* $key:ident),+ $(,)? }
+        $($id:literal = $file:literal),+ $(,)?
+    ) => {
+        $(#[$about])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        $see struct $name {
+            $($(#[$doc])* pub $key: &'static str,)+
+        }
+
+        #[allow(dead_code)]
+        impl $name {
+            /// Dilin yazıları. O dil yoksa İngilizce, o da yoksa ilk dil kullanılır.
+            #[must_use]
+            $see fn of(locale: &$crate::Locale) -> &'static Self {
+                <Self as $crate::Texts>::of(locale)
+            }
+
+            const fn read(file: &'static str, extra: &str) -> Self {
+                $crate::check_texts(file, [$(stringify!($key)),+].len(), extra);
+                Self {
+                    $($key: $crate::find_text(
+                        file,
+                        stringify!($key),
+                        concat!("çeviri dosyasında `", stringify!($key), "` yazısı yok veya boş"),
+                    ),)+
+                }
+            }
+
+            /// Yazıları çeviri dosyasındakilerle değiştirir. Dosyada yalnız değişen satırlar
+            /// bulunur; bilinmeyen anahtar derlemeyi durdurur.
+            #[must_use]
+            $see const fn with(self, file: &'static str) -> Self {
+                $crate::check_known(file, &[$(stringify!($key)),+]);
+                Self {
+                    $($key: $crate::text_or(file, stringify!($key), self.$key),)+
+                }
+            }
+
+            /// Verilen dillerin yazılarını programın her yerinde değiştirir veya ekler. Program
+            /// açılırken bir kez çağrılır.
+            $see fn replace(texts: &'static [(&'static str, Self)]) {
+                *<Self as $crate::Texts>::own()
+                    .write()
+                    .unwrap_or_else(|error| error.into_inner()) = texts;
+            }
+        }
+
+        impl $crate::Texts for $name {
+            const ALL: &'static [(&'static str, Self)] = &[$((
+                $id,
+                Self::read(
+                    include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/", $file)),
+                    concat!($file, " dosyasında fazla veya yinelenen yazı var"),
+                ),
+            )),+];
+
+            fn own() -> &'static std::sync::RwLock<&'static [(&'static str, Self)]> {
+                static OWN: std::sync::RwLock<&[(&str, $name)]> = std::sync::RwLock::new(&[]);
+                &OWN
+            }
+
+            fn named(&self) -> Vec<(&'static str, &'static str)> {
+                vec![$((stringify!($key), self.$key)),+]
+            }
+        }
+    };
+}
+
+/// `texts!` için: anahtarın yazısı. Yoksa derleme `missing` ile durur.
+#[doc(hidden)]
+#[must_use]
+pub const fn find_text(file: &'static str, key: &str, missing: &str) -> &'static str {
+    match lookup(file, key) {
+        Some(text) if !text.is_empty() => text,
+        _ => panic!("{}", missing),
+    }
+}
+
+/// `with` için: anahtarın yazısı, dosyada yoksa eskisi.
+#[doc(hidden)]
+#[must_use]
+pub const fn text_or(file: &'static str, key: &str, old: &'static str) -> &'static str {
+    match lookup(file, key) {
+        Some(text) if !text.is_empty() => text,
+        _ => old,
+    }
+}
+
+/// `with` için: dosyada bilinmeyen anahtar varsa derleme onun adıyla durur.
+#[doc(hidden)]
+pub const fn check_known(file: &'static str, keys: &[&str]) {
+    let mut rest = file;
+    while let Some((name, _, after)) = entry(rest) {
+        let mut at = 0;
+        while at < keys.len() && !same(name, keys[at]) {
+            at += 1;
+        }
+        if at == keys.len() {
+            panic!("{}", name)
+        }
+        rest = after;
+    }
+}
+
+const fn lookup(file: &'static str, key: &str) -> Option<&'static str> {
+    let mut rest = file;
+    while let Some((name, text, after)) = entry(rest) {
+        if same(name, key) {
+            return Some(text);
+        }
+        rest = after;
+    }
+    None
+}
+
+/// `texts!` için: dosyadaki satır sayısı beklenenden çoksa derleme durur.
+#[doc(hidden)]
+pub const fn check_texts(file: &'static str, expected: usize, extra: &str) {
+    let (mut rest, mut count) = (file, 0);
+    while let Some((_, _, after)) = entry(rest) {
+        count += 1;
+        rest = after;
+    }
+    if count > expected {
+        panic!("{}", extra)
+    }
+}
+
+/// İlk yazının anahtarı, kendisi ve dosyanın kalanı. Boş satırı ve açıklamayı atlar.
+const fn entry(file: &'static str) -> Option<(&'static str, &'static str, &'static str)> {
+    let mut rest = file;
+    while !rest.is_empty() {
+        let (line, after) = cut(rest, b'\n');
+        if line.trim_ascii().is_empty() || line.as_bytes()[0] == b'#' {
+            rest = after;
+            continue;
+        }
+        let (name, from) = cut(rest, b'=');
+        let name = name.trim_ascii();
+        let length = value_length(from);
+        let (text, after) = from.split_at(length);
+        let text = text.trim_ascii();
+        check_value(name, text);
+        return Some((name, text, after));
+    }
+    None
+}
+
+/// Yazının dosyadaki uzunluğu: girintili satırlar ve `{ }` içindeki satırlar ona aittir.
+const fn value_length(from: &str) -> usize {
+    let bytes = from.as_bytes();
+    let (mut at, mut depth) = (0, 0);
+    while at < bytes.len() {
+        match bytes[at] {
+            b'{' => depth += 1,
+            b'}' if depth > 0 => depth -= 1,
+            b'\n' if depth == 0 && at + 1 < bytes.len() && bytes[at + 1] != b' ' => return at,
+            _ => {}
+        }
+        at += 1;
+    }
+    at
+}
+
+/// Okunamayan yazıda derlemeyi anahtarın adıyla durdurur. `{ $ad }` ve sayıya göre seçim
+/// okunur; Fluent'in öteki özellikleri ve çok satırlı düz yazı okunmaz.
+const fn check_value(name: &str, text: &str) {
+    if name.is_empty() || !name.as_bytes()[0].is_ascii_alphabetic() {
+        panic!("{}", name)
+    }
+    let bytes = text.as_bytes();
+    let (mut at, mut depth) = (0, 0);
+    while at < bytes.len() {
+        match bytes[at] {
+            b'{' => {
+                depth += 1;
+                let mut next = at + 1;
+                while next < bytes.len() && bytes[next].is_ascii_whitespace() {
+                    next += 1;
+                }
+                if next == bytes.len() || bytes[next] != b'$' {
+                    panic!("{}", name)
+                }
+            }
+            b'}' if depth == 0 => panic!("{}", name),
+            b'}' => depth -= 1,
+            b'\n' if depth == 0 => panic!("{}", name),
+            _ => {}
+        }
+        at += 1;
+    }
+    if depth != 0 {
+        panic!("{}", name)
+    }
+}
+
+/// Yazıyı ilk `mark` işaretinden böler; işaret yoksa ikinci parça boştur.
+const fn cut(text: &'static str, mark: u8) -> (&'static str, &'static str) {
+    let bytes = text.as_bytes();
+    let mut at = 0;
+    while at < bytes.len() {
+        if bytes[at] == mark {
+            let (before, from) = text.split_at(at);
+            return (before, from.split_at(1).1);
+        }
+        at += 1;
+    }
+    (text, "")
+}
+
+const fn same(one: &str, other: &str) -> bool {
+    let (one, other) = (one.as_bytes(), other.as_bytes());
+    if one.len() != other.len() {
+        return false;
+    }
+    let mut at = 0;
+    while at < one.len() {
+        if one[at] != other[at] {
+            return false;
+        }
+        at += 1;
+    }
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Value, fill};
+
+    const FILE: &str = "# Açıklama = değil\r\n\r\nsave = Kaydet \r\nrate=1 = 100\nempty =\n\
+        records = { $count ->\n    [one] { $count } record\n   *[other] { $count } records\n}\nlast = Son\n";
+
+    #[test]
+    fn texts_are_read_whatever_the_line_ending() {
+        assert_eq!(find_text(FILE, "save", ""), "Kaydet");
+        assert_eq!(find_text(FILE, "rate", ""), "1 = 100");
+        assert_eq!(find_text(FILE, "last", ""), "Son");
+        check_texts(FILE, 5, "");
+    }
+
+    #[test]
+    #[should_panic(expected = "title")]
+    fn unsupported_syntax_is_refused_by_name() {
+        let _ = find_text("title = { NUMBER($x) }", "title", "");
+    }
+
+    #[test]
+    fn numbers_choose_the_form_of_the_language() {
+        let records = find_text(FILE, "records", "");
+        let count = |count| {
+            fill(
+                records,
+                &Locale::ENGLISH,
+                &[("count", Value::Number(count))],
+            )
+        };
+        assert_eq!([count(1), count(1_200)], ["1 record", "1,200 records"]);
+
+        let arabic = "{ $n ->\n [0] لا شيء\n [one] واحد\n [two] اثنان\n [few] { $n } قليل\n [many] { $n } كثير\n *[other] { $n } آخر\n}";
+        let form = |n| fill(arabic, &Locale::ARABIC, &[("n", Value::Number(n))]);
+        assert_eq!([form(0), form(1), form(2)], ["لا شيء", "واحد", "اثنان"]);
+        assert!(form(3).ends_with("قليل") && form(11).ends_with("كثير"));
+        assert!(form(100).ends_with("آخر") && form(103).ends_with("قليل"));
+    }
+
+    #[test]
+    fn a_value_keeps_its_direction_and_is_not_read_as_a_pattern() {
+        let own = [("name", Value::Text("{ $name } Ada".to_owned()))];
+        assert_eq!(
+            fill("Merhaba { $name }!", &Locale::TURKISH, &own),
+            "Merhaba { $name } Ada!"
+        );
+        assert_eq!(
+            fill("مرحبا { $name }", &Locale::ARABIC, &own),
+            "مرحبا \u{2066}{ $name } Ada\u{2069}"
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "boş yazı")]
+    fn an_empty_text_is_missing() {
+        let _ = find_text(FILE, "empty", "boş yazı");
+    }
+
+    #[test]
+    #[should_panic(expected = "fazla")]
+    fn an_extra_line_is_reported() {
+        check_texts(FILE, 4, "fazla");
+    }
+}

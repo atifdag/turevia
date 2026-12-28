@@ -1186,6 +1186,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
 
 [[package]]
+name = "fluent-syntax"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "54f0d287c53ffd184d04d8677f590f4ac5379785529e5e08b1c8083acdd5c198"
+dependencies = [
+ "memchr",
+ "thiserror 2.0.27",
+]
+
+[[package]]
 name = "foldhash"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1380,6 +1390,7 @@ name = "gallery-common"
 version = "0.1.0"
 dependencies = [
  "turevia-locale",
+ "turevia-messages",
  "turevia-theme",
 ]
 
@@ -3537,7 +3548,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -4382,6 +4393,7 @@ version = "0.1.0"
 name = "turevia-messages"
 version = "0.1.0"
 dependencies = [
+ "fluent-syntax",
  "turevia-locale",
  "turevia-validation",
 ]

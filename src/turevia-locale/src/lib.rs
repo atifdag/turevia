@@ -9,11 +9,17 @@
 //! ```
 
 mod date;
+mod fill;
 pub mod letters;
 mod locale;
 mod number;
 pub mod search;
+mod texts;
 
 pub use date::{Date, DateOrder, DateStyle, ParseDateError};
+pub use fill::{Plurals, Value, fill};
 pub use locale::{Direction, Locale};
 pub use number::{Amount, NumberStyle};
+pub use texts::Texts;
+#[doc(hidden)]
+pub use texts::{check_known, check_texts, find_text, text_or};

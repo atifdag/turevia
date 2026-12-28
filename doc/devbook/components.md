@@ -2,7 +2,7 @@
 
 ## Ortak kurallar
 
-- Parçanın içinde hazır yazı yoktur; etiketi ve başlığı uygulama verir. “Temizle” ve “Bugün” gibi parçaya ait sözler uygulamanın bir kez verdiği söz listesinden okunur; üç dildeki hazır liste `turevia-messages` içindedir.
+- Parçanın içinde hazır yazı yoktur; etiketi ve başlığı uygulama verir. “Kaydet”, “Temizle” ve “Bugün” gibi ortak sözler üç dilde hazır gelir; uygulama onları yeniden çevirmez, isterse değiştirir.
 - Her parça tek başına kullanılır. Kendi davranışını yazan uygulama değeri ve olay işleyicisini doğrudan verir.
 - Yalnız sürükleyerek veya yalnız sağ tıkla yapılan iş yoktur; aynı iş bir düğmeyle de yapılır.
 - Metin kendi yönünde yazılır; içindeki Arapça ad, Türkçe ekranın yerleşimini değiştirmez.

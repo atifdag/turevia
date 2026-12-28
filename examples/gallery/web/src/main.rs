@@ -1,12 +1,15 @@
 //! Örnek uygulamanın web sürümü. `ssr` özelliğiyle derlenince, verilen seçimlerin ve
 //! tarayıcının dil listesinin sayfasını yazar.
 
-use gallery_common::{Choices, LANGUAGES, PEOPLE, Texts};
+use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, themes};
 use leptos::prelude::*;
 use turevia::fonts;
-use turevia::theme::{ButtonKind, Icon, Look, Theme};
+use turevia::locale::fill;
+use turevia::messages::Words;
+use turevia::theme::{ButtonKind, Icon, Theme};
 use turevia::web::{
     Button, Card, Glass, IconButton, IconView, ScrollArea, Segments, Separator, ThemeRoot, style,
+    text, use_locale,
 };
 
 const STYLE: &str = "
@@ -70,26 +73,11 @@ fn Gallery(first: Choices) -> impl IntoView {
         choices.update(|choices| edit(choices));
         to_address(&choices.get_untracked());
     };
-    let text = move |pick: fn(&Texts) -> &'static str| {
-        Signal::derive(move || pick(choices.get().texts()).to_owned())
-    };
     let languages = LANGUAGES
         .map(|(locale, name)| (locale, name.to_owned()))
         .to_vec();
-    let themes = Signal::derive(move || {
-        let names = choices.get().texts().themes;
-        Theme::ALL
-            .into_iter()
-            .zip(names.map(str::to_owned))
-            .collect::<Vec<_>>()
-    });
-    let looks = Signal::derive(move || {
-        let names = choices.get().texts().looks;
-        Look::ALL
-            .into_iter()
-            .zip(names.map(str::to_owned))
-            .collect::<Vec<_>>()
-    });
+    let themes = Signal::derive(move || themes(&choices.get().locale));
+    let looks = Signal::derive(move || looks(&choices.get().locale));
 
     view! {
         <style inner_html=fonts::css(&fonts::ALL, "fonts") + &style(&Theme::ALL) + STYLE></style>
@@ -100,7 +88,7 @@ fn Gallery(first: Choices) -> impl IntoView {
         >
             <div class="bar">
                 <Glass>
-                    <h1>{text(|t| t.title)}</h1>
+                    <h1>{text(|t: &GalleryTexts| t.title)}</h1>
                 </Glass>
             </div>
             <main>
@@ -108,31 +96,31 @@ fn Gallery(first: Choices) -> impl IntoView {
                     <div class="stack">
                         <Segments
                             name="language"
-                            label=text(|t| t.language)
+                            label=text(|t: &Words| t.language)
                             options=languages
                             selected=Signal::derive(move || choices.get().locale)
                             on_select=move |locale| change(&|c| c.locale = locale)
                         />
                         <Segments
                             name="theme"
-                            label=text(|t| t.theme)
+                            label=text(|t: &Words| t.theme)
                             options=themes
                             selected=Signal::derive(move || choices.get().theme)
                             on_select=move |theme| change(&|c| c.theme = theme)
                         />
                         <Segments
                             name="look"
-                            label=text(|t| t.look)
+                            label=text(|t: &Words| t.look)
                             options=looks
                             selected=Signal::derive(move || choices.get().look)
                             on_select=move |look| change(&|c| c.look = look)
                         />
                     </div>
                 </Card>
-                <Buttons choices />
+                <Buttons />
                 <Card>
                     <div class="stack">
-                        <h2>{text(|t| t.icons)}</h2>
+                        <h2>{text(|t: &GalleryTexts| t.icons)}</h2>
                         <div class="row">
                             {Icon::ALL
                                 .iter()
@@ -143,8 +131,8 @@ fn Gallery(first: Choices) -> impl IntoView {
                 </Card>
                 <Card>
                     <div class="stack">
-                        <h2>{text(|t| t.people)}</h2>
-                        <ScrollArea label=text(|t| t.people)>
+                        <h2>{text(|t: &GalleryTexts| t.people)}</h2>
+                        <ScrollArea label=text(|t: &GalleryTexts| t.people)>
                             <table class="people">
                                 <tbody>
                                     {PEOPLE
@@ -165,7 +153,7 @@ fn Gallery(first: Choices) -> impl IntoView {
                             </table>
                         </ScrollArea>
                         <Separator />
-                        <p class="muted">{text(|t| t.about)}</p>
+                        <p class="muted">{text(|t: &GalleryTexts| t.about)}</p>
                     </div>
                 </Card>
             </main>
@@ -174,47 +162,49 @@ fn Gallery(first: Choices) -> impl IntoView {
 }
 
 #[component]
-fn Buttons(choices: RwSignal<Choices>) -> impl IntoView {
-    let count = RwSignal::new(0);
+fn Buttons() -> impl IntoView {
+    let count = RwSignal::new(0_i64);
     let busy = RwSignal::new(false);
     let press = move || count.update(|count| *count += 1);
-    let text = move |pick: fn(&Texts) -> &'static str| {
-        Signal::derive(move || pick(choices.get().texts()).to_owned())
-    };
+    let locale = use_locale();
     view! {
         <Card>
             <div class="stack">
-                <h2>{text(|t| t.buttons)}</h2>
+                <h2>{text(|t: &GalleryTexts| t.buttons)}</h2>
                 <div class="row">
                     <Button
-                        label=text(|t| t.save)
+                        label=text(|t: &Words| t.save)
                         kind=ButtonKind::Primary
                         icon=Icon::Save
                         busy
                         on_press=press
                     />
-                    <Button label=text(|t| t.cancel) on_press=press />
+                    <Button label=text(|t: &Words| t.cancel) on_press=press />
                     <Button
-                        label=text(|t| t.details)
+                        label=text(|t: &Words| t.details)
                         kind=ButtonKind::Quiet
-                        tip=text(|t| t.details_tip)
+                        tip=text(|t: &GalleryTexts| t.details_tip)
                         on_press=press
                     />
                     <Button
-                        label=text(|t| t.delete)
+                        label=text(|t: &Words| t.delete)
                         kind=ButtonKind::Danger
                         icon=Icon::Delete
                         on_press=press
                     />
-                    <Button label=text(|t| t.disabled) disabled=true on_press=press />
+                    <Button label=text(|t: &GalleryTexts| t.disabled) disabled=true on_press=press />
                     <IconButton
                         icon=Icon::Refresh
-                        label=text(|t| t.wait)
+                        label=text(|t: &GalleryTexts| t.wait)
                         on_press=move || busy.update(|busy| *busy = !*busy)
                     />
                 </div>
                 <p class="muted" id="count">
-                    {text(|t| t.pressed)} ": " {count}
+                    {move || {
+                        let locale = locale.get();
+                        let text = GalleryTexts::of(&locale).pressed;
+                        fill(text, &locale, &[("count", count.get().into())])
+                    }}
                 </p>
             </div>
         </Card>

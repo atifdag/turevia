@@ -13,20 +13,14 @@ use iced::window::{self, Id};
 use iced::{Element, Subscription, Task};
 use turevia::desktop::{self, Button, Reader, Ui};
 use turevia::fonts;
-use turevia::locale::Locale;
+use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Theme};
 
-struct Texts {
-    title: &'static str,
-    save: &'static str,
-}
-
-fn texts(locale: Locale) -> Texts {
-    match locale.id {
-        "tr" => Texts { title: "Kayıt", save: "Kaydet" },
-        "ar" => Texts { title: "التسجيل", save: "حفظ" },
-        _ => Texts { title: "Record", save: "Save" },
-    }
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
 }
 
 #[derive(Default)]
@@ -46,7 +40,7 @@ enum Message {
 
 fn main() -> iced::Result {
     let mut app = iced::daemon(App::open, App::update, App::view)
-        .title(|_: &App, _| texts(ui().locale).title.to_owned())
+        .title(|_: &App, _| ShopTexts::of(&ui().locale).basket.to_owned())
         .theme(|_: &App, _| ui().iced())
         .subscription(App::listen);
     for family in fonts::ALL {
@@ -92,20 +86,20 @@ impl App {
 
     fn view(&self, _window: Id) -> Element<'_, Message> {
         let ui = ui();
-        let texts = texts(ui.locale);
-        let save = Button::new(&ui, texts.save)
+        let title = ShopTexts::of(&ui.locale).basket;
+        let save = Button::new(&ui, Words::of(&ui.locale).save)
             .kind(ButtonKind::Primary)
             .icon(Icon::Save)
             .busy(self.saving)
             .on_press(Message::Save);
         let content = ui.ground(false, ui.card(save));
-        self.reader.screen(texts.title, 1.0, content)
+        self.reader.screen(title, 1.0, content)
     }
 }
 ```
 
 - `Ui` carries the theme, the dark or light look and the language; every component takes it. The language is the operating system's, or English if that language is not ready. Change the `locale` field for another language.
-- Your application supplies labels such as `Save`; the library does not translate them. Take your texts from the selected language as in the example: the labels then appear in the language of the interface.
+- `Words` gives the ready words in the language of the interface. Put your own texts in translation files rather than writing a label in one language in the code.
 - Your application loads the typeface. If you load your own, write its name in the theme's `font` field.
 
 ## Keyboard and screen readers
@@ -123,34 +117,8 @@ Each window has its own `Reader`. Wrap an element you draw yourself with `Part`:
 ```rust
 use iced::Element;
 use turevia::desktop::{Button, Segments, Ui};
-use turevia::locale::Locale;
+use turevia::messages::Words;
 use turevia::theme::{Icon, Look};
-
-struct Texts {
-    look: &'static str,
-    looks: [&'static str; 3],
-    delete: &'static str,
-}
-
-fn texts(locale: Locale) -> Texts {
-    match locale.id {
-        "tr" => Texts {
-            look: "Görünüm",
-            looks: ["Sistem", "Açık", "Koyu"],
-            delete: "Sil",
-        },
-        "ar" => Texts {
-            look: "المظهر",
-            looks: ["النظام", "فاتح", "داكن"],
-            delete: "حذف",
-        },
-        _ => Texts {
-            look: "Look",
-            looks: ["System", "Light", "Dark"],
-            delete: "Delete",
-        },
-    }
-}
 
 #[derive(Clone)]
 enum Message {
@@ -159,11 +127,12 @@ enum Message {
 }
 
 fn tools<'a>(ui: &Ui, look: Look) -> Element<'a, Message> {
-    let texts = texts(ui.locale);
-    let options = Look::ALL.into_iter().zip(texts.looks.map(str::to_owned));
+    let words = Words::of(&ui.locale);
+    let names = [words.system, words.light, words.dark].map(str::to_owned);
+    let options = Look::ALL.into_iter().zip(names);
     ui.row(vec![
-        Segments::new(ui, texts.look, options, &look, Message::Look).into(),
-        Button::only_icon(ui, Icon::Delete, texts.delete)
+        Segments::new(ui, words.look, options, &look, Message::Look).into(),
+        Button::only_icon(ui, Icon::Delete, words.delete)
             .on_press(Message::Delete)
             .into(),
     ])

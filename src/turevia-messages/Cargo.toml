@@ -13,5 +13,8 @@ repository.workspace = true
 turevia-locale.workspace = true
 turevia-validation.workspace = true
 
+[dev-dependencies]
+fluent-syntax = "0.12"
+
 [lints]
 workspace = true

@@ -44,6 +44,85 @@ assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 
 تقرأ `Locale::choose` ترويسة `Accept-Language` من المتصفح وطريقة كتابة اللغات في أنظمة التشغيل.
 
+## النصوص والترجمات
+
+الكلمات الشائعة مثل «حفظ» و«إلغاء» و«اليوم» جاهزة بثلاث لغات في `Words`. لنصوصك الخاصة أضف ملفًا لكل لغة. النص الذي تنساه في إحدى اللغات يوقف البناء.
+
+</div>
+
+```text
+# texts/en.ftl
+basket = Basket
+price = Price
+tax = Tax included
+items = { $count ->
+    [0] Your basket is empty
+    [one] { $count } item
+   *[other] { $count } items
+}
+```
+
+```rust
+use turevia::locale::{Locale, fill};
+use turevia::messages::Words;
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+let locale = Locale::ENGLISH;
+assert_eq!(Words::of(&locale).save, "Save");
+
+let texts = ShopTexts::of(&locale);
+assert_eq!(texts.basket, "Basket");
+assert_eq!(fill(texts.items, &locale, &[("count", 3.into())]), "3 items");
+```
+
+<div dir="rtl">
+
+تضع `fill` القيمة مكان `{ $count }` وتختار الصيغة المناسبة للعدد. الملفات بصيغة Fluent التي تفتحها أدوات الترجمة. لا يُدعم منها إلا `{ $name }` والاختيار حسب العدد.
+
+## تغيير النصوص الجاهزة وإضافة لغة
+
+اكتب الكلمات التي تغيّرها فقط، والباقي يأتي من اللغة التي تنطلق منها. تحدد `Locale::offer` اللغات التي يقدمها تطبيقك، ولا يُنظر إلا إليها عند اختيار اللغة تلقائيًا. استدعِ الاثنتين مرة واحدة عند بدء البرنامج. تتغير رسائل الخطأ بالطريقة نفسها بواسطة `Messages::replace`.
+
+</div>
+
+```rust
+use turevia::locale::{Locale, NumberStyle, Plurals};
+use turevia::messages::Words;
+
+const GERMAN: Locale = Locale {
+    id: "de",
+    numbers: NumberStyle { decimal: ',', group: '.' },
+    plurals: Plurals::One,
+    ..Locale::TURKISH
+};
+
+static WORDS: [(&str, Words); 2] = [
+    ("tr", Words::TURKISH.with(
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/texts/words.tr.ftl")),
+    )),
+    ("de", Words::ENGLISH.with(
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/texts/words.de.ftl")),
+    )),
+];
+
+fn main() {
+    Locale::offer(&[Locale::TURKISH, Locale::ENGLISH, GERMAN]);
+    Words::replace(&WORDS);
+
+    assert_eq!(Locale::choose("de-DE"), GERMAN);
+    assert_eq!(Words::of(&GERMAN).save, "Speichern");
+    assert_eq!(Words::of(&Locale::TURKISH).save, "Sakla");
+}
+```
+
+<div dir="rtl">
+
 ## اللغات
 
 | اللغة | الاسم المختصر | الرقم | التاريخ |
@@ -52,6 +131,6 @@ assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 | الإنجليزية | `en` | `1,234.50` | `12/25/2026` |
 | العربية | `ar` | `1,234.50` | `25/12/2026` |
 
-للغة أخرى اكتب قيمة `Locale` خاصة بك: يكفي الاسم المختصر والاتجاه وعلامات الأرقام وترتيب التاريخ.
+للغة أخرى اكتب قيمة `Locale` خاصة بك: يكفي الاسم المختصر والاتجاه وعلامات الأرقام وترتيب التاريخ وصيغ العدد.
 
 </div>

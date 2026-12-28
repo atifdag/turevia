@@ -11,11 +11,11 @@ repository.workspace = true
 
 [features]
 default = []
-desktop = ["locale", "theme", "dep:turevia-desktop"]
+desktop = ["messages", "theme", "dep:turevia-desktop"]
 fonts = ["dep:turevia-fonts"]
 locale = ["dep:turevia-locale"]
 validation = ["locale", "dep:turevia-validation"]
-web = ["locale", "theme", "dep:turevia-web"]
+web = ["messages", "theme", "dep:turevia-web"]
 messages = ["validation", "dep:turevia-messages"]
 theme = ["dep:turevia-theme"]
 

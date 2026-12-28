@@ -1,17 +1,19 @@
 //! Örnek uygulamanın masaüstü sürümü.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use gallery_common::{Choices, LANGUAGES, PEOPLE};
+use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, themes};
 use iced::widget::{container, space};
 use iced::window::{self, Id};
 use iced::{Element, Event, Length, Subscription, Task, event, system, theme};
 use turevia::desktop::{self, Button, Reader, Segments, Settings, Ui};
 use turevia::fonts;
-use turevia::theme::{ButtonKind, Icon, Look, Theme, size};
+use turevia::locale::fill;
+use turevia::messages::Words;
+use turevia::theme::{ButtonKind, Icon, size};
 
 fn main() -> iced::Result {
     let mut app = iced::daemon(App::open, App::update, App::view)
-        .title(|app: &App, _| app.choices.texts().title.to_owned())
+        .title(|app: &App, _| app.texts().title.to_owned())
         .theme(|app: &App, _| app.ui().iced())
         // Camın görünmesi için zemini ekranın kendisi boyar.
         .style(|_, theme| theme::Style {
@@ -33,7 +35,7 @@ struct App {
     system_dark: Option<bool>,
     glass: bool,
     busy: bool,
-    count: u32,
+    count: i64,
 }
 
 #[derive(Debug, Clone)]
@@ -117,6 +119,10 @@ impl App {
         ])
     }
 
+    fn texts(&self) -> &'static GalleryTexts {
+        GalleryTexts::of(&self.choices.locale)
+    }
+
     fn scale(&self) -> f32 {
         self.settings.map_or(1.0, |settings| settings.text_scale)
     }
@@ -133,7 +139,7 @@ impl App {
     }
 
     fn view(&self, _window: Id) -> Element<'_, Message> {
-        let (ui, texts) = (self.ui(), self.choices.texts());
+        let (ui, texts) = (self.ui(), self.texts());
         let content = ui
             .column(vec![
                 ui.title(texts.title).into(),
@@ -152,21 +158,21 @@ impl App {
     }
 
     fn selectors(&self, ui: &Ui) -> Element<'_, Message> {
-        let (choices, texts) = (self.choices, self.choices.texts());
+        let choices = self.choices;
+        let words = Words::of(&choices.locale);
         let languages = LANGUAGES.map(|(locale, name)| (locale, name.to_owned()));
-        let themes = Theme::ALL.into_iter().zip(texts.themes.map(str::to_owned));
-        let looks = Look::ALL.into_iter().zip(texts.looks.map(str::to_owned));
+        let (themes, looks) = (themes(&choices.locale), looks(&choices.locale));
         ui.card(
             ui.column(vec![
-                Segments::new(ui, texts.language, languages, &choices.locale, |locale| {
+                Segments::new(ui, words.language, languages, &choices.locale, |locale| {
                     Message::Choose(Choices { locale, ..choices })
                 })
                 .into(),
-                Segments::new(ui, texts.theme, themes, &choices.theme, |theme| {
+                Segments::new(ui, words.theme, themes, &choices.theme, |theme| {
                     Message::Choose(Choices { theme, ..choices })
                 })
                 .into(),
-                Segments::new(ui, texts.look, looks, &choices.look, |look| {
+                Segments::new(ui, words.look, looks, &choices.look, |look| {
                     Message::Choose(Choices { look, ..choices })
                 })
                 .into(),
@@ -176,23 +182,24 @@ impl App {
     }
 
     fn buttons(&self, ui: &Ui) -> Element<'_, Message> {
-        let texts = self.choices.texts();
+        let (texts, words) = (self.texts(), Words::of(&ui.locale));
+        let count = [("count", self.count.into())];
         let buttons = vec![
-            Button::new(ui, texts.save)
+            Button::new(ui, words.save)
                 .kind(ButtonKind::Primary)
                 .icon(Icon::Save)
                 .busy(self.busy)
                 .on_press(Message::Press)
                 .into(),
-            Button::new(ui, texts.cancel)
+            Button::new(ui, words.cancel)
                 .on_press(Message::Press)
                 .into(),
-            Button::new(ui, texts.details)
+            Button::new(ui, words.details)
                 .kind(ButtonKind::Quiet)
                 .tip(texts.details_tip)
                 .on_press(Message::Press)
                 .into(),
-            Button::new(ui, texts.delete)
+            Button::new(ui, words.delete)
                 .kind(ButtonKind::Danger)
                 .icon(Icon::Delete)
                 .on_press(Message::Press)
@@ -205,12 +212,12 @@ impl App {
         ui.card(ui.column(vec![
             ui.strong_text(texts.buttons).into(),
             ui.row(buttons).wrap().into(),
-            ui.muted(format!("{}: {}", texts.pressed, self.count)).into(),
+            ui.muted(fill(texts.pressed, &ui.locale, &count)).into(),
         ]))
     }
 
     fn people(&self, ui: &Ui) -> Element<'_, Message> {
-        let texts = self.choices.texts();
+        let texts = self.texts();
         let mut lines = vec![ui.strong_text(texts.people).into()];
         for (name, amount) in PEOPLE {
             let amount = self.choices.locale.numbers.format(amount, 2);
@@ -246,6 +253,7 @@ fn ask(id: Id) -> Task<Message> {
 mod tests {
     use super::*;
     use iced_test::Simulator;
+    use turevia::theme::{Look, Theme};
 
     /// `SHOTS` klasörüne her temanın görüntüsünü yazar; gözle bakmak içindir.
     #[test]

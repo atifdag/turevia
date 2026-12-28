@@ -59,4 +59,4 @@ Uygulamanın kuralı değeri yalnız kabul eder veya reddeder; yazılanı düzel
 
 ## Hazır cümleler
 
-`turevia-messages` her kod için Türkçe, İngilizce ve Arapça birer cümle verir. Cümle sorunun nasıl düzeltileceğini söyler: “Bu alanı doldurun.”, “En az 3 karakter yazın.” Uygulama istediği kodun cümlesini değiştirebilir. Bir dilde cümlesi eksik olan kod derlemeyi durdurur. Uygulamanın eklediği kodun ve dilin cümlelerini uygulama verir.
+`turevia-messages` her kod için Türkçe, İngilizce ve Arapça birer cümle verir. Cümle sorunun nasıl düzeltileceğini söyler: “Bu alanı doldurun.”, “En az 3 karakter yazın.” Uygulama istediği kodun cümlesini değiştirebilir. Cümleler çeviri dosyalarında durur. Uygulamanın eklediği kodun ve dilin cümlelerini uygulama verir.

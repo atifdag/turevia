@@ -104,7 +104,7 @@ assert_eq!(
 );
 ```
 
-Dil ayarı `tr`, `en` veya `ar` olarak geliyorsa `Messages::of` doğru cümleleri bulur.
+`Messages::of(&locale)` dilin cümlelerini verir; o dilde cümle yoksa İngilizcesini kullanır.
 
 ## Kendi cümleniz, diliniz ve kodunuz
 
@@ -112,7 +112,7 @@ Dil ayarı `tr`, `en` veya `ar` olarak geliyorsa `Messages::of` doğru cümleler
 
 ```rust
 use turevia::messages::Messages;
-use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle};
+use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plurals};
 use turevia::validation::{Code, Error};
 
 const GERMAN: Locale = Locale {
@@ -120,6 +120,7 @@ const GERMAN: Locale = Locale {
     direction: Direction::LeftToRight,
     numbers: NumberStyle { decimal: ',', group: '.' },
     dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+    plurals: Plurals::One,
 };
 const MESSAGES: Messages = Messages {
     required: "Bitte ausfüllen.",

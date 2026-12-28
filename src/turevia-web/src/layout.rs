@@ -1,5 +1,6 @@
+use leptos::context::Provider;
 use leptos::prelude::*;
-use turevia_locale::Locale;
+use turevia_locale::{Locale, Texts};
 use turevia_theme::{Icon, Look, Theme};
 
 /// Bütün parçaların içine konduğu kök. Temayı, görünümü, dili ve yazı yönünü belirler.
@@ -26,9 +27,26 @@ pub fn ThemeRoot(
             lang=move || locale.get().id
             dir=move || locale.get().direction.id()
         >
-            {children()}
+            <Provider value=Current(locale)>{children()}</Provider>
         </div>
     }
+}
+
+/// `ThemeRoot` içindeki dil.
+#[derive(Clone, Copy)]
+struct Current(Signal<Locale>);
+
+/// Arayüzün dili. `ThemeRoot` dışında tarayıcının dilidir.
+#[must_use]
+pub fn use_locale() -> Signal<Locale> {
+    use_context::<Current>().map_or_else(|| Signal::stored(browser_locale()), |current| current.0)
+}
+
+/// Çeviri dosyasından, arayüzün dilinde bir yazı. Dil değişince yazı da değişir.
+#[must_use]
+pub fn text<T: Texts>(pick: fn(&T) -> &'static str) -> Signal<String> {
+    let locale = use_locale();
+    Signal::derive(move || pick(T::of(&locale.get())).to_owned())
 }
 
 /// Tarayıcının dil listesindeki ilk hazır dil; hiçbiri hazır değilse İngilizce.

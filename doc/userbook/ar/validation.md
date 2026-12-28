@@ -134,7 +134,7 @@ assert_eq!(
 
 <div dir="rtl">
 
-إذا كان إعداد اللغة لديك `tr` أو `en` أو `ar` فإن `Messages::of` تجد الجمل المناسبة.
+تعطي `Messages::of(&locale)` جمل اللغة، أو الجمل الإنجليزية إن لم توجد جمل بتلك اللغة.
 
 ## جملك ولغتك ورموزك الخاصة
 
@@ -144,7 +144,7 @@ assert_eq!(
 
 ```rust
 use turevia::messages::Messages;
-use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle};
+use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plurals};
 use turevia::validation::{Code, Error};
 
 const GERMAN: Locale = Locale {
@@ -152,6 +152,7 @@ const GERMAN: Locale = Locale {
     direction: Direction::LeftToRight,
     numbers: NumberStyle { decimal: ',', group: '.' },
     dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+    plurals: Plurals::One,
 };
 const MESSAGES: Messages = Messages {
     required: "Bitte ausfüllen.",

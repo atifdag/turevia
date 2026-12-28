@@ -1,0 +1,49 @@
+//! Uygulamanın hazır yazıyı değiştirmesi ve dil eklemesi. Seçim bütün programda geçerli olduğu
+//! için kendi programında denenir.
+
+use turevia_locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plurals};
+use turevia_messages::{Messages, Words};
+use turevia_validation::{Code, Error};
+
+const GERMAN: Locale = Locale {
+    id: "de",
+    direction: Direction::LeftToRight,
+    numbers: NumberStyle {
+        decimal: ',',
+        group: '.',
+    },
+    dates: DateStyle {
+        order: DateOrder::DayMonthYear,
+        separator: '.',
+    },
+    plurals: Plurals::One,
+};
+
+#[test]
+fn an_app_changes_words_and_adds_a_language() {
+    static WORDS: [(&str, Words); 2] = [
+        ("tr", Words::TURKISH.with("save = Sakla")),
+        ("de", Words::ENGLISH.with("save = Speichern")),
+    ];
+    static MESSAGES: [(&str, Messages); 1] =
+        [("de", Messages::ENGLISH.with("required = Bitte ausfüllen."))];
+
+    assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
+    Locale::offer(&[Locale::TURKISH, GERMAN]);
+    Words::replace(&WORDS);
+    Messages::replace(&MESSAGES);
+
+    assert_eq!(Locale::choose("de-DE,en"), GERMAN);
+    assert_eq!(
+        Locale::choose("ar"),
+        Locale::TURKISH,
+        "sunulmayan dil seçilmez"
+    );
+    let turkish = Words::of(&Locale::TURKISH);
+    assert_eq!((turkish.save, turkish.cancel), ("Sakla", "Vazgeç"));
+    let german = Words::of(&GERMAN);
+    assert_eq!((german.save, german.cancel), ("Speichern", "Cancel"));
+    let error = Error::new(Code::Required);
+    let sentence = Messages::of(&GERMAN).text(&error, &GERMAN);
+    assert_eq!(sentence.as_deref(), Some("Bitte ausfüllen."));
+}

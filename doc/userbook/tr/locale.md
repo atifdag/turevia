@@ -34,6 +34,77 @@ assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 
 `Locale::choose`, tarayıcının `Accept-Language` başlığını ve işletim sisteminin dil yazımını okur.
 
+## Yazılar ve çeviriler
+
+“Kaydet”, “Vazgeç” ve “Bugün” gibi ortak sözler `Words` içinde üç dilde hazırdır. Kendi yazılarınız için her dile bir dosya ekleyin. Bir dilde unuttuğunuz yazı derlemeyi durdurur.
+
+```text
+# texts/en.ftl
+basket = Basket
+price = Price
+tax = Tax included
+items = { $count ->
+    [0] Your basket is empty
+    [one] { $count } item
+   *[other] { $count } items
+}
+```
+
+```rust
+use turevia::locale::{Locale, fill};
+use turevia::messages::Words;
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+let locale = Locale::ENGLISH;
+assert_eq!(Words::of(&locale).save, "Save");
+
+let texts = ShopTexts::of(&locale);
+assert_eq!(texts.basket, "Basket");
+assert_eq!(fill(texts.items, &locale, &[("count", 3.into())]), "3 items");
+```
+
+`fill`, `{ $count }` yerine değeri koyar ve sayıya uyan biçimi seçer. Dosyalar Fluent biçimindedir; çeviri araçları onları açar. Yalnız `{ $ad }` ve sayıya göre seçim kullanılır.
+
+## Hazır yazıyı değiştirmek ve dil eklemek
+
+Dosyaya yalnız değiştirdiğiniz sözleri yazın, kalanı temel aldığınız dilden gelir. `Locale::offer` uygulamanızın sunduğu dilleri bildirir; dil otomatik seçilirken yalnız bunlara bakılır. İkisini de program açılırken bir kez çağırın. Hata cümleleri de `Messages::replace` ile aynı biçimde değişir.
+
+```rust
+use turevia::locale::{Locale, NumberStyle, Plurals};
+use turevia::messages::Words;
+
+const GERMAN: Locale = Locale {
+    id: "de",
+    numbers: NumberStyle { decimal: ',', group: '.' },
+    plurals: Plurals::One,
+    ..Locale::TURKISH
+};
+
+static WORDS: [(&str, Words); 2] = [
+    ("tr", Words::TURKISH.with(
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/texts/words.tr.ftl")),
+    )),
+    ("de", Words::ENGLISH.with(
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/texts/words.de.ftl")),
+    )),
+];
+
+fn main() {
+    Locale::offer(&[Locale::TURKISH, Locale::ENGLISH, GERMAN]);
+    Words::replace(&WORDS);
+
+    assert_eq!(Locale::choose("de-DE"), GERMAN);
+    assert_eq!(Words::of(&GERMAN).save, "Speichern");
+    assert_eq!(Words::of(&Locale::TURKISH).save, "Sakla");
+}
+```
+
 ## Diller
 
 | Dil | Kısa adı | Sayı | Tarih |
@@ -42,4 +113,4 @@ assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 | İngilizce | `en` | `1,234.50` | `12/25/2026` |
 | Arapça | `ar` | `1,234.50` | `25/12/2026` |
 
-Başka bir dil için kendi `Locale` değerinizi yazın: kısa adı, yönü, sayı işaretleri ve tarih sırası yeter.
+Başka bir dil için kendi `Locale` değerinizi yazın: kısa adı, yönü, sayı işaretleri, tarih sırası ve sayıya göre değişen biçimleri yeter.

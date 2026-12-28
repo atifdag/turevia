@@ -54,9 +54,9 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | Paket | Görevi |
 | --- | --- |
 | `turevia` | Giriş paketi. `locale`, `validation`, `messages`, `theme`, `fonts`, `web` ve `desktop` özelliklerinden seçileni açar. |
-| `turevia-locale` | Dillerin yönü, sayı ve tarih yazımı, arama |
+| `turevia-locale` | Dillerin yönü, sayı ve tarih yazımı, arama, çeviri dosyaları |
 | `turevia-validation` | Metin, e-posta, telefon, T.C. kimlik numarası, sayı ve tarih kuralları; hata kodları |
-| `turevia-messages` | Türkçe, İngilizce ve Arapça hazır hata cümleleri |
+| `turevia-messages` | Türkçe, İngilizce ve Arapça hazır hata cümleleri ve “Kaydet” gibi ortak sözler |
 | `turevia-theme` | Temalar, ölçüler ve simgeler; CSS, Kotlin ve Swift karşılıkları |
 | `turevia-fonts` | Temaların yazı tipleri: Turevia Sans ve Turevia Serif |
 | `turevia-web` | Leptos ile yazılan web parçaları |

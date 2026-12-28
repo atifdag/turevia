@@ -2,13 +2,13 @@ use std::sync::LazyLock;
 
 use turevia_locale::Locale;
 
-static FOUND: LazyLock<Locale> = LazyLock::new(|| Locale::choose(&languages()));
+static LANGUAGES: LazyLock<String> = LazyLock::new(languages);
 
-/// İşletim sisteminin dil listesindeki ilk hazır dil; hiçbiri hazır değilse İngilizce. Liste
-/// program açılınca bir kez okunur.
+/// İşletim sisteminin dil listesinden uygulamanın sunduğu ilk dil; yoksa İngilizce. Liste program
+/// açılınca bir kez okunur.
 #[must_use]
 pub fn system_locale() -> Locale {
-    *FOUND
+    Locale::choose(&LANGUAGES)
 }
 
 #[cfg(target_os = "windows")]

@@ -1,6 +1,7 @@
 //! Örnek uygulamanın bütün platformlarda ortak bölümü: kullanıcının seçimleri ve üç dilde yazılar.
 
 use turevia_locale::Locale;
+use turevia_messages::Words;
 use turevia_theme::{Look, Theme};
 
 /// Seçilebilen diller ve kendi dillerindeki adları.
@@ -56,41 +57,53 @@ impl Choices {
         let (lang, theme, look) = (self.locale.id, self.theme.id, self.look.id());
         format!("lang={lang}&theme={theme}&look={look}")
     }
-
-    /// Seçili dilin yazıları.
-    #[must_use]
-    pub fn texts(&self) -> &'static Texts {
-        match self.locale.id {
-            "tr" => &TURKISH,
-            "ar" => &ARABIC,
-            _ => &ENGLISH,
-        }
-    }
 }
 
-/// Örnek uygulamanın bir dildeki yazıları.
-#[allow(missing_docs)]
-pub struct Texts {
-    pub title: &'static str,
-    pub language: &'static str,
-    pub theme: &'static str,
-    /// `Theme::ALL` sırasıyla.
-    pub themes: [&'static str; 5],
-    pub look: &'static str,
-    /// `Look::ALL` sırasıyla.
-    pub looks: [&'static str; 3],
-    pub buttons: &'static str,
-    pub save: &'static str,
-    pub cancel: &'static str,
-    pub details: &'static str,
-    pub details_tip: &'static str,
-    pub delete: &'static str,
-    pub disabled: &'static str,
-    pub pressed: &'static str,
-    pub wait: &'static str,
-    pub icons: &'static str,
-    pub people: &'static str,
-    pub about: &'static str,
+turevia_locale::texts! {
+    /// Örnek uygulamanın yazıları.
+    #[allow(missing_docs)]
+    pub struct GalleryTexts {
+        title,
+        buttons,
+        details_tip,
+        disabled,
+        pressed,
+        wait,
+        icons,
+        people,
+        about,
+    }
+    "tr" = "texts/tr.ftl",
+    "en" = "texts/en.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+/// Temaların adları, `Theme::ALL` sırasıyla.
+#[must_use]
+pub fn themes(locale: &Locale) -> Vec<(Theme, String)> {
+    let words = Words::of(locale);
+    let names = [
+        "Turevia",
+        words.spring,
+        words.summer,
+        words.autumn,
+        words.winter,
+    ];
+    Theme::ALL
+        .into_iter()
+        .zip(names.map(str::to_owned))
+        .collect()
+}
+
+/// Görünümlerin adları, `Look::ALL` sırasıyla.
+#[must_use]
+pub fn looks(locale: &Locale) -> Vec<(Look, String)> {
+    let words = Words::of(locale);
+    let names = [words.system, words.light, words.dark];
+    Look::ALL
+        .into_iter()
+        .zip(names.map(str::to_owned))
+        .collect()
 }
 
 /// Uydurma kişiler: adı ve tutarı, iki kesir basamağıyla.
@@ -101,69 +114,6 @@ pub const PEOPLE: [(&str, i64); 4] = [
     ("Çağrı Öz", 1_000_000),
 ];
 
-const TURKISH: Texts = Texts {
-    title: "Turevia örnekleri",
-    language: "Dil",
-    theme: "Tema",
-    themes: ["Turevia", "Bahar", "Yaz", "Güz", "Kış"],
-    look: "Görünüm",
-    looks: ["Sistem", "Açık", "Koyu"],
-    buttons: "Düğmeler",
-    save: "Kaydet",
-    cancel: "Vazgeç",
-    details: "Ayrıntılar",
-    details_tip: "Son değişiklikleri gösterir",
-    delete: "Sil",
-    disabled: "Pasif",
-    pressed: "Basılma sayısı",
-    wait: "Bekletme",
-    icons: "Simgeler",
-    people: "Kişiler",
-    about: "Bütün kayıtlar uydurmadır; hiçbir yere bilgi gönderilmez.",
-};
-
-const ENGLISH: Texts = Texts {
-    title: "Turevia gallery",
-    language: "Language",
-    theme: "Theme",
-    themes: ["Turevia", "Spring", "Summer", "Autumn", "Winter"],
-    look: "Look",
-    looks: ["System", "Light", "Dark"],
-    buttons: "Buttons",
-    save: "Save",
-    cancel: "Cancel",
-    details: "Details",
-    details_tip: "Shows the latest changes",
-    delete: "Delete",
-    disabled: "Disabled",
-    pressed: "Times pressed",
-    wait: "Keep waiting",
-    icons: "Icons",
-    people: "People",
-    about: "All records are made up; nothing is sent anywhere.",
-};
-
-const ARABIC: Texts = Texts {
-    title: "أمثلة Turevia",
-    language: "اللغة",
-    theme: "السمة",
-    themes: ["Turevia", "الربيع", "الصيف", "الخريف", "الشتاء"],
-    look: "المظهر",
-    looks: ["النظام", "فاتح", "داكن"],
-    buttons: "الأزرار",
-    save: "حفظ",
-    cancel: "إلغاء",
-    details: "التفاصيل",
-    details_tip: "يعرض آخر التغييرات",
-    delete: "حذف",
-    disabled: "معطّل",
-    pressed: "عدد الضغطات",
-    wait: "وضع الانتظار",
-    icons: "الأيقونات",
-    people: "الأشخاص",
-    about: "كل السجلات مختلقة، ولا تُرسل أي معلومات.",
-};
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -172,9 +122,8 @@ mod tests {
     fn choices_are_read_back_and_unknown_ones_are_ignored() {
         let read = |text: &str| Choices::read(text, Locale::ENGLISH);
         let choices = read("lang=ar&theme=autumn&look=dark");
-        assert_eq!(choices.texts().save, "حفظ");
+        assert_eq!(choices.locale, Locale::ARABIC);
         assert_eq!(read(&choices.write()), choices);
         assert_eq!(read("lang=xx&theme=\"><b>&look"), read(""));
-        assert_eq!(read("").texts().save, "Save");
     }
 }

@@ -1,6 +1,10 @@
 //! Bir dilin yazım alışkanlıkları.
 
-use crate::{DateOrder, DateStyle, NumberStyle};
+use std::sync::{PoisonError, RwLock};
+
+use crate::{DateOrder, DateStyle, NumberStyle, Plurals};
+
+static OFFERED: RwLock<&[Locale]> = RwLock::new(&Locale::ALL);
 
 /// Yazının okunduğu yön.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -57,21 +61,40 @@ pub struct Locale {
     pub numbers: NumberStyle,
     /// Tarih yazımı.
     pub dates: DateStyle,
+    /// Sayıya göre değişen biçimler.
+    pub plurals: Plurals,
 }
 
 impl Locale {
     /// Hazır diller.
     pub const ALL: [Self; 3] = [Self::TURKISH, Self::ENGLISH, Self::ARABIC];
 
-    /// Kısa adı verilen hazır dil.
-    #[must_use]
-    pub fn from_id(id: &str) -> Option<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|locale| locale.id.eq_ignore_ascii_case(id))
+    /// Uygulamanın sunduğu dilleri bildirir; ortamın dili yalnız bunların arasından seçilir.
+    /// Program açılırken bir kez çağrılır. Çağrılmazsa hazır diller sunulur.
+    ///
+    /// # Panics
+    ///
+    /// Liste boşsa durur.
+    pub fn offer(locales: &'static [Self]) {
+        assert!(!locales.is_empty(), "en az bir dil sunulmalıdır");
+        *OFFERED.write().unwrap_or_else(PoisonError::into_inner) = locales;
     }
 
-    /// Kullanıcının dil listesindeki ilk hazır dil; hiçbiri hazır değilse İngilizce.
+    /// Uygulamanın sunduğu diller.
+    #[must_use]
+    pub fn offered() -> &'static [Self] {
+        *OFFERED.read().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Kısa adı verilen, sunulan dil.
+    #[must_use]
+    pub fn from_id(id: &str) -> Option<Self> {
+        let mut offered = Self::offered().iter();
+        offered.find(|one| one.id.eq_ignore_ascii_case(id)).copied()
+    }
+
+    /// Kullanıcının dil listesinden sunulan ilk dil. Hiçbiri sunulmuyorsa İngilizce, o da
+    /// sunulmuyorsa sunulan ilk dil.
     ///
     /// Tarayıcının `Accept-Language` başlığını ve işletim sistemlerinin yazımını okur.
     ///
@@ -90,7 +113,8 @@ impl Locale {
             .split([',', ':'])
             .filter_map(|one| one.trim().split(['-', '_', '.', ';', '@']).next())
             .find_map(Self::from_id)
-            .unwrap_or(Self::ENGLISH)
+            .or_else(|| Self::from_id(Self::ENGLISH.id))
+            .unwrap_or_else(|| Self::offered()[0])
     }
 
     /// Türkçe: `1.234,50` ve `25.12.2026`.
@@ -105,6 +129,7 @@ impl Locale {
             order: DateOrder::DayMonthYear,
             separator: '.',
         },
+        plurals: Plurals::One,
     };
 
     /// İngilizce: `1,234.50` ve `12/25/2026`.
@@ -119,6 +144,7 @@ impl Locale {
             order: DateOrder::MonthDayYear,
             separator: '/',
         },
+        plurals: Plurals::One,
     };
 
     /// Arapça: `1,234.50` ve `25/12/2026`.
@@ -130,5 +156,6 @@ impl Locale {
             order: DateOrder::DayMonthYear,
             separator: '/',
         },
+        plurals: Plurals::Arabic,
     };
 }
