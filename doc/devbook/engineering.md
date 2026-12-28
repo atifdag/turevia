@@ -10,13 +10,37 @@
 
 Bugün aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ortak bir paket, en az iki kullanıcısı varsa açılır.
 
+## Çözüm seçmek
+
+Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sıradaki eksiği kapatmaz.
+
+1. **Doğruluk ve güvenlik:** Beklenen sonucu verir, kişisel bilgiyi ve kullanıcının yazdığını korur.
+2. **Sadelik:** Projenin öteki parçalarına benzer; okuması, sınaması ve değiştirmesi en kolay olandır.
+3. **Hız:** Fark, gerçekçi koşulda ölçülür. Ölçülmemiş hız gerekçe sayılmaz.
+4. **Güncellik:** Bakımı süren ve kararlı yöntem seçilir.
+
+Örneğin sayı alanı `12.5` yazısını hızlıca başka bir değere çevirmez; doğru okuyamıyorsa reddeder.
+
+## Değişiklik yapmak
+
+- Yeni bir çözüm yazmadan önce aynı işi yapan bir parça aranır. Varsa o kullanılır veya genişletilir.
+- Davranışı değiştirmeyen düzenleme ile davranış değişikliği ayrı commit'lerdedir. Düzenlemede testlerin beklediği sonuç değişmez.
+- Önce Rust'ın standart kütüphanesine bakılır. Yeni bir bağımlılığın bakım ve lisans yükünü karşılayan somut bir yararı olur.
+- Bağımlılık güncellemesi ayrı bir commit'tir. `Cargo.lock` farkı okunur; beklenmeyen bir paket varsa nedeni bulunmadan kaydedilmez.
+- Yanlış verilen ayar yok sayılmaz, açık bir iletiyle bildirilir.
+- Genel adların, hata kodlarının veya saklanan değerlerin değişmesi, kullananı etkileyen değişikliktir ve değişiklik listesinde yapılacaklarla birlikte anlatılır.
+
 ## Belgeler ve dil
 
 - Kod açıklamaları, README ve `doc/devbook` sade Türkçeyle, Türkçe karakterlerle yazılır. Gereksiz teknik terim kullanılmaz.
 - Koddaki adlar, dosya ve klasör adları İngilizcedir.
-- `doc/devbook` geçerli kuralı anlatır; yapılacak iş yalnız [iş listesinde](../PLAN.md) durur. Yeni veya değişen davranış önce ilgili belgeye yazılır, kod ve testler ona göre hazırlanır.
+- Kod açıklaması nedeni ve sınırı anlatır, koddan anlaşılanı yinelemez. Tek başına okunur; belgeye, konuşmaya veya iş listesine gönderme yapmaz.
+- Emoji hiçbir yerde kullanılmaz.
+- `doc/devbook` ve README yalnız geçerli kuralı anlatır. “Şimdilik”, “ileride”, “eskiden” gibi zaman anlatan sözler ve yapılacak işler oraya yazılmaz. Verilmiş önemli bir kararın gerekçesi `doc/devbook/decisions` klasöründe kendi dosyasında durur.
+- Yeni veya değişen davranış önce ilgili belgeye yazılır, kod ve testler ona göre hazırlanır. Belge ile kod aynı işte biter.
 - Her sürümde değişenler [CHANGELOG](../../CHANGELOG.md) dosyasına, değişiklikle aynı işte yazılır.
-- `doc/userbook` Türkçe, İngilizce ve Arapçadır. Kaynak metin Türkçedir. Bir özellik değiştiğinde üç dil aynı işte güncellenir.
+- `doc/userbook` Türkçe, İngilizce ve Arapçadır. Kaynak metin Türkçedir. Bir özellik değiştiğinde üç dil aynı işte güncellenir; kitap güncellenmeden özellik bitmiş sayılmaz.
+- Kitap tek başına okunur ve okuyanı geliştirme belgelerine göndermez. Kitaptaki bir kural koddan ve geliştirme belgesinden alınır.
 - README'nin başında İngilizce ve Arapça kitabın bağlantısı bulunur.
 - Kitaptaki Rust örnekleri testlerle birlikte derlenir.
 
@@ -31,7 +55,19 @@ Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır; geliştirici de GitHub
 - Web parçalarının Chrome ve Firefox'ta test edilmesi.
 - Android kitaplığının ve örneğinin derlenmesi.
 
+Betik sorun yoksa `0`, kurala uymayan bir yer varsa `1`, gereken bir araç eksikse `2` döndürür. Tamamlanamayan denetim geçmiş sayılmaz.
+
+Araçlar `PATH`, `JAVA_HOME`, `ANDROID_HOME` ve `ANDROID_NDK_HOME` üzerinden bulunur. Depoya bilgisayara özgü yol yazılmaz.
+
 Doğrulama örnekleri tek bir dosyadadır. Rust testi, tarayıcı testi ve Android testi aynı dosyayı okur ve aynı sonucu bekler.
+
+### Testler
+
+- Test, yanlış gitmesi kullananı etkileyecek bir davranışı sınar. Başka bir testin kanıtladığı davranış için yenisi yazılmaz.
+- Yeni test önce davranış yokken çalıştırılır ve düştüğü görülür. Beklenen sonuç koddan kopyalanmaz.
+- Tarayıcı, ekran okuyucu ve telefon gibi dış sınırlar gerçeğiyle sınanır. Yalnız derlenen bir platform için “denendi” yazılmaz.
+- Düşen denetimin önce nedeni bulunur. Geçsin diye test kapatılmaz, beklenen sonuç değiştirilmez, uyarı susturulmaz.
+- Geliştirirken yalnız değişen davranışın testi, commit'ten önce bir kez bütün denetimler çalıştırılır.
 
 ## Lisans
 
