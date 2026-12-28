@@ -16,8 +16,9 @@ pub(crate) fn plain_digits(text: &str) -> String {
 }
 
 /// Ekranda iz bırakmayan karakter: denetim karakterleri, yön işaretleri ve sıfır genişlikliler.
+/// Satır sonu ve sekme boşluk sayılır, buraya girmez.
 pub(crate) fn is_invisible(letter: char) -> bool {
-    letter.is_control()
+    (letter.is_control() && !letter.is_whitespace())
         || matches!(
             letter,
             '\u{ad}'

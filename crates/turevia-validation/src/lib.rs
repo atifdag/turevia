@@ -27,7 +27,7 @@ pub use email::EmailRule;
 pub use error::{Code, Error, Limit};
 pub use identity::IdentityNumberRule;
 pub use locale::{Direction, Locale};
-pub use number::NumberStyle;
+pub use number::{NumberRule, NumberStyle};
 pub use phone::PhoneRule;
 pub use rule::{Rule, require};
 pub use text::TextRule;
