@@ -18,7 +18,9 @@ Her kuralın üç işi vardır:
 
 - Zorunlu olmayan boş alan hata değildir. Yalnız boşluk ve görünmeyen karakter içeren alan boş sayılır.
 - Başka dilin işaretleriyle yazılan sayı çevrilmez, reddedilir. Çok uzun sayı okunamadı sayılmaz, sınır hatası alır.
-- Yazarken binlik işaretleri kalkar, alandan çıkınca geri gelir.
+- Yazarken binlik işaretleri kalkar, alandan çıkınca geri gelir. Sayı alanı harfi ayıklamaz; harfi atılan `1e5` sessizce `15` olurdu. Hata alandan çıkınca görünür.
+- Alana sığmayan yapıştırılmış yazı kesilmez, reddedilir. Kesilen numara veya adres başkasınınki olabilir.
+- Dil değişince okunabilen sayı ve tarih yeni yazıma çevrilir; sınırı aşan değer de çevrilir.
 - En küçük sınırı en büyüğünden büyük olan kural, açık bir iletiyle programı durdurur.
 - Arap rakamları (`١٢٣` ve `۱۲۳`) sayı, tarih, telefon ve kimlik numarasında okunur.
 - Türkiye ve Kuzey Amerika telefonlarında ülke kodundan sonra 10 rakam beklenir. 444'lü yedi rakamlı numaralar geçerlidir. Öteki ülkelerde yalnız uzunluk denetlenir: ülke koduyla birlikte 7 ile 15 rakam. Alan ve operatör kodlarının listesi tutulmaz. 112 gibi kısa numaralar kabul edilmez.

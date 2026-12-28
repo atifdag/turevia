@@ -49,6 +49,7 @@ Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sır
 Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır; geliştirici de GitHub Actions da onu çalıştırır.
 
 - Biçim, derleyici uyarıları, testler ve belge üretimi.
+- Kod açıklamalarında belge adı geçmemesi.
 - Giriş paketinin her özelliğinin tek başına ve birlikte derlenmesi.
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.
 - `Cargo.toml` içinde yazan en düşük Rust sürümüyle derleme.

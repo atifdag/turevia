@@ -19,6 +19,22 @@ foreign() {
     grep -vE '^turevia(-[a-z]+)* v[0-9]' | grep -v '^$'
 }
 
+# Kod açıklaması tek başına okunur; belge adı geçen açıklama satırlarını yazar.
+doc_mentions() {
+    names='(\.md|devbook|userbook|CHANGELOG|README)([^a-zA-Z]|$)'
+    grep -rnE "//.*$names" --include='*.rs' --include='*.kt' --include='*.kts' "$@"
+    grep -rnE "^[[:space:]]*#.*$names" --include='*.sh' --include='*.toml' --include='*.yml' "$@"
+}
+
+comments() {
+    echo "> kod açıklamalarında belge adı"
+    if mentions="$(doc_mentions crates tools .github)" || [ -n "$mentions" ]; then
+        echo "Kod açıklaması belgeye gönderme yapamaz:" >&2
+        echo "$mentions" >&2
+        exit 1
+    fi
+}
+
 lint() {
     run cargo fmt --all -- --check
     run cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -65,6 +81,7 @@ msrv() {
 
 command -v cargo >/dev/null || missing "cargo"
 case "${1:-all}" in
+    comments) comments ;;
     lint) lint ;;
     test) tests ;;
     features) features ;;
@@ -72,12 +89,13 @@ case "${1:-all}" in
     msrv) msrv ;;
     all)
         licenses
+        comments
         lint
         tests
         features
         ;;
     *)
-        echo "Kullanım: sh tools/check.sh [lint|test|features|licenses|msrv]" >&2
+        echo "Kullanım: sh tools/check.sh [comments|lint|test|features|licenses|msrv]" >&2
         exit 2
         ;;
 esac
