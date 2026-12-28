@@ -1,0 +1,26 @@
+[package]
+name = "turevia"
+description = "Web, Windows ve Android formları için ortak doğrulama kuralları ve hazır hata cümleleri"
+keywords = ["validation", "form", "turkish", "localization"]
+categories = ["value-formatting", "localization"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+validation = ["dep:turevia-validation"]
+messages = ["validation", "dep:turevia-messages"]
+
+[dependencies]
+turevia-messages = { workspace = true, optional = true }
+turevia-validation = { workspace = true, optional = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

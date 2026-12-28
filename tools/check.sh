@@ -1,0 +1,83 @@
+#!/bin/sh
+# Denetimlerin tek kaynağı. Geliştirici de GitHub Actions da bunu çalıştırır.
+# Çıkış değeri: 0 sorun yok, 1 kurala uymayan yer var, 2 yanlış kullanım veya eksik araç.
+set -u
+cd "$(dirname "$0")/.." || exit 2
+
+run() {
+    echo "> $*"
+    "$@" || exit 1
+}
+
+missing() {
+    echo "Eksik: $1" >&2
+    exit 2
+}
+
+# `cargo tree` çıktısında Turevia'ya ait olmayan paketleri yazar.
+foreign() {
+    grep -vE '^turevia(-[a-z]+)* v[0-9]' | grep -v '^$'
+}
+
+lint() {
+    run cargo fmt --all -- --check
+    run cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+    run env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
+}
+
+tests() {
+    run cargo test --workspace --all-features --locked
+}
+
+features() {
+    run cargo check -p turevia --no-default-features --locked
+    run cargo check -p turevia --no-default-features --features validation --locked
+    run cargo check -p turevia --no-default-features --features messages --locked
+
+    wasm=wasm32-unknown-unknown
+    [ -d "$(rustc --print sysroot)/lib/rustlib/$wasm/lib" ] || missing "Rust hedefi $wasm"
+    run cargo check -p turevia-validation -p turevia-messages --target "$wasm" --locked
+
+    tree="$(cargo tree -p turevia --no-default-features --features messages \
+        -e normal --prefix none --locked)" || exit 1
+    if others="$(echo "$tree" | foreign)"; then
+        echo "Doğrulama ve cümle paketleri başka paket kullanamaz:" >&2
+        echo "$others" >&2
+        exit 1
+    fi
+}
+
+licenses() {
+    for crate in crates/*/; do
+        for file in LICENSE-MIT LICENSE-APACHE; do
+            run cmp "$file" "$crate$file"
+        done
+    done
+}
+
+msrv() {
+    version="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
+    [ -n "$version" ] || missing "Cargo.toml içinde rust-version"
+    command -v rustup >/dev/null || missing "rustup"
+    rustup toolchain list | grep -q "^$version" || missing "Rust $version"
+    run cargo "+$version" check --workspace --all-features --locked
+}
+
+command -v cargo >/dev/null || missing "cargo"
+case "${1:-all}" in
+    lint) lint ;;
+    test) tests ;;
+    features) features ;;
+    licenses) licenses ;;
+    msrv) msrv ;;
+    all)
+        licenses
+        lint
+        tests
+        features
+        ;;
+    *)
+        echo "Kullanım: sh tools/check.sh [lint|test|features|licenses|msrv]" >&2
+        exit 2
+        ;;
+esac

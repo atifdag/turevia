@@ -1,0 +1,17 @@
+[package]
+name = "turevia-messages"
+description = "Turevia doğrulama hataları için Türkçe, İngilizce ve Arapça hazır cümleler"
+keywords = ["validation", "form", "messages", "turkish", "arabic"]
+categories = ["localization", "internationalization"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+turevia-validation.workspace = true
+
+[lints]
+workspace = true

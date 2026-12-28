@@ -1,0 +1,14 @@
+[package]
+name = "turevia-validation"
+description = "E-posta, telefon, T.C. kimlik numarası, sayı ve tarih için doğrulama kuralları"
+keywords = ["validation", "form", "turkish", "phone", "email"]
+categories = ["value-formatting", "internationalization"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
