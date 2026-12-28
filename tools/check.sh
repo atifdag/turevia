@@ -29,7 +29,7 @@ doc_mentions() {
 
 comments() {
     echo "> kod açıklamalarında belge adı"
-    if mentions="$(doc_mentions crates tools)" || [ -n "$mentions" ]; then
+    if mentions="$(doc_mentions src tools)" || [ -n "$mentions" ]; then
         echo "Kod açıklaması belgeye gönderme yapamaz:" >&2
         echo "$mentions" >&2
         exit 1
@@ -80,22 +80,23 @@ features() {
     run cargo check -p turevia --no-default-features --features locale --locked
     run cargo check -p turevia --no-default-features --features validation --locked
     run cargo check -p turevia --no-default-features --features messages --locked
+    run cargo check -p turevia --no-default-features --features theme --locked
 
     wasm=wasm32-unknown-unknown
     [ -d "$(rustc --print sysroot)/lib/rustlib/$wasm/lib" ] || missing "Rust hedefi $wasm"
-    run cargo check -p turevia-validation -p turevia-messages --target "$wasm" --locked
+    run cargo check -p turevia --features messages,theme --target "$wasm" --locked
 
-    tree="$(cargo tree -p turevia --no-default-features --features messages \
+    tree="$(cargo tree -p turevia --no-default-features --features messages,theme \
         -e normal --prefix none --locked)" || exit 1
     if others="$(echo "$tree" | foreign)"; then
-        echo "Doğrulama ve cümle paketleri başka paket kullanamaz:" >&2
+        echo "Kural ve görünüm paketleri başka üreticinin paketini kullanamaz:" >&2
         echo "$others" >&2
         exit 1
     fi
 }
 
 licenses() {
-    for crate in crates/*/; do
+    for crate in src/turevia*/; do
         for file in LICENSE-MIT LICENSE-APACHE; do
             run cmp "$file" "$crate$file"
         done

@@ -1,0 +1,248 @@
+//! Tema, renklerin görevleri ve okunurluk denetimi.
+
+use std::fmt;
+
+use crate::Color;
+
+/// Pencere zeminindeki camın örtücülüğü. Bu değerde yazı, arkadaki görüntü ne olursa olsun okunur.
+pub const GLASS_COVER: f32 = 0.8;
+
+const TEXT: f64 = 4.5;
+const CONTROL: f64 = 3.0;
+
+macro_rules! colors {
+    ($($(#[doc = $about:literal])+ $name:ident,)*) => {
+        /// Bir görünümün renkleri, görevlerine göre.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        pub struct Colors {
+            $($(#[doc = $about])+ pub $name: Color,)*
+        }
+
+        impl Colors {
+            /// Görevlerin adları ve renkleri.
+            #[must_use]
+            pub const fn named(&self) -> [(&'static str, Color); Self::COUNT] {
+                [$((stringify!($name), self.$name),)*]
+            }
+
+            const COUNT: usize = [$(stringify!($name),)*].len();
+        }
+    };
+}
+
+colors! {
+    /// Pencerenin ve sayfanın zemini.
+    background,
+    /// Kart, panel ve açılan pencere.
+    surface,
+    /// Yazı kutusu.
+    field,
+    /// Seçili satır.
+    selected,
+    /// İnce ayırma çizgisi.
+    line,
+    /// Ana yazı.
+    text,
+    /// İkincil yazı.
+    muted,
+    /// Yazı kutusunun ve onay kutusunun çerçevesi.
+    control,
+    /// Ana düğme, odak ve etkin denetim.
+    accent,
+    /// Vurgu üstündeki yazı.
+    on_accent,
+    /// Olumlu sonuç.
+    success,
+    /// Uyarı.
+    warning,
+    /// Bilgi.
+    info,
+    /// Hata ve silme.
+    danger,
+    /// Silme düğmesinin yazısı.
+    on_danger,
+}
+
+/// Açık ve koyu hâliyle bir tema.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Theme {
+    /// Değişmeyen kısa adı; küçük harf, rakam ve tire içerir.
+    pub id: &'static str,
+    /// Açık görünümün renkleri.
+    pub light: Colors,
+    /// Koyu görünümün renkleri.
+    pub dark: Colors,
+}
+
+impl Theme {
+    /// Görünümün renkleri.
+    #[must_use]
+    pub const fn colors(&self, dark: bool) -> &Colors {
+        if dark { &self.dark } else { &self.light }
+    }
+
+    /// Bütün yazıların ve çerçevelerin okunur olduğunu denetler.
+    ///
+    /// # Errors
+    ///
+    /// Zemininden yeterince ayrılmayan her renk için bir kayıt döner.
+    pub fn check(&self) -> Result<(), Vec<Unreadable>> {
+        let mut found = Vec::new();
+        for dark in [false, true] {
+            let c = self.colors(dark);
+            let grounds = [
+                ("background", c.background),
+                ("surface", c.surface),
+                ("field", c.field),
+                ("selected", c.selected),
+            ];
+            let texts = [
+                ("text", c.text),
+                ("muted", c.muted),
+                ("accent", c.accent),
+                ("success", c.success),
+                ("warning", c.warning),
+                ("info", c.info),
+                ("danger", c.danger),
+            ];
+            let mut pairs = Vec::new();
+            for text in texts {
+                pairs.extend(grounds.map(|ground| (text, ground, TEXT)));
+            }
+            for ground in &grounds[..3] {
+                pairs.push((("control", c.control), *ground, CONTROL));
+            }
+            pairs.push((("on_accent", c.on_accent), ("accent", c.accent), TEXT));
+            pairs.push((("on_danger", c.on_danger), ("danger", c.danger), TEXT));
+            for behind in [("black", Color::BLACK), ("white", Color::WHITE)] {
+                let glass = behind.1.mix(c.background, GLASS_COVER);
+                pairs.push((("text", c.text), (behind.0, glass), TEXT));
+            }
+
+            for ((color, value), (on, ground), needed) in pairs {
+                let contrast = value.contrast(ground);
+                if contrast < needed {
+                    found.push(Unreadable {
+                        theme: self.id,
+                        dark,
+                        color,
+                        on,
+                        contrast,
+                        needed,
+                    });
+                }
+            }
+        }
+        if found.is_empty() { Ok(()) } else { Err(found) }
+    }
+}
+
+/// Zemininden yeterince ayrılmayan renk.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
+pub struct Unreadable {
+    /// Temanın kısa adı.
+    pub theme: &'static str,
+    /// Koyu görünümde mi?
+    pub dark: bool,
+    /// Rengin görevi.
+    pub color: &'static str,
+    /// Zeminin görevi. `black` ve `white`, camın arkasındaki görüntüdür.
+    pub on: &'static str,
+    /// Ölçülen karşıtlık.
+    pub contrast: f64,
+    /// Gereken karşıtlık.
+    pub needed: f64,
+}
+
+impl fmt::Display for Unreadable {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let look = if self.dark { "koyu" } else { "açık" };
+        write!(
+            f,
+            "{} teması, {look} görünüm: {} rengi {} üstünde okunmuyor; karşıtlık {:.2}, en az {} olmalı",
+            self.theme, self.color, self.on, self.contrast, self.needed
+        )
+    }
+}
+
+impl std::error::Error for Unreadable {}
+
+/// Kullanıcının açık veya koyu seçimi.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum Look {
+    /// İşletim sisteminin seçimi.
+    #[default]
+    System,
+    /// Hep açık.
+    Light,
+    /// Hep koyu.
+    Dark,
+}
+
+impl Look {
+    /// Bütün seçenekler, ekrandaki sırayla.
+    pub const ALL: [Self; 3] = [Self::System, Self::Light, Self::Dark];
+
+    /// Saklanacak kısa ad.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::System => "system",
+            Self::Light => "light",
+            Self::Dark => "dark",
+        }
+    }
+
+    /// Saklanan addan seçimi bulur.
+    #[must_use]
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|look| look.id() == id)
+    }
+
+    /// Koyu mu çizilecek? Sistemin seçimi bilinmiyorsa açık çizilir.
+    #[must_use]
+    pub fn is_dark(self, system: Option<bool>) -> bool {
+        match self {
+            Self::System => system.unwrap_or(false),
+            Self::Light => false,
+            Self::Dark => true,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_ready_theme_is_readable() {
+        for theme in Theme::ALL {
+            assert_eq!(theme.check(), Ok(()), "{}", theme.id);
+        }
+    }
+
+    #[test]
+    fn an_unreadable_theme_names_the_color_and_its_ground() {
+        let mut own = Theme::SPRING;
+        own.id = "own";
+        own.dark.muted = own.dark.surface;
+        let found = own.check().unwrap_err();
+        assert!(found.iter().all(|one| one.dark && one.color == "muted"));
+        assert!(found.iter().any(|one| one.on == "surface"));
+        assert!(
+            found[0]
+                .to_string()
+                .starts_with("own teması, koyu görünüm: muted")
+        );
+    }
+
+    #[test]
+    fn an_unknown_system_choice_is_drawn_light() {
+        assert!(!Look::System.is_dark(None));
+        assert!(Look::System.is_dark(Some(true)));
+        assert!(Look::Dark.is_dark(Some(false)));
+        assert_eq!(Look::from_id("dark"), Some(Look::Dark));
+        assert_eq!(Look::from_id("blue"), None);
+    }
+}

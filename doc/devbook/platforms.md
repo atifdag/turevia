@@ -18,7 +18,7 @@ Sürüm, bütün denemeler geçince yayımlanır. Denenen işletim sistemlerinin
 
 ## Telefon uygulaması kurmak
 
-Kotlin parçaları `android/` klasöründe bir Gradle kitaplığı, Swift parçaları `ios/` klasöründe bir Swift paketidir. Kotlin paketinin adı `io.github.atifdag.turevia` olur. Bir uygulama şöyle kurulur:
+Kotlin parçaları `src/android/` klasöründe bir Gradle kitaplığı, Swift parçaları `src/ios/` klasöründe bir Swift paketidir. Kotlin paketinin adı `io.github.atifdag.turevia` olur. Bir uygulama şöyle kurulur:
 
 1. Uygulama depoyu sürüm etiketiyle indirir.
 2. Form tanımını ve kendi kurallarını küçük bir Rust paketinde yazar. Bu paket `turevia-mobile` üzerine kurulur ve UniFFI'yi kendisi de ekler. Aynı tanım web ve masaüstü uygulamasında da kullanılır.

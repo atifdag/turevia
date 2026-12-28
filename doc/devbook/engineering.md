@@ -21,6 +21,14 @@ Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sır
 
 Örneğin sayı alanı `12.5` yazısını hızlıca başka bir değere çevirmez; doğru okuyamıyorsa reddeder.
 
+## İşi yürütmek
+
+- Başlanan iş bitirilir, sonra sıradakine geçilir. Çözümleme, öneri veya yarım uygulama teslim sayılmaz.
+- İş planı kısa tutulur. Uygulamanın yerine yeni plan, açıklama veya büyüyen alt görev listesi yazılmaz.
+- Bir iş; uygulaması, belgeleri ve kabul koşulları tamamlandığında biter. Biten iş, aynı commit'te [değişiklik listesine](../../CHANGELOG.md) yazılır ve iş planından silinir.
+- Olağan kararlar bu belgelerle ve depodaki örneklerle verilir. Ürünün davranışını, mimariyi, güvenliği veya dış sözleşmeyi değiştiren ve buralarda yanıtı bulunmayan karar proje sahibine sorulur.
+- Zaman sınırlı bir kaynaktır: yapılmış çözümleme, planlama ve denetim nedensiz yinelenmez.
+
 ## Değişiklik yapmak
 
 - Yeni bir çözüm yazmadan önce aynı işi yapan bir parça aranır. Varsa o kullanılır veya genişletilir.
@@ -38,12 +46,12 @@ Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sır
 - Kod açıklaması nedeni ve sınırı anlatır, koddan anlaşılanı yinelemez. Tek başına okunur. Kodda hiçbir belgeye, konuşmaya veya iş planına gönderme bulunmaz; yalnız paket tanımı ile kitap örneklerini derleyen araç belge yolunu işi gereği taşır.
 - Depoya kişiye veya bilgisayara ait bilgi girmez: kullanıcı ve bilgisayar adı, yerel yol, e-posta, telefon, cihaz adı. Örnekler uydurmadır; e-posta örneği `example.com` veya `ornek.com` alan adını kullanır.
 - Emoji hiçbir yerde kullanılmaz.
-- Kanonik belgeler README, `doc/devbook` ve `doc/userbook` dosyalarıdır; yalnız geçerli kuralı ve kapsamı anlatır. Uygulamanın ne kadarının tamamlandığını söylemez, iş planına gönderme yapmaz. Verilmiş önemli bir kararın gerekçesi `doc/devbook/decisions` klasöründe kendi dosyasında durur.
-- Her kural, sözleşme ve teknik bilgi tek belgede yazar; öteki belgeler oraya bağlantı verir. Kodun kendisi kaynaksa (renk değeri, işlev imzası, denetim listesi) belgeye kopyalanmaz.
+- Kanonik belgeler README ve `doc/devbook` dosyalarıdır; yalnız geçerli kuralı ve kapsamı anlatır. Uygulamanın ne kadarının tamamlandığını söylemez, iş planına gönderme yapmaz. Verilmiş önemli bir kararın gerekçesi `doc/devbook/decisions` klasöründe kendi dosyasında durur.
+- Her kural, sözleşme ve teknik bilgi tek kanonik belgede yazar; öteki geliştirme belgeleri oraya bağlantı verir. Kodun kendisi kaynaksa (renk değeri, işlev imzası, denetim listesi) belgeye kopyalanmaz.
 - Yeni veya değişen davranışın sözleşmesi, kod yazılmadan önce kendi kanonik belgesine yazılır; kod ve testler ona göre hazırlanır. Belge ile kod aynı işte biter.
-- Tamamlanan iş, aynı commit'te [değişiklik listesine](../../CHANGELOG.md) yazılır ve iş planından silinir.
 - `doc/userbook` Türkçe, İngilizce ve Arapçadır. Kaynak metin Türkçedir. Bir özellik değiştiğinde üç dil aynı işte güncellenir; kitap güncellenmeden özellik bitmiş sayılmaz.
-- Kitap tek başına okunur ve okuyanı geliştirme belgelerine göndermez. Kitaptaki bir kural koddan ve geliştirme belgesinden alınır.
+- Kullanana yazılan belge tek başına okunur: kitap, kurulum ve bağlama rehberi, yardım metni. Bir kuralı yineleyebilir, açabilir veya sadeleştirebilir; ayrıntının yerine bağlantı koymaz ve okuyanı geliştirme belgelerine göndermez. Kod ve geliştirme belgeleriyle aynı şeyi söyler.
+- Geliştirme belgeleri gereken bilgiyi kendileri taşır, kullanana yazılan belgeye dayanmaz.
 - README'nin başında İngilizce ve Arapça kitabın bağlantısı bulunur.
 - Kitaptaki Rust örnekleri testlerle birlikte derlenir.
 
@@ -64,7 +72,7 @@ Betik sorun yoksa `0`, kurala uymayan bir yer varsa `1`, gereken bir araç eksik
 
 Araçlar `PATH`, `JAVA_HOME`, `ANDROID_HOME` ve `ANDROID_NDK_HOME` üzerinden bulunur. Hangi sürümün kullanılacağını bilgisayarın ortamı belirler; depoya bilgisayara özgü yol, Rust sürümü veya en düşük Rust sürümü yazılmaz. Denetimler `PATH` üzerindeki `cargo` ile çalışır.
 
-Doğrulama örnekleri `crates/turevia-validation/tests/cases.tsv` dosyasındadır. Rust, tarayıcı, Android ve iPhone testleri aynı dosyayı okur ve aynı sonucu bekler.
+Doğrulama örnekleri `src/turevia-validation/tests/cases.tsv` dosyasındadır. Rust, tarayıcı, Android ve iPhone testleri aynı dosyayı okur ve aynı sonucu bekler.
 
 ### Testler
 
@@ -72,7 +80,7 @@ Doğrulama örnekleri `crates/turevia-validation/tests/cases.tsv` dosyasındadı
 - Yeni test önce davranış yokken çalıştırılır ve düştüğü görülür. Beklenen sonuç koddan kopyalanmaz.
 - Tarayıcı, ekran okuyucu ve telefon gibi dış sınırlar gerçeğiyle sınanır. Yalnız derlenen bir platform için “denendi” yazılmaz.
 - Düşen denetimin önce nedeni bulunur. Geçsin diye test kapatılmaz, beklenen sonuç değiştirilmez, uyarı susturulmaz.
-- Değişikliğin etkilediği davranışı ve riski kapsayan en küçük denetim çalıştırılır. Kod ve ortam değişmediyse önceki sonuç geçerlidir. Bütün denetimler; bağımlılık, ortak kod veya sürüm değiştiğinde çalıştırılır.
+- Değişikliğin etkilediği davranışı ve riski kapsayan en küçük denetim çalıştırılır. Kod ve ortam değişmediyse önceki sonuç geçerlidir. Küçük ve bağımsız bir değişiklik bütün testleri başlatmaz; bütün denetimler bağımlılık, ortak kod veya sürüm değiştiğinde ya da bir hata bunu gerektirdiğinde çalıştırılır.
 
 ## Lisans
 

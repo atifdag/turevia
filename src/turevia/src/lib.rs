@@ -1,11 +1,17 @@
 //! Turevia'nın giriş paketi. Yalnız seçilen özelliklerin paketleri kurulur.
 
+#[cfg(feature = "fonts")]
+#[doc(inline)]
+pub use turevia_fonts as fonts;
 #[cfg(feature = "locale")]
 #[doc(inline)]
 pub use turevia_locale as locale;
 #[cfg(feature = "messages")]
 #[doc(inline)]
 pub use turevia_messages as messages;
+#[cfg(feature = "theme")]
+#[doc(inline)]
+pub use turevia_theme as theme;
 #[cfg(feature = "validation")]
 #[doc(inline)]
 pub use turevia_validation as validation;

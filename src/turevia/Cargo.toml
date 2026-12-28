@@ -11,13 +11,17 @@ repository.workspace = true
 
 [features]
 default = []
+fonts = ["dep:turevia-fonts"]
 locale = ["dep:turevia-locale"]
 validation = ["locale", "dep:turevia-validation"]
 messages = ["validation", "dep:turevia-messages"]
+theme = ["dep:turevia-theme"]
 
 [dependencies]
+turevia-fonts = { workspace = true, optional = true }
 turevia-locale = { workspace = true, optional = true }
 turevia-messages = { workspace = true, optional = true }
+turevia-theme = { workspace = true, optional = true }
 turevia-validation = { workspace = true, optional = true }
 
 [package.metadata.docs.rs]

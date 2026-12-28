@@ -3,9 +3,9 @@
 ## Depo düzeni
 
 ```text
-crates/                 Rust paketleri
-android/                Kotlin ekran parçaları
-ios/                    Swift ekran parçaları
+src/turevia*/           Rust paketleri
+src/android/            Kotlin ekran parçaları
+src/ios/                Swift ekran parçaları
 examples/gallery/       örnek uygulama: ortak bölüm, web, desktop, android, ios
 tools/                  denetim ve derleme betikleri, kitap örneklerini derleyen paket
 doc/devbook/            geliştirme belgeleri, Türkçe

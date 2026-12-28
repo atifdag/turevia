@@ -1,0 +1,13 @@
+[package]
+name = "turevia-theme"
+description = "Turevia arayüzünün temaları, renkleri, ölçüleri ve simgeleri"
+keywords = ["ui", "theme", "colors", "icons", "design"]
+categories = ["gui", "accessibility"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true

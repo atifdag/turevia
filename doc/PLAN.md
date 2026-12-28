@@ -6,7 +6,7 @@ Bu liste yalnız açık işleri tutar. Biten iş aynı commit'te buradan silinir
 
 Sürüm altı grubun hepsi bitince yayımlanır.
 
-- [ ] [Temel](devbook/components.md#temel): dil paketi, görünüm, web, masaüstü, Android, iPhone
+- [ ] [Temel](devbook/components.md#temel): web, masaüstü, Android ve iPhone parçaları, örnek uygulama
 - [ ] [Form](devbook/components.md#form)
 - [ ] [Geri bildirim](devbook/components.md#geri-bildirim). Veriden öncedir; kayıt silmek onay ve bildirim ister.
 - [ ] [Veri](devbook/components.md#veri)
@@ -22,4 +22,3 @@ Bir grup; sözleşmesi, parçaları, testleri, üç dilde kitabı, örnek uygula
 - [ ] Hint alfabesindeki alan adlarının e-posta adresinde kabul edilmesi.
 - [ ] `U+2800` ve `U+1160` gibi boş görünen karakterlerin boş sayılması.
 - [ ] E-posta kutusuna yapıştırılan yazının ortasındaki boşluğun iki sözcüğü birleştirmemesi.
-- [ ] Yeni kitap sayfasının örnekleri derleyen pakete kendiliğinden girmesi.
