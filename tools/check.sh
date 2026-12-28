@@ -1,5 +1,5 @@
 #!/bin/sh
-# Denetimlerin tek kaynağı. Geliştirici de GitHub Actions da bunu çalıştırır.
+# Denetimlerin tek kaynağı. Her bilgisayarda aynı betik çalışır.
 # Çıkış değeri: 0 sorun yok, 1 kurala uymayan yer var, 2 yanlış kullanım veya eksik araç.
 set -u
 cd "$(dirname "$0")/.." || exit 2
@@ -28,7 +28,7 @@ doc_mentions() {
 
 comments() {
     echo "> kod açıklamalarında belge adı"
-    if mentions="$(doc_mentions crates tools .github)" || [ -n "$mentions" ]; then
+    if mentions="$(doc_mentions crates tools)" || [ -n "$mentions" ]; then
         echo "Kod açıklaması belgeye gönderme yapamaz:" >&2
         echo "$mentions" >&2
         exit 1

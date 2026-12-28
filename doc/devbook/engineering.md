@@ -47,7 +47,7 @@ Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sır
 
 ## Denetimler
 
-Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır; geliştirici de GitHub Actions da onu çalıştırır.
+Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır. Windows, macOS ve Linux'ta aynı betik, geliştiricinin kendi bilgisayarında çalışır; bulut hizmeti kullanılmaz.
 
 - Biçim, derleyici uyarıları, testler ve belge üretimi.
 - Kod açıklamalarında belge adı geçmemesi.
@@ -60,7 +60,7 @@ Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır; geliştirici de GitHub
 
 Betik sorun yoksa `0`, kurala uymayan bir yer varsa `1`, gereken bir araç eksikse `2` döndürür. Tamamlanamayan denetim geçmiş sayılmaz.
 
-Araçlar `PATH`, `JAVA_HOME`, `ANDROID_HOME` ve `ANDROID_NDK_HOME` üzerinden bulunur. Hangi sürümün kullanılacağını bilgisayarın ortamı belirler; depoya bilgisayara özgü yol, Rust sürümü veya en düşük Rust sürümü yazılmaz. Denetimler `PATH` üzerindeki `cargo` ile çalışır, GitHub Actions Rust'ın güncel kararlı sürümünü kullanır.
+Araçlar `PATH`, `JAVA_HOME`, `ANDROID_HOME` ve `ANDROID_NDK_HOME` üzerinden bulunur. Hangi sürümün kullanılacağını bilgisayarın ortamı belirler; depoya bilgisayara özgü yol, Rust sürümü veya en düşük Rust sürümü yazılmaz. Denetimler `PATH` üzerindeki `cargo` ile çalışır.
 
 Doğrulama örnekleri tek bir dosyadadır. Rust, tarayıcı, Android ve iPhone testleri aynı dosyayı okur ve aynı sonucu bekler.
 

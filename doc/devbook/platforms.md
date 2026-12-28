@@ -11,16 +11,16 @@
 
 ## Durum
 
-Üç durum vardır: denendi, yalnızca derlendi, çalışan parçası yok. Denenmemiş platform için “denendi” yazılmaz.
+Dört durum vardır: denendi, yalnızca derlendi, denenmedi, çalışan parçası yok. Denenmemiş platform için “denendi” yazılmaz.
 
 | Bölüm | Windows | macOS | Linux | Web | Android | iPhone |
 | --- | --- | --- | --- | --- | --- | --- |
-| Kurallar ve hata cümleleri | Denendi | Denenmedi | Denenmedi | Yalnızca derlendi | Denenmedi | Denenmedi |
+| Kurallar ve hata cümleleri | Denendi | Denenmedi | Denendi (Ubuntu 24.04) | Yalnızca derlendi | Denenmedi | Denenmedi |
 | Ekran parçaları | Yok | Yok | Yok | Yok | Yok | Yok |
 
 ## Deneme
 
-- **Otomatik:** Derleme ve testler GitHub Actions'ta Windows, Linux ve macOS makinelerinde çalışır. Yalnız herkese açık depoda ücretsiz olan standart makineler kullanılır.
+- **Otomatik:** Derleme ve testler `sh tools/check.sh` ile her sistemin kendisinde çalışır. Windows bilgisayarında Linux denetimi WSL içindeki Ubuntu'da yapılır; başka bir dağıtım veya boş bir ortam gerekirse Docker kullanılır. macOS ve iPhone denetimini proje sahibi kendi Mac'inde başlatır; her grubun sonunda bir kez yeterlidir.
 - **Elle:** Ekran okuyucuyu, macOS'i, Linux'u ve gerçek telefonları proje sahibi hazır bir adım listesiyle dener. Her grubun sonunda o grubun listesi verilir. Ekran okuyucular Windows Ekran Okuyucusu, VoiceOver, Orca ve TalkBack'tir.
 
 Sonuçlar kullanılan sürümlerle birlikte bu belgeye yazılır. Sürüm, bütün denemeler geçince yayımlanır.
