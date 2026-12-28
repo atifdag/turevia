@@ -19,7 +19,7 @@ Benzer kütüphanelerden farkı dört noktadadır:
 
 | Grup | İçindekiler |
 | --- | --- |
-| Temel | Renkler, beş tema, açık ve koyu görünüm, cam etkisi, yazı tipi, simgeler, ölçüler, düğme, klavye ve ekran okuyucu altyapısı |
+| Temel | Renkler, dört tema, açık ve koyu görünüm, cam etkisi, yazı tipi, simgeler, ölçüler, düğme, klavye ve ekran okuyucu altyapısı |
 | Form | Doğrulama, hata cümleleri, form davranışı, bütün form alanları, dosya yükleme, adım adım form |
 | Geri bildirim | Bildirim, onay penceresi, uyarı şeridi, ilerleme, rozet |
 | Veri | Tablo, filtre, arama, sıralama, ağaç, grafik, özet kartları, hesap tablosu, dışa aktarma |

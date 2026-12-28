@@ -6,7 +6,7 @@ Bu liste yalnız açık işleri tutar. Biten iş listeden silinir; yapılanın k
 
 Sürüm, altı grubun hepsi bütün platformlarda bitince yayımlanır. Sıra şöyledir:
 
-- [ ] **Temel:** Dil paketinin doğrulamadan ayrılması, renkler, beş tema, yazı tipi, simgeler, ölçüler, cam, düğme; dört ekran kütüphanesinin, örnek uygulamanın, klavye ve ekran okuyucu altyapısının kurulması.
+- [ ] **Temel:** Dil paketinin doğrulamadan ayrılması, renkler, dört tema, yazı tipi, simgeler, ölçüler, cam, düğme; dört ekran kütüphanesinin, örnek uygulamanın, klavye ve ekran okuyucu altyapısının kurulması.
 - [ ] **Form:** Bütün alanlar, dosya yükleme, adım adım form ve form davranışı.
 - [ ] **Geri bildirim:** Bildirim, onay penceresi, uyarı, ilerleme ve rozet. Veri grubundan öncedir; kayıt silmek onay ve bildirim ister.
 - [ ] **Veri:** Tablo, filtre, arama, ağaç, grafik, özet kartları, hesap tablosu ve dışa aktarma.
@@ -27,6 +27,6 @@ Her grubun ayrıntılı görev planı `doc/plans/` klasöründedir ve önceki gr
 
 ## Geliştirirken verilecek kararlar
 
-- Temaların adları ve renkleri, yazı tipi. Karşıtlık ve lisans koşuluna uyulur; seçenekler proje sahibine gösterilir.
+- Temaların renkleri ve yazı tipi. Karşıtlık ve lisans koşuluna uyulur; seçenekler proje sahibine gösterilir.
 - Kütüphanelerin sürümleri.
 - Dosyaların paket içindeki dağılımı ve genel olmayan adlar.
