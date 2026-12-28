@@ -13,22 +13,20 @@ Her kuralın üç işi vardır:
 | E-posta | Adı ve alan adı olan, en çok 254 karakterlik adres | `ad@ornek.com` |
 | Telefon | Ülke kodu, alan kodu ve numara. Ülke kodu yazılmazsa Türkiye sayılır. | `+902120000000` |
 | T.C. kimlik numarası | Son iki rakamı ötekilerle tutan 11 rakam | 11 rakam |
-| Sayı | Dilin ondalık ve binlik işaretleriyle yazılmış, sınırlar içindeki sayı | Kesir basamaklarıyla birlikte tam sayı: iki basamakta `1.234,50` için `123450` |
+| Sayı | Dilin ondalık ve binlik işaretleriyle yazılmış, sınırlar içindeki sayı | Tam sayı |
 | Tarih | Takvimde bulunan, verilen ilk ve son günün arasındaki gün | Yıl, ay ve gün |
 
 - Zorunlu olmayan boş alan hata değildir. Yalnız boşluk ve görünmeyen karakter içeren alan boş sayılır.
-- Başka dilin işaretleriyle yazılan sayı çevrilmez, reddedilir. Çok uzun sayı okunamadı sayılmaz, sınır hatası alır.
-- Kullanıcı alana girince sayının binlik işaretleri kalkar, çıkınca geri gelir. Yazarken veya yapıştırırken konan işarete dokunulmaz; `12.5` yazısındaki noktayı atmak sayıyı sessizce `125` yapardı. Sıfırla başlayan `0.500` binlik sayılmaz, reddedilir. Sayı alanı harfi ayıklamaz; harfi atılan `1e5` sessizce `15` olurdu. Hata alandan çıkınca görünür.
+- Çok uzun sayı okunamadı sayılmaz, sınır hatası alır.
+- Kullanıcı alana girince sayının binlik işaretleri kalkar, çıkınca geri gelir. Yazarken veya yapıştırırken konan işarete dokunulmaz; `12.5` yazısındaki noktayı atmak sayıyı sessizce `125` yapardı. Sayı alanı harfi ayıklamaz; harfi atılan `1e5` sessizce `15` olurdu. Hata alandan çıkınca görünür.
 - Alana sığmayan yapıştırılmış yazı kesilmez, reddedilir. Kesilen numara veya adres başkasınınki olabilir.
 - Dil değişince okunabilen sayı ve tarih yeni yazıma çevrilir; sınırı aşan değer de çevrilir.
 - En küçük sınırı en büyüğünden büyük olan kural, açık bir iletiyle programı durdurur.
-- Arap rakamları (`١٢٣` ve `۱۲۳`) sayı, tarih, telefon ve kimlik numarasında okunur.
 - Türkiye ve Kuzey Amerika telefonlarında ülke kodundan sonra 10 rakam beklenir. 444'lü yedi rakamlı numaralar geçerlidir. Öteki ülkelerde yalnız uzunluk denetlenir: ülke koduyla birlikte 7 ile 15 rakam. Alan ve operatör kodlarının listesi tutulmaz. 112 gibi kısa numaralar kabul edilmez.
 - Telefon yazarken gruplanır: Türkiye'de `0312 000 00 00`, 444'lü numarada `444 1 000`, Kuzey Amerika'da `+1 202 555 0100`. Öteki ülkelerde kullanıcının ayırdığı kalır. Alandan çıkınca ülke kodu eklenir: `+90 312 000 00 00`.
 - Telefonun başındaki `00`, `+` sayılır. `+` yalnız başta yazılır, `(0)` ve `+90` sonrasındaki sıfır atılır. En çok 15 rakam yazılır; dolu kutunun ortasına yazılan rakam sondakini silmez. Okurken fazla rakam veya harf atılmaz, numara reddedilir.
 - E-postanın alan adında en az bir nokta bulunur. Türkçe ve başka alfabelerdeki harfler kabul edilir. Büyük ve küçük harfler yazıldığı gibi saklanır.
-- Sayı ve tarih yazımı seçilen dilden gelir. Türkçede `1.234,50` ve `25.12.2026`, İngilizcede `1,234.50` ve `12/25/2026`, Arapçada `1,234.50` ve `25/12/2026` yazılır. Uygulama başka bir yazım da verebilir.
-- Bugünün tarihini paket kendisi okumaz, uygulama verir.
+- Sayı, tarih ve rakamlar [seçilen dilin yazımıyla](locale.md) okunur ve yazılır.
 - E-postanın, telefonun ve kimlik numarasının yalnız biçimi denetlenir; gerçekten var olduğu bilinmez.
 - İstemcideki doğrulama sunucudaki denetimin yerini tutmaz.
 
@@ -61,8 +59,4 @@ Uygulamanın kuralı değeri yalnız kabul eder veya reddeder; yazılanı düzel
 
 ## Hazır cümleler
 
-`turevia-messages` her kod için Türkçe, İngilizce ve Arapça birer cümle verir. Cümle sorunun nasıl düzeltileceğini söyler: “Bu alanı doldurun.”, “En az 3 karakter yazın.” Uygulama istediği kodun cümlesini değiştirebilir. Bir dilde cümlesi eksik olan kod derlemeyi durdurur. Uygulamanın eklediği kodun cümlesini uygulama verir.
-
-## Başka diller
-
-Türkçe, İngilizce ve Arapça hazır gelir, liste kapalı değildir. Bir dil; sayı yazımından, tarih yazımından ve yazı yönünden oluşur. Uygulama kendi dilini bu üç bilgiyle tanımlar, hata cümlelerini de kendisi verir. Cümlelerden biri eksikse uygulama derlenmez.
+`turevia-messages` her kod için Türkçe, İngilizce ve Arapça birer cümle verir. Cümle sorunun nasıl düzeltileceğini söyler: “Bu alanı doldurun.”, “En az 3 karakter yazın.” Uygulama istediği kodun cümlesini değiştirebilir. Bir dilde cümlesi eksik olan kod derlemeyi durdurur. Uygulamanın eklediği kodun ve dilin cümlelerini uygulama verir.

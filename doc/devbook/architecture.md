@@ -3,21 +3,7 @@
 ## Depo düzeni
 
 ```text
-crates/
-  turevia-locale/       diller, sayı, tarih ve saat yazımı, takvim, arama
-  turevia-validation/   kurallar ve hata kodları
-  turevia-messages/     hazır hata cümleleri ve parçaların sözleri
-  turevia-form/         form davranışı
-  turevia-data/         tablo, filtre, ağaç, grafik ve hesap tablosu davranışı
-  turevia-export/       Excel ve PDF dosyası
-  turevia-shell/        bildirim sırası, gezinme, komut paleti ve kısayollar
-  turevia-screens/      takvim, pano, yazışma, e-posta ve not davranışı
-  turevia-theme/        renkler, temalar, ölçüler ve simgeler
-  turevia-fonts/        yazı tipi dosyaları
-  turevia-web/          web ekran parçaları
-  turevia-desktop/      masaüstü ekran parçaları
-  turevia-mobile/       kuralları Kotlin'e ve Swift'e açan köprü
-  turevia/              seçilen paketleri tek adla veren giriş paketi
+crates/                 Rust paketleri
 android/                Kotlin ekran parçaları
 ios/                    Swift ekran parçaları
 examples/gallery/       örnek uygulama: ortak bölüm, web, desktop, android, ios

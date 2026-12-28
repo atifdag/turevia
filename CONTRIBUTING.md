@@ -15,13 +15,7 @@ Betik biçimi, testleri, kitaptaki örnekleri, özellikleri ve lisansları denet
 
 ## Kurallar
 
-- Her kuralın, cümlenin ve sürüm numarasının tek yeri vardır. Aynı kod iki yere yazılmaz.
-- Her paketin ve dosyanın tek görevi vardır. Kurallar ekranı bilmez.
-- Kod açıklamaları ve geliştirme belgeleri sade Türkçeyle yazılır. Koddaki adlar, dosya ve klasör adları İngilizcedir.
-- Kullananın gördüğü bir davranış değişirse Türkçe, İngilizce ve Arapça kitap ile değişiklik listesi aynı işte güncellenir. Üç dilden birini bilmiyorsanız bunu isteğinizde belirtin.
-- Yeni doğrulama davranışının örneği `crates/turevia-validation/tests/cases.tsv` dosyasına eklenir; bütün platformlar oradan okur.
-
-Ayrıntılar [mühendislik belgesindedir](doc/devbook/engineering.md).
+Kod, belge, test ve commit kuralları [mühendislik belgesindedir](doc/devbook/engineering.md). Kullanım kitabının üç dilinden birini bilmiyorsanız bunu isteğinizde belirtin.
 
 ## Lisans
 

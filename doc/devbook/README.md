@@ -4,11 +4,13 @@ Turevia'nın geçerli kuralları bu klasördedir. Her kuralın tek yeri vardır;
 
 | Belge | İçerik |
 | --- | --- |
-| [Ürün kapsamı](product-scope.md) | Amaç, altı grup, kapsam dışında kalanlar, örnek uygulama, kabul koşulları |
+| [Ürün kapsamı](product-scope.md) | Amaç, altı grup, kapsam dışında kalanlar, örnek uygulama |
 | [Mimari](architecture.md) | Depo düzeni, katmanlar, paketler ve bağımlılık kuralları |
-| [Doğrulama](validation.md) | Kurallar, hata kodları, hazır cümleler ve diller |
+| [Dil ve yazım](locale.md) | Diller, yazı yönü, sayı ve tarih yazımı, arama |
+| [Doğrulama](validation.md) | Kurallar, hata kodları ve hazır cümleler |
 | [Form davranışı](form.md) | Hatanın ne zaman göründüğü, odak, gönderme ve yeniden deneme |
-| [Ekran parçaları ve görünüm](components.md) | Parçaların listesi, ortak kuralları, erişilebilirlik, temalar ve yazı tipi |
+| [Görünüm](appearance.md) | Temalar, renk görevleri, cam, yazı tipi, simgeler ve web sözleşmesi |
+| [Ekran parçaları](components.md) | Parçaların listesi, kabul koşulları, davranışları, klavye ve ekran okuyucu |
 | [Platformlar](platforms.md) | Kullanılan kütüphaneler, deneme yeri ve deneme yolu |
 | [Mühendislik](engineering.md) | İlkeler, belge dili, denetimler ve lisans |
 | [Karar: ekranlar](decisions/0001-platform-screens.md) | Ekranların neden her platforma ayrı yazıldığı |

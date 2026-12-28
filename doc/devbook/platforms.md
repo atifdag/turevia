@@ -12,7 +12,7 @@
 ## Deneme
 
 - **Otomatik:** Derleme ve testler `sh tools/check.sh` ile her sistemin kendisinde çalışır. macOS ve iPhone denetimi Mac gerektirir; her grubun sonunda bir kez yapılır.
-- **Elle:** Ekran okuyucu, gerçek pencere ve gerçek telefon, her grubun sonunda hazır bir adım listesiyle denenir. Ekran okuyucular Windows Ekran Okuyucusu, VoiceOver, Orca ve TalkBack'tir.
+- **Elle:** Ekran okuyucu, gerçek pencere, gerçek telefon, Firefox ve Safari, her grubun sonunda hazır bir adım listesiyle denenir. Ekran okuyucular Windows Ekran Okuyucusu, VoiceOver, Orca ve TalkBack'tir.
 
 Sürüm, bütün denemeler geçince yayımlanır. Denenen işletim sistemlerinin sürümleri o sürümün değişiklik listesine yazılır; deneyenin adı ve bilgisayarının bilgileri yazılmaz.
 

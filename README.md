@@ -62,7 +62,6 @@ Bu paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalışt�
 
 - [Kullanım kitabı](https://github.com/atifdag/turevia/blob/main/doc/userbook/tr/README.md)
 - [Geliştirme belgeleri](https://github.com/atifdag/turevia/blob/main/doc/devbook/README.md)
-- [Açık işler](https://github.com/atifdag/turevia/blob/main/doc/PLAN.md)
 - [Değişiklik listesi](https://github.com/atifdag/turevia/blob/main/CHANGELOG.md)
 - [Katkı](https://github.com/atifdag/turevia/blob/main/CONTRIBUTING.md) ve [güvenlik açığı bildirme](https://github.com/atifdag/turevia/blob/main/SECURITY.md)
 

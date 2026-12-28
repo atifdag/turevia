@@ -21,8 +21,9 @@ foreign() {
 
 # Kod açıklaması tek başına okunur; belge adı geçen açıklama satırlarını yazar.
 doc_mentions() {
-    names='(\.md|devbook|userbook|CHANGELOG|README)([^a-zA-Z]|$)'
-    grep -rnE "//.*$names" --include='*.rs' --include='*.kt' --include='*.kts' "$@"
+    names='(\.md|devbook|userbook|CHANGELOG|README|PLAN)([^a-zA-Z]|$)'
+    grep -rnE "//.*$names" --include='*.rs' --include='*.kt' --include='*.kts' \
+        --include='*.swift' --include='*.css' --include='*.mjs' "$@"
     grep -rnE "^[[:space:]]*#.*$names" --include='*.sh' --include='*.toml' --include='*.yml' "$@"
 }
 
@@ -30,6 +31,12 @@ comments() {
     echo "> kod açıklamalarında belge adı"
     if mentions="$(doc_mentions crates tools)" || [ -n "$mentions" ]; then
         echo "Kod açıklaması belgeye gönderme yapamaz:" >&2
+        echo "$mentions" >&2
+        exit 1
+    fi
+    echo "> kanonik belgelerde iş planı göndermesi"
+    if mentions="$(grep -rnE 'PLAN|doc/plans|\(plans/|/plans/' README.md CONTRIBUTING.md SECURITY.md doc/devbook doc/userbook)"; then
+        echo "Kanonik belge iş planına gönderme yapamaz:" >&2
         echo "$mentions" >&2
         exit 1
     fi

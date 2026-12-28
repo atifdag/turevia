@@ -1,13 +1,29 @@
-# Ekran parçaları ve görünüm
+# Ekran parçaları
 
 ## Ortak kurallar
 
 - Parçanın içinde hazır yazı yoktur; etiketi ve başlığı uygulama verir. “Temizle” ve “Bugün” gibi parçaya ait sözler uygulamanın bir kez verdiği söz listesinden okunur; üç dildeki hazır liste `turevia-messages` içindedir.
 - Her parça tek başına kullanılır. Kendi davranışını yazan uygulama değeri ve olay işleyicisini doğrudan verir.
-- Yalnız sürükleyerek veya yalnız sağ tıkla yapılan iş yoktur; her iş klavyeyle ve bir düğmeyle de yapılır.
-- Bilgi yalnız renkle anlatılmaz; yanında yazı veya simge bulunur.
+- Yalnız sürükleyerek veya yalnız sağ tıkla yapılan iş yoktur; aynı iş bir düğmeyle de yapılır.
+- Metin kendi yönünde yazılır; içindeki Arapça ad, Türkçe ekranın yerleşimini değiştirmez.
 - Sistemin hazır parçası aynı işi görüyorsa o kullanılır: web'de tarayıcının form öğeleri, Android'de Material, iPhone'da SwiftUI.
 - Uzun listede yalnız görünen satırlar çizilir.
+- Renk, ölçü, simge ve yazı tipi [görünüm](appearance.md) belgesine uyar.
+
+## Kabul koşulları
+
+Her parça, bulunduğu her platformda bu koşulları sağlar:
+
+| Durum | Beklenen sonuç |
+| --- | --- |
+| Yalnız klavye kullanılıyor | Parçanın her işi yapılır, odağın yeri görünür. |
+| Ekran okuyucu kullanılıyor | Adı, türü, durumu ve hatası okunur. |
+| Dil sağdan sola yazılıyor | Yerleşim ve yön tuşları döner; telefon ve e-posta soldan sağa kalır. |
+| Tema veya görünüm değişiyor | Hiçbir bilgi yalnız renkle anlatılmaz; yanında yazı veya simge bulunur. |
+| Yazı iki katına büyütülüyor | Yazı kesilmez, düğmeler ulaşılır kalır. |
+| Sistemde hareket azaltılmış | Süs için olan hareket durur. |
+| Ekran dar | İçerik sığar veya yalnız kendi bölümü kayar. |
+| Dokunmatik ekran kullanılıyor | Dokunma alanı en az 48 birimdir. |
 
 ## Parçalar
 
@@ -70,28 +86,39 @@
 | Tanıtım, kayıt ve parola yenileme sayfaları | Web |
 | Kod düzenleyicisi, konsol, günlük listesi | Bilgisayar |
 
-## Form parçaları
+## Davranışlar
+
+### Düğme
+
+Türleri ana (`primary`), ikinci (`secondary`), sessiz (`quiet`) ve silme (`danger`) düğmesidir. Bir ekranda bir ana düğme bulunur.
+
+- Enter ve boşluk tuşu basar.
+- Pasif düğme basılmaz.
+- Bekleyen düğme basılmaz ama odağı kaybetmez ve beklediğini ekran okuyucuya bildirir.
+- Yalnız simge taşıyan düğmenin adı ekran okuyucuda okunur ve ipucunda görünür.
+
+### Yan yana seçim düğmesi
+
+Seçeneklerden biri hep seçilidir. Tab grupta bir kez durur, ok tuşları seçer; sağdan sola dilde sağ ve sol ok yer değiştirir.
+
+### İpucu
+
+Fare üstünde bekleyince ve klavyeyle odaklanınca açılır, Esc ile kapanır. Yapmak için bilinmesi şart olan bilgi yalnız ipucunda durmaz.
+
+### Form parçaları
 
 | Parça | Davranışı |
 | --- | --- |
 | Metin kutusu | Etiketi kutu doluyken de görünür. Bilginin türüne uygun ekran klavyesini açar. Yazılan düzeltilince imleç aynı iki karakterin arasında kalır. |
 | Onay kutusu | Etikete dokununca ve boşluk tuşuyla değişir. |
-| Düğme | Olağan, pasif ve bekleyen hâlleri vardır. Beklerken basılmaz ve beklediğini ekran okuyucuya bildirir. |
 | Form alanı | Etiketi, açıklamayı ve hatayı kutuya bağlar. Hata varsa açıklamanın yerini alır. |
+
+## Klavye odağı
+
+Tab, parçaları ekranda göründükleri sırayla gezer; Shift ile geri döner. Odak çerçevesi klavyeyle gelince görünür, fareyle basınca görünmez.
 
 ## Ekran okuyucu
 
-Iced ekran okuyucuya bilgi vermez. `turevia-desktop` bu bağı üç bilgisayar sisteminde de AccessKit ile kurar ve gerekli sistem çağrılarını tek bir dosyada toplar. Öteki paketlerde elle yazılmış `unsafe` kod bulunmaz. Iced'in yayımlanmış sürümü kullanılır, kopyası çıkarılıp değiştirilmez.
+Iced ekran okuyucuya bilgi vermez. `turevia-desktop` bu bağı üç bilgisayar sisteminde de AccessKit ile kurar ve gerekli sistem çağrılarını tek bir klasörde toplar. Öteki paketlerde elle yazılmış `unsafe` kod bulunmaz. Iced'in yayımlanmış sürümü kullanılır, kopyası çıkarılıp değiştirilmez.
 
 Masaüstündeki metin kutusunda imlecin yerinin ve seçili harflerin okunmaması kabul edilen sınırdır ve kitapta yazar.
-
-## Görünüm
-
-Renkler, ölçüler ve simgeler `turevia-theme` içinde bir kez tanımlanır. Web'in CSS değişkenleri, Android'in Kotlin ve iPhone'un Swift renkleri bu tanımdan üretilir; masaüstü onu doğrudan kullanır.
-
-- Beş tema vardır: Turevia, Bahar, Yaz, Güz ve Kış. Koddaki adları `turevia`, `spring`, `summer`, `autumn` ve `winter` olur; seçilmemişse Turevia kullanılır; her birinin açık ve koyu hâli bulunur. Seçilmemişse açık veya koyu için sistemin ayarına uyulur.
-- Uygulama kendi temasını ekleyebilir. Okunamayacak kadar yakın renk seçilmişse tema açık bir iletiyle reddedilir.
-- Yazı ile zemini arasındaki karşıtlık en az 4,5'e 1, simge ve denetim çerçevesininki en az 3'e 1'dir. Her tema testle denetlenir.
-- Yazı tipi Vazirmatn'dır ve `turevia-fonts` ile gelir. Latin ve Arapça harfler tek ailededir, rakamlar eşit genişliktedir, lisansı SIL Open Font License 1.1'dir. Uygulama isterse sistemin yazı tipini kullanır.
-- Sistemin yazı boyutu, hareketi azaltma ve saydamlığı azaltma ayarlarına uyulur. Sistemin ayarı okutmadığı yerde kullanıcı uygulamadan seçer.
-- Cam etkisi yalnız zemindedir; yazının karşıtlığı arkadaki görüntüye bağlı kalmaz.
