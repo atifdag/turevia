@@ -22,7 +22,7 @@ mod phone;
 mod rule;
 mod text;
 
-pub use date::{Date, DateOrder, DateStyle};
+pub use date::{Date, DateOrder, DateRule, DateStyle};
 pub use email::EmailRule;
 pub use error::{Code, Error, Limit};
 pub use identity::IdentityNumberRule;
