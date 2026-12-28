@@ -89,9 +89,9 @@ Masaüstündeki metin kutusunda imlecin yerinin ve seçili harflerin okunmaması
 
 Renkler, ölçüler ve simgeler `turevia-theme` içinde bir kez tanımlanır. Web'in CSS değişkenleri, Android'in Kotlin ve iPhone'un Swift renkleri bu tanımdan üretilir; masaüstü onu doğrudan kullanır.
 
-- Dört tema vardır: Bahar, Yaz, Güz ve Kış. Koddaki adları `spring`, `summer`, `autumn` ve `winter` olur; her birinin açık ve koyu hâli bulunur. Seçilmemişse açık veya koyu için sistemin ayarına uyulur.
+- Beş tema vardır: Turevia, Bahar, Yaz, Güz ve Kış. Koddaki adları `turevia`, `spring`, `summer`, `autumn` ve `winter` olur; seçilmemişse Turevia kullanılır; her birinin açık ve koyu hâli bulunur. Seçilmemişse açık veya koyu için sistemin ayarına uyulur.
 - Uygulama kendi temasını ekleyebilir. Okunamayacak kadar yakın renk seçilmişse tema açık bir iletiyle reddedilir.
 - Yazı ile zemini arasındaki karşıtlık en az 4,5'e 1, simge ve denetim çerçevesininki en az 3'e 1'dir. Her tema testle denetlenir.
-- Yazı tipi paketle gelir; Türkçe ve Arapça harfleri içerir ve lisansı yeniden dağıtmaya izin verir. Uygulama isterse sistemin yazı tipini kullanır.
+- Yazı tipi Vazirmatn'dır ve `turevia-fonts` ile gelir. Latin ve Arapça harfler tek ailededir, rakamlar eşit genişliktedir, lisansı SIL Open Font License 1.1'dir. Uygulama isterse sistemin yazı tipini kullanır.
 - Sistemin yazı boyutu, hareketi azaltma ve saydamlığı azaltma ayarlarına uyulur. Sistemin ayarı okutmadığı yerde kullanıcı uygulamadan seçer.
 - Cam etkisi yalnız zemindedir; yazının karşıtlığı arkadaki görüntüye bağlı kalmaz.
