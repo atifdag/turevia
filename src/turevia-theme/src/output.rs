@@ -133,7 +133,7 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     out
 }
 
-/// iPhone'un Swift dosyası. Simgeler ayrıca SVG olarak yazılır.
+/// iPhone'un Swift dosyası. Simgelerin çizimi ayrıca SVG olarak yazılır.
 ///
 /// # Panics
 ///
@@ -142,49 +142,45 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
 #[must_use]
 pub fn swift(themes: &[Theme]) -> String {
     let mut out = String::from(
-        "// Bu dosya üretilir, elle değiştirilmez.\nimport SwiftUI\n\npublic struct TureviaColors: Sendable {\n",
+        "// Bu dosya üretilir, elle değiştirilmez.\nimport SwiftUI\n\npublic struct TureviaColors {\n",
     );
     for (name, _) in Theme::TUREVIA.light.named() {
         let _ = writeln!(out, "    public let {}: Color", camel(name));
     }
-    out.push_str("}\n\npublic enum TureviaThemeId: String, CaseIterable, Sendable {\n");
+    out.push_str("}\n\nprivate func tone(_ value: UInt32) -> Color {\n    let part = { (shift: UInt32) in Double((value >> shift) & 0xFF) / 255 }\n    return Color(.sRGB, red: part(16), green: part(8), blue: part(0), opacity: 1)\n}\n\n");
+
     for theme in themes {
         checked(theme);
-        let _ = writeln!(out, "    case {} = \"{}\"", camel(theme.id), theme.id);
     }
-    out.push_str("\n    public var font: String? {\n        switch self {\n");
-    for theme in themes {
-        let font = theme
-            .font
-            .map_or("nil".to_owned(), |font| format!("\"{font}\""));
-        let _ = writeln!(out, "        case .{}: {font}", camel(theme.id));
+    let cases = themes.iter().map(|theme| theme.id);
+    swift_cases(&mut out, "TureviaTheme", cases);
+    let fonts = themes.iter().map(|theme| {
+        let font = theme.font.map(|font| format!("\"{font}\""));
+        (theme.id, font.unwrap_or_else(|| "nil".to_owned()))
+    });
+    swift_switch(&mut out, "public var font: String?", fonts);
+    for (name, dark) in [("light", false), ("dark", true)] {
+        let colors = themes.iter().map(|theme| {
+            let mut colors = String::from("TureviaColors(");
+            for (index, (name, color)) in theme.colors(dark).named().into_iter().enumerate() {
+                let Color { red, green, blue } = color;
+                let _ = write!(
+                    colors,
+                    "{}\n            {}: tone(0x{red:02X}{green:02X}{blue:02X})",
+                    if index == 0 { "" } else { "," },
+                    camel(name)
+                );
+            }
+            (theme.id, colors + ")")
+        });
+        swift_switch(
+            &mut out,
+            &format!("public var {name}: TureviaColors"),
+            colors,
+        );
     }
-    out.push_str("        }\n    }\n");
-    out.push_str(
-        "\n    public func colors(dark: Bool) -> TureviaColors {\n        switch (self, dark) {\n",
-    );
-    for theme in themes {
-        for dark in [false, true] {
-            let _ = writeln!(out, "        case (.{}, {dark}):", camel(theme.id));
-            let colors: Vec<String> = theme
-                .colors(dark)
-                .named()
-                .iter()
-                .map(|(name, Color { red, green, blue })| {
-                    format!(
-                        "                {}: Color(.sRGB, red: {red} / 255, green: {green} / 255, blue: {blue} / 255)",
-                        camel(name)
-                    )
-                })
-                .collect();
-            let _ = writeln!(
-                out,
-                "            TureviaColors(\n{}\n            )",
-                colors.join(",\n")
-            );
-        }
-    }
-    out.push_str("        }\n    }\n}\n\npublic enum TureviaSize {\n");
+
+    out.push_str("}\n\npublic enum TureviaSize {\n");
     for (name, value) in size::ALL {
         let _ = writeln!(
             out,
@@ -192,10 +188,35 @@ pub fn swift(themes: &[Theme]) -> String {
             camel(name)
         );
     }
-    out.push_str("}\n\npublic enum TureviaIcon: String, CaseIterable, Sendable {\n");
-    for icon in Icon::ALL {
-        let _ = writeln!(out, "    case {} = \"{}\"", camel(icon.id()), icon.id());
+    let _ = writeln!(out, "}}\n\nlet pressShare: Double = {PRESS}\n");
+
+    let cases = Look::ALL.into_iter().map(Look::id);
+    swift_cases(&mut out, "TureviaLook", cases);
+    out.push_str("}\n\n");
+
+    let kinds = ButtonKind::ALL;
+    swift_cases(
+        &mut out,
+        "TureviaButtonKind",
+        kinds.into_iter().map(ButtonKind::id),
+    );
+    for (place, name) in ["text", "ground", "border"].into_iter().enumerate() {
+        let roles = kinds.into_iter().map(|kind| {
+            let role = button_roles(kind)[place];
+            let color = role.map(|role| format!("colors.{}", camel(role)));
+            (kind.id(), color.unwrap_or_else(|| "nil".to_owned()))
+        });
+        let maybe = if name == "text" { "" } else { "?" };
+        let start = format!("func {name}(_ colors: TureviaColors) -> Color{maybe}");
+        swift_switch(&mut out, &start, roles);
     }
+    out.push_str("}\n\n");
+
+    swift_cases(
+        &mut out,
+        "TureviaIcon",
+        Icon::ALL.iter().map(|icon| icon.id()),
+    );
     let turning: Vec<String> = Icon::ALL
         .iter()
         .filter(|icon| icon.turns())
@@ -203,10 +224,35 @@ pub fn swift(themes: &[Theme]) -> String {
         .collect();
     let _ = writeln!(
         out,
-        "\n    public var turns: Bool {{ [{}].contains(self) }}\n}}",
+        "\n    var turns: Bool {{ [{}].contains(self) }}\n}}",
         turning.join(", ")
     );
     out
+}
+
+/// Swift'te saklanan değeri kısa adı olan seçenekler. Türün sonunu çağıran kapatır.
+fn swift_cases(out: &mut String, name: &str, ids: impl Iterator<Item = &'static str>) {
+    let _ = writeln!(
+        out,
+        "public enum {name}: String, CaseIterable, Identifiable, Sendable {{"
+    );
+    for id in ids {
+        let _ = writeln!(out, "    case {} = \"{id}\"", camel(id));
+    }
+    out.push_str("\n    public var id: String { rawValue }\n");
+}
+
+/// Swift'te her seçeneğin değerini veren özellik veya işlev.
+fn swift_switch(
+    out: &mut String,
+    start: &str,
+    values: impl Iterator<Item = (&'static str, String)>,
+) {
+    let _ = writeln!(out, "\n    {start} {{\n        switch self {{");
+    for (id, value) in values {
+        let _ = writeln!(out, "        case .{}: return {value}", camel(id));
+    }
+    out.push_str("        }\n    }\n");
 }
 
 fn checked(theme: &Theme) {
@@ -282,9 +328,10 @@ mod tests {
 
         let swift = swift(&themes);
         assert!(swift.contains("case myShop = \"my-shop\""));
-        assert!(
-            swift.contains("onAccent: Color(.sRGB, red: 1 / 255, green: 2 / 255, blue: 3 / 255)")
-        );
+        assert!(swift.contains("case .myShop: return nil"));
+        assert!(swift.contains("onAccent: tone(0x010203)"));
+        assert!(swift.contains("case .primary: return colors.onAccent"));
+        assert!(swift.contains("case .quiet: return nil"));
     }
 
     #[test]

@@ -67,7 +67,7 @@ Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır. Windows, macOS ve Linu
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.
 - Web parçalarının Chrome'da test edilmesi, sunucuda ve tarayıcıda aynı HTML'i vermesi.
 - Masaüstü parçalarının Windows, macOS ve Linux'ta derlenip test edilmesi.
-- Android ve iPhone kitaplıklarının ve örneklerinin derlenmesi, parçaların telefonda veya sanal telefonda test edilmesi. Telefon gerektirdiği için ayrı komuttur: `sh tools/check.sh android`.
+- Android ve iPhone kitaplıklarının ve örneklerinin derlenmesi, parçaların telefonda veya sanal telefonda test edilmesi. Telefon gerektirdikleri için ayrı komutlardır: `sh tools/check.sh android` ve Mac'te `sh tools/check.sh ios`.
 
 Betik sorun yoksa `0`, kurala uymayan bir yer varsa `1`, gereken bir araç eksikse `2` döndürür. Tamamlanamayan denetim geçmiş sayılmaz.
 

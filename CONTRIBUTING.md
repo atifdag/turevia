@@ -19,6 +19,12 @@ Android parçalarını değiştirdiyseniz telefonu bağlayın veya sanal telefon
 rustup target add aarch64-linux-android x86_64-linux-android
 ```
 
+iPhone parçaları Mac'te, Xcode 16 veya üstüyle `sh tools/check.sh ios` çalıştırılarak denetlenir:
+
+```sh
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+```
+
 ## Kurallar
 
 Kod, belge, test ve commit kuralları [mühendislik belgesindedir](doc/devbook/engineering.md). Kullanım kitabının üç dilinden birini bilmiyorsanız bunu isteğinizde belirtin.

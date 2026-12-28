@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["src/turevia*", "examples/gallery/*", "tools/book", "tools/phone"]
-exclude = ["examples/gallery/android"]
+exclude = ["examples/gallery/android", "examples/gallery/ios"]
 
 [workspace.package]
 version = "0.1.0"

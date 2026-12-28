@@ -49,7 +49,7 @@ lint() {
 }
 
 code_blocks() {
-    awk '/^```(rust|kotlin)/ { on = 1 } on { print } /^```$/ { on = 0 }' "$1"
+    awk '/^```(rust|kotlin|swift)/ { on = 1 } on { print } /^```$/ { on = 0 }' "$1"
 }
 
 # Üç dilin kitabında aynı sayfalar ve aynı kod bulunur; çevirisi unutulan sayfa burada görünür.
@@ -142,6 +142,18 @@ android() {
     cd ../../..
 }
 
+# Örnek uygulamayı sanal iPhone'da derler ve sınar. Yalnız Mac'te çalışır.
+ios() {
+    for tool in xcodebuild xcrun; do
+        command -v "$tool" >/dev/null || missing "$tool (Mac ve Xcode)"
+    done
+    phone=$(xcrun simctl list devices available | sed -n 's/^ *iPhone.*(\([0-9A-F-]\{36\}\)).*/\1/p' | head -n 1)
+    [ -n "$phone" ] || missing "sanal iPhone"
+    run cargo run -p gallery-mobile --example phone --locked -- ios
+    run xcodebuild test -quiet -project examples/gallery/ios/Gallery.xcodeproj -scheme Gallery \
+        -destination "id=$phone" -derivedDataPath target/ios
+}
+
 licenses() {
     for crate in src/turevia*/; do
         for file in LICENSE-MIT LICENSE-APACHE; do
@@ -165,6 +177,7 @@ case "${1:-all}" in
     licenses) licenses ;;
     web) web ;;
     android) android ;;
+    ios) ios ;;
     all)
         licenses
         comments
@@ -174,7 +187,7 @@ case "${1:-all}" in
         web
         ;;
     *)
-        echo "Kullanım: sh tools/check.sh [comments|lint|test|features|licenses|web|android]" >&2
+        echo "Kullanım: sh tools/check.sh [comments|lint|test|features|licenses|web|android|ios]" >&2
         exit 2
         ;;
 esac

@@ -38,7 +38,7 @@ pub(crate) fn abis(asked: &[String]) -> Result<Vec<Abi>> {
 /// Kitaplığı derler ve Gradle'ın beklediği yere koyar.
 pub(crate) fn library(package: &str, abi: Abi, target: &Path, out: &Path) -> Result {
     let variable = abi.target.to_uppercase().replace('-', "_");
-    let mut command = crate::library(package, target);
+    let mut command = crate::library(package, "cdylib", target);
     command
         .args(["--release", "--target", abi.target])
         .env("CARGO_PROFILE_RELEASE_LTO", "true")

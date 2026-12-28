@@ -7,4 +7,5 @@ Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 - [Web parçaları](web.md): düğme, seçenek, ipucu ve yerleşim parçalarını Leptos ile kullanmak
 - [Masaüstü parçaları](desktop.md): aynı parçaları Windows, macOS ve Linux'ta Iced ile kullanmak
 - [Android parçaları](android.md): aynı parçaları telefonda Jetpack Compose ile kullanmak
+- [iPhone parçaları](ios.md): aynı parçaları iPhone'da SwiftUI ile kullanmak
 - [Doğrulama](validation.md): alanlara yazılanı okumak, düzeltmek ve hata cümlesi göstermek

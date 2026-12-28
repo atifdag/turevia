@@ -1,4 +1,4 @@
-//! Telefon uygulamasının Rust bölümünü derler; Kotlin kodunu, temaları, yazıların adlarını ve yazı
+//! Telefon uygulamasının Rust bölümünü derler; Kotlin ve Swift kodunu, temaları, yazıların adlarını ve yazı
 //! tiplerini üretir.
 //!
 //! Uygulamanın Rust paketinde küçük bir program bunu çağırır, çünkü temaları ve çeviri dosyalarını
@@ -14,7 +14,9 @@
 //! ```
 
 mod android;
+mod ios;
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
@@ -31,8 +33,15 @@ type Result<T = ()> = std::result::Result<T, String>;
 pub struct Phone {
     package: String,
     themes: Vec<Theme>,
-    /// Yazıların Kotlin dosyaları: paketi, adı ve içeriği.
-    texts: Vec<(String, String, String)>,
+    texts: Vec<TextClass>,
+}
+
+/// Çeviri dosyasındaki yazıların Kotlin ve Swift'teki karşılığı.
+struct TextClass {
+    /// Kotlin paketi.
+    package: String,
+    class: String,
+    keys: Vec<&'static str>,
 }
 
 impl Phone {
@@ -47,26 +56,28 @@ impl Phone {
         own.texts::<Words>(PACKAGE, "Words")
     }
 
-    /// Çeviri dosyasındaki yazıları Kotlin'de `class` adıyla açar; her anahtar bir alan olur.
+    /// Çeviri dosyasındaki yazıları Kotlin'de ve Swift'te `class` adıyla açar; her anahtar bir
+    /// alan olur. `package` Kotlin paketidir.
     #[must_use]
     pub fn texts<T: Texts>(mut self, package: &str, class: &str) -> Self {
         let named = T::ALL[0].1.named();
-        let keys: Vec<&str> = named.into_iter().map(|(key, _)| key).collect();
-        self.texts.push((
-            package.to_owned(),
-            class.to_owned(),
-            text_class(package, class, &keys),
-        ));
+        self.texts.push(TextClass {
+            package: package.to_owned(),
+            class: class.to_owned(),
+            keys: named.into_iter().map(|(key, _)| key).collect(),
+        });
         self
     }
 
-    /// Komutu çalıştırır: `android [arm64-v8a] [x86_64]`. İşlemci verilmezse ikisi de derlenir.
+    /// Komutu çalıştırır: `android [arm64-v8a] [x86_64]` veya `ios`. Android'de işlemci
+    /// verilmezse ikisi de derlenir.
     pub fn run(self) -> ExitCode {
         let asked: Vec<String> = std::env::args().skip(1).collect();
         let done = match asked.split_first() {
             Some((system, abis)) if system == "android" => self.android(abis),
+            Some((system, [])) if system == "ios" => ios::package(&self),
             _ => {
-                eprintln!("Kullanım: android [arm64-v8a] [x86_64]");
+                eprintln!("Kullanım: android [arm64-v8a] [x86_64] | ios");
                 return ExitCode::from(2);
             }
         };
@@ -82,23 +93,33 @@ impl Phone {
         }
     }
 
-    fn android(&self, abis: &[String]) -> Result<PathBuf> {
+    /// Yazısı okunmayan tema telefona gitmez.
+    fn check(&self) -> Result {
         for theme in &self.themes {
             theme.check().map_err(|found| {
                 let lines: Vec<String> = found.iter().map(ToString::to_string).collect();
                 lines.join("\n")
             })?;
         }
+        Ok(())
+    }
+
+    fn android(&self, abis: &[String]) -> Result<PathBuf> {
+        self.check()?;
         let abis = android::abis(abis)?;
         let target = target_folder()?;
         let out = target.join("phone").join(&self.package).join("android");
 
         let kotlin = out.join("kotlin");
-        self.bindings(&target, &kotlin)?;
+        self.bindings(uniffi::TargetLanguage::Kotlin, &target, &kotlin)?;
         let theme = output::kotlin(&self.themes, PACKAGE);
         write(&source(&kotlin, PACKAGE, "Theme"), theme.as_bytes())?;
-        for (package, class, text) in &self.texts {
-            write(&source(&kotlin, package, class), text.as_bytes())?;
+        for text in &self.texts {
+            let code = text_class(&text.package, &text.class, &text.keys);
+            write(
+                &source(&kotlin, &text.package, &text.class),
+                code.as_bytes(),
+            )?;
         }
         self.fonts(&out.join("assets").join("fonts"))?;
         for abi in abis {
@@ -107,9 +128,9 @@ impl Phone {
         Ok(out)
     }
 
-    /// Rust işlevlerinin Kotlin karşılıkları. Bilgisayar için derlenen kitaplıktan okunur.
-    fn bindings(&self, target: &Path, out: &Path) -> Result {
-        run(library(&self.package, target))?;
+    /// Rust işlevlerinin Kotlin veya Swift karşılıkları. Bilgisayar için derlenen kitaplıktan okunur.
+    fn bindings(&self, language: uniffi::TargetLanguage, target: &Path, out: &Path) -> Result {
+        run(library(&self.package, "cdylib", target))?;
         let name = self.package.replace('-', "_");
         let (before, after) = (std::env::consts::DLL_PREFIX, std::env::consts::DLL_SUFFIX);
         let text = |path: &Path| {
@@ -118,12 +139,12 @@ impl Phone {
         };
         let library = target.join("debug").join(format!("{before}{name}{after}"));
         uniffi::generate(uniffi::GenerateOptions {
-            languages: vec![uniffi::TargetLanguage::Kotlin],
+            languages: vec![language],
             source: text(&library)?.into(),
             out_dir: text(out)?.into(),
             ..Default::default()
         })
-        .map_err(|error| format!("Kotlin kodu üretilemedi: {error:#}"))
+        .map_err(|error| format!("telefonun kodu üretilemedi: {error:#}"))
     }
 
     /// Temaların hazır yazı tipleri. Uygulamanın kendi yazı tipini uygulama ekler.
@@ -168,11 +189,34 @@ fn text_class(package: &str, class: &str, keys: &[&str]) -> String {
     )
 }
 
+/// Yazıların Swift karşılığı.
+fn text_class_swift(class: &str, keys: &[&str]) -> String {
+    let (mut fields, mut values) = (String::new(), String::new());
+    for key in keys {
+        let name = output::camel(key);
+        // Swift'in ayırdığı sözcükler ters tırnakla ad olur.
+        let name = match name.as_str() {
+            "any" | "case" | "catch" | "class" | "default" | "defer" | "deinit" | "extension"
+            | "fallthrough" | "func" | "guard" | "import" | "init" | "inout" | "internal"
+            | "is" | "nil" | "operator" | "protocol" | "public" | "repeat" | "rethrows"
+            | "subscript" | "switch" | "throw" | "throws" | "typealias" | "var" => {
+                format!("`{name}`")
+            }
+            _ => name,
+        };
+        let _ = writeln!(fields, "    public let {name}: String");
+        let _ = writeln!(values, "        {name} = texts[\"{key}\"]!");
+    }
+    format!(
+        "// Bu dosya üretilir, elle değiştirilmez.\n\n/// Çeviri dosyasındaki yazılar.\npublic struct {class}: Sendable {{\n{fields}\n    public init(_ texts: [String: String]) {{\n{values}    }}\n}}\n"
+    )
+}
+
 /// Paketin telefona giden kitaplığını derleyen komut.
-fn library(package: &str, target: &Path) -> Command {
+fn library(package: &str, kind: &str, target: &Path) -> Command {
     let mut command = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
     command
-        .args(["rustc", "--quiet", "--lib", "--crate-type", "cdylib"])
+        .args(["rustc", "--quiet", "--lib", "--crate-type", kind])
         .args(["--package", package, "--target-dir"])
         .arg(target);
     command
@@ -212,11 +256,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_text_key_becomes_a_kotlin_name() {
+    fn a_text_key_becomes_a_kotlin_and_swift_name() {
         let code = text_class("com.example", "ShopTexts", &["select_all", "when"]);
         assert!(code.contains("package com.example\n"));
         assert!(code.contains("val selectAll: String = texts.getValue(\"select_all\")"));
         assert!(code.contains("val `when`: String = texts.getValue(\"when\")"));
+
+        let code = text_class_swift("ShopTexts", &["select_all", "default"]);
+        assert!(code.contains("public struct ShopTexts: Sendable {"));
+        assert!(code.contains("selectAll = texts[\"select_all\"]!"));
+        assert!(code.contains("public let `default`: String"));
     }
 
     #[test]

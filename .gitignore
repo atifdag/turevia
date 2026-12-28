@@ -29,3 +29,6 @@ rustc-ice-*.txt
 local.properties
 /src/android/build/
 /examples/gallery/android/build/
+
+# Xcode
+xcuserdata

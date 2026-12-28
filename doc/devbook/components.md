@@ -122,6 +122,8 @@ Adı ekran okuyucuda okunur. Tab ile odaklanır ve ok tuşlarıyla kayar.
 
 Tab, parçaları ekranda göründükleri sırayla gezer; Shift ile geri döner. Odak çerçevesi klavyeyle gelince görünür, fareyle basınca görünmez.
 
+iPhone'da klavyeyi sistemin Tam Klavye Erişimi yönetir: odağı o gösterir, seçim düğmesinin her seçeneği ayrı duraktır ve ipucu yalnız basılı tutunca açılır.
+
 ## Ekran okuyucu
 
 Iced ekran okuyucuya bilgi vermez. `turevia-desktop` bu bağı üç bilgisayar sisteminde de AccessKit ile kurar ve gerekli sistem çağrılarını tek bir klasörde toplar. Öteki paketlerde elle yazılmış `unsafe` kod bulunmaz. Iced'in yayımlanmış sürümü kullanılır, kopyası çıkarılıp değiştirilmez.
