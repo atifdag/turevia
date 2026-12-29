@@ -245,6 +245,10 @@ mod tests {
         seen.text
     }
 
+    /// Saatin ve tarihin ayırıcılarını kullanıcı yazmak zorunda kalmamalı, yazarsa da iki kez
+    /// çıkmamalı. Aynı değerler ayırıcılı ve ayırıcısız tuş tuş yazılır.
+    /// The user must not have to type the separators of a time or date, and they must not appear
+    /// twice if typed. The same values are typed key by key with and without separators.
     #[test]
     fn separators_appear_while_typing() {
         assert_eq!(typed(&TimeRule::new(), TR, "1430"), "14:30");
@@ -256,6 +260,11 @@ mod tests {
         assert_eq!(typed(&rule, EN, "122520260230 pm"), "12/25/2026 02:30 pm");
     }
 
+    /// Çalışma saati dışındaki saat kabul edilmemeli, dil değişince saat kaymamalı. Sınırların iki
+    /// yanı okunur, değerler Türkçeden İngilizceye çevrilir.
+    /// A time outside working hours must not be accepted, and the time must not shift when the
+    /// language changes. Both sides of the limits are read and values are rewritten from Turkish to
+    /// English.
     #[test]
     fn times_have_limits_and_are_rewritten() {
         let time = |hour| Time::new(hour, 0).unwrap();

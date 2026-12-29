@@ -122,6 +122,11 @@ mod tests {
     use super::*;
     use crate::{Code, Limit};
 
+    /// Kendi para işareti tutarı bozmamalı, başka paranınki sessizce kabul edilmemeli. Aynı tutar
+    /// dört yazımla okunur, dolar işaretli yazı reddedilir.
+    /// The sign of the own currency must not spoil the amount, and that of another must not be
+    /// silently accepted. The same amount is read in four styles, and text with a dollar sign is
+    /// refused.
     #[test]
     fn an_amount_is_read_with_or_without_its_own_sign() {
         let (rule, tr) = (MoneyRule::new(Currency::LIRA).min(0), Locale::TURKISH);

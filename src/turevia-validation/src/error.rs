@@ -188,6 +188,10 @@ mod tests {
     use super::*;
     use std::collections::HashSet;
 
+    /// Uygulamalar hatayı kısa adından tanır; iki hata aynı adı taşırsa yanlış cümle görünür. Bütün
+    /// kısa adların tekliği ve birkaçının yazımı denetlenir.
+    /// Apps know an error by its short name; if two errors share one, the wrong sentence is shown.
+    /// All short names are checked to be unique and a few of them for their spelling.
     #[test]
     fn codes_have_unique_snake_case_ids() {
         let ids: HashSet<_> = Code::ALL.iter().map(|code| code.id()).collect();

@@ -125,6 +125,11 @@ impl UppercaseKey for str {
 mod tests {
     use super::*;
 
+    /// Ctrl+Shift+S, Ctrl+S'nin işini yapmamalı; tek harfli kısayol da yazı yazarken çalışmamalı.
+    /// Tuşlar değiştiricileriyle eşlenir, yazı kutusunda çalışma ve görünen adlar denetlenir.
+    /// Ctrl+Shift+S must not do the work of Ctrl+S, and a one-letter shortcut must not run while
+    /// typing. Keys are matched with their modifiers, and working in text boxes and the shown names
+    /// are checked.
     #[test]
     fn keys_match_exactly() {
         let save = Shortcut::command("s");

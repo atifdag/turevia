@@ -107,6 +107,10 @@ impl Panel {
 mod tests {
     use super::*;
 
+    /// Kapanan panel yeniden açılınca kullanılabilir genişlikte gelmeli. Panel sınırların dışına
+    /// çekilir, düzeni saklanıp yenisine verilir, bozuk düzen de denenir.
+    /// A closed panel must come back at a usable width when opened again. The panel is dragged past
+    /// its limits, its layout is saved and given to a new one, and a broken layout is tried too.
     #[test]
     fn a_very_narrow_panel_closes_and_remembers_its_size() {
         let mut panel = Panel::new(280, 200, 480);

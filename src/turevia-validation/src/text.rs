@@ -112,6 +112,10 @@ mod tests {
     use super::*;
     use crate::require;
 
+    /// Uzunluk bayt ile ölçülürse Türkçe harfli ad haksız yere reddedilir. Boşlukları olan,
+    /// sınırdan kısa ve uzun Türkçe sözcükler okunur.
+    /// If length were measured in bytes, a name with Turkish letters would be refused unfairly.
+    /// Turkish words with spaces around, below the limit and above it are read.
     #[test]
     fn text_is_trimmed_and_measured_in_characters() {
         let rule = TextRule::new().min(3).max(5);
@@ -127,6 +131,10 @@ mod tests {
         );
     }
 
+    /// Paroladaki boşluk atılırsa kullanıcı bir daha giremez. Boşluklu parola okunur ve düzeltilir,
+    /// yalnız boşluktan oluşan boş sayılır.
+    /// If a space in a password is dropped, the user can never sign in again. A password with
+    /// spaces is read and tidied, and one made only of spaces counts as empty.
     #[test]
     fn a_password_keeps_its_spaces() {
         let (rule, tr) = (TextRule::new().min(5).keep_spaces(), Locale::TURKISH);
@@ -135,6 +143,10 @@ mod tests {
         assert_eq!(rule.read(&tr, "     "), Ok(None));
     }
 
+    /// Zorunlu alan görünmeyen karakterlerle doldurulmuş sayılmamalı. Boşluk, sıfır genişlikte ve
+    /// boş çizilen karakterler okunur, zorunluluk hatası beklenir.
+    /// A required field must not count as filled by invisible characters. Spaces, zero-width and
+    /// blank characters are read and the required error is expected.
     #[test]
     fn invisible_text_is_empty() {
         for text in [
@@ -151,6 +163,10 @@ mod tests {
         }
     }
 
+    /// Farsça sözcüğün içindeki birleştirme işareti silinirse yazım bozulur. Böyle bir sözcük
+    /// okunur ve aynen döndüğüne bakılır.
+    /// If the joiner inside a Persian word is dropped, its spelling breaks. Such a word is read and
+    /// seen to come back unchanged.
     #[test]
     fn joiners_inside_a_word_are_kept() {
         let word = "می\u{200c}خواهم";
@@ -160,6 +176,10 @@ mod tests {
         );
     }
 
+    /// En azı en çoğundan büyük kural hiçbir yazıyı kabul etmez; bunu geliştirici görmeli. Kural
+    /// ters sınırlarla kurulur ve durması beklenir.
+    /// A rule whose minimum is above its maximum accepts no text; the developer must see this. The
+    /// rule is built with crossed limits and is expected to stop.
     #[test]
     #[should_panic(expected = "en az uzunluk en çok uzunluktan büyük olamaz")]
     fn crossed_text_limits_stop() {

@@ -142,6 +142,10 @@ mod tests {
         }
     }
 
+    /// Geçerli adres geri çevrilmemeli, ulaşılamayan adres kaydedilmemeli. Farklı alfabelerdeki
+    /// alan adları kabul edilir; eksik, çift noktalı ve sayısal adresler reddedilir.
+    /// A valid address must not be refused and an unreachable one must not be saved. Hosts in
+    /// different scripts are accepted; incomplete, double-dotted and numeric addresses are refused.
     #[test]
     fn emails_need_a_name_and_a_dotted_host() {
         for text in [
@@ -192,6 +196,10 @@ mod tests {
         }
     }
 
+    /// Posta sunucularının kabul etmeyeceği uzunluktaki adres baştan söylenmeli. Adın ve bütün
+    /// adresin sınırdaki ve sınırı bir geçen uzunlukları denenir.
+    /// An address too long for mail servers must be reported at once. The name and the whole
+    /// address are tried at the limit and one past it.
     #[test]
     fn email_length_is_limited() {
         let label = "b".repeat(63);
@@ -202,6 +210,10 @@ mod tests {
         assert!(!is_read(&format!("{}@{host}", "a".repeat(63))));
     }
 
+    /// Zorunlu olmayan kutu boşken hata vermemeli; zorunluluğu form denetler. Boş yazı ve tek
+    /// boşluk üç kuralla okunur.
+    /// A box that is not required must give no error while empty; the form checks what is required.
+    /// Empty text and a single space are read with three rules.
     #[test]
     fn empty_boxes_have_no_error() {
         for text in ["", " "] {

@@ -83,6 +83,10 @@ mod tests {
         assert_eq!(names, sorted);
     }
 
+    /// Liste harf koduna göre dizilirse Ç ve Ş sona düşer ve ad aranan yerde bulunmaz. Üç dilin
+    /// karışık adları sıralanır, beklenen sırayla karşılaştırılır.
+    /// If a list is sorted by character code, Ç and Ş fall to the end and a name is not where it is
+    /// looked for. Mixed names of three languages are sorted and compared with the expected order.
     #[test]
     fn names_follow_the_alphabet_of_the_language() {
         check(

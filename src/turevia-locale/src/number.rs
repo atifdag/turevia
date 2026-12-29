@@ -200,6 +200,10 @@ mod tests {
     use super::*;
     use crate::Locale;
 
+    /// Tutar ve dosya boyutu dilin yazımıyla görünmeli, büyük değerde taşmamalı. Kuruşlu ve eksi
+    /// tutar ile sıfırdan en büyük boyuta kadar değerler yazılır.
+    /// Amounts and file sizes must be shown in the style of the language and must not overflow. An
+    /// amount with cents, a negative one and sizes from zero to the largest are written.
     #[test]
     fn money_and_file_sizes_follow_the_locale() {
         let (turkish, english) = (Locale::TURKISH.numbers, Locale::ENGLISH.numbers);

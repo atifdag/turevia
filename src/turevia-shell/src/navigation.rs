@@ -237,6 +237,10 @@ mod tests {
         rows.iter().map(|row| row.item.id.clone()).collect()
     }
 
+    /// Kullanıcı menüde nerede olduğunu görebilmeli. İki bölüm içindeki bir yer açılır,
+    /// bölümlerinin açık geldiğine ve elle kapatılıp açılabildiğine bakılır.
+    /// The user must be able to see where they are in the menu. A place inside two sections is
+    /// opened; its sections are seen to be open and to close and open by hand.
     #[test]
     fn the_sections_of_the_current_place_are_open() {
         let items = items();
@@ -251,6 +255,10 @@ mod tests {
         assert_eq!(navigation.rows(&items)[3].level, 1);
     }
 
+    /// Bulunan yer bölümü olmadan görünürse nerede olduğu anlaşılmaz. Yer adı, bölüm adı,
+    /// bulunmayan sözcük ve boşluk aranır.
+    /// If a found place is shown without its section, it is not clear where it is. A place name, a
+    /// section name, a missing word and a space are searched.
     #[test]
     fn a_search_shows_places_with_their_sections() {
         let items = items();

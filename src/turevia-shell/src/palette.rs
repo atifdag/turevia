@@ -150,6 +150,11 @@ impl Palette {
 mod tests {
     use super::*;
 
+    /// Aranan komut listenin başında olmalı; yoksa Enter yanlış işi yapar. Büyük harfle, bölüm
+    /// adıyla ve boş arama yapılır; son kullanılanın başa geçtiğine ve okların döndüğüne bakılır.
+    /// The command looked for must be at the top; otherwise Enter does the wrong thing. Searches
+    /// are made in capitals, by section and empty; the last used is seen to come first and the
+    /// arrows to wrap.
     #[test]
     fn what_starts_with_the_search_comes_first() {
         let commands = [

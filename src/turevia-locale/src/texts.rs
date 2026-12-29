@@ -348,6 +348,10 @@ mod tests {
         records = { $count ->\n    [one] { $count } record\n   *[other] { $count } records\n}\nlast = Son\n";
     const ENTRIES: [Entry; 5] = read_texts(FILE, "");
 
+    /// Çeviri dosyası Windows'ta da Linux'ta da aynı okunmalı. Satır sonları karışık bir dosyadan
+    /// üç yazı aranır.
+    /// A translation file must be read the same on Windows and Linux. Three texts are looked up in
+    /// a file with mixed line endings.
     #[test]
     fn texts_are_read_whatever_the_line_ending() {
         assert_eq!(find_text(&ENTRIES, &mut 0, "save", ""), "Kaydet");
@@ -355,6 +359,10 @@ mod tests {
         assert_eq!(find_text(&ENTRIES, &mut 0, "last", ""), "Son");
     }
 
+    /// Arama kaldığı yerden sürdüğü için dosyadaki sıra değişince yazı kaybolmamalı. Aynı yazılar
+    /// dosyadakinin tersi sırayla aranır.
+    /// The search goes on from where it stopped, so a text must not be lost when the order in the
+    /// file changes. The same texts are looked up in the reverse order of the file.
     #[test]
     fn a_text_is_found_whatever_the_order() {
         let mut next = 0;
@@ -365,12 +373,20 @@ mod tests {
         );
     }
 
+    /// Desteklenmeyen çeviri yazımı kullanıcıya bozuk cümle olarak ulaşmamalı. Böyle bir satır
+    /// okunur ve hatanın satırın adını söylemesi beklenir.
+    /// Unsupported translation syntax must not reach the user as a broken sentence. Such a line is
+    /// read and the error is expected to name it.
     #[test]
     #[should_panic(expected = "title")]
     fn unsupported_syntax_is_refused_by_name() {
         let _ = read_texts::<1>("title = { NUMBER($x) }", "");
     }
 
+    /// Arapçada sayıya göre altı ayrı biçim vardır; yanlış biçim dil hatası olarak görünür.
+    /// İngilizce ve Arapça cümleler her biçimi seçtiren sayılarla doldurulur.
+    /// Arabic has six forms depending on the number; a wrong one is seen as a grammar mistake.
+    /// English and Arabic sentences are filled with numbers that choose each form.
     #[test]
     fn numbers_choose_the_form_of_the_language() {
         let records = find_text(&ENTRIES, &mut 0, "records", "");
@@ -390,6 +406,11 @@ mod tests {
         assert!(form(100).ends_with("آخر") && form(103).ends_with("قليل"));
     }
 
+    /// Kullanıcının adı çeviri kalıbı gibi çalıştırılmamalı, Arapça cümlede de sırası karışmamalı.
+    /// Kalıba benzeyen bir ad iki dildeki cümleye yerleştirilir.
+    /// The name of a user must not be run as a translation pattern, and must not get out of order
+    /// in an Arabic sentence. A name that looks like a pattern is put into sentences of two
+    /// languages.
     #[test]
     fn a_value_keeps_its_direction_and_is_not_read_as_a_pattern() {
         let own = [("name", Value::Text("{ $name } Ada".to_owned()))];
@@ -403,12 +424,20 @@ mod tests {
         );
     }
 
+    /// Boş bırakılan çeviri ekranda boş düğme olur; derlemede yakalanmalı. Karşılığı boş bir yazı
+    /// aranır ve durması beklenir.
+    /// A translation left empty becomes an empty button on screen; it must be caught while
+    /// building. A text with an empty value is looked up and is expected to stop.
     #[test]
     #[should_panic(expected = "boş yazı")]
     fn an_empty_text_is_missing() {
         let _ = find_text(&ENTRIES, &mut 0, "empty", "boş yazı");
     }
 
+    /// Adı yanlış yazılmış çeviri satırı sessizce yok sayılmamalı. Beklenenden bir fazla satırı
+    /// olan dosya okunur ve durması beklenir.
+    /// A translation line with a misspelled name must not be silently ignored. A file with one more
+    /// line than expected is read and is expected to stop.
     #[test]
     #[should_panic(expected = "fazla")]
     fn an_extra_line_is_reported() {

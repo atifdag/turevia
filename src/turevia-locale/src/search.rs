@@ -39,6 +39,10 @@ pub fn find(text: &str, query: &str) -> Option<Range<usize>> {
 mod tests {
     use super::*;
 
+    /// Aramada I, ı, İ ve i ayrılırsa kullanıcı ekranda gördüğü adı bulamaz. Türkçe ve İngilizce
+    /// sözcükler başka i harfiyle aranır, bulunan parçaya bakılır.
+    /// If a search tells I, ı, İ and i apart, the user cannot find a name seen on screen. Turkish
+    /// and English words are searched with another i, and the part found is checked.
     #[test]
     fn the_four_i_letters_are_the_same() {
         for (text, query, found) in [
@@ -52,6 +56,10 @@ mod tests {
         }
     }
 
+    /// Boş arama her şeyi bulmuş gibi vurgulamamalı. Boş yazı, boşluk ve metinde olmayan sözcük
+    /// aranır.
+    /// An empty search must not highlight as if everything was found. Empty text, spaces and a word
+    /// not in the text are searched.
     #[test]
     fn nothing_is_found_for_an_empty_or_missing_query() {
         for query in ["", "  ", "adana"] {

@@ -148,6 +148,10 @@ impl FileRule {
 mod tests {
     use super::*;
 
+    /// İşaretlenen seçenek sayısı sınırların içinde kalmalı; yoksa eksik veya fazla seçim
+    /// kaydedilir. Sınırların altı, kendisi ve üstü tek tek denenir.
+    /// The number of ticked choices must stay within the limits; otherwise too few or too many are
+    /// saved. Below, at and above the limits are tried one by one.
     #[test]
     fn choices_are_counted() {
         let rule = CountRule::new().min(2).max(3);
@@ -157,6 +161,11 @@ mod tests {
         assert_eq!(results, [Ok(()), Err(few), Ok(()), Ok(()), Err(many)]);
     }
 
+    /// İstenmeyen türde veya çok büyük dosya gönderilmeden durdurulmalı. Büyük harfli uzantı,
+    /// sondaki asıl uzantı, uzantısız ad ve sınırdaki boyut denenir.
+    /// A file of an unwanted kind or a very large one must be stopped before it is sent. An
+    /// uppercase extension, the real last extension, a name without one and a size at the limit are
+    /// tried.
     #[test]
     fn files_are_checked_by_extension_and_size() {
         let rule = FileRule::new().max_size(10).kinds(&["pdf", "png"]);

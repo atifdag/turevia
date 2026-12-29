@@ -317,6 +317,11 @@ fn number(text: &str) -> Option<u16> {
 mod tests {
     use super::*;
 
+    /// Saklanan tarih her dilde aynı okunmalı; yoksa dil değişince kayıt bozulur. Gün yazılıp geri
+    /// okunur, eksik haneli ve yerel yazımların reddedildiğine bakılır.
+    /// A stored date must read the same in every language; otherwise records break when the
+    /// language changes. A day is written and read back, and short and local styles are seen to be
+    /// refused.
     #[test]
     fn dates_are_stored_as_year_month_day() {
         let day = Date::new(2026, 1, 5).unwrap();
@@ -338,6 +343,11 @@ mod tests {
         text.parse().unwrap()
     }
 
+    /// Ay sonu, artık yıl ve takvimin iki ucu yanlış hesaplanırsa süreler kayar. Bilinen günlere
+    /// gün ve ay eklenip çıkarılır, takvimin dışına çıkınca sonuç beklenmez.
+    /// If month ends, leap years and the two ends of the calendar are miscounted, time limits
+    /// shift. Days and months are added to and taken from known days, and no result is expected
+    /// past the calendar.
     #[test]
     fn days_and_months_are_counted_on_the_calendar() {
         assert_eq!(day("2026-12-25").weekday(), Weekday::Friday);
@@ -357,6 +367,10 @@ mod tests {
         assert_eq!(day("9999-12-01").add_months(1), None);
     }
 
+    /// Takvimde gün yanlış haftanın altında görünmemeli. Aynı ay pazartesi ve pazar başlangıcıyla
+    /// bölünür, ilk ve son kutudaki günlere bakılır.
+    /// A day must not appear under the wrong week in the calendar. The same month is split starting
+    /// on Monday and on Sunday, and the days in the first and last box are checked.
     #[test]
     fn a_month_is_split_into_weeks() {
         let weeks = day("2026-12-25").month_weeks(Weekday::Monday);
@@ -369,6 +383,10 @@ mod tests {
         assert_eq!(Weekday::Sunday.week()[1], Weekday::Monday);
     }
 
+    /// Takvimde olmayan gün hiçbir yerde oluşamamalı; bütün tarih işleri buna güvenir. Artık
+    /// yıllar, ay sonları ve yılın sınırları kurulmaya çalışılır.
+    /// A day that is not in the calendar must never come into being; all date work relies on this.
+    /// Leap years, month ends and the limits of the year are tried.
     #[test]
     fn only_days_in_the_calendar_exist() {
         assert!(Date::new(2024, 2, 29).is_some() && Date::new(2000, 2, 29).is_some());

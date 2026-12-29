@@ -152,6 +152,10 @@ impl Case<'_> {
     }
 }
 
+/// Dört platform aynı yazıya aynı yanıtı vermeli; hepsi bu ortak örnek dosyasını okur. Her satır
+/// kendi kuralıyla okunur ve yazılan sonuçla karşılaştırılır.
+/// All four platforms must answer the same text the same way; they all read this shared file of
+/// cases. Every line is read with its rule and compared with the written result.
 #[test]
 fn every_case_gives_the_expected_result() {
     let wrong: Vec<String> = cases()
@@ -169,6 +173,10 @@ fn every_case_gives_the_expected_result() {
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
 }
 
+/// Ortak dosyada örneği olmayan hata öteki platformlarda hiç sınanmamış olur. Bütün hata kodları
+/// gezilir ve dosyada beklenen sonuç olarak geçtiğine bakılır.
+/// An error without a case in the shared file is never tested on the other platforms. All error
+/// codes are visited and seen to appear in the file as an expected result.
 #[test]
 fn every_code_has_a_case() {
     let cases = cases();

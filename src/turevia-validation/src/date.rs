@@ -136,6 +136,10 @@ mod tests {
         Date::new(year, month, day).unwrap()
     }
 
+    /// Aynı gün her dilde o dilin sırasıyla yazılmalı ve geri okunmalı; yoksa gün ile ay karışır.
+    /// Dört yazım, farklı ayırıcılar ve Arapça rakamlar gidiş dönüş denenir.
+    /// The same day must be written and read back in the order of each language; otherwise day and
+    /// month get mixed up. Four styles, different separators and Arabic digits are tried both ways.
     #[test]
     fn dates_follow_the_locale() {
         let christmas = date(2026, 12, 25);
@@ -165,6 +169,10 @@ mod tests {
         assert_eq!(DateRule::new().read(TR, " "), Ok(None));
     }
 
+    /// Takvimde olmayan gün sessizce başka güne çevrilmemeli. 31 Şubat, eksik yıl ve ayırıcısız
+    /// yazı gibi örneklerin hepsinden aynı hata beklenir.
+    /// A day that is not in the calendar must not silently become another day. The same error is
+    /// expected for examples such as 31 February, a short year and text without separators.
     #[test]
     fn impossible_dates_are_refused() {
         for text in [
@@ -188,6 +196,11 @@ mod tests {
         }
     }
 
+    /// İlk ve son gün kabul edilmeli, bir öncesi ve bir sonrası edilmemeli; bir günlük kayma
+    /// geçerli kaydı engeller. İki sınırın iki yanı okunur ve hatadaki güne bakılır.
+    /// The first and last day must be accepted, one day before and after must not; being off by one
+    /// day blocks a valid record. Both sides of both limits are read and the day in the error is
+    /// checked.
     #[test]
     fn date_limits_are_included() {
         let (first, last) = (date(2026, 1, 10), date(2026, 12, 20));
@@ -204,6 +217,11 @@ mod tests {
         );
     }
 
+    /// Yazılan tarih düzelirken gün değişmemeli. Araya giren harf atılır, kısa gün tamamlanır, dil
+    /// değişince yazım çevrilir; okunamayan yazı olduğu gibi kalmalıdır.
+    /// The day must not change while the written date is corrected. A letter in between is dropped,
+    /// a short day is completed and the style is rewritten when the language changes; unreadable
+    /// text must stay as it is.
     #[test]
     fn dates_are_cleaned_tidied_and_rewritten() {
         let rule = DateRule::new();
@@ -220,6 +238,10 @@ mod tests {
         assert_eq!(late.rewrite("5.1.2026", TR, EN), "01/05/2026");
     }
 
+    /// Kullanıcı ayırıcıyı yazmak zorunda kalmamalı, sildiği ayırıcı da geri gelmemeli. Rakamlar
+    /// tek tek basılır, ayırıcı silinir ve bitişik bir yazı yapıştırılır.
+    /// The user must not have to type the separator, and a deleted one must not come back. The
+    /// digits are pressed one by one, a separator is deleted and an unseparated text is pasted.
     #[test]
     fn a_full_day_and_month_bring_their_separator() {
         let rule = DateRule::new();
@@ -242,6 +264,12 @@ mod tests {
         );
     }
 
+    /// İlk günü son gününden sonra olan kural hiçbir tarihi kabul etmez; hata uygulamanın
+    /// kullanıcısına değil, geliştiriciye görünmeli. Kural ters sınırlarla kurulur ve durması
+    /// beklenir.
+    /// A rule whose first day is after its last accepts no date; the mistake must be seen by the
+    /// developer, not the user of the app. The rule is built with crossed limits and is expected to
+    /// stop.
     #[test]
     #[should_panic(expected = "ilk gün son günden sonra olamaz")]
     fn crossed_date_limits_stop() {

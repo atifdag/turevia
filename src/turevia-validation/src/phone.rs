@@ -272,6 +272,12 @@ mod tests {
         seen
     }
 
+    /// Aynı numara nasıl yazılırsa yazılsın tek biçimde saklanmalı; yoksa aynı kişi iki kez
+    /// kaydedilir. Yerel, ülke kodlu ve yabancı numaralar tuş tuş yazılır; görünen, düzeltilen ve
+    /// saklanan hâline bakılır.
+    /// The same number must be stored in one form however it is typed; otherwise the same person is
+    /// saved twice. Local, country-coded and foreign numbers are typed key by key; the seen, tidied
+    /// and stored forms are checked.
     #[test]
     fn phones_are_grouped_tidied_and_stored() {
         for (keys, seen, tidy, kept) in [
@@ -325,6 +331,10 @@ mod tests {
         }
     }
 
+    /// Rehberden kopyalanan numara görünmeyen yön işaretleri ve özel tireler taşır; kullanıcı neden
+    /// reddedildiğini anlayamaz. Böyle üç yazı yapıştırılır ve okunur.
+    /// A number copied from contacts has invisible direction marks and special hyphens; the user
+    /// could not tell why it was refused. Three such texts are pasted and read.
     #[test]
     fn a_phone_copied_from_contacts_is_read() {
         assert_eq!(
@@ -341,6 +351,11 @@ mod tests {
         );
     }
 
+    /// Aranamayan numara kaydedilmemeli ve kullanıcının yazdığı değiştirilmemeli. Kısa, uzun,
+    /// harfli ve yanlış kodlu numaralarda hata beklenir, yazının aynı kaldığına bakılır.
+    /// A number that cannot be called must not be saved, and what the user typed must not be
+    /// changed. An error is expected for short, long, lettered and wrongly coded numbers, and the
+    /// text is seen to stay the same.
     #[test]
     fn wrong_phones_are_refused_and_left_alone() {
         for text in [
@@ -360,6 +375,10 @@ mod tests {
         }
     }
 
+    /// +90'dan sonra yazılan sıfır numarayı aranamaz yapar. Sıfırlı, ayraçlı ve bitişik üç yazım
+    /// tuş tuş basılır, hepsinden aynı numara beklenir.
+    /// A zero typed after +90 makes the number impossible to call. Three styles, with a zero, in
+    /// brackets and unspaced, are typed and the same number is expected from all.
     #[test]
     fn the_zero_after_the_turkish_country_code_is_dropped() {
         for keys in [
@@ -371,12 +390,21 @@ mod tests {
         }
     }
 
+    /// Dolu kutuya basılan fazla rakam sondaki rakamı düşürmemeli. Tam numaranın ortasına rakam
+    /// basılır; yazı ve imleç yerinde kalmalıdır.
+    /// An extra digit pressed into a full box must not push out the last one. A digit is pressed in
+    /// the middle of a full number; the text and the caret must stay.
     #[test]
     fn a_full_phone_box_keeps_its_digits() {
         let full = edit("0312 345 67 89", Input::new("03192 345 67 89", 4));
         assert_eq!((full.text.as_str(), full.caret), ("0312 345 67 89", 3));
     }
 
+    /// Numara yeniden gruplanınca imleç atlarsa sonraki rakam yanlış yere yazılır. Ortaya rakam
+    /// yazılır, boşluk geri ve silme tuşuyla silinir, imlecin yerine bakılır.
+    /// If the caret jumps when the number is regrouped, the next digit goes to the wrong place. A
+    /// digit is typed in the middle, a space is removed with both delete keys and the caret is
+    /// checked.
     #[test]
     fn the_caret_stays_next_to_the_changed_digit() {
         let typed = edit("0312 000", Input::new("0312 5000", 6));
@@ -391,6 +419,10 @@ mod tests {
         assert_eq!((delete.text.as_str(), delete.caret), ("0312 500", 5));
     }
 
+    /// Yapıştırılan uzun numara kesilirse başkasının numarası kaydedilir. Fazla haneli numara boş
+    /// ve dolu kutuya yapıştırılır, hata vermesi beklenir.
+    /// If a long pasted number is cut, the number of someone else is saved. A number with extra
+    /// digits is pasted into an empty and a full box and an error is expected.
     #[test]
     fn a_pasted_long_phone_is_neither_cut_nor_ignored() {
         for before in ["", "0312 345 67 89"] {

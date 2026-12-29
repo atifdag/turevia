@@ -146,6 +146,10 @@ pub fn require<T>(value: Option<T>) -> Result<T, Error> {
 mod tests {
     use super::*;
 
+    /// Kullanıcının yazdığı kişisel bilgi hata kayıtlarına düşmemeli. Bir e-posta yazılır ve hata
+    /// ayıklama çıktısında adın geçmediğine bakılır.
+    /// Personal details typed by the user must not end up in logs. An email is typed and its name
+    /// is seen to be missing from the debug output.
     #[test]
     fn typed_text_is_not_written_to_logs() {
         let input = Input::at_end("ada@example.com");

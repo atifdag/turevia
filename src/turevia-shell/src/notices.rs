@@ -104,6 +104,10 @@ mod tests {
         queue.shown().iter().map(|one| one.notice).collect()
     }
 
+    /// Yeni bildirimler okunmamış hatayı ekrandan atmamalı. Bir hatadan sonra sığmayacak kadar
+    /// bildirim eklenir ve kalanlara bakılır.
+    /// New notices must not push an unread error off the screen. More notices than fit are added
+    /// after an error and what is left is checked.
     #[test]
     fn the_oldest_leaves_but_errors_stay() {
         let mut queue = NoticeQueue::default();
@@ -114,6 +118,10 @@ mod tests {
         assert_eq!(seen(&queue), [0, 3, 4, 5, 6]);
     }
 
+    /// Bütün yerler hatalarla doluyken yeni bildirim kaybolmamalı. Beş hatanın ardından iki
+    /// bildirim eklenir; bir hata kapanınca bekleyenin geldiğine, kapatılanın gelmediğine bakılır.
+    /// A new notice must not be lost while errors take every place. Two notices are added after
+    /// five errors; when an error is closed the waiting one is seen to come and the closed one not.
     #[test]
     fn a_new_one_waits_when_every_place_is_taken_by_errors() {
         let mut queue = NoticeQueue::default();

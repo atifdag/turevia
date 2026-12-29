@@ -87,6 +87,7 @@ Doğrulama örnekleri `src/turevia-validation/tests/cases.tsv` dosyasındadır. 
 ### Testler
 
 - Test, yanlış gitmesi kullananı etkileyecek bir davranışı sınar. Başka bir testin kanıtladığı davranış için yenisi yazılmaz.
+- Her testin üstünde neyi, niçin ve nasıl sınadığı yazar: beklenen davranış, bozulursa kullananın ne yaşayacağı ve testin izlediği yol. Testin adından anlaşılan yinelenmez.
 - Yeni test önce davranış yokken çalıştırılır ve düştüğü görülür. Beklenen sonuç koddan kopyalanmaz.
 - Tarayıcı, ekran okuyucu ve telefon gibi dış sınırlar gerçeğiyle sınanır. Yalnız derlenen bir platform için “denendi” yazılmaz.
 - Düşen denetimin önce nedeni bulunur. Geçsin diye test kapatılmaz, beklenen sonuç değiştirilmez, uyarı susturulmaz.

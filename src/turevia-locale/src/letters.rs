@@ -73,6 +73,10 @@ pub fn is_digit(letter: char) -> bool {
 mod tests {
     use super::*;
 
+    /// Arapça ve Farsça klavyenin rakamları da okunmalı; yoksa o kullanıcılar sayı giremez. İki
+    /// takımın rakamları harfle karışık çevrilir.
+    /// The digits of Arabic and Persian keyboards must be read too; otherwise those users cannot
+    /// enter numbers. Digits of both sets are converted, mixed with a letter.
     #[test]
     fn arabic_and_persian_digits_become_plain() {
         assert_eq!(plain_digits("١٢٣ ۴۵۶ a"), "123 456 a");

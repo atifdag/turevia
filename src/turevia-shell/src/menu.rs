@@ -82,6 +82,11 @@ impl Menu {
 mod tests {
     use super::*;
 
+    /// Klavyeyle menüde gezen, basılamayan satırda takılmamalı. İlk satırı kapalı menüde oklara,
+    /// harflere ve sona gitme tuşuna basılır; boş menü de çökmemelidir.
+    /// A keyboard user must not get stuck on a row that cannot be pressed. In a menu whose first
+    /// row is off, arrows, letters and the end key are pressed; an empty menu must not crash
+    /// either.
     #[test]
     fn disabled_rows_are_skipped() {
         let rows = [

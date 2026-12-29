@@ -76,6 +76,10 @@ mod tests {
 
     const TR: &Locale = &Locale::TURKISH;
 
+    /// Yanlış yazılan kimlik numarası kaydedilmemeli. Denetim basamakları doğru ve yanlış
+    /// numaralar, eksik ve fazla haneler, Arapça rakamlar okunur.
+    /// A mistyped identity number must not be saved. Numbers with right and wrong check digits,
+    /// with too few and too many digits and with Arabic digits are read.
     #[test]
     fn identity_numbers_are_checked() {
         for text in ["12345678950", "10000000146", "١٢٣٤٥٦٧٨٩٥٠"] {
@@ -98,6 +102,10 @@ mod tests {
         }
     }
 
+    /// Kutuya numaradan fazlası veya harf girmemeli. Boşluk, harf ve fazla rakam içeren yazı tuş
+    /// tuş basılır, kalan yazıya bakılır.
+    /// No letter and nothing more than the number may enter the box. A text with a space, a letter
+    /// and an extra digit is pressed key by key and what is left is checked.
     #[test]
     fn only_eleven_digits_can_be_typed() {
         let mut seen = Input::default();

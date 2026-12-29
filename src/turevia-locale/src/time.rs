@@ -237,6 +237,11 @@ mod tests {
         Time::new(hour, minute).unwrap()
     }
 
+    /// Gece yarısı ile öğle 12 saatlik yazımda kolay karışır ve randevu yarım gün kayar. Dört saat
+    /// üç dilde yazılıp geri okunur, geçersiz yazımlar reddedilir.
+    /// Midnight and noon are easily mixed up in the 12-hour style, moving an appointment by half a
+    /// day. Four times are written and read back in three languages, and invalid styles are
+    /// refused.
     #[test]
     fn times_follow_the_locale() {
         for (locale, morning, midnight, noon, evening) in [
@@ -270,6 +275,11 @@ mod tests {
         }
     }
 
+    /// Tarih ile saat birlikte de her dilde aynı ana dönmeli. Aynı an üç dilde ve saklama biçiminde
+    /// yazılıp okunur, önce ve sonra karşılaştırması denenir.
+    /// Date and time together must come back to the same moment in every language. The same moment
+    /// is written and read in three languages and in the stored form, and before and after are
+    /// compared.
     #[test]
     fn a_moment_is_written_read_and_stored() {
         let moment = DateTime::new(Date::new(2026, 12, 5).unwrap(), time(14, 30));

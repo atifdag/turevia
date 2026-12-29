@@ -161,6 +161,11 @@ mod tests {
     const RULE: NumberRule = NumberRule::new(2).min(0).max(1_000_000);
     const INVALID: Error = Error::with_limit(Code::InvalidNumber, Limit::Decimals(2));
 
+    /// Sayı her dilde kendi ayırıcılarıyla yazılmalı ve aynı değere dönmeli. Kesirli, eksi, sıfır
+    /// ve en uçtaki sayı yazılır; farklı yazımlar ve Arapça rakamlar okunur.
+    /// A number must be written with the separators of each language and come back to the same
+    /// value. A decimal, a negative, zero and the extreme number are written; different styles and
+    /// Arabic digits are read.
     #[test]
     fn numbers_follow_the_locale() {
         assert_eq!(TR.numbers.format(123_450, 2), "1.234,50");
@@ -181,6 +186,11 @@ mod tests {
         assert_eq!(RULE.read(TR, " "), Ok(None));
     }
 
+    /// Başka dilin yazımı tahminle okunursa 1,234 bin kat yanılır. Türkçe kural, İngilizce yazılmış
+    /// ve yanlış yere işaret konmuş sayıları geri çevirmelidir.
+    /// If the style of another language is read by guessing, 1,234 is wrong by a factor of a
+    /// thousand. The Turkish rule must refuse numbers written in English or with a mark in the
+    /// wrong place.
     #[test]
     fn numbers_of_another_locale_are_refused() {
         for text in [
@@ -191,6 +201,10 @@ mod tests {
         }
     }
 
+    /// Çok büyük sayı taşıp küçük bir değere dönmemeli; kullanıcı sınırı görmeli. Sınırın kendisi,
+    /// az ötesi ve hiçbir türe sığmayan sayılar okunur.
+    /// A very large number must not overflow into a small value; the user must see the limit. The
+    /// limit itself, just past it and numbers that fit no type are read.
     #[test]
     fn limits_are_reported_even_for_huge_numbers() {
         let limit = |code, value| {
@@ -224,6 +238,10 @@ mod tests {
             .text
     }
 
+    /// Binlik işaretleri düzenlemeyi zorlaştırdığından kutuya girince kalkar, çıkınca gelir;
+    /// okunamayan yazı ise değişmemeli. Kutuya girme ve çıkma düzgün ve bozuk yazılarla denenir.
+    /// Group marks make editing harder, so they leave on entering the box and return on leaving;
+    /// unreadable text must not change. Entering and leaving are tried with sound and broken text.
     #[test]
     fn group_marks_leave_on_focus_and_return_on_leave() {
         assert_eq!(RULE.focus(TR, "1.234,50"), "1234,50");
@@ -233,6 +251,10 @@ mod tests {
         assert_eq!(RULE.tidy(TR, "on"), "on");
     }
 
+    /// Kullanıcının koyduğu işaret silinirse 12.5 sessizce 125 olur. Binlik işaretleriyle tuş tuş
+    /// yazılır, noktalı sayı yapıştırılır ve hata verdiğine bakılır.
+    /// If a mark put by the user is dropped, 12.5 silently becomes 125. A number is typed key by
+    /// key with its group marks, a dotted number is pasted and is seen to give an error.
     #[test]
     fn marks_written_by_the_user_stay() {
         let mut seen = String::new();
@@ -251,6 +273,11 @@ mod tests {
         }
     }
 
+    /// Yanlışlıkla basılan harf sayıyı bozmamalı, yapıştırılan yazı ise sessizce sayıya
+    /// çevrilmemeli. Sona, ortaya ve seçili yazının üstüne harf basılır, harfli yazı yapıştırılır.
+    /// A letter pressed by mistake must not spoil the number, but pasted text must not silently
+    /// become a number. Letters are pressed at the end, in the middle and over a selection, and
+    /// text with letters is pasted.
     #[test]
     fn a_typed_letter_is_not_written_but_a_pasted_text_stays() {
         assert_eq!(edit("42,50", "42,50f"), "42,50");
@@ -264,6 +291,10 @@ mod tests {
         assert_eq!((middle.text.as_str(), middle.caret), ("125", 1));
     }
 
+    /// Dil değişince kutudaki sayı aynı değeri taşımalı. Olağan, okunamayan ve sınırı aşan sayılar
+    /// Türkçeden İngilizceye çevrilir.
+    /// When the language changes, the number in the box must keep its value. A usual, an unreadable
+    /// and an out-of-limit number are rewritten from Turkish to English.
     #[test]
     fn numbers_are_rewritten_for_another_locale() {
         assert_eq!(RULE.rewrite("1234,5", TR, EN), "1,234.50");
@@ -281,12 +312,20 @@ mod tests {
         );
     }
 
+    /// En küçüğü en büyüğünden büyük kural hiçbir sayıyı kabul etmez; bunu geliştirici görmeli.
+    /// Kural ters sınırlarla kurulur ve durması beklenir.
+    /// A rule whose smallest value is above its largest accepts no number; the developer must see
+    /// this. The rule is built with crossed limits and is expected to stop.
     #[test]
     #[should_panic(expected = "en küçük değer en büyük değerden büyük olamaz")]
     fn crossed_number_limits_stop() {
         let _ = NumberRule::new(0).max(1).min(2);
     }
 
+    /// On sekizden çok kesir basamağı saklanan sayıya sığmaz ve değeri bozar. Kural on dokuz
+    /// basamakla kurulur ve durması beklenir.
+    /// More than eighteen decimals do not fit the stored number and would spoil its value. The rule
+    /// is built with nineteen and is expected to stop.
     #[test]
     #[should_panic(expected = "en çok 18 kesir basamağı olabilir")]
     fn too_many_decimals_stop() {
