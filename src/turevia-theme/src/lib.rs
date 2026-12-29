@@ -20,8 +20,10 @@ pub mod output;
 pub mod size;
 mod theme;
 mod themes;
+mod tone;
 
 pub use button::{ButtonColors, ButtonKind, HOVER, PRESS};
 pub use color::Color;
 pub use icon::Icon;
 pub use theme::{Colors, GLASS_COVER, Look, Theme, Unreadable};
+pub use tone::Tone;

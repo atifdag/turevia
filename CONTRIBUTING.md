@@ -34,10 +34,10 @@ rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 ## Denetimler
 
 ```sh
-sh tools/check.sh
+cargo xtask check
 ```
 
-Betik biçimi, testleri, kitaptaki örnekleri, özellikleri, lisansları ve web parçalarını denetler. Tek bölümü çalıştırmak için adını yazın: `sh tools/check.sh test`.
+Bu komut biçimi, testleri, kitaptaki örnekleri, özellikleri, lisansları ve web parçalarını denetler. Tek bölümü çalıştırmak için adını yazın: `cargo xtask check test`.
 
 - `web`, örnek uygulamayı Chrome, Firefox ve WebKit'te baştan sona dener. Playwright bir kez `npm install --global playwright` ile kurulur. `PATH` üzerindeki Chrome ve Firefox kullanılır; bulunmayan tarayıcı ve WebKit kendiliğinden indirilir. Ubuntu'da WebKit'in sistem paketlerini `sudo playwright install-deps webkit` kurar. Düşen testin kaydı `target/browser-tests` klasöründedir ve `playwright show-trace <dosya>` ile açılır.
 - `android`, bağlı telefonda veya açık sanal telefonda çalışır.

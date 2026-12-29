@@ -2,9 +2,10 @@
 //! The behaviour of the form as the user sees it.
 
 use turevia_form::{Field, FileState, Form, Slider, Submit, Value, Values};
-use turevia_locale::{Currency, Date, Locale};
+use turevia_locale::{Currency, Date, Locale, Time};
 use turevia_validation::{
     Code, CountRule, DateRule, DateTimeRule, FileRule, Input, MoneyRule, NumberRule, TextRule,
+    TimeRule,
 };
 
 const TR: Locale = Locale::TURKISH;
@@ -260,6 +261,27 @@ fn a_day_from_the_calendar_keeps_the_time_and_does_not_invent_one() {
     form.pick_day("at", next);
     assert_eq!(form.text("at"), "26.12.2026 14:30");
     assert_eq!(form.day("at"), Some(next));
+}
+
+#[test]
+fn a_time_from_the_list_is_joined_to_the_chosen_day() {
+    let rules = [
+        Field::date_time("at", DateTimeRule::new()),
+        Field::time("wake", TimeRule::new()),
+    ];
+    let mut form = Form::new(TR, rules);
+    let (day, time) = (Date::new(2026, 12, 25).unwrap(), Time::new(9, 15).unwrap());
+    form.pick_time("at", time);
+    assert_eq!(form.text("at"), "", "gün seçilmeden saat yazılmaz");
+    form.pick_day("at", day);
+    assert_eq!((form.day("at"), form.time("at")), (Some(day), None));
+    form.pick_time("at", time);
+    assert_eq!(form.text("at"), "25.12.2026 09:15");
+    form.pick_time("wake", time);
+    assert_eq!(
+        (form.text("wake"), form.time("wake")),
+        ("09:15", Some(time))
+    );
 }
 
 #[test]

@@ -22,10 +22,13 @@ pub const ROW: f32 = 44.0;
 pub const ICON: f32 = 20.0;
 /// Düğme ve yazı kutusu köşesi.
 /// Corner of a button and a text box.
-pub const CONTROL_RADIUS: f32 = 8.0;
+pub const CONTROL_RADIUS: f32 = 12.0;
+/// Liste satırı, takvim günü ve kutudaki düğme köşesi.
+/// Corner of a list row, a calendar day and a button in a box.
+pub const ITEM_RADIUS: f32 = 8.0;
 /// Kart, panel ve pencere köşesi.
 /// Corner of a card, a panel and a window.
-pub const PANEL_RADIUS: f32 = 12.0;
+pub const PANEL_RADIUS: f32 = 16.0;
 /// Onay kutusu ve ipucu köşesi.
 /// Corner of a checkbox and a tooltip.
 pub const SMALL_RADIUS: f32 = 4.0;
@@ -44,7 +47,7 @@ pub const TITLE: f32 = 20.0;
 
 /// Ölçülerin adları ve değerleri.
 /// The names and values of the sizes.
-pub const ALL: [(&str, f32); 13] = [
+pub const ALL: [(&str, f32); 14] = [
     ("gap", GAP),
     ("button", BUTTON),
     ("touch", TOUCH),
@@ -52,6 +55,7 @@ pub const ALL: [(&str, f32); 13] = [
     ("row", ROW),
     ("icon", ICON),
     ("control_radius", CONTROL_RADIUS),
+    ("item_radius", ITEM_RADIUS),
     ("panel_radius", PANEL_RADIUS),
     ("small_radius", SMALL_RADIUS),
     ("focus", FOCUS),

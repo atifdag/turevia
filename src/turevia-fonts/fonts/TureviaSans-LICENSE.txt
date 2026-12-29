@@ -15,7 +15,7 @@ Changes: the fonts were merged, renamed, reduced to the characters used by the i
 converted to TrueType outlines; the bold weight is offered as the semibold; the Turkish lira sign
 was drawn; Arabic and Persian digits were given equal widths; the line height, the hinting and
 the optional typographic features were changed or removed. The changes can be repeated with
-tools/fonts/build.py in https://github.com/atifdag/turevia
+"cargo xtask fonts" in https://github.com/atifdag/turevia
 
 
 ========================================================================

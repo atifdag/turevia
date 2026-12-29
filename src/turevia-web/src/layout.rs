@@ -3,6 +3,8 @@ use leptos::prelude::*;
 use turevia_locale::{Locale, Texts};
 use turevia_theme::{Icon, Look, Theme};
 
+use crate::notice::{NoticeCorner, Notices};
+
 /// Bütün parçaların içine konduğu kök. Temayı, görünümü, dili ve yazı yönünü belirler.
 /// The root that all parts are put into. It decides the theme, look, language and writing
 /// direction.
@@ -25,6 +27,7 @@ pub fn ThemeRoot(
     children: Children,
 ) -> impl IntoView {
     let locale = locale.unwrap_or_else(|| Signal::stored(browser_locale()));
+    let notices = Notices::new();
     view! {
         <div
             class="tv-root"
@@ -33,7 +36,10 @@ pub fn ThemeRoot(
             lang=move || locale.get().id
             dir=move || locale.get().direction.id()
         >
-            <Provider value=Current(locale)>{children()}</Provider>
+            <Provider value=Current(locale)>
+                <Provider value=notices>{children()}</Provider>
+                <NoticeCorner notices />
+            </Provider>
         </div>
     }
 }
@@ -128,6 +134,17 @@ pub fn Glass(
     children: Children,
 ) -> impl IntoView {
     view! { <div class="tv-glass">{children()}</div> }
+}
+
+/// Formun ve pencerenin sonundaki düğmeler; asıl işin düğmesi en sona yazılır.
+/// The buttons at the end of a form or a window; the button of the main action is written last.
+#[component]
+pub fn Actions(
+    /// Düğmeler.
+    /// The buttons.
+    children: Children,
+) -> impl IntoView {
+    view! { <div class="tv-actions">{children()}</div> }
 }
 
 /// Bölümleri ayıran çizgi.

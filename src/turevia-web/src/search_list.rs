@@ -5,12 +5,13 @@ use leptos::wasm_bindgen::JsCast;
 use turevia_form::{Key, Pick, Picker};
 use turevia_locale::fill;
 use turevia_messages::Words;
-use turevia_theme::Icon;
+use turevia_theme::{ButtonKind, Icon};
 use web_sys::{Element, Node, ScrollIntoViewOptions, ScrollLogicalPosition};
 
 use crate::choice::Options;
 use crate::frame::Naming;
-use crate::{IconButton, IconView, text, use_locale};
+use crate::popup::Popup;
+use crate::{Button, IconButton, IconView, text, use_locale};
 
 /// Bir kerede çizilen satır sayısı; aşağı kaydıkça artar.
 /// How many rows are drawn at once; it grows while scrolling down.
@@ -243,6 +244,11 @@ fn SearchList(
             </div>
         }
     };
+    let back = move || {
+        if let Some(node) = node.get_untracked() {
+            let _ = node.focus();
+        }
+    };
     let tag = move |one: String| {
         let (key, value) = (one.clone(), one);
         let word = Signal::derive(move || name(&key).unwrap_or_else(|| key.clone()));
@@ -259,14 +265,37 @@ fn SearchList(
                     on_press=move || {
                         if !locked.get_untracked() {
                             on_remove.run(value.clone());
-                            if let Some(node) = node.get_untracked() {
-                                let _ = node.focus();
-                            }
+                            back();
                         }
                     }
                 />
             </li>
         }
+    };
+    let clear = move || {
+        if !locked.get_untracked() {
+            for one in selected.get_untracked() {
+                on_remove.run(one);
+            }
+            back();
+        }
+    };
+    // Arama daraltmışsa yalnız görünenler eklenir.
+    // If the search narrowed the list, only the visible ones are added.
+    let select_all = move || {
+        if locked.get_untracked() {
+            return;
+        }
+        let shown = shown.get_untracked();
+        let ids = options.with_untracked(|all| {
+            let id = |index: usize| all.get(index).map(|(id, _)| id.clone());
+            shown.into_iter().filter_map(id).collect::<Vec<_>>()
+        });
+        let now = selected.get_untracked();
+        for id in ids.into_iter().filter(|id| !now.contains(id)) {
+            on_pick.run(id);
+        }
+        back();
     };
     let count = move || {
         // Kaç sonuç kaldığı görünmez yazıyla ekran okuyucuya söylenir.
@@ -287,14 +316,7 @@ fn SearchList(
                 }
             }
         >
-            {many
-                .then(|| {
-                    view! {
-                        <ul class="tv-tags" aria-label=text(|w: &Words| w.chosen)>
-                            <For each=move || selected.get() key=Clone::clone children=tag />
-                        </ul>
-                    }
-                })} <div class="tv-box" class:tv-wrong-box=move || naming.invalid().is_some()>
+            <div class="tv-box">
                 <input
                     node_ref=node
                     type="text"
@@ -335,46 +357,84 @@ fn SearchList(
                     }
                 />
                 <IconView icon=Icon::ChevronDown />
-            </div>
-            <div
-                class="tv-popup tv-list"
-                role="listbox"
-                id=id.with_value(|id| format!("{id}-list"))
-                aria-multiselectable=many.then_some("true")
-                aria-label=move || naming.label()
-                aria-labelledby=move || naming.labelled_by()
-                hidden=move || !open.get()
-                // Satıra basınca odak yazı kutusunda kalır.
-                // Pressing a row keeps the focus in the text box.
-                on:pointerdown=|event| event.prevent_default()
-                on:mousedown=|event| event.prevent_default()
-                on:scroll=move |event| {
-                    let list = event_target::<Element>(&event);
-                    let left = list.scroll_height() - list.scroll_top() - list.client_height();
-                    let more = shown.with_untracked(Vec::len) > rows.get_untracked();
-                    if more && left < list.client_height() {
-                        rows.update(|rows| *rows += ROWS);
-                    }
-                }
-            >
-                <For
-                    each=move || {
-                        if open.get() {
-                            shown.with(|shown| shown.iter().copied().take(rows.get()).collect())
-                        } else {
-                            Vec::new()
+                <Popup open class="tv-list-popup">
+                    <div
+                        class="tv-list"
+                        role="listbox"
+                        id=id.with_value(|id| format!("{id}-list"))
+                        aria-multiselectable=many.then_some("true")
+                        aria-label=move || naming.label()
+                        aria-labelledby=move || naming.labelled_by()
+                        // Satıra basınca odak yazı kutusunda kalır.
+                        // Pressing a row keeps the focus in the text box.
+                        on:pointerdown=|event| event.prevent_default()
+                        on:mousedown=|event| event.prevent_default()
+                        on:scroll=move |event| {
+                            let list = event_target::<Element>(&event);
+                            let left = list.scroll_height() - list.scroll_top() - list.client_height();
+                            let more = shown.with_untracked(Vec::len) > rows.get_untracked();
+                            if more && left < list.client_height() {
+                                rows.update(|rows| *rows += ROWS);
+                            }
                         }
+                    >
+                        <For
+                            each=move || {
+                                if open.get() {
+                                    shown.with(|shown| shown.iter().copied().take(rows.get()).collect())
+                                } else {
+                                    Vec::new()
+                                }
+                            }
+                            key=|index| *index
+                            children=row
+                        />
+                    </div>
+                    {move || {
+                        (open.get() && shown.with(Vec::is_empty))
+                            .then(|| view! { <p class="tv-none">{move || none.get()}</p> })
+                    }}
+                    {many
+                        .then(|| {
+                            view! {
+                                // Safari basılan düğmeye odak vermez; kutu odakta kalmazsa liste
+                                // iş yapılmadan kapanır.
+                                // Safari does not focus the pressed button; if the box loses the
+                                // focus the list closes before the work is done.
+                                <div class="tv-foot" on:mousedown=|event| event.prevent_default()>
+                                    <Button
+                                        label=text(|w: &Words| w.select_all)
+                                        kind=ButtonKind::Quiet
+                                        on_press=select_all
+                                    />
+                                </div>
+                            }
+                        })}
+                </Popup>
+            </div>
+            {many
+                .then(|| {
+                    view! {
+                        <ul class="tv-tags" aria-label=text(|w: &Words| w.chosen)>
+                            <For each=move || selected.get() key=Clone::clone children=tag />
+                            {move || {
+                                selected
+                                    .with(|all| all.len() > 1)
+                                    .then(|| {
+                                        view! {
+                                            <li>
+                                                <Button
+                                                    label=text(|w: &Words| w.clear)
+                                                    kind=ButtonKind::Quiet
+                                                    on_press=clear
+                                                />
+                                            </li>
+                                        }
+                                    })
+                            }}
+                        </ul>
                     }
-                    key=|index| *index
-                    children=row
-                />
-            </div>
-            <div
-                class="tv-popup tv-none"
-                hidden=move || !(open.get() && shown.with(Vec::is_empty))
-            >
-                {move || none.get()}
-            </div>
+                })}
             <span class="tv-hidden" role="status">
                 {move || {
                     if open.get() && shown.with(Vec::is_empty) { Some(none.get()) } else { count() }

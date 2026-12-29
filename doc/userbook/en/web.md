@@ -118,7 +118,7 @@ use turevia::form::{Field, Form, Values, Widget};
 use turevia::locale::Locale;
 use turevia::messages::Words;
 use turevia::theme::ButtonKind;
-use turevia::web::{Button, FormField, FormView, text};
+use turevia::web::{Actions, Button, FormField, FormView, text};
 
 turevia::locale::texts! {
     pub struct JoinTexts { email, birthday, city, ankara, izmir }
@@ -152,12 +152,14 @@ fn Join() -> impl IntoView {
                 options=cities
                 widget=Widget::Search
             />
-            <Button
-                label=text(|w: &Words| w.save)
-                kind=ButtonKind::Primary
-                submit=true
-                busy=Signal::derive(move || form.with(Form::is_sending))
-            />
+            <Actions>
+                <Button
+                    label=text(|w: &Words| w.save)
+                    kind=ButtonKind::Primary
+                    submit=true
+                    busy=Signal::derive(move || form.with(Form::is_sending))
+                />
+            </Actions>
         </FormView>
     }
 }
@@ -167,6 +169,8 @@ fn Join() -> impl IntoView {
 - The form is locked while saving. When it ends, report the result with `finish`. What was written is kept; `finish(true)` counts it as saved.
 - Give the sentences for your own error codes with `explain`.
 - `help` is the explanation below the box and `unit` is the unit next to it. `autocomplete` says what the browser can fill in: `name`, `new-password`.
+- Fields are placed in one to four columns by the width of the page. Long text, files and multiple choice take the whole row; you can change this with `wide`. Put the buttons in `Actions` and write the button of the main action last.
+- “Optional” is written by itself in the label of a field that is not required.
 
 `widget` sets how choice fields look:
 
@@ -184,7 +188,67 @@ fn Join() -> impl IntoView {
 - In a form with steps, put the fields of each step in a `FormStep` and show the names of the steps with `FormSteps`. Until the last step the `submit` button goes to the next step. Call `Form::back` to go back.
 - `Details` lists labels and values for reading.
 
-You can also use the boxes without a form: `TextBox`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `Calendar`, `Range`, `ColorBox` and `FilePicker`. Put them in a `FieldFrame` to tie the label and the error.
+You can also use the boxes without a form: `TextBox`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `Calendar`, `TimeList`, `Range`, `ColorBox` and `FilePicker`. Put them in a `FieldFrame` to tie the label and the error.
+
+## Feedback
+
+Show finished work with a notice, an action with heavy results with a confirm window, and a lasting problem with an alert strip.
+
+```rust
+use leptos::prelude::*;
+use turevia::messages::Words;
+use turevia::theme::Icon;
+use turevia::web::{Button, Confirm, Notice, text, use_locale, use_notices};
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+#[component]
+fn EmptyBasket() -> impl IntoView {
+    let locale = use_locale();
+    let notices = use_notices();
+    let asking = RwSignal::new(false);
+    let empty = move || {
+        asking.set(false);
+        let undo = Words::of(&locale.get_untracked()).undo;
+        let basket = ShopTexts::of(&locale.get_untracked()).basket;
+        notices.show(Notice::success(basket).action(undo, || ()));
+    };
+    view! {
+        <Button
+            label=text(|w: &Words| w.delete)
+            icon=Icon::Delete
+            on_press=move || asking.set(true)
+        />
+        <Confirm
+            open=asking
+            title=text(|t: &ShopTexts| t.basket)
+            text=text(|t: &ShopTexts| t.tax)
+            action=text(|w: &Words| w.delete)
+            on_confirm=empty
+            on_close=move || asking.set(false)
+        />
+    }
+}
+```
+
+- The time, order and place of a notice are set by themselves. An error shown with `Notice::error` stays until the user closes it.
+- Write the action and the record in the title of `Confirm`, and the name of the action in the `action` button. Give `busy` while the work goes on; the window does not close and the button cannot be pressed again.
+- `Dialog` shows any content in a window that opens in front. `on_close` is called when the user wants to close it; you change `open` yourself.
+
+| Part | When |
+| --- | --- |
+| `Alert` | A problem goes on and affects the page. Put the button that solves it inside. |
+| `Progress` | Long work. If you do not know the percentage, leave out `value` and the line moves. |
+| `Loading` | A short wait. It is not seen for work shorter than 0.3 seconds. |
+| `Skeleton` | A list loads for the first time. |
+| `EmptyState` | There is nothing to show. Put the button of what can be done inside. |
+| `Badge` | The state of a record: “Paid”, “Draft”. |
+| `CountBadge` | The number or dot at the corner of an item. Give its full name with `label`: “3 unread messages”. |
 
 ## Layout
 

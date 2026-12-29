@@ -107,6 +107,9 @@ icons! {
     /// Klasör.
     /// Folder.
     Folder "folder" "M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2.2 2.5h8.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z",
+    /// Tutup taşıma.
+    /// Holding and moving.
+    Grip "grip" "M9.5 6h.01M14.5 6h.01M9.5 12h.01M14.5 12h.01M9.5 18h.01M14.5 18h.01",
     /// Gizleme.
     /// Hiding.
     Hide "hide" eye!("M4.5 4.5l15 15"),
@@ -128,6 +131,9 @@ icons! {
     /// Öteki işler.
     /// Other actions.
     More "more" "M6 12h.01M12 12h.01M18 12h.01",
+    /// Renk seçme.
+    /// Choosing a color.
+    Palette "palette" "M12 4a8 8 0 1 0 0 16c1.2 0 1.8-.8 1.8-1.6 0-1.4-1-1.5-1-2.6 0-.9.7-1.5 1.6-1.5h2.2A3.4 3.4 0 0 0 20 10.9C20 7 16.4 4 12 4zM8 12.3h.01M9.4 8.4h.01M14 7.8h.01",
     /// Yenileme.
     /// Refreshing.
     Refresh "refresh" "M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15",

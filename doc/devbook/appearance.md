@@ -25,9 +25,9 @@ Parça renk değeri değil, görev adı kullanır.
 | `surface` | Kart, panel ve açılan pencere |
 | `field` | Yazı kutusu |
 | `selected` | Seçili satır |
-| `line` | İnce ayırma çizgisi |
+| `line` | İnce ayırma çizgisi, kartın ve yazı kutusunun çerçevesi |
 | `text`, `muted` | Ana ve ikincil yazı |
-| `control` | Yazı kutusunun ve onay kutusunun çerçevesi |
+| `control` | Onay kutusunun, seçeneğin ve çerçeveli düğmenin çizgisi |
 | `accent`, `on_accent` | Ana düğme, odak ve etkin denetim; üstündeki yazı |
 | `success`, `warning`, `info` | Olumlu sonuç, uyarı ve bilgi |
 | `danger`, `on_danger` | Hata ve silme; üstündeki yazı |
@@ -49,7 +49,7 @@ Yazı tipini tema seçer. Dosyalar `turevia-fonts` ile normal ve yarı kalın h�
 | Turevia Sans | Turevia, Bahar, Kış | TeX Gyre Heros, Helvetica'ya en yakın açık yazı tipi | Noto Kufi Arabic 1.02 |
 | Turevia Serif | Yaz, Güz | Source Serif 4 | Noto Naskh Arabic |
 
-- Dosyalar `tools/fonts/build.py` ile üretilir, elle değiştirilmez. Betik gereken bir harf eksikse dosyayı yazmaz.
+- Dosyalar `cargo xtask fonts` ile üretilir, elle değiştirilmez. Gereken bir harf eksikse dosya yazılmaz.
 - İkisinde de Türkçe, öteki Latin harfli Avrupa dilleri, Arapça ve Farsçanın harfleri ile ₺ bulunur. Bulunmayan harf sistemin yazı tipiyle çizilir.
 - Rakamlar eşit genişliktedir; satır yüksekliği ikisinde aynıdır.
 - Turevia Sans'ın lisansı GUST Font License (LPPL 1.3c) ve Apache License 2.0, Turevia Serif'inki SIL Open Font License 1.1'dir. İki lisans aynı dosyada birleşmez; bu yüzden Turevia Sans'a SIL lisanslı harf eklenmez.

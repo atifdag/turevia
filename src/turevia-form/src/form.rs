@@ -3,7 +3,7 @@
 
 use std::{fmt, mem};
 
-use turevia_locale::{Date, Locale};
+use turevia_locale::{Date, DateTime, Locale, Time};
 use turevia_validation::{Code, Error, Input};
 
 use crate::{Field, File, FileState, Kind, Value, Values};
@@ -471,9 +471,25 @@ impl Form {
     /// The day in the field; `None` if it cannot be read or the field is not a date.
     #[must_use]
     pub fn day(&self, name: &str) -> Option<Date> {
+        match self.value(name) {
+            Some(Value::Date(date)) => Some(date),
+            Some(Value::DateTime(moment)) => Some(moment.date),
+            // Günü seçilmiş, saati daha yazılmamış.
+            // The day is chosen and the time is not written yet.
+            None if matches!(self.field(name).kind, Kind::DateTime(_)) => {
+                self.locale.dates.parse(self.text(name).trim())
+            }
+            _ => None,
+        }
+    }
+
+    /// Alandaki saat; okunamıyorsa veya alanda saat yoksa `None`.
+    /// The time in the field; `None` if it cannot be read or the field has no time.
+    #[must_use]
+    pub fn time(&self, name: &str) -> Option<Time> {
         match self.value(name)? {
-            Value::Date(date) => Some(date),
-            Value::DateTime(moment) => Some(moment.date),
+            Value::Time(time) => Some(time),
+            Value::DateTime(moment) => Some(moment.time),
             _ => None,
         }
     }
@@ -490,6 +506,20 @@ impl Form {
             if let Some(moment) = locale.parse_date_time(self.text(name)) {
                 text += &locale.times.format(moment.time);
             }
+        }
+        self.write(name, text);
+    }
+
+    /// Listeden seçilen saati kutuya yazar. Tarih ve saat alanında gün yazılmamışsa saat yalnız
+    /// başına yazılmaz.
+    /// Writes the time chosen from the list into the box. In a date and time field the time is not
+    /// written by itself when there is no day.
+    pub fn pick_time(&mut self, name: &str, time: Time) {
+        let locale = self.locale;
+        let mut text = locale.times.format(time);
+        if matches!(self.field(name).kind, Kind::DateTime(_)) {
+            let Some(day) = self.day(name) else { return };
+            text = locale.format_date_time(DateTime::new(day, time));
         }
         self.write(name, text);
     }

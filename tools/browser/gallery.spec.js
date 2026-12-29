@@ -128,6 +128,87 @@ test.describe("form", () => {
     await expect(city).toHaveValue("İstanbul");
   });
 
+  test("etiket kutu boşken içindedir, dolunca yukarı çıkar; hata satırı alttakini kaydırmaz", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    const label = page.locator("#job-email-label");
+    // Kutuya göre ölçülür; odak sayfayı kaydırabilir.
+    // Measured from the box; the focus may scroll the page.
+    const place = (one) => one.evaluate((one) =>
+      one.getBoundingClientRect().y - document.querySelector("#job-email").getBoundingClientRect().y);
+    const middle = await place(label);
+    const below = await place(box(page, "password"));
+    await expect(page.locator("#job-phone-label")).toHaveText("Telefon (isteğe bağlı)");
+    await expect(label).toHaveText("E-posta");
+    await type(page, "email", "ada@");
+    await page.keyboard.press("Tab");
+    await expect(note(page, "email")).not.toHaveText("");
+    await expect.poll(async () => middle - (await place(label))).toBeGreaterThan(8);
+    expect(await place(box(page, "password"))).toBeCloseTo(below, 0);
+  });
+
+  test("saat listesi ve takvim birlikte açılır, sayfanın dışına taşmaz", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    await fillPerson(page);
+    const moment = box(page, "meeting");
+    await type(page, "meeting", "251220260930");
+    await expect(moment).toHaveValue("25.12.2026 09:30");
+    const field = moment.locator("xpath=..");
+    await field.getByRole("button", { name: "Tarih seç" }).click();
+    const popup = field.locator(".tv-popup");
+    const { x, y, width, height } = await popup.boundingBox();
+    const screen = page.viewportSize();
+    expect(x >= 0 && y >= 0 && x + width <= screen.width && y + height <= screen.height).toBe(true);
+    const list = popup.getByRole("listbox", { name: "Saat seç" });
+    await expect(list.getByRole("option", { selected: true })).toHaveText("09:30");
+    await popup.getByRole("button", { name: "26 Aralık 2026, Cumartesi" }).click();
+    await expect(moment).toHaveValue("26.12.2026 09:30");
+    await list.getByRole("option", { selected: true }).focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(moment).toHaveValue("26.12.2026 09:45");
+    await expect(moment).toBeFocused();
+    await expect(popup).toBeHidden();
+    await field.getByRole("button", { name: "Tarih seç" }).click();
+    await popup.getByRole("button", { name: "Temizle" }).click();
+    await expect(moment).toHaveValue("");
+  });
+
+  test("iki liste arasında klavye, çift tıklama ve sürüklemeyle taşınır, sırası değişir", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    await fillPerson(page);
+    const teams = page.locator("#job-teams");
+    const [from, to] = [0, 1].map((at) => teams.getByRole("listbox").nth(at));
+    await from.getByRole("option").first().focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Space");
+    await expect(focused(page)).toHaveAttribute("aria-selected", "true");
+    await teams.getByRole("button", { name: "Ekle" }).click();
+    await expect(to.getByRole("option")).toHaveText(["Destek"]);
+    await from.getByRole("option", { name: "Satış" }).dblclick();
+    await expect(to.getByRole("option")).toHaveText(["Destek", "Satış"]);
+    await from.getByRole("option", { name: "Yazılım" }).dragTo(to.getByRole("option", { name: "Satış" }));
+    await expect(to.getByRole("option")).toHaveText(["Destek", "Yazılım", "Satış"]);
+    await to.getByRole("option", { name: "Satış" }).click();
+    await teams.getByRole("button", { name: "Yukarı taşı" }).click();
+    await expect(to.getByRole("option")).toHaveText(["Destek", "Satış", "Yazılım"]);
+    await teams.getByRole("textbox", { name: "Seçilenler: Ara" }).or(teams.getByRole("searchbox", { name: "Seçilenler: Ara" })).fill("yaz");
+    await expect(to.getByRole("option")).toHaveText(["Yazılım"]);
+  });
+
+  test("birkaç seçimde liste açık kalır, seçilenler kutunun altında durur ve temizlenir", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    await fillPerson(page);
+    const languages = page.locator(".tv-field", { has: box(page, "languages") });
+    await box(page, "languages").click();
+    await languages.getByRole("button", { name: "Tümünü seç" }).click();
+    await expect(languages.locator(".tv-tag")).toHaveCount(3);
+    await expect(box(page, "languages")).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await languages.getByRole("button", { name: "Temizle" }).click();
+    await expect(languages.locator(".tv-tag")).toHaveCount(0);
+    await expect(box(page, "languages")).toBeFocused();
+  });
+
   test("üç adım gezilir, gönderilir, özet görünür", async ({ page }) => {
     await open(page, "/hydrate/?lang=tr");
     await fillPerson(page);
@@ -138,7 +219,7 @@ test.describe("form", () => {
     await type(page, "wage", "1234,5");
     await type(page, "languages", "eng");
     await page.keyboard.press("Enter");
-    await page.locator("#job-teams select").first().selectOption({ index: 1 });
+    await page.locator("#job-teams").getByRole("option", { name: "Destek" }).click();
     await page.locator("#job-teams").getByRole("button", { name: "Ekle" }).click();
     await next(page);
     await expect(box(page, "terms")).toBeVisible();
@@ -187,6 +268,70 @@ test.describe("form", () => {
   });
 });
 
+test.describe("geri bildirim", () => {
+  const feedback = (page) => page.locator("#feedback");
+  const press = (page, name) => feedback(page).getByRole("button", { name, exact: true }).click();
+  const shown = (page) => page.locator(".tv-notice");
+
+  test("onay sorulur, iş sürerken kapanmaz, sonucu geri alınabilir", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    const window = page.getByRole("dialog", { name: "Ada Brook silinsin mi?" });
+    await press(page, "Sil");
+    await expect(window.getByRole("button", { name: "Vazgeç" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(window).toBeHidden();
+    await press(page, "Sil");
+    await window.getByRole("button", { name: "Sil", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(window).toBeVisible();
+    await expect(window).toBeHidden();
+    await shown(page).getByRole("button", { name: "Geri al" }).click();
+    await expect(shown(page)).toHaveText(/Başarılı: Ada Brook geri getirildi/);
+  });
+
+  test("pencere odağı ilk alana koyar, içinde tutar ve kapanınca geri verir", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    const opener = feedback(page).getByRole("button", { name: "Kişiyi düzenle" });
+    await opener.press("Enter");
+    await expect(page.locator("#edit-name")).toBeFocused();
+    const window = page.getByRole("dialog", { name: "Kişiyi düzenle" });
+    await expect(window.getByRole("textbox", { name: "Ad soyad" })).toHaveValue("Ada Brook");
+    await window.getByRole("button", { name: "Kapat" }).press("Enter");
+    await expect(window).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test("bildirim süresi dolunca gider, üstündeyken bekler, hata kalır", async ({ page }) => {
+    // Süre gerçekten beklenir: testin yapay saati, sayfanın kapatamayacağı kadar büyük süre
+    // numaraları verir.
+    // The time is really waited for: the artificial clock of the tests gives timer numbers too big
+    // for the page to cancel.
+    await open(page, "/hydrate/?lang=tr");
+    await press(page, "Hata");
+    await press(page, "Bilgi");
+    await expect(shown(page)).toHaveCount(2);
+    await shown(page).nth(1).hover();
+    await page.waitForTimeout(6000);
+    await expect(shown(page)).toHaveCount(2);
+    await page.mouse.move(0, 0);
+    await expect(shown(page)).toHaveCount(1, { timeout: 8000 });
+    await expect(page.getByRole("alert")).toContainText("Sunucuya ulaşılamadı");
+    await shown(page).getByRole("button", { name: "Kapat" }).click();
+    await expect(shown(page)).toHaveCount(0);
+  });
+
+  test("sayı sıfırken görünmez, çoksa kısalır, tam adı okunur", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    const count = page.locator(".tv-count-badge");
+    await expect(count).toHaveText("3");
+    await expect(page.locator(".tv-corner")).toContainText("3 okunmamış ileti");
+    await press(page, "İletiler");
+    await expect(count).toHaveCount(0);
+    await press(page, "Yenile");
+    await expect(count).toHaveText("99+");
+  });
+});
+
 test("program dosyası bir kez indirilir", async ({ page }) => {
   const asked = [];
   page.on("request", (one) => one.url().endsWith(".wasm") && asked.push(one.url()));
@@ -195,14 +340,17 @@ test("program dosyası bir kez indirilir", async ({ page }) => {
 });
 
 test("iki yolda aynı sayfa çıkar", async ({ page }) => {
-  // Öznitelik sırası sayfayı değiştirmez; sayaç da sınamanın kaç kez bastığına bağlıdır.
-  // The order of attributes does not change the page; the counter depends on how many times the
-  // test pressed.
+  // Öznitelik sırası ve stilin sonundaki noktalı virgül sayfayı değiştirmez; sayaç da sınamanın
+  // kaç kez bastığına bağlıdır.
+  // The order of attributes and the semicolon at the end of a style do not change the page; the
+  // counter depends on how many times the test pressed.
   const html = () => root(page).evaluate((start) => {
     const read = (one) => {
       if (one.nodeType === Node.TEXT_NODE) return one.data;
       if (one.nodeType !== Node.ELEMENT_NODE) return "";
-      const about = [...one.attributes].map(({ name, value }) => `${name}=${value}`).sort();
+      const about = [...one.attributes]
+        .map(({ name, value }) => `${name}=${name === "style" ? value.replace(/;$/, "") : value}`)
+        .sort();
       return `\n<${[one.localName, ...about].join(" ")}>${[...one.childNodes].map(read).join("")}`;
     };
     return read(start).replace(/: ?\d+/, "").split("\n");

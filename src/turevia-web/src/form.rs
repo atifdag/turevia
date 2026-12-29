@@ -14,8 +14,9 @@ use web_sys::{HtmlElement, Node};
 use crate::choice::Options;
 use crate::search_list::left;
 use crate::{
-    CalendarButton, Checkbox, Checks, ColorBox, FieldFrame, FilePicker, FilePickerProps, IconView,
-    Radios, Range, SearchChecks, SearchSelect, Select, TextBox, Transfer, use_locale,
+    CalendarButton, CalendarButtonProps, Checkbox, Checks, ColorBox, FieldFrame, FilePicker,
+    FilePickerProps, IconView, Radios, Range, SearchChecks, SearchSelect, Select, TextBox,
+    Transfer, use_locale,
 };
 
 /// `FormView` içindeki form.
@@ -123,6 +124,10 @@ pub fn FormField(
     /// Its label.
     #[prop(into)]
     label: Signal<String>,
+    /// Bütün satırı kaplasın mı? Verilmezse uzun metin, dosya ve çoklu seçim kaplar.
+    /// Should it take the whole row? If it is not given, long text, files and multiple choice do.
+    #[prop(optional)]
+    wide: Option<bool>,
     /// Kutunun altındaki açıklama.
     /// The explanation below the box.
     #[prop(optional, into)]
@@ -190,6 +195,11 @@ pub fn FormField(
     let autocomplete =
         MaybeProp::derive(move || autocomplete.get().or_else(|| usual.map(str::to_owned)));
     let days = kind.days();
+    let required = (!matches!(kind, Kind::Slider(_))).then_some(is_required);
+    let wide = wide.unwrap_or(matches!(
+        kind,
+        Kind::LongText(_) | Kind::Files(..) | Kind::Choices(_)
+    ));
     let (list_id, group) = (format!("{id}-search"), id.clone());
     // Kutu çerçevenin içinde kurulur; dışarıda kurulsaydı kimliğini ve etiketini alamazdı.
     // The box is made inside the frame; made outside, it would not get its identity and label.
@@ -225,7 +235,7 @@ pub fn FormField(
             }
             Widget::Transfer => {
                 let change = move |all: Vec<String>| form.update(|form| form.choose_all(name, all));
-                view! { <Transfer options selected=chosen on_change=change /> }.into_any()
+                view! { <Transfer options selected=chosen on_change=change locked /> }.into_any()
             }
             _ => view! { <Checks options selected=chosen on_toggle=toggle locked /> }.into_any(),
         },
@@ -273,19 +283,25 @@ pub fn FormField(
         }
         Kind::Money(rule) => {
             let symbol = rule.currency().symbol;
-            let unit = MaybeProp::derive(move || Some(unit.get().unwrap_or(symbol.to_owned())));
-            view! { <TextBox value=written on_edit=edit keyboard unit locked /> }.into_any()
+            view! { <TextBox value=written on_edit=edit keyboard sign=symbol unit locked /> }.into_any()
         }
-        _ if days.is_some() => {
+        Kind::Date(_) | Kind::DateTime(_) | Kind::Time(_) => {
             let selected = Signal::derive(move || form.with(|form| form.day(name)));
+            let time = Signal::derive(move || form.with(|form| form.time(name)));
+            let pick_day = move |day| form.update(|form| form.pick_day(name, day));
+            let pick_time = move |time| form.update(|form| form.pick_time(name, time));
+            let button = CalendarButtonProps {
+                selected,
+                limits: days.unwrap_or_default(),
+                on_select: days.map(|_| Callback::new(pick_day)),
+                time,
+                on_time: (!matches!(kind, Kind::Date(_))).then(|| Callback::new(pick_time)),
+                on_clear: Some(Callback::new(move |()| form.update(|form| form.write(name, "")))),
+                disabled: locked,
+            };
             view! {
                 <TextBox value=written on_edit=edit locked>
-                    <CalendarButton
-                        selected
-                        limits=days.unwrap_or_default()
-                        on_select=move |day| form.update(|form| form.pick_day(name, day))
-                        disabled=locked
-                    />
+                    {CalendarButton(button)}
                 </TextBox>
             }
             .into_any()
@@ -309,6 +325,8 @@ pub fn FormField(
     let label = MaybeProp::derive(move || (!is_checkbox).then(|| label.get()));
     view! {
         <div
+            class="tv-cell"
+            class:tv-wide=wide
             on:focusin=move |event| {
                 if came(&event) {
                     form.update(|form| form.enter(name));
@@ -320,7 +338,7 @@ pub fn FormField(
                 }
             }
         >
-            <FieldFrame id label help error=error required=is_required>
+            <FieldFrame id label help error=error required>
                 {field()}
             </FieldFrame>
         </div>
@@ -408,7 +426,7 @@ pub fn FormStep(
 ) -> impl IntoView {
     let Current { form, .. } = current();
     view! {
-        <div class="tv-form" hidden=move || form.with(Form::step) != index>
+        <div class="tv-form tv-step-fields" hidden=move || form.with(Form::step) != index>
             {children()}
         </div>
     }

@@ -1,10 +1,11 @@
 use leptos::prelude::*;
 use turevia_form::Slider;
 use turevia_messages::Words;
+use turevia_theme::Icon;
 use turevia_validation::Input;
 
 use crate::frame::Naming;
-use crate::{TextBox, text, use_locale};
+use crate::{IconView, TextBox, text, use_locale};
 
 /// Sürgü; değeri yanında yazar.
 /// Slider; its value is written next to it.
@@ -93,15 +94,7 @@ pub fn ColorBox(
     locked: Signal<bool>,
 ) -> impl IntoView {
     let choose = text(|w: &Words| w.choose_color);
-    // Tarayıcının renk kutusu boş kalamaz; renk yazılmamışsa örneği gizlenir.
-    // The browser's color box cannot be empty; without a color its sample is hidden.
-    let class = move || {
-        if color.with(Option::is_some) {
-            "tv-swatch"
-        } else {
-            "tv-swatch tv-no-color"
-        }
-    };
+    let sample = move || color.get();
     let color = move || {
         color
             .get()
@@ -110,17 +103,26 @@ pub fn ColorBox(
     };
     view! {
         <TextBox value on_edit label locked left_to_right=true>
-            <input
-                type="color"
-                class=class
-                value=untrack(color)
-                prop:value=color
-                aria-label=move || choose.get()
-                disabled=move || locked.get()
-                on:input=move |event| {
-                    on_edit.run(Input::at_end(event_target_value(&event).to_uppercase()));
-                }
-            />
+            {move || {
+                sample()
+                    .map(|color| {
+                        let style = format!("background:{color}");
+                        view! { <span class="tv-swatch" style=style aria-hidden="true"></span> }
+                    })
+            }}
+            <span class="tv-button tv-quiet tv-only-icon tv-pick-color">
+                <input
+                    type="color"
+                    value=untrack(color)
+                    prop:value=color
+                    aria-label=move || choose.get()
+                    disabled=move || locked.get()
+                    on:input=move |event| {
+                        on_edit.run(Input::at_end(event_target_value(&event).to_uppercase()));
+                    }
+                />
+                <IconView icon=Icon::Palette />
+            </span>
         </TextBox>
     }
 }

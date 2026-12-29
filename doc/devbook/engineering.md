@@ -63,7 +63,7 @@ Aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ort
 
 ## Denetimler
 
-Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır. Windows, macOS ve Linux'ta aynı betik, geliştiricinin kendi bilgisayarında çalışır; bulut hizmeti kullanılmaz.
+Depodaki araçlar Rust ile yazılır ve `cargo xtask` ile çalışır; yalnız tarayıcı testleri, Playwright öyle gerektirdiği için JavaScript'tir. Denetimlerin tek kaynağı `cargo xtask check` komutudur. Windows, macOS ve Linux'ta aynı komut, geliştiricinin kendi bilgisayarında çalışır; bulut hizmeti kullanılmaz.
 
 - Biçim, derleyici uyarıları, testler ve belge üretimi.
 - Kodda belge göndermesi, kanonik belgede iş planı göndermesi bulunmaması.
@@ -73,13 +73,13 @@ Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır. Windows, macOS ve Linu
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.
 - Web parçalarının Chrome, Firefox ve WebKit'te baştan sona test edilmesi, sunucuda ve tarayıcıda aynı HTML'i vermesi. Testler Playwright ile yazılır ve `tools/browser` klasöründedir. `PATH` üzerindeki Chrome ve Firefox kullanılır, bulunmayan indirilir. WebKit, Safari'nin sayfayı çizen bölümüdür ve her zaman indirilir, çünkü Safari testlerle yönetilemez.
 - Masaüstü parçalarının Windows, macOS ve Linux'ta derlenip test edilmesi.
-- Android ve iPhone kitaplıklarının ve örneklerinin derlenmesi, parçaların telefonda veya sanal telefonda test edilmesi. Telefon gerektirdikleri için ayrı komutlardır: `sh tools/check.sh android` ve Mac'te `sh tools/check.sh ios`.
+- Android ve iPhone kitaplıklarının ve örneklerinin derlenmesi, parçaların telefonda veya sanal telefonda test edilmesi. Telefon gerektirdikleri için ayrı komutlardır: `cargo xtask check android` ve Mac'te `cargo xtask check ios`.
 
-Betik sorun yoksa `0`, kurala uymayan bir yer varsa `1`, gereken bir araç eksikse `2` döndürür. Tamamlanamayan denetim geçmiş sayılmaz.
+Kurala uymayan bir yer varsa veya gereken bir araç eksikse komut nedenini yazar ve hata ile biter. Tamamlanamayan denetim geçmiş sayılmaz.
 
 Araçlar `PATH`, `JAVA_HOME`, `ANDROID_HOME` ve `ANDROID_NDK_HOME` üzerinden bulunur. Hangi sürümün kullanılacağını bilgisayarın ortamı belirler; depoya bilgisayara özgü yol, Rust sürümü veya en düşük Rust sürümü yazılmaz. Denetimler `PATH` üzerindeki `cargo` ile çalışır.
 
-Geliştirme Windows, Ubuntu ve macOS'ta yapılır. Betik, araç ve test üçünde de çalışacak biçimde yazılır: dosya yolu kodla birleştirilir, betik `sh` ile çalışır, satır sonu her sistemde `LF` olur, dosya adları yalnız büyük küçük harfle ayrılmaz. Yalnız bir sistemde çalışabilen iş ötekilerde neyin eksik olduğunu söyleyip durur. `cargo xtask tools`, bilgisayarda hangi bölümün çalışılabileceğini ve eksik araçları gösterir; yeni bir araç gerektiren değişiklik onu bu komuta da ekler.
+Geliştirme Windows, Ubuntu ve macOS'ta yapılır. Araç ve test üçünde de çalışacak biçimde yazılır: dosya yolu kodla birleştirilir, satır sonu her sistemde `LF` olur, dosya adları yalnız büyük küçük harfle ayrılmaz. Yalnız bir sistemde çalışabilen iş ötekilerde neyin eksik olduğunu söyleyip durur. `cargo xtask tools`, bilgisayarda hangi bölümün çalışılabileceğini ve eksik araçları gösterir; yeni bir araç gerektiren değişiklik onu bu komuta da ekler.
 
 Doğrulama örnekleri `src/turevia-validation/tests/cases.tsv` dosyasındadır. Rust, tarayıcı, Android ve iPhone testleri aynı dosyayı okur ve aynı sonucu bekler.
 

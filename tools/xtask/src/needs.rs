@@ -4,7 +4,7 @@
 use std::env;
 use std::path::PathBuf;
 
-use crate::{command, read, tool, tool_in};
+use crate::process::{command, read, tool, tool_in};
 
 /// Bölümleri ve eksiklerini yazar.
 /// Writes the sections and what they miss.
@@ -14,6 +14,7 @@ pub fn show() {
         ("desktop", desktop()),
         ("android", android()),
         ("ios", ios()),
+        ("fonts", programs(&["curl"])),
     ] {
         println!("{}", line(section, &missing));
     }
@@ -87,7 +88,7 @@ fn programs(names: &[&str]) -> Vec<String> {
 
 /// Rust'ta kurulu olmayan hedefler.
 /// The targets not installed in Rust.
-fn targets(names: &[&str]) -> Vec<String> {
+pub fn targets(names: &[&str]) -> Vec<String> {
     let root = read(command("rustc").args(["--print", "sysroot"])).unwrap_or_default();
     let all = PathBuf::from(root.trim()).join("lib/rustlib");
     let absent = names

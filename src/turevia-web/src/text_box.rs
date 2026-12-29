@@ -68,10 +68,14 @@ pub fn TextBox(
     /// What the browser fills in by itself: `email`, `given-name`, `new-password`.
     #[prop(optional, into)]
     autocomplete: MaybeProp<String>,
-    /// Yazının yanında duran birim, örneğin `₺`.
-    /// The unit next to the text, for example `₺`.
+    /// Yazının sonunda duran birim, örneğin `%`.
+    /// The unit at the end of the text, for example `%`.
     #[prop(optional, into)]
     unit: MaybeProp<String>,
+    /// Yazının başında duran işaret, örneğin `₺`.
+    /// The sign at the start of the text, for example `₺`.
+    #[prop(optional, into)]
+    sign: MaybeProp<String>,
     /// Okunur ama değiştirilemez mi?
     /// Can it be read but not changed?
     #[prop(optional, into)]
@@ -110,6 +114,7 @@ pub fn TextBox(
                 rows="4"
                 id=naming.id()
                 dir=direction
+                placeholder=move || naming.placeholder()
                 prop:value=move || value.get()
                 readonly=move || locked.get()
                 autocomplete=move || autocomplete.get()
@@ -137,6 +142,7 @@ pub fn TextBox(
                 }
                 id=naming.id()
                 dir=direction
+                placeholder=move || naming.placeholder()
                 value=value.get_untracked()
                 prop:value=move || value.get()
                 readonly=move || locked.get()
@@ -167,7 +173,8 @@ pub fn TextBox(
         view! { <IconButton icon=Signal::derive(icon) label on_press=move || shown.update(|on| *on = !*on) /> }
     });
     view! {
-        <div class="tv-box" class:tv-wrong-box=move || naming.invalid().is_some()>
+        <div class="tv-box">
+            {move || sign.get().map(|sign| view! { <span class="tv-unit">{sign}</span> })}
             {field}
             {move || unit.get().map(|unit| view! { <span class="tv-unit">{unit}</span> })}
             {reveal}

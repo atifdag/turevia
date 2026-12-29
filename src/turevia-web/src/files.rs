@@ -1,11 +1,13 @@
 use leptos::html::Input as InputTag;
 use leptos::prelude::*;
 use turevia_form::{File, FileState};
+use turevia_locale::Locale;
 use turevia_messages::Words;
 use turevia_theme::Icon;
 use web_sys::{DragEvent, FileList};
 
 use crate::frame::Naming;
+use crate::status::{Line, percent};
 use crate::{IconButton, IconView, text, use_locale};
 
 /// Dosya seçme düğmesi, bırakma alanı ve seçilenlerin listesi. Dosyaları uygulama gönderir.
@@ -78,8 +80,19 @@ pub fn FilePicker(
         };
         let state = move || file.with(|file| file.as_ref().map(|file| file.state));
         view! {
-            <li class="tv-file">
-                <IconView icon=Icon::File />
+            <li
+                class="tv-file"
+                class:tv-failed=move || state() == Some(FileState::Failed)
+                class:tv-done=move || state() == Some(FileState::Done)
+            >
+                {move || {
+                    let icon = match state() {
+                        Some(FileState::Done) => Icon::Success,
+                        Some(FileState::Failed) => Icon::Error,
+                        _ => Icon::File,
+                    };
+                    view! { <IconView icon /> }
+                }}
                 <span class="tv-file-name">
                     <bdi>{move || file.with(|file| file.as_ref().map(|file| file.name.clone()))}</bdi>
                     <small>
@@ -87,22 +100,11 @@ pub fn FilePicker(
                             let locale = locale.get();
                             let size = file.with(|file| file.as_ref().map(|file| file.size));
                             size.map(|size| locale.numbers.format_bytes(size))
-                        }} " · " {move || state().map(|state| told(state, Words::of(&locale.get())))}
+                        }}
                     </small>
-                    {move || match state() {
-                        Some(FileState::Sending(part)) => {
-                            Some(
-                                view! {
-                                    <progress
-                                        max="100"
-                                        value=part.to_string()
-                                        aria-label=named(|w| w.upload)
-                                    ></progress>
-                                },
-                            )
-                        }
-                        _ => None,
-                    }}
+                </span>
+                <span class="tv-file-state">
+                    {move || state().map(|state| told(state, &locale.get()))}
                 </span>
                 {move || {
                     let failed = state() == Some(FileState::Failed);
@@ -119,7 +121,7 @@ pub fn FilePicker(
                         })
                 }}
                 <IconButton
-                    icon=Icon::Delete
+                    icon=Icon::Close
                     label=named(|w| w.remove)
                     on_press=move || {
                         if !locked.get_untracked() {
@@ -130,6 +132,16 @@ pub fn FilePicker(
                         }
                     }
                 />
+                {move || match state() {
+                    Some(FileState::Sending(part)) => {
+                        Some(
+                            view! {
+                                <Line label=named(|w| w.upload) value=Some(part) />
+                            },
+                        )
+                    }
+                    _ => None,
+                }}
             </li>
         }
     };
@@ -149,6 +161,8 @@ pub fn FilePicker(
             }
         >
             <div class="tv-files-top">
+                <IconView icon=Icon::Upload />
+                <span class="tv-drop">{move || drop.get()}</span>
                 <label class="tv-button tv-secondary">
                     <input
                         node_ref=node
@@ -183,10 +197,8 @@ pub fn FilePicker(
                             input.set_value("");
                         }
                     />
-                    <IconView icon=Icon::Upload />
                     <span id=naming.id().map(|id| format!("{id}-choose"))>{move || choose.get()}</span>
                 </label>
-                <span class="tv-drop">{move || drop.get()}</span>
             </div>
             <ul class="tv-file-list" aria-label=text(|w: &Words| w.chosen)>
                 <For
@@ -199,10 +211,11 @@ pub fn FilePicker(
     }
 }
 
-fn told(state: FileState, words: &Words) -> String {
+fn told(state: FileState, locale: &Locale) -> String {
+    let words = Words::of(locale);
     match state {
         FileState::Waiting => words.waiting.to_owned(),
-        FileState::Sending(part) => format!("{part}%"),
+        FileState::Sending(part) => percent(part, locale),
         FileState::Done => words.uploaded.to_owned(),
         FileState::Failed => words.failed.to_owned(),
     }

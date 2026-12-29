@@ -56,6 +56,32 @@ Her parça, bulunduğu her platformda bu koşulları sağlar:
 | İlerleme çizgisi, dönen simge, yüklenirken görünen taslak | Her yerde |
 | Durum rozeti, sayı ve nokta rozeti, boş liste açıklaması | Her yerde |
 
+| Durum | Kullanılan parça |
+| --- | --- |
+| Sonucu ağır bir iş başlatılacak | Onay penceresi |
+| İş bitti | Bildirim |
+| Sorun sürüyor ve ekranı etkiliyor | Uyarı şeridi |
+| Bir alan yanlış dolduruldu | Alanın altındaki hata |
+| Liste ilk kez yükleniyor | Yüklenirken görünen taslak |
+| Liste boş | Boş liste açıklaması ve yapılabilecek iş |
+
+Beş tür vardır: sade, bilgi, başarı, uyarı ve hata. Tür, renkten başka simgeyle de belli olur; ekran okuyucu türün adını da okur.
+
+| Parça | Davranışı |
+| --- | --- |
+| Bildirim | Sağ alt köşede durur, sağdan sola dilde de; dar ekranda ortalanır. En çok beşi görünür, yer kalmayınca en eskisi kapanır, hatalar kapanmaz; yer açılmazsa yenisi sırasını bekler. Düğmesizi 5, düğmelisi 10 saniye durur; fare üstündeyken ve odak içindeyken süre işlemez. Hata, kullanıcı kapatana kadar kalır. En çok bir düğmesi olur. |
+| Uyarı şeridi | Sorun bitene kadar kalır. Çözüm düğmesi varsa sonunda durur. |
+| Pencere | Açıkken arkası kullanılamaz, Tab pencerede kalır. Esc ve çarpı kapatır, dışına basmak kapatmaz. Kapanınca odak açan öğeye döner. İş sürerken kapanmaz. |
+| Onay penceresi | Başlığı işi ve kaydı söyler, düğmesi işin adını taşır; “Evet” ve “Hayır” yazılmaz. Açılınca odak “Vazgeç”tedir. |
+| İlerleme çizgisi | İşin adını ve yüzdesini yazar. Süresi bilinmiyorsa çizgi hareket eder, yüzde yazmaz. |
+| Dönen simge | Yanında yapılan işin adı yazar. 0,3 saniyeden kısa işte görünmez. |
+| Taslak | Gelecek satırların yerini tutar; ekran okuyucu satırları değil yalnız “Yükleniyor” sözünü okur. |
+| Durum rozeti | Durumu bir iki sözcükle yazar. |
+| Sayı ve nokta rozeti | Öğenin köşesinde durur. Sayı sıfırken görünmez, 99'dan büyükse “99+” yazar. Ekran okuyucu “3 okunmamış ileti” gibi tam adını okur. |
+| Boş liste açıklaması | Ne olmadığını ve ne yapılabileceğini yazar. |
+
+Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
+
 ### Veri
 
 | Parça | Bulunduğu yer |
@@ -116,18 +142,21 @@ Alan çerçevesi ve kutular tek başına da kullanılır. Forma bağlı alan, [a
 
 | Parça | Davranışı |
 | --- | --- |
-| Alan çerçevesi | Etiketi, açıklamayı ve hatayı kutuya bağlar. Hata, açıklamanın yerini alır; simgesi vardır. Açıklamanın bir satırlık yeri hep ayrılmıştır; hata çıkınca alttaki düğme kaymaz. Zorunlu alan “Zorunlu” sözüyle belli olur. |
-| Metin kutusu | Etiketi kutu doluyken de görünür. Bilginin türüne uygun ekran klavyesini açar. Yazılan düzeltilince imleç aynı iki karakterin arasında kalır. Parolanın yanında göster ve gizle düğmesi bulunur. Paranın birimi kutunun içinde yazar. |
-| Tarih kutusu | Yazılabilir; yanındaki düğme takvimi açar. Gün seçilince takvim kapanır ve odak kutuya döner. Tarih ve saatte yazılmış saat korunur, saat yoksa uydurulmaz. |
-| Takvim | Tab bir kez durur, tuşlar [form davranışına](form.md#listeler-takvim-ve-sürgü) uyar. Bugün, seçili gün ve seçilemeyen gün renkten başka bir işaretle de ayrılır. Komşu ayın günleri soluk yazılır. |
+| Alan çerçevesi | Etiketi, açıklamayı ve hatayı kutuya bağlar. Yazı ve seçim kutusunun etiketi kutunun içindedir: boşken ortada durur, kutuya geçilince veya kutu dolunca küçülüp yukarı çıkar. Kutusu olmayan parçaların etiketi üstlerinde durur. Zorunlu olmayan alanın etiketinde “isteğe bağlı” yazar, zorunlu alana ayrıca işaret konmaz. Hata, açıklamanın yerini alır; kutunun çerçevesi ve etiketi de kırmızı olur. Tek satırlık hata satır arasındaki boşluğa sığar, alttaki düğme kaymaz. |
+| Alanların dizilişi | Alanlar genişliğe göre bir ile dört eşit sütuna dizilir; uzun metin, dosya ve çoklu seçim bütün satırı kaplar. Tab sırası okuma sırasıdır. Düğmeler sonda durur, asıl iş en sondadır. |
+| Metin kutusu | Bilginin türüne uygun ekran klavyesini açar. Yazılan düzeltilince imleç aynı iki karakterin arasında kalır. Parolanın yanında göster ve gizle düğmesi bulunur. Paranın birimi kutunun başında yazar; sayı ve para sona yaslanır. |
+| Tarih ve saat kutusu | Yazılabilir; yanındaki düğme takvimi, saat listesini veya ikisini birden açar. Seçince pencere kapanır ve odak kutuya döner; tarih ve saat birlikte seçilirken pencere saat seçilince kapanır. Yazılmış saat korunur, saat yoksa uydurulmaz. |
+| Takvim | Tab bir kez durur, tuşlar [form davranışına](form.md#listeler-takvim-ve-sürgü) uyar. Bugün, seçili gün ve seçilemeyen gün renkten başka bir işaretle de ayrılır. Komşu ayın günleri soluk yazılır. Altında “Temizle” ve “Bugün” düğmeleri durur. |
+| Saat listesi | Saatler on beş dakika arayla dizilir, aradaki dakikalar elle yazılır. Seçili saatten, yoksa şimdiki saatten başlar. |
 | Onay kutusu, açma kapama | Etikete dokununca ve boşluk tuşuyla değişir. |
-| Tek seçim, onay listesi | Seçeneklerin hepsi görünür. Tek seçimde Tab bir kez durur, oklar seçer. |
+| Tek seçim, onay listesi | Seçeneklerin hepsi görünür ve yan yana dizilir. Tek seçimde Tab bir kez durur, oklar seçer. |
 | Seçim listesi | Kapalıyken seçileni, seçim yoksa “Seçin” yazar. |
-| Aranan liste | Yazınca daralır. Çoklu seçimde liste açık kalır; seçilenler kutunun üstünde durur ve tek tek kaldırılır. Sonuç yoksa bunu söyler. |
-| İki liste arasında taşıma | Seçenekler ve seçilenler ayrı listededir; “Ekle” ve “Kaldır” düğmeleri taşır. |
+| Aranan liste | Yazınca daralır. Çoklu seçimde liste açık kalır; seçilenler kutunun altında durur ve tek tek veya “Temizle” ile hep birlikte kaldırılır. Listenin altındaki “Tümünü seç” görünen seçenekleri ekler. Sonuç yoksa bunu söyler. |
+| İki liste arasında taşıma | Seçenekler ve seçilenler ayrı karttadır. Her kartta arama kutusu, hepsini işaretleyen kutu ve işaretli sayısı bulunur. İşaretlenenler ortadaki düğmelerle, çift tıklayarak veya sürükleyerek taşınır; seçilenlerin sırası yukarı ve aşağı düğmesiyle de değişir. |
+| Açılan pencere | Takvim, saat ve seçenek listesi kutunun altında, yer yoksa üstünde açılır; içinde durduğu kart veya pencere onu kesmez. |
 | Sürgü | Değeri yanında yazar. |
-| Renk seçici | Rengin yazısı ve örneği birlikte durur; ikisi de değiştirilebilir. Renk yazılmamışsa örnek boştur. |
-| Dosya seçme | Düğmeyle seçilir; bilgisayarda ve web'de alana da bırakılır. Her dosyanın adı, boyutu ve durumu yazar; dosya kaldırılır, gönderilemeyen yeniden denenir. |
+| Renk seçici | Kutunun başında rengin örneği, sonunda seçme düğmesi durur; renk yazılarak da değiştirilir. Renk yazılmamışsa örnek görünmez. |
+| Dosya seçme | Düğmeyle seçilir; bilgisayarda ve web'de alana da bırakılır, dosya üstündeyken alan belirginleşir. Her dosyanın adı, boyutu ve durumu yazar; dosya kaldırılır, gönderilemeyen yeniden denenir. |
 | Adımlar | Bulunulan, biten ve kalan adım renkten başka numara veya işaretle de ayrılır. |
 | Salt okunur bölüm | Etiket ve değerleri gösterir; boş değere “Boş” yazar. |
 

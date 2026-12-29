@@ -1,9 +1,8 @@
 use leptos::context::Provider;
 use leptos::prelude::*;
 use turevia_messages::Words;
-use turevia_theme::Icon;
 
-use crate::{IconView, text};
+use crate::text;
 
 /// Alan çerçevesinin, içindeki kutuya verdiği bilgi.
 /// What the field frame gives to the box inside it.
@@ -45,6 +44,14 @@ impl Naming {
         self.label.get()
     }
 
+    /// Kutu boşken içinde görünen yazı. Çerçevede etiket kutunun içinde durduğu için yalnız
+    /// çerçevesiz kutuda adı görünür; boş kalmaması, kutunun boş olduğunu stile bildirir.
+    /// The text seen in the box while it is empty. In a frame the label sits inside the box, so
+    /// only a box without a frame shows its name; not being empty tells the style that the box is.
+    pub(crate) fn placeholder(self) -> String {
+        self.label.get().unwrap_or_else(|| " ".to_owned())
+    }
+
     /// Yazı kutusu olmayan parçaların adı; `label for` onlara bağlanmaz.
     /// The name of parts that are not a text box; `label for` does not attach to them.
     pub(crate) fn labelled_by(self) -> Option<String> {
@@ -84,10 +91,10 @@ pub fn FieldFrame(
     /// The error sentence; if there is one it takes the place of the explanation.
     #[prop(optional, into)]
     error: MaybeProp<String>,
-    /// Alan zorunlu mu?
-    /// Is the field required?
+    /// Alan zorunlu mu? `false` verilirse etiketin yanında “isteğe bağlı” yazar.
+    /// Is the field required? If `false` is given, “optional” is written next to the label.
     #[prop(optional, into)]
-    required: Signal<bool>,
+    required: MaybeProp<bool>,
     /// Kutu.
     /// The box.
     children: Children,
@@ -96,12 +103,12 @@ pub fn FieldFrame(
         id: StoredValue::new(id.clone()),
         noted: Signal::derive(move || error.get().or_else(|| help.get()).is_some()),
         wrong: Signal::derive(move || error.get().is_some()),
-        required,
+        required: Signal::derive(move || required.get() == Some(true)),
     };
     let (box_id, label_id, note_id) = (id.clone(), format!("{id}-label"), format!("{id}-note"));
-    let word = text(|w: &Words| w.required);
+    let word = text(|w: &Words| w.optional);
     view! {
-        <div class="tv-field">
+        <div class="tv-field" class:tv-wrong=move || error.get().is_some()>
             {move || {
                 label
                     .get()
@@ -110,23 +117,20 @@ pub fn FieldFrame(
                             <label class="tv-label" id=label_id.clone() for=box_id.clone()>
                                 <span dir="auto">{label}</span>
                                 {move || {
-                                    required
-                                        .get()
-                                        .then(|| {
-                                            view! {
-                                                <span class="tv-required" aria-hidden="true">
-                                                    {move || word.get()}
-                                                </span>
-                                            }
-                                        })
+                                    let optional = required.get() == Some(false);
+                                    optional.then(|| view! { <span>" (" {word.get()} ")"</span> })
                                 }}
                             </label>
                         }
                     })
             }}
             <Provider value=frame>{children()}</Provider>
-            <p class="tv-note" id=note_id class:tv-wrong=move || error.get().is_some() aria-live="polite">
-                {move || error.get().map(|_| view! { <IconView icon=Icon::Error /> })}
+            <p
+                class="tv-note"
+                class:tv-in-gap=move || help.get().is_none()
+                id=note_id
+                aria-live="polite"
+            >
                 <span dir="auto">{move || error.get().or_else(|| help.get())}</span>
             </p>
         </div>

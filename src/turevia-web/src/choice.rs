@@ -4,11 +4,10 @@ use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use turevia_locale::{Direction, Locale};
 use turevia_messages::Words;
-use turevia_theme::Icon;
-use web_sys::{Element, EventTarget, HtmlElement, HtmlOptionElement};
+use web_sys::{Element, EventTarget, HtmlElement};
 
 use crate::frame::Naming;
-use crate::{Button, text, use_locale};
+use crate::{text, use_locale};
 
 /// Seçeneklerin kısa adı ve ekrandaki yazısı.
 /// The short name of each option and its text on the screen.
@@ -94,7 +93,6 @@ pub fn Checkbox(
     locked: Signal<bool>,
 ) -> impl IntoView {
     let naming = Naming::new(MaybeProp::default());
-    let required = text(|w: &Words| w.required);
     view! {
         <label class="tv-check">
             <input
@@ -111,17 +109,6 @@ pub fn Checkbox(
                 on:change=move |event| on_change.run(event_target_checked(&event))
             />
             <span dir="auto">{move || label.get()}</span>
-            {move || {
-                naming
-                    .required()
-                    .map(|_| {
-                        view! {
-                            <span class="tv-required" aria-hidden="true">
-                                {move || required.get()}
-                            </span>
-                        }
-                    })
-            }}
         </label>
     }
 }
@@ -230,6 +217,7 @@ pub fn Checks(
             <label class="tv-check">
                 <input
                     type="checkbox"
+                    class="tv-tick"
                     checked=checked
                     prop:checked=checked
                     on:click=move |event| keep(&event, locked)
@@ -297,7 +285,7 @@ pub fn Select(
         put(selected.get());
     });
     view! {
-        <div class="tv-box tv-select" class:tv-wrong-box=move || naming.invalid().is_some()>
+        <div class="tv-box">
             <select
                 node_ref=node
                 id=naming.id()
@@ -332,96 +320,4 @@ pub fn Select(
             </select>
         </div>
     }
-}
-
-/// Seçenekleri iki liste arasında taşıtır.
-/// Lets options be moved between two lists.
-#[component]
-pub fn Transfer(
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
-    /// The name read by the screen reader when used outside a frame.
-    #[prop(optional, into)]
-    label: MaybeProp<String>,
-    /// Seçenekler.
-    /// The options.
-    #[prop(into)]
-    options: Signal<Options>,
-    /// Seçilenlerin kısa adları.
-    /// The short names of the chosen ones.
-    #[prop(into)]
-    selected: Signal<Vec<String>>,
-    /// Seçilenler değişince yapılacak iş; yeni listeyi alır.
-    /// What to do when the chosen ones change; takes the new list.
-    #[prop(into)]
-    on_change: Callback<Vec<String>>,
-) -> impl IntoView {
-    let naming = Naming::new(label);
-    let (from, to) = (NodeRef::<SelectTag>::new(), NodeRef::<SelectTag>::new());
-    let side = move |chosen: bool| {
-        move || {
-            let selected = selected.get();
-            let options = options.get().into_iter();
-            options
-                .filter(|(id, _)| selected.contains(id) == chosen)
-                .map(|(id, label)| view! { <option value=id>{label}</option> })
-                .collect_view()
-        }
-    };
-    let add = move || {
-        let mut all = selected.get_untracked();
-        all.extend(marked(from));
-        on_change.run(all);
-    };
-    let remove = move || {
-        let out = marked(to);
-        let mut all = selected.get_untracked();
-        all.retain(|id| !out.contains(id));
-        on_change.run(all);
-    };
-    let list = move |node, chosen: bool, name: Signal<String>, act: Callback<()>| {
-        view! {
-            <label class="tv-side">
-                <span class="tv-label">{move || name.get()}</span>
-                <select
-                    multiple
-                    size="6"
-                    class="tv-many"
-                    node_ref=node
-                    on:dblclick=move |_| act.run(())
-                >
-                    {side(chosen)}
-                </select>
-            </label>
-        }
-    };
-    view! {
-        <div
-            class="tv-transfer"
-            role="group"
-            id=naming.id()
-            aria-label=move || naming.label()
-            aria-labelledby=move || naming.labelled_by()
-            aria-describedby=move || naming.described_by()
-        >
-            {list(from, false, text(|w: &Words| w.options), Callback::new(move |()| add()))}
-            <div class="tv-moves">
-                <Button label=text(|w: &Words| w.add) icon=Icon::ChevronEnd on_press=add />
-                <Button label=text(|w: &Words| w.remove) icon=Icon::ChevronStart on_press=remove />
-            </div>
-            {list(to, true, text(|w: &Words| w.chosen), Callback::new(move |()| remove()))}
-        </div>
-    }
-}
-
-/// Listede işaretlenen satırların kısa adları.
-/// The short names of the rows marked in the list.
-fn marked(node: NodeRef<SelectTag>) -> Vec<String> {
-    let Some(node) = node.get_untracked() else {
-        return Vec::new();
-    };
-    let rows = node.selected_options();
-    (0..rows.length())
-        .filter_map(|at| rows.item(at)?.dyn_into::<HtmlOptionElement>().ok())
-        .map(|row| row.value())
-        .collect()
 }

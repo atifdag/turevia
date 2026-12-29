@@ -1,0 +1,282 @@
+//! Denetimlerin tek kaynağı. Her bilgisayarda aynı denetimler çalışır.
+//! The single source of the checks. The same checks run on every computer.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use crate::demo::iphone;
+use crate::needs::targets;
+use crate::process::{Outcome, cargo, command, package, read, root, run, tool};
+use crate::rules;
+
+const WASM: &str = "wasm32-unknown-unknown";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Check {
+    Licenses,
+    Comments,
+    Lint,
+    Test,
+    Features,
+    Web,
+    Android,
+    Ios,
+}
+
+impl Check {
+    /// Telefon gerektirmeyenler, kısa sürenden uzun sürene.
+    /// The ones that need no phone, from the shortest to the longest.
+    pub const WITHOUT_PHONE: [Self; 6] = [
+        Self::Licenses,
+        Self::Comments,
+        Self::Lint,
+        Self::Test,
+        Self::Features,
+        Self::Web,
+    ];
+
+    pub fn named(name: &str) -> Option<Self> {
+        Some(match name {
+            "licenses" => Self::Licenses,
+            "comments" => Self::Comments,
+            "lint" => Self::Lint,
+            "test" => Self::Test,
+            "features" => Self::Features,
+            "web" => Self::Web,
+            "android" => Self::Android,
+            "ios" => Self::Ios,
+            _ => return None,
+        })
+    }
+
+    pub fn run(self) -> Outcome {
+        match self {
+            Self::Licenses => licenses(),
+            Self::Comments => rules::comments(),
+            Self::Lint => lint(),
+            Self::Test => test(),
+            Self::Features => features(),
+            Self::Web => web(),
+            Self::Android => android(),
+            Self::Ios => ios(),
+        }
+    }
+}
+
+fn text(path: &Path) -> Result<String, String> {
+    fs::read_to_string(path).map_err(|error| format!("{} okunamadı: {error}", path.display()))
+}
+
+/// Klasördeki dosya ve klasörler, ada göre sıralı.
+/// The files and folders in a folder, sorted by name.
+fn entries(folder: &Path) -> Result<Vec<PathBuf>, String> {
+    let problem = |error| format!("{} okunamadı: {error}", folder.display());
+    let entries = fs::read_dir(folder).map_err(problem)?;
+    let mut entries: Vec<PathBuf> = entries.flatten().map(|entry| entry.path()).collect();
+    entries.sort();
+    Ok(entries)
+}
+
+fn licenses() -> Outcome {
+    println!("> lisans metinleri");
+    for package in entries(&root().join("src"))? {
+        if !package.join("Cargo.toml").is_file() {
+            continue;
+        }
+        for file in ["LICENSE-MIT", "LICENSE-APACHE"] {
+            if text(&package.join(file))? != text(&root().join(file))? {
+                return Err(format!(
+                    "{} depodakiyle aynı değil",
+                    package.join(file).display()
+                ));
+            }
+        }
+    }
+    for font in entries(&root().join("src/turevia-fonts/fonts"))? {
+        let name = font.to_string_lossy();
+        if let Some(family) = name.strip_suffix("-Regular.ttf")
+            && text(Path::new(&format!("{family}-LICENSE.txt")))?.is_empty()
+        {
+            return Err(format!("{name} lisans metni yok"));
+        }
+    }
+    Ok(())
+}
+
+fn lint() -> Outcome {
+    run(command("cargo").args(["fmt", "--all", "--", "--check"]))?;
+    let strict = ["--", "-D", "warnings"];
+    let all = "clippy --workspace --exclude gallery-web --all-targets --all-features";
+    run(cargo(all).args(strict))?;
+    let doc = "doc --workspace --exclude gallery-web --all-features --no-deps";
+    run(cargo(doc).env("RUSTDOCFLAGS", "-D warnings"))
+}
+
+fn test() -> Outcome {
+    rules::book()?;
+    run(&mut cargo(
+        "test --workspace --exclude gallery-web --all-features",
+    ))
+}
+
+fn features() -> Outcome {
+    let alone = "check -p turevia --no-default-features";
+    run(&mut cargo(alone))?;
+    for feature in [
+        "locale",
+        "validation",
+        "form",
+        "messages",
+        "theme",
+        "desktop",
+    ] {
+        run(cargo(alone).args(["--features", feature]))?;
+    }
+    let missing = targets(&[WASM]);
+    if !missing.is_empty() {
+        return Err(format!("Eksik: {}", missing.join(", ")));
+    }
+    let rules = "check -p turevia --features form,messages,theme --target";
+    run(cargo(rules).arg(WASM))?;
+    for mode in ["leptos/csr", "leptos/hydrate"] {
+        run(cargo("check -p turevia-web --features").args([mode, "--target", WASM]))?;
+    }
+
+    let tree = "tree -p turevia --no-default-features --features form,messages,theme \
+                -e normal --prefix none";
+    let foreign = foreign(&read(&mut cargo(tree))?);
+    if foreign.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "Kural ve görünüm paketleri başka üreticinin paketini kullanamaz:\n{foreign}"
+    ))
+}
+
+/// `cargo tree` çıktısında Turevia'ya ait olmayan paketler.
+/// The packages in the `cargo tree` output that do not belong to Turevia.
+fn foreign(tree: &str) -> String {
+    let packages = tree.lines().filter(|line| {
+        let name = line.split(' ').next().unwrap_or_default();
+        !name.is_empty() && name != "turevia" && !name.starts_with("turevia-")
+    });
+    packages.collect::<Vec<_>>().join("\n")
+}
+
+/// Örnek uygulamanın iki sayfasını derler ve gerçek tarayıcıda sınar.
+/// Builds the two pages of the example app and tests them in a real browser.
+fn web() -> Outcome {
+    let (trunk, node, npm) = (tool("trunk")?, tool("node")?, tool("npm")?);
+    let modules = PathBuf::from(read(command(npm).args(["root", "--global"]))?.trim());
+    let playwright = modules.join("playwright/cli.js");
+    if !playwright.is_file() {
+        return Err(
+            "Eksik: Playwright; şu komutla kurulur: npm install --global playwright".to_owned(),
+        );
+    }
+    let pages = root().join("target/gallery");
+    for mode in ["csr", "hydrate"] {
+        let lint = "clippy -p gallery-web --features";
+        run(cargo(lint).args([mode, "--target", WASM, "--", "-D", "warnings"]))?;
+        run(command(&trunk)
+            .args(["--skip-version-check", "--config"])
+            .args(["examples/gallery/web/Trunk.toml", "build", "--features"])
+            .args([mode, "--dist"])
+            .arg(pages.join(mode)))?;
+    }
+    run(&mut cargo("build -p gallery-web --features ssr"))?;
+    let server = format!("target/debug/gallery-web{}", std::env::consts::EXE_SUFFIX);
+
+    // Bilgisayarda olmayan tarayıcılar indirilir; başka projelerin indirdikleri silinmez.
+    // Browsers missing from the computer are downloaded; those of other projects are not deleted.
+    let list = "require('./tools/browser/browsers.cjs').missing.join(' ')";
+    let missing = read(command(&node).args(["-p", list]))?;
+    run(command(&node)
+        .env("PLAYWRIGHT_SKIP_BROWSER_GC", "1")
+        .arg(&playwright)
+        .args(["install", "--no-shell"])
+        .args(missing.split_whitespace()))?;
+    run(command(&node)
+        .env("PAGES", &pages)
+        .env("SERVER", root().join(server))
+        .env("NODE_PATH", &modules)
+        .arg(&playwright)
+        .args(["test", "--config", "tools/browser/playwright.config.js"]))
+}
+
+/// Kitaptaki her Kotlin örneğini ayrı dosyaya yazar.
+/// Writes every Kotlin example in the book into its own file.
+fn kotlin_book(folder: &Path) -> Outcome {
+    let problem = |error| format!("{} yazılamadı: {error}", folder.display());
+    fs::create_dir_all(folder).map_err(problem)?;
+    let is_kotlin = |file: &PathBuf| file.extension().is_some_and(|ending| ending == "kt");
+    for old in entries(folder)?.into_iter().filter(is_kotlin) {
+        fs::remove_file(old).map_err(problem)?;
+    }
+    for shared in entries(&root().join("tools/book"))?
+        .into_iter()
+        .filter(is_kotlin)
+    {
+        let name = shared.file_name().unwrap_or_default();
+        fs::copy(&shared, folder.join(name)).map_err(problem)?;
+    }
+    let pages = rules::pages("tr")?;
+    let examples = pages
+        .iter()
+        .flat_map(|(_, page)| rules::blocks(page, &["kotlin"]));
+    for (number, example) in (1..).zip(examples) {
+        let code = example.split_once('\n').map_or("", |(_, code)| code);
+        fs::write(
+            folder.join(format!("Example{number}.kt")),
+            format!("{code}\n"),
+        )
+        .map_err(problem)?;
+    }
+    Ok(())
+}
+
+/// Örnek uygulamayı derler, parçaları bağlı telefonda veya sanal telefonda sınar.
+/// Builds the example app and tests the parts on a connected phone or an emulator.
+fn android() -> Outcome {
+    let (gradle, adb) = (tool("gradle")?, tool("adb")?);
+    if !std::env::var_os("ANDROID_HOME").is_some_and(|home| Path::new(&home).is_dir()) {
+        return Err("Eksik: ANDROID_HOME klasörü".to_owned());
+    }
+    if !read(command(adb).arg("get-state")).is_ok_and(|state| state.trim() == "device") {
+        return Err("Eksik: bağlı bir Android telefonu veya açık bir sanal telefon".to_owned());
+    }
+    run(package("gallery-mobile").args(["--example", "phone", "--", "android"]))?;
+    let folder = root().join("target/android");
+    kotlin_book(&folder.join("book"))?;
+    run(command(gradle)
+        .current_dir(root().join("examples/gallery/android"))
+        .args(["--console=plain", "--quiet", "--project-cache-dir"])
+        .arg(folder.join("cache"))
+        .arg("-Pturevia.book=../../../target/android/book")
+        .args(["assembleDebug", ":turevia:connectedDebugAndroidTest"]))
+}
+
+/// Örnek uygulamayı sanal iPhone'da derler ve sınar. Yalnız Mac'te çalışır.
+/// Builds and tests the example app on an iPhone simulator. It runs only on a Mac.
+fn ios() -> Outcome {
+    let (xcodebuild, xcrun) = (tool("xcodebuild")?, tool("xcrun")?);
+    let phones = read(command(xcrun).args(["simctl", "list", "devices", "available"]))?;
+    let phone = iphone(&phones).ok_or("Eksik: sanal iPhone")?;
+    run(package("gallery-mobile").args(["--example", "phone", "--", "ios"]))?;
+    run(command(xcodebuild)
+        .args(["test", "-quiet", "-scheme", "Gallery"])
+        .args(["-project", "examples/gallery/ios/Gallery.xcodeproj"])
+        .args(["-derivedDataPath", "target/ios", "-destination"])
+        .arg(format!("id={phone}")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn packages_of_others_are_told_apart() {
+        let tree = "turevia v0.1.0 (src)\nturevia-form v0.1.0 (src)\n\nserde v1.0.0\n";
+        assert_eq!(foreign(tree), "serde v1.0.0");
+    }
+}

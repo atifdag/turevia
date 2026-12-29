@@ -59,8 +59,8 @@ colors! {
     /// Seçili satır.
     /// Selected row.
     selected,
-    /// İnce ayırma çizgisi.
-    /// Thin dividing line.
+    /// İnce ayırma çizgisi, kartın ve yazı kutusunun çerçevesi.
+    /// Thin dividing line, the border of a card and a text box.
     line,
     /// Ana yazı.
     /// Main text.
@@ -68,8 +68,8 @@ colors! {
     /// İkincil yazı.
     /// Secondary text.
     muted,
-    /// Yazı kutusunun ve onay kutusunun çerçevesi.
-    /// The border of a text box and a checkbox.
+    /// Onay kutusunun, seçeneğin ve çerçeveli düğmenin çizgisi.
+    /// The line of a checkbox, an option and a button with a border.
     control,
     /// Ana düğme, odak ve etkin denetim.
     /// The main button, the focus and an active control.

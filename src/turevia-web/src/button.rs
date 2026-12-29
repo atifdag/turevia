@@ -41,7 +41,7 @@ pub fn Button(
     /// Yazının başındaki simge.
     /// The icon at the start of the text.
     #[prop(optional, into)]
-    icon: Option<Icon>,
+    icon: MaybeProp<Icon>,
     /// İş sürüyor mu? Sürerken basış yok sayılır, odak düğmede kalır.
     /// Is work in progress? While it is, a press is ignored and the focus stays on the button.
     #[prop(optional, into)]
@@ -79,7 +79,7 @@ pub fn Button(
             on:focus=move |event| state.focus(&event_target::<Element>(&event))
             on:blur=move |_| state.hide()
         >
-            <Front icon=Signal::stored(icon) busy />
+            <Front icon=Signal::derive(move || icon.get()) busy />
             <span dir="auto">{move || label.get()}</span>
             {move || {
                 tip.get().map(|text| tip_view(state, Signal::stored(text), None))

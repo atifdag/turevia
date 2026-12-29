@@ -9,10 +9,10 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `turevia-locale`: Türkçe, İngilizce ve Arapçanın yönü, sayı, para, tarih ve saat yazımı; takvim hesabı; I, ı, İ ve i harflerini ayırmayan arama. Uygulama kendi dilini ekleyebilir.
 - `turevia-validation`: metin, e-posta, telefon, T.C. kimlik numarası, sayı, para, tarih, saat ve renk kuralları; seçim sayısı, dosya boyutu ve türü denetimi. Alana girince, yazarken ve alandan çıkınca yazıyı düzenler, imlecin yerini korur; sayı ve tarihi Türkçe, İngilizce, Arapça veya uygulamanın verdiği yazımla okur.
 - `turevia-messages`: Türkçe, İngilizce ve Arapça hazır hata cümleleri ve “Kaydet”, “Vazgeç”, “Bugün” gibi ortak sözler, ay ve gün adları. Yazılar her dil için bir Fluent (`.ftl`) dosyasındadır; uygulama onları değiştirebilir, kendi yazılarını ve yeni dil ekleyebilir. Sayıya göre değişen cümleler desteklenir.
-- `turevia-form`: metinden dosyaya 18 türde alanın değeri ve hatası; ne zaman hata görüneceği, gönderme, sunucudan dönen hata, adımlar ve kaydedilmemiş değişiklik. Açılan liste, takvim ve sürgünün klavye davranışı. Ekran kütüphanesi bilmez.
-- `turevia-theme`: açık ve koyu hâlleriyle Turevia, Bahar, Yaz, Güz ve Kış temaları, ölçüler ve 34 simge. Uygulamanın temasının okunurluğunu denetler; CSS, Kotlin ve Swift karşılıklarını üretir.
-- `turevia-fonts`: temaların yazı tipleri, TTF ve WOFF2: Turevia Sans ve Turevia Serif. İkisinde de Latin ve Arapça harfler, eşit genişlikte rakamlar ve ₺ vardır; `tools/fonts/build.py` onları açık lisanslı kaynaklardan üretir.
-- `turevia-web`: Leptos ile düğme, simgeli düğme, yan yana seçim düğmesi, ipucu, kart, cam çubuk, ayırma çizgisi, kaydırma alanı ve simge; form, bütün alan türlerinin kutuları, aranan liste, takvim, iki liste arasında taşıma, dosya seçme, adımlar ve bilgi listesi. Aynı kaynak sunucuda ve tarayıcıda çizilir.
+- `turevia-form`: metinden dosyaya 18 türde alanın değeri ve hatası; ne zaman hata görüneceği, gönderme, sunucudan dönen hata, adımlar ve kaydedilmemiş değişiklik. Açılan liste, takvim ve sürgünün klavye davranışı, bildirimlerin sırası. Ekran kütüphanesi bilmez.
+- `turevia-theme`: açık ve koyu hâlleriyle Turevia, Bahar, Yaz, Güz ve Kış temaları, ölçüler ve 36 simge. Uygulamanın temasının okunurluğunu denetler; CSS, Kotlin ve Swift karşılıklarını üretir.
+- `turevia-fonts`: temaların yazı tipleri, TTF ve WOFF2: Turevia Sans ve Turevia Serif. İkisinde de Latin ve Arapça harfler, eşit genişlikte rakamlar ve ₺ vardır; `cargo xtask fonts` onları açık lisanslı kaynaklardan üretir.
+- `turevia-web`: Leptos ile düğme, simgeli düğme, yan yana seçim düğmesi, ipucu, kart, cam çubuk, ayırma çizgisi, kaydırma alanı ve simge; etiketi içinde duran kutularıyla ve sütunlu yerleşimiyle form, bütün alan türlerinin kutuları, aranan liste, takvim, saat listesi, aranan ve sıralanan iki liste arasında taşıma, dosya seçme, adımlar ve bilgi listesi; bildirim, uyarı şeridi, pencere, onay penceresi, ilerleme çizgisi, yükleniyor yazısı, taslak, rozetler ve boş liste açıklaması. Aynı kaynak sunucuda ve tarayıcıda çizilir.
 - `turevia-desktop`: Iced ile aynı parçalar; Tab ile gezinme, ekran okuyucu bağı, yazı boyutu ve hareket ayarları, Windows 11 ve macOS'te cam zemin.
 - Android: Jetpack Compose ile aynı parçalar. Kurallar, hazır sözler ve uygulamanın çeviri dosyaları `turevia-mobile` köprüsüyle Rust'tan gelir; `tools/phone` Kotlin kodunu, temaları ve kitaplığı tek komutla hazırlar.
 - Arayüz, uygulama dil vermezse işletim sisteminin veya tarayıcının dilinde açılır; o dil hazır değilse İngilizce kullanılır.
@@ -21,7 +21,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `cargo xtask demo web|desktop|android|ios`: örnek uygulamayı tek komutla derleyip çalıştırır.
 - `cargo xtask tools`: Windows, Ubuntu ve macOS'ta hangi bölümün çalışılabileceğini ve eksik araçları gösterir.
 - `tools/browser`: örnek uygulamayı Playwright ile Chrome, Firefox ve WebKit'te baştan sona sınar.
-- `tools/check.sh`: biçim, uyarı, test, kitap, özellik, lisans ve belge kurallarının denetimi.
+- `cargo xtask check`: biçim, uyarı, test, kitap, özellik, lisans ve belge kurallarının denetimi.
 - Üç dilde kullanım kitabının dil, görünüm, doğrulama, form, web, masaüstü ve Android sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
 
 ### Denenen sistemler

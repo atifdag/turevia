@@ -286,9 +286,18 @@ turevia_locale::texts! {
         /// Sonraki ay.
         /// Next month.
         next_month,
-        /// Zorunlu.
-        /// Required.
-        required,
+        /// Zorunlu olmayan alanın işareti.
+        /// The mark of a field that is not required.
+        optional,
+        /// Şimdiki saat.
+        /// The present time.
+        now,
+        /// Yukarı taşıma.
+        /// Moving up.
+        move_up,
+        /// Aşağı taşıma.
+        /// Moving down.
+        move_down,
         /// Bekliyor.
         /// Waiting.
         waiting,
@@ -307,6 +316,24 @@ turevia_locale::texts! {
         /// Tamamlandı.
         /// Completed.
         done,
+        /// Bilgi türü.
+        /// The kind for information.
+        info,
+        /// Başarı türü.
+        /// The kind for success.
+        success,
+        /// Uyarı türü.
+        /// The kind for a warning.
+        warning,
+        /// Hata türü.
+        /// The kind for an error.
+        error,
+        /// Bildirimlerin alanı.
+        /// The area of the notices.
+        notices,
+        /// `{ $value }` yüzdesi.
+        /// The percentage `{ $value }`.
+        percent,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

@@ -134,7 +134,7 @@ use turevia::form::{Field, Form, Values, Widget};
 use turevia::locale::Locale;
 use turevia::messages::Words;
 use turevia::theme::ButtonKind;
-use turevia::web::{Button, FormField, FormView, text};
+use turevia::web::{Actions, Button, FormField, FormView, text};
 
 turevia::locale::texts! {
     pub struct JoinTexts { email, birthday, city, ankara, izmir }
@@ -168,12 +168,14 @@ fn Join() -> impl IntoView {
                 options=cities
                 widget=Widget::Search
             />
-            <Button
-                label=text(|w: &Words| w.save)
-                kind=ButtonKind::Primary
-                submit=true
-                busy=Signal::derive(move || form.with(Form::is_sending))
-            />
+            <Actions>
+                <Button
+                    label=text(|w: &Words| w.save)
+                    kind=ButtonKind::Primary
+                    submit=true
+                    busy=Signal::derive(move || form.with(Form::is_sending))
+                />
+            </Actions>
         </FormView>
     }
 }
@@ -185,6 +187,8 @@ fn Join() -> impl IntoView {
 - يُقفل النموذج أثناء الحفظ. عند انتهائه أبلغ عن النتيجة بواسطة `finish`. يبقى ما كُتب في الحقول، ويعدّه `finish(true)` محفوظًا.
 - أعطِ جمل رموز الخطأ الخاصة بك بواسطة `explain`.
 - `help` هو الشرح أسفل المربع و`unit` هي الوحدة بجانبه. يحدد `autocomplete` ما يمكن للمتصفح ملؤه: `name` و`new-password`.
+- تُرتَّب الحقول في عمود واحد إلى أربعة أعمدة حسب عرض الصفحة. يشغل النص الطويل والملفات والاختيار المتعدد الصف كله، ويمكنك تغيير ذلك بواسطة `wide`. ضع الأزرار داخل `Actions` واكتب زر الإجراء الأساسي في النهاية.
+- تظهر كلمة «اختياري» تلقائيًا في تسمية الحقل غير المطلوب.
 
 يحدد `widget` شكل حقول الاختيار:
 
@@ -202,7 +206,71 @@ fn Join() -> impl IntoView {
 - في النموذج ذي الخطوات ضع حقول كل خطوة داخل `FormStep` واعرض أسماء الخطوات بواسطة `FormSteps`. ينتقل زر `submit` إلى الخطوة التالية حتى الخطوة الأخيرة. استدعِ `Form::back` للرجوع.
 - يعرض `Details` التسميات والقيم للقراءة.
 
-يمكنك استخدام المربعات دون نموذج أيضًا: `TextBox` و`Checkbox` و`Radios` و`Checks` و`Select` و`SearchSelect` و`SearchChecks` و`Transfer` و`Calendar` و`Range` و`ColorBox` و`FilePicker`. ضعها داخل `FieldFrame` لربط التسمية والخطأ.
+يمكنك استخدام المربعات دون نموذج أيضًا: `TextBox` و`Checkbox` و`Radios` و`Checks` و`Select` و`SearchSelect` و`SearchChecks` و`Transfer` و`Calendar` و`TimeList` و`Range` و`ColorBox` و`FilePicker`. ضعها داخل `FieldFrame` لربط التسمية والخطأ.
+
+## الملاحظات
+
+أظهر العمل المنتهي بإشعار، والإجراء ذا النتائج الكبيرة بنافذة تأكيد، والمشكلة المستمرة بشريط تنبيه.
+
+</div>
+
+```rust
+use leptos::prelude::*;
+use turevia::messages::Words;
+use turevia::theme::Icon;
+use turevia::web::{Button, Confirm, Notice, text, use_locale, use_notices};
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+#[component]
+fn EmptyBasket() -> impl IntoView {
+    let locale = use_locale();
+    let notices = use_notices();
+    let asking = RwSignal::new(false);
+    let empty = move || {
+        asking.set(false);
+        let undo = Words::of(&locale.get_untracked()).undo;
+        let basket = ShopTexts::of(&locale.get_untracked()).basket;
+        notices.show(Notice::success(basket).action(undo, || ()));
+    };
+    view! {
+        <Button
+            label=text(|w: &Words| w.delete)
+            icon=Icon::Delete
+            on_press=move || asking.set(true)
+        />
+        <Confirm
+            open=asking
+            title=text(|t: &ShopTexts| t.basket)
+            text=text(|t: &ShopTexts| t.tax)
+            action=text(|w: &Words| w.delete)
+            on_confirm=empty
+            on_close=move || asking.set(false)
+        />
+    }
+}
+```
+
+<div dir="rtl">
+
+- تُضبط مدة الإشعار وترتيبه ومكانه تلقائيًا. يبقى الخطأ المعروض بواسطة `Notice::error` حتى يغلقه المستخدم.
+- اكتب الإجراء والسجل في عنوان `Confirm`، واسم الإجراء في زر `action`. أعطِ `busy` أثناء العمل؛ فلا تُغلق النافذة ولا يمكن الضغط على الزر مرة أخرى.
+- يعرض `Dialog` أي محتوى في نافذة أمامية. يُستدعى `on_close` عندما يريد المستخدم إغلاقها، وأنت من يغيّر `open`.
+
+| الجزء | متى |
+| --- | --- |
+| `Alert` | مشكلة مستمرة تؤثر في الصفحة. ضع زر الحل داخله. |
+| `Progress` | عمل طويل. إن لم تعرف النسبة فلا تعطِ `value`، فيتحرك الخط. |
+| `Loading` | انتظار قصير. لا يظهر في عمل أقصر من 0.3 ثانية. |
+| `Skeleton` | قائمة تُحمَّل أول مرة. |
+| `EmptyState` | لا يوجد ما يُعرض. ضع زر ما يمكن فعله داخله. |
+| `Badge` | حالة السجل: «مدفوع»، «مسودة». |
+| `CountBadge` | الرقم أو النقطة في زاوية العنصر. أعطِ اسمه الكامل بواسطة `label`: «3 رسائل غير مقروءة». |
 
 ## التخطيط
 

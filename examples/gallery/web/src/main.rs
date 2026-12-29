@@ -14,10 +14,13 @@ use turevia::fonts;
 use turevia::form::{FileState, Form, Values, Widget};
 use turevia::locale::fill;
 use turevia::messages::Words;
-use turevia::theme::{ButtonKind, Icon, Theme};
+use turevia::theme::{ButtonKind, Icon, Theme, Tone};
+use turevia::validation::Input;
 use turevia::web::{
-    Button, Card, Details, FormField, FormStep, FormSteps, FormView, Glass, IconButton, IconView,
-    ScrollArea, Segments, Separator, ThemeRoot, style, text, use_locale,
+    Actions, Alert, Badge, Button, Card, Confirm, CountBadge, Details, Dialog, EmptyState,
+    FieldFrame, FormField, FormStep, FormSteps, FormView, Glass, IconButton, IconView, Loading,
+    Notice, Progress, ScrollArea, Segments, Separator, Skeleton, TextBox, ThemeRoot, style, text,
+    use_locale, use_notices,
 };
 
 const STYLE: &str = "
@@ -28,6 +31,7 @@ h2 { font-size: 1rem; }
 main, .stack { display: grid; gap: calc(var(--tv-gap) * 2); }
 .stack { grid-template-columns: minmax(0, 1fr); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-gap); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: calc(var(--tv-gap) * 3); align-items: center; }
 .muted { margin: 0; color: var(--tv-muted); }
 .people { inline-size: 100%; border-collapse: collapse; white-space: nowrap; }
 .people td { padding: var(--tv-gap); }
@@ -127,6 +131,7 @@ fn Gallery(first: Choices) -> impl IntoView {
                     </div>
                 </Card>
                 <Buttons />
+                <Feedback />
                 <SampleForm />
                 <Card>
                     <div class="stack">
@@ -221,6 +226,146 @@ fn Buttons() -> impl IntoView {
     }
 }
 
+/// Bildirimler, pencereler, ilerleme ve rozetler. Silme ve aktarma taklittir.
+/// Notices, windows, progress and badges. Deleting and exporting are imitated.
+#[component]
+fn Feedback() -> impl IntoView {
+    let locale = use_locale();
+    let notices = use_notices();
+    let say = move |pick: fn(&GalleryTexts) -> &'static str| {
+        pick(GalleryTexts::of(&locale.get_untracked()))
+    };
+    let (asking, editing) = (RwSignal::new(false), RwSignal::new(false));
+    let deleting = RwSignal::new(false);
+    let delete = move || {
+        deleting.set(true);
+        let done = move || {
+            deleting.set(false);
+            asking.set(false);
+            let undo = Words::of(&locale.get_untracked()).undo;
+            let back = move || {
+                notices.show(Notice::success(say(|t| t.restored)));
+            };
+            notices.show(Notice::success(say(|t| t.deleted)).action(undo, back));
+        };
+        set_timeout(done, Duration::from_millis(600));
+    };
+    let unread = RwSignal::new(3_u32);
+    let name = RwSignal::new("Ada Brook".to_owned());
+    let show = move |tone: Tone, label: Signal<String>, pick: fn(&GalleryTexts) -> &'static str| {
+        let press = move || {
+            notices.show(Notice::new(tone, say(pick)));
+        };
+        view! { <Button label on_press=press /> }
+    };
+    view! {
+        <Card>
+            <div class="stack" id="feedback">
+                <h2>{text(|t: &GalleryTexts| t.feedback)}</h2>
+                <Alert text=text(|t: &GalleryTexts| t.offline)>
+                    <Button label=text(|t: &Words| t.retry) on_press=|| () />
+                </Alert>
+                <div class="row">
+                    {show(Tone::Info, text(|t: &Words| t.info), |t| t.notice_later)}
+                    {show(Tone::Success, text(|t: &Words| t.success), |t| t.notice_saved)}
+                    {show(Tone::Warning, text(|t: &Words| t.warning), |t| t.notice_space)}
+                    {show(Tone::Danger, text(|t: &Words| t.error), |t| t.notice_failed)}
+                </div>
+                <div class="row">
+                    <Button
+                        label=text(|t: &GalleryTexts| t.edit_title)
+                        icon=Icon::Edit
+                        on_press=move || editing.set(true)
+                    />
+                    <Button
+                        label=text(|t: &Words| t.delete)
+                        icon=Icon::Delete
+                        on_press=move || asking.set(true)
+                    />
+                    <CountBadge
+                        count=unread
+                        label=Signal::derive(move || {
+                            let locale = locale.get();
+                            let text = GalleryTexts::of(&locale).unread;
+                            fill(text, &locale, &[("count", i64::from(unread.get()).into())])
+                        })
+                    >
+                        <Button
+                            label=text(|t: &GalleryTexts| t.messages)
+                            on_press=move || unread.set(0)
+                        />
+                    </CountBadge>
+                </div>
+                <div class="row">
+                    <Badge label=text(|t: &GalleryTexts| t.paid) tone=Tone::Success />
+                    <Badge label=text(|t: &GalleryTexts| t.pending) tone=Tone::Warning />
+                    <Badge label=text(|t: &GalleryTexts| t.late) tone=Tone::Danger />
+                    <Badge label=text(|t: &GalleryTexts| t.draft) />
+                </div>
+                <div class="pair">
+                    <div class="stack">
+                        <Progress label=text(|t: &GalleryTexts| t.exporting) value=Some(40) />
+                        <Progress label=text(|t: &GalleryTexts| t.connecting) />
+                        <Loading />
+                        <Skeleton />
+                    </div>
+                    <EmptyState
+                        icon=Icon::File
+                        title=text(|t: &GalleryTexts| t.no_messages)
+                        text=text(|t: &GalleryTexts| t.no_messages_help)
+                    >
+                        <Button
+                            label=text(|t: &Words| t.refresh)
+                            icon=Icon::Refresh
+                            on_press=move || unread.set(120)
+                        />
+                    </EmptyState>
+                </div>
+                <Confirm
+                    open=asking
+                    title=text(|t: &GalleryTexts| t.delete_title)
+                    text=text(|t: &GalleryTexts| t.delete_text)
+                    action=text(|t: &Words| t.delete)
+                    busy=deleting
+                    on_confirm=delete
+                    on_close=move || asking.set(false)
+                />
+                <Dialog
+                    open=editing
+                    title=text(|t: &GalleryTexts| t.edit_title)
+                    on_close=move || editing.set(false)
+                >
+                    <FieldFrame id="edit-name" label=text(|t: &GalleryTexts| t.name)>
+                        <TextBox
+                            value=name
+                            on_edit=move |input: Input| {
+                                name.set(input.text.clone());
+                                input
+                            }
+                        />
+                    </FieldFrame>
+                    <Actions>
+                        <Button
+                            label=text(|t: &Words| t.cancel)
+                            kind=ButtonKind::Quiet
+                            on_press=move || editing.set(false)
+                        />
+                        <Button
+                            label=text(|t: &Words| t.save)
+                            kind=ButtonKind::Primary
+                            icon=Icon::Save
+                            on_press=move || {
+                                editing.set(false);
+                                notices.show(Notice::success(say(|t| t.notice_saved)));
+                            }
+                        />
+                    </Actions>
+                </Dialog>
+            </div>
+        </Card>
+    }
+}
+
 /// Bütün alan türlerini gösteren üç adımlı form. Kaydetme ve dosya gönderme taklittir.
 /// A form of three steps that shows every kind of field. Saving and sending files are imitated.
 #[component]
@@ -275,7 +420,7 @@ fn SampleForm() -> impl IntoView {
                             }
                         })
                         .collect_view()}
-                    <div class="row">
+                    <Actions>
                         <Button
                             label=text(|t: &Words| t.back)
                             disabled=Signal::derive(move || form.with(Form::step) == 0)
@@ -287,10 +432,11 @@ fn SampleForm() -> impl IntoView {
                                 if last() { words.save } else { words.next }.to_owned()
                             })
                             kind=ButtonKind::Primary
+                            icon=MaybeProp::derive(move || last().then_some(Icon::Save))
                             busy=Signal::derive(move || form.with(Form::is_sending))
                             submit=true
                         />
-                    </div>
+                    </Actions>
                 </FormView>
                 <p class="muted" id="sent" role="status">
                     {move || rows.get().map(|_| GalleryTexts::of(&locale.get()).saved)}

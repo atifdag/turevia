@@ -1,0 +1,13 @@
+[package]
+name = "turevia-font-builder"
+description = "Temaların yazı tiplerini açık lisanslı kaynaklardan üreten araç"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fontoxide = { version = "0.2.1", default-features = false, features = ["cu2qu", "merge", "subset", "varlib", "woff"] }
+
+[lints]
+workspace = true

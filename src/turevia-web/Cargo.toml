@@ -19,7 +19,7 @@ turevia-theme.workspace = true
 turevia-validation.workspace = true
 web-sys = { workspace = true, features = [
     "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "File", "FileList", "FocusEvent",
-    "HtmlCollection", "HtmlElement", "HtmlInputElement", "HtmlOptionElement", "HtmlSelectElement",
+    "HtmlCollection", "HtmlDialogElement", "HtmlElement", "HtmlInputElement", "HtmlOptionElement", "HtmlSelectElement",
     "HtmlTextAreaElement", "InputEvent", "KeyboardEvent", "Navigator", "PointerEvent",
     "ScrollIntoViewOptions", "ScrollLogicalPosition", "Window",
 ] }
