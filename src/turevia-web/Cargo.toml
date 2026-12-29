@@ -10,10 +10,19 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+js-sys.workspace = true
 leptos.workspace = true
+turevia-form.workspace = true
 turevia-locale.workspace = true
+turevia-messages.workspace = true
 turevia-theme.workspace = true
-web-sys = { workspace = true, features = ["Document", "DomRect", "Element", "HtmlElement", "Navigator", "PointerEvent", "Window"] }
+turevia-validation.workspace = true
+web-sys = { workspace = true, features = [
+    "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "File", "FileList", "FocusEvent",
+    "HtmlCollection", "HtmlElement", "HtmlInputElement", "HtmlOptionElement", "HtmlSelectElement",
+    "HtmlTextAreaElement", "InputEvent", "KeyboardEvent", "Navigator", "PointerEvent",
+    "ScrollIntoViewOptions", "ScrollLogicalPosition", "Window",
+] }
 
 [dev-dependencies]
 leptos = { workspace = true, features = ["ssr"] }

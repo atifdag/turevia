@@ -2,6 +2,10 @@
 //! The part of the example app shared by every platform: the user's choices and the texts in three
 //! languages.
 
+mod form;
+
+pub use form::*;
+
 use turevia_locale::Locale;
 use turevia_messages::Words;
 use turevia_theme::{Look, Theme};
@@ -83,6 +87,42 @@ turevia_locale::texts! {
         icons,
         people,
         about,
+        form,
+        step_person,
+        step_work,
+        step_send,
+        name,
+        email,
+        phone,
+        phone_help,
+        identity,
+        password,
+        password_help,
+        password_again,
+        passwords_differ,
+        birthday,
+        city,
+        contact,
+        meeting,
+        wake,
+        wage,
+        years,
+        level,
+        days,
+        languages,
+        teams,
+        color,
+        note,
+        papers,
+        papers_help,
+        news,
+        terms,
+        saved,
+        summary,
+        team_design,
+        team_support,
+        team_sales,
+        team_software,
     }
     "tr" = "texts/tr.ftl",
     "en" = "texts/en.ftl",

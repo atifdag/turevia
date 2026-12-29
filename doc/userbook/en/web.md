@@ -101,6 +101,84 @@ fn Tools() -> impl IntoView {
 - The `label` of an `IconButton` is not visible, but screen readers read it and the tooltip shows it.
 - `Tooltip` adds a tooltip to your own element. The element must be reachable with the keyboard. Do not put information people must know only in a tooltip.
 
+## Form
+
+`FormView` shows a [form](form.md) on the page. `FormField` draws the box that suits the kind of field and ties the label, the explanation and the error to it. The form takes the language of the interface by itself.
+
+```rust
+use leptos::prelude::*;
+use turevia::form::{Field, Form, Values, Widget};
+use turevia::locale::Locale;
+use turevia::messages::Words;
+use turevia::theme::ButtonKind;
+use turevia::web::{Button, FormField, FormView, text};
+
+turevia::locale::texts! {
+    pub struct JoinTexts { email, birthday, city, ankara, izmir }
+    "en" = "texts/join/en.ftl",
+    "tr" = "texts/join/tr.ftl",
+    "ar" = "texts/join/ar.ftl",
+}
+
+#[component]
+fn Join() -> impl IntoView {
+    let form = RwSignal::new(Form::new(Locale::ENGLISH, [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ]));
+    let ankara = text(|t: &JoinTexts| t.ankara);
+    let izmir = text(|t: &JoinTexts| t.izmir);
+    let cities = Signal::derive(move || {
+        vec![("ankara".to_owned(), ankara.get()), ("izmir".to_owned(), izmir.get())]
+    });
+    view! {
+        <FormView id="join" form on_submit=move |values: Values| {
+            let _email = values.text("email");
+            form.update(|form| form.finish(true));
+        }>
+            <FormField name="email" label=text(|t: &JoinTexts| t.email) />
+            <FormField name="birthday" label=text(|t: &JoinTexts| t.birthday) />
+            <FormField
+                name="city"
+                label=text(|t: &JoinTexts| t.city)
+                options=cities
+                widget=Widget::Search
+            />
+            <Button
+                label=text(|w: &Words| w.save)
+                kind=ButtonKind::Primary
+                submit=true
+                busy=Signal::derive(move || form.with(Form::is_sending))
+            />
+        </FormView>
+    }
+}
+```
+
+- Submitting checks the fields. If there is an error the focus goes to the first wrong field, otherwise `on_submit` takes the values.
+- The form is locked while saving. When it ends, report the result with `finish`. What was written is kept; `finish(true)` counts it as saved.
+- Give the sentences for your own error codes with `explain`.
+- `help` is the explanation below the box and `unit` is the unit next to it. `autocomplete` says what the browser can fill in: `name`, `new-password`.
+
+`widget` sets how choice fields look:
+
+| `widget` | How it looks |
+| --- | --- |
+| Not given | A list that opens for a single choice, checkboxes for a multiple choice |
+| `Radios` | A single choice with all options visible |
+| `Search` | A list that narrows while typing; use it when there are many options |
+| `Transfer` | Moving between two lists for a multiple choice |
+| `Switch` | A switch instead of a checkbox |
+
+### Files and steps
+
+- `on_file` gives every file that enters the list and its number. You send the file and report the progress with `Form::set_file`. `on_retry` is called when a file that could not be sent is tried again.
+- In a form with steps, put the fields of each step in a `FormStep` and show the names of the steps with `FormSteps`. Until the last step the `submit` button goes to the next step. Call `Form::back` to go back.
+- `Details` lists labels and values for reading.
+
+You can also use the boxes without a form: `TextBox`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `Calendar`, `Range`, `ColorBox` and `FilePicker`. Put them in a `FieldFrame` to tie the label and the error.
+
 ## Layout
 
 | Component | Purpose |

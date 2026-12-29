@@ -271,6 +271,9 @@ turevia_locale::texts! {
         /// Sonuç yok.
         /// No results.
         no_results,
+        /// Aramanın bulduğu satır sayısı; `{ $count }` sayıdır.
+        /// The number of rows a search found; `{ $count }` is the number.
+        results,
         /// Seçenekler.
         /// Options.
         options,

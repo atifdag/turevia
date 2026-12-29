@@ -56,6 +56,7 @@ choose_color = Renk seç
 choose_files = Dosya seç
 drop_files = Dosyaları buraya bırakabilirsiniz.
 no_results = Sonuç yok
+results = Sonuç sayısı: { $count }
 options = Seçenekler
 chosen = Seçilenler
 previous_month = Önceki ay

@@ -9,13 +9,29 @@
 //! [`ThemeRoot`].
 
 mod button;
+mod calendar;
+mod choice;
+mod files;
+mod form;
+mod frame;
 mod layout;
+mod range;
+mod search_list;
 mod segments;
+mod text_box;
 mod tooltip;
 
 pub use button::*;
+pub use calendar::*;
+pub use choice::*;
+pub use files::*;
+pub use form::*;
+pub use frame::*;
 pub use layout::*;
+pub use range::*;
+pub use search_list::*;
 pub use segments::*;
+pub use text_box::*;
 pub use tooltip::*;
 
 use turevia_theme::{Theme, output};

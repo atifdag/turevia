@@ -112,11 +112,24 @@ Adı ekran okuyucuda okunur. Tab ile odaklanır ve ok tuşlarıyla kayar.
 
 ### Form parçaları
 
+Alan çerçevesi ve kutular tek başına da kullanılır. Forma bağlı alan, [alanın türüne](form.md#alanlar) uygun kutuyu kendisi seçer.
+
 | Parça | Davranışı |
 | --- | --- |
-| Metin kutusu | Etiketi kutu doluyken de görünür. Bilginin türüne uygun ekran klavyesini açar. Yazılan düzeltilince imleç aynı iki karakterin arasında kalır. |
-| Onay kutusu | Etikete dokununca ve boşluk tuşuyla değişir. |
-| Form alanı | Etiketi, açıklamayı ve hatayı kutuya bağlar. Hata varsa açıklamanın yerini alır. |
+| Alan çerçevesi | Etiketi, açıklamayı ve hatayı kutuya bağlar. Hata, açıklamanın yerini alır; simgesi vardır. Açıklamanın bir satırlık yeri hep ayrılmıştır; hata çıkınca alttaki düğme kaymaz. Zorunlu alan “Zorunlu” sözüyle belli olur. |
+| Metin kutusu | Etiketi kutu doluyken de görünür. Bilginin türüne uygun ekran klavyesini açar. Yazılan düzeltilince imleç aynı iki karakterin arasında kalır. Parolanın yanında göster ve gizle düğmesi bulunur. Paranın birimi kutunun içinde yazar. |
+| Tarih kutusu | Yazılabilir; yanındaki düğme takvimi açar. Gün seçilince takvim kapanır ve odak kutuya döner. Tarih ve saatte yazılmış saat korunur, saat yoksa uydurulmaz. |
+| Takvim | Tab bir kez durur, tuşlar [form davranışına](form.md#listeler-takvim-ve-sürgü) uyar. Bugün, seçili gün ve seçilemeyen gün renkten başka bir işaretle de ayrılır. Komşu ayın günleri soluk yazılır. |
+| Onay kutusu, açma kapama | Etikete dokununca ve boşluk tuşuyla değişir. |
+| Tek seçim, onay listesi | Seçeneklerin hepsi görünür. Tek seçimde Tab bir kez durur, oklar seçer. |
+| Seçim listesi | Kapalıyken seçileni, seçim yoksa “Seçin” yazar. |
+| Aranan liste | Yazınca daralır. Çoklu seçimde liste açık kalır; seçilenler kutunun üstünde durur ve tek tek kaldırılır. Sonuç yoksa bunu söyler. |
+| İki liste arasında taşıma | Seçenekler ve seçilenler ayrı listededir; “Ekle” ve “Kaldır” düğmeleri taşır. |
+| Sürgü | Değeri yanında yazar. |
+| Renk seçici | Rengin yazısı ve örneği birlikte durur; ikisi de değiştirilebilir. Renk yazılmamışsa örnek boştur. |
+| Dosya seçme | Düğmeyle seçilir; bilgisayarda ve web'de alana da bırakılır. Her dosyanın adı, boyutu ve durumu yazar; dosya kaldırılır, gönderilemeyen yeniden denenir. |
+| Adımlar | Bulunulan, biten ve kalan adım renkten başka numara veya işaretle de ayrılır. |
+| Salt okunur bölüm | Etiket ve değerleri gösterir; boş değere “Boş” yazar. |
 
 ## Klavye odağı
 

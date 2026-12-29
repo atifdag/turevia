@@ -29,6 +29,7 @@ mod form;
 mod picker;
 mod slider;
 mod value;
+mod widget;
 
 pub use calendar::Calendar;
 pub use field::{Field, Keyboard, Kind, OwnRule};
@@ -37,6 +38,7 @@ pub use form::{Form, Submit};
 pub use picker::{Pick, Picker};
 pub use slider::Slider;
 pub use value::{Value, Values};
+pub use widget::Widget;
 
 /// Listede, takvimde ve sürgüde iş gören tuşlar.
 /// The keys that work in a list, a calendar and a slider.

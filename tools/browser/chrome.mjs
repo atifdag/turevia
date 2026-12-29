@@ -16,7 +16,8 @@ const PLACES = [
 ];
 
 const KEYS = {
-  Tab: 9, Enter: 13, Escape: 27, " ": 32,
+  Backspace: 8, Tab: 9, Enter: 13, Escape: 27, " ": 32,
+  PageUp: 33, PageDown: 34, End: 35, Home: 36,
   ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40,
 };
 
@@ -65,9 +66,14 @@ export async function launch() {
 
   return {
     page: async () => {
-      const { targetId } = await send("Target.createTarget", { url: "about:blank" });
+      // Her sayfa kendi penceresindedir; arkada kalan sekmede tarayıcı çizimi durdurur.
+      // Every page has its own window; in a tab left behind the browser stops drawing.
+      const { targetId } = await send("Target.createTarget", { url: "about:blank", newWindow: true });
       const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
-      const page = new Page((method, params) => send(method, params, sessionId), targetId);
+      const page = new Page(
+        (method, params) => send(method, params, sessionId),
+        () => send("Target.closeTarget", { targetId }),
+      );
       listeners.set(sessionId, (method, params) => page.heard(method, params));
       for (const part of ["Page", "Runtime", "Log", "Accessibility"]) await page.send(`${part}.enable`);
       return page;
@@ -84,8 +90,9 @@ class Page {
   problems = [];
   loaded = false;
 
-  constructor(send) {
+  constructor(send, close) {
     this.send = send;
+    this.close = close;
   }
 
   heard(method, params) {
@@ -122,6 +129,15 @@ class Page {
     };
     await this.send("Input.dispatchKeyEvent", { type: about.text ? "keyDown" : "rawKeyDown", ...about });
     await this.send("Input.dispatchKeyEvent", { type: "keyUp", ...about, text: undefined });
+  }
+
+  /// Harfleri tek tek yazar; her harften sonra sayfa kendi işini yapar.
+  /// Types the letters one by one; the page does its own work after each.
+  async type(text) {
+    for (const letter of text) {
+      await this.send("Input.dispatchKeyEvent", { type: "keyDown", key: letter, text: letter });
+      await this.send("Input.dispatchKeyEvent", { type: "keyUp", key: letter });
+    }
   }
 
   async mouse(type, selector, more = {}) {

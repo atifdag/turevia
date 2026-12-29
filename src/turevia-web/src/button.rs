@@ -79,7 +79,7 @@ pub fn Button(
             on:focus=move |event| state.focus(&event_target::<Element>(&event))
             on:blur=move |_| state.hide()
         >
-            <Front icon busy />
+            <Front icon=Signal::stored(icon) busy />
             <span dir="auto">{move || label.get()}</span>
             {move || {
                 tip.get().map(|text| tip_view(state, Signal::stored(text), None))
@@ -94,7 +94,8 @@ pub fn Button(
 pub fn IconButton(
     /// Simgesi.
     /// Its icon.
-    icon: Icon,
+    #[prop(into)]
+    icon: Signal<Icon>,
     /// Adı.
     /// Name.
     #[prop(into)]
@@ -132,7 +133,7 @@ pub fn IconButton(
             on:focus=move |event| state.focus(&event_target::<Element>(&event))
             on:blur=move |_| state.hide()
         >
-            <Front icon=Some(icon) busy />
+            <Front icon=Signal::derive(move || Some(icon.get())) busy />
             {tip_view(state, label, None)}
         </button>
     }
@@ -149,12 +150,14 @@ fn press(event: &MouseEvent, busy: Signal<bool>, on_press: Option<Callback<()>>)
 /// Simgenin yeri; iş sürerken dönen simge olur.
 /// The place of the icon; while work is in progress it becomes a spinning icon.
 #[component]
-fn Front(icon: Option<Icon>, busy: Signal<bool>) -> impl IntoView {
+fn Front(icon: Signal<Option<Icon>>, busy: Signal<bool>) -> impl IntoView {
     move || {
         if busy.get() {
             view! { <span class="tv-spinner" aria-hidden="true"></span> }.into_any()
         } else {
-            icon.map(|icon| IconView(IconViewProps { icon })).into_any()
+            icon.get()
+                .map(|icon| IconView(IconViewProps { icon }))
+                .into_any()
         }
     }
 }

@@ -56,6 +56,7 @@ choose_color = Choose a color
 choose_files = Choose files
 drop_files = You can drop files here.
 no_results = No results
+results = Results: { $count }
 options = Options
 chosen = Chosen
 previous_month = Previous month

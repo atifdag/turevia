@@ -16,7 +16,7 @@ fonts = ["dep:turevia-fonts"]
 form = ["validation", "dep:turevia-form"]
 locale = ["dep:turevia-locale"]
 validation = ["locale", "dep:turevia-validation"]
-web = ["messages", "theme", "dep:turevia-web"]
+web = ["form", "messages", "theme", "dep:turevia-web"]
 messages = ["validation", "dep:turevia-messages"]
 theme = ["dep:turevia-theme"]
 

@@ -3,7 +3,7 @@
 
 use std::{fmt, mem};
 
-use turevia_locale::Locale;
+use turevia_locale::{Date, Locale};
 use turevia_validation::{Code, Error, Input};
 
 use crate::{Field, File, FileState, Kind, Value, Values};
@@ -465,6 +465,33 @@ impl Form {
             slot.changed();
         }
         now
+    }
+
+    /// Alandaki gün; okunamıyorsa veya alan tarih değilse `None`.
+    /// The day in the field; `None` if it cannot be read or the field is not a date.
+    #[must_use]
+    pub fn day(&self, name: &str) -> Option<Date> {
+        match self.value(name)? {
+            Value::Date(date) => Some(date),
+            Value::DateTime(moment) => Some(moment.date),
+            _ => None,
+        }
+    }
+
+    /// Takvimden seçilen günü kutuya yazar. Yazılmış saat korunur; saat yoksa uydurulmaz, kutuda
+    /// yeri açılır.
+    /// Writes the day chosen from the calendar into the box. A time already written is kept; if
+    /// there is none it is not made up, its place is opened in the box.
+    pub fn pick_day(&mut self, name: &str, day: Date) {
+        let locale = self.locale;
+        let mut text = locale.dates.format(day);
+        if matches!(self.field(name).kind, Kind::DateTime(_)) {
+            text.push(' ');
+            if let Some(moment) = locale.parse_date_time(self.text(name)) {
+                text += &locale.times.format(moment.time);
+            }
+        }
+        self.write(name, text);
     }
 
     fn choose_in(&mut self, name: &str, change: impl FnOnce(&mut Content)) {

@@ -101,6 +101,84 @@ fn Tools() -> impl IntoView {
 - `IconButton` içindeki `label` görünmez ama ekran okuyucuda okunur ve ipucunda çıkar.
 - `Tooltip` kendi öğenize ipucu ekler. Öğe klavyeyle odaklanabilmelidir. Bilinmesi şart olan bilgiyi yalnız ipucuna yazmayın.
 
+## Form
+
+`FormView` bir [formu](form.md) sayfada gösterir. `FormField` alanın türüne uyan kutuyu çizer; etiketi, açıklamayı ve hatayı ona bağlar. Form, arayüzün dilini kendiliğinden alır.
+
+```rust
+use leptos::prelude::*;
+use turevia::form::{Field, Form, Values, Widget};
+use turevia::locale::Locale;
+use turevia::messages::Words;
+use turevia::theme::ButtonKind;
+use turevia::web::{Button, FormField, FormView, text};
+
+turevia::locale::texts! {
+    pub struct JoinTexts { email, birthday, city, ankara, izmir }
+    "en" = "texts/join/en.ftl",
+    "tr" = "texts/join/tr.ftl",
+    "ar" = "texts/join/ar.ftl",
+}
+
+#[component]
+fn Join() -> impl IntoView {
+    let form = RwSignal::new(Form::new(Locale::ENGLISH, [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ]));
+    let ankara = text(|t: &JoinTexts| t.ankara);
+    let izmir = text(|t: &JoinTexts| t.izmir);
+    let cities = Signal::derive(move || {
+        vec![("ankara".to_owned(), ankara.get()), ("izmir".to_owned(), izmir.get())]
+    });
+    view! {
+        <FormView id="join" form on_submit=move |values: Values| {
+            let _email = values.text("email");
+            form.update(|form| form.finish(true));
+        }>
+            <FormField name="email" label=text(|t: &JoinTexts| t.email) />
+            <FormField name="birthday" label=text(|t: &JoinTexts| t.birthday) />
+            <FormField
+                name="city"
+                label=text(|t: &JoinTexts| t.city)
+                options=cities
+                widget=Widget::Search
+            />
+            <Button
+                label=text(|w: &Words| w.save)
+                kind=ButtonKind::Primary
+                submit=true
+                busy=Signal::derive(move || form.with(Form::is_sending))
+            />
+        </FormView>
+    }
+}
+```
+
+- Gönderilince alanlar denetlenir. Hata varsa odak ilk hatalı alana gider, yoksa `on_submit` değerleri alır.
+- Kayıt sürerken form kilitlidir. Bitince `finish` ile sonucu bildirin. Yazılanlar korunur; `finish(true)` onları kaydedilmiş sayar.
+- Kendi hata kodlarınızın cümlesini `explain` ile verin.
+- `help` kutunun altındaki açıklama, `unit` yanındaki birimdir. `autocomplete` tarayıcının dolduracağı bilgiyi söyler: `name`, `new-password`.
+
+Seçim alanlarının görünüşünü `widget` belirler:
+
+| `widget` | Görünüşü |
+| --- | --- |
+| Yazılmazsa | Tek seçimde açılan liste, çoklu seçimde onay kutuları |
+| `Radios` | Bütün seçenekleri görünen tek seçim |
+| `Search` | Yazdıkça daralan liste; seçenek çoksa kullanın |
+| `Transfer` | Çoklu seçimde iki liste arasında taşıma |
+| `Switch` | Onay kutusu yerine açma kapama |
+
+### Dosyalar ve adımlar
+
+- `on_file`, listeye giren her dosyayı ve numarasını verir. Dosyayı siz gönderir, ilerlemeyi `Form::set_file` ile bildirirsiniz. `on_retry`, gönderilemeyen dosya yeniden denenince çağrılır.
+- Adımlı formda her adımın alanlarını `FormStep` içine koyun, adımların adlarını `FormSteps` ile gösterin. `submit` düğmesi son adıma kadar sonraki adıma geçer. Geri dönmek için `Form::back` çağırın.
+- `Details`, etiketleri ve değerleri okunur biçimde sıralar.
+
+Kutuları form olmadan da kullanabilirsiniz: `TextBox`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `Calendar`, `Range`, `ColorBox` ve `FilePicker`. Etiketi ve hatayı bağlamak için `FieldFrame` içine koyun.
+
 ## Yerleşim
 
 | Parça | Görevi |

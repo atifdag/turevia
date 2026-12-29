@@ -115,6 +115,88 @@ fn Tools() -> impl IntoView {
 - لا يظهر `label` في `IconButton`، لكن قارئ الشاشة يقرؤه ويعرضه التلميح.
 - يضيف `Tooltip` تلميحًا إلى عنصرك. يجب أن يمكن الوصول إلى العنصر بلوحة المفاتيح. لا تضع معلومة ضرورية في التلميح وحده.
 
+## النموذج
+
+يعرض `FormView` [النموذج](form.md) في الصفحة. يرسم `FormField` المربع المناسب لنوع الحقل ويربط به التسمية والشرح والخطأ. يأخذ النموذج لغة الواجهة تلقائيًا.
+
+</div>
+
+```rust
+use leptos::prelude::*;
+use turevia::form::{Field, Form, Values, Widget};
+use turevia::locale::Locale;
+use turevia::messages::Words;
+use turevia::theme::ButtonKind;
+use turevia::web::{Button, FormField, FormView, text};
+
+turevia::locale::texts! {
+    pub struct JoinTexts { email, birthday, city, ankara, izmir }
+    "en" = "texts/join/en.ftl",
+    "tr" = "texts/join/tr.ftl",
+    "ar" = "texts/join/ar.ftl",
+}
+
+#[component]
+fn Join() -> impl IntoView {
+    let form = RwSignal::new(Form::new(Locale::ENGLISH, [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ]));
+    let ankara = text(|t: &JoinTexts| t.ankara);
+    let izmir = text(|t: &JoinTexts| t.izmir);
+    let cities = Signal::derive(move || {
+        vec![("ankara".to_owned(), ankara.get()), ("izmir".to_owned(), izmir.get())]
+    });
+    view! {
+        <FormView id="join" form on_submit=move |values: Values| {
+            let _email = values.text("email");
+            form.update(|form| form.finish(true));
+        }>
+            <FormField name="email" label=text(|t: &JoinTexts| t.email) />
+            <FormField name="birthday" label=text(|t: &JoinTexts| t.birthday) />
+            <FormField
+                name="city"
+                label=text(|t: &JoinTexts| t.city)
+                options=cities
+                widget=Widget::Search
+            />
+            <Button
+                label=text(|w: &Words| w.save)
+                kind=ButtonKind::Primary
+                submit=true
+                busy=Signal::derive(move || form.with(Form::is_sending))
+            />
+        </FormView>
+    }
+}
+```
+
+<div dir="rtl">
+
+- عند الإرسال تُفحص الحقول. إن وُجد خطأ انتقل التركيز إلى أول حقل خاطئ، وإلا تسلّم `on_submit` القيم.
+- يُقفل النموذج أثناء الحفظ. عند انتهائه أبلغ عن النتيجة بواسطة `finish`. يبقى ما كُتب في الحقول، ويعدّه `finish(true)` محفوظًا.
+- أعطِ جمل رموز الخطأ الخاصة بك بواسطة `explain`.
+- `help` هو الشرح أسفل المربع و`unit` هي الوحدة بجانبه. يحدد `autocomplete` ما يمكن للمتصفح ملؤه: `name` و`new-password`.
+
+يحدد `widget` شكل حقول الاختيار:
+
+| `widget` | شكله |
+| --- | --- |
+| إذا لم يُكتب | قائمة تُفتح للاختيار الواحد، ومربعات تأشير للاختيار المتعدد |
+| `Radios` | اختيار واحد تظهر كل خياراته |
+| `Search` | قائمة تضيق أثناء الكتابة؛ استخدمها عند كثرة الخيارات |
+| `Transfer` | النقل بين قائمتين في الاختيار المتعدد |
+| `Switch` | مفتاح تشغيل وإيقاف بدل مربع التأشير |
+
+### الملفات والخطوات
+
+- يعطي `on_file` كل ملف يدخل القائمة ورقمه. ترسل أنت الملف وتبلّغ عن التقدم بواسطة `Form::set_file`. يُستدعى `on_retry` عند إعادة محاولة ملف تعذّر إرساله.
+- في النموذج ذي الخطوات ضع حقول كل خطوة داخل `FormStep` واعرض أسماء الخطوات بواسطة `FormSteps`. ينتقل زر `submit` إلى الخطوة التالية حتى الخطوة الأخيرة. استدعِ `Form::back` للرجوع.
+- يعرض `Details` التسميات والقيم للقراءة.
+
+يمكنك استخدام المربعات دون نموذج أيضًا: `TextBox` و`Checkbox` و`Radios` و`Checks` و`Select` و`SearchSelect` و`SearchChecks` و`Transfer` و`Calendar` و`Range` و`ColorBox` و`FilePicker`. ضعها داخل `FieldFrame` لربط التسمية والخطأ.
+
 ## التخطيط
 
 | المكوّن | وظيفته |

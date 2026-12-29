@@ -56,6 +56,7 @@ choose_color = اختيار اللون
 choose_files = اختيار ملفات
 drop_files = يمكنك إفلات الملفات هنا.
 no_results = لا توجد نتائج
+results = عدد النتائج: { $count }
 options = الخيارات
 chosen = المختارة
 previous_month = الشهر السابق

@@ -59,6 +59,9 @@ icons! {
     /// Ekleme.
     /// Adding.
     Add "add" "M12 5v14M5 12h14",
+    /// Takvim.
+    /// Calendar.
+    Calendar "calendar" "M5.5 6h13a1 1 0 0 1 1 1v11.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4.5 10.5h15M8.5 3.8V8M15.5 3.8V8",
     /// Seçili, tamam.
     /// Selected, done.
     Check "check" "M5 12.5l4.5 4.5L19 7.5",
@@ -74,6 +77,9 @@ icons! {
     /// Satırın sonuna doğru.
     /// Towards the end of the line.
     ChevronEnd "chevron-end" "M9 6l6 6-6 6",
+    /// Saat.
+    /// Time.
+    Clock "clock" circled!("M12 7.5V12l3 2"),
     /// Kapatma.
     /// Closing.
     Close "close" "M6 6l12 12M18 6L6 18",
@@ -92,6 +98,9 @@ icons! {
     /// Hata.
     /// Error.
     Error "error" circled!("M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"),
+    /// Dosya.
+    /// File.
+    File "file" "M7 3.5h6.5L18 8v11.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1zM13.5 3.5V8H18",
     /// Filtre.
     /// Filter.
     Filter "filter" "M4.5 7h15M7.5 12h9M10.5 17h3",

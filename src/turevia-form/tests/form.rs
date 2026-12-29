@@ -4,7 +4,7 @@
 use turevia_form::{Field, FileState, Form, Slider, Submit, Value, Values};
 use turevia_locale::{Currency, Date, Locale};
 use turevia_validation::{
-    Code, CountRule, DateRule, FileRule, Input, MoneyRule, NumberRule, TextRule,
+    Code, CountRule, DateRule, DateTimeRule, FileRule, Input, MoneyRule, NumberRule, TextRule,
 };
 
 const TR: Locale = Locale::TURKISH;
@@ -248,6 +248,18 @@ fn the_corrected_text_comes_back_with_its_caret() {
     let shown = form.edit("day", Input::at_end("25"));
     assert_eq!((shown.text.as_str(), shown.caret), ("25.", 3));
     assert_eq!(form.input("day"), shown);
+}
+
+#[test]
+fn a_day_from_the_calendar_keeps_the_time_and_does_not_invent_one() {
+    let mut form = Form::new(TR, [Field::date_time("at", DateTimeRule::new())]);
+    form.pick_day("at", Date::new(2026, 12, 25).unwrap());
+    assert_eq!(form.text("at"), "25.12.2026 ");
+    form.write("at", "25.12.2026 14:30");
+    let next = Date::new(2026, 12, 26).unwrap();
+    form.pick_day("at", next);
+    assert_eq!(form.text("at"), "26.12.2026 14:30");
+    assert_eq!(form.day("at"), Some(next));
 }
 
 #[test]

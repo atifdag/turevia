@@ -1498,9 +1498,11 @@ dependencies = [
 name = "gallery-common"
 version = "0.1.0"
 dependencies = [
+ "turevia-form",
  "turevia-locale",
  "turevia-messages",
  "turevia-theme",
+ "turevia-validation",
 ]
 
 [[package]]
@@ -4649,9 +4651,13 @@ dependencies = [
 name = "turevia-web"
 version = "0.1.0"
 dependencies = [
+ "js-sys",
  "leptos",
+ "turevia-form",
  "turevia-locale",
+ "turevia-messages",
  "turevia-theme",
+ "turevia-validation",
  "web-sys",
 ]
 
