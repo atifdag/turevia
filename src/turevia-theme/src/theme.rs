@@ -16,6 +16,15 @@ const MOTIF_COVER: f32 = 0.16;
 
 const TEXT: f64 = 4.5;
 const CONTROL: f64 = 3.0;
+/// Kaydırma çubuğunda ana rengin payı.
+/// The share of the accent color in the scroll bar.
+const SCROLL_COVER: f32 = 0.8;
+/// Menüdeki manzaranın örtücülüğü; açık ve koyu görünümde.
+/// How much the scene in the menu covers, in the light and dark looks.
+pub(crate) const SCENE_COVER: [f32; 2] = [0.55, 0.38];
+/// Büyük yazı, örneğin sayfanın başlığı.
+/// Large text, such as the page heading.
+const LARGE: f64 = 3.0;
 
 macro_rules! colors {
     ($($(#[doc = $about:literal])+ $name:ident,)*) => {
@@ -119,9 +128,21 @@ pub struct Theme {
     /// The paths of the small drawings scattered sparsely and faintly on the ground, on a 24-unit
     /// square and written like the `d` of SVG. If it is empty the ground is plain.
     pub motifs: &'static [&'static str],
+    /// Gezinme menüsünün altında duran manzara, SVG metni. Yoksa menünün zemini düzdür.
+    /// The scene at the bottom of the navigation menu, as SVG text. If there is none, the ground of
+    /// the menu is plain.
+    pub scene: Option<&'static str>,
 }
 
 impl Theme {
+    /// Kaydırma çubuğunun rengi: ana renge çalan zemin.
+    /// The color of the scroll bar: a ground close to the accent color.
+    #[must_use]
+    pub fn scroll(&self, dark: bool) -> Color {
+        let colors = self.colors(dark);
+        colors.background.mix(colors.accent, SCROLL_COVER)
+    }
+
     /// Zemindeki çizimlerin rengi: açıkta kartın zemini, koyuda ana renge çalan zemin.
     /// The color of the drawings on the ground: the ground of a card when light, a ground close to
     /// the accent color when dark.
@@ -132,6 +153,28 @@ impl Theme {
             colors.background.mix(colors.accent, MOTIF_COVER)
         } else {
             colors.surface
+        }
+    }
+
+    /// Fotoğrafın üstündeki yazı okunsun diye konan sınır: açık görünümde fotoğrafın hiçbir noktası
+    /// bu griden koyu, koyu görünümde açık olmaz. Ana renk fotoğrafın üstünde yalnız büyük başlıkta
+    /// kullanılır.
+    /// The limit set so that text over a photo can be read: when light no point of the photo is
+    /// darker than this gray, when dark none is lighter. Over a photo the accent color is used only
+    /// for a large heading.
+    #[must_use]
+    pub fn picture_limit(&self, dark: bool) -> Color {
+        let c = self.colors(dark);
+        let reads = |gray: &Color| {
+            let texts = [(c.text, TEXT), (c.muted, TEXT), (c.accent, LARGE)];
+            let mut texts = texts.into_iter();
+            texts.all(|(text, needed)| text.contrast(*gray) >= needed)
+        };
+        let mut grays = (0..=u8::MAX).map(Color::gray);
+        if dark {
+            grays.rfind(reads).unwrap_or(Color::BLACK)
+        } else {
+            grays.find(reads).unwrap_or(Color::WHITE)
         }
     }
 
@@ -300,6 +343,10 @@ impl Look {
 mod tests {
     use super::*;
 
+    /// Hazır temalarda okunmayan yazı olmamalı. Her temanın açık ve koyu görünümü denetlenir ve
+    /// kusur çıkmaması beklenir.
+    /// The ready themes must have no unreadable text. The light and dark look of every theme is
+    /// checked and no fault is expected.
     #[test]
     fn every_ready_theme_is_readable() {
         for theme in Theme::ALL {
@@ -307,6 +354,11 @@ mod tests {
         }
     }
 
+    /// Geliştirici kendi temasında hangi rengin okunmadığını bilmeli; yoksa deneyerek arar. Bir
+    /// renk zeminiyle aynı yapılır, dönen kayıtta temanın, rengin ve zeminin adına bakılır.
+    /// A developer must know which color of their theme cannot be read; otherwise they search by
+    /// trial. A color is made the same as its ground, and the names of the theme, color and ground
+    /// are checked in the record.
     #[test]
     fn an_unreadable_theme_names_the_color_and_its_ground() {
         let mut own = Theme::SPRING;
@@ -322,6 +374,36 @@ mod tests {
         );
     }
 
+    /// Fotoğrafın üstündeki yazı, altına hangi nokta gelirse gelsin okunmalı; yoksa fotoğraf değişince
+    /// sayfanın başlığı kaybolur. Fotoğraf boydan boya örtülürse de görünmez. Her hazır temanın
+    /// sınırında karşıtlık ölçülür ve fotoğrafın açık ile koyu yerlerinin ayrılabildiğine bakılır.
+    /// Text over the photo must be readable whatever point comes under it; otherwise the page heading
+    /// is lost when the photo changes. If the photo were covered all over it would not be seen either.
+    /// The contrast is measured at the limit of every ready theme, and the light and dark points of the
+    /// photo are seen to stay apart.
+    #[test]
+    fn text_over_any_photo_can_be_read() {
+        for theme in Theme::ALL {
+            for dark in [false, true] {
+                let c = theme.colors(dark);
+                let limit = theme.picture_limit(dark);
+                for (text, needed) in [(c.text, 4.5), (c.muted, 4.5), (c.accent, 3.0)] {
+                    assert!(text.contrast(limit) >= needed, "{} {limit}", theme.id);
+                }
+                let left = if dark {
+                    limit.contrast(Color::BLACK)
+                } else {
+                    Color::WHITE.contrast(limit)
+                };
+                assert!(left > 1.15, "{} {dark} {limit}", theme.id);
+            }
+        }
+    }
+
+    /// Sistemin seçimi okunamayınca ekran belirsiz kalmamalı. Bilinmeyen, koyu ve elle seçilmiş
+    /// görünümler denenir, kısa adlardan geri okunur.
+    /// The screen must not be left undecided when the system choice cannot be read. Unknown, dark
+    /// and hand-picked looks are tried and read back from their short names.
     #[test]
     fn an_unknown_system_choice_is_drawn_light() {
         assert!(!Look::System.is_dark(None));
@@ -329,5 +411,26 @@ mod tests {
         assert!(Look::Dark.is_dark(Some(false)));
         assert_eq!(Look::from_id("dark"), Some(Look::Dark));
         assert_eq!(Look::from_id("blue"), None);
+    }
+
+    /// Menünün yazıları manzaranın üstüne gelebilir; hiçbir temada okunmaz olmamalı. Her manzaranın
+    /// bütün renkleri menünün zeminine karıştırılır, yazıyla ve çubuğun zeminle karşıtlığı ölçülür.
+    /// The texts of the menu may come over the scene; they must be readable in every theme. All
+    /// colors of each scene are mixed into the ground, and their contrast with the text and that of
+    /// the scroll bar with the ground are measured.
+    #[test]
+    fn text_over_the_scene_can_be_read() {
+        for theme in Theme::ALL {
+            let scene = theme.scene.unwrap();
+            for (dark, cover) in [false, true].into_iter().zip(SCENE_COVER) {
+                let c = theme.colors(dark);
+                assert!(theme.scroll(dark).contrast(c.background) >= CONTROL);
+                for (at, _) in scene.match_indices('#') {
+                    let color = Color::hex(&scene[at..at + 7]);
+                    let ratio = c.text.contrast(c.background.mix(color, cover));
+                    assert!(ratio >= TEXT, "{} {dark} {color}: {ratio}", theme.id);
+                }
+            }
+        }
     }
 }

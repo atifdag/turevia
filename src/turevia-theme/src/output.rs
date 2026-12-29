@@ -8,7 +8,7 @@ use std::fmt::Write;
 
 use crate::{
     ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS, SERIES, SeriesColor, Theme,
-    size,
+    size, theme::SCENE_COVER,
 };
 
 /// Web'in değişkenleri. Tema `data-theme`, görünüm `data-look` özelliğinden okunur.
@@ -27,7 +27,12 @@ use crate::{
 #[must_use]
 pub fn css(themes: &[Theme]) -> String {
     let mut out = String::from(
-        ":root{color-scheme:light dark}\n[data-look=light]{color-scheme:light}\n[data-look=dark]{color-scheme:dark}\n:root{",
+        ":root{color-scheme:light dark}\n[data-look=light]{color-scheme:light}\n[data-look=dark]{color-scheme:dark}\n:root:has([data-look=light]){color-scheme:light}\n:root:has([data-look=dark]){color-scheme:dark}\n",
+    );
+    let [light, dark] = SCENE_COVER;
+    let _ = write!(
+        out,
+        ":root,[data-look]{{--tv-scene-cover:var(--scene-alpha);--tv-picture:none;--tv-picture-dim:transparent;--tv-picture-lift:transparent}}\n:root{{--scene-alpha:{light}}}\n[data-look=dark]{{--scene-alpha:{dark}}}\n@media (prefers-color-scheme:dark){{[data-look=system]{{--scene-alpha:{dark}}}}}\n:root{{",
     );
     for (name, value) in size::ALL {
         let _ = write!(out, "--tv-{}:{}rem;", dashed(name), value / 16.0);
@@ -58,9 +63,64 @@ pub fn css(themes: &[Theme]) -> String {
         let (light, dark) = (theme.motif(false), theme.motif(true));
         let _ = write!(out, "--tv-motif:light-dark({light},{dark});");
         let _ = write!(out, "--tv-motifs:{};", motifs(theme.motifs));
+        if let Some(scene) = theme.scene {
+            let _ = write!(out, "--tv-scene:{};", drawing(scene));
+        }
+        let header = match theme.id {
+            "turevia" => Some(include_str!("../scenes/turevia-bar.svg")),
+            "spring" => Some(include_str!("../scenes/spring-branch.svg")),
+            "summer" => Some(include_str!("../scenes/summer-bar.svg")),
+            "autumn" => Some(include_str!("../scenes/autumn-bar.svg")),
+            "winter" => Some(include_str!("../scenes/winter-bar.svg")),
+            _ => None,
+        };
+        if let Some(header) = header {
+            let _ = write!(out, "--bar-art:{};", drawing(header));
+        }
+        let (light, dark) = (theme.scroll(false), theme.scroll(true));
+        let _ = write!(out, "--tv-scroll:light-dark({light},{dark});");
         out.push_str("}\n");
+        // Sayfanın kendi çubuğu köktedir; temanın değişkenleri oraya ulaşmaz.
+        // The bar of the page itself is on the root, where the variables of the theme do not reach.
+        let (above, below) = (theme.light.background, theme.dark.background);
+        let _ = writeln!(
+            out,
+            ":root:has([data-theme=\"{}\"]){{scrollbar-color:light-dark({light},{dark}) light-dark({above},{below})}}",
+            theme.id,
+        );
     }
     out
+}
+
+/// Temanın sayfa zeminini kaplayan fotoğraf. `address` fotoğrafın sunulduğu adrestir; metin,
+/// [`css`] metninden sonra yazılır.
+/// The photo that covers the page ground of the theme. `address` is where the photo is served; the
+/// text is written after that of [`css`].
+///
+/// ```
+/// use turevia_theme::{Theme, output::picture};
+///
+/// let css = picture(&Theme::SPRING, "/pictures/spring.webp");
+/// assert!(css.contains("--tv-picture:url(\"/pictures/spring.webp\");"));
+/// ```
+///
+/// # Panics
+///
+/// Adreste tırnak, ters bölü, `<` veya satır sonu varsa durur.
+/// Stops if the address has a quotation mark, a backslash, `<` or a line break.
+#[must_use]
+pub fn picture(theme: &Theme, address: &str) -> String {
+    checked(theme);
+    assert!(
+        !address.contains(['"', '\\', '<', '\n', '\r']),
+        "fotoğrafın adresi tırnak, ters bölü, < veya satır sonu içeremez"
+    );
+    let (lift, dim) = (theme.picture_limit(false), theme.picture_limit(true));
+    format!(
+        "[data-theme=\"{}\"]{{--tv-picture:url(\"{address}\");--tv-picture-lift:light-dark({lift},#000000);--tv-picture-dim:light-dark(#FFFFFF,{dim});--tv-motifs:{};}}\n",
+        theme.id,
+        motifs(&[]),
+    )
 }
 
 /// Desenin bir karesindeki çizimler: yeri, boyu ve dönüşü. Kareler yan yana gelince dizi belli
@@ -95,6 +155,21 @@ fn motifs(paths: &[&str]) -> String {
         );
     }
     out + "%3C/svg%3E\")"
+}
+
+/// SVG metninin CSS adresi.
+/// The CSS address of an SVG text.
+fn drawing(svg: &str) -> String {
+    let mut out = String::from("url(\"data:image/svg+xml,");
+    for letter in svg.trim().chars() {
+        match letter {
+            '<' | '>' | '#' | '"' | '%' | '\\' | '\n' | '\r' => {
+                let _ = write!(out, "%{:02X}", u32::from(letter));
+            }
+            _ => out.push(letter),
+        }
+    }
+    out + "\")"
 }
 
 /// Android'in Kotlin dosyası.
@@ -366,6 +441,11 @@ pub fn camel(name: &str) -> String {
 mod tests {
     use super::*;
 
+    /// Uygulamanın kendi teması dört platformda da aynı renklerle çıkmalı. Bir renk değiştirilip
+    /// yeni ad verilir; CSS, Kotlin ve Swift metinlerinde o ad ve renk aranır.
+    /// The own theme of an app must come out with the same colors on all platforms. A color is
+    /// changed and a new name is given; that name and color are looked for in the CSS, Kotlin and
+    /// Swift texts.
     #[test]
     fn an_added_theme_reaches_every_platform() {
         let mut own = Theme::WINTER;
@@ -394,6 +474,10 @@ mod tests {
         assert!(swift.contains("case .quiet: return nil"));
     }
 
+    /// Temanın adı sayfanın stiline yazıldığından araya kural sokmamalı. Adına tırnak ve ayraç
+    /// konan tema yazdırılır ve durması beklenir.
+    /// The name of a theme is written into the style of the page, so it must not slip in a rule. A
+    /// theme with quotes and brackets in its name is written and is expected to stop.
     #[test]
     #[should_panic(expected = "temanın kısa adı")]
     fn a_theme_name_cannot_break_out_of_the_style() {

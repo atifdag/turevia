@@ -43,6 +43,20 @@ assert!(css.contains("--tv-accent:light-dark(#1F6F43,"));
 
 قيمة `data-look` هي `system` أو `light` أو `dark`. إذا لم تُكتب يُستخدم اختيار النظام. في أنماطك استخدم الألوان بأسماء وظائفها: `var(--tv-surface)` و`var(--tv-text)` و`var(--tv-accent)`.
 
+يمكن أن تغطي صورة خلفية صفحة الويب أيضًا. أضف نص `output::picture` بعد نص `css`؛ فهو يحسب من ألوان السمة مقدار التفتيح والتعتيم اللازم لقراءة النص فوق الصورة. صورة الربيع الجاهزة في `SPRING_PICTURE`، قدّمها من العنوان الذي تكتبه:
+
+</div>
+
+```rust
+use turevia::theme::{SPRING_PICTURE, Theme, output};
+
+let css = output::picture(&Theme::SPRING, "/pictures/spring.webp");
+assert!(css.contains("/pictures/spring.webp"));
+assert!(!SPRING_PICTURE.is_empty());
+```
+
+<div dir="rtl">
+
 ## الأيقونات
 
 </div>

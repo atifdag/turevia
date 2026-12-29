@@ -151,9 +151,21 @@ pub fn Badge(
     /// Its kind.
     #[prop(optional, into)]
     tone: Signal<Tone>,
+    /// Etkin durumu mu gösteriyor? Öyleyse temanın ana rengiyle doludur.
+    /// Does it show an active state? If so, it is filled with the accent color of the theme.
+    #[prop(optional, into)]
+    active: Signal<bool>,
 ) -> impl IntoView {
+    let class = move || {
+        let kind = if active.get() {
+            "active"
+        } else {
+            tone.get().id()
+        };
+        format!("tv-badge tv-tone-{kind}")
+    };
     view! {
-        <span class=move || format!("tv-badge tv-tone-{}", tone.get().id()) dir="auto">
+        <span class=class dir="auto">
             {move || label.get()}
         </span>
     }

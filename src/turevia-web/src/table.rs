@@ -67,6 +67,10 @@ pub fn TableView(
     /// Can rows be chosen?
     #[prop(optional)]
     pickable: bool,
+    /// Sıralama menüsünü sütun menüsünden önce gösterir.
+    /// Shows the sort menu before the column menu.
+    #[prop(optional)]
+    sort_menu_first: bool,
     /// Satırın sonundaki düğmeler.
     /// The buttons at the end of a row.
     #[prop(optional, into)]
@@ -195,7 +199,7 @@ pub fn TableView(
             class:tv-busy=move || busy.get()
             aria-busy=move || busy.get().then_some("true")
         >
-            <TopBar shared>{children.map(|children| children())}</TopBar>
+            <TopBar shared sort_menu_first>{children.map(|children| children())}</TopBar>
             <div class="tv-line tv-moving tv-table-wait" aria-hidden="true">
                 <div></div>
             </div>
@@ -264,7 +268,7 @@ impl Shared {
 /// Seçim sayısı, sütun ve sıralama menüleri, uygulamanın düğmeleri.
 /// The number of chosen rows, the column and sorting menus and the buttons of the app.
 #[component]
-fn TopBar(shared: Shared, children: Children) -> impl IntoView {
+fn TopBar(shared: Shared, sort_menu_first: bool, children: Children) -> impl IntoView {
     let Shared {
         table,
         heading,
@@ -274,6 +278,13 @@ fn TopBar(shared: Shared, children: Children) -> impl IntoView {
     let locale = use_locale();
     let picked = Memo::new(move |_| table.with(|table| table.picked().len()));
     let sorts = table.with_untracked(|table| table.columns().any(Column::is_sortable));
+    let sort_menu = || {
+        view! {
+            <PopupButton label=text(|w: &Words| w.sort) icon=Icon::Sort only_icon=true>
+                <SortMenu table heading />
+            </PopupButton>
+        }
+    };
     view! {
         <div class="tv-table-bar">
             <div class="tv-table-picked" role="status">
@@ -299,17 +310,11 @@ fn TopBar(shared: Shared, children: Children) -> impl IntoView {
                         })
                 }}
             </div>
+            {(sorts && sort_menu_first).then(sort_menu)}
             <PopupButton label=text(|w: &Words| w.columns) icon=Icon::Columns only_icon=true>
                 <ColumnMenu table heading />
             </PopupButton>
-            {sorts
-                .then(|| {
-                    view! {
-                        <PopupButton label=text(|w: &Words| w.sort) icon=Icon::Sort only_icon=true>
-                            <SortMenu table heading />
-                        </PopupButton>
-                    }
-                })}
+            {(sorts && !sort_menu_first).then(sort_menu)}
             {children()}
         </div>
     }

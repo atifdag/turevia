@@ -76,6 +76,14 @@ impl Color {
         }
     }
 
+    pub(crate) const fn gray(value: u8) -> Self {
+        Self {
+            red: value,
+            green: value,
+            blue: value,
+        }
+    }
+
     fn luminance(self) -> f64 {
         let part = |value: u8| {
             let value = f64::from(value) / 255.0;
@@ -112,6 +120,10 @@ const fn digit(letter: u8) -> u8 {
 mod tests {
     use super::*;
 
+    /// Bütün renk denetimi bu hesaba dayanır; yanlışsa okunmayan tema geçer. Bilinen uç değerler ve
+    /// 4,5 sınırının iki yanındaki griler ölçülür.
+    /// All color checks rely on this calculation; if it is wrong, an unreadable theme passes. The
+    /// known extremes and the grays on both sides of the 4.5 limit are measured.
     #[test]
     fn contrast_follows_wcag() {
         assert!((Color::BLACK.contrast(Color::WHITE) - 21.0).abs() < 1e-9);
@@ -122,6 +134,10 @@ mod tests {
         assert!(Color::hex("#777777").contrast(Color::WHITE) < 4.5);
     }
 
+    /// Üzerine gelme ve cam renkleri karışımla bulunur, sonra metne yazılır; yazım bozulursa stil
+    /// çalışmaz. İki renk karıştırılır ve küçük harfli renk geri yazılır.
+    /// Hover and glass colors come from mixing and are then written as text; if that breaks, the
+    /// style does not work. Two colors are mixed and a lowercase color is written back.
     #[test]
     fn colors_mix_and_are_written_back() {
         let half = Color::BLACK.mix(Color::WHITE, 0.5);

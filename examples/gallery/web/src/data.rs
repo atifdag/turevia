@@ -6,23 +6,170 @@ use gallery_common::{
     customer_table, customers,
 };
 use leptos::prelude::*;
-use turevia::data::{Cell, Row};
+use turevia::data::{Cell, Column, Row, Table};
 use turevia::export::Report;
 use turevia::form::{Form, Values, Widget};
+use turevia::locale::Locale;
 use turevia::messages::Words;
-use turevia::theme::{ButtonKind, Icon, Tone};
+use turevia::theme::{ButtonKind, Icon};
 use turevia::web::{
     Actions, Badge, Button, Confirm, ConfirmDelete, Dialog, ExportMenu, FilterBar, FormField,
     FormView, Notice, RowAction, TableView, text, use_locale, use_notices,
 };
 
+/// Müşteriler ekranındaki dört görünüm aynı müşteri kayıtlarını kullanır.
+/// The four views on the customer page share the same customer records.
+#[component]
+pub fn CustomerTabs() -> impl IntoView {
+    let locale = use_locale();
+    let all = RwSignal::new(customers(&locale.get_untracked()));
+    let list = view! {
+        <Customers all add_label=text(|w: &Words| w.add) sort_menu_first=true icon_tools=true />
+    };
+    let sections = crate::app::tabbed(
+        "customer-sections",
+        |t| t.customer_list,
+        vec![
+            (|t| t.customer_list, list.into_any()),
+            (|t| t.customer_groups, directory(Directory::Groups, all)),
+            (
+                |t| t.customer_addresses,
+                directory(Directory::Addresses, all),
+            ),
+            (|t| t.customer_contacts, directory(Directory::Contacts, all)),
+        ],
+    );
+    view! { <div class="customer-sections">{sections}</div> }
+}
+
+#[derive(Clone, Copy)]
+enum Directory {
+    Groups,
+    Addresses,
+    Contacts,
+}
+
+fn directory(kind: Directory, all: RwSignal<Vec<Row>>) -> AnyView {
+    let locale = use_locale();
+    let name = move |t: &GalleryTexts| match kind {
+        Directory::Groups => t.customer_groups,
+        Directory::Addresses => t.customer_addresses,
+        Directory::Contacts => t.customer_contacts,
+    };
+    let city = Column::choice("city").filtered();
+    let table = RwSignal::new(match kind {
+        Directory::Groups => Table::new([
+            city,
+            Column::number("count", 0),
+            Column::number("active", 0),
+            Column::number("passive", 0),
+        ]),
+        Directory::Addresses => Table::new([Column::text("name"), city, Column::text("address")]),
+        Directory::Contacts => Table::new([Column::text("name"), Column::text("email"), city]),
+    });
+    let heading = move |column: &'static str| {
+        let locale = locale.get();
+        let t = GalleryTexts::of(&locale);
+        match column {
+            "count" => t.customers,
+            "active" => t.active,
+            "passive" => t.passive,
+            "address" => t.customer_address,
+            "email" => t.email,
+            _ => customer_heading(column, &locale),
+        }
+        .to_owned()
+    };
+    let rows = Signal::derive(move || {
+        let locale = locale.get();
+        all.with(|customers| directory_rows(kind, customers, &locale))
+    });
+    let report = move |()| {
+        let locale = locale.get_untracked();
+        let title = name(GalleryTexts::of(&locale));
+        table.with_untracked(|table| {
+            rows.with_untracked(|rows| Report::of_table(title, table, rows, heading, &locale))
+        })
+    };
+    view! {
+        <div class="stack customer-table">
+            <FilterBar table heading only_icon=true options=move |id| customer_options(id, &locale.get()) />
+            <TableView
+                label=Signal::derive(move || name(GalleryTexts::of(&locale.get())).to_owned())
+                table rows heading sort_menu_first=true
+            >
+                <ExportMenu report=report only_icon=true />
+            </TableView>
+        </div>
+    }.into_any()
+}
+
+fn directory_rows(kind: Directory, customers: &[Row], locale: &Locale) -> Vec<Row> {
+    let cities = customer_options("city", locale);
+    if matches!(kind, Directory::Groups) {
+        return cities.into_iter().filter_map(|(id, label)| {
+            let mut count = 0_i64;
+            let mut active = 0_i64;
+            for row in customers {
+                if matches!(&row.cells[1], Cell::Choice(city, _) if city == &id) {
+                    count += 1;
+                    if matches!(row.cells.last(), Some(Cell::Choice(state, _)) if state == "active") {
+                        active += 1;
+                    }
+                }
+            }
+            (count > 0).then(|| Row::new(id.clone(), [
+                Cell::choice(id, label), count.into(), active.into(), (count - active).into(),
+            ]))
+        }).collect();
+    }
+    // Yalnız örnek kayıtların temsili adresleri vardır.
+    // Only the sample records have fictional addresses.
+    customers
+        .iter()
+        .filter_map(|row| {
+            let number = row.id.strip_prefix('c')?.parse::<usize>().ok()?;
+            let name = row.cells[0].clone();
+            let Cell::Choice(id, _) = &row.cells[1] else {
+                return None;
+            };
+            let (_, label) = cities.iter().find(|(city, _)| city == id)?;
+            let city = Cell::choice(id, label);
+            let cells = match kind {
+                Directory::Addresses => {
+                    let streets = ["Çınar", "Lale", "Pınar", "Güneş", "Bahar"];
+                    let street = streets[(number - 1) % streets.len()];
+                    [
+                        name,
+                        city,
+                        Cell::Text(format!("{street} Sokak No: {number}")),
+                    ]
+                }
+                Directory::Contacts => [
+                    name,
+                    Cell::Text(format!("{}.{}@example.com", id, number)),
+                    city,
+                ],
+                Directory::Groups => unreachable!(),
+            };
+            Some(Row::new(row.id.clone(), cells))
+        })
+        .collect()
+}
+
 /// Süzülen, sıralanan ve taşınan müşteri tablosu. Kayıtlar pencerede eklenir ve düzenlenir.
 /// The customer table that is filtered, sorted and moved. Records are added and edited in a window.
 #[component]
-pub fn Customers() -> impl IntoView {
+pub fn Customers(
+    #[prop(default = RwSignal::new(customers(&use_locale().get_untracked())))] all: RwSignal<
+        Vec<Row>,
+    >,
+    #[prop(default = text(|t: &GalleryTexts| t.add_customer))] add_label: Signal<String>,
+    #[prop(optional)] sort_menu_first: bool,
+    #[prop(optional)] icon_tools: bool,
+) -> impl IntoView {
     let locale = use_locale();
     let table = RwSignal::new(customer_table());
-    let all = RwSignal::new(customers(&locale.get_untracked()));
     let rows = Signal::derive(move || {
         let locale = locale.get();
         let all = all.get().into_iter();
@@ -78,12 +225,8 @@ pub fn Customers() -> impl IntoView {
         let Some(Cell::Choice(id, label)) = row.cells.last().cloned() else {
             return None;
         };
-        let tone = if id == "active" {
-            Tone::Success
-        } else {
-            Tone::Plain
-        };
-        (column == "state").then(|| view! { <Badge label tone /> }.into_any())
+        let active = id == "active";
+        (column == "state").then(|| view! { <Badge label active /> }.into_any())
     };
     let report = move |()| {
         let locale = locale.get_untracked();
@@ -100,6 +243,7 @@ pub fn Customers() -> impl IntoView {
             <FilterBar
                 table
                 heading
+                only_icon=icon_tools
                 options=move |column| customer_options(column, &locale.get())
             />
             <TableView
@@ -109,15 +253,16 @@ pub fn Customers() -> impl IntoView {
                 heading
                 draw
                 pickable=true
+                sort_menu_first
                 actions
                 on_action=act
                 on_open=open
                 on_move=shift
                 remember="gallery-customers"
             >
-                <ExportMenu report=report />
+                <ExportMenu report=report only_icon=icon_tools />
                 <Button
-                    label=text(|t: &GalleryTexts| t.add_customer)
+                    label=add_label
                     icon=Icon::Add
                     kind=ButtonKind::Primary
                     on_press=move || editing.set(Some(None))

@@ -152,6 +152,7 @@ pub fn Feedback() -> impl IntoView {
                     <Badge label=text(|t: &GalleryTexts| t.pending) tone=Tone::Warning />
                     <Badge label=text(|t: &GalleryTexts| t.late) tone=Tone::Danger />
                     <Badge label=text(|t: &GalleryTexts| t.draft) />
+                    <Badge label=text(|t: &GalleryTexts| t.active) active=true />
                 </div>
                 <EmptyState
                     icon=Icon::File

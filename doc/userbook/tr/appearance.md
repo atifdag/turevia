@@ -33,6 +33,16 @@ Web'de `css` işlevinin verdiği metni sayfanın stiline ekleyin. İlk yazdığ�
 
 `data-look` değeri `system`, `light` veya `dark` olur. Yazılmazsa sistemin seçimi kullanılır. Kendi stilinizde renkleri görev adıyla kullanın: `var(--tv-surface)`, `var(--tv-text)`, `var(--tv-accent)`.
 
+Web sayfasının zeminini fotoğraf da kaplayabilir. `output::picture` metnini `css` metninden sonra ekleyin; fotoğrafın üstündeki yazının okunması için gereken aydınlatma ve karartmayı temanın renklerinden hesaplar. Bahar'ın hazır fotoğrafı `SPRING_PICTURE` içindedir, onu verdiğiniz adreste sunun:
+
+```rust
+use turevia::theme::{SPRING_PICTURE, Theme, output};
+
+let css = output::picture(&Theme::SPRING, "/pictures/spring.webp");
+assert!(css.contains("/pictures/spring.webp"));
+assert!(!SPRING_PICTURE.is_empty());
+```
+
 ## Simgeler
 
 ```rust

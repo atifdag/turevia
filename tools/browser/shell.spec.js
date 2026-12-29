@@ -6,6 +6,25 @@ import { expect, focused, open, root, test } from "./page.js";
 const at = (page, name, rest = "lang=tr") => open(page, `/hydrate/?page=${name}&${rest}`);
 
 test.describe("çerçeve", () => {
+  test("Bahar temasında Ayarlar ve kaydırılan liste aynı menü sütununu kaplar", async ({ page }) => {
+    await at(page, "clients", "lang=tr&theme=spring");
+    await expect(root(page)).toHaveAttribute("data-theme", "spring");
+    const menu = page.getByRole("navigation", { name: "Menü" });
+    const settings = menu.getByRole("link", { name: "Ayarlar" });
+    await expect(settings).toBeVisible();
+    const bounds = await menu.boundingBox();
+    const lists = menu.locator(".tv-nav-inside > .tv-places");
+    await expect(lists).toHaveCount(2);
+    for (const rows of await lists.all()) {
+      const box = await rows.boundingBox();
+      expect(box.x).toBeCloseTo(bounds.x, 0);
+      expect(box.width).toBeCloseTo(bounds.width, 0);
+    }
+    await settings.press("Enter");
+    await expect(settings).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("h1")).toHaveText("Ayarlar");
+  });
+
   test("menüden gidilir, geri dönülür, menüde aranır ve hâli hatırlanır", async ({ page }) => {
     await at(page, "overview");
     const menu = page.getByRole("navigation", { name: "Menü" });

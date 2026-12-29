@@ -55,6 +55,12 @@ fn web(extra: &[String]) -> Outcome {
         .arg("examples/gallery/web/Trunk.toml")
         .args(["serve", "--features", "csr", "--open", "--dist"])
         .arg(root().join("target/gallery/demo"))
+        // Yalnız örnek uygulama değil, kütüphane değişince de sayfa yenilenir.
+        // The page is refreshed when the library changes too, not only the example app.
+        .arg("--watch")
+        .arg(root().join("src"))
+        .arg("--watch")
+        .arg(root().join("examples/gallery"))
         .args(extra);
     run(&mut trunk)
 }

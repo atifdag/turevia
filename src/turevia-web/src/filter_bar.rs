@@ -27,6 +27,10 @@ pub fn FilterBar(
     /// The options of a choice column.
     #[prop(optional, into)]
     options: Option<Callback<&'static str, Options>>,
+    /// Filtre ekleme düğmesinde yalnız simgeyi gösterir.
+    /// Shows only the icon on the add-filter button.
+    #[prop(optional)]
+    only_icon: bool,
 ) -> impl IntoView {
     let search = text(|w: &Words| w.search);
     let filterable: Vec<Column> = table.with_untracked(|table| {
@@ -96,6 +100,7 @@ pub fn FilterBar(
                         <PopupButton
                             label=text(|w: &Words| w.add_filter)
                             icon=Icon::Filter
+                            only_icon
                             kind=ButtonKind::Secondary
                             open=choosing
                             disabled=Signal::derive(move || left().is_empty())

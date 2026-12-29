@@ -24,11 +24,11 @@ Parça renk değeri değil, görev adı kullanır.
 | `background` | Pencerenin ve sayfanın zemini |
 | `surface` | Kart, panel ve açılan pencere |
 | `field` | Yazı kutusu |
-| `selected` | Seçili satır |
+| `selected` | Seçili satır, tablonun başlık satırı, sekme ve seçim şeridi, sade rozet |
 | `line` | İnce ayırma çizgisi, kartın ve yazı kutusunun çerçevesi |
 | `text`, `muted` | Ana ve ikincil yazı |
 | `control` | Onay kutusunun, seçeneğin ve çerçeveli düğmenin çizgisi |
-| `accent`, `on_accent` | Ana düğme, odak ve etkin denetim; üstündeki yazı |
+| `accent`, `on_accent` | Başlıklar, ana düğme, odak, seçili seçenek ve etkin durum; dolgunun üstündeki yazı |
 | `success`, `warning`, `info` | Olumlu sonuç, uyarı ve bilgi |
 | `danger`, `on_danger` | Hata ve silme; üstündeki yazı |
 
@@ -40,7 +40,13 @@ Grafik serilerinin sekiz rengi bütün temalarda aynıdır ve sırası değişme
 
 ## Cam
 
-Cam yalnız pencere zemininde ve çerçevesinde, web'de sayfanın üstünde sabit duran çubukta kullanılır; kart, kutu ve açılan pencere opaktır. Cam üstündeki bütün yazılar `text` rengindedir; arkadaki görüntü ne olursa olsun 4,5'e 1 karşıtlığı korur. Sistemde saydamlık azaltılmışsa veya sistem camı desteklemiyorsa zemin opak çizilir.
+Cam pencere zemininde, çerçevesinde ve web'deki gezinme menüsünde kullanılır. Saydamlık azaltıldığında veya cam desteği olmadığında zemin opak çizilir.
+
+Web'de uygulama, giriş ve tanıtım çubukları aynı tema renklerini taşır. Geniş ekranda uygulama adının yanında temaya ait çizim görünür. Turevia'da dalgalar, Bahar'da kiraz dalı, Yaz'da güneş ve deniz, Güz'de yapraklar, Kış'ta kar kristalleri kullanılır. Uygulama çubuğunda komut araması dar ekranda simgeye dönüşür.
+
+## Gölge
+
+Web'de çalışma alanındaki kart, kutu ve panel zeminden hafif bir gölgeyle ayrılır; iş panosundaki kartın gölgesi daha incedir. Ana düğme de hafif gölgelidir; basılamıyorsa gölgesi kalkar. İç içe duran parçada yalnız dıştaki gölgelidir. Açılan pencere ve sürüklenen kutu daha belirgin gölge alır. Yazdırılan sayfada gölge olmaz.
 
 ## Mevsim çizimleri
 
@@ -56,6 +62,15 @@ Mevsim temalarının sayfa zemininde küçük çizimler seyrek durur; Turevia te
 - Çizim açık görünümde `surface` renginde, koyu görünümde ana renge hafifçe çalan zemin rengindedir. Üstüne gelen yazının karşıtlığı zemin renklerindeki ölçüyü yine karşılar.
 - Yalnız zeminde görünür; kart, tablo ve açılan pencere düz kalır.
 - Sayfa kayarken yerinde durur. Yazdırılırken ve yüksek karşıtlıklı görünümde çizilmez.
+
+## Zemin fotoğrafı
+
+Web'de menüsüz sayfaların zemininde fotoğraf kullanılabilir. Bahar'ın hazır fotoğrafında pembe çiçekli bir kiraz dalı vardır. Uygulama istediği temaya kendi fotoğrafını verebilir. Gezinme menüsü açıkken menünün altında temanın manzara çizimi görünür. Çizim sabit satırlara yaklaşırken saydamlaşır.
+
+- Fotoğrafın adresini uygulama verir; verilmezse zemin temanın rengi ve çizimleridir. Fotoğraflı temada küçük çizimler görünmez.
+- Fotoğraf açık görünümde aydınlatılır, koyu görünümde karartılır. Ne kadar olacağı temanın renklerinden hesaplanır: fotoğrafın her noktasında `text` ve `muted` en az 4,5'e 1, büyük sayfa başlığında kullanılan `accent` en az 3'e 1 karşıtlık verir. Fotoğrafın üstündeki küçük yazı `accent` renginde olmaz.
+- Sayfa kayarken yerinde durur. Yazdırılırken ve yüksek karşıtlıklı görünümde çizilmez.
+- Hazır fotoğraf kamu malıdır (CC0). Kaynağı Wikimedia Commons'taki “Pink double cherry blossoms in Torp 9” dosyasıdır.
 
 ## Yazı tipi
 

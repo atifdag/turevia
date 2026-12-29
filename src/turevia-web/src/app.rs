@@ -7,6 +7,7 @@ use turevia_theme::Icon;
 use web_sys::Element;
 
 use crate::keep::keep;
+use crate::menu::is_apple;
 use crate::popup::{Popup, focus_first, focus_soon};
 use crate::search_list::left;
 use crate::{CommandPalette, IconButton, IconView, text, use_locale, use_shortcuts};
@@ -86,6 +87,10 @@ pub fn AppFrame(
     }
     let drawer = RwSignal::new(false);
     let searching = RwSignal::new(false);
+    let search_label = text(|w: &Words| w.search_commands);
+    let search_key = Shortcut::command("k");
+    let apple = RwSignal::new(false);
+    Effect::new(move |_| apple.set(is_apple()));
     let node = NodeRef::<Div>::new();
     let toggle = move || {
         let narrow = window().match_media("(max-width: 56rem)").ok().flatten();
@@ -108,10 +113,7 @@ pub fn AppFrame(
     });
     use_shortcuts([
         (Shortcut::command("b"), Callback::new(move |()| toggle())),
-        (
-            Shortcut::command("k"),
-            Callback::new(move |()| searching.set(true)),
-        ),
+        (search_key, Callback::new(move |()| searching.set(true))),
     ]);
     let all = Signal::derive(move || {
         let mut all = Vec::new();
@@ -151,14 +153,18 @@ pub fn AppFrame(
                 <span class="tv-brand">
                     {logo.map(|logo| logo.run())} <span dir="auto">{move || name.get()}</span>
                 </span>
-                <div class="tv-tools">
-                    <IconButton
-                        icon=Icon::Search
-                        label=text(|w: &Words| w.search_commands)
-                        on_press=move || searching.set(true)
-                    />
-                    {tools.map(|tools| tools.run())}
-                </div>
+                <button
+                    type="button"
+                    class="tv-button tv-command-trigger"
+                    aria-label=move || search_label.get()
+                    aria-haspopup="dialog"
+                    on:click=move |_| searching.set(true)
+                >
+                    <IconView icon=Icon::Search />
+                    <span dir="auto">{move || search_label.get()}</span>
+                    <kbd dir="ltr" aria-hidden="true">{move || search_key.label(apple.get())}</kbd>
+                </button>
+                <div class="tv-tools">{tools.map(|tools| tools.run())}</div>
             </header>
             <div
                 class="tv-nav"
@@ -595,25 +601,27 @@ where
         }
     };
     view! {
-        <div
-            node_ref=node
-            class="tv-tabs"
-            role="tablist"
-            aria-label=move || label.get()
-            on:keydown=press
-        >
-            <For each=move || 0..options.with(Vec::len) key=|index| *index children=tab />
-        </div>
-        <div
-            class="tv-tab-panel"
-            role="tabpanel"
-            id=id.with_value(|id| format!("{id}-panel"))
-            aria-labelledby=move || {
-                at.get().map(|at| id.with_value(|id| format!("{id}-{at}")))
-            }
-            tabindex="0"
-        >
-            {children()}
+        <div class="tv-tab-set">
+            <div
+                node_ref=node
+                class="tv-tabs"
+                role="tablist"
+                aria-label=move || label.get()
+                on:keydown=press
+            >
+                <For each=move || 0..options.with(Vec::len) key=|index| *index children=tab />
+            </div>
+            <div
+                class="tv-tab-panel"
+                role="tabpanel"
+                id=id.with_value(|id| format!("{id}-panel"))
+                aria-labelledby=move || {
+                    at.get().map(|at| id.with_value(|id| format!("{id}-{at}")))
+                }
+                tabindex="0"
+            >
+                {children()}
+            </div>
         </div>
     }
     .into_any()

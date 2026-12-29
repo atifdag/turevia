@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 64" fill="none">
+  <defs>
+    <path id="petal" d="M0 0C-2-1-7-8-3-10Q-1-11 0-9Q2-11 3-10C7-8 3-1 0 0Z"/>
+    <g id="flower">
+      <use href="#petal" fill="#FFF1E9"/>
+      <use href="#petal" transform="rotate(72)" fill="#FFD4D9"/>
+      <use href="#petal" transform="rotate(144)" fill="#FFAEC3"/>
+      <use href="#petal" transform="rotate(216)" fill="#FFC2CD"/>
+      <use href="#petal" transform="rotate(288)" fill="#FFE4E6"/>
+      <circle r="3" fill="#EB7F9A"/>
+      <path d="M-2-2 0 0 3-1M0 0v3" stroke="#FFE59C" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <g id="leaf">
+      <path d="M0 0Q6-10 21-7Q13 4 0 0" fill="#89D5A0"/>
+      <path d="M0 0Q8-2 21-7Q13 4 0 0" fill="#4BAF87"/>
+    </g>
+  </defs>
+  <g stroke="#91C69A" stroke-linecap="round">
+    <path d="M37-5Q62 15 96 15T156 33" stroke-width="2.5"/>
+    <path d="M74 12Q67 26 44 31M61 24 59 35M97 15 120 3 139 2M117 17Q122 31 133 39M147 28 167 26"/>
+  </g>
+  <use href="#leaf" transform="translate(50 28) rotate(174)"/>
+  <use href="#leaf" transform="translate(66 21) rotate(114) scale(.8)"/>
+  <use href="#leaf" transform="translate(87 14) rotate(63)"/>
+  <use href="#leaf" transform="translate(109 8) rotate(12)"/>
+  <use href="#leaf" transform="translate(123 29) rotate(91) scale(.75)"/>
+  <use href="#leaf" transform="translate(139 24) rotate(-15) scale(.83)"/>
+  <use href="#leaf" transform="translate(154 32) rotate(39) scale(.67)"/>
+  <use href="#flower" transform="translate(53 28) rotate(-14) scale(.78)"/>
+  <use href="#flower" transform="translate(76 10) rotate(16) scale(1.26)"/>
+  <use href="#flower" transform="translate(92 18) rotate(-18) scale(.68)"/>
+  <use href="#flower" transform="translate(131 37) rotate(27) scale(.6)"/>
+  <use href="#flower" transform="translate(127 17) rotate(-3) scale(.93)"/>
+  <path fill="#FFB4C6" d="M159 27q4-6 11-3-4 6-11 3M129 2q3-5 11-3-4 6-11 3M77 44q1-7 8-7-1 7-8 7"/>
+  <path fill="#FFDADC" d="M17 46q1-6 9-5-2 6-9 5m153-3q6-1 8 5-6 1-8-5M109 57q-2-5 4-7 1 5-4 7"/>
+</svg>

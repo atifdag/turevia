@@ -27,6 +27,10 @@ pub fn ExportMenu(
     /// The report to export; it is asked for at the moment of the press.
     #[prop(into)]
     report: Callback<(), Report>,
+    /// Dışa aktarma düğmesinde yalnız simgeyi gösterir.
+    /// Shows only the icon on the export button.
+    #[prop(optional)]
+    only_icon: bool,
     /// Basılamaz mı?
     /// Can it not be pressed?
     #[prop(optional, into)]
@@ -53,6 +57,7 @@ pub fn ExportMenu(
         <PopupButton
             label=text(|w: &Words| w.export)
             icon=Icon::Download
+            only_icon
             kind=ButtonKind::Quiet
             open
             disabled
