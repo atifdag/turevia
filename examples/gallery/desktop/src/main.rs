@@ -2,6 +2,8 @@
 //! The desktop version of the example app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod sample;
+
 use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, themes};
 use iced::widget::{container, space};
 use iced::window::{self, Id};
@@ -11,6 +13,8 @@ use turevia::fonts;
 use turevia::locale::fill;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, size};
+
+use crate::sample::Sample;
 
 fn main() -> iced::Result {
     let mut app = iced::daemon(App::open, App::update, App::view)
@@ -38,6 +42,7 @@ struct App {
     glass: bool,
     busy: bool,
     count: i64,
+    sample: Sample,
 }
 
 #[derive(Debug, Clone)]
@@ -52,14 +57,17 @@ enum Message {
     Choose(Box<Choices>),
     Press,
     Wait,
+    Sample(sample::Event),
     Closed,
 }
 
 impl App {
     fn new() -> Self {
+        let choices = Choices::read("", desktop::system_locale());
         Self {
             reader: Reader::default(),
-            choices: Choices::read("", desktop::system_locale()),
+            sample: Sample::new(choices.locale),
+            choices,
             settings: None,
             system_dark: None,
             glass: false,
@@ -100,7 +108,11 @@ impl App {
             Message::Glass(glass) => self.glass = glass,
             Message::System(mode) => self.system_dark = Some(mode == theme::Mode::Dark),
             Message::Tab(back) => return desktop::tab(back),
-            Message::Choose(choices) => self.choices = *choices,
+            Message::Choose(choices) => {
+                self.choices = *choices;
+                self.sample.change_locale(choices.locale);
+            }
+            Message::Sample(event) => return self.sample.update(event).map(Message::Sample),
             Message::Press => self.count += 1,
             Message::Wait => self.busy = !self.busy,
             Message::Closed => return iced::exit(),
@@ -152,6 +164,7 @@ impl App {
                     ui.strong_text(texts.icons).into(),
                     Element::from(ui.row(icons(&ui)).wrap()),
                 ])),
+                self.sample.view(&ui).map(Message::Sample),
                 self.people(&ui),
             ])
             .spacing(size::GAP * 2.0);
@@ -286,6 +299,38 @@ mod tests {
             let mut screen = Simulator::with_size(settings, (760.0, 760.0), app.view(Id::unique()));
             let shot = screen.snapshot(&app.ui().iced()).expect("görüntü");
             let _ = shot.matches_image(format!("{folder}/{}", theme.id));
+        }
+    }
+
+    /// `SHOTS` klasörüne formun adımlarını yazar; gözle bakmak içindir.
+    /// Writes the steps of the form into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_form() {
+        let folder = std::env::var("SHOTS").expect("SHOTS klasörü");
+        for (name, query, step) in [
+            ("person", "lang=tr&look=light", 0),
+            ("person-ar", "lang=ar&look=dark", 0),
+            ("work", "lang=tr&look=light", 1),
+            ("send", "lang=tr&look=light", 2),
+            ("work-ar", "lang=ar&look=dark", 1),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            app.sample = Sample::at(app.choices.locale, step);
+            let ui = app.ui();
+            let page = container(app.sample.view(&ui)).padding(size::GAP * 2.0);
+            let fonts = fonts::ALL
+                .iter()
+                .flat_map(|one| [one.regular, one.semibold]);
+            let settings = iced::Settings {
+                fonts: fonts.map(Into::into).collect(),
+                ..iced::Settings::default()
+            };
+            let page = ui.ground(false, page);
+            let mut screen = Simulator::with_size(settings, (900.0, 960.0), page);
+            let shot = screen.snapshot(&ui.iced()).expect("görüntü");
+            let _ = shot.matches_image(format!("{folder}/{name}"));
         }
     }
 }

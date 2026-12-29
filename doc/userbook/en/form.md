@@ -113,6 +113,16 @@ assert_eq!(form.add_file("papers", "photo.png", 2048), None);
 assert_eq!(form.error("papers").unwrap().code, Code::WrongFileType);
 ```
 
+`widget` sets how choice fields look:
+
+| `widget` | How it looks |
+| --- | --- |
+| Not given | A list that opens for a single choice, checkboxes for a multiple choice |
+| `Radios` | A single choice with all options visible |
+| `Search` | A list that narrows while typing; use it when there are many options |
+| `Transfer` | Moving between two lists for a multiple choice |
+| `Switch` | A switch instead of a checkbox |
+
 ## When the language changes
 
 `change_locale` rewrites the numbers, dates and times it can read for the new language. Text that cannot be read stays the same, and its error stays until the user changes it.

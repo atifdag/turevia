@@ -1,6 +1,7 @@
 use leptos::ev::{DragEvent, KeyboardEvent};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use turevia_form::{move_marked, place};
 use turevia_locale::search;
 use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon};
@@ -194,8 +195,10 @@ fn SideView(side: Side) -> impl IntoView {
     };
     let shift = move |up: bool| {
         let now = side.selected.get_untracked();
-        side.change
-            .run(side.marked.with_untracked(|marked| moved(now, marked, up)));
+        side.change.run(
+            side.marked
+                .with_untracked(|marked| move_marked(now, marked, up)),
+        );
     };
     let press = move |event: KeyboardEvent| {
         let Some(row) = event
@@ -349,62 +352,5 @@ fn SideView(side: Side) -> impl IntoView {
                 }}
             </p>
         </div>
-    }
-}
-
-/// Verilenleri `before` satırının önüne, o yoksa sona yerleştirir.
-/// Places the given ones before the row `before`, or at the end if there is none.
-fn place(now: Vec<String>, ids: &[String], before: Option<&str>) -> Vec<String> {
-    // Kendi üstüne bırakılan yerinde kalır.
-    // One dropped on itself stays where it is.
-    if before.is_some_and(|before| ids.iter().any(|id| id == before)) {
-        return now;
-    }
-    let mut next: Vec<String> = now.into_iter().filter(|id| !ids.contains(id)).collect();
-    let at = before.and_then(|before| next.iter().position(|id| id == before));
-    let at = at.unwrap_or(next.len());
-    next.splice(at..at, ids.iter().cloned());
-    next
-}
-
-/// İşaretlileri bir sıra yukarı veya aşağı taşır; uçtakiler ve arkalarındakiler yerinde kalır.
-/// Moves the marked ones one place up or down; the ones at the end and those behind them stay.
-fn moved(mut all: Vec<String>, marked: &[String], up: bool) -> Vec<String> {
-    let count = all.len();
-    for step in 1..count {
-        let (at, to) = if up {
-            (step, step - 1)
-        } else {
-            (count - 1 - step, count - step)
-        };
-        if marked.contains(&all[at]) && !marked.contains(&all[to]) {
-            all.swap(at, to);
-        }
-    }
-    all
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn list(text: &str) -> Vec<String> {
-        text.split(' ').map(str::to_owned).collect()
-    }
-
-    #[test]
-    fn marked_rows_move_together_and_stop_at_the_ends() {
-        assert_eq!(moved(list("a b c d"), &list("c d"), true), list("a c d b"));
-        assert_eq!(moved(list("a c d b"), &list("a c"), true), list("a c d b"));
-        assert_eq!(moved(list("a b c d"), &list("a c"), false), list("b a d c"));
-        assert_eq!(moved(list("a b c d"), &list("d"), false), list("a b c d"));
-    }
-
-    #[test]
-    fn dropped_rows_go_before_the_row_under_them() {
-        assert_eq!(place(list("a b c"), &list("c"), Some("a")), list("c a b"));
-        assert_eq!(place(list("a b"), &list("x y"), Some("b")), list("a x y b"));
-        assert_eq!(place(list("a b"), &list("a"), None), list("b a"));
-        assert_eq!(place(list("a b"), &list("a"), Some("a")), list("a b"));
     }
 }

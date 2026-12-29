@@ -1,5 +1,5 @@
 use accesskit::Role;
-use iced::widget::scrollable::{self, Direction, Scrollbar};
+use iced::widget::scrollable::{self, Direction, Scrollable, Scrollbar};
 use iced::widget::{container, space};
 use iced::{Border, Element, Length};
 use turevia_theme::{GLASS_COVER, size};
@@ -62,8 +62,20 @@ impl Ui {
         label: impl Into<String>,
         content: impl Into<Element<'a, Message>>,
     ) -> Element<'a, Message> {
+        let area = self.bare_scroll(content);
+        Part::new(Role::ScrollView, label, area)
+            .scrolls(self)
+            .into()
+    }
+
+    /// Yalnız kaydırılan alan; odağı ve adı onu kullanan parça verir.
+    /// Only the area that scrolls; the part that uses it gives the focus and the name.
+    pub(crate) fn bare_scroll<'a, Message: 'a>(
+        &self,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Scrollable<'a, Message> {
         let (control, muted) = (paint(self.colors().control), paint(self.colors().muted));
-        let area = iced::widget::scrollable(content)
+        iced::widget::scrollable(content)
             .direction(Direction::Vertical(Scrollbar::default()))
             .style(move |theme, status| {
                 let mut style = scrollable::default(theme, status);
@@ -72,9 +84,6 @@ impl Ui {
                 style.vertical_rail.scroller.background = color.into();
                 style.vertical_rail.background = None;
                 style
-            });
-        Part::new(Role::ScrollView, label, area)
-            .scrolls(self)
-            .into()
+            })
     }
 }

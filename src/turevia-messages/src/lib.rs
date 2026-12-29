@@ -262,6 +262,15 @@ turevia_locale::texts! {
         /// Renk seç.
         /// Choose a color.
         choose_color,
+        /// Renk tonu.
+        /// Hue.
+        color_tone,
+        /// Açıklık ve canlılık.
+        /// Lightness and vividness.
+        color_shade,
+        /// Hazır renkler.
+        /// Ready colors.
+        ready_colors,
         /// Dosya seç.
         /// Choose files.
         choose_files,

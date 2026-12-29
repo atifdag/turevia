@@ -173,15 +173,7 @@ fn Join() -> impl IntoView {
 - Fields are placed in one to four columns by the width of the page. Long text, files and multiple choice take the whole row; you can change this with `wide`. Put the buttons in `Actions` and write the button of the main action last.
 - “Optional” is written by itself in the label of a field that is not required.
 
-`widget` sets how choice fields look:
-
-| `widget` | How it looks |
-| --- | --- |
-| Not given | A list that opens for a single choice, checkboxes for a multiple choice |
-| `Radios` | A single choice with all options visible |
-| `Search` | A list that narrows while typing; use it when there are many options |
-| `Transfer` | Moving between two lists for a multiple choice |
-| `Switch` | A switch instead of a checkbox |
+[`widget`](form.md#choices-and-files) sets how choice fields look.
 
 ### Files and steps
 

@@ -7,24 +7,51 @@
 //! keyboard focus or screen readers, so the parts introduce themselves with [`Part`].
 
 mod button;
+mod calendar;
+mod choice;
+mod color_box;
+mod files;
 mod focus;
+mod form;
+mod frame;
+mod grid;
 mod layout;
+mod list;
+mod local;
+mod long_text;
 mod part;
+mod popup;
+mod range;
 mod reader;
 mod row;
 mod screen;
 mod segments;
 mod system;
+mod text_box;
+mod transfer;
 mod ui;
+mod watch;
 
 pub use button::Button;
-pub use focus::{tab, tabs};
+pub use calendar::{DateBox, DayLimits, Moment};
+pub use choice::{Checkbox, Checks, Options, Radios};
+pub use color_box::ColorBox;
+pub use files::{FileEvent, FilePicker};
+pub use focus::{focus, tab, tabs};
+pub use form::{FormAnswer, FormEvent, FormField, FormView, add_files};
+pub use frame::Naming;
+pub use grid::Grid;
+pub use list::{SearchChecks, SearchSelect, Select};
+pub use long_text::LongText;
 pub use part::Part;
+pub use range::Range;
 pub use reader::{answer, read};
 pub use row::Row;
 pub use screen::Reader;
 pub use segments::Segments;
 pub use system::{Settings, glass, settings, system_locale};
+pub use text_box::{PasswordBox, TextBox};
+pub use transfer::Transfer;
 pub use ui::Ui;
 
 pub use accesskit::Role;

@@ -2,7 +2,7 @@ use std::time::Instant;
 
 use accesskit::Role;
 use iced::advanced::svg::{Renderer as _, Svg};
-use iced::advanced::widget::{Tree, tree};
+use iced::advanced::widget::{Id, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, renderer};
 use iced::keyboard::key::Named;
 use iced::widget::{button, container, svg, text};
@@ -23,6 +23,7 @@ pub struct Button<'a, Message> {
     busy: bool,
     tip: Option<String>,
     on_press: Option<Message>,
+    id: Option<Id>,
     lifetime: std::marker::PhantomData<&'a ()>,
 }
 
@@ -39,6 +40,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             busy: false,
             tip: None,
             on_press: None,
+            id: None,
             lifetime: std::marker::PhantomData,
         }
     }
@@ -93,6 +95,14 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     #[must_use]
     pub fn on_press(mut self, message: Message) -> Self {
         self.on_press = Some(message);
+        self
+    }
+
+    /// Klavye odağını [`focus`](crate::focus()) ile buraya getirmek için kullanılan kimlik.
+    /// The identity used to bring the keyboard focus here with [`focus`](crate::focus()).
+    #[must_use]
+    pub fn id(mut self, id: impl Into<Id>) -> Self {
+        self.id = Some(id.into());
         self
     }
 }
@@ -167,6 +177,9 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
         }
         if let Some(message) = press {
             part = part.on_press(message);
+        }
+        if let Some(id) = own.id {
+            part = part.id(id);
         }
         match own.tip {
             Some(tip) => part.tip(&ui, tip).into(),

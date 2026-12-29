@@ -6,7 +6,8 @@ use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use accesskit::{
-    Action, ActionRequest, Affine, Node, NodeId, Rect, Role, Toggled, TreeId, TreeInfo, TreeUpdate,
+    Action, ActionRequest, Affine, Invalid, Live, Node, NodeId, Rect, Role, Toggled, TreeId,
+    TreeInfo, TreeUpdate,
 };
 use iced::advanced::widget::operation::{Focusable, Scrollable};
 use iced::advanced::widget::{Id, Operation};
@@ -145,11 +146,17 @@ impl Walk {
         let focus = focus
             .find(|&index| self.items[index].facts.checked == Some(true))
             .unwrap_or(self.focus);
+        let active = self.active(focus);
         let mut nodes = Vec::new();
         for (index, item) in self.items.iter().enumerate() {
             let mut node = item.node();
             if index == 0 {
                 node.set_transform(Affine::scale(scale.into()));
+            }
+            if index == focus
+                && let Some(active) = active
+            {
+                node.set_active_descendant(NodeId(self.items[active].id));
             }
             let children = item.children.iter();
             node.set_children(
@@ -170,6 +177,20 @@ impl Walk {
     }
 }
 
+impl Walk {
+    /// Odak listedeyken okunacak satır. Açılan liste pencerenin üstünde, ağacın sonundadır.
+    /// The row to read while the focus is on a list. A list that opens is above the window, at the
+    /// end of the tree.
+    fn active(&self, focus: usize) -> Option<usize> {
+        let current = |index: &usize| self.items[*index].facts.current;
+        let mut own = self.items[focus].children.iter().copied();
+        own.find(current).or_else(|| {
+            let open = self.items[focus].facts.expanded == Some(true);
+            (0..self.items.len()).rev().filter(|_| open).find(current)
+        })
+    }
+}
+
 impl Item {
     fn node(&self) -> Node {
         let facts = &self.facts;
@@ -179,11 +200,34 @@ impl Item {
         } else if !facts.name.is_empty() {
             node.set_label(facts.name.as_str());
         }
+        if facts.live {
+            node.set_live(Live::Polite);
+        }
         if let Some(text) = &facts.description {
             node.set_description(text.as_str());
         }
         if let Some(checked) = facts.checked {
             node.set_toggled(Toggled::from(checked));
+        }
+        if let Some(value) = &facts.value {
+            node.set_value(value.as_str());
+        }
+        if let Some([now, least, most]) = facts.range {
+            node.set_numeric_value(now);
+            node.set_min_numeric_value(least);
+            node.set_max_numeric_value(most);
+        }
+        if let Some(expanded) = facts.expanded {
+            node.set_expanded(expanded);
+        }
+        if let Some(selected) = facts.selected {
+            node.set_selected(selected);
+        }
+        if facts.wrong {
+            node.set_invalid(Invalid::True);
+        }
+        if facts.required {
+            node.set_required();
         }
         if facts.busy {
             node.set_busy();
@@ -207,6 +251,23 @@ impl Item {
         }
         node
     }
+}
+
+/// Düğmenin veya satırın içindeki yazı zaten onun adıdır.
+/// The text inside a button or a row is already its name.
+fn names_itself(role: Role) -> bool {
+    matches!(
+        role,
+        Role::Button
+            | Role::RadioButton
+            | Role::CheckBox
+            | Role::Switch
+            | Role::ComboBox
+            | Role::ListBoxOption
+            | Role::ListItem
+            | Role::Slider
+            | Role::Status
+    )
 }
 
 impl Operation for Walk {
@@ -241,10 +302,7 @@ impl Operation for Walk {
     }
 
     fn text(&mut self, _id: Option<&Id>, bounds: Rectangle, text: &str) {
-        // Düğmenin içindeki yazı zaten onun adıdır.
-        // The text inside a button is already its name.
-        let role = self.items[self.parent()].facts.role;
-        if text.trim().is_empty() || matches!(role, Role::Button | Role::RadioButton) {
+        if text.trim().is_empty() || names_itself(self.items[self.parent()].facts.role) {
             return;
         }
         let facts = Facts {

@@ -49,7 +49,7 @@ impl<'a, Message: Clone + 'a> Segments<'a, Message> {
 
 /// Ok tuşunun kaç seçenek ilerlettiği. Sağdan sola dilde sağ ve sol yer değiştirir.
 /// How many options an arrow key moves. In a right-to-left language right and left change places.
-fn step(key: Named, rtl: bool) -> Option<isize> {
+pub(crate) fn step(key: Named, rtl: bool) -> Option<isize> {
     match key {
         Named::ArrowDown => Some(1),
         Named::ArrowUp => Some(-1),

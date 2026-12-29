@@ -173,15 +173,7 @@ fn Join() -> impl IntoView {
 - Alanlar sayfanın genişliğine göre bir ile dört sütuna dizilir. Uzun metin, dosya ve çoklu seçim bütün satırı kaplar; bunu `wide` ile değiştirebilirsiniz. Düğmeleri `Actions` içine koyun, asıl işin düğmesini en sona yazın.
 - Zorunlu olmayan alanın etiketinde “isteğe bağlı” kendiliğinden yazar.
 
-Seçim alanlarının görünüşünü `widget` belirler:
-
-| `widget` | Görünüşü |
-| --- | --- |
-| Yazılmazsa | Tek seçimde açılan liste, çoklu seçimde onay kutuları |
-| `Radios` | Bütün seçenekleri görünen tek seçim |
-| `Search` | Yazdıkça daralan liste; seçenek çoksa kullanın |
-| `Transfer` | Çoklu seçimde iki liste arasında taşıma |
-| `Switch` | Onay kutusu yerine açma kapama |
+Seçim alanlarının görünüşünü [`widget`](form.md#seçimler-ve-dosyalar) belirler.
 
 ### Dosyalar ve adımlar
 

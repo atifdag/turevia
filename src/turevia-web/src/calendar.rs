@@ -2,7 +2,7 @@ use leptos::ev::KeyboardEvent;
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use turevia_form::{Calendar as Days, Key};
+use turevia_form::{Calendar as Days, Key, time_row, times};
 use turevia_locale::{Date, Direction, Time};
 use turevia_messages::{CalendarWords, Words};
 use turevia_theme::{ButtonKind, Icon};
@@ -12,9 +12,6 @@ use crate::popup::Popup;
 use crate::search_list::left;
 use crate::{Button, IconButton, text, use_locale};
 
-/// Listedeki saatlerin arası, dakika.
-/// Minutes between the times in the list.
-const STEP: u16 = 15;
 /// Sayfa tuşlarının atladığı saat sayısı.
 /// How many times the page keys jump over.
 const PAGE: usize = 8;
@@ -233,7 +230,7 @@ pub fn TimeList(
     let locale = use_locale();
     let node = NodeRef::<Div>::new();
     let start = selected.get_untracked().or_else(now);
-    let row = RwSignal::new(start.map_or(0, row_of));
+    let row = RwSignal::new(start.map_or(0, time_row));
     let show = move |take: bool| {
         request_animation_frame(move || {
             let Some(Some(list)) = node.try_get_untracked() else {
@@ -301,20 +298,6 @@ pub fn TimeList(
                 .collect_view()}
         </div>
     }
-}
-
-fn times() -> impl Iterator<Item = Time> {
-    let minutes = (0..24 * 60).step_by(STEP.into());
-    minutes.filter_map(|minute: u16| {
-        let part = |value| u8::try_from(value).ok();
-        Time::new(part(minute / 60)?, part(minute % 60)?)
-    })
-}
-
-/// Saatin üstünde veya hemen öncesinde duran satır.
-/// The row at the time or just before it.
-fn row_of(time: Time) -> usize {
-    (usize::from(time.hour()) * 60 + usize::from(time.minute())) / usize::from(STEP)
 }
 
 /// Tarih ve saat kutusunun yanındaki düğme: takvimi, saat listesini veya ikisini birden açar.
@@ -482,19 +465,4 @@ pub fn CalendarButton(
         </span>
     }
     .into_any()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_list_of_times_starts_at_the_row_of_the_time() {
-        let all: Vec<_> = times().collect();
-        assert_eq!(all.len(), 96);
-        let at = |hour, minute| all[row_of(Time::new(hour, minute).unwrap())];
-        assert_eq!(at(0, 0), all[0]);
-        assert_eq!(at(9, 30), Time::new(9, 30).unwrap());
-        assert_eq!(at(23, 59), Time::new(23, 45).unwrap());
-    }
 }

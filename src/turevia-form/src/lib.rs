@@ -28,6 +28,8 @@ mod files;
 mod form;
 mod picker;
 mod slider;
+mod times;
+mod transfer;
 mod value;
 mod widget;
 
@@ -37,6 +39,8 @@ pub use files::{File, FileState};
 pub use form::{Form, Submit};
 pub use picker::{Pick, Picker};
 pub use slider::Slider;
+pub use times::{time_row, times};
+pub use transfer::{move_marked, place};
 pub use value::{Value, Values};
 pub use widget::Widget;
 

@@ -152,6 +152,89 @@ fn tools<'a>(ui: &Ui, look: Look) -> Element<'a, Message> {
 - `tip`, ipucunda görünen ve ekran okuyucuda okunan ek açıklamadır. Bilinmesi şart olan bilgiyi yalnız ipucuna yazmayın.
 - `Segments` seçeneklerinden biri hep seçilidir. Ok tuşları seçimi değiştirir; sağdan sola dilde yönleri de değişir.
 
+## Form
+
+`FormView` bir [formu](form.md) pencerede gösterir. `field` alanın türüne uyan kutuyu çizer; etiketi, açıklamayı ve hatayı ona bağlar. Formu uygulamanız tutar; olayı `apply` ile forma işler, dönen görevi çalıştırır.
+
+```rust
+use iced::{Element, Task};
+use turevia::desktop::{FormAnswer, FormEvent, FormView, Ui, add_files};
+use turevia::form::{Field, Form, Widget};
+use turevia::locale::Locale;
+use turevia::messages::Words;
+
+turevia::locale::texts! {
+    pub struct JoinTexts { email, birthday, city, ankara, izmir }
+    "en" = "texts/join/en.ftl",
+    "tr" = "texts/join/tr.ftl",
+    "ar" = "texts/join/ar.ftl",
+}
+
+fn join(locale: Locale) -> Form {
+    Form::new(locale, [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ])
+}
+
+fn view<'a>(ui: &Ui, form: &'a Form) -> Element<'a, FormEvent> {
+    let texts = JoinTexts::of(&ui.locale);
+    let cities = [("ankara", texts.ankara), ("izmir", texts.izmir)];
+    let cities = cities.map(|(id, name)| (id.to_owned(), name.to_owned()));
+    let view = FormView::new(ui, form, "join", |event| event);
+    ui.column(vec![
+        view.fields([
+            view.field("email", texts.email),
+            view.field("birthday", texts.birthday),
+            view.field("city", texts.city)
+                .options(cities.to_vec())
+                .widget(Widget::Search),
+        ])
+        .into(),
+        view.submit(Words::of(&ui.locale).save),
+    ])
+    .into()
+}
+
+fn update(form: &mut Form, event: FormEvent) -> Task<FormEvent> {
+    let (answer, task) = event.apply(form);
+    match answer {
+        Some(FormAnswer::Save(values)) => {
+            let _email = values.text("email");
+            form.finish(true);
+        }
+        Some(FormAnswer::Choose { name, .. }) => {
+            let chosen = vec!["report.pdf".into()];
+            let _added = add_files(form, name, chosen);
+        }
+        _ => {}
+    }
+    task
+}
+```
+
+- `apply` sonunda size kalan işi verir: `Save` değerleri kaydedin, `Choose` dosya seçtirin, `Added` listeye giren dosyaları gönderin, `Retry` dosyayı yeniden deneyin.
+- Dönen görevi çalıştırmazsanız odak hatalı alana gitmez.
+- Kayıt sürerken form kilitlidir. Bitince `finish` ile sonucu bildirin.
+- Arayüzün dili değişince `Form::change_locale` çağırın.
+- `help` kutunun altındaki açıklama, `unit` yanındaki birimdir. Kendi hata kodlarınızın cümlesini `explain` ile verin.
+- `fields` alanları genişliğe göre bir ile dört sütuna dizer. Bütün satırı kaplayacak alanı `wide` ile seçin. Asıl işin düğmesini en sona yazın.
+- Aynı pencerede birden çok form varsa her birine ayrı kimlik verin; örnekte `join`.
+
+Seçim alanının görünüşünü [`widget`](form.md#seçimler-ve-dosyalar) belirler.
+
+### Dosyalar ve adımlar
+
+- Dosya seçme penceresini uygulama açar. Seçilen yerleri `add_files` ile forma ekleyin; örnekte seçilmiş gibi tek dosya eklenir. Alana bırakılan dosyalar kendiliğinden eklenir ve `Added` ile gelir.
+- İlerlemeyi `Form::set_file` ile bildirin.
+- Adımlı formda `fields` içine yalnız o adımın alanlarını yazın, adımların adlarını `steps` ile gösterin. `submit` düğmesi son adıma kadar “İleri” yazar ve sonraki adıma geçer. `back` ilk adımda düğme vermez.
+- `Ui::details`, etiketleri ve değerleri okunur biçimde sıralar.
+
+Kutuları form olmadan da kullanabilirsiniz: `TextBox`, `PasswordBox`, `LongText`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `DateBox`, `Range`, `ColorBox` ve `FilePicker`. Etiketi, açıklamayı ve hatayı `Naming` ile verin.
+
+Ekran okuyucu metin kutusunun adını, değerini ve hatasını okur; imlecin yerini ve seçili harfleri okumaz.
+
 ## Yerleşim
 
 | `Ui` işlevi | Görevi |

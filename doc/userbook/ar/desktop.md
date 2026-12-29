@@ -162,6 +162,93 @@ fn tools<'a>(ui: &Ui, look: Look) -> Element<'a, Message> {
 - `tip` شرح إضافي يظهر في التلميح ويقرؤه قارئ الشاشة. لا تضع معلومة ضرورية في التلميح وحده.
 - يبقى أحد خيارات `Segments` محددًا دائمًا. تغيّر مفاتيح الأسهم الاختيار، وينعكس اتجاهها في اللغات التي تُكتب من اليمين إلى اليسار.
 
+## النموذج
+
+يعرض `FormView` [النموذج](form.md) في النافذة. يرسم `field` المربع المناسب لنوع الحقل ويربط به التسمية والشرح والخطأ. يحتفظ تطبيقك بالنموذج، ويطبّق الحدث عليه بواسطة `apply` ثم يشغّل المهمة التي تعود منه.
+
+</div>
+
+```rust
+use iced::{Element, Task};
+use turevia::desktop::{FormAnswer, FormEvent, FormView, Ui, add_files};
+use turevia::form::{Field, Form, Widget};
+use turevia::locale::Locale;
+use turevia::messages::Words;
+
+turevia::locale::texts! {
+    pub struct JoinTexts { email, birthday, city, ankara, izmir }
+    "en" = "texts/join/en.ftl",
+    "tr" = "texts/join/tr.ftl",
+    "ar" = "texts/join/ar.ftl",
+}
+
+fn join(locale: Locale) -> Form {
+    Form::new(locale, [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ])
+}
+
+fn view<'a>(ui: &Ui, form: &'a Form) -> Element<'a, FormEvent> {
+    let texts = JoinTexts::of(&ui.locale);
+    let cities = [("ankara", texts.ankara), ("izmir", texts.izmir)];
+    let cities = cities.map(|(id, name)| (id.to_owned(), name.to_owned()));
+    let view = FormView::new(ui, form, "join", |event| event);
+    ui.column(vec![
+        view.fields([
+            view.field("email", texts.email),
+            view.field("birthday", texts.birthday),
+            view.field("city", texts.city)
+                .options(cities.to_vec())
+                .widget(Widget::Search),
+        ])
+        .into(),
+        view.submit(Words::of(&ui.locale).save),
+    ])
+    .into()
+}
+
+fn update(form: &mut Form, event: FormEvent) -> Task<FormEvent> {
+    let (answer, task) = event.apply(form);
+    match answer {
+        Some(FormAnswer::Save(values)) => {
+            let _email = values.text("email");
+            form.finish(true);
+        }
+        Some(FormAnswer::Choose { name, .. }) => {
+            let chosen = vec!["report.pdf".into()];
+            let _added = add_files(form, name, chosen);
+        }
+        _ => {}
+    }
+    task
+}
+```
+
+<div dir="rtl">
+
+- يعطيك `apply` العمل المتبقي عليك: احفظ القيم عند `Save`، ودع المستخدم يختار الملفات عند `Choose`، وأرسل الملفات التي دخلت القائمة عند `Added`، وأعد محاولة الملف عند `Retry`.
+- إذا لم تشغّل المهمة التي تعود فلن ينتقل التركيز إلى الحقل الخاطئ.
+- يُقفل النموذج أثناء الحفظ. عند انتهائه أبلغ عن النتيجة بواسطة `finish`.
+- استدعِ `Form::change_locale` عند تغيّر لغة الواجهة.
+- `help` هو الشرح أسفل المربع و`unit` هي الوحدة بجانبه. أعطِ جمل رموز الخطأ الخاصة بك بواسطة `explain`.
+- يرتّب `fields` الحقول في عمود واحد إلى أربعة أعمدة حسب العرض. اختر الحقل الذي يشغل الصف كله بواسطة `wide`. اكتب زر الإجراء الأساسي في النهاية.
+- إذا وُجد أكثر من نموذج في النافذة فأعطِ كلًا منها معرّفًا خاصًا، وهو `join` في المثال.
+
+يحدد [`widget`](form.md#الاختيارات-والملفات) شكل حقل الاختيار.
+
+### الملفات والخطوات
+
+- يفتح التطبيق نافذة اختيار الملفات. أضف الأماكن المختارة إلى النموذج بواسطة `add_files`؛ يضيف المثال ملفًا واحدًا كأنه اختير. تُضاف الملفات المُفلتة على الحقل تلقائيًا وتصل مع `Added`.
+- أبلغ عن التقدم بواسطة `Form::set_file`.
+- في النموذج ذي الخطوات اكتب حقول الخطوة الحالية فقط داخل `fields` واعرض أسماء الخطوات بواسطة `steps`. يكتب زر `submit` «التالي» وينتقل إلى الخطوة التالية حتى الخطوة الأخيرة. لا يعطي `back` زرًا في الخطوة الأولى.
+- يعرض `Ui::details` التسميات والقيم للقراءة.
+
+يمكنك استخدام المربعات دون نموذج أيضًا: `TextBox` و`PasswordBox` و`LongText` و`Checkbox` و`Radios` و`Checks` و`Select` و`SearchSelect` و`SearchChecks` و`Transfer` و`DateBox` و`Range` و`ColorBox` و`FilePicker`. أعطِ التسمية والشرح والخطأ بواسطة `Naming`.
+
+يقرأ قارئ الشاشة اسم مربع النص وقيمته وخطأه، ولا يقرأ مكان المؤشر ولا الحروف المحددة.
+
 ## التخطيط
 
 | دالة `Ui` | وظيفتها |

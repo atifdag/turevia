@@ -17,12 +17,15 @@ accesskit.workspace = true
 # Iced does not compile unless an executor is chosen. If the app picks `tokio` or `smol`, that one
 # is used.
 iced = { workspace = true, features = ["advanced", "svg", "thread-pool"] }
+turevia-form.workspace = true
 turevia-locale.workspace = true
+turevia-messages.workspace = true
 turevia-theme.workspace = true
+turevia-validation.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
 accesskit_windows = "0.35.3"
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_System_Registry", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 accesskit_macos = "0.27.3"

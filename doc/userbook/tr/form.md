@@ -113,6 +113,16 @@ assert_eq!(form.add_file("papers", "photo.png", 2048), None);
 assert_eq!(form.error("papers").unwrap().code, Code::WrongFileType);
 ```
 
+Seçim alanlarının görünüşünü `widget` belirler:
+
+| `widget` | Görünüşü |
+| --- | --- |
+| Yazılmazsa | Tek seçimde açılan liste, çoklu seçimde onay kutuları |
+| `Radios` | Bütün seçenekleri görünen tek seçim |
+| `Search` | Yazdıkça daralan liste; seçenek çoksa kullanın |
+| `Transfer` | Çoklu seçimde iki liste arasında taşıma |
+| `Switch` | Onay kutusu yerine açma kapama |
+
 ## Dil değişince
 
 `change_locale` doğru okunan sayıyı, tarihi ve saati yeni dilin yazımına çevirir. Okunamayan yazı aynı kalır ve hatası, kullanıcı onu değiştirene kadar durur.

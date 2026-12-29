@@ -34,6 +34,13 @@ pub fn tab<T: Send + 'static>(back: bool) -> Task<T> {
     step.chain(operate(show())).discard()
 }
 
+/// Klavye odağını verilen kimlikteki öğeye götürür ve onu görünür kılar.
+/// Takes the keyboard focus to the item with the given identity and makes it visible.
+pub fn focus<T: Send + 'static>(id: impl Into<Id>) -> Task<T> {
+    let go: Task<()> = operate(focusable::focus(id.into()));
+    go.chain(operate(show())).discard()
+}
+
 /// Odaktaki öğeyi, içinde bulunduğu kaydırma alanlarında görünür kılan iş.
 /// The operation that makes the focused item visible inside the scroll areas around it.
 pub(crate) fn show() -> impl Operation {
@@ -197,5 +204,33 @@ impl Operation for Push {
         };
         state.scroll_by(AbsoluteOffset { x, y }, bounds, content);
         self.done = true;
+    }
+}
+
+/// Kaydırılan listede bir satırı görünür kılan iş.
+/// The operation that makes a row visible in a list that scrolls.
+pub(crate) struct Reveal {
+    pub id: Id,
+    pub top: f32,
+    pub height: f32,
+}
+
+impl Operation for Reveal {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        operate(self);
+    }
+
+    fn scrollable(
+        &mut self,
+        id: Option<&Id>,
+        bounds: Rectangle,
+        content: Rectangle,
+        translation: Vector,
+        state: &mut dyn Scrollable,
+    ) {
+        if id == Some(&self.id) {
+            let y = missing(self.top, self.height, translation.y, bounds.height);
+            state.scroll_by(AbsoluteOffset { x: 0.0, y }, bounds, content);
+        }
     }
 }

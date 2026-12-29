@@ -1,0 +1,681 @@
+use accesskit::Role;
+use iced::advanced::widget::{Operation, Tree, tree};
+use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer, text};
+use iced::alignment::Horizontal;
+use iced::keyboard::{self, Key, key::Named};
+use iced::widget::container;
+use iced::widget::text::LineHeight;
+use iced::widget::text_input::{self, TextInput, Value};
+use iced::{Border, Element, Event, Length, Padding, Point, Rectangle, Size, Theme, Vector, mouse};
+use turevia_messages::Words;
+use turevia_theme::{Icon, size};
+use turevia_validation::Input;
+
+use crate::Button;
+use crate::frame::{Casing, INSET, LINE, Naming};
+use crate::local::{Local, Wish};
+use crate::part::{Facts, Talk};
+use crate::ui::{Ui, paint};
+
+type Inner = text_input::State<<iced::Renderer as text::Renderer>::Paragraph>;
+type OnKey<'a, Message> = Box<dyn Fn(Named) -> Option<Message> + 'a>;
+
+/// Kutunun içinde olan.
+/// What happened inside the box.
+#[derive(Debug, Clone)]
+enum Typed {
+    Text(String),
+    Submit,
+}
+
+/// Tek satırlık yazı kutusu.
+/// A one-line text box.
+///
+/// Kutudaki yazı uygulamanındır: `on_edit` yeni yazıyı ve imlecin yerini verir, uygulamanın geri
+/// verdiği yazıda imleç söylenen yerde durur.
+/// The text belongs to the app: `on_edit` gives the new text and the place of the caret, and in the
+/// text the app gives back the caret stands where it is told.
+///
+/// ```
+/// use turevia_desktop::{Naming, TextBox, Ui};
+/// use turevia_theme::Theme;
+/// use turevia_validation::Input;
+///
+/// #[derive(Clone)]
+/// enum Message {
+///     Name(Input),
+/// }
+///
+/// fn name<'a>(ui: &Ui, value: Input) -> iced::Element<'a, Message> {
+///     TextBox::new(ui, &Naming::new("Ad"), value, Message::Name).into()
+/// }
+/// ```
+pub struct TextBox<'a, Message> {
+    ui: Ui,
+    naming: Naming,
+    value: Input,
+    role: Role,
+    expanded: Option<bool>,
+    placeholder: String,
+    secret: bool,
+    number: bool,
+    sides: Vec<Side<'a, Message>>,
+    on_edit: Box<dyn Fn(Input) -> Message + 'a>,
+    on_submit: Option<Message>,
+    on_click: Option<Message>,
+    on_key: Option<OnKey<'a, Message>>,
+}
+
+/// Kutunun başında veya sonunda duran öğe.
+/// An item at the start or end of the box.
+struct Side<'a, Message> {
+    item: Element<'a, Message>,
+    start: bool,
+    /// Yazının yanında durur ve kutu boşken görünmez.
+    /// It stands next to the text and is not seen while the box is empty.
+    beside: bool,
+}
+
+impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
+    /// Adı ve içindeki yazıyla bir kutu.
+    /// A box with its name and the text inside.
+    pub fn new(
+        ui: &Ui,
+        naming: &Naming,
+        value: Input,
+        on_edit: impl Fn(Input) -> Message + 'a,
+    ) -> Self {
+        Self {
+            ui: *ui,
+            naming: naming.clone(),
+            value,
+            role: Role::TextInput,
+            expanded: None,
+            placeholder: String::new(),
+            secret: false,
+            number: false,
+            sides: Vec::new(),
+            on_edit: Box::new(on_edit),
+            on_submit: None,
+            on_click: None,
+            on_key: None,
+        }
+    }
+
+    /// Yazılanı gizler; parola içindir.
+    /// Hides what is typed; for passwords.
+    #[must_use]
+    pub fn secret(mut self, secret: bool) -> Self {
+        self.secret = secret;
+        self
+    }
+
+    /// Kutu boşken görünen yazı.
+    /// The text shown while the box is empty.
+    #[must_use]
+    pub fn placeholder(mut self, text: impl Into<String>) -> Self {
+        self.placeholder = text.into();
+        self
+    }
+
+    /// Sayı ve para sona yaslanır.
+    /// Numbers and money lean on the end.
+    #[must_use]
+    pub fn number(mut self) -> Self {
+        self.number = true;
+        self
+    }
+
+    /// Yazının sonunda duran birim, örneğin `%`.
+    /// The unit at the end of the text, for example `%`.
+    #[must_use]
+    pub fn unit(self, unit: impl Into<String>) -> Self {
+        let words = container(self.ui.muted(unit.into()));
+        self.side(
+            words.padding(iced::Padding::default().horizontal(size::GAP / 2.0)),
+            false,
+            true,
+        )
+    }
+
+    /// Yazının başında duran işaret, örneğin `₺`.
+    /// The sign at the start of the text, for example `₺`.
+    #[must_use]
+    pub fn sign(self, sign: impl Into<String>) -> Self {
+        let words = self.ui.muted(sign.into());
+        self.side(words, true, true)
+    }
+
+    /// Kutunun başında duran simge.
+    /// The icon at the start of the box.
+    #[must_use]
+    pub fn icon(self, icon: Icon) -> Self {
+        let drawing = self.ui.icon(icon, self.ui.colors().muted);
+        self.side(drawing, true, false)
+    }
+
+    /// Kutunun sonunda duran düğme.
+    /// The button at the end of the box.
+    #[must_use]
+    pub fn tail(self, item: impl Into<Element<'a, Message>>) -> Self {
+        self.side(item, false, false)
+    }
+
+    pub(crate) fn side(
+        mut self,
+        item: impl Into<Element<'a, Message>>,
+        start: bool,
+        beside: bool,
+    ) -> Self {
+        self.sides.push(Side {
+            item: item.into(),
+            start,
+            beside,
+        });
+        self
+    }
+
+    /// Enter basılınca gönderilecek ileti.
+    /// The message to send when Enter is pressed.
+    #[must_use]
+    pub fn on_submit(mut self, message: Message) -> Self {
+        self.on_submit = Some(message);
+        self
+    }
+
+    /// Kutuya basılınca gönderilecek ileti.
+    /// The message to send when the box is pressed.
+    pub(crate) fn on_click(mut self, message: Message) -> Self {
+        self.on_click = Some(message);
+        self
+    }
+
+    /// `on_key` tuşu kutudan önce görür.
+    /// `on_key` sees the key before the box does.
+    pub(crate) fn on_key(mut self, on_key: impl Fn(Named) -> Option<Message> + 'a) -> Self {
+        self.on_key = Some(Box::new(on_key));
+        self
+    }
+
+    /// Altında liste açılan kutu.
+    /// A box under which a list opens.
+    pub(crate) fn list(mut self, open: bool) -> Self {
+        self.role = Role::EditableComboBox;
+        self.expanded = Some(open);
+        self
+    }
+}
+
+impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message> {
+    fn from(own: TextBox<'a, Message>) -> Self {
+        let ui = own.ui;
+        let colors = *ui.colors();
+        let mut casing = Casing::new(&ui, &own.naming);
+        casing.up = !own.placeholder.is_empty();
+        let above = casing.above(size::FIELD);
+        let end = own.number != ui.rtl();
+        // Baştaki işaretin yanında yazı içerlemez.
+        // Next to a sign at the start the text is not set in.
+        let start = if own.sides.iter().any(|side| side.start) {
+            size::GAP
+        } else {
+            INSET
+        };
+        let (left, right) = if ui.rtl() {
+            (INSET, start)
+        } else {
+            (start, INSET)
+        };
+        let mut input = TextInput::new(&own.placeholder, &own.value.text)
+            .on_input(Typed::Text)
+            .on_paste(Typed::Text)
+            .secure(own.secret)
+            .font(ui.font())
+            .size(size::TEXT)
+            .line_height(LineHeight::Relative(LINE))
+            .padding(Padding {
+                top: above,
+                right,
+                bottom: size::FIELD - above - size::TEXT * LINE,
+                left,
+            })
+            .align_x(if end {
+                Horizontal::Right
+            } else {
+                Horizontal::Left
+            })
+            .style(move |_, _| text_input::Style {
+                background: iced::Color::TRANSPARENT.into(),
+                border: Border::default(),
+                icon: paint(colors.muted),
+                placeholder: paint(colors.muted),
+                value: paint(colors.text),
+                selection: paint(colors.accent).scale_alpha(0.35),
+            });
+        if own.on_submit.is_some() {
+            input = input.on_submit(Typed::Submit);
+        }
+        if let Some(id) = &own.naming.id {
+            input = input.id(id.clone());
+        }
+        let mut facts = own.naming.facts(own.role);
+        facts.focusable = true;
+        facts.expanded = own.expanded;
+        if own.secret {
+            facts.role = Role::PasswordInput;
+        } else {
+            facts.value = Some(own.value.text.clone());
+        }
+        let frame = Frame {
+            input: input.into(),
+            sides: own.sides,
+            value: own.value,
+            facts,
+            rtl: ui.rtl(),
+            casing,
+            on_edit: own.on_edit,
+            on_submit: own.on_submit,
+            on_click: own.on_click,
+            on_key: own.on_key,
+        };
+        own.naming.noted(&ui, true, Element::new(frame))
+    }
+}
+
+/// Parola kutusu; sonundaki düğme yazılanı gösterir ve gizler.
+/// Password box; the button at its end shows and hides what is written.
+pub struct PasswordBox<'a, Message> {
+    ui: Ui,
+    naming: Naming,
+    value: Input,
+    on_edit: Box<dyn Fn(Input) -> Message + 'a>,
+    on_submit: Option<Message>,
+}
+
+impl<'a, Message: Clone + 'a> PasswordBox<'a, Message> {
+    /// Adı ve içindeki yazıyla bir kutu.
+    /// A box with its name and the text inside.
+    pub fn new(
+        ui: &Ui,
+        naming: &Naming,
+        value: Input,
+        on_edit: impl Fn(Input) -> Message + 'a,
+    ) -> Self {
+        Self {
+            ui: *ui,
+            naming: naming.clone(),
+            value,
+            on_edit: Box::new(on_edit),
+            on_submit: None,
+        }
+    }
+
+    /// Enter basılınca gönderilecek ileti.
+    /// The message to send when Enter is pressed.
+    #[must_use]
+    pub fn on_submit(mut self, message: Message) -> Self {
+        self.on_submit = Some(message);
+        self
+    }
+}
+
+#[derive(Clone)]
+enum Secret {
+    Typed(Input),
+    Submit,
+    Turn,
+}
+
+impl<'a, Message: Clone + 'a> From<PasswordBox<'a, Message>> for Element<'a, Message> {
+    fn from(own: PasswordBox<'a, Message>) -> Self {
+        let (ui, naming, value) = (own.ui, own.naming, own.value);
+        let (on_edit, on_submit) = (own.on_edit, own.on_submit);
+        Local::new(
+            naming.id.clone(),
+            || false,
+            move |shown: &bool| {
+                let words = Words::of(&ui.locale);
+                let (icon, label) = if *shown {
+                    (Icon::Hide, words.hide_password)
+                } else {
+                    (Icon::Show, words.show_password)
+                };
+                let turn = Button::only_icon(&ui, icon, label).on_press(Secret::Turn);
+                TextBox::new(&ui, &naming, value.clone(), Secret::Typed)
+                    .secret(!shown)
+                    .tail(turn)
+                    .on_submit(Secret::Submit)
+                    .into()
+            },
+            move |shown, event, out| {
+                match event {
+                    Secret::Typed(input) => out.push(on_edit(input)),
+                    Secret::Submit => out.extend(on_submit.clone()),
+                    Secret::Turn => *shown = !*shown,
+                }
+                Wish::NONE
+            },
+        )
+        .into()
+    }
+}
+
+/// Yazı kutusunun çerçevesi: imleci yerinde tutar ve kutuyu ekran okuyucuya tanıtır.
+/// The frame of the text box: it keeps the caret in place and introduces the box to the screen
+/// reader.
+struct Frame<'a, Message> {
+    input: Element<'a, Typed>,
+    sides: Vec<Side<'a, Message>>,
+    value: Input,
+    facts: Facts,
+    rtl: bool,
+    casing: Casing,
+    on_edit: Box<dyn Fn(Input) -> Message + 'a>,
+    on_submit: Option<Message>,
+    on_click: Option<Message>,
+    on_key: Option<OnKey<'a, Message>>,
+}
+
+struct State {
+    given: Input,
+    /// Uygulamaya yeni yazı gönderildi; geri verdiği yazıda imleç yeniden konur.
+    /// A new text was sent to the app; the caret is put again in the text it gives back.
+    sent: bool,
+    /// Yazı değişti; süren fareyle seçim bırakılır. Iced, seçimin başını eski yazıya göre tutar ve
+    /// yeni yazı kısaysa program durur.
+    /// The text changed; a selection going on with the mouse is let go. Iced keeps the start of the
+    /// selection by the old text, and the program stops if the new one is shorter.
+    changed: bool,
+}
+
+impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Message> {
+    fn tag(&self) -> tree::Tag {
+        tree::Tag::of::<State>()
+    }
+
+    fn state(&self) -> tree::State {
+        tree::State::new(State {
+            given: self.value.clone(),
+            sent: false,
+            changed: false,
+        })
+    }
+
+    fn children(&self) -> Vec<Tree> {
+        let mut all = vec![Tree::new(&self.input)];
+        all.extend(self.sides.iter().map(|side| Tree::new(&side.item)));
+        all
+    }
+
+    fn diff(&self, tree: &mut Tree) {
+        tree.children[0].diff(&self.input);
+        tree.children.truncate(self.sides.len() + 1);
+        for (index, side) in self.sides.iter().enumerate() {
+            match tree.children.get_mut(index + 1) {
+                Some(tree) => tree.diff(&side.item),
+                None => tree.children.push(Tree::new(&side.item)),
+            }
+        }
+        let state: &mut State = tree.state.downcast_mut();
+        if std::mem::take(&mut state.sent) || state.given != self.value {
+            state.changed |= state.given.text != self.value.text;
+            state.given = self.value.clone();
+            let before: String = self.value.text.chars().take(self.value.caret).collect();
+            let input: &mut Inner = tree.children[0].state.downcast_mut();
+            input.move_cursor_to(Value::new(&before).len());
+        }
+    }
+
+    fn size(&self) -> Size<Length> {
+        Size::new(Length::Fill, Length::Shrink)
+    }
+
+    fn layout(
+        &mut self,
+        tree: &mut Tree,
+        renderer: &iced::Renderer,
+        limits: &layout::Limits,
+    ) -> layout::Node {
+        let width = limits.max().width;
+        let loose = layout::Limits::new(Size::ZERO, limits.max());
+        let (first, rest) = tree.children.split_at_mut(1);
+        let edge = size::GAP / 2.0 + 1.0;
+        let (mut start, mut end) = (0.0_f32, 0.0_f32);
+        // Yazının yanındaki işaret, etiketin altındaki yazıyla aynı hizada durur.
+        // A sign next to the text lines up with the text under the label.
+        let lift = self.casing.above(size::FIELD) - (size::FIELD - size::TEXT * LINE) / 2.0;
+        let mut nodes = Vec::new();
+        for (side, tree) in self.sides.iter_mut().zip(rest) {
+            let node = side.item.as_widget_mut().layout(tree, renderer, &loose);
+            let own = node.size();
+            let taken = if side.start { &mut start } else { &mut end };
+            if *taken == 0.0 {
+                *taken = if side.start { INSET } else { edge };
+            }
+            let at = if side.start == self.rtl {
+                width - *taken - own.width
+            } else {
+                *taken
+            };
+            *taken += own.width;
+            let down = if side.beside { lift } else { 0.0 };
+            let y = (size::FIELD - own.height) / 2.0 + down;
+            nodes.push(node.move_to(Point::new(at, y)));
+        }
+        let room = (width - start - end).max(0.0);
+        let room = layout::Limits::new(Size::ZERO, Size::new(room, limits.max().height));
+        let input = self
+            .input
+            .as_widget_mut()
+            .layout(&mut first[0], renderer, &room);
+        let place = Point::new(if self.rtl { end } else { start }, 0.0);
+        nodes.insert(0, input.move_to(place));
+        layout::Node::with_children(Size::new(width, size::FIELD), nodes)
+    }
+
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        renderer: &iced::Renderer,
+        operation: &mut dyn Operation,
+    ) {
+        let mut talk = Talk {
+            facts: self.facts.clone(),
+            press: false,
+        };
+        operation.custom(None, layout.bounds(), &mut talk);
+        let (first, rest) = tree.children.split_at_mut(1);
+        let mut places = layout.children();
+        let place = places.next().expect("kutunun yeri");
+        operation.traverse(&mut |operation| {
+            let input = self.input.as_widget_mut();
+            input.operate(&mut first[0], place, renderer, operation);
+        });
+        let trees = rest.iter_mut().zip(places);
+        for (side, (tree, place)) in self.sides.iter_mut().zip(trees) {
+            let item = side.item.as_widget_mut();
+            item.operate(tree, place, renderer, operation);
+        }
+    }
+
+    fn update(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        renderer: &iced::Renderer,
+        clipboard: &mut dyn Clipboard,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        let (first, rest) = tree.children.split_at_mut(1);
+        let mut places = layout.children();
+        let place = places.next().expect("kutunun yeri");
+        let trees = rest.iter_mut().zip(places);
+        for (side, (tree, place)) in self.sides.iter_mut().zip(trees) {
+            side.item.as_widget_mut().update(
+                tree, event, place, cursor, renderer, clipboard, shell, viewport,
+            );
+        }
+        if let Some(message) = &self.on_click
+            && let Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) = event
+            && cursor.is_over(place.bounds())
+            && !shell.is_event_captured()
+        {
+            shell.publish(message.clone());
+        }
+        let focused = first[0].state.downcast_ref::<Inner>().is_focused();
+        if let Event::Keyboard(keyboard::Event::KeyPressed {
+            key: Key::Named(key),
+            modifiers,
+            ..
+        }) = event
+            && focused
+            && modifiers.is_empty()
+        {
+            if let Some(message) = self.on_key.as_ref().and_then(|on_key| on_key(*key)) {
+                shell.publish(message);
+                shell.capture_event();
+                return;
+            }
+            // Esc odağı bırakmaz; açık bir pencereyi kapatmak için uygulamaya kalır.
+            // Esc does not let go of the focus; it is left to the app for closing an open window.
+            if *key == Named::Escape {
+                return;
+            }
+        }
+
+        let state: &mut State = tree.state.downcast_mut();
+        if std::mem::take(&mut state.changed) {
+            self.input.as_widget_mut().update(
+                &mut first[0],
+                &Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)),
+                place,
+                cursor,
+                renderer,
+                clipboard,
+                &mut Shell::new(&mut Vec::new()),
+                viewport,
+            );
+        }
+
+        let mut typed = Vec::new();
+        let mut own = Shell::new(&mut typed);
+        if shell.is_event_captured() {
+            own.capture_event();
+        }
+        self.input.as_widget_mut().update(
+            &mut first[0],
+            event,
+            place,
+            cursor,
+            renderer,
+            clipboard,
+            &mut own,
+            viewport,
+        );
+        if own.is_empty() && !own.is_event_captured() && !shell.is_event_captured() {
+            shell.merge(own, |_| unreachable!("ileti yok"));
+            return;
+        }
+        let input: &Inner = first[0].state.downcast_ref();
+        let caret = input.cursor();
+        let state: &mut State = tree.state.downcast_mut();
+        state.sent |= !own.is_empty();
+        let submit = self.on_submit.clone();
+        shell.merge(own, |typed| match typed {
+            Typed::Text(text) => (self.on_edit)(written(text, caret)),
+            Typed::Submit => submit.clone().expect("Enter yalnız iletisi varsa dinlenir"),
+        });
+    }
+
+    fn mouse_interaction(
+        &self,
+        tree: &Tree,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+        renderer: &iced::Renderer,
+    ) -> mouse::Interaction {
+        let mut places = layout.children();
+        let place = places.next().expect("kutunun yeri");
+        let input = self.input.as_widget();
+        let own = input.mouse_interaction(&tree.children[0], place, cursor, viewport, renderer);
+        let trees = tree.children[1..].iter().zip(places);
+        let sides = self.sides.iter().zip(trees).map(|(side, (tree, place))| {
+            let item = side.item.as_widget();
+            item.mouse_interaction(tree, place, cursor, viewport, renderer)
+        });
+        sides.fold(own, Ord::max)
+    }
+
+    fn draw(
+        &self,
+        tree: &Tree,
+        renderer: &mut iced::Renderer,
+        theme: &Theme,
+        style: &renderer::Style,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+    ) {
+        let focused = tree.children[0].state.downcast_ref::<Inner>().is_focused();
+        let empty = self.value.text.is_empty();
+        self.casing
+            .draw(renderer, layout.bounds(), viewport, focused, empty);
+        let mut places = layout.children();
+        let place = places.next().expect("kutunun yeri");
+        self.input.as_widget().draw(
+            &tree.children[0],
+            renderer,
+            theme,
+            style,
+            place,
+            cursor,
+            viewport,
+        );
+        let hidden = empty && !focused && self.casing.has_label() && !self.casing.up;
+        let trees = tree.children[1..].iter().zip(places);
+        for (side, (tree, place)) in self.sides.iter().zip(trees) {
+            if side.beside && hidden {
+                continue;
+            }
+            let item = side.item.as_widget();
+            item.draw(tree, renderer, theme, style, place, cursor, viewport);
+        }
+    }
+
+    fn overlay<'b>(
+        &'b mut self,
+        tree: &'b mut Tree,
+        layout: Layout<'b>,
+        renderer: &iced::Renderer,
+        viewport: &Rectangle,
+        translation: Vector,
+    ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
+        let trees = tree.children[1..].iter_mut().zip(layout.children().skip(1));
+        let open = self.sides.iter_mut().zip(trees).filter_map(|(side, one)| {
+            let (tree, place) = one;
+            let item = side.item.as_widget_mut();
+            item.overlay(tree, place, renderer, viewport, translation)
+        });
+        let open: Vec<_> = open.collect();
+        (!open.is_empty()).then(|| overlay::Group::with_children(open).overlay())
+    }
+}
+
+/// Yazı ve imleç. Iced imleci görünen harf sayısıyla verir; birkaç karakterden oluşan harf tek
+/// sayılır.
+/// The text and the caret. Iced gives the caret as a number of visible letters; a letter made of
+/// several characters counts as one.
+fn written(text: String, caret: text_input::Cursor) -> Input {
+    let value = Value::new(&text);
+    let place = match caret.state(&value) {
+        text_input::cursor::State::Index(place) => place,
+        text_input::cursor::State::Selection { end, .. } => end,
+    };
+    let before = value.until(place).to_string().chars().count();
+    Input::new(text, before)
+}

@@ -152,6 +152,89 @@ fn tools<'a>(ui: &Ui, look: Look) -> Element<'a, Message> {
 - `tip` is an extra explanation, shown in a tooltip and read by screen readers. Do not put information people must know only in a tooltip.
 - One option of `Segments` is always selected. The arrow keys change the selection, and swap direction in right-to-left languages.
 
+## Form
+
+`FormView` shows a [form](form.md) in the window. `field` draws the box that fits the kind of the field and ties the label, the explanation and the error to it. Your app holds the form; it works the event into the form with `apply` and runs the task that comes back.
+
+```rust
+use iced::{Element, Task};
+use turevia::desktop::{FormAnswer, FormEvent, FormView, Ui, add_files};
+use turevia::form::{Field, Form, Widget};
+use turevia::locale::Locale;
+use turevia::messages::Words;
+
+turevia::locale::texts! {
+    pub struct JoinTexts { email, birthday, city, ankara, izmir }
+    "en" = "texts/join/en.ftl",
+    "tr" = "texts/join/tr.ftl",
+    "ar" = "texts/join/ar.ftl",
+}
+
+fn join(locale: Locale) -> Form {
+    Form::new(locale, [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ])
+}
+
+fn view<'a>(ui: &Ui, form: &'a Form) -> Element<'a, FormEvent> {
+    let texts = JoinTexts::of(&ui.locale);
+    let cities = [("ankara", texts.ankara), ("izmir", texts.izmir)];
+    let cities = cities.map(|(id, name)| (id.to_owned(), name.to_owned()));
+    let view = FormView::new(ui, form, "join", |event| event);
+    ui.column(vec![
+        view.fields([
+            view.field("email", texts.email),
+            view.field("birthday", texts.birthday),
+            view.field("city", texts.city)
+                .options(cities.to_vec())
+                .widget(Widget::Search),
+        ])
+        .into(),
+        view.submit(Words::of(&ui.locale).save),
+    ])
+    .into()
+}
+
+fn update(form: &mut Form, event: FormEvent) -> Task<FormEvent> {
+    let (answer, task) = event.apply(form);
+    match answer {
+        Some(FormAnswer::Save(values)) => {
+            let _email = values.text("email");
+            form.finish(true);
+        }
+        Some(FormAnswer::Choose { name, .. }) => {
+            let chosen = vec!["report.pdf".into()];
+            let _added = add_files(form, name, chosen);
+        }
+        _ => {}
+    }
+    task
+}
+```
+
+- `apply` gives the work left to you: `Save` the values, let the user `Choose` files, send the files `Added` to the list, `Retry` a file.
+- If you do not run the task that comes back, the focus does not go to the wrong field.
+- The form is locked while saving. When it ends, report the result with `finish`.
+- Call `Form::change_locale` when the language of the interface changes.
+- `help` is the explanation below the box and `unit` is the unit next to it. Give the sentences for your own error codes with `explain`.
+- `fields` places the fields in one to four columns by the width. Choose a field that takes the whole row with `wide`. Write the button of the main action last.
+- If there is more than one form in a window, give each its own identity; it is `join` in the example.
+
+[`widget`](form.md#choices-and-files) sets how a choice field looks.
+
+### Files and steps
+
+- The app opens the window for choosing files. Add the chosen places to the form with `add_files`; the example adds one file as if it were chosen. Files dropped on the field are added by themselves and come with `Added`.
+- Report the progress with `Form::set_file`.
+- In a form with steps, write only the fields of that step in `fields` and show the names of the steps with `steps`. Until the last step the `submit` button says “Next” and goes to the next step. `back` gives no button on the first step.
+- `Ui::details` lists labels and values for reading.
+
+You can also use the boxes without a form: `TextBox`, `PasswordBox`, `LongText`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `DateBox`, `Range`, `ColorBox` and `FilePicker`. Give the label, the explanation and the error with `Naming`.
+
+The screen reader reads the name, the value and the error of a text box; it does not read the place of the caret or the selected letters.
+
 ## Layout
 
 | `Ui` function | Purpose |

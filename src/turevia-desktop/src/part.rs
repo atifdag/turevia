@@ -18,6 +18,7 @@ use crate::ui::{Ui, paint};
 const DELAY: Duration = Duration::from_millis(500);
 
 type OnKey<'a, Message> = Box<dyn Fn(Named) -> Option<Message> + 'a>;
+type OnLetter<'a, Message> = Box<dyn Fn(char) -> Option<Message> + 'a>;
 
 /// Parçanın ekran okuyucuya söyledikleri.
 /// What the part tells the screen reader.
@@ -33,6 +34,24 @@ pub(crate) struct Facts {
     pub disabled: bool,
     pub focusable: bool,
     pub pressable: bool,
+    /// Kutudaki yazı veya listede seçili olan.
+    /// The text in the box, or what is chosen in the list.
+    pub value: Option<String>,
+    pub wrong: bool,
+    pub required: bool,
+    /// Açılan listesi veya takvimi açık mı?
+    /// Is its list or calendar open?
+    pub expanded: Option<bool>,
+    pub selected: Option<bool>,
+    /// Odak listedeyken klavyenin durduğu satır.
+    /// The row the keyboard is on while the focus is on the list.
+    pub current: bool,
+    /// Değer, en azı ve en çoğu.
+    /// The value, the least and the most.
+    pub range: Option<[f64; 3]>,
+    /// Değişince ekran okuyucu kendiliğinden okur.
+    /// The screen reader reads it by itself when it changes.
+    pub live: bool,
 }
 
 /// Parçanın, ekranı gezen işe verdiği bilgi ve aldığı yanıt.
@@ -55,7 +74,9 @@ pub struct Part<'a, Message> {
     pub(crate) facts: Facts,
     id: Option<Id>,
     on_key: Option<OnKey<'a, Message>>,
+    on_letter: Option<OnLetter<'a, Message>>,
     on_press: Option<Message>,
+    on_hover: Option<Message>,
     ring: Option<(iced::Color, f32)>,
     tip: Option<Element<'a, Message>>,
     scrolls: bool,
@@ -78,7 +99,9 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
             },
             id: None,
             on_key: None,
+            on_letter: None,
             on_press: None,
+            on_hover: None,
             ring: None,
             tip: None,
             scrolls: false,
@@ -97,12 +120,43 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
         self
     }
 
+    /// Odaktayken yazılan harf iletiye çevrilir; listede o harfle başlayanı bulmak içindir.
+    /// A letter typed while focused becomes a message; it is for finding what starts with that
+    /// letter in a list.
+    pub(crate) fn letters(mut self, on_letter: impl Fn(char) -> Option<Message> + 'a) -> Self {
+        self.on_letter = Some(Box::new(on_letter));
+        self
+    }
+
+    /// Değişince ekran okuyucu kendiliğinden okur.
+    /// The screen reader reads it by itself when it changes.
+    pub(crate) fn live(mut self) -> Self {
+        self.facts.live = true;
+        self
+    }
+
+    /// Odak çerçevesi çizilmez; üstünde durulan satırın kendi çerçevesi vardır.
+    /// No focus ring is drawn; the row the keyboard is on has its own.
+    pub(crate) fn without_ring(mut self) -> Self {
+        self.ring = None;
+        self
+    }
+
     /// Ekran okuyucu basınca gönderilecek ileti.
     /// The message to send when the screen reader presses.
     #[must_use]
     pub fn on_press(mut self, message: Message) -> Self {
         self.facts.pressable = true;
         self.on_press = Some(message);
+        self
+    }
+
+    /// Fare öğenin üstünde oynayınca gönderilecek ileti. Duran farenin altına kayan öğe göndermez;
+    /// yoksa fare, klavyenin durduğu satırı değiştirirdi.
+    /// The message to send when the mouse moves over the item. An item that scrolls under a resting
+    /// mouse sends nothing; otherwise the mouse would change the row the keyboard is on.
+    pub(crate) fn on_hover(mut self, message: Message) -> Self {
+        self.on_hover = Some(message);
         self
     }
 
@@ -301,6 +355,12 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
         if self.tip.is_some() {
             follow_tip(state, event, cursor.is_over(layout.bounds()), shell);
         }
+        if let Some(message) = &self.on_hover
+            && matches!(event, Event::Mouse(mouse::Event::CursorMoved { .. }))
+            && cursor.is_over(layout.bounds())
+        {
+            shell.publish(message.clone());
+        }
         let Some(on_key) = &self.on_key else {
             return;
         };
@@ -334,6 +394,18 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
                     shell.request_redraw();
                     shell.capture_event();
                 } else if let Some(message) = on_key(*key) {
+                    shell.publish(message);
+                    shell.capture_event();
+                }
+            }
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: Key::Character(letters),
+                modifiers,
+                ..
+            }) if state.focused && (*modifiers - keyboard::Modifiers::SHIFT).is_empty() => {
+                let on_letter = self.on_letter.as_ref();
+                let letter = letters.chars().next();
+                if let Some(message) = letter.and_then(|letter| on_letter?(letter)) {
                     shell.publish(message);
                     shell.capture_event();
                 }

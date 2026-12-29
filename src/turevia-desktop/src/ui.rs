@@ -1,9 +1,10 @@
 use iced::font::{Font, Weight};
-use iced::widget::{Column, Text, svg, text};
+use iced::widget::{Column, Container, Text, container, svg, text};
 use iced::{Alignment, Element, Length, theme};
 use turevia_locale::{Direction, Locale};
 use turevia_theme::{Color, Colors, Icon, Theme, size};
 
+use crate::frame::LINE;
 use crate::row::Row;
 use crate::system::system_locale;
 
@@ -135,6 +136,64 @@ impl Ui {
         self.strong_text(words).size(size::TITLE)
     }
 
+    /// Yazıyı verilen genişlikte, okuma yönünün başına yaslar.
+    /// Leans the text on the start of the reading direction within the given width.
+    ///
+    /// Yazının kendi hizası kullanılmaz: Iced, hizası verilen tek satırlık Arapça yazıyı iki kez
+    /// kaydırıp alanın dışına çıkarır.
+    /// The text's own alignment is not used: Iced shifts a one-line Arabic text with an alignment
+    /// twice and takes it out of the area.
+    pub(crate) fn leaned<'a, Message: 'a>(
+        &self,
+        words: Text<'a>,
+        width: impl Into<Length>,
+    ) -> Container<'a, Message> {
+        container(words).width(width).align_x(if self.rtl() {
+            Alignment::End
+        } else {
+            Alignment::Start
+        })
+    }
+
+    /// Birden çok satıra bölünebilen küçük yazı.
+    /// A small text that can break into several lines.
+    pub(crate) fn flowing<'a, Message: 'a>(
+        &self,
+        text: &str,
+        color: Color,
+    ) -> Element<'a, Message> {
+        let piece = |words: String| {
+            self.text(words)
+                .size(size::SMALL_TEXT)
+                .line_height(text::LineHeight::Relative(LINE))
+                .color(paint(color))
+        };
+        if !self.rtl() || !text.split_whitespace().any(is_latin) {
+            return piece(text.to_owned()).into();
+        }
+        // Iced, Arapça satırda sığmayan Latin harfli sözü alt satıra geçirmez. Sözler tek tek
+        // dizilir; yan yana duran Latin harfliler kendi yönünde kalsın diye birlikte durur.
+        // Iced does not move a word in Latin letters that does not fit in an Arabic line to the
+        // next one. The words are laid out one by one; neighbors in Latin letters stay together so
+        // that they keep their own direction.
+        let mut pieces: Vec<(bool, String)> = Vec::new();
+        for word in text.split_whitespace() {
+            let latin = is_latin(word);
+            match pieces.last_mut() {
+                Some((true, last)) if latin => {
+                    last.push(' ');
+                    last.push_str(word);
+                }
+                _ => pieces.push((latin, word.to_owned())),
+            }
+        }
+        let pieces = pieces.into_iter().map(|(_, words)| piece(words).into());
+        self.row(pieces.collect())
+            .wrap()
+            .spacing(size::SMALL_TEXT / 4.0)
+            .into()
+    }
+
     /// Simge. Ekran okuyucuda okunmaz; yanında yazı bulunur.
     /// Icon. It is not read by the screen reader; there is a text next to it.
     #[must_use]
@@ -147,16 +206,29 @@ impl Ui {
         icon: Icon,
         color: iced::Color,
     ) -> Element<'a, Message> {
+        self.sized_icon(icon, color, size::ICON)
+    }
+
+    pub(crate) fn sized_icon<'a, Message: 'a>(
+        &self,
+        icon: Icon,
+        color: iced::Color,
+        side: f32,
+    ) -> Element<'a, Message> {
         let mut drawing = icon.svg();
         if self.rtl() && icon.turns() {
             drawing = drawing.replacen("<path", "<path transform=\"matrix(-1 0 0 1 24 0)\"", 1);
         }
         svg(svg::Handle::from_memory(drawing.into_bytes()))
-            .width(size::ICON)
-            .height(size::ICON)
+            .width(side)
+            .height(side)
             .style(move |_, _| svg::Style { color: Some(color) })
             .into()
     }
+}
+
+fn is_latin(word: &str) -> bool {
+    word.chars().any(|letter| letter.is_ascii_alphabetic())
 }
 
 /// Rengin Iced karşılığı.
