@@ -25,6 +25,19 @@ iPhone parçaları Mac'te, Xcode 16 veya üstüyle `sh tools/check.sh ios` çal�
 rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 ```
 
+## Örnek uygulamayı çalıştırmak
+
+```sh
+cargo xtask demo web
+cargo xtask demo desktop
+cargo xtask demo android
+cargo xtask demo ios
+```
+
+- `web` sayfayı tarayıcıda açar ve kaynak değişince yeniler; [Trunk](https://trunkrs.dev) gerekir. Durdurmak için Ctrl+C'ye basın. Başka kapı için sonuna `--port 9000` ekleyin.
+- `android` bağlı telefona kurar. Telefon yoksa kurulu ilk sanal telefonu başlatır.
+- `ios` yalnız Mac'te çalışır ve sanal iPhone'a kurar.
+
 ## Kurallar
 
 Kod, belge, test ve commit kuralları [mühendislik belgesindedir](doc/devbook/engineering.md). Kullanım kitabının üç dilinden birini bilmiyorsanız bunu isteğinizde belirtin.

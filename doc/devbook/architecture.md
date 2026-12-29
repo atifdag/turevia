@@ -7,7 +7,7 @@ src/turevia*/           Rust paketleri
 src/android/            Kotlin ekran parçaları
 src/ios/                Swift ekran parçaları
 examples/gallery/       örnek uygulama: common, web, desktop, mobile (telefonların Rust bölümü), android, ios
-tools/                  denetim ve derleme betikleri, telefon hazırlığı, kitap örneklerini derleyen paket
+tools/                  denetim ve derleme betikleri, telefon hazırlığı, kitap örneklerini derleyen paket, örnek uygulamayı çalıştıran xtask
 doc/devbook/            geliştirme belgeleri, Türkçe
 doc/userbook/           kullanım kitabı: tr, en, ar
 ```

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["src/turevia*", "examples/gallery/*", "tools/book", "tools/phone"]
+members = ["src/turevia*", "examples/gallery/*", "tools/book", "tools/phone", "tools/xtask"]
 exclude = ["examples/gallery/android", "examples/gallery/ios"]
 
 [workspace.package]

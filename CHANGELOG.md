@@ -18,6 +18,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Arayüz, uygulama dil vermezse işletim sisteminin veya tarayıcının dilinde açılır; o dil hazır değilse İngilizce kullanılır.
 - `examples/gallery`: örnek uygulamanın web, masaüstü ve Android sürümleri.
 - `turevia`: her paketi kendi adındaki özellikle açan giriş paketi.
+- `cargo xtask demo web|desktop|android|ios`: örnek uygulamayı tek komutla derleyip çalıştırır.
 - `tools/check.sh`: biçim, uyarı, test, kitap, özellik, lisans ve belge kurallarının denetimi.
 - Üç dilde kullanım kitabının dil, görünüm, doğrulama, form, web, masaüstü ve Android sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
 
