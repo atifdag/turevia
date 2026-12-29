@@ -117,15 +117,17 @@ fun Turevia(
 }
 
 /**
- * Yönü ve Android'in kendi yazılarını seçilen dile getirir.
- * Brings the direction and Android's own texts to the chosen language.
+ * Yönü ve Android'in kendi yazılarını seçilen dile getirir. Kendi penceresinde açılan parçada
+ * yeniden kullanılır, çünkü pencere telefonun ayarıyla başlar.
+ * Brings the direction and Android's own texts to the chosen language. It is used again in a part
+ * that opens in its own window, because a window starts with the phone's settings.
  */
 @Composable
-private fun InLanguage(language: Language, content: @Composable () -> Unit) {
+internal fun InLanguage(language: Language, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val phone = LocalConfiguration.current
     val settings = remember(phone, language) {
-        Configuration(phone).apply { setLocale(Locale.forLanguageTag(language.id)) }
+        Configuration(phone).apply { setLocale(Locale.forLanguageTag(language.phoneId)) }
     }
     val own = remember(context, settings) {
         ContextThemeWrapper(context, 0).apply { applyOverrideConfiguration(settings) }

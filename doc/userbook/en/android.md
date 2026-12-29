@@ -212,6 +212,76 @@ fun Tools(look: TureviaLook, onLook: (TureviaLook) -> Unit, onDelete: () -> Unit
 - `tip` is an extra explanation shown when the button is held and read by the screen reader. Do not put information people must know only in the tip.
 - One of the `TureviaSegments` options is always selected. Options that do not fit move to the next line.
 
+## Form
+
+The [form](form.md) sets the fields and the rules in Rust and Kotlin draws the screen. Add the `form` feature to the `turevia` dependency and the texts `email`, `birthday`, `city`, `ankara` and `izmir` to your translation file. Write a function that builds the form in the Rust part:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::form::{Field, Form};
+use turevia_mobile::PhoneForm;
+
+#[uniffi::export]
+pub fn join_form(language: &Language) -> Arc<PhoneForm> {
+    Arc::new(PhoneForm::new(Form::new(language.locale(), [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ])))
+}
+```
+
+On the screen `TureviaField` draws the box that fits the kind of the field and ties the label, the explanation and the error to it:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.FieldValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaField
+import io.github.atifdag.turevia.TureviaFields
+import io.github.atifdag.turevia.TureviaFormView
+import io.github.atifdag.turevia.TureviaSubmit
+import io.github.atifdag.turevia.TureviaWidget
+import io.github.atifdag.turevia.rememberTureviaForm
+
+@Composable
+fun Join(texts: ShopTexts, onSave: (Map<String, FieldValue>, (Boolean) -> Unit) -> Unit) {
+    val form = rememberTureviaForm(::joinForm)
+    val cities = listOf("ankara" to texts.ankara, "izmir" to texts.izmir)
+    TureviaFormView(form, onSave = { onSave(form.core.values(), form::finish) }) {
+        TureviaFields {
+            TureviaField("email", texts.email)
+            TureviaField("birthday", texts.birthday)
+            TureviaField("city", texts.city, options = cities, widget = TureviaWidget.Search)
+        }
+        TureviaSubmit(Turevia.words.save)
+    }
+}
+```
+
+- `rememberTureviaForm` builds the form once; what was typed stays when the screen is rotated and when the language changes.
+- `onSave` runs only if all the fields are right. The form is locked while saving; when it ends call `form.finish(true)`, or `form.finish(false)` if saving failed.
+- If there is an error, the screen scrolls to the first wrong field and the focus goes there.
+- `help` is the explanation below the box and `unit` is the unit next to it. `autofill` chooses what is suggested from the information stored on the phone.
+- `TureviaFields` places the fields in one to four columns by the width. Choose a field that takes the whole row with `wide = true`.
+- So that the keyboard does not cover the box, put the form in a column that scrolls and give the column `imePadding`.
+- Write the error on a field the server did not accept in Rust: `form.with(|form| form.reject("email", code))`. Call that function in Kotlin inside `form.change`; this is how the screen is refreshed. Give the sentences for your own error codes with `PhoneForm::explain`.
+
+[`widget`](form.md#choices-and-files) sets how a choice field looks; on the phone the names are `TureviaWidget.Radios`, `Search`, `Transfer` and `Switch`.
+
+### Files and steps
+
+- The file button opens the phone's file window; your app asks for no permission. The number and the place of the files that enter the list come with `onFiles`, and the number of a file to be tried again comes with `onRetry`.
+- Report the progress with `form.change { setFile("papers", id, Sending.Going(40)) }`; give `Sending.Done` when it ends and `Sending.Failed` if it did not work.
+- In a form with steps, write only the fields of that step in `TureviaFields`; the current step is `form.step`. Show the names of the steps with `TureviaSteps`. Until the last step `TureviaSubmit` says “Next” and goes to the next step. `TureviaBack` is not shown on the first step.
+- `TureviaDetails` lists labels and values for reading.
+
+You can also use the boxes without a form: `TureviaTextBox`, `TureviaPasswordBox`, `TureviaLongText`, `TureviaCheckbox`, `TureviaRadios`, `TureviaChecks`, `TureviaSelect`, `TureviaSearchSelect`, `TureviaSearchChecks`, `TureviaTransfer`, `TureviaDateBox`, `TureviaRange`, `TureviaColorBox` and `TureviaFilePicker`. Give the label, the explanation and the error with `TureviaNaming`.
+
 ## Layout
 
 | Component | Purpose |

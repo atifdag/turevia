@@ -2,9 +2,13 @@
 //! The Rust part of the example app on phones.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
-use gallery_common::{GalleryTexts, LANGUAGES, PEOPLE, looks, themes};
-use turevia_mobile::{Language, texts};
+use gallery_common::{
+    GalleryTexts, LANGUAGES, PEOPLE, STEPS, explain, field_help, field_label, field_options, looks,
+    summary, themes,
+};
+use turevia_mobile::{Language, PhoneForm, texts};
 
 uniffi::setup_scaffolding!();
 
@@ -84,6 +88,75 @@ pub fn people(language: &Language) -> Vec<Person> {
             amount: numbers.format(*amount, 2),
         })
         .collect()
+}
+
+/// Örnek formun bir alanı.
+/// A field of the example form.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SampleField {
+    /// Formdaki adı.
+    /// Its name in the form.
+    pub name: String,
+    /// Etiketi.
+    /// Label.
+    pub label: String,
+    /// Açıklaması.
+    /// Explanation.
+    pub help: Option<String>,
+    /// Seçenekleri.
+    /// Options.
+    pub options: Vec<Choice>,
+}
+
+/// Okunan bir bilgi.
+/// A piece of information to read.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct Detail {
+    /// Etiketi.
+    /// Label.
+    pub label: String,
+    /// Değeri.
+    /// Value.
+    pub value: String,
+}
+
+/// Bütün alan türlerini taşıyan boş örnek form.
+/// The empty example form with every kind of field.
+#[must_use]
+#[uniffi::export]
+pub fn sample_form(language: &Language) -> Arc<PhoneForm> {
+    let form = gallery_common::sample_form(language.locale());
+    Arc::new(PhoneForm::new(form).explain(explain))
+}
+
+/// Örnek formun bir adımındaki alanlar.
+/// The fields in one step of the example form.
+#[must_use]
+#[uniffi::export]
+pub fn sample_fields(step: i32, language: &Language) -> Vec<SampleField> {
+    let locale = language.locale();
+    let step = usize::try_from(step).ok().and_then(|step| STEPS.get(step));
+    let names = step.into_iter().flat_map(|names| names.iter());
+    let fields = names.map(|name| {
+        let options = field_options(name, &locale).into_iter();
+        SampleField {
+            name: (*name).to_owned(),
+            label: field_label(name, &locale).to_owned(),
+            help: field_help(name, &locale).map(str::to_owned),
+            options: options.map(|(id, name)| Choice { id, name }).collect(),
+        }
+    });
+    fields.collect()
+}
+
+/// Örnek formdaki değerlerin özeti.
+/// A summary of the values in the example form.
+#[must_use]
+#[uniffi::export]
+pub fn sample_summary(form: &PhoneForm, language: &Language) -> Vec<Detail> {
+    let values = form.with(|form| form.values());
+    let rows = summary(&values, &language.locale()).into_iter();
+    rows.map(|(label, value)| Detail { label, value }).collect()
 }
 
 fn choice(id: &str, name: &str) -> Choice {

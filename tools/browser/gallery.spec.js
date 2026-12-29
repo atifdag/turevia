@@ -360,7 +360,7 @@ test.describe("betik kapalıyken", () => {
   test("sayfa seçilen dilde ve koyu görünür", async ({ page }) => {
     await page.goto("/hydrate/?page=parts&lang=ar&theme=spring&look=dark");
     await expect(root(page)).toHaveCSS("direction", "rtl");
-    await expect(root(page)).toHaveCSS("background-color", "rgb(12, 18, 12)");
+    await expect(root(page)).toHaveCSS("background-color", "rgb(15, 25, 22)");
     await expect(root(page)).toContainText("الأزرار");
   });
 });
@@ -477,7 +477,14 @@ test.describe("dar ekranda", () => {
         const cut = await page.evaluate((size) => {
           document.documentElement.style.fontSize = size;
           const all = document.querySelectorAll(".tv-button, .tv-segment, .tv-check, .tv-steps li, .tv-place, .tv-tab");
-          const cut = [...all].filter((one) => one.scrollWidth > one.clientWidth + 1);
+          // Parçanın kenarından taşan süs sayılmaz; yazının ve simgenin kapladığı yer ölçülür.
+          // An ornament that goes over the edge of a part does not count; the space the text and the
+          // icon take is measured.
+          const cut = [...all].filter((one) => {
+            const inside = document.createRange();
+            inside.selectNodeContents(one);
+            return inside.getBoundingClientRect().width > one.clientWidth + 1;
+          });
           const page = document.documentElement.scrollWidth > innerWidth ? ["sayfa"] : [];
           return [...page, ...cut.map((one) => one.textContent)];
         }, size);

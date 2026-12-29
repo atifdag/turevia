@@ -59,8 +59,9 @@ Her alanın form içinde tek bir adı ve bir türü vardır. Tür, doğrulama ku
 ## Gönderme
 
 - Gönderirken bütün alanlar denetlenir. Hata varsa hepsi görünür ve odak ilk hatalı alana gider.
-- Tek satırlık kutuda Enter, gönderme düğmesinin işini yapar.
+- Tek satırlık kutuda Enter, gönderme düğmesinin işini yapar. Telefonun ekran klavyesindeki ileri tuşu sonraki kutuya geçer.
 - Kayıt sürerken ikinci gönderim başlamaz ve alanlar değiştirilemez; yalnız dosyaların gönderilme durumu değişir.
+- Telefon döndürülünce form ve yazılanlar korunur.
 - Kayıt başarısız olursa yazılanlar korunur ve yeniden gönderilebilir. Hatanın metnini uygulama verir.
 - Sunucudan dönen alan hatası `form.reject("email", kod)` ile alana yazılır; kullanıcı alanı değiştirince kalkar.
 - `is_changed`, kaydedilmemiş değişiklik olup olmadığını söyler. Başarılı kayıttan sonra yeniden hayır olur.

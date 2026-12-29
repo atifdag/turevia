@@ -72,12 +72,10 @@ fun <T> TureviaSegments(
                 options.getOrNull(now)?.let { stateDescription = it.second }
             }
             .selectableGroup()
-            .onKeyEvent {
-                val step = step(it.key, rightToLeft) ?: return@onKeyEvent false
-                if (it.type == KeyEventType.KeyDown && options.isNotEmpty()) {
+            .arrows(rightToLeft) { step ->
+                if (options.isNotEmpty()) {
                     onSelect(options[(now.coerceAtLeast(0) + step).mod(options.size)].first)
                 }
-                true
             }
             .focusable(interactionSource = source),
     ) {
@@ -111,6 +109,16 @@ private fun Segment(text: String, selected: Boolean, onSelect: () -> Unit) {
             .padding(horizontal = TureviaSize.gap * 1.5f, vertical = TureviaSize.gap),
         Alignment.Center,
     ) { Text(text, color = if (selected) colors.accent else colors.muted) }
+}
+
+/**
+ * Tek durakta gezilen grubun ok tuşları.
+ * The arrow keys of a group that is a single stop.
+ */
+internal fun Modifier.arrows(rightToLeft: Boolean, move: (Int) -> Unit) = onKeyEvent {
+    val step = step(it.key, rightToLeft) ?: return@onKeyEvent false
+    if (it.type == KeyEventType.KeyDown) move(step)
+    true
 }
 
 /**

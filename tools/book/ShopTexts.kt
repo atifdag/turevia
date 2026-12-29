@@ -4,11 +4,20 @@
 package com.example.shop
 
 import io.github.atifdag.turevia.Language
+import io.github.atifdag.turevia.PhoneForm
+import io.github.atifdag.turevia.gallery.sampleForm
 
 class ShopTexts(texts: Map<String, String>) {
     val basket: String = texts.getValue("basket")
     val items: String = texts.getValue("items")
+    val email: String = texts.getValue("email")
+    val birthday: String = texts.getValue("birthday")
+    val city: String = texts.getValue("city")
+    val ankara: String = texts.getValue("ankara")
+    val izmir: String = texts.getValue("izmir")
 }
 
 fun shopTexts(language: Language): Map<String, String> =
     mapOf("basket" to language.id, "items" to language.id)
+
+fun joinForm(language: Language): PhoneForm = sampleForm(language)

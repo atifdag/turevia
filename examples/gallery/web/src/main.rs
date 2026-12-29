@@ -64,6 +64,12 @@ const STYLE: &str = "
     min-inline-size: calc(var(--tv-field-size) - 6px);
     border-radius: calc(var(--tv-control-radius) - 3px);
 }
+@media (pointer: coarse) {
+    .customer-sections :is(.tv-filters, .tv-table-bar) > .tv-anchor > .tv-button {
+        min-block-size: var(--tv-touch);
+        min-inline-size: var(--tv-touch);
+    }
+}
 @media screen and (not (forced-colors: active)) {
     .customer-sections :is(.tv-filters, .tv-table-bar) > .tv-anchor {
         background: color-mix(in srgb, var(--tv-accent) 8%, var(--tv-surface));

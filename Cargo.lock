@@ -4876,8 +4876,11 @@ dependencies = [
 name = "turevia-mobile"
 version = "0.1.0"
 dependencies = [
+ "turevia-form",
  "turevia-locale",
  "turevia-messages",
+ "turevia-theme",
+ "turevia-validation",
  "uniffi",
 ]
 

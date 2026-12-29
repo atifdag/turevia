@@ -731,7 +731,9 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
 .tv-app { --nav: 17rem; display: grid; grid-template: "bar bar" auto "nav page" minmax(0, 1fr) "status status" auto / var(--nav) minmax(0, 1fr); min-block-size: 100dvh; }
 .tv-app.tv-nav-slim { --nav: 4.5rem; }
 .tv-app.tv-nav-hidden { --nav: 0rem; }
-.tv-top { grid-area: bar; position: sticky; inset-block-start: 0; z-index: 3; display: flex; align-items: center; gap: var(--tv-gap); min-block-size: 4rem; padding: var(--tv-gap) calc(var(--tv-gap) * 2); border-block-end: 1px solid var(--tv-line); }
+/* Büyük yazıda sığmayan düğmeler alt satıra geçer, sayfa yana kaymaz. */
+/* In large text the buttons that do not fit go to the next line; the page does not scroll sideways. */
+.tv-top { grid-area: bar; position: sticky; inset-block-start: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-gap); min-block-size: 4rem; padding: var(--tv-gap) calc(var(--tv-gap) * 2); border-block-end: 1px solid var(--tv-line); }
 .tv-brand { display: inline-flex; align-items: center; gap: var(--tv-gap); min-inline-size: 0; font-size: 1.0625rem; font-weight: 600; }
 .tv-brand > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv-top .tv-brand { flex: 1 1 0; min-inline-size: 2rem; }

@@ -212,6 +212,76 @@ fun Tools(look: TureviaLook, onLook: (TureviaLook) -> Unit, onDelete: () -> Unit
 - `tip`, basılı tutunca görünen ve ekran okuyucuda okunan ek açıklamadır. Bilinmesi şart olan bilgiyi yalnız ipucuna yazmayın.
 - `TureviaSegments` seçeneklerinden biri hep seçilidir. Sığmayan seçenek alt satıra geçer.
 
+## Form
+
+Alanları ve kuralları Rust'ta [form](form.md) belirler, ekranı Kotlin çizer. `turevia` bağımlılığına `form` özelliğini, çeviri dosyanıza `email`, `birthday`, `city`, `ankara` ve `izmir` yazılarını ekleyin. Rust bölümüne formu kuran bir işlev yazın:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::form::{Field, Form};
+use turevia_mobile::PhoneForm;
+
+#[uniffi::export]
+pub fn join_form(language: &Language) -> Arc<PhoneForm> {
+    Arc::new(PhoneForm::new(Form::new(language.locale(), [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ])))
+}
+```
+
+Ekranda `TureviaField` alanın türüne uyan kutuyu çizer; etiketi, açıklamayı ve hatayı ona bağlar:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.FieldValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaField
+import io.github.atifdag.turevia.TureviaFields
+import io.github.atifdag.turevia.TureviaFormView
+import io.github.atifdag.turevia.TureviaSubmit
+import io.github.atifdag.turevia.TureviaWidget
+import io.github.atifdag.turevia.rememberTureviaForm
+
+@Composable
+fun Join(texts: ShopTexts, onSave: (Map<String, FieldValue>, (Boolean) -> Unit) -> Unit) {
+    val form = rememberTureviaForm(::joinForm)
+    val cities = listOf("ankara" to texts.ankara, "izmir" to texts.izmir)
+    TureviaFormView(form, onSave = { onSave(form.core.values(), form::finish) }) {
+        TureviaFields {
+            TureviaField("email", texts.email)
+            TureviaField("birthday", texts.birthday)
+            TureviaField("city", texts.city, options = cities, widget = TureviaWidget.Search)
+        }
+        TureviaSubmit(Turevia.words.save)
+    }
+}
+```
+
+- `rememberTureviaForm` formu bir kez kurar; ekran döndürülünce ve dil değişince yazılanlar kalır.
+- `onSave` yalnız bütün alanlar doğruysa çalışır. Kayıt sürerken form kilitlidir; bitince `form.finish(true)`, kayıt başarısızsa `form.finish(false)` çağırın.
+- Hata varsa ekran ilk hatalı alana kayar ve odak oraya geçer.
+- `help` kutunun altındaki açıklama, `unit` yanındaki birimdir. `autofill`, telefonda kayıtlı bilgiden neyin önerileceğini seçer.
+- `TureviaFields` alanları genişliğe göre bir ile dört sütuna dizer. Bütün satırı kaplayacak alanı `wide = true` ile seçin.
+- Klavye kutuyu örtmesin diye formu kaydırılan bir sütuna koyup sütuna `imePadding` verin.
+- Sunucunun kabul etmediği alana hatayı Rust'ta yazın: `form.with(|form| form.reject("email", kod))`. Bu işlevi Kotlin'de `form.change` içinde çağırın; ekran böyle yenilenir. Kendi hata kodlarınızın cümlesini `PhoneForm::explain` ile verin.
+
+Seçim alanının görünüşünü [`widget`](form.md#seçimler-ve-dosyalar) belirler; telefonda adları `TureviaWidget.Radios`, `Search`, `Transfer` ve `Switch` olur.
+
+### Dosyalar ve adımlar
+
+- Dosya düğmesi telefonun dosya penceresini açar; uygulamanız izin istemez. Listeye giren dosyaların numarası ve yeri `onFiles` ile, yeniden denenecek dosyanın numarası `onRetry` ile gelir.
+- İlerlemeyi `form.change { setFile("papers", id, Sending.Going(40)) }` ile bildirin; bitince `Sending.Done`, olmazsa `Sending.Failed` verin.
+- Adımlı formda `TureviaFields` içine yalnız o adımın alanlarını yazın; bulunulan adım `form.step` değeridir. Adımların adlarını `TureviaSteps` ile gösterin. `TureviaSubmit` son adıma kadar “İleri” yazar ve sonraki adıma geçer. `TureviaBack` ilk adımda görünmez.
+- `TureviaDetails`, etiketleri ve değerleri okunur biçimde sıralar.
+
+Kutuları form olmadan da kullanabilirsiniz: `TureviaTextBox`, `TureviaPasswordBox`, `TureviaLongText`, `TureviaCheckbox`, `TureviaRadios`, `TureviaChecks`, `TureviaSelect`, `TureviaSearchSelect`, `TureviaSearchChecks`, `TureviaTransfer`, `TureviaDateBox`, `TureviaRange`, `TureviaColorBox` ve `TureviaFilePicker`. Etiketi, açıklamayı ve hatayı `TureviaNaming` ile verin.
+
 ## Yerleşim
 
 | Parça | Görevi |

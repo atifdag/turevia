@@ -238,6 +238,84 @@ fun Tools(look: TureviaLook, onLook: (TureviaLook) -> Unit, onDelete: () -> Unit
 - `tip` شرح إضافي يظهر عند الضغط المطوّل ويقرؤه قارئ الشاشة. لا تضع معلومة ضرورية في التلميح وحده.
 - يبقى أحد خيارات `TureviaSegments` محددًا دائمًا. الخيار الذي لا يتسع ينتقل إلى السطر التالي.
 
+## النموذج
+
+يحدد [النموذج](form.md) الحقول والقواعد في Rust، ويرسم Kotlin الشاشة. أضف الميزة `form` إلى اعتمادية `turevia`، وأضف النصوص `email` و`birthday` و`city` و`ankara` و`izmir` إلى ملف الترجمة. اكتب في قسم Rust دالة تبني النموذج:
+
+</div>
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::form::{Field, Form};
+use turevia_mobile::PhoneForm;
+
+#[uniffi::export]
+pub fn join_form(language: &Language) -> Arc<PhoneForm> {
+    Arc::new(PhoneForm::new(Form::new(language.locale(), [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ])))
+}
+```
+
+<div dir="rtl">
+
+يرسم `TureviaField` على الشاشة المربع المناسب لنوع الحقل ويربط به التسمية والشرح والخطأ:
+
+</div>
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.FieldValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaField
+import io.github.atifdag.turevia.TureviaFields
+import io.github.atifdag.turevia.TureviaFormView
+import io.github.atifdag.turevia.TureviaSubmit
+import io.github.atifdag.turevia.TureviaWidget
+import io.github.atifdag.turevia.rememberTureviaForm
+
+@Composable
+fun Join(texts: ShopTexts, onSave: (Map<String, FieldValue>, (Boolean) -> Unit) -> Unit) {
+    val form = rememberTureviaForm(::joinForm)
+    val cities = listOf("ankara" to texts.ankara, "izmir" to texts.izmir)
+    TureviaFormView(form, onSave = { onSave(form.core.values(), form::finish) }) {
+        TureviaFields {
+            TureviaField("email", texts.email)
+            TureviaField("birthday", texts.birthday)
+            TureviaField("city", texts.city, options = cities, widget = TureviaWidget.Search)
+        }
+        TureviaSubmit(Turevia.words.save)
+    }
+}
+```
+
+<div dir="rtl">
+
+- يبني `rememberTureviaForm` النموذج مرة واحدة، ويبقى ما كُتب عند تدوير الشاشة وعند تغيّر اللغة.
+- يعمل `onSave` فقط إذا كانت كل الحقول صحيحة. يُقفل النموذج أثناء الحفظ؛ عند انتهائه استدعِ `form.finish(true)`، أو `form.finish(false)` إذا فشل الحفظ.
+- عند وجود خطأ تنتقل الشاشة إلى أول حقل خاطئ وينتقل التركيز إليه.
+- `help` هو الشرح أسفل المربع و`unit` هي الوحدة بجانبه. يختار `autofill` ما يُقترح من المعلومات المحفوظة على الهاتف.
+- يرتّب `TureviaFields` الحقول في عمود واحد إلى أربعة أعمدة حسب العرض. اختر الحقل الذي يشغل الصف كله بواسطة `wide = true`.
+- كي لا تغطي لوحة المفاتيح المربع، ضع النموذج في عمود قابل للتمرير وأعطِ العمود `imePadding`.
+- اكتب خطأ الحقل الذي لم يقبله الخادم في Rust: `form.with(|form| form.reject("email", code))`. استدعِ هذه الدالة في Kotlin داخل `form.change`، فبذلك تتحدث الشاشة. أعطِ جمل رموز الخطأ الخاصة بك بواسطة `PhoneForm::explain`.
+
+يحدد [`widget`](form.md#الاختيارات-والملفات) شكل حقل الاختيار؛ أسماؤه على الهاتف هي `TureviaWidget.Radios` و`Search` و`Transfer` و`Switch`.
+
+### الملفات والخطوات
+
+- يفتح زر الملفات نافذة الملفات في الهاتف، ولا يطلب تطبيقك أي إذن. تصل أرقام الملفات التي دخلت القائمة وأماكنها مع `onFiles`، ويصل رقم الملف المراد إعادة محاولته مع `onRetry`.
+- أبلغ عن التقدم بواسطة `form.change { setFile("papers", id, Sending.Going(40)) }`؛ أعطِ `Sending.Done` عند الانتهاء و`Sending.Failed` عند الفشل.
+- في النموذج ذي الخطوات اكتب حقول الخطوة الحالية فقط داخل `TureviaFields`؛ والخطوة الحالية هي `form.step`. اعرض أسماء الخطوات بواسطة `TureviaSteps`. يكتب `TureviaSubmit` «التالي» وينتقل إلى الخطوة التالية حتى الخطوة الأخيرة. لا يظهر `TureviaBack` في الخطوة الأولى.
+- يعرض `TureviaDetails` التسميات والقيم للقراءة.
+
+يمكنك استخدام المربعات دون نموذج أيضًا: `TureviaTextBox` و`TureviaPasswordBox` و`TureviaLongText` و`TureviaCheckbox` و`TureviaRadios` و`TureviaChecks` و`TureviaSelect` و`TureviaSearchSelect` و`TureviaSearchChecks` و`TureviaTransfer` و`TureviaDateBox` و`TureviaRange` و`TureviaColorBox` و`TureviaFilePicker`. أعطِ التسمية والشرح والخطأ بواسطة `TureviaNaming`.
+
 ## التخطيط
 
 | المكوّن | وظيفته |

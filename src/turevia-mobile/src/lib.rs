@@ -6,10 +6,17 @@
 //! The app builds its own small Rust package on top of this one; its translation files, its own
 //! languages and its rules are in that package.
 
+mod form;
+
 use std::collections::HashMap;
 
-use turevia_locale::{Direction, Locale, Texts, Value, fill};
+use turevia_locale::{Direction, Locale, Texts, Value, Weekday, fill};
 use turevia_messages::Words;
+
+pub use form::{
+    Day, FieldKeyboard, FieldKind, FieldState, FieldValue, ListedFile, Moment, PhoneForm, Pressed,
+    Sending, Typed, add_chosen, ready_colors, search_options, shift_chosen,
+};
 
 uniffi::setup_scaffolding!();
 
@@ -23,6 +30,13 @@ pub struct Language {
     /// Sağdan sola mı yazılıyor?
     /// Is it written right to left?
     pub right_to_left: bool,
+    /// Saat öğleden önce ve sonra diye mi yazılıyor?
+    /// Is the time written as before and after noon?
+    pub twelve_hours: bool,
+    /// Telefonun kendi takvimini ve rakamlarını aynı yazıma getiren ad: `tr-u-fw-mon-nu-latn`.
+    /// The name that brings the phone's own calendar and digits to the same writing:
+    /// `tr-u-fw-mon-nu-latn`.
+    pub phone_id: String,
 }
 
 impl Language {
@@ -39,7 +53,21 @@ impl From<Locale> for Language {
         Self {
             id: locale.id.to_owned(),
             right_to_left: locale.direction == Direction::RightToLeft,
+            twelve_hours: locale.times.halves.is_some(),
+            phone_id: format!("{}-u-fw-{}-nu-latn", locale.id, day_id(locale.week_start)),
         }
+    }
+}
+
+const fn day_id(day: Weekday) -> &'static str {
+    match day {
+        Weekday::Monday => "mon",
+        Weekday::Tuesday => "tue",
+        Weekday::Wednesday => "wed",
+        Weekday::Thursday => "thu",
+        Weekday::Friday => "fri",
+        Weekday::Saturday => "sat",
+        Weekday::Sunday => "sun",
     }
 }
 
@@ -136,6 +164,7 @@ mod tests {
     fn a_language_carries_its_direction_words_and_number_marks() {
         let arabic = choose_language("ar-EG,en-US");
         assert!(arabic.right_to_left);
+        assert_eq!(arabic.phone_id, "ar-u-fw-sat-nu-latn");
         assert_eq!(ready_words(&arabic)["save"], "حفظ");
         let turkish = choose_language("tr-TR");
         assert_eq!(format_number(123_450, 2, &turkish), "1.234,50");

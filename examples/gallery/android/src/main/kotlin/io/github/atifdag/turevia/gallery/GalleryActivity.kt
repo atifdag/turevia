@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -66,6 +67,7 @@ private fun Gallery() {
             texts.title,
             Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                .imePadding()
                 .padding(horizontal = TureviaSize.gap * 2),
             spacing = TureviaSize.gap * 2,
         ) {
@@ -86,6 +88,7 @@ private fun Gallery() {
                 Heading(texts.icons)
                 Wrap { for (icon in TureviaIcon.entries) TureviaIcon(icon) }
             }
+            SampleForm(texts)
             People(texts)
             Spacer(Modifier.navigationBarsPadding())
         }
@@ -143,7 +146,7 @@ private fun People(texts: GalleryTexts) = TureviaCard {
 }
 
 @Composable
-private fun Heading(text: String, large: Boolean = false) {
+internal fun Heading(text: String, large: Boolean = false) {
     val style = with(MaterialTheme.typography) { if (large) titleLarge else titleSmall }
     Text(text, Modifier.semantics { heading() }, style = style)
 }
@@ -165,4 +168,4 @@ private fun galleryTexts(): GalleryTexts {
     return remember(language) { GalleryTexts(galleryTexts(language)) }
 }
 
-private fun List<Choice>.named() = map { it.id to it.name }
+internal fun List<Choice>.named() = map { it.id to it.name }

@@ -93,10 +93,6 @@ fn parse(code: &str) -> Option<turevia_theme::Color> {
     })
 }
 
-fn code(color: turevia_theme::Color) -> String {
-    format!("#{:02X}{:02X}{:02X}", color.red, color.green, color.blue)
-}
-
 /// Rengin tonu, canlılığı ve açıklığı; hepsi 0 ile 1 arasındadır.
 /// The hue, vividness and lightness of a color; all are between 0 and 1.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -199,7 +195,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
     fn panel(&self, tone: Tone, area: &Id) -> Element<'a, Event> {
         let ui = &self.own.ui;
         let words = Words::of(&ui.locale);
-        let now = code(tone.color());
+        let now = tone.color().to_string();
         let plane = Track::new(FIELD, 0.0, move |renderer, bounds| {
             draw_plane(renderer, bounds, tone);
         });
@@ -293,7 +289,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
                     },
                     ..button::Style::default()
                 });
-            let mut part = Part::new(Role::RadioButton, code(color), drawn);
+            let mut part = Part::new(Role::RadioButton, color.to_string(), drawn);
             part.facts.checked = Some(is_chosen);
             items.push(part.on_press(Event::Ready(index)).into());
         }
@@ -338,12 +334,12 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
                 // Siyah veya gri rengin tonu yoktur; seçilen ton burada tutulur.
                 // A black or gray color has no hue; the chosen one is kept here.
                 state.open = Some(tone);
-                tell(Input::at_end(code(tone.color())));
+                tell(Input::at_end(tone.color().to_string()));
             }
             Event::Ready(index) => {
                 let color = SERIES[index].light;
                 state.open = Some(Tone::of(color));
-                tell(Input::at_end(code(color)));
+                tell(Input::at_end(color.to_string()));
             }
         }
         Wish::NONE
@@ -474,7 +470,7 @@ mod tests {
             "#000000", "#FFFFFF", "#808080", "#FF0000", "#1A2B3C", "#3C2B1A", "#0F9D58",
         ] {
             let color = parse(one).expect("renk kodu");
-            assert_eq!(code(Tone::of(color).color()), one);
+            assert_eq!(Tone::of(color).color().to_string(), one);
         }
         assert_eq!(parse("#12"), None);
         assert_eq!(parse("#ééé"), None);
