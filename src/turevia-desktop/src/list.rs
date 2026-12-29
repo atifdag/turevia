@@ -15,11 +15,12 @@ use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon, size};
 use turevia_validation::Input;
 
-use crate::choice::{Line, Options, one_line};
+use crate::choice::{Line, Options};
 use crate::frame::{INSET, Naming};
 use crate::local::{Local, Wish};
 use crate::part::Part;
 use crate::popup::Popup;
+use crate::short::Short;
 use crate::ui::{Ui, paint};
 use crate::watch::Watch;
 use crate::{Button, TextBox};
@@ -242,10 +243,9 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         let mut lines = Vec::new();
         if !label.is_empty() {
             let ink = if wrong { colors.danger } else { colors.muted };
-            let words = ui.text(label).color(paint(ink));
-            lines.push(one_line(ui, words, size::SMALL_TEXT));
+            lines.push(Short::new(ui, label).color(ink).small().into());
         }
-        lines.push(one_line(ui, ui.text(value.clone()), size::TEXT));
+        lines.push(Short::new(ui, value.clone()).into());
         let (field, edge) = (
             paint(colors.field).scale_alpha(if naming.locked { 0.0 } else { 1.0 }),
             if wrong { colors.danger } else { colors.line },
@@ -329,11 +329,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         let mut lines = Vec::new();
         for &index in shown.iter().take(state.rows) {
             let chosen = self.is_chosen(index);
-            let mut items = vec![one_line(
-                ui,
-                ui.text(self.labels[index].clone()),
-                size::TEXT,
-            )];
+            let mut items = vec![Short::new(ui, self.labels[index].clone()).into()];
             if chosen {
                 items.push(ui.icon(Icon::Check, ui.colors().text));
             }

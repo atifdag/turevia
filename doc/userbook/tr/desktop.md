@@ -344,6 +344,94 @@ fn sales(ui: &Ui) -> Element<'_, Message> {
 - Kullanıcı fareyle veya ok tuşlarıyla gezer; hangi değerin okunduğunu grafik kendisi tutar, ileti beklemeyin.
 - Grafik bulunduğu yerin genişliğini kaplar. Yüksekliği belli bir kutuda `fill` çağırın, kutunun boyuna uzar.
 
+## Menü
+
+Bir kayda ait birkaç iş varsa düğmeleri yan yana dizmek yerine menüde toplayın.
+
+```rust
+use iced::Element;
+use turevia::desktop::{MenuButton, MenuItem, Ui};
+use turevia::locale::fill;
+use turevia::messages::Words;
+use turevia::theme::Icon;
+
+#[derive(Debug, Clone)]
+enum Message {
+    Edit,
+    Delete,
+}
+
+fn actions<'a>(ui: &Ui, name: &str) -> Element<'a, Message> {
+    let words = Words::of(&ui.locale);
+    let items = vec![
+        MenuItem::new(words.edit).icon(Icon::Edit).on_press(Message::Edit),
+        MenuItem::new(words.delete)
+            .icon(Icon::Delete)
+            .danger()
+            .separated()
+            .on_press(Message::Delete),
+    ];
+    let label = fill(words.options_of, &ui.locale, &[("name", name.into())]);
+    MenuButton::only_icon(ui, Icon::More, label, items).into()
+}
+```
+
+- İletisi olmayan satır görünür ama basılamaz. Kaydı silen satırı en alta koyup `danger` ve `separated` ile ayırın.
+- Biri seçili olan satırlarda `checked`, tuşu da olan işte `shortcut` kullanın. Menünün açık olup olmadığını düğme kendisi tutar.
+
+## Ağaç ve konum yolu
+
+```rust
+use iced::Element;
+use turevia::data::{Tree, TreeItem, path};
+use turevia::desktop::{TreeView, Ui};
+
+struct Files {
+    items: Vec<TreeItem>,
+    tree: Tree,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Tree(Tree),
+    Go(String),
+    Load(String),
+}
+
+impl Files {
+    fn update(&mut self, message: Message) {
+        match message {
+            Message::Tree(tree) => self.tree = tree,
+            Message::Go(id) => self.tree.choose(&id, &self.items),
+            Message::Load(id) => {
+                let loaded = TreeItem::branch(id.as_str(), "Yedek", []);
+                let found = self.items.iter_mut().find(|item| item.id == id);
+                found.map(|item| *item = loaded);
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let found = self.tree.chosen().and_then(|id| path(&self.items, id));
+        let step = |item: &&TreeItem| (item.id.clone(), item.label.clone());
+        let steps = found.iter().flatten().map(step).collect();
+        let tree = TreeView::new(ui, "Dosyalar", self.items.clone(), &self.tree, Message::Tree)
+            .on_load(|id| Message::Load(id.to_owned()))
+            .max_height(320.0);
+        ui.column(vec![
+            ui.path(steps, |id| Message::Go(id.to_owned())),
+            tree.into(),
+        ])
+        .into()
+    }
+}
+```
+
+- `Tree` uygulamanızın durumunda durur; açık dalları ve seçili satırı tutar. İleti yeni hâlini verir.
+- `TreeItem::later` ile verdiğiniz dalın içeriği ilk açılışta `on_load` ile istenir. Yüklenince dalı `TreeItem::branch` ile değiştirin.
+- Uzun ağaca `max_height` verin; satırlar ağacın içinde kayar ve klavyenin durduğu satır hep görünür. `icon` klasör ve dosya yerine başka simge verir.
+- Konum yolu sığmayınca ortadaki adımları kendisi menüye alır.
+
 ## Yerleşim
 
 | `Ui` işlevi | Görevi |

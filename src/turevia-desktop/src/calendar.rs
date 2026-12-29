@@ -14,11 +14,12 @@ use turevia_messages::{CalendarWords, Words};
 use turevia_theme::{ButtonKind, HOVER, Icon, size};
 use turevia_validation::Input;
 
-use crate::choice::{Line, one_line};
+use crate::choice::Line;
 use crate::frame::Naming;
 use crate::local::{Local, Wish};
 use crate::part::Part;
 use crate::popup::Popup;
+use crate::short::Short;
 use crate::system::now;
 use crate::ui::{Ui, paint};
 use crate::watch::Watch;
@@ -363,7 +364,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         let lines = times().enumerate().map(|(index, time)| {
             let label = ui.locale.times.format(time);
             let line = Line {
-                content: one_line(ui, ui.text(label.clone()), size::TEXT),
+                content: Short::new(ui, label.clone()).into(),
                 chosen: chosen == Some(time),
                 current: row == index,
                 message: Some(Event::Time(time)),

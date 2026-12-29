@@ -11,7 +11,7 @@ repository.workspace = true
 [dependencies]
 gallery-common = { path = "../common" }
 iced = { workspace = true, features = ["thread-pool", "tiny-skia", "wayland", "wgpu", "x11"] }
-turevia = { path = "../../../src/turevia", features = ["desktop", "fonts"] }
+turevia = { path = "../../../src/turevia", features = ["data", "desktop", "fonts"] }
 
 [dev-dependencies]
 iced_test.workspace = true

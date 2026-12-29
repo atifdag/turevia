@@ -232,6 +232,11 @@ impl Item {
         if let Some(selected) = facts.selected {
             node.set_selected(selected);
         }
+        if let Some([level, place, count]) = facts.place {
+            node.set_level(level);
+            node.set_position_in_set(place);
+            node.set_size_of_set(count);
+        }
         if facts.wrong {
             node.set_invalid(Invalid::True);
         }
@@ -274,6 +279,9 @@ fn names_itself(role: Role) -> bool {
             | Role::ComboBox
             | Role::ListBoxOption
             | Role::ListItem
+            | Role::MenuItem
+            | Role::MenuItemRadio
+            | Role::TreeItem
             | Role::Slider
             | Role::Status
             | Role::Alert

@@ -1,10 +1,10 @@
 use accesskit::Role;
 use iced::keyboard::key::Named;
-use iced::widget::{Space, button, container, text};
+use iced::widget::{Space, button, container};
 use iced::{Border, Element, Length, Padding};
 use turevia_theme::{HOVER, Icon, size};
 
-use crate::frame::{LINE, Naming};
+use crate::frame::Naming;
 use crate::grid::Grid;
 use crate::part::Part;
 use crate::segments::step;
@@ -374,23 +374,4 @@ impl<'a, Message: Clone + 'a> Line<'a, Message> {
             })
             .into()
     }
-}
-
-/// Tek satırlık yazı; sığmayan sözler çizilmez, satırın yüksekliği değişmez.
-/// A text of one line; the words that do not fit are not drawn and the height of the row stays.
-///
-/// Sarma kapatılmaz; yoksa sığmayan Arapça yazının başı değil sonu görünürdü.
-/// Wrapping is not turned off; otherwise the end of an Arabic text that does not fit would be seen
-/// instead of its start.
-pub(crate) fn one_line<'a, Message: 'a>(
-    ui: &Ui,
-    words: iced::widget::Text<'a>,
-    text_size: f32,
-) -> Element<'a, Message> {
-    let words = words
-        .size(text_size)
-        .line_height(text::LineHeight::Relative(LINE))
-        .wrapping(text::Wrapping::WordOrGlyph);
-    let words = ui.leaned(words, Length::Fill);
-    words.height(text_size * LINE).into()
 }

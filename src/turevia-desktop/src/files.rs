@@ -14,9 +14,9 @@ use turevia_messages::Words;
 use turevia_theme::{Icon, size};
 
 use crate::Button;
-use crate::choice::one_line;
 use crate::frame::Naming;
 use crate::part::Part;
+use crate::short::Short;
 use crate::status::{line, percent};
 use crate::ui::{Ui, paint};
 
@@ -87,7 +87,7 @@ impl<'a, Message: Clone + 'a> FilePicker<'a, Message> {
         let bytes = ui.locale.numbers.format_bytes(file.size);
         let name = ui
             .column(vec![
-                one_line(ui, ui.text(file.name.clone()), size::TEXT),
+                Short::new(ui, file.name.clone()).into(),
                 ui.muted(bytes.clone()).size(size::SMALL_TEXT).into(),
             ])
             .spacing(0);

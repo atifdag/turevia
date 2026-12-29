@@ -14,11 +14,12 @@ use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon, size};
 use turevia_validation::Input;
 
-use crate::choice::{Mark, Options, one_line, tick};
+use crate::choice::{Mark, Options, tick};
 use crate::frame::Naming;
 use crate::grid::Grid;
 use crate::local::{Local, Wish};
 use crate::part::Part;
+use crate::short::Short;
 use crate::ui::{Ui, paint};
 use crate::{Button, TextBox};
 
@@ -188,7 +189,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         };
         let mut head = vec![
             every.into(),
-            one_line(ui, ui.strong_text(title), size::TEXT),
+            Short::new(ui, title).strong().into(),
             ui.muted(told).size(size::SMALL_TEXT).into(),
         ];
         if at == 1 {
@@ -267,7 +268,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         let before = over && held && at == 1;
         let items = vec![
             ui.mark(Mark::Tick, marked, false),
-            one_line(ui, ui.text(label.clone()), size::TEXT),
+            Short::new(ui, label.clone()).into(),
             ui.icon(Icon::Grip, colors.muted),
         ];
         let drawn = container(ui.row(items))

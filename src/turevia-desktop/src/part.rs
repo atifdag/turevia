@@ -15,10 +15,11 @@ use crate::ui::{Ui, paint};
 
 /// Fare bu kadar bekleyince ipucu açılır.
 /// The tooltip opens after the mouse rests this long.
-const DELAY: Duration = Duration::from_millis(500);
+pub(crate) const DELAY: Duration = Duration::from_millis(500);
 
 type OnKey<'a, Message> = Box<dyn Fn(Named) -> Option<Message> + 'a>;
 type OnLetter<'a, Message> = Box<dyn Fn(char) -> Option<Message> + 'a>;
+type OnRing<'a, Message> = Box<dyn Fn(bool) -> Message + 'a>;
 
 /// Parçanın ekran okuyucuya söyledikleri.
 /// What the part tells the screen reader.
@@ -55,6 +56,9 @@ pub(crate) struct Facts {
     /// Açıkken arkası kullanılamaz mı?
     /// Can what is behind not be used while it is open?
     pub modal: bool,
+    /// Ağaçtaki düzeyi, kardeşleri arasındaki yeri ve sayıları.
+    /// Its level in the tree, its place among its siblings and their count.
+    pub place: Option<[usize; 3]>,
 }
 
 /// Parçanın, ekranı gezen işe verdiği bilgi ve aldığı yanıt.
@@ -78,6 +82,7 @@ pub struct Part<'a, Message> {
     id: Option<Id>,
     on_key: Option<OnKey<'a, Message>>,
     on_letter: Option<OnLetter<'a, Message>>,
+    on_ring: Option<OnRing<'a, Message>>,
     on_press: Option<Message>,
     on_hover: Option<Message>,
     ring: Option<(iced::Color, f32)>,
@@ -103,6 +108,7 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
             id: None,
             on_key: None,
             on_letter: None,
+            on_ring: None,
             on_press: None,
             on_hover: None,
             ring: None,
@@ -152,6 +158,15 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
         self
     }
 
+    /// Çerçeveyi parçanın çevresi yerine klavyenin durduğu satır taşır; ileti çerçevenin görünüp
+    /// görünmeyeceğini söyler.
+    /// The row the keyboard is on carries the ring instead of the part; the message tells whether
+    /// the ring is to be seen.
+    pub(crate) fn ring_inside(mut self, on_ring: impl Fn(bool) -> Message + 'a) -> Self {
+        self.on_ring = Some(Box::new(on_ring));
+        self.without_ring()
+    }
+
     /// Ekran okuyucu basınca gönderilecek ileti.
     /// The message to send when the screen reader presses.
     #[must_use]
@@ -187,16 +202,7 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
         if tip != self.facts.name {
             self.facts.description = Some(tip.clone());
         }
-        let colors = ui.colors();
-        let (ground, ink) = (paint(colors.text), paint(colors.background));
-        let words = text(tip).size(size::SMALL_TEXT).font(ui.font()).color(ink);
-        let bubble = container(words)
-            .max_width(320)
-            .padding([size::GAP / 2.0, size::GAP])
-            .style(move |_| {
-                container::background(ground).border(iced::border::rounded(size::SMALL_RADIUS))
-            });
-        self.tip = Some(bubble.into());
+        self.tip = Some(ui.bubble(tip));
         self
     }
 
@@ -225,6 +231,9 @@ struct State {
     /// Odak klavyeyle geldi; fareyle basılan öğe çerçevelenmez.
     /// The focus came by keyboard; an item pressed with the mouse gets no ring.
     ring: bool,
+    /// Çerçevenin son bildirilen hâli.
+    /// The state of the ring told last.
+    told: bool,
     /// Ekran okuyucunun isteği; sonraki olayda iletiye çevrilir.
     /// The screen reader's request; it becomes a message on the next event.
     press: bool,
@@ -370,6 +379,13 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
             && cursor.is_over(layout.bounds())
         {
             shell.publish(message.clone());
+        }
+        if let Some(on_ring) = &self.on_ring
+            && matches!(event, Event::Window(window::Event::RedrawRequested(_)))
+            && state.told != state.ring
+        {
+            state.told = state.ring;
+            shell.publish(on_ring(state.ring));
         }
         let Some(on_key) = &self.on_key else {
             return;
@@ -546,13 +562,33 @@ fn follow_tip<Message>(
     }
 }
 
+impl Ui {
+    /// İpucunun kutusu.
+    /// The box of a tooltip.
+    pub(crate) fn bubble<'a, Message: 'a>(&self, tip: impl Into<String>) -> Element<'a, Message> {
+        let colors = self.colors();
+        let (ground, ink) = (paint(colors.text), paint(colors.background));
+        let words = text(tip.into())
+            .size(size::SMALL_TEXT)
+            .font(self.font())
+            .color(ink);
+        let bubble = container(words)
+            .max_width(320)
+            .padding([size::GAP / 2.0, size::GAP])
+            .style(move |_| {
+                container::background(ground).border(iced::border::rounded(size::SMALL_RADIUS))
+            });
+        bubble.into()
+    }
+}
+
 /// Açık ipucu. Öğenin altında durur; sığmazsa üstüne geçer, pencereden taşmaz.
 /// The open tooltip. It sits under the item; if it does not fit it moves above, and it never leaves
 /// the window.
-struct Bubble<'a, 'b, Message> {
-    content: &'b mut Element<'a, Message>,
-    tree: &'b mut Tree,
-    owner: Rectangle,
+pub(crate) struct Bubble<'a, 'b, Message> {
+    pub content: &'b mut Element<'a, Message>,
+    pub tree: &'b mut Tree,
+    pub owner: Rectangle,
 }
 
 impl<Message> overlay::Overlay<Message, Theme, iced::Renderer> for Bubble<'_, '_, Message> {

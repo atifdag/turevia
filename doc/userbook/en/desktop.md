@@ -344,6 +344,94 @@ fn sales(ui: &Ui) -> Element<'_, Message> {
 - The user moves with the mouse or the arrow keys; the chart itself keeps which value is being read, so do not expect a message.
 - The chart takes the width of its place. In a box with a known height call `fill` and it grows to the height of the box.
 
+## Menu
+
+If a record has several actions, gather them in a menu instead of lining up buttons.
+
+```rust
+use iced::Element;
+use turevia::desktop::{MenuButton, MenuItem, Ui};
+use turevia::locale::fill;
+use turevia::messages::Words;
+use turevia::theme::Icon;
+
+#[derive(Debug, Clone)]
+enum Message {
+    Edit,
+    Delete,
+}
+
+fn actions<'a>(ui: &Ui, name: &str) -> Element<'a, Message> {
+    let words = Words::of(&ui.locale);
+    let items = vec![
+        MenuItem::new(words.edit).icon(Icon::Edit).on_press(Message::Edit),
+        MenuItem::new(words.delete)
+            .icon(Icon::Delete)
+            .danger()
+            .separated()
+            .on_press(Message::Delete),
+    ];
+    let label = fill(words.options_of, &ui.locale, &[("name", name.into())]);
+    MenuButton::only_icon(ui, Icon::More, label, items).into()
+}
+```
+
+- A row without a message is seen but cannot be pressed. Put the row that deletes the record at the bottom and set it apart with `danger` and `separated`.
+- Use `checked` for rows of which one is chosen and `shortcut` for an action that also has a key. The button itself keeps whether the menu is open.
+
+## Tree and path bar
+
+```rust
+use iced::Element;
+use turevia::data::{Tree, TreeItem, path};
+use turevia::desktop::{TreeView, Ui};
+
+struct Files {
+    items: Vec<TreeItem>,
+    tree: Tree,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Tree(Tree),
+    Go(String),
+    Load(String),
+}
+
+impl Files {
+    fn update(&mut self, message: Message) {
+        match message {
+            Message::Tree(tree) => self.tree = tree,
+            Message::Go(id) => self.tree.choose(&id, &self.items),
+            Message::Load(id) => {
+                let loaded = TreeItem::branch(id.as_str(), "Yedek", []);
+                let found = self.items.iter_mut().find(|item| item.id == id);
+                found.map(|item| *item = loaded);
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let found = self.tree.chosen().and_then(|id| path(&self.items, id));
+        let step = |item: &&TreeItem| (item.id.clone(), item.label.clone());
+        let steps = found.iter().flatten().map(step).collect();
+        let tree = TreeView::new(ui, "Dosyalar", self.items.clone(), &self.tree, Message::Tree)
+            .on_load(|id| Message::Load(id.to_owned()))
+            .max_height(320.0);
+        ui.column(vec![
+            ui.path(steps, |id| Message::Go(id.to_owned())),
+            tree.into(),
+        ])
+        .into()
+    }
+}
+```
+
+- `Tree` lives in the state of your app; it keeps the open branches and the chosen row. The message gives its new state.
+- The content of a branch given with `TreeItem::later` is asked for with `on_load` when it is first opened. When it is loaded, replace the branch with `TreeItem::branch`.
+- Give a long tree a `max_height`; the rows scroll inside the tree and the row the keyboard is on is always seen. `icon` gives an icon other than the folder and the file.
+- When the path bar does not fit, it moves the steps in the middle into a menu by itself.
+
 ## Layout
 
 | `Ui` function | Purpose |

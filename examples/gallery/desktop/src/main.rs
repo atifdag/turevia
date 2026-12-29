@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod charts;
+mod documents;
 mod feedback;
 mod sample;
 
@@ -16,6 +17,7 @@ use turevia::locale::fill;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, size};
 
+use crate::documents::Documents;
 use crate::feedback::Feedback;
 use crate::sample::Sample;
 
@@ -47,6 +49,7 @@ struct App {
     count: i64,
     sample: Sample,
     feedback: Feedback,
+    documents: Documents,
 }
 
 #[derive(Debug, Clone)]
@@ -63,6 +66,7 @@ enum Message {
     Wait,
     Sample(sample::Event),
     Feedback(feedback::Event),
+    Documents(documents::Event),
     Closed,
 }
 
@@ -73,6 +77,7 @@ impl App {
             reader: Reader::default(),
             sample: Sample::new(choices.locale),
             feedback: Feedback::default(),
+            documents: Documents::new(&choices.locale),
             choices,
             settings: None,
             system_dark: None,
@@ -122,6 +127,10 @@ impl App {
             Message::Feedback(event) => {
                 let work = self.feedback.update(event, &self.choices.locale);
                 return work.map(Message::Feedback);
+            }
+            Message::Documents(event) => {
+                let work = self.documents.update(event, &self.choices.locale);
+                return work.map(Message::Documents);
             }
             Message::Press => self.count += 1,
             Message::Wait => self.busy = !self.busy,
@@ -177,6 +186,7 @@ impl App {
                 self.sample.view(&ui).map(Message::Sample),
                 self.feedback.view(&ui).map(Message::Feedback),
                 charts::view(&ui),
+                self.documents.view(&ui).map(Message::Documents),
                 self.people(&ui),
             ])
             .spacing(size::GAP * 2.0);
@@ -317,6 +327,24 @@ mod tests {
             let ui = app.ui();
             let page = container(charts::view::<Message>(&ui)).padding(size::GAP * 2.0);
             draw(name, &ui, size, ui.ground(false, page));
+        }
+    }
+
+    /// `SHOTS` klasörüne belge ağacını yazar; gözle bakmak içindir.
+    /// Writes the tree of documents into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_documents() {
+        for (name, query, width) in [
+            ("documents", "lang=tr&look=light", 800.0),
+            ("documents-ar", "lang=ar&look=dark", 800.0),
+            ("documents-narrow", "lang=en&look=light", 300.0),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            let ui = app.ui();
+            let page = container(app.documents.view(&ui)).padding(size::GAP * 2.0);
+            draw(name, &ui, (width, 560.0), ui.ground(false, page));
         }
     }
 

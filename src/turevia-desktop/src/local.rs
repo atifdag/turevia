@@ -81,6 +81,7 @@ pub(crate) struct Local<'a, S, E, M> {
     view: View<'a, S, E>,
     update: Box<Update<'a, S, E, M>>,
     content: RefCell<Option<Element<'a, E>>>,
+    width: Length,
 }
 
 impl<'a, S, E, M> Local<'a, S, E, M> {
@@ -100,7 +101,15 @@ impl<'a, S, E, M> Local<'a, S, E, M> {
             view: Box::new(view),
             update: Box::new(update),
             content: RefCell::new(None),
+            width: Length::Fill,
         }
+    }
+
+    /// Satırda içeriği kadar yer tutar.
+    /// It takes as much room in a row as its content.
+    pub(crate) fn hug(mut self) -> Self {
+        self.width = Length::Shrink;
+        self
     }
 }
 
@@ -179,7 +188,7 @@ impl<'a, S: 'static, E: 'a, M> Widget<M, Theme, iced::Renderer> for Local<'a, S,
     }
 
     fn size(&self) -> Size<Length> {
-        Size::new(Length::Fill, Length::Shrink)
+        Size::new(self.width, Length::Shrink)
     }
 
     fn layout(

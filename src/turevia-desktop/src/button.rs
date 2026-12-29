@@ -22,6 +22,9 @@ pub struct Button<'a, Message> {
     on_press: Option<Message>,
     id: Option<Id>,
     ink: Option<Color>,
+    tail: Option<Icon>,
+    expanded: Option<bool>,
+    tight: bool,
     lifetime: std::marker::PhantomData<&'a ()>,
 }
 
@@ -40,6 +43,9 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             on_press: None,
             id: None,
             ink: None,
+            tail: None,
+            expanded: None,
+            tight: false,
             lifetime: std::marker::PhantomData,
         }
     }
@@ -116,6 +122,27 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self.ink = Some(color);
         self
     }
+
+    /// Yazının sonundaki simge.
+    /// The icon at the end of the text.
+    pub(crate) fn tail(mut self, icon: Icon) -> Self {
+        self.tail = Some(icon);
+        self
+    }
+
+    /// Menü açan düğmede menünün açık olup olmadığı.
+    /// For a button that opens a menu, whether the menu is open.
+    pub(crate) fn expanded(mut self, open: bool) -> Self {
+        self.expanded = Some(open);
+        self
+    }
+
+    /// Yanlarında az boşluk olan, ince yazılı düğme.
+    /// A button with little space at its sides and thin text.
+    pub(crate) fn tight(mut self) -> Self {
+        self.tight = true;
+        self
+    }
 }
 
 impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message> {
@@ -139,10 +166,19 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
             items.push(ui.painted_icon(icon, color));
         }
         if !own.only_icon {
-            let label = text(own.label.clone()).size(size::TEXT).font(ui.strong());
+            let label = text(own.label.clone()).size(size::TEXT).font(if own.tight {
+                ui.font()
+            } else {
+                ui.strong()
+            });
             items.push(label.color(color).into());
         }
-        let side = if own.only_icon { 0.0 } else { size::GAP * 2.0 };
+        items.extend(own.tail.map(|icon| ui.painted_icon(icon, color)));
+        let side = match (own.only_icon, own.tight) {
+            (true, _) => 0.0,
+            (_, true) => size::GAP,
+            _ => size::GAP * 2.0,
+        };
         let content = container(ui.row(items))
             .center_y(Length::Shrink)
             .padding([(size::BUTTON - size::ICON) / 2.0 - 1.0, side]);
@@ -182,6 +218,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
 
         let mut part = Part::new(Role::Button, own.label.clone(), drawn);
         (part.facts.busy, part.facts.disabled) = (own.busy, disabled);
+        part.facts.expanded = own.expanded;
         if !disabled {
             let message = press.clone();
             part = part.keys(&ui, move |key| {
