@@ -55,6 +55,17 @@ pub(crate) fn focus_first(host: Option<impl AsRef<web_sys::Element>>, place: &st
     }
 }
 
+/// Çizim bitince odaklanır; parça bu arada kalktıysa bir şey yapmaz.
+/// Focuses when the drawing is done; does nothing if the part is gone by then.
+pub(crate) fn focus_soon<T>(host: NodeRef<T>, place: impl Into<String>)
+where
+    T: leptos::html::ElementType + 'static,
+    T::Output: AsRef<web_sys::Element> + JsCast + Clone + 'static,
+{
+    let place = place.into();
+    request_animation_frame(move || focus_first(host.try_get_untracked().flatten(), &place));
+}
+
 /// Basınca altında küçük bir pencere açan düğme. Açılınca odak pencerenin ilk öğesine geçer; Esc
 /// pencereyi kapatıp odağı düğmeye döndürür, odak dışarı çıkınca pencere kapanır.
 /// A button that opens a small window below it. On opening, the focus goes to the first item of

@@ -2,8 +2,8 @@ use leptos::leptos_dom::helpers::{TimeoutHandle, set_timeout_with_handle};
 use leptos::prelude::*;
 use leptos::reactive::send_wrapper_ext::SendOption;
 use leptos::wasm_bindgen::JsCast;
-use turevia_form::NoticeQueue;
 use turevia_messages::Words;
+use turevia_shell::NoticeQueue;
 use turevia_theme::{ButtonKind, Icon, Tone};
 use web_sys::{HtmlElement, Node};
 

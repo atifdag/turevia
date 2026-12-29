@@ -24,6 +24,7 @@ turevia-fonts = { path = "src/turevia-fonts", version = "0.1.0" }
 turevia-form = { path = "src/turevia-form", version = "0.1.0" }
 turevia-locale = { path = "src/turevia-locale", version = "0.1.0" }
 turevia-mobile = { path = "src/turevia-mobile", version = "0.1.0" }
+turevia-shell = { path = "src/turevia-shell", version = "0.1.0" }
 turevia-theme = { path = "src/turevia-theme", version = "0.1.0" }
 turevia-validation = { path = "src/turevia-validation", version = "0.1.0" }
 turevia-web = { path = "src/turevia-web", version = "0.1.0" }

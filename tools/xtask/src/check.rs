@@ -130,6 +130,7 @@ fn features() -> Outcome {
         "theme",
         "data",
         "export",
+        "shell",
         "desktop",
     ] {
         run(cargo(alone).args(["--features", feature]))?;

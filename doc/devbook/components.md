@@ -120,6 +120,22 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Pencere başlığı ve pencere düğmeleri | Bilgisayar |
 | Ayarlar, giriş, açılış ve hakkında ekranı | Her yerde |
 
+| Parça | Davranışı |
+| --- | --- |
+| Çerçeve | Üstte menü düğmesi, logo, ad ve uygulamanın düğmeleri; başta gezinme menüsü; altta durum çubuğu durur. Klavyeyle ilk durak, menüyü atlayan “İçeriğe geç” bağlantısıdır. |
+| Gezinme menüsü | [Gezinme davranışına](shell.md#gezinme) uyar. Üstünde arama kutusu, altında Ayarlar gibi sabit yerler durur. Bulunulan yer zemini ve kalın yazısıyla ayrılır. |
+| Komut paleti | [Arama kurallarına](shell.md#komut-paleti) uyar. Oklar gezer, Enter çalıştırır, Esc kapatır. Her satırda işin bölümü ve kısayolu yazar. |
+| Menü, ikili düğme, sağ tık menüsü | Tuşları [menü davranışına](shell.md#menü) uyar. Sağ tık menüsü basılan yerde, klavyenin menü tuşuyla öğenin üstünde açılır. İkili düğmenin başı asıl işi yapar, sonundaki ok öteki seçenekleri açar. |
+| Sayfa başlığı | Sayfanın tek büyük başlığıdır; sonunda sayfanın düğmeleri durur. |
+| Sekmeler | Tab bir kez durur, sağ ve sol ok komşu sekmeyi açar, Home ve End başa ve sona gider. Sığmayan sekmeler kendi içinde kayar. |
+| Açılıp kapanan bölüm | Başlığına basınca veya Enter ile açılır. |
+| Panel | [Panel davranışına](shell.md#paneller) uyar. Kenarı sürüklenir; odaktayken oklarla yürür, Enter paneli kapatır. Dar ekranda sayfanın altına iner. |
+| Kişi resmi | Resim yoksa adın baş harflerini yazar. |
+| Ayarlar | Her satırda ayarın adı ve açıklaması başta, seçimi sondadır. Seçim hemen uygulanır, “Kaydet” düğmesi yoktur. |
+| Hakkında | Logoyu, adı, sürümü ve kullanılanların lisanslarını gösterir. |
+| Giriş | Eksik alanı gönderince söyler ve odağı oraya taşır. Giriş olmazsa nedeni formun üstünde yazar; e-postanın kayıtlı olup olmadığı belli edilmez. İş sürerken ikinci kez gönderilmez. |
+| Açılış ekranı | Logo, ad ve ilerleme görünür. Uygulama hazırlanamazsa nedeni ve “Yeniden dene” düğmesi çıkar. |
+
 ### Hazır ekranlar
 
 | Parça | Bulunduğu yer |
@@ -128,6 +144,12 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Yazışma, e-posta, notlar, kayan kartlar | Her yerde |
 | Tanıtım, kayıt ve parola yenileme sayfaları | Web |
 | Kod düzenleyicisi, konsol, günlük listesi | Bilgisayar |
+
+| Parça | Davranışı |
+| --- | --- |
+| Tanıtım | Üstte bağlantılar, başta büyük başlık ve düğmeler, yanda canlı örnek durur. İlk ekranın zemini her görünümde koyudur. |
+| Kayıt | Parola en az on iki karakterdir ve koşullar kabul edilmeden gönderilmez. |
+| Parola yenileme | Gönderince adresin kayıtlı olup olmadığını söylemez. |
 
 ## Davranışlar
 

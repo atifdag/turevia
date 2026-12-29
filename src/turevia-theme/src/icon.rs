@@ -134,6 +134,9 @@ icons! {
     /// Bilgi.
     /// Information.
     Info "info" circled!("M12 11.2v5M12 8h.01"),
+    /// Dil.
+    /// Language.
+    Language "language" circled!("M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5s1.1-6.1 3.4-8.5z"),
     /// Son sayfa.
     /// Last page.
     Last "last" "M7 6l6 6-6 6M17 6v12",

@@ -457,6 +457,90 @@ turevia_locale::texts! {
         /// Kayıtları dosyaya aktaran menünün düğmesi.
         /// The button of the menu that exports the records to a file.
         export,
+        /// Gezinme menüsü.
+        /// The navigation menu.
+        menu,
+        /// Menüdeki arama.
+        /// The search in the menu.
+        search_menu,
+        /// Komut araması.
+        /// The command search.
+        search_commands,
+        /// Klavyeyle menüyü atlayan bağlantı.
+        /// The link that skips the menu with the keyboard.
+        skip_to_page,
+        /// Panelin sürüklenen kenarı.
+        /// The dragged edge of a panel.
+        panel_size,
+        /// Ayarların genel bölümü.
+        /// The general part of the settings.
+        general,
+        /// Uygulamanın hakkında bölümü.
+        /// The about part of the app.
+        about,
+        /// Uygulamanın sürümü.
+        /// The version of the app.
+        version,
+        /// Kullanılanların lisansları.
+        /// The licenses of what is used.
+        licenses,
+        /// E-posta alanı.
+        /// The email field.
+        email,
+        /// Parola alanı.
+        /// The password field.
+        password,
+        /// Ad ve soyad alanı.
+        /// The full name field.
+        full_name,
+        /// Parolada istenen en az uzunluk.
+        /// The least length asked for in a password.
+        password_length,
+        /// Giriş başlığının altındaki cümle.
+        /// The sentence below the sign in heading.
+        sign_in_detail,
+        /// Oturumu açık tutan kutu.
+        /// The box that keeps the session open.
+        stay_signed_in,
+        /// Parola yenileme bağlantısı.
+        /// The password reset link.
+        forgot_password,
+        /// İki yolun arasındaki söz.
+        /// The word between two ways.
+        or,
+        /// Kayıt bağlantısının sorusu.
+        /// The question of the sign up link.
+        no_account,
+        /// Giriş bağlantısının sorusu.
+        /// The question of the sign in link.
+        have_account,
+        /// Kayıt.
+        /// Signing up.
+        sign_up,
+        /// Koşulları kabul kutusu.
+        /// The box that accepts the terms.
+        accept_terms,
+        /// Kullanım koşulları bağlantısı.
+        /// The terms of use link.
+        terms,
+        /// Aydınlatma metni bağlantısı.
+        /// The privacy notice link.
+        privacy,
+        /// Parola yenileme.
+        /// Resetting the password.
+        reset_password,
+        /// Parola yenileme başlığının altındaki cümle.
+        /// The sentence below the password reset heading.
+        reset_detail,
+        /// Bağlantı gönderen düğme.
+        /// The button that sends the link.
+        send_link,
+        /// Bağlantı istendikten sonra görünen cümle.
+        /// The sentence seen after the link was asked for.
+        reset_sent,
+        /// Parola yenilemede giriş bağlantısının sorusu.
+        /// The question of the sign in link while resetting the password.
+        remembered_password,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

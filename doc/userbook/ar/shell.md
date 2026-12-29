@@ -1,0 +1,129 @@
+# إطار التطبيق
+
+تحفظ الميزة `shell` حالة قائمة التنقل والقوائم والبحث عن الأوامر والاختصارات واللوحات. وهي لا ترسم شاشة.
+
+## السلوك
+
+```rust
+use turevia::shell::{Menu, MenuKey, NavItem, Navigation, Palette, Command, Panel, Shortcut};
+
+let items = [
+    NavItem::new("/", "Pano"),
+    NavItem::section("records", "Kayıtlar", [
+        NavItem::new("/customers", "Müşteriler"),
+        NavItem::new("/orders", "Siparişler"),
+    ]),
+];
+let mut navigation = Navigation::at(&items, "/orders");
+assert_eq!(navigation.rows(&items).len(), 4);
+navigation.search("MÜŞ");
+let labels: Vec<_> = navigation.rows(&items).iter().map(|row| row.item.label.as_str()).collect();
+assert_eq!(labels, ["Kayıtlar", "Müşteriler"]);
+
+let rows = [("Kopyala", true), ("Taşı", false), ("Sil", true)];
+let mut menu = Menu::new(&rows);
+menu.press(MenuKey::Down, &rows);
+assert_eq!(menu.at(), 2);
+
+let commands = [Command::new("/orders", "Siparişler"), Command::new("dark", "Koyu").group("Görünüm")];
+let mut palette = Palette::default();
+palette.search("gör koyu");
+assert_eq!(palette.found(&commands)[0].id, "dark");
+
+let mut panel = Panel::new(300, 220, 480);
+panel.resize(900);
+assert_eq!(panel.size(), 480);
+
+assert_eq!(Shortcut::command("k").label(false), "Ctrl+K");
+assert_eq!(Shortcut::command("k").label(true), "⌘K");
+```
+
+- الاسم القصير للمكان هو عنوان صفحته. تفتح `Navigation::at` قسم المكان الحالي.
+- تتخطى `Menu` الصفوف المعطلة؛ والصف المعطى مع `false` معطل.
+- تبحث `Palette` عن كل كلمة في اسم الأمر واسم قسمه، وتضع المستخدم حديثًا في البداية.
+- تبقي `Panel` الحجم ضمن حدوده؛ ويمكنك حفظ اختيار المستخدم باستخدام `layout` و`set_layout`.
+- تعني `Shortcut::command` مفتاح Ctrl في Windows وLinux ومفتاح Cmd في أجهزة Apple.
+
+## الإطار على الويب
+
+```rust
+use leptos::prelude::*;
+use turevia::messages::Words;
+use turevia::shell::{NavItem, Shortcut};
+use turevia::theme::Icon;
+use turevia::web::{AppFrame, MenuButton, MenuItem, PageHeader, text, use_locale};
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+#[component]
+fn Shop() -> impl IntoView {
+    let locale = use_locale();
+    let page = RwSignal::new("/basket".to_owned());
+    let items = Signal::derive(move || {
+        vec![NavItem::new("/basket", ShopTexts::of(&locale.get()).basket)]
+    });
+    let pinned = Signal::derive(move || {
+        vec![NavItem::new("/settings", Words::of(&locale.get()).settings)]
+    });
+    let actions = Signal::derive(move || {
+        let copy = MenuItem::new(Words::of(&locale.get()).copy, || ());
+        vec![copy.icon(Icon::Copy).shortcut(Shortcut::command("C"))]
+    });
+    view! {
+        <AppFrame
+            name=text(|t: &ShopTexts| t.basket)
+            items
+            pinned
+            icon=|id: String| if id == "/settings" { Icon::Settings } else { Icon::Home }
+            current=page
+            on_go=move |id| page.set(id)
+            remember="shop-menu"
+        >
+            <PageHeader title=text(|t: &ShopTexts| t.basket) />
+            <MenuButton label=text(|w: &Words| w.options) items=actions />
+        </AppFrame>
+    }
+}
+```
+
+- يجعل Ctrl+B القائمة عريضة ثم ضيقة ثم مخفية، ويفتح Ctrl+K البحث عن الأوامر. وعلى الشاشة الضيقة تفتح القائمة فوق الصفحة.
+- إذا أعطيت `on_go` فتطبيقك يغيّر الصفحة، وإلا انتقل المتصفح إلى العنوان.
+- تضيف `tools` أزرارًا إلى نهاية الشريط العلوي، وتضيف `status` شريط حالة في الأسفل. وتضيف `commands` و`on_command` أوامرك إلى البحث.
+- تُستخدم `SplitButton` و`ContextMenu` و`Tabs` و`Collapse` و`PanelView` و`Avatar` دون الإطار أيضًا. أعطِ اختصاراتك باستخدام `use_shortcuts`.
+
+## الدخول والتسجيل والبدء
+
+```rust
+use leptos::prelude::*;
+use turevia::web::{EntryScreen, SignIn, SignInForm, text};
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+#[component]
+fn Enter() -> impl IntoView {
+    let busy = RwSignal::new(false);
+    let send = move |typed: SignIn| {
+        busy.set(true);
+        // typed.email, typed.password, typed.stay
+    };
+    view! {
+        <EntryScreen name=text(|t: &ShopTexts| t.basket)>
+            <SignInForm busy on_submit=send reset="/reset" sign_up="/sign-up" />
+        </EntryScreen>
+    }
+}
+```
+
+- يبيّن النموذج بنفسه الحقول الفارغة والخاطئة؛ ولا تعمل `on_submit` إلا عندما تكون الحقول صحيحة. أما التحقق من كلمة المرور وفتح الجلسة فمن عمل تطبيقك.
+- إذا فشل الدخول فأعطِ السبب في `error`، واكتب جملة لا تكشف هل البريد مسجل.
+- `SignUpForm` للتسجيل، و`ResetForm` لإعادة تعيين كلمة المرور، و`SplashScreen` للبدء، و`WelcomeScreen` للتعريف بالمنتج. وتبني `SettingsCard` و`SettingRow` و`AboutCard` صفحة الإعدادات.

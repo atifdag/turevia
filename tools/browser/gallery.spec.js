@@ -3,6 +3,12 @@
 
 import { expect, focused, language, open, pressed, root, test } from "./page.js";
 
+// Örnek uygulamanın bütün sayfaları.
+// All pages of the example app.
+const PAGES = [
+  "overview", "parts", "form", "data", "frame", "settings", "welcome", "sign-in", "sign-up", "reset", "splash",
+];
+
 const box = (page, name) => page.locator(`#job-${name}`);
 const note = (page, name) => page.locator(`#job-${name}-note`);
 
@@ -27,7 +33,7 @@ const fillPerson = async (page) => {
 
 test.describe("form", () => {
   test("hata alandan çıkınca görünür, düzelince kalkar, gönderme ilk hatalıya gider", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=form&lang=tr");
     await type(page, "email", "ada@");
     await expect(note(page, "email")).toHaveText("");
     await page.keyboard.press("Tab");
@@ -44,7 +50,7 @@ test.describe("form", () => {
   });
 
   test("yazarken düzeltilir, imleç yerinde kalır, dil değişince yazım çevrilir", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=form&lang=tr");
     await type(page, "phone", "03125000000");
     await page.keyboard.press("Tab");
     await expect(box(page, "phone")).toHaveValue("+90 312 500 00 00");
@@ -56,12 +62,12 @@ test.describe("form", () => {
     expect(await box(page, "phone").evaluate((one) => one.selectionStart)).toBe(7);
     await type(page, "birthday", "25121990");
     await expect(box(page, "birthday")).toHaveValue("25.12.1990");
-    await language(page, "English").check();
+    await language(page, "Dil", "English");
     await expect(box(page, "birthday")).toHaveValue("12/25/1990");
   });
 
   test("takvim klavyeyle gezilir, gün kutuya yazılır ve odak kutuya döner", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=form&lang=tr");
     await type(page, "birthday", "25121990");
     const opener = box(page, "birthday").locator("xpath=..").getByRole("button", { name: "Tarih seç" });
     await opener.press("Enter");
@@ -81,7 +87,7 @@ test.describe("form", () => {
   });
 
   test("aranan liste daralır, seçer ve kapanır", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=form&lang=tr");
     const city = box(page, "city");
     await type(page, "city", "IS");
     const rows = page.locator("#job-city-search-list .tv-row");
@@ -99,7 +105,7 @@ test.describe("form", () => {
   });
 
   test("etiket kutu boşken içindedir, dolunca yukarı çıkar; hata satırı alttakini kaydırmaz", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=form&lang=tr");
     const label = page.locator("#job-email-label");
     // Kutuya göre ölçülür; odak sayfayı kaydırabilir.
     // Measured from the box; the focus may scroll the page.
@@ -117,7 +123,7 @@ test.describe("form", () => {
   });
 
   test("saat listesi ve takvim birlikte açılır, sayfanın dışına taşmaz", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=form&lang=tr");
     await fillPerson(page);
     const moment = box(page, "meeting");
     await type(page, "meeting", "251220260930");
@@ -144,7 +150,7 @@ test.describe("form", () => {
   });
 
   test("iki liste arasında klavye, çift tıklama ve sürüklemeyle taşınır, sırası değişir", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=form&lang=tr");
     await fillPerson(page);
     const teams = page.locator("#job-teams");
     const [from, to] = [0, 1].map((at) => teams.getByRole("listbox").nth(at));
@@ -166,7 +172,7 @@ test.describe("form", () => {
   });
 
   test("birkaç seçimde liste açık kalır, seçilenler kutunun altında durur ve temizlenir", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=form&lang=tr");
     await fillPerson(page);
     const languages = page.locator(".tv-field", { has: box(page, "languages") });
     await box(page, "languages").click();
@@ -180,7 +186,7 @@ test.describe("form", () => {
   });
 
   test("üç adım gezilir, gönderilir, özet görünür", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=form&lang=tr");
     await fillPerson(page);
     await page.getByRole("checkbox", { name: "Pazartesi" }).check();
     await next(page);
@@ -214,7 +220,7 @@ test.describe("form", () => {
   });
 
   test("dosya seçilir, uygun olmayan açıklanır, yeniden denenir, kaldırılır", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=form&lang=tr");
     await fillPerson(page);
     await next(page);
     const file = (name) => ({ name, mimeType: "application/octet-stream", buffer: Buffer.alloc(2048) });
@@ -244,7 +250,7 @@ test.describe("geri bildirim", () => {
   const shown = (page) => page.locator(".tv-notice");
 
   test("onay sorulur, iş sürerken kapanmaz, sonucu geri alınabilir", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=parts&lang=tr");
     const window = page.getByRole("dialog", { name: "Ada Brook silinsin mi?" });
     await press(page, "Sil");
     await expect(window.getByRole("button", { name: "Vazgeç" })).toBeFocused();
@@ -260,7 +266,7 @@ test.describe("geri bildirim", () => {
   });
 
   test("pencere odağı ilk alana koyar, içinde tutar ve kapanınca geri verir", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=parts&lang=tr");
     const opener = feedback(page).getByRole("button", { name: "Kişiyi düzenle" });
     await opener.press("Enter");
     await expect(page.locator("#edit-name")).toBeFocused();
@@ -276,7 +282,7 @@ test.describe("geri bildirim", () => {
     // numaraları verir.
     // The time is really waited for: the artificial clock of the tests gives timer numbers too big
     // for the page to cancel.
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=parts&lang=tr");
     await press(page, "Hata");
     await press(page, "Bilgi");
     await expect(shown(page)).toHaveCount(2);
@@ -291,7 +297,7 @@ test.describe("geri bildirim", () => {
   });
 
   test("sayı sıfırken görünmez, çoksa kısalır, tam adı okunur", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=parts&lang=tr");
     const count = page.locator(".tv-count-badge");
     await expect(count).toHaveText("3");
     await expect(page.locator(".tv-corner")).toContainText("3 okunmamış ileti");
@@ -305,15 +311,16 @@ test.describe("geri bildirim", () => {
 test("program dosyası bir kez indirilir", async ({ page }) => {
   const asked = [];
   page.on("request", (one) => one.url().endsWith(".wasm") && asked.push(one.url()));
-  await open(page, "/hydrate/?lang=tr");
+  await open(page, "/hydrate/?page=parts&lang=tr");
   expect(asked).toHaveLength(1);
 });
 
-test("iki yolda aynı sayfa çıkar", async ({ page }) => {
+for (const name of PAGES) test(`iki yolda aynı sayfa çıkar: ${name}`, async ({ page }) => {
   // Öznitelik sırası ve stilin sonundaki noktalı virgül sayfayı değiştirmez; sayaç da sınamanın
-  // kaç kez bastığına bağlıdır.
+  // kaç kez bastığına bağlıdır. Açılış ekranının yüzdesi okunduğu ana göre ilerler.
   // The order of attributes and the semicolon at the end of a style do not change the page; the
-  // counter depends on how many times the test pressed.
+  // counter depends on how many times the test pressed. The percentage of the splash screen moves on
+  // with the moment it is read.
   const html = () => root(page).evaluate((start) => {
     const read = (one) => {
       if (one.nodeType === Node.TEXT_NODE) return one.data;
@@ -324,16 +331,17 @@ test("iki yolda aynı sayfa çıkar", async ({ page }) => {
       return `\n<${[one.localName, ...about].join(" ")}>${[...one.childNodes].map(read).join("")}`;
     };
     return read(start).replace(/: ?\d+/, "").split("\n");
-  });
-  await open(page, "/csr/?lang=tr&theme=autumn&look=light");
+  }).then((lines) => name === "splash" ? lines.map((line) => line.replace(/(%|valuenow=)\d+/g, "$1")) : lines);
+  const address = `?page=${name}&lang=tr&theme=autumn&look=light`;
+  await open(page, `/csr/${address}`);
   const drawn = await html();
-  await open(page, "/hydrate/?lang=tr&theme=autumn&look=light");
+  await open(page, `/hydrate/${address}`);
   expect(await html()).toEqual(drawn);
 });
 
 for (const [theme, font] of [["turevia", "Turevia Sans"], ["autumn", "Turevia Serif"]]) {
   test(`${theme} teması ${font} ile çizilir`, async ({ page }) => {
-    await open(page, `/hydrate/?lang=tr&theme=${theme}`);
+    await open(page, `/hydrate/?page=parts&lang=tr&theme=${theme}`);
     const [asked, loaded] = await root(page).evaluate(async (one) => {
       const all = [...(await document.fonts.ready)].filter(({ status }) => status === "loaded");
       return [getComputedStyle(one).fontFamily, all.map(({ family }) => family.replaceAll('"', ""))];
@@ -346,7 +354,7 @@ for (const [theme, font] of [["turevia", "Turevia Sans"], ["autumn", "Turevia Se
 test.describe("betik kapalıyken", () => {
   test.use({ javaScriptEnabled: false });
   test("sayfa seçilen dilde ve koyu görünür", async ({ page }) => {
-    await page.goto("/hydrate/?lang=ar&theme=spring&look=dark");
+    await page.goto("/hydrate/?page=parts&lang=ar&theme=spring&look=dark");
     await expect(root(page)).toHaveCSS("direction", "rtl");
     await expect(root(page)).toHaveCSS("background-color", "rgb(12, 18, 12)");
     await expect(root(page)).toContainText("الأزرار");
@@ -354,10 +362,10 @@ test.describe("betik kapalıyken", () => {
 });
 
 test("düğme klavyeyle bir kez çalışır, beklerken odağı bırakmaz", async ({ page }) => {
-  await open(page, "/hydrate/?lang=tr");
+  await open(page, "/hydrate/?page=parts&lang=tr");
   const button = page.locator(".tv-primary").first();
-  await page.locator("input[name=look]:checked").focus();
-  await page.keyboard.press("Tab");
+  await page.locator("body").press("Tab");
+  await button.focus();
   await expect(button).toBeFocused();
   await expect(button).toHaveCSS("outline-style", "solid");
   const start = await pressed(page);
@@ -365,7 +373,7 @@ test("düğme klavyeyle bir kez çalışır, beklerken odağı bırakmaz", async
   await page.keyboard.press("Space");
   expect(await pressed(page)).toBe(start + 2);
 
-  await page.locator(".tv-only-icon").first().dispatchEvent("click");
+  await page.locator("main .tv-only-icon").first().dispatchEvent("click");
   await expect(button).toHaveAttribute("aria-busy", "true");
   await expect(button).toBeDisabled();
   await page.keyboard.press("Enter");
@@ -377,22 +385,24 @@ test("düğme klavyeyle bir kez çalışır, beklerken odağı bırakmaz", async
 test("ok tuşları seçer, sağdan sola dilde yer değiştirir", async ({ page }) => {
   const chosen = page.locator("input[name=theme]:checked");
   const label = page.locator(".tv-segment", { has: chosen });
-  await open(page, "/hydrate/?lang=tr&theme=turevia");
+  await open(page, "/hydrate/?page=settings&lang=tr&theme=turevia");
   await chosen.focus();
   await page.keyboard.press("ArrowRight");
   await expect(label).toHaveText("Bahar");
   await expect(root(page)).toHaveAttribute("data-theme", "spring");
   await expect(chosen).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(focused(page)).toHaveAttribute("name", "look");
+  await expect(focused(page)).toHaveAttribute("name", "language");
 
-  await open(page, "/hydrate/?lang=ar&theme=turevia");
+  await open(page, "/hydrate/?page=settings&lang=ar&theme=turevia");
   await chosen.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(label).toHaveText("الربيع");
   for (const name of ["اللغة", "السمة", "المظهر"]) {
     await expect(page.getByRole("radiogroup", { name })).toBeVisible();
   }
+
+  await open(page, "/hydrate/?page=form&lang=ar");
   await expect(box(page, "birthday")).toHaveCSS("text-align", "right");
   const ways = box(page, "contact").getByRole("radio");
   await ways.first().focus();
@@ -420,10 +430,10 @@ for (const [locale, used] of [["tr-TR", "tr"], ["ar-EG", "ar"], ["de-DE", "en"]]
 }
 
 test("dil değişince odak yerinde kalır", async ({ page }) => {
-  await open(page, "/hydrate/?lang=tr");
+  await open(page, "/hydrate/?page=settings&lang=tr");
   await page.locator("input[name=language]:checked").focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("h1")).toHaveText("Turevia gallery");
+  await expect(page.locator("h1")).toHaveText("Settings");
   await expect(focused(page)).toHaveAttribute("name", "language");
   await expect(page).toHaveURL(/lang=en/);
 });
@@ -432,7 +442,7 @@ test.describe("dar ekranda", () => {
   test.use({ viewport: { width: 360, height: 700 } });
 
   test("ipucu odakla açılır, Esc ile kapanır, pencereden taşmaz", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=parts&lang=tr");
     const tip = page.locator(".tv-tooltip:popover-open");
     await page.locator(".tv-danger").focus();
     await page.keyboard.press("Tab");
@@ -451,13 +461,13 @@ test.describe("dar ekranda", () => {
     await expect(tip).toHaveCount(0);
   });
 
-  for (const lang of ["tr", "ar"]) {
-    test(`iki kat yazıda sayfa yana kaymaz: ${lang}`, async ({ page }) => {
-      await open(page, `/hydrate/?lang=${lang}&theme=autumn`);
+  for (const [lang, name] of ["tr", "ar"].flatMap((lang) => PAGES.map((name) => [lang, name]))) {
+    test(`iki kat yazıda sayfa yana kaymaz: ${name} ${lang}`, async ({ page }) => {
+      await open(page, `/hydrate/?page=${name}&lang=${lang}&theme=autumn`);
       for (const size of ["100%", "200%"]) {
         const cut = await page.evaluate((size) => {
           document.documentElement.style.fontSize = size;
-          const all = document.querySelectorAll(".tv-button, .tv-segment, .tv-check, .tv-steps li");
+          const all = document.querySelectorAll(".tv-button, .tv-segment, .tv-check, .tv-steps li, .tv-place, .tv-tab");
           const cut = [...all].filter((one) => one.scrollWidth > one.clientWidth + 1);
           const page = document.documentElement.scrollWidth > innerWidth ? ["sayfa"] : [];
           return [...page, ...cut.map((one) => one.textContent)];
@@ -472,14 +482,14 @@ test.describe("dokunmatik ekranda", () => {
   test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, contextOptions: { reducedMotion: "reduce" } });
   test.skip(({ channel }) => channel === "moz-firefox", "bilgisayardaki Firefox dokunmayı taklit edemez");
   test("dokunma alanı 48 birimdir ve azaltılmış harekette simge dönmez", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=parts&lang=tr");
     const small = await page.evaluate(() => {
       const all = [...document.querySelectorAll(".tv-button, .tv-segment, .tv-check")];
       const seen = all.filter((one) => one.checkVisibility());
       return seen.filter((one) => one.offsetHeight < 48 || one.offsetWidth < 48).map((one) => one.textContent);
     });
     expect(small).toEqual([]);
-    await page.locator(".tv-only-icon").first().dispatchEvent("click");
+    await page.locator("main .tv-only-icon").first().dispatchEvent("click");
     await expect(page.locator(".tv-spinner").first()).toHaveCSS("animation-name", "none");
   });
 });
@@ -493,7 +503,7 @@ test("temaların görüntüsü alınır", async ({ page, browserName }) => {
   await page.setViewportSize({ width: 760, height: 760 });
   for (const theme of ["turevia", "spring", "summer", "autumn", "winter"]) {
     for (const [lang, look] of [["tr", "light"], ["ar", "dark"]]) {
-      await open(page, `/hydrate/?lang=${lang}&theme=${theme}&look=${look}`);
+      await open(page, `/hydrate/?page=parts&lang=${lang}&theme=${theme}&look=${look}`);
       await page.evaluate(() => document.fonts.ready.then(() => true));
       await page.screenshot({ path: `${folder}/${browserName}-${theme}-${look}.png`, fullPage: true });
     }

@@ -8,12 +8,14 @@
 //! `ssr` or `hydrate` feature, adds the [`style`] text to the page and puts the parts into
 //! [`ThemeRoot`].
 
+mod app;
 mod board;
 mod button;
 mod calendar;
 mod chart;
 mod choice;
 mod dialog;
+mod entry;
 #[cfg(feature = "export")]
 mod export;
 mod files;
@@ -23,7 +25,9 @@ mod frame;
 mod keep;
 mod layout;
 mod measure;
+mod menu;
 mod notice;
+mod palette;
 mod popup;
 mod range;
 mod search_list;
@@ -36,12 +40,14 @@ mod tooltip;
 mod transfer;
 mod tree;
 
+pub use app::*;
 pub use board::BoardView;
 pub use button::*;
 pub use calendar::*;
 pub use chart::{ChartView, SummaryCard};
 pub use choice::*;
 pub use dialog::*;
+pub use entry::*;
 #[cfg(feature = "export")]
 pub use export::ExportMenu;
 pub use files::*;
@@ -49,7 +55,9 @@ pub use filter_bar::*;
 pub use form::*;
 pub use frame::*;
 pub use layout::*;
+pub use menu::{ContextMenu, MenuButton, MenuItem, SplitButton};
 pub use notice::{Notice, Notices, use_notices};
+pub use palette::{CommandPalette, use_shortcuts};
 pub use popup::PopupButton;
 pub use range::*;
 pub use search_list::*;

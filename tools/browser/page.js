@@ -21,17 +21,18 @@ export const pressed = async (page) => Number((await page.locator("#count").text
 
 export const open = async (page, address) => {
   await page.goto(address);
-  // Betik çalışınca düğme saymaya başlar; sayaç sınamadan önce sıfıra yakın bir sayıdır.
-  // Once the script runs, the button starts counting; before the test the counter is a number close
-  // to zero.
-  await expect(async () => {
-    await page.locator(".tv-button").nth(1).dispatchEvent("click", {}, { timeout: 500 });
-    expect(await pressed(page)).toBeGreaterThan(0);
-  }).toPass({ intervals: [100], timeout: 20_000 });
+  // Örnek uygulama tuşlara hazır olunca sayfayı işaretler.
+  // The example app marks the page when it is ready for keys.
+  await expect(page.locator("html[data-ready]")).toHaveCount(1, { timeout: 20_000 });
 };
 
 export const focused = (page) => page.locator("*:focus");
 export const root = (page) => page.locator(".tv-root");
-export const language = (page, name) => page.getByRole("radio", { name, exact: true });
+// Üst çubuktaki dil menüsünden seçer.
+// Chooses from the language menu in the top bar.
+export const language = async (page, from, name) => {
+  await page.getByRole("button", { name: from, exact: true }).press("Enter");
+  await page.getByRole("menuitemradio", { name }).press("Enter");
+};
 
 export { expect };

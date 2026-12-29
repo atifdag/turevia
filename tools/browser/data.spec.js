@@ -11,7 +11,7 @@ test.describe("tablo", () => {
   const heading = (page, name) => table(page).getByRole("columnheader", { name });
 
   test("başlık sıralar, Shift ikinci sütunu ekler, sayfa ve satır sayısı değişir", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=data&lang=tr");
     await expect(names(page)).toHaveCount(10);
     await heading(page, "Ad soyad").getByRole("button").click();
     await expect(heading(page, "Ad soyad")).toHaveAttribute("aria-sort", "ascending");
@@ -28,7 +28,7 @@ test.describe("tablo", () => {
   });
 
   test("arama ve filtreler listeyi daraltır, klavyeyle seçilir ve kaldırılır", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=data&lang=tr");
     const customers = page.locator("#customers");
     await customers.getByRole("searchbox").fill("IŞIK");
     await expect(names(page)).toHaveCount(5);
@@ -53,7 +53,7 @@ test.describe("tablo", () => {
   });
 
   test("satırlar aralıkla seçilir, seçim sayfa değişince kalır", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=data&lang=tr");
     const customers = page.locator("#customers");
     await page.getByRole("checkbox", { name: "Seç: Defne Aydan" }).click();
     await page.getByRole("checkbox", { name: "Seç: Kerem Yalman" }).click({ modifiers: ["Shift"] });
@@ -68,7 +68,7 @@ test.describe("tablo", () => {
   });
 
   test("sütun gizlenir, taşınır, genişler ve ayarlar yenilenince kalır", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=data&lang=tr");
     await page.getByRole("button", { name: "Sütunlar" }).click();
     const menu = page.getByRole("dialog", { name: "Sütunlar" });
     await menu.getByRole("checkbox", { name: "Şehir" }).uncheck();
@@ -90,7 +90,7 @@ test.describe("tablo", () => {
   });
 
   test("satır klavyeyle ve fareyle taşınır, satır düğmesi siler", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=data&lang=tr");
     const first = () => names(page).first();
     await page.getByRole("button", { name: "Taşı: Defne Aydan" }).focus();
     await page.keyboard.press("ArrowUp");
@@ -108,8 +108,14 @@ test.describe("tablo", () => {
 
 test.describe("grafik", () => {
   test("ok tuşlarıyla ve fareyle okunur, tablo olarak gösterilir", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=overview&lang=tr");
     const sales = page.locator("#charts").getByRole("slider", { name: "Satışlar" });
+    // Sütunlar aynı çizgiden yukarı çıkar; büyük değerin sütunu daha uzundur.
+    // The columns rise from the same line and the bigger value has the longer one.
+    const bars = await sales.locator(".tv-bar").evaluateAll((all) =>
+      all.slice(0, 2).map((one) => one.getBoundingClientRect()).map(({ bottom, height }) => ({ bottom, height })));
+    expect(bars[0].bottom).toBeCloseTo(bars[1].bottom, 0);
+    expect(bars[1].height).toBeGreaterThan(bars[0].height + 5);
     await sales.focus();
     await expect(sales).toHaveAttribute("aria-valuetext", /^Temmuz, Geçen yıl: ₺184\.000,00/);
     await page.keyboard.press("ArrowRight");
@@ -136,7 +142,7 @@ test.describe("grafik", () => {
   });
 
   test("sağdan sola dilde baştan sona gider", async ({ page }) => {
-    await open(page, "/hydrate/?lang=ar");
+    await open(page, "/hydrate/?page=overview&lang=ar");
     const sales = page.locator("#charts").getByRole("slider", { name: "المبيعات" });
     await sales.focus();
     const first = await sales.locator(".tv-band.tv-active").boundingBox();
@@ -149,7 +155,7 @@ test.describe("grafik", () => {
 
 test.describe("ağaç", () => {
   test("oklarla açılır ve gezilir, yolu seçimle değişir, dal açılınca yüklenir", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=data&lang=tr");
     const tree = page.getByRole("tree", { name: "Belgeler" });
     const path = page.getByRole("navigation", { name: "Konum" });
     await expect(path).toContainText(/Arşiv\s*2026\s*Aralık\s*Fatura-1042\.pdf/);
@@ -172,7 +178,7 @@ test.describe("ağaç", () => {
 
   test("dar yerde yolun ortası menüye girer", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=data&lang=tr");
     const path = page.getByRole("navigation", { name: "Konum" });
     await expect(path.locator("strong")).toHaveText("Fatura-1042.pdf");
     await path.getByRole("button", { name: "Ara adımlar" }).press("Enter");
@@ -186,7 +192,7 @@ test.describe("pano", () => {
   const box = (one) => one.evaluate((one) => one.style.cssText.replaceAll(" ", ""));
 
   test("kutu fareyle taşınır ve boyutlanır, yeri saklanır", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=overview&lang=tr");
     const sales = tile(page, "sales");
     await sales.scrollIntoViewIfNeeded();
     const before = await box(sales);
@@ -209,12 +215,12 @@ test.describe("pano", () => {
     await page.mouse.up();
     const after = await box(sales);
     expect(after).not.toContain("--wide:7");
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=overview&lang=tr");
     await expect.poll(() => box(sales)).toBe(after);
   });
 
   test("menüyle taşınır, gizlenir, geri eklenir, başlığından kapanır", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=overview&lang=tr");
     const requests = tile(page, "requests");
     await requests.getByRole("button", { name: "Taleplerin konusu seçenekleri" }).press("Enter");
     const menu = requests.getByRole("dialog");
@@ -238,7 +244,7 @@ test.describe("pano", () => {
 
   test("dar ekranda kutular alt alta iner ve sırası menüden değişir", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=overview&lang=tr");
     const [sales, requests] = [tile(page, "sales"), tile(page, "requests")];
     const top = async (one) => (await one.boundingBox()).y;
     expect(await top(sales)).toBeLessThan(await top(requests));
@@ -251,7 +257,7 @@ test.describe("pano", () => {
 
 test.describe("hesap tablosu", () => {
   const start = async (page, lang = "tr") => {
-    await open(page, `/hydrate/?lang=${lang}`);
+    await open(page, `/hydrate/?page=data&lang=${lang}`);
     const sheet = page.locator("#prices .tv-sheet");
     const cell = (row, column) => sheet.locator("tbody tr").nth(row).getByRole("gridcell").nth(column);
     return { sheet, cell, grid: sheet.getByRole("grid") };
@@ -371,7 +377,7 @@ test.describe("hesap tablosu", () => {
 
 test.describe("dışa aktarma", () => {
   test("Excel dosyası tablonun adıyla iner", async ({ page }) => {
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=data&lang=tr");
     const customers = page.locator("#customers");
     await customers.getByRole("button", { name: "Dışa aktar" }).press("Enter");
     const waiting = page.waitForEvent("download");
@@ -385,7 +391,7 @@ test.describe("dışa aktarma", () => {
 
   test("PDF için yalnız rapor yazdırılır, sonra sayfa eski hâline döner", async ({ page }) => {
     await page.addInitScript(() => { window.print = () => { window.printed = document.title; }; });
-    await open(page, "/hydrate/?lang=tr");
+    await open(page, "/hydrate/?page=data&lang=tr");
     const title = await page.title();
     const prices = page.locator("#prices");
     await prices.getByRole("button", { name: "Dışa aktar" }).press("Enter");

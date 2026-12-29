@@ -5,7 +5,7 @@ use std::time::Duration;
 /// The queue of the notices on the screen.
 ///
 /// ```
-/// use turevia_form::NoticeQueue;
+/// use turevia_shell::NoticeQueue;
 ///
 /// let mut queue = NoticeQueue::default();
 /// let id = queue.push("Kaydedildi", false);

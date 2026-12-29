@@ -1,0 +1,16 @@
+[package]
+name = "turevia-shell"
+description = "Gezinme, menü, komut paleti, kısayol, panel ve bildirim sırasını yöneten, ekran bilmeyen davranış"
+keywords = ["navigation", "menu", "shortcuts", "ui", "layout"]
+categories = ["gui"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+turevia-locale.workspace = true
+
+[lints]
+workspace = true

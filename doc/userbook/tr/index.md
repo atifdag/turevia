@@ -11,3 +11,4 @@ Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 - [Doğrulama](validation.md): alanlara yazılanı okumak, düzeltmek ve hata cümlesi göstermek
 - [Form](form.md): alanları, hataları, göndermeyi ve adımları yönetmek
 - [Veri](data.md): kayıtları aramak, süzmek, sıralamak; tabloda ve grafikte göstermek
+- [Uygulama çerçevesi](shell.md): gezinme menüsü, menüler, komut paleti, paneller, giriş ve açılış ekranları

@@ -1,0 +1,430 @@
+//! Örnek uygulamanın çerçevesi: üst çubuk, gezinme menüsü, sayfalar ve durum çubuğu.
+//! The frame of the example app: the top bar, the navigation menu, the pages and the status bar.
+
+use gallery_common::{Choices, GalleryTexts, LANGUAGES, looks, themes};
+use leptos::prelude::*;
+use turevia::messages::Words;
+use turevia::shell::{Command, NavItem};
+use turevia::theme::{Icon, Look, Tone};
+use turevia::web::{
+    AboutCard, AppFrame, Avatar, Badge, MenuButton, MenuItem, Notice, PageHeader, Segments,
+    SettingRow, SettingsCard, Tabs, text, use_locale, use_notices,
+};
+
+use crate::{board, charts, data, documents, frame, outside, parts, prices, sample};
+
+/// Uygulamanın sayfaları; ilki adres boşken açılır.
+/// The pages of the app; the first one opens when the address is empty.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Page {
+    /// Özet panosu ve grafikler.
+    /// The summary board and the charts.
+    Overview,
+    /// Düğmeler ve geri bildirim.
+    /// Buttons and feedback.
+    Parts,
+    /// Form.
+    /// The form.
+    Form,
+    /// Tablolar ve belgeler.
+    /// Tables and documents.
+    Data,
+    /// Menüler, sekmeler ve paneller.
+    /// Menus, tabs and panels.
+    Frame,
+    /// Ayarlar.
+    /// Settings.
+    Settings,
+    /// Tanıtım sayfası.
+    /// The welcome page.
+    Welcome,
+    /// Giriş.
+    /// Signing in.
+    SignIn,
+    /// Kayıt.
+    /// Signing up.
+    SignUp,
+    /// Parola yenileme.
+    /// Resetting the password.
+    Reset,
+    /// Açılış ekranı.
+    /// The splash screen.
+    Splash,
+}
+
+impl Page {
+    const ALL: [Self; 11] = [
+        Self::Overview,
+        Self::Parts,
+        Self::Form,
+        Self::Data,
+        Self::Frame,
+        Self::Settings,
+        Self::Welcome,
+        Self::SignIn,
+        Self::SignUp,
+        Self::Reset,
+        Self::Splash,
+    ];
+
+    const fn id(self) -> &'static str {
+        match self {
+            Self::Overview => "overview",
+            Self::Parts => "parts",
+            Self::Form => "form",
+            Self::Data => "data",
+            Self::Frame => "frame",
+            Self::Settings => "settings",
+            Self::Welcome => "welcome",
+            Self::SignIn => "sign-in",
+            Self::SignUp => "sign-up",
+            Self::Reset => "reset",
+            Self::Splash => "splash",
+        }
+    }
+
+    const fn icon(self) -> Icon {
+        match self {
+            Self::Settings => Icon::Settings,
+            _ => Icon::Home,
+        }
+    }
+
+    fn label(self, texts: &GalleryTexts, words: &Words) -> &'static str {
+        match self {
+            Self::Overview => texts.board,
+            Self::Parts => texts.parts,
+            Self::Form => texts.form,
+            Self::Data => texts.data,
+            Self::Frame => texts.frame,
+            Self::Settings => words.settings,
+            Self::Welcome => texts.welcome,
+            Self::SignIn => words.sign_in,
+            Self::SignUp => words.sign_up,
+            Self::Reset => words.reset_password,
+            Self::Splash => texts.splash,
+        }
+    }
+
+    /// Adresteki `page=form` bölümünden okur.
+    /// Reads from the `page=form` part of the address.
+    #[must_use]
+    pub fn read(query: &str) -> Self {
+        let id = query.split('&').find_map(|part| part.strip_prefix("page="));
+        let found = Self::ALL.into_iter().find(|page| Some(page.id()) == id);
+        found.unwrap_or(Self::Overview)
+    }
+
+    /// Sayfanın, seçimleri de taşıyan adresi.
+    /// The address of the page, which also carries the choices.
+    #[must_use]
+    pub fn address(self, choices: &Choices) -> String {
+        format!("?page={}&{}", self.id(), choices.write())
+    }
+}
+
+/// Örnek uygulamanın çizimi; ürün logosu yerine geçer.
+/// The drawing of the example app; it stands in for a product logo.
+pub fn logo() -> AnyView {
+    view! {
+        <svg
+            viewBox="0 0 32 32"
+            aria-hidden="true"
+            inner_html="<rect width='32' height='32' rx='8' fill='var(--tv-accent)'/>\
+                <path d='M9 11h14M16 11v11' fill='none' stroke='var(--tv-on-accent)' \
+                stroke-width='3.5' stroke-linecap='round'/>"
+        ></svg>
+    }
+    .into_any()
+}
+
+/// Seçimi değiştiren iş.
+/// The work that changes the choices.
+pub type Change = Callback<Choices>;
+
+/// Dil ve görünüm düğmeleri; uygulamada da uygulamanın dışındaki sayfalarda da aynıdır.
+/// The language and look buttons; the same in the app and on the pages outside it.
+#[component]
+pub fn ChoiceButtons(choices: RwSignal<Choices>, change: Change) -> impl IntoView {
+    let languages = Signal::derive(move || {
+        let now = choices.get();
+        let item = |(locale, name)| {
+            let run = move || change.run(Choices { locale, ..now });
+            MenuItem::new(name, run).checked(now.locale == locale)
+        };
+        LANGUAGES.into_iter().map(item).collect::<Vec<_>>()
+    });
+    let looks = Signal::derive(move || {
+        let now = choices.get();
+        let item = |(look, name)| {
+            let run = move || change.run(Choices { look, ..now });
+            MenuItem::new(name, run).checked(now.look == look)
+        };
+        looks(&now.locale).into_iter().map(item).collect::<Vec<_>>()
+    });
+    view! {
+        <MenuButton
+            label=text(|w: &Words| w.language)
+            icon=Icon::Language
+            only_icon=true
+            items=languages
+        />
+        <MenuButton
+            label=text(|w: &Words| w.look)
+            icon=if choices.get_untracked().look == Look::Dark { Icon::Moon } else { Icon::Sun }
+            only_icon=true
+            items=looks
+        />
+    }
+}
+
+/// Uygulamanın bütünü.
+/// The whole app.
+#[component]
+pub fn App(
+    page: RwSignal<Page>,
+    choices: RwSignal<Choices>,
+    change: Change,
+    go: Callback<Page>,
+) -> impl IntoView {
+    let notices = use_notices();
+    let places = move |pages: &[Page]| {
+        let choices = choices.get();
+        let (texts, words) = (
+            GalleryTexts::of(&choices.locale),
+            Words::of(&choices.locale),
+        );
+        let place = |page: &Page| NavItem::new(page.address(&choices), page.label(texts, words));
+        pages.iter().map(place).collect::<Vec<_>>()
+    };
+    let items = Signal::derive(move || {
+        let texts = GalleryTexts::of(&choices.get().locale);
+        let parts = [Page::Parts, Page::Form, Page::Data, Page::Frame];
+        let screens = [
+            Page::Welcome,
+            Page::SignIn,
+            Page::SignUp,
+            Page::Reset,
+            Page::Splash,
+        ];
+        let mut items = places(&[Page::Overview]);
+        items.push(NavItem::section(
+            "components",
+            texts.components,
+            places(&parts),
+        ));
+        items.push(NavItem::section("screens", texts.screens, places(&screens)));
+        items
+    });
+    let pinned = Signal::derive(move || places(&[Page::Settings]));
+    let icon = |id: String| match id.as_str() {
+        "components" => Icon::Columns,
+        "screens" => Icon::File,
+        id => Page::read(id.trim_start_matches('?')).icon(),
+    };
+    let commands = Signal::derive(move || {
+        let looks = looks(&choices.get().locale);
+        let words = Words::of(&choices.get().locale);
+        let command =
+            |(look, name): (Look, String)| Command::new(look.id(), name).group(words.look);
+        looks.into_iter().map(command).collect::<Vec<_>>()
+    });
+    let run = move |id: String| {
+        if let Some(look) = Look::from_id(&id) {
+            change.run(Choices {
+                look,
+                ..choices.get_untracked()
+            });
+        }
+    };
+    let locale = use_locale();
+    let person = Signal::derive(move || {
+        let words = Words::of(&locale.get());
+        let settings = move || go.run(Page::Settings);
+        let out = move || go.run(Page::SignIn);
+        vec![
+            MenuItem::new(words.settings, settings).icon(Icon::Settings),
+            MenuItem::new(words.sign_out, out).separated(),
+        ]
+    });
+    let tools = move || {
+        view! {
+            <ChoiceButtons choices change />
+            <MenuButton
+                label="Ada Brook"
+                items=person
+                face=|| view! { <Avatar name="Ada Brook" /> }
+            />
+        }
+    };
+    let refresh = move || {
+        let locale = locale.get_untracked();
+        notices.show(Notice::success(GalleryTexts::of(&locale).refreshed));
+    };
+    let status = move || {
+        view! {
+            <span dir="auto">{text(|t: &GalleryTexts| t.status_product)}</span>
+            <button type="button" class="link" on:click=move |_| refresh()>
+                {text(|w: &Words| w.refresh)}
+            </button>
+            <Badge label=text(|t: &GalleryTexts| t.connected) tone=Tone::Success />
+        }
+    };
+    let inside = move || match page.get() {
+        Page::Parts => view! { <parts::Parts /> }.into_any(),
+        Page::Form => view! { <sample::SampleForm /> }.into_any(),
+        Page::Data => view! {
+            <data::Customers />
+            <prices::Prices />
+            <documents::Documents />
+        }
+        .into_any(),
+        Page::Frame => view! { <frame::FrameParts /> }.into_any(),
+        Page::Settings => view! { <Settings choices change /> }.into_any(),
+        _ => view! {
+            <charts::Charts />
+            <board::Overview />
+        }
+        .into_any(),
+    };
+    let title = Signal::derive(move || {
+        let locale = locale.get();
+        let label = page
+            .get()
+            .label(GalleryTexts::of(&locale), Words::of(&locale));
+        label.to_owned()
+    });
+    let app = move || {
+        view! {
+            <AppFrame
+                name=text(|t: &GalleryTexts| t.title)
+                logo
+                items
+                pinned
+                icon
+                current=Signal::derive(move || page.get().address(&choices.get()))
+                on_go=move |id: String| go.run(Page::read(id.trim_start_matches('?')))
+                commands
+                on_command=run
+                tools
+                status
+                remember="turevia-gallery-menu"
+            >
+                <PageHeader title />
+                <div class="stack">{inside}</div>
+            </AppFrame>
+        }
+        .into_any()
+    };
+    let is_outside = Memo::new(move |_| {
+        let page = page.get();
+        matches!(
+            page,
+            Page::Welcome | Page::SignIn | Page::SignUp | Page::Reset | Page::Splash
+        )
+    });
+    move || {
+        if is_outside.get() {
+            view! { <outside::Outside page choices change go /> }.into_any()
+        } else {
+            app()
+        }
+    }
+}
+
+/// Ayarlar sayfası: seçimler ve hakkında bölümü.
+/// The settings page: the choices and the about part.
+#[component]
+fn Settings(choices: RwSignal<Choices>, change: Change) -> impl IntoView {
+    let about = RwSignal::new(false);
+    let tabs = Signal::derive(move || {
+        let words = Words::of(&choices.get().locale);
+        vec![
+            (false, words.general.to_owned()),
+            (true, words.about.to_owned()),
+        ]
+    });
+    let languages = LANGUAGES
+        .map(|(locale, name)| (locale, name.to_owned()))
+        .to_vec();
+    let general = move || {
+        let languages = languages.clone();
+        view! {
+            <SettingsCard>
+                <SettingRow
+                    label=text(|w: &Words| w.look)
+                    help=text(|t: &GalleryTexts| t.look_help)
+                >
+                    <Segments
+                        name="look"
+                        label=text(|w: &Words| w.look)
+                        options=Signal::derive(move || looks(&choices.get().locale))
+                        selected=Signal::derive(move || choices.get().look)
+                        on_select=move |look| {
+                            change.run(Choices { look, ..choices.get_untracked() });
+                        }
+                    />
+                </SettingRow>
+                <SettingRow
+                    label=text(|w: &Words| w.theme)
+                    help=text(|t: &GalleryTexts| t.theme_help)
+                >
+                    <Segments
+                        name="theme"
+                        label=text(|w: &Words| w.theme)
+                        options=Signal::derive(move || themes(&choices.get().locale))
+                        selected=Signal::derive(move || choices.get().theme)
+                        on_select=move |theme| {
+                            change.run(Choices { theme, ..choices.get_untracked() });
+                        }
+                    />
+                </SettingRow>
+                <SettingRow
+                    label=text(|w: &Words| w.language)
+                    help=text(|t: &GalleryTexts| t.language_help)
+                >
+                    <Segments
+                        name="language"
+                        label=text(|w: &Words| w.language)
+                        options=languages
+                        selected=Signal::derive(move || choices.get().locale)
+                        on_select=move |locale| {
+                            change.run(Choices { locale, ..choices.get_untracked() });
+                        }
+                    />
+                </SettingRow>
+            </SettingsCard>
+        }
+    };
+    view! {
+        <Tabs
+            id="settings"
+            label=text(|w: &Words| w.settings)
+            options=tabs
+            selected=about
+            on_select=move |chosen| about.set(chosen)
+        >
+            {move || {
+                if about.get() {
+                    view! {
+                        <AboutCard
+                            name=text(|t: &GalleryTexts| t.title)
+                            version=env!("CARGO_PKG_VERSION")
+                            logo
+                            copyright="© 2026 Atıf DAĞ"
+                            licenses=vec![
+                                (
+                                    "Turevia, MIT".to_owned(),
+                                    include_str!("../../../../LICENSE-MIT").to_owned(),
+                                ),
+                            ]
+                        />
+                    }
+                        .into_any()
+                } else {
+                    general().into_any()
+                }
+            }}
+        </Tabs>
+    }
+}
