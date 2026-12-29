@@ -80,6 +80,10 @@ fn substitutions(font: &mut Font, tag: [u8; 4]) -> Result<BTreeMap<u32, u32>> {
     Ok(found)
 }
 
+/// Okuma boyu seçilebilen kaynakta kullanılan boy, punto.
+/// The size used in a source whose reading size can be chosen, in points.
+const TEXT_SIZE: f64 = 12.0;
+
 /// Kaynağın istenen kalınlıktaki, yalnız verilen karakterleri taşıyan hâli.
 /// The source at the wanted weight, with only the given characters.
 pub fn load(data: Vec<u8>, weight: u16, codes: &[u32], rules: &[&str]) -> Result<Font> {
@@ -95,6 +99,13 @@ pub fn load(data: Vec<u8>, weight: u16, codes: &[u32], rules: &[&str]) -> Result
                 )
             })
             .collect();
+        // Harfler arayüz yazısının boyuna göre çizilir; büyük yazıya göre çizilenin ince çizgileri
+        // küçükken tırtıklı görünür.
+        // The letters are drawn for the size of interface text; the thin lines of those drawn for
+        // large text look jagged when small.
+        if let Some(size) = place.get_mut("opsz") {
+            *size = Some(AxisTriple::pin(TEXT_SIZE));
+        }
         place.insert("wght".to_owned(), Some(AxisTriple::pin(f64::from(weight))));
         instantiate_variable_font(&mut font, &place, &InstancerOptions::default())?;
     }

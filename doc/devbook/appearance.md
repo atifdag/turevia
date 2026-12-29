@@ -54,6 +54,7 @@ Yazı tipini tema seçer. Dosyalar `turevia-fonts` ile normal ve yarı kalın h�
 - Dosyalar `cargo xtask fonts` ile üretilir, elle değiştirilmez. Gereken bir harf eksikse dosya yazılmaz.
 - İkisinde de Türkçe, öteki Latin harfli Avrupa dilleri, Arapça ve Farsçanın harfleri ile ₺ bulunur. Bulunmayan harf sistemin yazı tipiyle çizilir.
 - Rakamlar eşit genişliktedir; satır yüksekliği ikisinde aynıdır.
+- Kaynağın okuma boyuna göre ayrı çizimi varsa 12 puntoluk olan alınır. Büyük yazıya göre çizilenin ince çizgileri arayüz yazısında tırtıklı görünür.
 - Turevia Sans'ın lisansı GUST Font License (LPPL 1.3c) ve Apache License 2.0, Turevia Serif'inki SIL Open Font License 1.1'dir. İki lisans aynı dosyada birleşmez; bu yüzden Turevia Sans'a SIL lisanslı harf eklenmez.
 - Yazı tipi belirtmeyen tema sistemin yazı tipini kullanır.
 
