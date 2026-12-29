@@ -49,7 +49,7 @@ enum Message {
     System(theme::Mode),
     Reader,
     Tab(bool),
-    Choose(Choices),
+    Choose(Box<Choices>),
     Press,
     Wait,
     Closed,
@@ -100,7 +100,7 @@ impl App {
             Message::Glass(glass) => self.glass = glass,
             Message::System(mode) => self.system_dark = Some(mode == theme::Mode::Dark),
             Message::Tab(back) => return desktop::tab(back),
-            Message::Choose(choices) => self.choices = choices,
+            Message::Choose(choices) => self.choices = *choices,
             Message::Press => self.count += 1,
             Message::Wait => self.busy = !self.busy,
             Message::Closed => return iced::exit(),
@@ -168,15 +168,15 @@ impl App {
         ui.card(
             ui.column(vec![
                 Segments::new(ui, words.language, languages, &choices.locale, |locale| {
-                    Message::Choose(Choices { locale, ..choices })
+                    Message::Choose(Box::new(Choices { locale, ..choices }))
                 })
                 .into(),
                 Segments::new(ui, words.theme, themes, &choices.theme, |theme| {
-                    Message::Choose(Choices { theme, ..choices })
+                    Message::Choose(Box::new(Choices { theme, ..choices }))
                 })
                 .into(),
                 Segments::new(ui, words.look, looks, &choices.look, |look| {
-                    Message::Choose(Choices { look, ..choices })
+                    Message::Choose(Box::new(Choices { look, ..choices }))
                 })
                 .into(),
             ])
