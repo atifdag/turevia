@@ -12,8 +12,8 @@ use turevia::web::{
 };
 
 use crate::{
-    board, charts, crm, data, documents, frame, loads, office, outside, parts, prices, profile,
-    sample, tasks, work,
+    board, charts, crm, data, documents, flows, frame, loads, office, outside, parts, prices,
+    profile, sample, tasks, work,
 };
 
 /// Uygulamanın sayfaları; ilki adres boşken açılır.
@@ -50,6 +50,12 @@ pub enum Page {
     /// Notlar.
     /// Notes.
     Notes,
+    /// Belge akışları.
+    /// The document flows.
+    Flows,
+    /// Belge ekleyip akış başlatma.
+    /// Adding a document and starting a flow.
+    NewFlow,
     /// Profil.
     /// The profile.
     Profile,
@@ -89,7 +95,7 @@ pub enum Page {
 }
 
 impl Page {
-    const ALL: [Self; 22] = [
+    const ALL: [Self; 24] = [
         Self::Overview,
         Self::Parts,
         Self::Form,
@@ -100,6 +106,8 @@ impl Page {
         Self::Chat,
         Self::Mail,
         Self::Notes,
+        Self::Flows,
+        Self::NewFlow,
         Self::Profile,
         Self::Clients,
         Self::Leads,
@@ -126,6 +134,8 @@ impl Page {
             Self::Chat => "chat",
             Self::Mail => "mail",
             Self::Notes => "notes",
+            Self::Flows => "flows",
+            Self::NewFlow => "new-flow",
             Self::Profile => "profile",
             Self::Clients => "clients",
             Self::Leads => "leads",
@@ -160,6 +170,8 @@ impl Page {
             Self::Chat => texts.chat,
             Self::Mail => texts.mail,
             Self::Notes => words.notes,
+            Self::Flows => texts.flows,
+            Self::NewFlow => texts.new_flow,
             Self::Profile => texts.profile,
             Self::Clients => texts.customers,
             Self::Leads => texts.leads,
@@ -269,6 +281,8 @@ pub fn App(
             Page::Chat,
             Page::Mail,
             Page::Notes,
+            Page::Flows,
+            Page::NewFlow,
             Page::Profile,
             Page::Welcome,
             Page::SignIn,
@@ -351,6 +365,7 @@ pub fn App(
             <Badge label=text(|t: &GalleryTexts| t.connected) tone=Tone::Success />
         }
     };
+    let store = flows::Store::new();
     let inside = move || match page.get() {
         Page::Parts => tabbed(
             "parts",
@@ -388,6 +403,8 @@ pub fn App(
         Page::Chat => view! { <office::Chats /> }.into_any(),
         Page::Mail => view! { <office::Mails /> }.into_any(),
         Page::Notes => view! { <office::Notes /> }.into_any(),
+        Page::Flows => view! { <flows::Flows store go /> }.into_any(),
+        Page::NewFlow => view! { <flows::NewFlow store go /> }.into_any(),
         Page::Profile => view! { <profile::Profile go /> }.into_any(),
         Page::Clients => {
             let orders = view! { <div class="client-orders"><crm::Orders /></div> }.into_any();

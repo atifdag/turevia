@@ -142,6 +142,85 @@ test.describe("işler", () => {
   });
 });
 
+test.describe("onay akışı", () => {
+  const step = (page, id) => page.locator(`[data-step="${id}"]`);
+  const panel = (page) => page.getByRole("complementary").filter({ has: page.getByRole("heading", { name: /Noktayı düzenle|Ayrıntılar/ }) });
+
+  // Belge eklenip akış başlatılabilmeli; kişisi olmayan noktayla başlarsa belge orada takılır. Dosya
+  // seçilir, eklenen boş nokta yüzünden başlatma reddedilir, kişi seçilince akış başlar ve açılır.
+  // A document can be added and its flow started; if it started with a step without people it would be
+  // stuck there. A file is chosen, starting is refused because of an added empty step, and once a
+  // person is chosen the flow starts and opens.
+  test("belge eklenir, akış düzenlenir ve başlatılır", async ({ page }) => {
+    await at(page, "new-flow");
+    await page.locator("input[type=file]").setInputFiles({ name: "Kira sözleşmesi.pdf", mimeType: "application/pdf", buffer: Buffer.from("x") });
+    await expect(page.getByRole("textbox", { name: "Belgenin adı" })).toHaveValue("Kira sözleşmesi");
+    await page.getByRole("button", { name: "İleri", exact: true }).press("Enter");
+    await page.getByRole("button", { name: "Buraya nokta ekle" }).last().press("Enter");
+    await expect(step(page, "step-1")).toBeFocused();
+    await expect(step(page, "step-1")).toContainText("Kişi seçilmedi");
+    await page.getByRole("button", { name: "Akışı başlat" }).press("Enter");
+    await expect(page.getByRole("alert").filter({ hasText: "Kişi seçilmemiş nokta var" })).toBeVisible();
+    await panel(page).getByRole("button", { name: "Lina Noor" }).press("Enter");
+    await panel(page).getByRole("textbox", { name: "Noktanın adı" }).fill("Arşiv");
+    await expect(step(page, "step-1")).toContainText("Arşiv");
+    await page.getByRole("button", { name: "Akışı başlat" }).press("Enter");
+    await expect(page.getByRole("heading", { name: "Kira sözleşmesi" })).toBeVisible();
+    await expect(step(page, "sales")).toContainText("Şu an burada");
+    await expect(step(page, "step-1")).toContainText("Lina Noor");
+  });
+
+  // Nokta klavyeyle, düğmeyle ve fareyle taşınmalı; odak kaybolursa klavye kullanan yerini yitirir.
+  // Aynı nokta üç yolla taşınır, silinir ve odağın kaldığı yere bakılır.
+  // A step must move with the keyboard, the buttons and the mouse; if the focus is lost, a keyboard
+  // user loses their place. The same step is moved in the three ways and removed, and the place of the
+  // focus is checked.
+  test("nokta taşınır ve silinir, odak akışta kalır", async ({ page }) => {
+    await at(page, "new-flow");
+    await page.locator("input[type=file]").setInputFiles({ name: "Teklif.pdf", mimeType: "application/pdf", buffer: Buffer.from("x") });
+    await page.getByRole("button", { name: "İleri", exact: true }).press("Enter");
+    const order = () => page.locator("[data-step]").evaluateAll((all) => all.map((one) => one.dataset.step).join(" "));
+    await step(page, "head").focus();
+    await page.keyboard.press("ArrowUp");
+    await expect(step(page, "finance")).toBeFocused();
+    await page.keyboard.press("ControlOrMeta+ArrowUp");
+    await expect.poll(order).toBe("finance sales head");
+    await expect(step(page, "finance")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await panel(page).getByRole("button", { name: "Aşağı taşı" }).press("Enter");
+    await expect.poll(order).toBe("sales finance head");
+    await step(page, "head").dragTo(step(page, "sales"), { targetPosition: { x: 40, y: 4 } });
+    await expect.poll(order).toBe("head sales finance");
+    await step(page, "sales").press("Enter");
+    await panel(page).getByRole("button", { name: "Sil", exact: true }).press("Enter");
+    await expect.poll(order).toBe("head finance");
+    await expect(step(page, "finance")).toBeFocused();
+  });
+
+  // Süren akışta geçilen nokta değişmemeli; yoksa verilmiş onayın neye verildiği belirsizleşir. Reddin
+  // nedeni de belgeyle gitmelidir. Geçilen nokta açılır, belge reddedilir ve seçilen yere dönüşü ile
+  // geçmişteki neden okunur.
+  // In a running flow a passed step must not change; otherwise it is unclear what was approved. The
+  // reason for a rejection must go with the document too. The passed step is opened, the document is
+  // rejected, and its return to the chosen place and the reason in the history are read.
+  test("geçilen nokta kilitlidir, reddedilen belge nedeniyle geri döner", async ({ page }) => {
+    await at(page, "flows");
+    await page.getByText("Yıllık bakım sözleşmesi").first().click();
+    await step(page, "legal").click();
+    await expect(panel(page)).toContainText("Geçilen nokta değiştirilemez.");
+    await expect(panel(page).getByRole("textbox")).toHaveCount(0);
+    await page.getByRole("button", { name: "Reddet", exact: true }).press("Enter");
+    const ask = page.getByRole("dialog", { name: "Belge reddedilsin mi?" });
+    await ask.getByRole("button", { name: "Reddet", exact: true }).press("Enter");
+    await expect(ask).toBeVisible();
+    await ask.getByRole("textbox", { name: /Nedeni/ }).fill("Ek listesi eksik");
+    await ask.getByRole("button", { name: "Reddet", exact: true }).press("Enter");
+    await expect(ask).toBeHidden();
+    await expect(step(page, "legal")).toContainText("Şu an burada");
+    await expect(page.locator(".tv-timeline, main")).toContainText(["Ek listesi eksik"]);
+  });
+});
+
 test("profilde takip, beğeni, yorum ve gönderi çalışır", async ({ page }) => {
   await at(page, "profile");
   const main = page.getByRole("main");

@@ -140,7 +140,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 
 | Parça | Bulunduğu yer |
 | --- | --- |
-| Takvim, iş panosu, zaman çizelgesi, kişiler | Her yerde |
+| Takvim, iş panosu, onay akışı, zaman çizelgesi, kişiler | Her yerde |
 | Yazışma, e-posta, notlar, kayan kartlar | Her yerde |
 | Tanıtım, kayıt ve parola yenileme sayfaları | Web |
 | Kod düzenleyicisi, konsol, günlük listesi | Bilgisayar |
@@ -150,6 +150,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | İş panosu | [Pano davranışına](screens.md#iş-panosu) uyar. Sütun başlığında adı, kart sayısı ve ekleme düğmesi; kartta numara, önceliğin renkli noktası, başlık, etiketler, kişiler, bitiş günü, biten adımların ve yorumların sayısı durur. Önceliğin adını ve sayıların anlamını ekran okuyucu okur. Kart sürüklenir; menüsü aynı taşımayı fare olmadan yapar. Dar ekranda sütunlar kendi içinde yana kayar. |
 | Takvim | Tuşları [takvim davranışına](screens.md#takvim) uyar. Bugünün numarası dolu zeminlidir. Güne basınca olayları pencerede açılır. Dar yerde olaylar çizgiye iner ve seçili günün olayları takvimin altında yazar. |
 | Zaman çizelgesi | [Akış kuralına](screens.md#akış) uyar. Her kayıtta kim, ne yaptı ve saati yazar; kişinin resminin köşesinde, kişi yoksa tek başına renkli simge durur. Altında ilgili kayıt, değişen değerlerin eskisi ile yenisi ve yorum yer alır. İlgili kayda basılınca açılabilir. Eski kayıtlar sondaki düğmeyle gelir. |
+| Onay akışı | [Akışın kurallarına](screens.md#onay-akışı) uyar. Noktalar yukarıdan aşağıya bağlı durur; her birinde türünün simgesi, adı, kişileri, süresi ve durumu yazar. Basılan noktanın ayarları yandaki, dar yerde alttaki panelde açılır ve değişen hemen işlenir. Noktaların arasındaki düğme oraya yenisini ekler. Kişisi olmayan nokta uyarı renginde ve yazıyla belirtilir. |
 | Yazışma, e-posta | [Sohbet](screens.md#sohbet) ve [e-posta](screens.md#e-posta) davranışına uyar. Liste başta, açık olan sondadır; dar ekranda açılan, listenin yerine geçer ve ok geri döner. |
 | Yazışmanın iletileri | Kullanıcının yazdıkları sonda, başkalarınınki baştadır. Kullanıcı en sondaysa yeni ileti görünür; yukarı kaydırdıysa okuduğu yer değişmez. Her iletinin kopyalama düğmesi vardır. |
 | Notlar | [Not davranışına](screens.md#notlar) uyar. Yapılacaklar notun üstünden işaretlenir, bitenin üstü çizilir. Notun başlığına veya metnine basınca düzenleme penceresi açılır; altındaki düğmeler onu düzenler, sabitler, arşivler ve siler. |

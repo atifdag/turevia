@@ -29,6 +29,11 @@ const GERMAN: Locale = Locale {
     alphabet: Locale::ENGLISH.alphabet,
 };
 
+/// Uygulama sözleri değiştirip yeni dil ekleyebilmeli, sunmadığı dil seçilmemeli. Türkçenin bir
+/// sözü değiştirilir, Almanca eklenir; seçilen dil, sözler ve hata cümlesi okunur.
+/// An app must be able to change words and add a language, and one it does not offer must not be
+/// chosen. A Turkish word is changed and German is added; the chosen language, the words and an
+/// error sentence are read.
 #[test]
 fn an_app_changes_words_and_adds_a_language() {
     static WORDS: [(&str, Words); 2] = [

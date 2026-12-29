@@ -9,6 +9,7 @@ mod charts;
 mod crm;
 mod data;
 mod documents;
+mod flows;
 mod frame;
 mod loads;
 mod office;
@@ -156,6 +157,8 @@ const STYLE: &str = "
 .work-more { margin-block-start: calc(var(--tv-gap) * 3); padding-block-start: calc(var(--tv-gap) * 2); border-block-start: 1px solid var(--tv-line); }
 .work-write { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-gap); }
 .work-write > :first-child { flex: 1 1 14rem; min-inline-size: 0; }
+.flow-name { display: flex; flex: 1 1 14rem; flex-wrap: wrap; align-items: center; gap: var(--tv-gap) calc(var(--tv-gap) * 2); min-inline-size: 0; }
+.flow-name h2 { margin: 0; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
 .profile { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(var(--tv-gap) * 2); }
 .profile > :first-child { flex: 1 1 17rem; min-inline-size: 0; }
 .profile > :last-child { flex: 2.5 1 26rem; min-inline-size: 0; }

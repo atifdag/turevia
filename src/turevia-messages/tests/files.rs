@@ -1,6 +1,10 @@
 //! Hazır çeviri dosyaları, onları açacak çeviri araçları için geçerli Fluent olmalıdır.
 //! The ready translation files must be valid Fluent for the translation tools that will open them.
 
+/// Dosyaları başka Fluent araçları da açabilmeli; yoksa çevirmen onları düzenleyemez. Bütün çeviri
+/// dosyaları resmî Fluent okuyucusuyla ayrıştırılır.
+/// Other Fluent tools must be able to open the files too; otherwise a translator cannot edit them.
+/// All translation files are parsed with the official Fluent reader.
 #[test]
 fn every_file_is_valid_fluent() {
     let mut count = 0;

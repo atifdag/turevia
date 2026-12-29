@@ -236,6 +236,11 @@ mod tests {
         Date::new(2026, 12, day).unwrap()
     }
 
+    /// Haftayı aşan olay her haftada görünmeli, sığmayanlar sayıyla söylenmeli; yoksa kullanıcı
+    /// olayı kaçırır. Uzun ve aynı güne düşen olaylar iki satırlık takvime yerleştirilir.
+    /// An event longer than a week must be seen in every week, and those that do not fit must be
+    /// counted; otherwise the user misses an event. Long events and events on the same day are
+    /// placed in a calendar with two rows.
     #[test]
     fn long_event_is_cut_by_weeks_and_the_rest_is_counted() {
         let events = [
@@ -260,6 +265,11 @@ mod tests {
         assert!(!weeks[4].strips[0].starts && weeks[4].strips[0].ends);
     }
 
+    /// Boşalan satır kullanılmazsa takvim gereksiz uzar ve olaylar gizlenir. Birbirine ucundan
+    /// değen üç olay yerleştirilir, üçüncünün ilk satıra döndüğüne bakılır.
+    /// If a free row is not used again, the calendar grows for nothing and events are hidden. Three
+    /// events that touch at their ends are placed, and the third is seen to go back to the first
+    /// row.
     #[test]
     fn free_lane_is_used_again() {
         let events = [
@@ -272,6 +282,10 @@ mod tests {
         assert_eq!(lanes, [0, 1, 0]);
     }
 
+    /// Günün listesi saat sırasıyla okunmalı, bütün gün süren üstte durmalı. Karışık sırada verilen
+    /// olaylar istenir; bitişi başlangıcından önce olan olayın düzeldiğine de bakılır.
+    /// The list of a day must read by time with whole-day events on top. Events given out of order
+    /// are asked for; one that ends before it starts is also seen to be put right.
     #[test]
     fn day_starts_with_whole_day_events() {
         let time = |hour| DateTime::new(day(5), Time::new(hour, 0).unwrap());

@@ -22,6 +22,12 @@ const SCROLL_COVER: f32 = 0.8;
 /// Menüdeki manzaranın örtücülüğü; açık ve koyu görünümde.
 /// How much the scene in the menu covers, in the light and dark looks.
 pub(crate) const SCENE_COVER: [f32; 2] = [0.55, 0.38];
+/// Üst çubuktaki ışığın örtücülüğü.
+/// How much the light in the top bar covers.
+pub(crate) const BAR_GLOW: f32 = 0.2;
+/// Üst çubukta düğmelerin arkasındaki beyazın payı.
+/// The share of white behind the buttons in the top bar.
+pub(crate) const BAR_TINT: f32 = 0.1;
 /// Büyük yazı, örneğin sayfanın başlığı.
 /// Large text, such as the page heading.
 const LARGE: f64 = 3.0;
@@ -132,6 +138,42 @@ pub struct Theme {
     /// The scene at the bottom of the navigation menu, as SVG text. If there is none, the ground of
     /// the menu is plain.
     pub scene: Option<&'static str>,
+    /// Web'de sayfanın üst çubuğu.
+    /// The top bar of the page on the web.
+    pub bar: Bar,
+}
+
+/// Web'de uygulama, giriş ve tanıtım sayfalarının üst çubuğu. Yazısı iki görünümde de beyazdır.
+/// The top bar of the app, sign-in and welcome pages on the web. Its text is white in both looks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Bar {
+    /// Açık görünümün renkleri.
+    /// The colors of the light look.
+    pub light: BarColors,
+    /// Koyu görünümün renkleri.
+    /// The colors of the dark look.
+    pub dark: BarColors,
+    /// Uygulamanın adının yanındaki hafif ışık.
+    /// The faint light beside the name of the app.
+    pub glow: Color,
+    /// Geniş ekranda adın yanında duran çizim, SVG metni. Yoksa çubuk düzdür.
+    /// The drawing beside the name on a wide screen, as SVG text. If there is none, the bar is plain.
+    pub picture: Option<&'static str>,
+}
+
+/// Çubukta soldan sağa birbirine geçen renkler.
+/// The colors that turn into each other along the bar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BarColors {
+    /// Baştaki renk.
+    /// The color at the start.
+    pub start: Color,
+    /// Ortadaki renk.
+    /// The color in the middle.
+    pub middle: Color,
+    /// Sondaki renk.
+    /// The color at the end.
+    pub end: Color,
 }
 
 impl Theme {
@@ -223,6 +265,18 @@ impl Theme {
             for behind in [("black", Color::BLACK), ("white", Color::WHITE)] {
                 let glass = behind.1.mix(c.background, GLASS_COVER);
                 pairs.push((("text", c.text), (behind.0, glass), TEXT));
+            }
+
+            // Işık çubuğun başına, düğmelerin açık zemini ortasına ve sonuna düşer.
+            // The light falls on the start of the bar, the light ground of the buttons on its middle
+            // and end.
+            let bar = if dark { self.bar.dark } else { self.bar.light };
+            for ground in [
+                ("bar.start", bar.start.mix(self.bar.glow, BAR_GLOW)),
+                ("bar.middle", bar.middle.mix(Color::WHITE, BAR_TINT)),
+                ("bar.end", bar.end.mix(Color::WHITE, BAR_TINT)),
+            ] {
+                pairs.push((("white", Color::WHITE), ground, TEXT));
             }
 
             // Zemindeki çizimlerin üstüne sayfanın yazıları gelir.
@@ -372,6 +426,19 @@ mod tests {
                 .to_string()
                 .starts_with("own teması, koyu görünüm: muted")
         );
+    }
+
+    /// Üst çubuğun yazısı beyazdır; açık renk verilen çubukta uygulamanın adı ve araçları kaybolur.
+    /// Çubuğun ortası açık bir renk yapılır ve denetimin onu bildirdiğine bakılır.
+    /// The text of the top bar is white; on a bar given a light color the name of the app and its
+    /// tools are lost. The middle of the bar is made a light color and the check is seen to report it.
+    #[test]
+    fn a_light_top_bar_is_reported() {
+        let mut own = Theme::WINTER;
+        own.bar.light.middle = Color::hex("#9CC4DD");
+        let found = own.check().unwrap_err();
+        assert_eq!(found.len(), 1);
+        assert_eq!((found[0].on, found[0].dark), ("bar.middle", false));
     }
 
     /// Fotoğrafın üstündeki yazı, altına hangi nokta gelirse gelsin okunmalı; yoksa fotoğraf değişince

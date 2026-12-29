@@ -67,6 +67,7 @@ fn Office() -> impl IntoView {
 - `TaskCard` numara, öncelik, biten adım ve yorum sayısını da gösterir; hepsi isteğe bağlıdır. `filter` yalnız koşula uyan kartları gösterir. `PeopleFilter` kişilerin resimlerinden seçtirir, seçilen adları `on_change` ile verir; aynı seçimi panoda, listede ve akışta kullanabilirsiniz.
 - Resimli kişi `Person::pictured(ad, adres)` ile kurulur; yalnız ad da yeter, o zaman baş harfleri yazar.
 - `AgendaView` olayları ayda, `Timeline` olan biteni günlere bölerek gösterir. Kaydı `Moment::new(simge, ne_oldu, an)` kurar; `person`, `record`, `comment`, `change` ve `tone` ayrıntı ekler. `on_open` ilgili kayda basıldığını, `on_more` eski kayıtların istendiğini bildirir. `today` verilmezse kullanıcının günü kullanılır.
+- `FlowEditor` belgenin geçtiği noktaları çizer ve düzenler; değişiklik verdiğiniz `Flow` değerine işlenir. Akışı `start` başlatır, `approve` ve `reject` kişinin yanıtını işler; o kişiden yanıt beklenmiyorsa `false` döner. Geçilen noktalar değişmez. Yalnız göstermek için `locked` verin.
 - `ChatView` iletiyi `on_send` ile, yeniden denemeyi `on_retry` ile bildirir. İletiyi listeye eklemek ve gidişini (`Delivery`) değiştirmek uygulamanızın işidir.
 - `MailView` yazma, yanıtlama ve iletme isteğini bildirir; o ekranı siz açarsınız.
 - `NotesView` için kullanılabilen etiketleri `tags` ile verin.

@@ -33,7 +33,7 @@ Web'de `css` işlevinin verdiği metni sayfanın stiline ekleyin. İlk yazdığ�
 
 `data-look` değeri `system`, `light` veya `dark` olur. Yazılmazsa sistemin seçimi kullanılır. Kendi stilinizde renkleri görev adıyla kullanın: `var(--tv-surface)`, `var(--tv-text)`, `var(--tv-accent)`.
 
-Gezinme menüsünün altında temanın manzarası durur. `scene` alanına kendi SVG metninizi yazın; `None` verirseniz menünün zemini düz olur.
+Gezinme menüsünün altında temanın manzarası durur. `scene` alanına kendi SVG metninizi yazın; `None` verirseniz menünün zemini düz olur. Üst çubuğun renkleri ve çizimi `bar` alanındadır; yazısı hep beyaz olduğundan koyu renkler seçin.
 
 Menüsü olmayan web sayfasının zeminini fotoğraf da kaplayabilir. `output::picture` metnini `css` metninden sonra ekleyin; fotoğrafın üstündeki yazının okunması için gereken aydınlatma ve karartmayı temanın renklerinden hesaplar. Bahar'ın hazır fotoğrafı `SPRING_PICTURE` içindedir, onu verdiğiniz adreste sunun:
 

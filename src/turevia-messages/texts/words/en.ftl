@@ -201,3 +201,32 @@ comment_count = Comments: { $count }
 show_more = Show more
 changed_from = Old value
 changed_to = New value
+step_approve = Approval
+step_sign = Signature
+step_review = Review
+step_inform = Notification
+flow_start = Start
+flow_end = End
+flow_add = Add a step here
+flow_pick = Choose a step to edit it.
+flow_edit = Edit the step
+flow_locked = A passed step cannot be changed.
+flow_done = Passed
+flow_current = Now here
+flow_waiting = Up next
+flow_name = Name of the step
+flow_kind = Kind
+flow_people = People
+flow_no_people = No one chosen
+flow_answer = Whose answer is needed?
+flow_anyone = Anyone
+flow_everyone = Everyone
+flow_days = Time limit
+day_unit = days
+day_count = { $count ->
+    [one] { $count } day
+   *[other] { $count } days
+}
+flow_back = If rejected
+flow_author = Goes back to the author
+flow_back_to = If rejected: { $name }

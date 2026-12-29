@@ -84,6 +84,10 @@ pub fn text_scale(asked: f32) -> f32 {
 mod tests {
     use super::*;
 
+    /// Sistemin bozuk yazı boyutu ayarı ekranı kullanılmaz yapmamalı. Çok küçük, olağan, çok büyük
+    /// ve sayı olmayan çarpanlar verilir.
+    /// A broken text size setting of the system must not make the screen unusable. Too small,
+    /// usual, too large and not-a-number scales are given.
     #[test]
     fn a_broken_text_scale_is_ignored() {
         let scales = [0.5, 1.5, 4.0, f32::NAN].map(text_scale);

@@ -222,6 +222,10 @@ impl TaskBoard {
 mod tests {
     use super::*;
 
+    /// Kenardaki kart taşınınca kaybolmamalı veya yanlış sütuna geçmemeli. Kart her yönde kenara
+    /// itilir, olmayan kart ve sütun da denenir.
+    /// A card at the edge must not be lost or go to a wrong column when moved. The card is pushed
+    /// against every edge, and a missing card and column are tried too.
     #[test]
     fn card_stops_at_the_edges() {
         let mut board = TaskBoard::new([("a", vec!["1", "2"]), ("b", vec![])]);
@@ -236,6 +240,10 @@ mod tests {
         assert_eq!(board.columns()[0].cards, ["1"]);
     }
 
+    /// Pano süzülmüşken yapılan taşıma, gizli kartların sırasını bozmamalı. Kart süzülmüş panoda
+    /// taşınır, asıl panoda görünen komşusunun yanına geldiğine bakılır.
+    /// A move made while the board is filtered must not disturb the order of hidden cards. A card
+    /// is moved on the filtered board and seen to land beside its visible neighbor on the real one.
     #[test]
     fn card_moved_among_filtered_cards_lands_beside_its_neighbor() {
         let mut board = TaskBoard::new([("a", vec!["1", "x", "2"]), ("b", vec!["y", "3", "z"])]);
@@ -249,6 +257,10 @@ mod tests {
         assert!(!board.follow(&shown, "x"));
     }
 
+    /// Aynı kart iki kez görünürse taşınınca hangisinin geçerli olduğu bilinmez. Yeni, var olan ve
+    /// sütunu olmayan kart eklenir, sonra biri silinir.
+    /// If the same card is seen twice, it is unclear which one counts after a move. A new card, an
+    /// existing one and one for a missing column are added, then one is removed.
     #[test]
     fn card_is_added_once_and_removed() {
         let mut board = TaskBoard::new([("a", vec!["1"])]);
@@ -260,6 +272,10 @@ mod tests {
         assert_eq!(board.columns()[0].cards, ["2"]);
     }
 
+    /// Süzülünce boş görünen sütuna bırakılan kart, gizli kartların önüne geçmemeli. Kart böyle bir
+    /// sütuna taşınır ve asıl panoda sona geldiğine bakılır.
+    /// A card dropped in a column that only looks empty because of a filter must not go before the
+    /// hidden cards. The card is moved to such a column and seen to be last on the real board.
     #[test]
     fn card_goes_to_the_end_of_a_column_that_looks_empty() {
         let mut board = TaskBoard::new([("a", vec!["1"]), ("b", vec!["x"])]);

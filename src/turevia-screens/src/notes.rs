@@ -133,6 +133,10 @@ mod tests {
         }
     }
 
+    /// Arşivlenen not sabitlenmiş görünmeye devam etmemeli, olmayan madde işaretlenince çökmemeli.
+    /// Not sabitlenir, işaretlenir, arşivlenir, eklenir ve silinir.
+    /// An archived note must not stay pinned, and ticking a missing item must not crash. A note is
+    /// pinned, ticked, archived, added and deleted.
     #[test]
     fn acts_are_applied_and_the_archive_lets_go_of_the_pin() {
         let mut notes = vec![note("1"), note("2")];
@@ -157,6 +161,10 @@ mod tests {
         assert_eq!(notes.len(), 2);
     }
 
+    /// Yapılacaklar listesindeki sözcük de aranınca bulunmalı. Yalnız yapılacaklarda geçen sözcük
+    /// büyük harfle aranır, sonra uymayan etiket seçilir.
+    /// A word in a list of things to do must be found too. A word that is only there is searched in
+    /// capitals, then a label that does not match is chosen.
     #[test]
     fn search_looks_at_the_things_to_do() {
         let notes = [note("1")];

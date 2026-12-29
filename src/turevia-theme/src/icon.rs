@@ -267,6 +267,10 @@ impl Icon {
 mod tests {
     use super::*;
 
+    /// Simge adı Android ve iPhone'da dosya adı olur; aynı ad ötekini ezer. Bütün adların tekliği
+    /// ve yalnız küçük harf ile tire içerdiği denetlenir.
+    /// The name of an icon becomes a file name on Android and iPhone; the same name overwrites the
+    /// other. All names are checked to be unique and to have only lowercase letters and hyphens.
     #[test]
     fn icon_names_are_unique_file_names() {
         let mut names: Vec<_> = Icon::ALL.iter().map(|icon| icon.id()).collect();

@@ -1,7 +1,7 @@
 //! Hazır temaların renk değerleri.
 //! The color values of the ready themes.
 
-use crate::{Color, Colors, Theme};
+use crate::{Bar, BarColors, Color, Colors, Theme};
 
 /// Çiçek ve filiz.
 /// A flower and a sprout.
@@ -49,6 +49,20 @@ impl Theme {
         font: Some("Turevia Sans"),
         motifs: &[],
         scene: Some(include_str!("../scenes/turevia.svg")),
+        bar: Bar {
+            light: BarColors {
+                start: Color::hex("#283679"),
+                middle: Color::hex("#4254B1"),
+                end: Color::hex("#283679"),
+            },
+            dark: BarColors {
+                start: Color::hex("#171E4A"),
+                middle: Color::hex("#303D84"),
+                end: Color::hex("#171E4A"),
+            },
+            glow: Color::hex("#87A7FF"),
+            picture: Some(include_str!("../scenes/turevia-bar.svg")),
+        },
         light: Colors {
             background: Color::hex("#EDF0F8"),
             surface: Color::hex("#FFFFFF"),
@@ -92,6 +106,20 @@ impl Theme {
         font: Some("Turevia Sans"),
         motifs: &SPRING,
         scene: Some(include_str!("../scenes/spring.svg")),
+        bar: Bar {
+            light: BarColors {
+                start: Color::hex("#0B473B"),
+                middle: Color::hex("#14654E"),
+                end: Color::hex("#0A4A41"),
+            },
+            dark: BarColors {
+                start: Color::hex("#0B3028"),
+                middle: Color::hex("#134D3E"),
+                end: Color::hex("#0A332E"),
+            },
+            glow: Color::hex("#51B586"),
+            picture: Some(include_str!("../scenes/spring-bar.svg")),
+        },
         light: Colors {
             background: Color::hex("#F4F8F5"),
             surface: Color::hex("#FFFFFF"),
@@ -135,6 +163,20 @@ impl Theme {
         font: Some("Turevia Serif"),
         motifs: &SUMMER,
         scene: Some(include_str!("../scenes/summer.svg")),
+        bar: Bar {
+            light: BarColors {
+                start: Color::hex("#004960"),
+                middle: Color::hex("#026580"),
+                end: Color::hex("#004960"),
+            },
+            dark: BarColors {
+                start: Color::hex("#052D40"),
+                middle: Color::hex("#004C64"),
+                end: Color::hex("#052D40"),
+            },
+            glow: Color::hex("#3FCED7"),
+            picture: Some(include_str!("../scenes/summer-bar.svg")),
+        },
         light: Colors {
             background: Color::hex("#FFF6D6"),
             surface: Color::hex("#FFFFFF"),
@@ -178,6 +220,20 @@ impl Theme {
         font: Some("Turevia Serif"),
         motifs: &AUTUMN,
         scene: Some(include_str!("../scenes/autumn.svg")),
+        bar: Bar {
+            light: BarColors {
+                start: Color::hex("#663322"),
+                middle: Color::hex("#8A4927"),
+                end: Color::hex("#663322"),
+            },
+            dark: BarColors {
+                start: Color::hex("#3F2018"),
+                middle: Color::hex("#67351E"),
+                end: Color::hex("#3F2018"),
+            },
+            glow: Color::hex("#FF9E4C"),
+            picture: Some(include_str!("../scenes/autumn-bar.svg")),
+        },
         light: Colors {
             background: Color::hex("#F6EEE9"),
             surface: Color::hex("#FFFFFF"),
@@ -221,6 +277,20 @@ impl Theme {
         font: Some("Turevia Sans"),
         motifs: &WINTER,
         scene: Some(include_str!("../scenes/winter.svg")),
+        bar: Bar {
+            light: BarColors {
+                start: Color::hex("#263F56"),
+                middle: Color::hex("#41627D"),
+                end: Color::hex("#263F56"),
+            },
+            dark: BarColors {
+                start: Color::hex("#152738"),
+                middle: Color::hex("#29455E"),
+                end: Color::hex("#152738"),
+            },
+            glow: Color::hex("#8ED3E9"),
+            picture: Some(include_str!("../scenes/winter-bar.svg")),
+        },
         light: Colors {
             background: Color::hex("#ECF1F5"),
             surface: Color::hex("#FFFFFF"),

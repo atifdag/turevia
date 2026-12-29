@@ -706,6 +706,84 @@ turevia_locale::texts! {
         /// Değişen değerin yenisi; ekran okuyucuda okunur.
         /// The new one of a changed value; read by the screen reader.
         changed_to,
+        /// Akış noktasının türü.
+        /// A kind of flow step.
+        step_approve,
+        /// Akış noktasının türü.
+        /// A kind of flow step.
+        step_sign,
+        /// Akış noktasının türü.
+        /// A kind of flow step.
+        step_review,
+        /// Akış noktasının türü.
+        /// A kind of flow step.
+        step_inform,
+        /// Akışın başı.
+        /// The start of a flow.
+        flow_start,
+        /// Akışın sonu.
+        /// The end of a flow.
+        flow_end,
+        /// İki noktanın arasındaki düğme.
+        /// The button between two steps.
+        flow_add,
+        /// Seçili nokta yokken panelde yazar.
+        /// Written in the panel while no step is chosen.
+        flow_pick,
+        /// Panelin başlığı.
+        /// The title of the panel.
+        flow_edit,
+        /// Geçilen noktanın panelinde yazar.
+        /// Written in the panel of a passed step.
+        flow_locked,
+        /// Noktanın durumu.
+        /// The state of a step.
+        flow_done,
+        /// Belgenin beklediği nokta.
+        /// The step where the document waits.
+        flow_current,
+        /// Noktanın durumu.
+        /// The state of a step.
+        flow_waiting,
+        /// Panelin yazı kutusu.
+        /// The text box of the panel.
+        flow_name,
+        /// Noktanın türü.
+        /// The kind of the step.
+        flow_kind,
+        /// Noktadaki kişiler.
+        /// The people at the step.
+        flow_people,
+        /// Kişisi olmayan nokta.
+        /// A step without people.
+        flow_no_people,
+        /// Birkaç kişili noktanın kuralı.
+        /// The rule of a step with several people.
+        flow_answer,
+        /// Birinin yanıtı yeter.
+        /// One answer is enough.
+        flow_anyone,
+        /// Herkesin yanıtı gerekir.
+        /// Everyone has to answer.
+        flow_everyone,
+        /// Kaç günde yanıtlanacağı.
+        /// In how many days an answer is expected.
+        flow_days,
+        /// Sayının birimi.
+        /// The unit of the number.
+        day_unit,
+        /// Gün sayısı.
+        /// A number of days.
+        day_count,
+        /// Belgenin döneceği yer.
+        /// Where the document goes back to.
+        flow_back,
+        /// Dönülecek nokta seçilmemiş.
+        /// No step to go back to is chosen.
+        flow_author,
+        /// Dönülecek nokta.
+        /// The step to go back to.
+        flow_back_to,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",
@@ -985,6 +1063,11 @@ fn example_number(locale: &Locale, decimals: u8) -> String {
 mod tests {
     use super::*;
 
+    /// Karşılığı olmayan hata kullanıcıya boş veya kalıp olarak görünür. Her dilde her hata kodu
+    /// sınır değeriyle yazdırılır; cümlenin dolu olduğuna ve sınırı söylediğine bakılır.
+    /// An error without a sentence is shown to the user empty or as a pattern. Every error code is
+    /// written with its limit in every language; the sentence is checked to be filled and to tell
+    /// the limit.
     #[test]
     fn every_code_has_a_sentence_in_every_language() {
         let day = Date::new(2026, 12, 25).unwrap();
@@ -1016,6 +1099,11 @@ mod tests {
         }
     }
 
+    /// Cümledeki sınır, kullanıcının yazacağı biçimde olmalı; yoksa örneğe uyan yazı da reddedilir.
+    /// Aynı sınır üç dilde yazdırılır ve tam cümle karşılaştırılır.
+    /// The limit in the sentence must be in the style the user has to type; otherwise text that
+    /// follows the example is refused too. The same limit is written in three languages and whole
+    /// sentences are compared.
     #[test]
     fn limits_are_written_for_the_locale() {
         let error = Error::with_limit(
@@ -1052,6 +1140,10 @@ mod tests {
         );
     }
 
+    /// Saatin ve günün adı da cümlede dile uymalı. İngilizce saat hatası, tarih ve saat örneği,
+    /// Türkçe ve Arapça gün adları yazdırılır.
+    /// The time and the name of the day must fit the language in a sentence too. An English time
+    /// error, a date and time example, and Turkish and Arabic day names are written.
     #[test]
     fn times_and_sizes_are_written_for_the_locale() {
         let time = Time::new(9, 0).unwrap();
@@ -1067,6 +1159,10 @@ mod tests {
         assert_eq!(CalendarWords::ARABIC.month(day), "ديسمبر 2026");
     }
 
+    /// Okunamayan sayıda kullanıcı doğrusunun nasıl yazıldığını görmeli. Hata farklı kesir
+    /// basamaklarıyla yazdırılır ve örnek sayının buna uyduğuna bakılır.
+    /// With an unreadable number the user must see how to write it. The error is written with
+    /// different decimals and the example number is seen to follow them.
     #[test]
     fn an_unreadable_number_shows_how_to_write_it() {
         let text = |decimals, messages: Messages, locale| {
@@ -1088,6 +1184,11 @@ mod tests {
         assert!(text(18, Messages::ARABIC, Locale::ARABIC).contains("1,234.5"));
     }
 
+    /// Uygulama hazır cümleyi değiştirebilmeli, kendi hatasına yanlış bir hazır cümle çıkmamalı.
+    /// Bir cümle değiştirilir, uygulamanın kendi kodu ve hazır olmayan bir dil sorulur.
+    /// An app must be able to change a ready sentence, and its own error must not get a wrong ready
+    /// one. A sentence is changed, and a code of the app and a language that is not ready are asked
+    /// for.
     #[test]
     fn an_app_changes_a_sentence_and_keeps_its_own_codes() {
         let own = Messages {

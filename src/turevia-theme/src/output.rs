@@ -7,8 +7,9 @@
 use std::fmt::Write;
 
 use crate::{
-    ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS, SERIES, SeriesColor, Theme,
-    size, theme::SCENE_COVER,
+    Bar, ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS, SERIES, SeriesColor,
+    Theme, size,
+    theme::{BAR_GLOW, BAR_TINT, SCENE_COVER},
 };
 
 /// Web'in değişkenleri. Tema `data-theme`, görünüm `data-look` özelliğinden okunur.
@@ -41,6 +42,8 @@ pub fn css(themes: &[Theme]) -> String {
         ("glass-cover", GLASS_COVER),
         ("hover", HOVER),
         ("press", PRESS),
+        ("bar-light", BAR_GLOW),
+        ("bar-tint", BAR_TINT),
     ] {
         let _ = write!(out, "--tv-{name}:{}%;", (share * 100.0).round());
     }
@@ -63,20 +66,18 @@ pub fn css(themes: &[Theme]) -> String {
         let (light, dark) = (theme.motif(false), theme.motif(true));
         let _ = write!(out, "--tv-motif:light-dark({light},{dark});");
         let _ = write!(out, "--tv-motifs:{};", motifs(theme.motifs));
-        if let Some(scene) = theme.scene {
-            let _ = write!(out, "--tv-scene:{};", drawing(scene));
+        let picture = |svg: Option<&str>| svg.map_or("none".to_owned(), drawing);
+        let _ = write!(out, "--tv-scene:{};", picture(theme.scene));
+        let Bar { light, dark, .. } = theme.bar;
+        for (name, light, dark) in [
+            ("start", light.start, dark.start),
+            ("middle", light.middle, dark.middle),
+            ("end", light.end, dark.end),
+        ] {
+            let _ = write!(out, "--tv-bar-{name}:light-dark({light},{dark});");
         }
-        let header = match theme.id {
-            "turevia" => Some(include_str!("../scenes/turevia-bar.svg")),
-            "spring" => Some(include_str!("../scenes/spring-branch.svg")),
-            "summer" => Some(include_str!("../scenes/summer-bar.svg")),
-            "autumn" => Some(include_str!("../scenes/autumn-bar.svg")),
-            "winter" => Some(include_str!("../scenes/winter-bar.svg")),
-            _ => None,
-        };
-        if let Some(header) = header {
-            let _ = write!(out, "--bar-art:{};", drawing(header));
-        }
+        let _ = write!(out, "--tv-bar-glow:{};", theme.bar.glow);
+        let _ = write!(out, "--tv-bar-picture:{};", picture(theme.bar.picture));
         let (light, dark) = (theme.scroll(false), theme.scroll(true));
         let _ = write!(out, "--tv-scroll:light-dark({light},{dark});");
         out.push_str("}\n");
@@ -472,6 +473,30 @@ mod tests {
         assert!(swift.contains("onAccent: tone(0x010203)"));
         assert!(swift.contains("case .primary: return colors.onAccent"));
         assert!(swift.contains("case .quiet: return nil"));
+    }
+
+    /// Hazır temadan türetilen tema kendi üst çubuğunu taşımalı, vermediği çizimi de ilk yazılan
+    /// temadan almamalı; yoksa uygulamanın sayfasında başka temanın resmi görünür. Çubuğun rengi
+    /// değiştirilir, çizimler kaldırılır ve temanın kendi satırına bakılır.
+    /// A theme derived from a ready one must carry its own top bar, and must not take a drawing it
+    /// does not give from the theme written first; otherwise the picture of another theme is seen on
+    /// the page of the app. The color of the bar is changed, the drawings are removed and the own
+    /// line of the theme is looked at.
+    #[test]
+    fn an_added_theme_has_its_own_bar_and_no_borrowed_drawing() {
+        let mut own = Theme::SPRING;
+        own.id = "shop";
+        own.scene = None;
+        own.bar.picture = None;
+        own.bar.light.middle = Color::hex("#123456");
+        let css = css(&[Theme::TUREVIA, own]);
+        let line = css
+            .lines()
+            .find(|line| line.starts_with("[data-theme=\"shop\"]"))
+            .unwrap();
+        let dark = own.bar.dark.middle;
+        assert!(line.contains(&format!("--tv-bar-middle:light-dark(#123456,{dark});")));
+        assert!(line.contains("--tv-scene:none;") && line.contains("--tv-bar-picture:none;"));
     }
 
     /// Temanın adı sayfanın stiline yazıldığından araya kural sokmamalı. Adına tırnak ve ayraç

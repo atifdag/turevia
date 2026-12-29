@@ -42,7 +42,9 @@ Grafik serilerinin sekiz rengi bütün temalarda aynıdır ve sırası değişme
 
 Cam pencere zemininde, çerçevesinde ve web'deki gezinme menüsünde kullanılır. Saydamlık azaltıldığında veya cam desteği olmadığında zemin opak çizilir.
 
-Web'de uygulama, giriş ve tanıtım çubukları aynı tema renklerini taşır. Geniş ekranda uygulama adının yanında temaya ait çizim görünür. Turevia'da dalgalar, Bahar'da kiraz dalı, Yaz'da güneş ve deniz, Güz'de yapraklar, Kış'ta kar kristalleri kullanılır. Uygulama çubuğunda komut araması dar ekranda simgeye dönüşür.
+## Üst çubuk
+
+Web'de uygulama, giriş ve tanıtım çubukları aynı tema renklerini taşır. Renkleri ve çizimi temanın `bar` alanındadır; hazır temadan türetilen tema onlarla başlar, istediğini değiştirir. Yazısı ve simgeleri iki görünümde de beyazdır; ışığın ve düğme zemininin altında en az 4,5'e 1 karşıtlık verir, `check` bunu da denetler. Geniş ekranda uygulama adının yanında temaya ait çizim görünür. Turevia'da dalgalar, Bahar'da kiraz dalı, Yaz'da güneş ve deniz, Güz'de yapraklar, Kış'ta kar kristalleri kullanılır. Uygulama çubuğunda komut araması dar ekranda simgeye dönüşür.
 
 ## Gölge
 

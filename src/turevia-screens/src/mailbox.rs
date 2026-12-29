@@ -178,6 +178,10 @@ impl MailAct {
 mod tests {
     use super::*;
 
+    /// Yanlışlıkla silinen ileti geri alınabilmeli, ikinci silmede ise gerçekten gitmeli. Bir ileti
+    /// açılır, yıldızlanır ve iki kez silinir.
+    /// A message deleted by mistake must be recoverable, and gone for good on the second time. A
+    /// message is opened, starred and deleted twice.
     #[test]
     fn deleting_twice_removes_it() {
         let mut mails = vec![Mail {
@@ -200,6 +204,10 @@ mod tests {
         assert!(mails.is_empty());
     }
 
+    /// Okunmamışlar süzülürken okunan ileti açıkken listeden düşmemeli. Üç ileti klasör, okunmamış
+    /// ve arama süzgeçlerinden geçirilir.
+    /// While unread messages are filtered, the one being read must not drop from the list. Three
+    /// messages go through the folder, unread and search filters.
     #[test]
     fn list_is_filtered_and_the_open_one_stays() {
         let mail = |id: &str, folder, unread, starred| Mail {

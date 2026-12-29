@@ -38,6 +38,18 @@ let weeks = agenda.weeks(&events, 3);
 
 Kayıtlar günlere bölünür; yeni gün ve gün içindeki yeni kayıt üsttedir.
 
+## Onay akışı
+
+Belge, noktalardan sırayla geçer. Noktanın türü onay, imza, inceleme veya bilgilendirmedir.
+
+- Noktada birkaç kişi varsa birinin yanıtı yeter; istenirse hepsi beklenir. Orada adı olmayan kimse yanıt veremez.
+- Reddedilen belge, seçilmiş önceki bir noktaya, seçilmemişse hazırlayana döner. Döndüğü yerden sonraki yanıtlar yeniden alınır.
+- Bilgilendirme noktası yanıt beklemez; belge kendiliğinden sonrakine geçer.
+- Kişisi olmayan noktası bulunan akış başlatılamaz.
+- Geçilen nokta değişmez. Belgenin bulunduğu nokta düzenlenir, taşınmaz ve silinmez. Yeni nokta ondan sonraya eklenir. Biten akış değişmez.
+- Nokta taşınınca veya silinince, artık önde olmayan dönüş yeri hazırlayana çevrilir.
+- Ctrl veya Cmd ile yukarı ve aşağı ok noktayı taşır; oklar tek başına noktalar arasında gezer.
+
 ## Sohbet
 
 - Aynı kişinin aynı gün art arda yazdıkları tek adın altında toplanır.

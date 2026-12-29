@@ -160,6 +160,11 @@ mod tests {
         }
     }
 
+    /// Her iletide ad ve gün yinelenirse yazışma okunmaz. Aynı kişinin ardışık, başka kişinin ve
+    /// ertesi günün iletileri verilir; kümelere ve gün başlıklarına bakılır.
+    /// If the name and day are repeated on every message, a chat is hard to read. Messages in a row
+    /// from one person, from another and from the next day are given; the groups and day headings
+    /// are checked.
     #[test]
     fn messages_are_grouped_by_writer_and_day() {
         let chat = chat(
@@ -179,6 +184,10 @@ mod tests {
         assert_eq!(days, [true, false, true]);
     }
 
+    /// Okunmamışlar süzülürken açılan yazışma okundu diye elin altından kaybolmamalı. Süzgeç
+    /// açılır, okunmuş bir yazışma seçilir ve arama yapılır.
+    /// While unread chats are filtered, the opened one must not vanish because it was read. The
+    /// filter is turned on, a read chat is opened and a search is made.
     #[test]
     fn open_chat_stays_in_the_unread_list() {
         let chats = [

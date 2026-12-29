@@ -27,7 +27,7 @@ pub use button::{ButtonColors, ButtonKind, HOVER, PRESS};
 pub use color::Color;
 pub use icon::Icon;
 pub use series::{SERIES, SeriesColor};
-pub use theme::{Colors, GLASS_COVER, Look, Theme, Unreadable};
+pub use theme::{Bar, BarColors, Colors, GLASS_COVER, Look, Theme, Unreadable};
 pub use tone::Tone;
 
 /// Bahar temasının zemin fotoğrafı, WebP biçiminde. Sayfaya [`output::picture`] ile konur.

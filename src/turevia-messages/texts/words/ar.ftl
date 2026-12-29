@@ -201,3 +201,34 @@ comment_count = التعليقات: { $count }
 show_more = عرض المزيد
 changed_from = القيمة السابقة
 changed_to = القيمة الجديدة
+step_approve = موافقة
+step_sign = توقيع
+step_review = مراجعة
+step_inform = إشعار
+flow_start = البداية
+flow_end = النهاية
+flow_add = أضف خطوة هنا
+flow_pick = اختر خطوة لتعديلها.
+flow_edit = تعديل الخطوة
+flow_locked = لا يمكن تغيير خطوة تم اجتيازها.
+flow_done = تم
+flow_current = هنا الآن
+flow_waiting = في الانتظار
+flow_name = اسم الخطوة
+flow_kind = النوع
+flow_people = الأشخاص
+flow_no_people = لم يُختر أحد
+flow_answer = من يجب أن يرد؟
+flow_anyone = يكفي واحد
+flow_everyone = الجميع
+flow_days = المهلة
+day_unit = يوم
+day_count = { $count ->
+    [one] يوم واحد
+    [two] يومان
+    [few] { $count } أيام
+   *[other] { $count } يومًا
+}
+flow_back = عند الرفض
+flow_author = يعود إلى المُعِد
+flow_back_to = عند الرفض: { $name }
