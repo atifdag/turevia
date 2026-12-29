@@ -447,6 +447,7 @@ pub fn CalendarButton(
                 }}
             </div>
         }
+        .into_any()
     };
     view! {
         <span
@@ -480,6 +481,7 @@ pub fn CalendarButton(
             </Popup>
         </span>
     }
+    .into_any()
 }
 
 #[cfg(test)]

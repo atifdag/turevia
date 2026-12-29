@@ -1,40 +1,10 @@
 // Örnek uygulamayı gerçek tarayıcılarda baştan sona sınar.
 // Tests the example app from end to end in real browsers.
 
-import { test as base, expect } from "playwright/test";
-
-// Her test, tarayıcının konsolu temizse geçer.
-// Every test passes only if the browser's console is clean.
-const test = base.extend({
-  page: async ({ page }, use) => {
-    const problems = [];
-    page.on("pageerror", (error) => problems.push(String(error)));
-    page.on("console", (line) => {
-      if (["error", "warning", "assert"].includes(line.type())) problems.push(line.text());
-    });
-    await use(page);
-    expect(problems).toEqual([]);
-  },
-});
-
-const pressed = async (page) => Number((await page.locator("#count").textContent()).match(/\d+/)[0]);
-
-const open = async (page, address) => {
-  await page.goto(address);
-  // Betik çalışınca düğme saymaya başlar; sayaç sınamadan önce sıfıra yakın bir sayıdır.
-  // Once the script runs, the button starts counting; before the test the counter is a number close
-  // to zero.
-  await expect(async () => {
-    await page.locator(".tv-button").nth(1).dispatchEvent("click", {}, { timeout: 500 });
-    expect(await pressed(page)).toBeGreaterThan(0);
-  }).toPass({ intervals: [100], timeout: 20_000 });
-};
+import { expect, focused, language, open, pressed, root, test } from "./page.js";
 
 const box = (page, name) => page.locator(`#job-${name}`);
 const note = (page, name) => page.locator(`#job-${name}-note`);
-const focused = (page) => page.locator("*:focus");
-const root = (page) => page.locator(".tv-root");
-const language = (page, name) => page.getByRole("radio", { name, exact: true });
 
 // Formdaki kutuya odaklanır ve harfleri tek tek yazar.
 // Focuses the box in the form and types the letters one by one.

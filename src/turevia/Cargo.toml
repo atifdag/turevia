@@ -11,16 +11,18 @@ repository.workspace = true
 
 [features]
 default = []
+data = ["locale", "dep:turevia-data"]
 desktop = ["messages", "theme", "dep:turevia-desktop"]
 fonts = ["dep:turevia-fonts"]
 form = ["validation", "dep:turevia-form"]
 locale = ["dep:turevia-locale"]
 validation = ["locale", "dep:turevia-validation"]
-web = ["form", "messages", "theme", "dep:turevia-web"]
+web = ["data", "form", "messages", "theme", "dep:turevia-web"]
 messages = ["validation", "dep:turevia-messages"]
 theme = ["dep:turevia-theme"]
 
 [dependencies]
+turevia-data = { workspace = true, optional = true }
 turevia-desktop = { workspace = true, optional = true }
 turevia-fonts = { workspace = true, optional = true }
 turevia-form = { workspace = true, optional = true }

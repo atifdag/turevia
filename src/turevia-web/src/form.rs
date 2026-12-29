@@ -124,6 +124,10 @@ pub fn FormField(
     /// Its label.
     #[prop(into)]
     label: Signal<String>,
+    /// Zorunlu değilse etiketinde “isteğe bağlı” yazsın mı?
+    /// If it is not required, should “optional” be written in its label?
+    #[prop(default = true)]
+    marked: bool,
     /// Bütün satırı kaplasın mı? Verilmezse uzun metin, dosya ve çoklu seçim kaplar.
     /// Should it take the whole row? If it is not given, long text, files and multiple choice do.
     #[prop(optional)]
@@ -195,7 +199,7 @@ pub fn FormField(
     let autocomplete =
         MaybeProp::derive(move || autocomplete.get().or_else(|| usual.map(str::to_owned)));
     let days = kind.days();
-    let required = (!matches!(kind, Kind::Slider(_))).then_some(is_required);
+    let required = (marked && !matches!(kind, Kind::Slider(_))).then_some(is_required);
     let wide = wide.unwrap_or(matches!(
         kind,
         Kind::LongText(_) | Kind::Files(..) | Kind::Choices(_)
@@ -343,6 +347,7 @@ pub fn FormField(
             </FieldFrame>
         </div>
     }
+    .into_any()
 }
 
 /// Odak, olayı dinleyen öğenin dışından mı geldi?

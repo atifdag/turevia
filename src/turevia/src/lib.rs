@@ -1,6 +1,9 @@
 //! Turevia'nın giriş paketi. Yalnız seçilen özelliklerin paketleri kurulur.
 //! The entry package of Turevia. Only the packages of the chosen features are installed.
 
+#[cfg(feature = "data")]
+#[doc(inline)]
+pub use turevia_data as data;
 #[cfg(feature = "desktop")]
 #[doc(inline)]
 pub use turevia_desktop as desktop;

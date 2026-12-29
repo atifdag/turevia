@@ -59,6 +59,12 @@ icons! {
     /// Ekleme.
     /// Adding.
     Add "add" "M12 5v14M5 12h14",
+    /// Küçükten büyüğe sıralı.
+    /// Sorted ascending.
+    ArrowUp "arrow-up" "M12 19V5M6.5 10.5L12 5l5.5 5.5",
+    /// Büyükten küçüğe sıralı.
+    /// Sorted descending.
+    ArrowDown "arrow-down" "M12 5v14M6.5 13.5L12 19l5.5-5.5",
     /// Takvim.
     /// Calendar.
     Calendar "calendar" "M5.5 6h13a1 1 0 0 1 1 1v11.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4.5 10.5h15M8.5 3.8V8M15.5 3.8V8",
@@ -83,6 +89,9 @@ icons! {
     /// Kapatma.
     /// Closing.
     Close "close" "M6 6l12 12M18 6L6 18",
+    /// Tablonun sütunları.
+    /// The columns of a table.
+    Columns "columns" "M5.5 5h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9.5 5v14M14.5 5v14",
     /// Kopyalama.
     /// Copying.
     Copy "copy" "M10 9h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM5.5 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.5",
@@ -104,6 +113,9 @@ icons! {
     /// Filtre.
     /// Filter.
     Filter "filter" "M4.5 7h15M7.5 12h9M10.5 17h3",
+    /// İlk sayfa.
+    /// First page.
+    First "first" "M17 6l-6 6 6 6M7 6v12",
     /// Klasör.
     /// Folder.
     Folder "folder" "M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2.2 2.5h8.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z",
@@ -119,6 +131,9 @@ icons! {
     /// Bilgi.
     /// Information.
     Info "info" circled!("M12 11.2v5M12 8h.01"),
+    /// Son sayfa.
+    /// Last page.
+    Last "last" "M7 6l6 6-6 6M17 6v12",
     /// Menü.
     /// Menu.
     Menu "menu" "M4.5 7h15M4.5 12h15M4.5 17h15",
@@ -152,6 +167,9 @@ icons! {
     /// Olumlu sonuç.
     /// Successful result.
     Success "success" circled!("M8.3 12.3l2.6 2.6 4.9-5.3"),
+    /// Sıralama.
+    /// Sorting.
+    Sort "sort" "M8 19V5M4.5 8.5L8 5l3.5 3.5M16 5v14M12.5 15.5L16 19l3.5-3.5",
     /// Açık görünüm.
     /// Light look.
     Sun "sun" "M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1",
@@ -171,7 +189,10 @@ impl Icon {
     /// Does it turn in a right-to-left language?
     #[must_use]
     pub const fn turns(self) -> bool {
-        matches!(self, Self::ChevronStart | Self::ChevronEnd)
+        matches!(
+            self,
+            Self::ChevronStart | Self::ChevronEnd | Self::First | Self::Last
+        )
     }
 
     /// Simgenin SVG dosyası. Rengini bulunduğu yazıdan alır.

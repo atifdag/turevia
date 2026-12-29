@@ -1,5 +1,5 @@
-//! Dillerin yazım alışkanlıkları: yön, sayı ve tarih yazımı, arama.
-//! The writing habits of languages: direction, numbers and dates, and search.
+//! Dillerin yazım alışkanlıkları: yön, sayı ve tarih yazımı, arama ve sıralama.
+//! The writing habits of languages: direction, numbers and dates, search and sorting.
 //!
 //! ```
 //! use turevia_locale::{Date, Locale};
@@ -15,6 +15,7 @@ pub mod letters;
 mod locale;
 mod number;
 pub mod search;
+mod sort;
 mod texts;
 mod time;
 
@@ -22,6 +23,7 @@ pub use date::{Date, DateOrder, DateStyle, ParseDateError, Weekday};
 pub use fill::{Plurals, Value, fill};
 pub use locale::{Direction, Locale};
 pub use number::{Amount, Currency, NumberStyle};
+pub use sort::SortKey;
 pub use texts::Texts;
 #[doc(hidden)]
 pub use texts::{check_known, find_text, read_texts, text_or};

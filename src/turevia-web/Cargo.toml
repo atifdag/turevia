@@ -12,6 +12,7 @@ repository.workspace = true
 [dependencies]
 js-sys.workspace = true
 leptos.workspace = true
+turevia-data.workspace = true
 turevia-form.workspace = true
 turevia-locale.workspace = true
 turevia-messages.workspace = true
@@ -21,7 +22,7 @@ web-sys = { workspace = true, features = [
     "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "File", "FileList", "FocusEvent",
     "HtmlCollection", "HtmlDialogElement", "HtmlElement", "HtmlInputElement", "HtmlOptionElement", "HtmlSelectElement",
     "HtmlTextAreaElement", "InputEvent", "KeyboardEvent", "Navigator", "PointerEvent",
-    "ScrollIntoViewOptions", "ScrollLogicalPosition", "Window",
+    "ScrollIntoViewOptions", "ScrollLogicalPosition", "Storage", "Window",
 ] }
 
 [dev-dependencies]

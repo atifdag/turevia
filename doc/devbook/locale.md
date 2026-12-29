@@ -26,6 +26,10 @@
 - Arama büyük ve küçük harfi ayırmaz; I, ı, İ ve i aynı sayılır. “yildiz” yazan “Yıldız”ı bulur. Boş arama hiçbir şey bulmaz.
 - Paket bugünün tarihini kendisi okumaz, uygulama verir.
 
+## Sıralama
+
+Metin, seçili dilin `alphabet` değerindeki harf sırasıyla dizilir: Türkçede “ç” “c” ile “d”nin, “ı” “h” ile “i”nin arasında durur. Büyük ve küçük harf sırayı değiştirmez. Alfabede olmayan işaretli harf işaretsiz gibi dizilir: İngilizcede “ç” “c” sayılır. Rakam ve işaretler harflerden önce, başka yazının harfleri dilin kendi harflerinden sonra gelir.
+
 ## Çeviri dosyaları
 
 Ekranda görünen veya ekran okuyucuda okunan yazılar kodda değil, dil başına bir dosyada durur: `tr.ftl`, `en.ftl`, `ar.ftl`. Dosya Fluent biçimindedir: `save = Kaydet`. Değişen yer `{ $limit }` ile yazılır; sayıya göre değişen yazı `one`, `few`, `other` gibi biçimlerini yan yana verir. Fluent'in öteki özellikleri kullanılmaz, kullanan yazı derlemeyi durdurur.

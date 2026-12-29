@@ -83,6 +83,9 @@ pub struct Locale {
     /// Sayıya göre değişen biçimler.
     /// The forms that change with the number.
     pub plurals: Plurals,
+    /// Alfabenin küçük harfleri, sözlük sırasıyla. Metinler buna göre sıralanır.
+    /// The lowercase letters of the alphabet in dictionary order. Texts are sorted by it.
+    pub alphabet: &'static str,
 }
 
 impl Locale {
@@ -166,6 +169,7 @@ impl Locale {
         },
         week_start: Weekday::Monday,
         plurals: Plurals::One,
+        alphabet: "abcçdefgğhıijklmnoöpqrsştuüvwxyz",
     };
 
     /// İngilizce: `1,234.50` ve `12/25/2026`.
@@ -187,6 +191,7 @@ impl Locale {
         },
         week_start: Weekday::Sunday,
         plurals: Plurals::One,
+        alphabet: "abcdefghijklmnopqrstuvwxyz",
     };
 
     /// Arapça: `1,234.50` ve `25/12/2026`.
@@ -205,5 +210,6 @@ impl Locale {
         },
         week_start: Weekday::Saturday,
         plurals: Plurals::Arabic,
+        alphabet: "ءابتثجحخدذرزسشصضطظعغفقكلمنهوي",
     };
 }

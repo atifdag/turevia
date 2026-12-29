@@ -93,6 +93,15 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Hesap tablosu | Her yerde; telefonda bir seferde tek hücre düzenlenir |
 | Excel ve PDF dosyasına aktarma | Her yerde |
 
+| Parça | Davranışı |
+| --- | --- |
+| Tablo | Sütunları, sıralaması, sayfaları ve seçimi [veri davranışına](data.md#tablo) uyar. Metin başa, sayı sona yaslanır. Sığmayan yazı üç noktayla kısalır, tamamı ipucunda okunur. Tablo sığmazsa kendi içinde yana kayar. Seçilen satır, renginden başka kenarındaki çizgiyle de belli olur. Satırın düğmeleri fareyle üstüne gelince veya odak satırdayken görünür, dokunmatik ekranda hep görünür. |
+| Tablonun üst şeridi | Başında seçilenlerin sayısı ve seçimi bırakma düğmesi, sonunda sütun ve sıralama menüleri ile uygulamanın düğmeleri durur. |
+| Sütun genişliği | Başlığın sonundaki tutamaçla değişir: sürüklenir veya odaktayken sağ ve sol okla ayarlanır; çift tıklama ve Enter ilk genişliğe döndürür. |
+| Satır taşıma | Satır başındaki tutamaçla sürüklenir, odaktayken yukarı ve aşağı okla yürür. Tablo sıralıyken taşınmaz. |
+| Filtre çubuğu | Arama kutusu ve “Filtre ekle” düğmesi durur. Seçilen filtre “Şehir: Konya” gibi bir etiket olur; basınca değerleri açılır, çarpısı filtreyi kaldırır, “Temizle” aramayı ve hepsini kaldırır. |
+| Bekleme ve boş tablo | Kayıtlar ilk kez beklenirken taslak, yenilenirken üstte yürüyen çizgi görünür; 0,3 saniyeden kısa bekleyiş ekranı oynatmaz. Sonuç yoksa bunu söyler ve “Temizle” düğmesini gösterir. |
+
 ### Uygulama çerçevesi
 
 | Parça | Bulunduğu yer |
@@ -153,7 +162,7 @@ Alan çerçevesi ve kutular tek başına da kullanılır. Forma bağlı alan, [a
 | Seçim listesi | Kapalıyken seçileni, seçim yoksa “Seçin” yazar. |
 | Aranan liste | Yazınca daralır. Çoklu seçimde liste açık kalır; seçilenler kutunun altında durur ve tek tek veya “Temizle” ile hep birlikte kaldırılır. Listenin altındaki “Tümünü seç” görünen seçenekleri ekler. Sonuç yoksa bunu söyler. |
 | İki liste arasında taşıma | Seçenekler ve seçilenler ayrı karttadır. Her kartta arama kutusu, hepsini işaretleyen kutu ve işaretli sayısı bulunur. İşaretlenenler ortadaki düğmelerle, çift tıklayarak veya sürükleyerek taşınır; seçilenlerin sırası yukarı ve aşağı düğmesiyle de değişir. |
-| Açılan pencere | Takvim, saat ve seçenek listesi kutunun altında, yer yoksa üstünde açılır; içinde durduğu kart veya pencere onu kesmez. |
+| Açılan pencere | Takvim, saat, seçenek listesi ve düğmenin küçük penceresi kutunun altında, yer yoksa üstünde açılır; içinde durduğu kart veya pencere onu kesmez. |
 | Sürgü | Değeri yanında yazar. |
 | Renk seçici | Kutunun başında rengin örneği, sonunda seçme düğmesi durur; renk yazılarak da değiştirilir. Renk yazılmamışsa örnek görünmez. |
 | Dosya seçme | Düğmeyle seçilir; bilgisayarda ve web'de alana da bırakılır, dosya üstündeyken alan belirginleşir. Her dosyanın adı, boyutu ve durumu yazar; dosya kaldırılır, gönderilemeyen yeniden denenir. |

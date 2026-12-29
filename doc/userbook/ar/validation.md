@@ -156,6 +156,7 @@ const GERMAN: Locale = Locale {
     times: TimeStyle { separator: ':', halves: None },
     week_start: Weekday::Monday,
     plurals: Plurals::One,
+    alphabet: Locale::ENGLISH.alphabet,
 };
 const MESSAGES: Messages = Messages {
     required: "Bitte ausfüllen.",

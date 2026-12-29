@@ -26,6 +26,7 @@ const GERMAN: Locale = Locale {
     },
     week_start: Weekday::Monday,
     plurals: Plurals::One,
+    alphabet: Locale::ENGLISH.alphabet,
 };
 
 #[test]

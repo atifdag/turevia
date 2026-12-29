@@ -334,6 +334,60 @@ turevia_locale::texts! {
         /// `{ $value }` yüzdesi.
         /// The percentage `{ $value }`.
         percent,
+        /// Tablonun sütun ayarları.
+        /// The column settings of a table.
+        columns,
+        /// Gizlenemeyen sütun; `{ $name }` adıdır.
+        /// The column that cannot be hidden; `{ $name }` is its name.
+        always_shown,
+        /// Sütun genişliği tutamacı; `{ $name }` sütunun adıdır.
+        /// The handle for the width of a column; `{ $name }` is the name of the column.
+        column_width,
+        /// Filtre ekleme.
+        /// Adding a filter.
+        add_filter,
+        /// Sayı filtresinin alt sınırı.
+        /// The lower limit of a number filter.
+        at_least,
+        /// Sayı filtresinin üst sınırı.
+        /// The upper limit of a number filter.
+        at_most,
+        /// Tarih filtresinin ilk günü.
+        /// The first day of a date filter.
+        first_day,
+        /// Tarih filtresinin son günü.
+        /// The last day of a date filter.
+        last_day,
+        /// Seçilen satır sayısı; `{ $count }` sayıdır.
+        /// The number of chosen rows; `{ $count }` is the number.
+        picked,
+        /// Açık sayfanın bütün satırlarını seçme.
+        /// Choosing all rows of the open page.
+        pick_page,
+        /// Bir satırı seçme; `{ $name }` satırın adıdır.
+        /// Choosing a row; `{ $name }` is the name of the row.
+        pick_row,
+        /// Bir satırı taşıma tutamacı; `{ $name }` satırın adıdır.
+        /// The handle for moving a row; `{ $name }` is the name of the row.
+        move_row,
+        /// Tabloda kayıt yok.
+        /// There is no record in the table.
+        no_records,
+        /// Sayfadaki satır sayısı.
+        /// The number of rows on a page.
+        rows_per_page,
+        /// İlk sayfa.
+        /// The first page.
+        first_page,
+        /// Önceki sayfa.
+        /// The previous page.
+        previous_page,
+        /// Sonraki sayfa.
+        /// The next page.
+        next_page,
+        /// Son sayfa.
+        /// The last page.
+        last_page,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

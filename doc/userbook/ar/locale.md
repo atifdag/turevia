@@ -101,6 +101,7 @@ const GERMAN: Locale = Locale {
     id: "de",
     numbers: NumberStyle { decimal: ',', group: '.' },
     plurals: Plurals::One,
+    alphabet: Locale::ENGLISH.alphabet,
     ..Locale::TURKISH
 };
 

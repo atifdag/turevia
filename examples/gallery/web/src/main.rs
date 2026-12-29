@@ -3,6 +3,8 @@
 //! The web version of the example app. Built with the `ssr` feature, it writes the page for the
 //! given choices and the browser's language list.
 
+mod data;
+
 use std::time::Duration;
 
 use gallery_common::{
@@ -133,6 +135,7 @@ fn Gallery(first: Choices) -> impl IntoView {
                 <Buttons />
                 <Feedback />
                 <SampleForm />
+                <data::Customers />
                 <Card>
                     <div class="stack">
                         <h2>{text(|t: &GalleryTexts| t.icons)}</h2>

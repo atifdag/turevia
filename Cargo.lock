@@ -1717,6 +1717,7 @@ dependencies = [
 name = "gallery-common"
 version = "0.1.0"
 dependencies = [
+ "turevia-data",
  "turevia-form",
  "turevia-locale",
  "turevia-messages",
@@ -4777,6 +4778,7 @@ dependencies = [
 name = "turevia"
 version = "0.1.0"
 dependencies = [
+ "turevia-data",
  "turevia-desktop",
  "turevia-fonts",
  "turevia-form",
@@ -4794,6 +4796,13 @@ dependencies = [
  "iced",
  "leptos",
  "turevia",
+]
+
+[[package]]
+name = "turevia-data"
+version = "0.1.0"
+dependencies = [
+ "turevia-locale",
 ]
 
 [[package]]
@@ -4885,6 +4894,7 @@ version = "0.1.0"
 dependencies = [
  "js-sys",
  "leptos",
+ "turevia-data",
  "turevia-form",
  "turevia-locale",
  "turevia-messages",

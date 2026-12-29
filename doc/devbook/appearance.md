@@ -57,7 +57,7 @@ Yazı tipini tema seçer. Dosyalar `turevia-fonts` ile normal ve yarı kalın h�
 
 ## Simgeler
 
-Simge 24 birimlik kareye 1,75 kalınlıkta, yuvarlak uçlu çizgiyle çizilir ve bulunduğu yazının rengini alır. Betik, dış bağlantı ve sabit renk içermez. Adı yönü değil anlamı söyler: `chevron-start`, `chevron-end`. Sağdan sola dilde yalnız bu iki simge döner.
+Simge 24 birimlik kareye 1,75 kalınlıkta, yuvarlak uçlu çizgiyle çizilir ve bulunduğu yazının rengini alır. Betik, dış bağlantı ve sabit renk içermez. Adı yönü değil anlamı söyler: `chevron-start`, `chevron-end`. Sağdan sola dilde yalnız bu ikisi ile `first` ve `last` döner.
 
 ## Sistem ayarları
 

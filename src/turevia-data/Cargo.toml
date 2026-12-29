@@ -1,0 +1,16 @@
+[package]
+name = "turevia-data"
+description = "Tablonun süzülmesini, sıralanmasını, seçimini ve sayfalarını yöneten, ekran bilmeyen davranış"
+keywords = ["table", "data", "ui", "sorting", "pagination"]
+categories = ["gui"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+turevia-locale.workspace = true
+
+[lints]
+workspace = true

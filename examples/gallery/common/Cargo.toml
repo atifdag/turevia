@@ -7,6 +7,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+turevia-data.workspace = true
 turevia-form.workspace = true
 turevia-locale.workspace = true
 turevia-messages.workspace = true

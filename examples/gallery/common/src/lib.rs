@@ -2,8 +2,10 @@
 //! The part of the example app shared by every platform: the user's choices and the texts in three
 //! languages.
 
+mod data;
 mod form;
 
+pub use data::*;
 pub use form::*;
 
 use turevia_locale::Locale;
@@ -144,6 +146,21 @@ turevia_locale::texts! {
         messages,
         no_messages,
         no_messages_help,
+        customers,
+        add_customer,
+        orders,
+        total,
+        joined,
+        state,
+        active,
+        passive,
+        ankara,
+        bursa,
+        edirne,
+        izmir,
+        konya,
+        mersin,
+        opened,
     }
     "tr" = "texts/tr.ftl",
     "en" = "texts/en.ftl",
