@@ -105,6 +105,7 @@ fn Tools() -> impl IntoView {
 ```
 
 - One option of `Segments` is always selected. `name` must be unique on the page. The arrow keys change the selection, and swap direction in right-to-left languages.
+- The optional `icon` puts an icon in front of the text of an option: `icon=|folder| Icon::Folder`.
 - The `label` of an `IconButton` is not visible, but screen readers read it and the tooltip shows it.
 - `Tooltip` adds a tooltip to your own element. The element must be reachable with the keyboard. Do not put information people must know only in a tooltip.
 

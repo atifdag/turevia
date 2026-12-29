@@ -7,7 +7,7 @@ use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use turevia_messages::Words;
 use turevia_shell::{Menu, MenuKey, Shortcut};
-use turevia_theme::{ButtonKind, Icon};
+use turevia_theme::{ButtonKind, Icon, Theme};
 use web_sys::{Element, HtmlElement};
 
 use crate::popup::{Popup, focus_first, focus_soon};
@@ -30,6 +30,7 @@ use crate::{Button, IconButton, IconView, text};
 pub struct MenuItem {
     label: String,
     icon: Option<Icon>,
+    swatch: Option<Theme>,
     shortcut: Option<Shortcut>,
     checked: Option<bool>,
     danger: bool,
@@ -46,6 +47,7 @@ impl MenuItem {
         Self {
             label: label.into(),
             icon: None,
+            swatch: None,
             shortcut: None,
             checked: None,
             danger: false,
@@ -63,6 +65,14 @@ impl MenuItem {
         self
     }
 
+    /// Başında, simgenin yerinde temanın renk noktası.
+    /// The color dot of the theme at its start, in place of the icon.
+    #[must_use]
+    pub const fn swatch(mut self, theme: Theme) -> Self {
+        self.swatch = Some(theme);
+        self
+    }
+
     /// Sonunda yazan kısayol. Kısayolu çalıştırmak için `use_shortcuts` da çağrılır.
     /// The shortcut written at its end. To make the shortcut work `use_shortcuts` is called too.
     #[must_use]
@@ -71,8 +81,8 @@ impl MenuItem {
         self
     }
 
-    /// Biri seçili olan satırlardan; seçiliyse işaretli görünür.
-    /// One of the rows of which one is chosen; it is marked if it is the chosen one.
+    /// Biri seçili olan satırlardan; seçiliyse sonunda işaret durur.
+    /// One of the rows of which one is chosen; if it is the chosen one, it has a mark at its end.
     #[must_use]
     pub const fn checked(mut self, checked: bool) -> Self {
         self.checked = Some(checked);
@@ -189,10 +199,16 @@ fn MenuList(
             "menuitem"
         };
         let checked = item.checked.map(|on| if on { "true" } else { "false" });
-        let icon = match item.checked {
-            Some(true) => Some(Icon::Check),
-            _ => item.icon,
+        let front = match (item.swatch, item.icon) {
+            (Some(theme), _) => {
+                let (light, dark) = (theme.light.accent, theme.dark.accent);
+                let color = format!("background: light-dark({light}, {dark})");
+                view! { <span class="tv-swatch" style=color></span> }.into_any()
+            }
+            (None, Some(icon)) => view! { <IconView icon /> }.into_any(),
+            (None, None) => view! { <span class="tv-icon"></span> }.into_any(),
         };
+        let mark = (item.checked == Some(true)).then(|| view! { <IconView icon=Icon::Check /> });
         let shortcut = item.shortcut.map(|shortcut| {
             view! { <kbd dir="ltr">{shortcut.label(apple)}</kbd> }
         });
@@ -216,19 +232,16 @@ fn MenuList(
                     run.run(());
                 }
             >
-                {icon
-                    .map_or_else(
-                        || view! { <span class="tv-icon"></span> }.into_any(),
-                        |icon| view! { <IconView icon /> }.into_any(),
-                    )}
+                {front}
                 <span class="tv-row-text" dir="auto">{item.label}</span>
                 {shortcut}
+                {mark}
             </button>
         }
     };
     let bare = items
         .iter()
-        .all(|item| item.icon.is_none() && item.checked.is_none());
+        .all(|item| item.icon.is_none() && item.swatch.is_none());
     view! {
         <div
             node_ref=node
@@ -251,6 +264,10 @@ pub fn MenuButton(
     /// Its text, or its name if only an icon or a picture is seen.
     #[prop(into)]
     label: Signal<String>,
+    /// Düğmede adının yerine görünen yazı; adı bu yazıyı da içermelidir.
+    /// The text seen on the button instead of its name; the name should contain this text too.
+    #[prop(optional, into)]
+    shown: MaybeProp<String>,
     /// Menünün satırları; her açılışta yeniden okunur.
     /// The rows of the menu; they are read again on every opening.
     #[prop(into)]
@@ -258,7 +275,7 @@ pub fn MenuButton(
     /// Simgesi.
     /// Its icon.
     #[prop(optional, into)]
-    icon: Option<Icon>,
+    icon: MaybeProp<Icon>,
     /// Yalnız simge mi görünsün?
     /// Should only the icon be seen?
     #[prop(optional)]
@@ -286,8 +303,8 @@ pub fn MenuButton(
     });
     let press = move || open.update(|open| *open = !*open);
     let expanded = move || if open.get() { "true" } else { "false" };
-    let button = match (face, icon) {
-        (Some(face), _) => view! {
+    let button = match face {
+        Some(face) => view! {
             <button
                 type="button"
                 class="tv-face-button"
@@ -301,9 +318,9 @@ pub fn MenuButton(
             </button>
         }
         .into_any(),
-        (None, Some(icon)) if only_icon => view! {
+        None if only_icon => view! {
             <IconButton
-                icon
+                icon=Signal::derive(move || icon.get().unwrap_or(Icon::More))
                 label
                 kind
                 disabled
@@ -313,13 +330,14 @@ pub fn MenuButton(
             />
         }
         .into_any(),
-        (None, icon) => view! {
+        None => view! {
             <Button
-                icon=MaybeProp::from(icon)
-                label
+                icon
+                label=Signal::derive(move || shown.get().unwrap_or_else(|| label.get()))
                 kind
                 disabled
                 on_press=press
+                attr:aria-label=move || shown.get().map(|_| label.get())
                 attr:aria-haspopup="menu"
                 attr:aria-expanded=expanded
             />

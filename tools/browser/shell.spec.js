@@ -159,6 +159,23 @@ test.describe("yavaş bağlantı", () => {
   });
 });
 
+test("görünüm ve tema aynı menüden, birbirinden bağımsız seçilir", async ({ page }) => {
+  await at(page, "overview", "lang=tr&theme=turevia&look=light");
+  const button = page.getByRole("button", { name: "Tema", exact: true });
+  const rows = page.getByRole("menuitemradio");
+  await button.press("Enter");
+  await expect(rows).toHaveText(["Sistem", "Açık", "Koyu", "Turevia", "Bahar", "Yaz", "Güz", "Kış"]);
+  await expect(page.locator("[role=menuitemradio][aria-checked=true]")).toHaveText(["Açık", "Turevia"]);
+  await rows.filter({ hasText: "Bahar" }).press("Enter");
+  await expect(root(page)).toHaveAttribute("data-theme", "spring");
+  await expect(root(page)).toHaveAttribute("data-look", "light");
+  await expect(button).toBeFocused();
+  await button.press("Enter");
+  await rows.filter({ hasText: "Koyu" }).press("Enter");
+  await expect(root(page)).toHaveAttribute("data-theme", "spring");
+  await expect(root(page)).toHaveAttribute("data-look", "dark");
+});
+
 test.describe("dar ekranda çerçeve", () => {
   test.use({ viewport: { width: 390, height: 760 } });
 

@@ -31,6 +31,7 @@ const STYLE: &str = "
 .plain { margin: 0; }
 .target { display: grid; place-items: center; min-block-size: 10rem; border: 1px dashed var(--tv-control); border-radius: var(--tv-panel-radius); }
 .link { padding: .25rem; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+@media (pointer: coarse) { .link { min-block-size: var(--tv-touch); } }
 .sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: calc(var(--tv-gap) * 3); align-items: start; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: calc(var(--tv-gap) * 2); }
 .wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }

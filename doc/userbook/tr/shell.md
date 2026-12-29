@@ -94,6 +94,7 @@ fn Shop() -> impl IntoView {
 - Ctrl+B menüyü geniş, ince ve gizli hâle geçirir, Ctrl+K komut paletini açar. Dar ekranda menü sayfanın üstünde açılır.
 - `on_go` verirseniz sayfayı uygulamanız değiştirir; vermezseniz tarayıcı o adrese gider.
 - `tools` üst çubuğun sonuna düğme, `status` alta durum çubuğu ekler. `commands` ve `on_command` aramaya kendi işlerinizi katar.
+- `LanguageMenu` ve `LookMenu` üst çubuk için hazır menülerdir; `tools` içine koyun. Birincisinde dil, ikincisinde görünüm (Sistem, Açık, Koyu) ile renk noktalı temalar seçilir. Seçimi uygulamanız saklar.
 - `SplitButton`, `ContextMenu`, `Tabs`, `Collapse`, `PanelView` ve `Avatar` çerçevesiz de kullanılır. Kendi kısayollarınızı `use_shortcuts` ile verin.
 
 ## Giriş, kayıt ve açılış

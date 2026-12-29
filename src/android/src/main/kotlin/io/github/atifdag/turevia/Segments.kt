@@ -18,10 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -32,6 +30,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+
+/**
+ * Şeritteki yazı renginin payı.
+ * The share of the text color in the strip.
+ */
+private const val STRIP = 0.08f
 
 /**
  * Yan yana duran, biri hep seçili olan seçenekler. Klavye odağı grupta bir kez durur, ok tuşları
@@ -61,8 +65,8 @@ fun <T> TureviaSegments(
     FlowRow(
         modifier
             .focusRing(keyboardFocus(source), TureviaSize.controlRadius)
-            .background(colors.surface, shape)
-            .border(1.dp, colors.control, shape)
+            .background(colors.surface.mix(colors.text, STRIP), shape)
+            .padding(1.dp)
             .semantics {
                 contentDescription = label
                 options.getOrNull(now)?.let { stateDescription = it.second }
@@ -87,33 +91,26 @@ private fun Segment(text: String, selected: Boolean, onSelect: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     val ground = when {
-        selected -> colors.selected
-        hovered -> colors.surface.mix(colors.text, HOVER)
-        else -> colors.surface
+        selected -> colors.surface
+        hovered -> colors.surface.mix(colors.text, STRIP + HOVER)
+        else -> colors.surface.mix(colors.text, STRIP)
     }
+    val shape = RoundedCornerShape(TureviaSize.controlRadius - 3.dp)
     Box(
         Modifier
             .focusProperties { canFocus = false }
             .selectable(selected, source, indication = null, role = Role.RadioButton, onClick = onSelect)
-            .padding(1.dp)
-            .background(ground, RoundedCornerShape(TureviaSize.controlRadius - 1.dp))
-            .drawBehind {
-                // Seçili olan yalnız renkle değil, altındaki çizgiyle de belli olur.
-                // The selected one is told apart not only by color but also by the line under it.
-                if (selected) {
-                    val side = TureviaSize.controlRadius.toPx()
-                    val line = 3.dp.toPx()
-                    drawRect(
-                        colors.accent,
-                        Offset(side, size.height - line),
-                        Size(size.width - side * 2, line),
-                    )
-                }
-            }
+            .padding(2.dp)
+            // Seçili olan yalnız renkle değil, şeritten kabarık durmasıyla da belli olur.
+            // The selected one is told apart not only by color but also by standing out of the
+            // strip.
+            .shadow(if (selected) 2.dp else 0.dp, shape)
+            .background(ground, shape)
+            .border(1.dp, if (selected) colors.line else ground, shape)
             .sizeIn(minWidth = TureviaSize.touch, minHeight = TureviaSize.touch)
             .padding(horizontal = TureviaSize.gap * 1.5f, vertical = TureviaSize.gap),
         Alignment.Center,
-    ) { Text(text, color = colors.text) }
+    ) { Text(text, color = if (selected) colors.accent else colors.muted) }
 }
 
 /**

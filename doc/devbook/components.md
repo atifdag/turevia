@@ -86,7 +86,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 
 | Parça | Bulunduğu yer |
 | --- | --- |
-| Tablo: sıralama, seçim, sayfalama, sütun ayarları | Web ve bilgisayar; telefonda aynı kayıtlar liste olarak görünür |
+| Tablo: sıralama, seçim, sayfalama, sütun ayarları | Web ve bilgisayar; telefonda ve web'in dar ekranında aynı kayıtlar liste olarak görünür: ilk sütun başlık, ötekiler adıyla birer satırdır |
 | Arama ve filtre çubuğu, ağaç, konum yolu, bilgi listesi | Her yerde |
 | Grafik: sütun, yığılı sütun, yatay çubuk, çizgi, alan, halka | Her yerde |
 | Özet kartı ve kutuları taşınan özet panosu | Her yerde; telefonda kutuların yerini uygulama belirler |
@@ -127,7 +127,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Komut paleti | [Arama kurallarına](shell.md#komut-paleti) uyar. Oklar gezer, Enter çalıştırır, Esc kapatır. Her satırda işin bölümü ve kısayolu yazar. |
 | Menü, ikili düğme, sağ tık menüsü | Tuşları [menü davranışına](shell.md#menü) uyar. Sağ tık menüsü basılan yerde, klavyenin menü tuşuyla öğenin üstünde açılır. İkili düğmenin başı asıl işi yapar, sonundaki ok öteki seçenekleri açar. |
 | Sayfa başlığı | Sayfanın tek büyük başlığıdır; sonunda sayfanın düğmeleri durur. |
-| Sekmeler | Uzun sayfayı bölümlere ayırır. Açık sekmenin adı ve çizgisi ana renktedir. Tab bir kez durur, sağ ve sol ok komşu sekmeyi açar, Home ve End başa ve sona gider. Sığmayan sekmeler kendi içinde kayar. |
+| Sekmeler | Uzun sayfayı bölümlere ayırır. Sekmeler hafif dolu bir şeritte durur; açık sekmenin adı ve altındaki çizgi ana renktedir. Tab bir kez durur, sağ ve sol ok komşu sekmeyi açar, Home ve End başa ve sona gider. Sığmayan sekme alt satıra geçer. Bir sekmenin içindeki ikinci sekme satırı daha incedir. |
 | Açılıp kapanan bölüm | Başlığına basınca veya Enter ile açılır. |
 | Panel | [Panel davranışına](shell.md#paneller) uyar. Kenarı sürüklenir; odaktayken oklarla yürür, Enter paneli kapatır. Dar ekranda sayfanın altına iner. |
 | Kişi resmi | Resim yoksa adın baş harflerini yazar. |
@@ -173,7 +173,7 @@ Türleri ana (`primary`), ikinci (`secondary`), sessiz (`quiet`) ve silme (`dang
 
 ### Yan yana seçim düğmesi
 
-Seçeneklerden biri hep seçilidir. Tab grupta bir kez durur, ok tuşları seçer; sağdan sola dilde sağ ve sol ok yer değiştirir. Seçili olan, renginden başka altındaki çizgiyle de belli olur.
+Seçeneklerden biri hep seçilidir. Tab grupta bir kez durur, ok tuşları seçer; sağdan sola dilde sağ ve sol ok yer değiştirir. Seçenekler dolu bir şeritte durur; seçili olanın adı ana renktedir ve renginden başka şeritten kabarık durmasıyla da belli olur. E-posta klasörleri gibi yerlerde adın önünde simge bulunabilir.
 
 ### İpucu
 

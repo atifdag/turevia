@@ -29,8 +29,8 @@ public struct TureviaSegments<Value: Hashable>: View {
                     .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
-        .background(colors.surface, in: shape)
-        .overlay(shape.strokeBorder(colors.control))
+        .padding(1)
+        .background(colors.text.opacity(0.08), in: shape)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
     }
@@ -52,27 +52,27 @@ private struct SegmentFace<Label: View>: View {
 
     var body: some View {
         let colors = turevia.colors
-        let shape = RoundedRectangle(cornerRadius: TureviaSize.controlRadius - 1)
+        let shape = RoundedRectangle(cornerRadius: TureviaSize.controlRadius - 3)
         label
             .font(turevia.font())
-            .foregroundStyle(colors.text)
+            .foregroundStyle(selected ? colors.accent : colors.muted)
             .multilineTextAlignment(.center)
             .padding(.horizontal, TureviaSize.gap * 1.5)
             .padding(.vertical, TureviaSize.gap)
             .frame(minWidth: TureviaSize.touch, minHeight: TureviaSize.touch)
             .background(colors.text.opacity(pressed ? pressShare : 0), in: shape)
-            .background(selected ? colors.selected : .clear, in: shape)
-            // Seçili olan yalnız renkle değil, altındaki çizgiyle de belli olur.
-            // The selected one is told apart not only by color but also by the line under it.
-            .overlay(alignment: .bottom) {
+            // Seçili olan yalnız renkle değil, şeritten kabarık durmasıyla da belli olur.
+            // The selected one is told apart not only by color but also by standing out of the
+            // strip.
+            .background {
                 if selected {
-                    Rectangle()
-                        .fill(colors.accent)
-                        .frame(height: 3)
-                        .padding(.horizontal, TureviaSize.controlRadius)
+                    shape
+                        .fill(colors.surface)
+                        .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1)
+                    shape.strokeBorder(colors.line)
                 }
             }
-            .padding(1)
+            .padding(2)
             .contentShape(Rectangle())
     }
 }

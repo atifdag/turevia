@@ -94,6 +94,7 @@ fn Basket() -> impl IntoView {
 - `draw` bir hücreyi rozet veya bağlantı olarak çizmenizi sağlar.
 - `remember` sütun ayarlarını tarayıcıda bu adla saklar.
 - Ekleme gibi düğmeleri `TableView` içine yazın; asıl iş en sona gelir. Seçilenleri `Table::picked` verir.
+- Dar ekranda satırlar liste olur: ilk sütun başlıktır, ötekiler sütun adıyla alt alta yazılır. Bunun için bir şey yapmanız gerekmez.
 
 ## Grafik ve özet kartı
 

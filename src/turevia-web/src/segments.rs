@@ -1,7 +1,9 @@
 use leptos::prelude::*;
 
+use turevia_theme::Icon;
+
 use crate::choice::mirror_arrows;
-use crate::use_locale;
+use crate::{IconView, use_locale};
 
 /// Yan yana duran, biri hep seçili olan seçenekler.
 /// Options side by side, one of which is always selected.
@@ -27,6 +29,10 @@ pub fn Segments<T>(
     /// What to do when another value is selected.
     #[prop(into)]
     on_select: Callback<T>,
+    /// Değerin, yazısının önünde duran simgesi.
+    /// The icon of a value, in front of its text.
+    #[prop(optional, into)]
+    icon: Option<Callback<T, Icon>>,
 ) -> impl IntoView
 where
     T: Clone + PartialEq + Send + Sync + 'static,
@@ -47,6 +53,11 @@ where
             }
         };
         let text = move || options.with(|options| options.get(index).map(|(_, text)| text.clone()));
+        let icon = move || {
+            let value = options.with(|options| options.get(index).map(|(value, _)| value.clone()));
+            let icon = icon.zip(value).map(|(icon, value)| icon.run(value));
+            icon.map(|icon| view! { <IconView icon /> })
+        };
         view! {
             <label class="tv-segment">
                 <input
@@ -56,6 +67,7 @@ where
                     prop:checked=checked
                     on:change=select
                 />
+                {icon}
                 <span dir="auto">{text}</span>
             </label>
         }

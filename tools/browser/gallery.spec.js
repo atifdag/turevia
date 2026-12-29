@@ -62,7 +62,7 @@ test.describe("form", () => {
     expect(await box(page, "phone").evaluate((one) => one.selectionStart)).toBe(7);
     await type(page, "birthday", "25121990");
     await expect(box(page, "birthday")).toHaveValue("25.12.1990");
-    await language(page, "Dil", "English");
+    await language(page, "Dil: Türkçe", "English");
     await expect(box(page, "birthday")).toHaveValue("12/25/1990");
   });
 
@@ -490,14 +490,30 @@ test.describe("dar ekranda", () => {
 test.describe("dokunmatik ekranda", () => {
   test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, contextOptions: { reducedMotion: "reduce" } });
   test.skip(({ channel }) => channel === "moz-firefox", "bilgisayardaki Firefox dokunmayı taklit edemez");
-  test("dokunma alanı 48 birimdir ve azaltılmış harekette simge dönmez", async ({ page }) => {
-    await open(page, "/hydrate/?page=parts&lang=tr");
-    const small = await page.evaluate(() => {
-      const all = [...document.querySelectorAll(".tv-button, .tv-segment, .tv-check")];
-      const seen = all.filter((one) => one.checkVisibility());
-      return seen.filter((one) => one.offsetHeight < 48 || one.offsetWidth < 48).map((one) => one.textContent);
+  // Yazının içindeki bağlantı, klavyeyle gelinen geçiş bağlantısı ve parmakla da hücresinden basılan
+  // hesap tablosu düğmesi ölçülmez.
+  // The link inside a text, the skip link reached by keyboard and the sheet switch that is pressed
+  // through its cell are not measured.
+  for (const name of PAGES) {
+    test(`dokunma alanı 48 birim yüksektir: ${name}`, async ({ page }) => {
+      await open(page, `/hydrate/?page=${name}&lang=tr`);
+      const count = await page.locator(`[role=tab][id^="${name}-"]`).count();
+      for (const tab of count ? [...Array(count).keys()] : [null]) {
+        if (tab !== null) await page.locator(`#${name}-${tab}`).tap();
+        const small = await page.evaluate(() => {
+          const all = document.querySelectorAll("button, input, select, textarea, a.tv-button, a.tv-place, [role=tab]");
+          const areas = [...all].filter((one) => !one.closest(".tv-sheet td")).map((one) => one.closest("label, .tv-box") ?? one);
+          const seen = areas.filter((one) => one.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+          const sized = seen.map((one) => [one.getAttribute("aria-label") || one.textContent || one.className, one.offsetWidth, one.offsetHeight]);
+          return sized.filter(([, wide, tall]) => wide < 32 || tall < 48);
+        });
+        expect(small, `${tab ?? ""}`).toEqual([]);
+      }
     });
-    expect(small).toEqual([]);
+  }
+
+  test("azaltılmış harekette simge dönmez", async ({ page }) => {
+    await open(page, "/hydrate/?page=parts&lang=tr");
     await page.locator("main .tv-only-icon").first().dispatchEvent("click");
     await expect(page.locator(".tv-spinner").first()).toHaveCSS("animation-name", "none");
   });

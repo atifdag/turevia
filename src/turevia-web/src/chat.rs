@@ -616,6 +616,11 @@ pub fn MailView(
                     options=folders
                     selected=Signal::derive(move || state.with(|state| state.folder))
                     on_select=move |folder| state.update(|state| state.go(folder))
+                    icon=|folder| match folder {
+                        Folder::Inbox => Icon::Mail,
+                        Folder::Sent => Icon::Send,
+                        Folder::Trash => Icon::Delete,
+                    }
                 />
             <Button
                 label=text(|w: &Words| w.write_mail)

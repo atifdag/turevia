@@ -25,6 +25,7 @@ let rows = navigation.rows(&items);
 - Arama büyük küçük harf ayırmaz. Adı uyan bölümün bütün yerleri, yeri uyan bölümün yalnız o yerleri görünür. Arama silinince açık bölümler eski hâline döner.
 - Menü düğmesi sırayla geniş, ince ve gizli hâle geçirir; seçim saklanır. İnce menüde yalnız simgeler durur, bölümün yerleri simgenin yanında açılır.
 - Dar ekranda menü sayfanın üstünde açılır; yer seçince, Esc ile veya dışına basınca kapanır.
+- Dar ekranda üst çubukta logo varsa uygulamanın adı görünmez, ekran okuyucu yine okur; kesik ad gösterilmez.
 
 ## Menü
 
@@ -32,6 +33,9 @@ let rows = navigation.rows(&items);
 - Pasif satır görünür, oklar onu atlar.
 - Satır seçilince, Esc'e basılınca veya dışına basılınca menü kapanır. Esc ve seçim odağı menüyü açan öğeye döndürür.
 - Kaydı silen satır en altta, çizgiyle ayrılmış ve kırmızıdır.
+- Biri seçili olan satırlarda işaret satırın sonundadır.
+- Dil menüsünün düğmesinde simgeyle birlikte seçili dilin adı yazar; dar ekranda yalnız simge kalır.
+- Görünüm ve tema tek menüdedir: üstte Sistem, Açık, Koyu simgeleriyle, çizginin altında temalar renk noktalarıyla durur. İkisi birbirinden bağımsızdır; düğmede seçili görünümün simgesi vardır.
 
 ## Kısayollar
 

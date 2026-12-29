@@ -105,6 +105,7 @@ fn Tools() -> impl IntoView {
 ```
 
 - `Segments` seçeneklerinden biri hep seçilidir. `name` sayfada tek olmalıdır. Ok tuşları seçimi değiştirir; sağdan sola dilde yönleri de değişir.
+- İsteğe bağlı `icon`, seçeneğin yazısının önüne simge koyar: `icon=|folder| Icon::Folder`.
 - `IconButton` içindeki `label` görünmez ama ekran okuyucuda okunur ve ipucunda çıkar.
 - `Tooltip` kendi öğenize ipucu ekler. Öğe klavyeyle odaklanabilmelidir. Bilinmesi şart olan bilgiyi yalnız ipucuna yazmayın.
 

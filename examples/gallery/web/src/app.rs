@@ -7,8 +7,8 @@ use turevia::messages::Words;
 use turevia::shell::{Command, NavItem};
 use turevia::theme::{Icon, Look, Tone};
 use turevia::web::{
-    AboutCard, AppFrame, Avatar, Badge, MenuButton, MenuItem, Notice, PageHeader, Segments,
-    SettingRow, SettingsCard, Tabs, text, use_locale, use_notices,
+    AboutCard, AppFrame, Avatar, Badge, LanguageMenu, LookMenu, MenuButton, MenuItem, Notice,
+    PageHeader, Segments, SettingRow, SettingsCard, Tabs, text, use_locale, use_notices,
 };
 
 use crate::{
@@ -178,34 +178,23 @@ pub type Change = Callback<Choices>;
 /// The language and look buttons; the same in the app and on the pages outside it.
 #[component]
 pub fn ChoiceButtons(choices: RwSignal<Choices>, change: Change) -> impl IntoView {
-    let languages = Signal::derive(move || {
-        let now = choices.get();
-        let item = |(locale, name)| {
-            let run = move || change.run(Choices { locale, ..now });
-            MenuItem::new(name, run).checked(now.locale == locale)
-        };
-        LANGUAGES.into_iter().map(item).collect::<Vec<_>>()
-    });
-    let looks = Signal::derive(move || {
-        let now = choices.get();
-        let item = |(look, name)| {
-            let run = move || change.run(Choices { look, ..now });
-            MenuItem::new(name, run).checked(now.look == look)
-        };
-        looks(&now.locale).into_iter().map(item).collect::<Vec<_>>()
-    });
+    let set = move |edit: &dyn Fn(&mut Choices)| {
+        let mut now = choices.get_untracked();
+        edit(&mut now);
+        change.run(now);
+    };
+    let languages = LANGUAGES.map(|(locale, name)| (locale, name.to_owned()));
     view! {
-        <MenuButton
-            label=text(|w: &Words| w.language)
-            icon=Icon::Language
-            only_icon=true
-            items=languages
+        <LanguageMenu
+            languages=languages.to_vec()
+            on_language=move |locale| set(&|now| now.locale = locale)
         />
-        <MenuButton
-            label=text(|w: &Words| w.look)
-            icon=if choices.get_untracked().look == Look::Dark { Icon::Moon } else { Icon::Sun }
-            only_icon=true
-            items=looks
+        <LookMenu
+            look=Signal::derive(move || choices.get().look)
+            on_look=move |look| set(&|now| now.look = look)
+            themes=Signal::derive(move || themes(&choices.get().locale))
+            theme=Signal::derive(move || choices.get().theme)
+            on_theme=move |theme| set(&|now| now.theme = theme)
         />
     }
 }

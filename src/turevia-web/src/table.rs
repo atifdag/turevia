@@ -200,7 +200,7 @@ pub fn TableView(
                 <div></div>
             </div>
             <div class="tv-table-scroll">
-                <table class="tv-table" aria-label=move || label.get()>
+                <table class="tv-table tv-records" role="table" aria-label=move || label.get()>
                     <Heads shared />
                     <tbody>
                         <For
@@ -449,7 +449,8 @@ fn Heads(shared: Shared) -> impl IntoView {
                 {pickable
                     .then(|| {
                         view! {
-                            <td class="tv-narrow">
+                            <td class="tv-narrow tv-pick" role="cell">
+                                <label class="tv-pick-area">
                                 <input
                                     type="checkbox"
                                     class="tv-tick"
@@ -462,7 +463,7 @@ fn Heads(shared: Shared) -> impl IntoView {
                                                 table.update(|table| table.pick_page(ids));
                                             });
                                     }
-                                />
+                                /></label>
                             </td>
                         }
                     })}
@@ -601,6 +602,7 @@ fn TableRow(shared: Shared, row: Row) -> impl IntoView {
         table,
         open,
         columns,
+        heading,
         draw,
         actions,
         on_action,
@@ -668,14 +670,19 @@ fn TableRow(shared: Shared, row: Row) -> impl IntoView {
         let number = column.kind().is_number();
         if at == 0 {
             view! {
-                <th scope="row" class=align(number) style=style>
+                <th scope="row" role="rowheader" class=align(number) style=style>
                     {content}
                 </th>
             }
             .into_any()
         } else {
             view! {
-                <td class=align(number) style=style>
+                <td
+                    role="cell"
+                    class=align(number)
+                    style=style
+                    data-label=move || heading.run(id)
+                >
                     {content}
                 </td>
             }
@@ -712,7 +719,7 @@ fn TableRow(shared: Shared, row: Row) -> impl IntoView {
     let over = RwSignal::new(false);
     let grip = move || {
         view! {
-            <td class="tv-narrow">
+            <td class="tv-narrow" role="cell">
                 <button
                     node_ref=handle
                     type="button"
@@ -750,12 +757,13 @@ fn TableRow(shared: Shared, row: Row) -> impl IntoView {
     };
     view! {
         <tr
+            role="row"
             class="tv-record"
             class:tv-picked=move || picked.get()
             class:tv-over=move || over.get()
             on:dblclick=move |event| {
                 let target = event_target::<Element>(&event);
-                let control = target.closest("button, input, a").ok().flatten().is_some();
+                let control = target.closest("button, input, label, a").ok().flatten().is_some();
                 if let (Some(on_open), false) = (on_open, control) {
                     on_open.run(id.get_value());
                 }
@@ -783,8 +791,8 @@ fn TableRow(shared: Shared, row: Row) -> impl IntoView {
             {pickable
                 .then(|| {
                     view! {
-                        <td class="tv-narrow">
-                            <input
+                        <td class="tv-narrow tv-pick" role="cell">
+                            <label class="tv-pick-area"><input
                                 type="checkbox"
                                 class="tv-tick"
                                 aria-label=named(|w| w.pick_row)
@@ -804,13 +812,13 @@ fn TableRow(shared: Shared, row: Row) -> impl IntoView {
                                         .iter()
                                         .for_each(|one| one.set_checked(picked.get_untracked()));
                                 }
-                            />
+                            /></label>
                         </td>
                     }
                 })}
             <For each=move || columns.get() key=|(at, _)| *at children=cell />
             <Show when=move || !actions.with(Vec::is_empty)>
-                <td class="tv-row-actions">
+                <td class="tv-row-actions" role="cell">
                     <div>{move || actions.get().into_iter().map(action).collect_view()}</div>
                 </td>
             </Show>

@@ -1,11 +1,19 @@
 use accesskit::Role;
 use iced::keyboard::key::Named;
-use iced::widget::{button, container, space, stack, text};
-use iced::{Border, Element, Length};
+use iced::widget::{button, container, text};
+use iced::{Border, Color, Element, Shadow, Vector};
 use turevia_theme::{HOVER, size};
 
 use crate::part::Part;
 use crate::ui::{Ui, paint};
+
+/// Şeridin kenarı ile seçenek arasındaki boşluk.
+/// The space between the edge of the strip and an option.
+const EDGE: f32 = 3.0;
+
+/// Şeritteki yazı renginin payı.
+/// The share of the text color in the strip.
+const STRIP: f32 = 0.08;
 
 /// Yan yana duran, biri hep seçili olan seçenekler. Tab grupta bir kez durur, ok tuşları seçer.
 /// Options side by side, one of which is always selected. Tab stops once in the group and the arrow
@@ -58,16 +66,28 @@ impl<'a, Message: Clone + 'a> From<Segments<'a, Message>> for Element<'a, Messag
         let selected = own.options.iter().position(|(_, checked, _)| *checked);
         let messages: Vec<Message> = own.options.iter().map(|one| one.2.clone()).collect();
 
+        let strip = colors.surface.mix(colors.text, STRIP);
         let mut items = Vec::new();
         for (label, checked, message) in own.options {
-            let ground = if checked {
-                colors.selected
+            // Seçili olan yalnız renkle değil, şeritten kabarık durmasıyla da belli olur.
+            // The selected one is told apart not only by color but also by standing out of the
+            // strip.
+            let (ground, ink) = if checked {
+                (colors.surface, colors.accent)
             } else {
-                colors.surface
+                (strip, colors.muted)
+            };
+            let shadow = Shadow {
+                color: Color::from_rgba(0.0, 0.0, 0.0, if checked { 0.2 } else { 0.0 }),
+                offset: Vector::new(0.0, 1.0),
+                blur_radius: 3.0,
             };
             let words = text(label.clone()).size(size::TEXT).font(ui.font());
             let drawn = button(words)
-                .padding([(size::BUTTON - size::TEXT * 1.3) / 2.0, size::GAP * 1.5])
+                .padding([
+                    (size::BUTTON - size::TEXT * 1.3) / 2.0 - EDGE,
+                    size::GAP * 1.5,
+                ])
                 .on_press(message.clone())
                 .style(move |_, status| {
                     let share = match status {
@@ -76,32 +96,25 @@ impl<'a, Message: Clone + 'a> From<Segments<'a, Message>> for Element<'a, Messag
                     };
                     button::Style {
                         background: Some(paint(ground.mix(colors.text, share)).into()),
-                        text_color: paint(colors.text),
-                        border: iced::border::rounded(size::CONTROL_RADIUS - 1.0),
+                        text_color: paint(ink),
+                        border: Border {
+                            color: paint(if checked { colors.line } else { ground }),
+                            width: if checked { 1.0 } else { 0.0 },
+                            radius: (size::CONTROL_RADIUS - EDGE).into(),
+                        },
+                        shadow,
                         ..button::Style::default()
                     }
                 });
-            // Seçili olan yalnız renkle değil, altındaki çizgiyle de belli olur.
-            // The selected one is told apart not only by color but also by the line under it.
-            let mut layers = stack![drawn];
-            if checked {
-                let line = container(space().width(Length::Fill).height(3))
-                    .style(move |_| container::background(paint(colors.accent)));
-                let line = container(line).padding([0.0, size::CONTROL_RADIUS]);
-                layers = layers.push(line.align_bottom(Length::Fill));
-            }
-            let mut part = Part::new(Role::RadioButton, label, layers).on_press(message);
+            let mut part = Part::new(Role::RadioButton, label, drawn).on_press(message);
             part.facts.checked = Some(checked);
             items.push(part.into());
         }
-        let frame = container(ui.row(items).spacing(0))
-            .padding(1)
+        let frame = container(ui.row(items).spacing(2))
+            .padding(EDGE)
             .style(move |_| {
-                container::background(paint(colors.surface)).border(Border {
-                    color: paint(colors.control),
-                    width: 1.0,
-                    radius: size::CONTROL_RADIUS.into(),
-                })
+                container::background(paint(strip))
+                    .border(iced::border::rounded(size::CONTROL_RADIUS))
             });
         Part::new(Role::RadioGroup, own.label, frame)
             .keys(&ui, move |key| {

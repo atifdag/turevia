@@ -94,6 +94,7 @@ fn Shop() -> impl IntoView {
 - Ctrl+B makes the menu wide, slim and hidden in turn and Ctrl+K opens the command search. On a narrow screen the menu opens over the page.
 - If you give `on_go` your app changes the page; otherwise the browser goes to that address.
 - `tools` adds buttons to the end of the top bar and `status` adds a status bar at the bottom. `commands` and `on_command` add your own actions to the search.
+- `LanguageMenu` and `LookMenu` are ready menus for the top bar; put them inside `tools`. The first chooses the language, the second the look (System, Light, Dark) and the themes with their color dots. Your app stores the choice.
 - `SplitButton`, `ContextMenu`, `Tabs`, `Collapse`, `PanelView` and `Avatar` are used without the frame too. Give your own shortcuts with `use_shortcuts`.
 
 ## Signing in, signing up and starting

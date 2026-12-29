@@ -101,6 +101,9 @@ icons! {
     /// Tablonun sütunları.
     /// The columns of a table.
     Columns "columns" "M5.5 5h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9.5 5v14M14.5 5v14",
+    /// Bilgisayar, sistemin seçimi.
+    /// Computer, the system's choice.
+    Computer "computer" "M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 16v3.5M8.5 19.5h7",
     /// Kopyalama.
     /// Copying.
     Copy "copy" "M10 9h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM5.5 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.5",

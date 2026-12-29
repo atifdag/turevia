@@ -94,6 +94,7 @@ fn Basket() -> impl IntoView {
 - `draw` lets you draw a cell as a badge or a link.
 - `remember` keeps the column settings in the browser under this name.
 - Write buttons such as “Add” inside `TableView`; the main action comes last. `Table::picked` gives the chosen rows.
+- On a narrow screen the rows become a list: the first column is the heading and the others are written below it with their column names. You do not need to do anything for this.
 
 ## Chart and summary card
 

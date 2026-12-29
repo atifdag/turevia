@@ -466,6 +466,28 @@ test.describe("hesap tablosu", () => {
   });
 });
 
+test.describe("dar ekranda tablo", () => {
+  test.use({ viewport: { width: 390, height: 800 } });
+
+  test("kayıtlar liste olur, sütun adı değerin yanında yazar, sıralanır ve seçilir", async ({ page }) => {
+    await open(page, "/hydrate/?page=data&lang=tr");
+    const customers = page.locator("#customers");
+    const first = customers.locator(".tv-record").first();
+    const city = first.locator("td[data-label=Şehir]");
+    await expect(customers.getByRole("table")).toBeVisible();
+    await expect(city).toHaveText("Ankara");
+    const [name, value, edge] = await Promise.all([first.getByRole("rowheader"), city, first].map((one) => one.boundingBox()));
+    expect(value.y).toBeGreaterThanOrEqual(name.y + name.height);
+    expect(edge.x + edge.width).toBeLessThanOrEqual(390);
+    const label = await city.evaluate((one) => getComputedStyle(one, "::before").content);
+    // Firefox özniteliğin değerini değil adını söyler.
+    // Firefox tells the name of the attribute, not its value.
+    expect(['"Şehir"', "attr(data-label)"]).toContain(label);
+    await first.getByRole("checkbox").check();
+    await expect(first).toHaveClass(/tv-picked/);
+  });
+});
+
 test.describe("dışa aktarma", () => {
   test("Excel dosyası tablonun adıyla iner", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
