@@ -7,13 +7,15 @@ use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use turevia_locale::{Date, DateTime, Direction, fill};
 use turevia_messages::Words;
-use turevia_screens::{TaskBoard, TaskStep, by_day};
-use turevia_theme::Icon;
+use turevia_screens::{Priority, TaskBoard, TaskStep, by_day};
+use turevia_theme::{Icon, Tone};
 use web_sys::Element;
 
 use crate::people::day_text;
 use crate::popup::focus_soon;
-use crate::{IconButton, IconView, MenuButton, MenuItem, People, Tag, Tags, text, use_locale};
+use crate::{
+    Button, IconButton, IconView, MenuButton, MenuItem, People, Person, Tag, Tags, text, use_locale,
+};
 
 /// İş kartında yazanlar.
 /// What is written on a task card.
@@ -30,7 +32,19 @@ pub struct TaskCard {
     pub due: Option<Date>,
     /// Üstlenen kişiler.
     /// The people who took it on.
-    pub people: Vec<String>,
+    pub people: Vec<Person>,
+    /// Kullanıcının gördüğü numarası, örneğin `İŞ-104`.
+    /// The number the user sees, for example `TASK-104`.
+    pub code: Option<String>,
+    /// Önceliği.
+    /// Its priority.
+    pub priority: Option<Priority>,
+    /// İşin adımlarından bitenlerin ve hepsinin sayısı.
+    /// The number of the finished steps of the task and of all of them.
+    pub steps: Option<(u32, u32)>,
+    /// Yorumların sayısı.
+    /// The number of comments.
+    pub comments: u32,
 }
 
 /// İş panosu. Kart sürüklenir; odaktayken oklarla gezilir, Ctrl veya Cmd ile birlikte oklarla
@@ -54,6 +68,12 @@ pub fn TaskBoardView(
     /// What is written on a card; takes its short name.
     #[prop(into)]
     card: Callback<String, TaskCard>,
+    /// Kartın görünmesi için uyması gereken koşul; kısa adını alır. Süzülmüş panoda taşınan kart,
+    /// gizli kartların yerini değiştirmez.
+    /// The condition a card has to meet to be seen; takes its short name. A card moved in a
+    /// filtered board does not change the places of the hidden cards.
+    #[prop(optional, into)]
+    filter: Option<Callback<String, bool>>,
     /// Karta basılınca yapılacak iş.
     /// What to do when a card is pressed.
     #[prop(optional, into)]
@@ -78,9 +98,31 @@ pub fn TaskBoardView(
             }
         }
     };
+    let shown = Memo::new(move |_| {
+        board.with(|board| match filter {
+            Some(filter) => board.only(|card| filter.run(card.to_owned())),
+            None => board.clone(),
+        })
+    });
+    // Taşıma görünen kartlar arasında yapılır, sonra asıl panoya işlenir.
+    // The move is made among the seen cards and then carried over to the real board.
+    let change = move |id: String, change: &dyn Fn(&mut TaskBoard) -> bool| {
+        let mut seen = shown.get_untracked();
+        let did = change(&mut seen);
+        if did {
+            board.update(|board| {
+                board.follow(&seen, &id);
+            });
+        }
+        moved(id, did);
+    };
     let put = move |id: String, column: &str, at: usize| {
-        let did = board.try_update(|board| board.move_to(&id, column, at));
-        moved(id, did.unwrap_or(false));
+        let card = id.clone();
+        change(id, &|board| board.move_to(&card, column, at));
+    };
+    let step = move |id: String, step: TaskStep| {
+        let card = id.clone();
+        change(id, &|board| board.step(&card, step));
     };
     let ids = Memo::new(move |_| {
         board.with(|board| {
@@ -95,7 +137,7 @@ pub fn TaskBoardView(
         let id = StoredValue::new(column);
         let name = Signal::derive(move || title.run(id.get_value()));
         let cards = Memo::new(move |_| {
-            board.with(|board| {
+            shown.with(|board| {
                 let own = board
                     .columns()
                     .iter()
@@ -112,9 +154,8 @@ pub fn TaskBoardView(
                 let at = place.unwrap_or(usize::MAX);
                 // Aynı sütunda aşağı inen kart, kalktığı yer kadar kayar.
                 // A card moving down in its own column shifts by the place it left.
-                let from = board.with_untracked(|board| board.place(&card));
                 let own = cards.with_untracked(|cards| cards.iter().position(|one| *one == card));
-                let shift = from.is_some() && own.is_some_and(|own| own < at);
+                let shift = own.is_some_and(|own| own < at);
                 put(
                     card,
                     &id.get_value(),
@@ -123,7 +164,7 @@ pub fn TaskBoardView(
             }
         };
         let one = move |card_id: String| {
-            view! { <TaskView id=card_id board card title on_open dragged over node put moved /> }
+            view! { <TaskView id=card_id board=shown card title on_open dragged over node put step /> }
         };
         view! {
             <section
@@ -192,9 +233,9 @@ fn place_at(event: &DragEvent, count: usize) -> usize {
 }
 
 #[component]
-fn TaskView<P, M>(
+fn TaskView<P, S>(
     id: String,
-    board: RwSignal<TaskBoard>,
+    board: Memo<TaskBoard>,
     card: Callback<String, TaskCard>,
     title: Callback<String, String>,
     on_open: Option<Callback<String>>,
@@ -202,19 +243,16 @@ fn TaskView<P, M>(
     over: RwSignal<Option<(String, usize)>>,
     node: NodeRef<Div>,
     put: P,
-    moved: M,
+    step: S,
 ) -> impl IntoView
 where
     P: Fn(String, &str, usize) + Copy + Send + Sync + 'static,
-    M: Fn(String, bool) + Copy + Send + Sync + 'static,
+    S: Fn(String, TaskStep) + Copy + Send + Sync + 'static,
 {
     let locale = use_locale();
     let id = StoredValue::new(id);
     let own = Memo::new(move |_| card.run(id.get_value()));
-    let step = move |step: TaskStep| {
-        let did = board.try_update(|board| board.step(&id.get_value(), step));
-        moved(id.get_value(), did.unwrap_or(false));
-    };
+    let step = move |to: TaskStep| step(id.get_value(), to);
     let press = move |event: KeyboardEvent| {
         let rtl = locale.get_untracked().direction == Direction::RightToLeft;
         let to = match event.key().as_str() {
@@ -276,6 +314,35 @@ where
             }
         })
     };
+    let counts = move || {
+        let own = own.get();
+        let locale = locale.get();
+        let words = Words::of(&locale);
+        let steps = own.steps.map(|(done, all)| {
+            let values = [("done", i64::from(done).into()), ("all", i64::from(all).into())];
+            let label = fill(words.steps_done, &locale, &values);
+            view! {
+                <span class=if done == all { "tv-task-steps tv-all-done" } else { "tv-task-steps" } role="img" aria-label=label.clone() title=label>
+                    <IconView icon=Icon::Success />
+                    {format!("{done}/{all}")}
+                </span>
+            }
+        });
+        let comments = (own.comments > 0).then(|| {
+            let count = i64::from(own.comments);
+            let label = fill(words.comment_count, &locale, &[("count", count.into())]);
+            view! {
+                <span role="img" aria-label=label.clone() title=label>
+                    <IconView icon=Icon::Comment />
+                    {count}
+                </span>
+            }
+        });
+        view! {
+            {steps}
+            {comments}
+        }
+    };
     let menu = Signal::derive(move || {
         let locale = locale.get();
         let name = own.get().title;
@@ -305,7 +372,15 @@ where
             }
         >
             <div class="tv-task-top">
-                {move || view! { <Tags tags=own.get().tags /> }}
+                {move || {
+                    let own = own.get();
+                    view! {
+                        <span class="tv-task-code">
+                            {own.priority.map(|priority| view! { <PriorityMark priority /> })}
+                            {own.code}
+                        </span>
+                    }
+                }}
                 <MenuButton label=menu items icon=Icon::More only_icon=true />
             </div>
             <button
@@ -322,12 +397,49 @@ where
             >
                 {move || own.get().title}
             </button>
+            {move || {
+                let tags = own.get().tags;
+                (!tags.is_empty()).then(|| view! { <Tags tags /> })
+            }}
             <div class="tv-task-end">
-                {due} {move || view! { <People names=own.get().people /> }}
+                {move || view! { <People people=own.get().people /> }} {due}
+                <span class="tv-task-counts">{counts}</span>
             </div>
         </li>
     }
     .into_any()
+}
+
+/// Önceliğin rengi.
+/// The color of a priority.
+fn priority_tone(priority: Priority) -> Tone {
+    match priority {
+        Priority::Low => Tone::Success,
+        Priority::Normal => Tone::Info,
+        Priority::High => Tone::Warning,
+        Priority::Urgent => Tone::Danger,
+    }
+}
+
+/// Önceliğin renkli noktası; adı ekran okuyucuda ve fareyle üstünde durunca okunur.
+/// The colored dot of a priority; its name is read by the screen reader and when the mouse rests
+/// on it.
+#[component]
+fn PriorityMark(priority: Priority) -> impl IntoView {
+    let label = text(match priority {
+        Priority::Low => |w: &Words| w.priority_low,
+        Priority::Normal => |w: &Words| w.priority_normal,
+        Priority::High => |w: &Words| w.priority_high,
+        Priority::Urgent => |w: &Words| w.priority_urgent,
+    });
+    view! {
+        <span
+            class=format!("tv-priority tv-tone-{}", priority_tone(priority).id())
+            role="img"
+            aria-label=move || label.get()
+            title=move || label.get()
+        ></span>
+    }
 }
 
 /// Okun gösterdiği komşu kart.
@@ -354,6 +466,21 @@ fn neighbor(board: &TaskBoard, card: &str, step: TaskStep) -> Option<String> {
     columns[column].cards.get(row).cloned()
 }
 
+/// Kayıtta değişen bir değer.
+/// A value that changed in a record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Change {
+    /// Neyin değiştiği.
+    /// What changed.
+    pub label: String,
+    /// Eski değer. Boşsa yalnız yenisi yazar.
+    /// The old value. If it is empty only the new one is written.
+    pub before: String,
+    /// Yeni değer.
+    /// The new value.
+    pub after: String,
+}
+
 /// Akıştaki bir kayıt.
 /// A record in the timeline.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -361,15 +488,99 @@ pub struct Moment {
     /// Simgesi.
     /// Its icon.
     pub icon: Icon,
+    /// Simgenin rengi.
+    /// The color of the icon.
+    pub tone: Tone,
     /// Ne olduğu.
     /// What happened.
     pub title: String,
-    /// Kaydın adı veya açıklaması.
-    /// The name of the record or an explanation.
-    pub detail: Option<String>,
     /// Olduğu an.
     /// The moment it happened.
     pub at: DateTime,
+    /// Yapan kişi; resmi ve adı yazar.
+    /// The person who did it; the picture and the name are shown.
+    pub person: Option<Person>,
+    /// İlgili kaydın kısa adı ve başlığı. Akışın `on_open` işlevi varsa düğme olur.
+    /// The short name and the title of the related record. It is a button if the timeline has
+    /// `on_open`.
+    pub record: Option<(String, String)>,
+    /// Kişinin yazdığı yorum.
+    /// The comment the person wrote.
+    pub comment: Option<String>,
+    /// Değişen değerler.
+    /// The values that changed.
+    pub changes: Vec<Change>,
+}
+
+impl Moment {
+    /// Kaydı kurar.
+    /// Builds the record.
+    pub fn new(icon: Icon, title: impl Into<String>, at: DateTime) -> Self {
+        Self {
+            icon,
+            tone: Tone::Plain,
+            title: title.into(),
+            at,
+            person: None,
+            record: None,
+            comment: None,
+            changes: Vec::new(),
+        }
+    }
+
+    /// Simgenin rengini verir.
+    /// Gives the color of the icon.
+    #[must_use]
+    pub fn tone(self, tone: Tone) -> Self {
+        Self { tone, ..self }
+    }
+
+    /// Yapan kişiyi verir.
+    /// Gives the person who did it.
+    #[must_use]
+    pub fn person(self, person: impl Into<Person>) -> Self {
+        Self {
+            person: Some(person.into()),
+            ..self
+        }
+    }
+
+    /// İlgili kaydın kısa adını ve başlığını verir.
+    /// Gives the short name and the title of the related record.
+    #[must_use]
+    pub fn record(self, id: impl Into<String>, title: impl Into<String>) -> Self {
+        Self {
+            record: Some((id.into(), title.into())),
+            ..self
+        }
+    }
+
+    /// Kişinin yorumunu verir.
+    /// Gives the comment of the person.
+    #[must_use]
+    pub fn comment(self, comment: impl Into<String>) -> Self {
+        Self {
+            comment: Some(comment.into()),
+            ..self
+        }
+    }
+
+    /// Değişen bir değer ekler.
+    /// Adds a value that changed.
+    #[must_use]
+    pub fn change(
+        mut self,
+        label: impl Into<String>,
+        before: impl Into<String>,
+        after: impl Into<String>,
+    ) -> Self {
+        self.changes.push(Change {
+            label: label.into(),
+            before: before.into(),
+            after: after.into(),
+        });
+        self
+    }
 }
 
 /// Olan bitenin akışı: günlere bölünür, yeni olan üsttedir.
@@ -384,30 +595,33 @@ pub fn Timeline(
     /// Today; the day of the browser if not given.
     #[prop(optional, into)]
     today: Option<Date>,
+    /// İlgili kayda basılınca yapılacak iş; kaydın kısa adını alır.
+    /// What to do when the related record is pressed; takes the short name of the record.
+    #[prop(optional, into)]
+    on_open: Option<Callback<String>>,
+    /// Eski kayıtları getiren iş. Verilirse sonda “Daha fazla göster” düğmesi durur.
+    /// The work that brings older records. If given, a “Show more” button is at the end.
+    #[prop(optional, into)]
+    on_more: Option<Callback<()>>,
+    /// Getirilecek eski kayıt var mı?
+    /// Are there older records to bring?
+    #[prop(default = Signal::stored(true), into)]
+    more: Signal<bool>,
+    /// Eski kayıtlar getiriliyor mu?
+    /// Are older records being brought?
+    #[prop(optional, into)]
+    busy: Signal<bool>,
 ) -> impl IntoView {
     let locale = use_locale();
     let today = use_today(today);
-    let one = move |moment: &Moment| {
-        let at = moment.at.time;
-        view! {
-            <li>
-                <span class="tv-moment-icon">
-                    <IconView icon=moment.icon />
-                </span>
-                <div>
-                    <span dir="auto">{moment.title.clone()}</span>
-                    <small>{move || locale.get().times.format(at)}</small>
-                    {moment
-                        .detail
-                        .clone()
-                        .map(|detail| view! { <p dir="auto">{detail}</p> })}
-                </div>
-            </li>
-        }
-    };
+    let one = move |moment: &Moment| moment_view(moment, on_open);
     let days = move || {
         let locale = locale.get();
         records.with(|records| {
+            if records.is_empty() {
+                let empty = Words::of(&locale).no_records;
+                return view! { <p class="tv-muted">{empty}</p> }.into_any();
+            }
             // Bugün bilinene kadar her günün tarihi yazar.
             // Until today is known every day shows its date.
             let today = today.get().unwrap_or(FAR);
@@ -423,9 +637,92 @@ pub fn Timeline(
                 .into_iter()
                 .map(day)
                 .collect_view()
+                .into_any()
         })
     };
-    view! { <div class="tv-timeline">{days}</div> }.into_any()
+    let more = move || {
+        on_more.filter(|_| more.get()).map(|on_more| {
+            view! {
+                <Button
+                    label=text(|w: &Words| w.show_more)
+                    busy
+                    on_press=move || on_more.run(())
+                />
+            }
+        })
+    };
+    view! { <div class="tv-timeline">{days} {more}</div> }.into_any()
+}
+
+fn moment_view(moment: &Moment, on_open: Option<Callback<String>>) -> AnyView {
+    let locale = use_locale();
+    let at = moment.at.time;
+    let mark = view! {
+        <span class=format!("tv-moment-icon tv-tone-{}", moment.tone.id())>
+            <IconView icon=moment.icon />
+        </span>
+    };
+    let face = moment.person.as_ref().map(Person::face);
+    let name = moment.person.as_ref().map(|person| {
+        view! {
+            <strong dir="auto">{person.name.clone()}</strong>
+            " "
+        }
+    });
+    let record = moment.record.clone().map(|(id, title)| match on_open {
+        Some(on_open) => view! {
+            <button type="button" class="tv-moment-record" on:click=move |_| on_open.run(id.clone())>
+                <bdi>{title}</bdi>
+            </button>
+        }
+        .into_any(),
+        None => view! { <span class="tv-moment-record" dir="auto">{title}</span> }.into_any(),
+    });
+    let change = |change: &Change| {
+        let before = (!change.before.is_empty()).then(|| {
+            view! {
+                <del dir="auto">
+                    <span class="tv-hidden">{text(|w: &Words| w.changed_from)} ": "</span>
+                    {change.before.clone()}
+                </del>
+                <IconView icon=Icon::ChevronEnd />
+            }
+        });
+        view! {
+            <div>
+                <dt dir="auto">{change.label.clone()}</dt>
+                <dd>
+                    {before} <ins dir="auto">
+                        <span class="tv-hidden">{text(|w: &Words| w.changed_to)} ": "</span>
+                        {change.after.clone()}
+                    </ins>
+                </dd>
+            </div>
+        }
+    };
+    let changes = (!moment.changes.is_empty())
+        .then(|| view! { <dl>{moment.changes.iter().map(change).collect_view()}</dl> });
+    let comment = moment
+        .comment
+        .clone()
+        .map(|comment| view! { <blockquote dir="auto">{comment}</blockquote> });
+    view! {
+        <li>
+            <span class="tv-moment-mark">{face} {mark}</span>
+            <div>
+                <p>
+                    <span>{name} <span dir="auto">{moment.title.clone()}</span></span>
+                    <time datetime=moment.at.to_string()>
+                        {move || locale.get().times.format(at)}
+                    </time>
+                </p>
+                {record}
+                {changes}
+                {comment}
+            </div>
+        </li>
+    }
+    .into_any()
 }
 
 /// Hiçbir kaydın günü olmayan uzak gün.

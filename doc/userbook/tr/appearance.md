@@ -8,12 +8,15 @@ Beş tema hazır gelir: Turevia (`turevia`), Bahar (`spring`), Yaz (`summer`), G
 
 Hazır temalar yalnız varsayılandır: renkleri ve yazı tipini uygulamanız değiştirebilir. Kendi temanızı hazır bir temadan başlayarak yazın. `check`, zemininde okunmayan renkleri söyler; hata dönerse temayı kullanmayın.
 
+Mevsim temalarının web sayfasında zemine küçük çizimler serpilir. `motifs` alanına kendi çizimlerinizin yollarını yazın; boş bırakırsanız zemin düz olur.
+
 ```rust
 use turevia::theme::{Color, Theme, output};
 
 let mut shop = Theme::SPRING;
 shop.id = "shop";
 shop.font = Some("Shop Sans");
+shop.motifs = &[];
 shop.light.accent = Color::hex("#1F6F43");
 assert_eq!(shop.check(), Ok(()));
 

@@ -10,6 +10,7 @@ Listede bugünkü kaydın saati, dünkü kaydın “Dün” sözü, daha eskisin
 
 - Kart bir sütunda, sütun içinde bir sıradadır. Var olmayan karta veya sütuna taşıma bir şey değiştirmez.
 - Kart yana taşınınca aynı sıraya, sütun o kadar uzun değilse sona girer.
+- Pano süzülünce sütunlar kalır, uymayan kartlar gizlenir. Süzülmüş panoda taşınan kart, orada altında duran kartın önüne girer; gizli kartların sırası değişmez.
 - Oklar kartlar arasında gezer ve boş sütunu atlar. Ctrl veya Cmd ile birlikte oklar kartı taşır.
 
 ## Takvim

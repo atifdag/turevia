@@ -64,7 +64,9 @@ fn Office() -> impl IntoView {
 ```
 
 - On the board a card is dragged, moved with the arrows together with Ctrl or Cmd, or sent to another column from its menu. `on_move` tells which card moved and `on_open` which card was pressed; with `on_add` the heading of a column shows an add button.
-- `AgendaView` shows events in a month and `Timeline` shows what happened divided into days. Without `today` the user's day is used.
+- `TaskCard` also shows a number, a priority, the finished steps and the number of comments; all are optional. `filter` shows only the cards that meet a condition. `PeopleFilter` lets the user choose from the pictures of people and gives the chosen names with `on_change`; you can use the same choice in the board, a list and the timeline.
+- `Person::pictured(name, address)` builds a person with a picture; a name alone is enough too, then the initials are written.
+- `AgendaView` shows events in a month and `Timeline` shows what happened divided into days. `Moment::new(icon, what_happened, moment)` builds a record; `person`, `record`, `comment`, `change` and `tone` add details. `on_open` reports that the related record was pressed, `on_more` that older records are wanted. Without `today` the user's day is used.
 - `ChatView` tells about a message with `on_send` and about trying again with `on_retry`. Adding the message to the list and changing its `Delivery` is the work of your app.
 - `MailView` tells that the user wants to write, reply or forward; you open that screen.
 - For `NotesView` give the labels that can be used with `tags`.

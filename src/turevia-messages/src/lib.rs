@@ -679,6 +679,33 @@ turevia_locale::texts! {
         /// Tanıtımın arkasındaki videoyu açıp kapatan düğme.
         /// The switch of the video behind the introduction.
         background_video,
+        /// Düşük öncelik.
+        /// Low priority.
+        priority_low,
+        /// Orta öncelik.
+        /// Normal priority.
+        priority_normal,
+        /// Yüksek öncelik.
+        /// High priority.
+        priority_high,
+        /// En yüksek öncelik.
+        /// The highest priority.
+        priority_urgent,
+        /// Kartta yapılanların sayısı; `$done` biten, `$all` hepsidir.
+        /// The number of finished steps on a card; `$done` is the finished ones, `$all` all of them.
+        steps_done,
+        /// Karttaki yorumların sayısı.
+        /// The number of comments on a card.
+        comment_count,
+        /// Listenin devamını getiren düğme.
+        /// The button that brings the rest of a list.
+        show_more,
+        /// Değişen değerin eskisi; ekran okuyucuda okunur.
+        /// The old one of a changed value; read by the screen reader.
+        changed_from,
+        /// Değişen değerin yenisi; ekran okuyucuda okunur.
+        /// The new one of a changed value; read by the screen reader.
+        changed_to,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

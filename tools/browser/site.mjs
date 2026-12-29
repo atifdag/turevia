@@ -12,7 +12,7 @@ import { gzipSync } from "node:zlib";
 
 const { PAGES, SERVER, PORT } = process.env;
 if (!PAGES || !SERVER) throw new Error("PAGES ve SERVER değerlerini verin.");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".woff2": "font/woff2", ".mp4": "video/mp4", ".jpg": "image/jpeg" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".woff2": "font/woff2", ".mp4": "video/mp4", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
 const draw = promisify(execFile);
 
 // Dosyalar bir kez sıkıştırılır; sayfalar aynı anda açılınca büyük dosya testleri bekletmez.

@@ -92,6 +92,9 @@ icons! {
     /// Satırın sonuna doğru.
     /// Towards the end of the line.
     ChevronEnd "chevron-end" "M9 6l6 6-6 6",
+    /// Yorum, konuşma.
+    /// A comment, talking.
+    Comment "comment" "M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 4v-4H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z",
     /// Saat.
     /// Time.
     Clock "clock" circled!("M12 7.5V12l3 2"),

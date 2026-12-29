@@ -13,6 +13,42 @@ pub struct TaskColumn {
     pub cards: Vec<String>,
 }
 
+/// İşin önceliği, düşükten yükseğe sıralı.
+/// The priority of a task, ordered from low to high.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Priority {
+    /// Düşük.
+    /// Low.
+    Low,
+    /// Orta.
+    /// Normal.
+    Normal,
+    /// Yüksek.
+    /// High.
+    High,
+    /// Acil.
+    /// Urgent.
+    Urgent,
+}
+
+impl Priority {
+    /// Hepsi, düşükten yükseğe.
+    /// All of them, from low to high.
+    pub const ALL: [Self; 4] = [Self::Low, Self::Normal, Self::High, Self::Urgent];
+
+    /// Değişmeyen kısa adı.
+    /// Its short name that never changes.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Low => "low",
+            Self::Normal => "normal",
+            Self::High => "high",
+            Self::Urgent => "urgent",
+        }
+    }
+}
+
 /// Kartın klavyeyle bir adımı.
 /// One step of a card with the keyboard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -94,6 +130,71 @@ impl TaskBoard {
         (from, row) != (to, at)
     }
 
+    /// Sütunun başına yeni kart koyar. Kart panodaysa veya sütun yoksa bir şey yapmaz.
+    /// Puts a new card at the top of the column. Does nothing if the card is already on the board or
+    /// there is no such column.
+    pub fn add(&mut self, card: &str, column: &str) {
+        let is_new = self.place(card).is_none();
+        let column = self.columns.iter_mut().find(|one| one.id == column);
+        if let Some(column) = column.filter(|_| is_new) {
+            column.cards.insert(0, card.to_owned());
+        }
+    }
+
+    /// Kartı panodan kaldırır.
+    /// Takes the card off the board.
+    pub fn remove(&mut self, card: &str) {
+        for column in &mut self.columns {
+            column.cards.retain(|one| one != card);
+        }
+    }
+
+    /// Yalnız verilen koşula uyan kartların panosu; sütunların hepsi kalır.
+    /// The board of only the cards that meet the condition; all columns stay.
+    #[must_use]
+    pub fn only(&self, keep: impl Fn(&str) -> bool) -> Self {
+        let mut shown = self.clone();
+        for column in &mut shown.columns {
+            column.cards.retain(|card| keep(card));
+        }
+        shown
+    }
+
+    /// Süzülmüş panoda yeri değişen kartı bu panoda da taşır; yer değiştiyse `true`. Kart, orada
+    /// altında duran kartın önüne, altında kart yoksa üstündekinin arkasına girer.
+    /// Moves a card that moved in the filtered board in this board too; `true` if it moved. The
+    /// card goes before the card below it there, or after the one above it if there is none below.
+    ///
+    /// ```
+    /// use turevia_screens::{TaskBoard, TaskStep};
+    ///
+    /// let mut board = TaskBoard::new([("todo", vec!["1", "hidden", "2"]), ("done", vec!["3"])]);
+    /// let mut shown = board.only(|card| card != "hidden");
+    /// shown.step("2", TaskStep::Up);
+    /// board.follow(&shown, "2");
+    /// assert_eq!(board.columns()[0].cards, ["2", "1", "hidden"]);
+    /// ```
+    pub fn follow(&mut self, shown: &Self, card: &str) -> bool {
+        let (Some((to, row)), Some((from, own))) = (shown.place(card), self.place(card)) else {
+            return false;
+        };
+        let near = &shown.columns[to].cards;
+        let (below, above) = (near.get(row + 1), row.checked_sub(1).map(|row| &near[row]));
+        let column = shown.columns[to].id.clone();
+        let Some(goal) = self.columns.iter().position(|one| one.id == column) else {
+            return false;
+        };
+        let mut cards = self.columns[goal].cards.clone();
+        if goal == from {
+            cards.remove(own);
+        }
+        let find = |one: Option<&String>| cards.iter().position(|card| Some(card) == one);
+        let at = find(below)
+            .or_else(|| find(above).map(|at| at + 1))
+            .unwrap_or(cards.len());
+        self.move_to(card, &column, at)
+    }
+
     /// Kartı bir adım taşır; yer değiştiyse `true`. Komşu sütunda aynı sıraya, yoksa sona gider.
     /// Moves the card one step; `true` if it moved. In the neighbor column it goes to the same
     /// place, or to the end if there is none.
@@ -133,5 +234,38 @@ mod tests {
         assert!(!board.move_to("9", "a", 0));
         assert!(!board.move_to("1", "z", 0));
         assert_eq!(board.columns()[0].cards, ["1"]);
+    }
+
+    #[test]
+    fn card_moved_among_filtered_cards_lands_beside_its_neighbor() {
+        let mut board = TaskBoard::new([("a", vec!["1", "x", "2"]), ("b", vec!["y", "3", "z"])]);
+        let mut shown = board.only(|card| card.parse::<u8>().is_ok());
+        assert!(shown.move_to("1", "b", 1));
+        assert!(board.follow(&shown, "1"));
+        assert_eq!(board.columns()[1].cards, ["y", "3", "1", "z"]);
+        assert!(shown.step("1", TaskStep::Up));
+        assert!(board.follow(&shown, "1"));
+        assert_eq!(board.columns()[1].cards, ["y", "1", "3", "z"]);
+        assert!(!board.follow(&shown, "x"));
+    }
+
+    #[test]
+    fn card_is_added_once_and_removed() {
+        let mut board = TaskBoard::new([("a", vec!["1"])]);
+        board.add("2", "a");
+        board.add("1", "a");
+        board.add("3", "z");
+        assert_eq!(board.columns()[0].cards, ["2", "1"]);
+        board.remove("1");
+        assert_eq!(board.columns()[0].cards, ["2"]);
+    }
+
+    #[test]
+    fn card_goes_to_the_end_of_a_column_that_looks_empty() {
+        let mut board = TaskBoard::new([("a", vec!["1"]), ("b", vec!["x"])]);
+        let mut shown = board.only(|card| card == "1");
+        shown.step("1", TaskStep::Forward);
+        assert!(board.follow(&shown, "1"));
+        assert_eq!(board.columns()[1].cards, ["x", "1"]);
     }
 }

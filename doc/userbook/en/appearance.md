@@ -8,12 +8,15 @@ Five themes are ready to use: Turevia (`turevia`), Spring (`spring`), Summer (`s
 
 The ready themes are only defaults: your application can change their colours and typeface. Start your own theme from a ready one. `check` names the colours that cannot be read on their background; do not use the theme if it returns an error.
 
+The seasonal themes scatter small drawings on the background of the web page. Put the paths of your own drawings in `motifs`; leave it empty for a plain background.
+
 ```rust
 use turevia::theme::{Color, Theme, output};
 
 let mut shop = Theme::SPRING;
 shop.id = "shop";
 shop.font = Some("Shop Sans");
+shop.motifs = &[];
 shop.light.accent = Color::hex("#1F6F43");
 assert_eq!(shop.check(), Ok(()));
 

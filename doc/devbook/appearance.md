@@ -42,6 +42,21 @@ Grafik serilerinin sekiz rengi bütün temalarda aynıdır ve sırası değişme
 
 Cam yalnız pencere zemininde ve çerçevesinde, web'de sayfanın üstünde sabit duran çubukta kullanılır; kart, kutu ve açılan pencere opaktır. Cam üstündeki bütün yazılar `text` rengindedir; arkadaki görüntü ne olursa olsun 4,5'e 1 karşıtlığı korur. Sistemde saydamlık azaltılmışsa veya sistem camı desteklemiyorsa zemin opak çizilir.
 
+## Mevsim çizimleri
+
+Mevsim temalarının sayfa zemininde küçük çizimler seyrek durur; Turevia temasının zemini düzdür. Uygulama kendi temasına da çizim verebilir veya hazır temanınkileri kaldırabilir.
+
+| Tema | Çizimler |
+| --- | --- |
+| Bahar | Çiçek, filiz |
+| Yaz | Güneş, yelkenli |
+| Güz | Yaprak, meşe palamudu |
+| Kış | Kar tanesi, çam |
+
+- Çizim açık görünümde `surface` renginde, koyu görünümde ana renge hafifçe çalan zemin rengindedir. Üstüne gelen yazının karşıtlığı zemin renklerindeki ölçüyü yine karşılar.
+- Yalnız zeminde görünür; kart, tablo ve açılan pencere düz kalır.
+- Sayfa kayarken yerinde durur. Yazdırılırken ve yüksek karşıtlıklı görünümde çizilmez.
+
 ## Yazı tipi
 
 Yazı tipini tema seçer. Dosyalar `turevia-fonts` ile normal ve yarı kalın hâliyle gelir.

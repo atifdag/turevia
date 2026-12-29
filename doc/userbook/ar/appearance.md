@@ -10,6 +10,8 @@
 
 السمات الجاهزة قيم افتراضية فقط: يمكن لتطبيقك تغيير ألوانها وخطها. ابدأ سمتك الخاصة من سمة جاهزة. تخبرك `check` بالألوان التي لا تُقرأ على خلفيتها؛ لا تستخدم السمة إذا أعادت خطأ.
 
+تنثر سمات الفصول رسومًا صغيرة على خلفية صفحة الويب. اكتب مسارات رسومك في `motifs`؛ وإذا تركته فارغًا بقيت الخلفية سادة.
+
 </div>
 
 ```rust
@@ -18,6 +20,7 @@ use turevia::theme::{Color, Theme, output};
 let mut shop = Theme::SPRING;
 shop.id = "shop";
 shop.font = Some("Shop Sans");
+shop.motifs = &[];
 shop.light.accent = Color::hex("#1F6F43");
 assert_eq!(shop.check(), Ok(()));
 

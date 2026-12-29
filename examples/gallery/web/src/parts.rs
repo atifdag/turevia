@@ -240,7 +240,7 @@ pub fn PeopleParts() -> impl IntoView {
                 <div class="stack">
                     <h2>{text(|t: &GalleryTexts| t.persons)}</h2>
                     <PersonCard name="Ada Brook" detail=text(|t: &GalleryTexts| t.sales_team)>
-                        <People names=names.map(ToOwned::to_owned).to_vec() />
+                        <People people=names.map(Into::into).to_vec() />
                     </PersonCard>
                     <PersonCard name="Omar Salim" detail=text(|t: &GalleryTexts| t.legal) />
                 </div>

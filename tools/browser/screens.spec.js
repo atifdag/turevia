@@ -18,23 +18,24 @@ test.describe("işler", () => {
     await page.keyboard.press("ArrowLeft");
     await expect(offer).toBeFocused();
     await page.keyboard.press("ControlOrMeta+ArrowRight");
-    await expect(column(page, "Sürüyor")).toHaveText(["Teklifi gönder", "Sunucuyu taşı"]);
+    await expect(column(page, "Sürüyor")).toHaveText(["Teklifi gönder", "Sunucuyu taşı", "Aylık raporu yaz"]);
     await expect(offer).toBeFocused();
     await page.keyboard.press("ControlOrMeta+ArrowDown");
-    await expect(column(page, "Sürüyor")).toHaveText(["Sunucuyu taşı", "Teklifi gönder"]);
+    await expect(column(page, "Sürüyor")).toHaveText(["Sunucuyu taşı", "Teklifi gönder", "Aylık raporu yaz"]);
     await expect(offer).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.locator(".tv-notice")).toContainText("Teklifi gönder");
+    const edit = page.getByRole("dialog", { name: "İşi düzenle" });
+    await expect(edit.getByRole("textbox", { name: "İş", exact: true })).toHaveValue("Teklifi gönder");
   });
 
   test("kart fareyle ve menüsüyle taşınır", async ({ page }) => {
     await at(page, "work");
     const card = (id) => page.locator(`[data-card=${id}]`);
     await card("offer").dragTo(card("training"), { targetPosition: { x: 40, y: 5 } });
-    await expect(column(page, "Bitti")).toHaveText(["Teklifi gönder", "Eğitimi hazırla"]);
+    await expect(column(page, "Bitti")).toHaveText(["Teklifi gönder", "Eğitimi hazırla", "Yedekleri sına"]);
     await page.getByRole("button", { name: "Eğitimi hazırla seçenekleri" }).press("Enter");
     await page.getByRole("menuitem", { name: "Taşı: Yapılacak" }).press("Enter");
-    await expect(column(page, "Yapılacak")).toHaveText(["Eğitimi hazırla", "Sözleşmeyi gözden geçir"]);
+    await expect(column(page, "Yapılacak")).toHaveText(["Eğitimi hazırla", "Sözleşmeyi gözden geçir", "Fiyat listesini yenile"]);
   });
 
   test("sağdan sola dilde sağ ok önceki sütuna gider", async ({ page }) => {
@@ -80,11 +81,64 @@ test.describe("işler", () => {
     await expect(page.locator(".tv-strip", { hasText: "Fuar" })).toHaveCount(2);
   });
 
+  test("pano kişi resmiyle ve aramayla süzülür, taşınan kart gizlilerin sırasını bozmaz", async ({ page }) => {
+    await at(page, "work");
+    const omar = page.getByRole("group", { name: "Sorumluya göre süz" }).getByRole("button", { name: "Omar Salim" });
+    await omar.click();
+    await expect(omar).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".tv-task-title")).toHaveText([
+      "Sözleşmeyi gözden geçir", "Sunucuyu taşı", "Faturaları karşılaştır",
+    ]);
+    await page.getByRole("button", { name: "Faturaları karşılaştır", exact: true }).focus();
+    await page.keyboard.press("ControlOrMeta+ArrowLeft");
+    await expect(column(page, "Sürüyor")).toHaveText(["Faturaları karşılaştır", "Sunucuyu taşı"]);
+    await omar.click();
+    await expect(column(page, "Sürüyor")).toHaveText([
+      "Faturaları karşılaştır", "Sunucuyu taşı", "Aylık raporu yaz",
+    ]);
+    await page.getByRole("main").getByRole("searchbox").fill("trv-88");
+    await expect(page.locator(".tv-task-title")).toHaveText(["Eğitimi hazırla"]);
+    await page.getByRole("radio", { name: "Liste" }).check();
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+  });
+
+  test("iş eklenir, düzenlenir ve silinir", async ({ page }) => {
+    await at(page, "work");
+    await page.getByRole("button", { name: "İş ekle" }).last().click();
+    const add = page.getByRole("dialog", { name: "İş ekle" });
+    await add.getByRole("textbox", { name: "İş", exact: true }).fill("Toplantı odasını ayırt");
+    await add.getByRole("button", { name: "Kaydet" }).click();
+    const own = page.locator(".tv-task", { hasText: "Toplantı odasını ayırt" });
+    await own.locator(".tv-task-title").click();
+    const edit = page.getByRole("dialog", { name: "İşi düzenle" });
+    await edit.getByRole("textbox", { name: "Yorum yazın" }).fill("Saat on uygun.");
+    await edit.getByRole("button", { name: "Gönder" }).click();
+    await expect(edit.locator("blockquote")).toHaveText(["Saat on uygun."]);
+    await edit.getByRole("button", { name: "Sil", exact: true }).click();
+    await page.getByRole("dialog", { name: "Toplantı odasını ayırt silinsin mi?" }).getByRole("button", { name: "Sil", exact: true }).click();
+    await expect(own).toHaveCount(0);
+  });
+
+  test("akış türe göre süzülür, eski kayıtlar düğmeyle gelir", async ({ page }) => {
+    await at(page, "work");
+    await tab(page, "Akış");
+    const records = page.locator(".tv-timeline li");
+    const before = await records.count();
+    const more = page.getByRole("button", { name: "Daha fazla göster" });
+    await more.click();
+    await expect.poll(() => records.count()).toBeGreaterThan(before);
+    await expect(more).toHaveCount(0);
+    await page.getByRole("radio", { name: "Yorumlar" }).check();
+    await expect(records.locator("blockquote")).toHaveCount(await records.count());
+  });
+
   test("akış günlere bölünür, yeni üsttedir", async ({ page }) => {
     await at(page, "work");
     await tab(page, "Akış");
-    await expect(page.locator(".tv-timeline h3")).toHaveText(["Bugün", "Dün", "21 Aralık 2026"]);
-    await expect(page.locator(".tv-timeline section").first().locator("li")).toContainText(["14:20", "09:05"]);
+    await expect(page.locator(".tv-timeline h3")).toHaveText(["Bugün", "Dün"]);
+    await page.getByRole("button", { name: "Daha fazla göster" }).click();
+    await expect(page.locator(".tv-timeline h3")).toHaveText(["Bugün", "Dün", "21 Aralık 2026", "18 Aralık 2026"]);
+    await expect(page.locator(".tv-timeline section").first().locator("li")).toContainText(["14:20", "11:45", "09:05", "03:00"]);
   });
 });
 

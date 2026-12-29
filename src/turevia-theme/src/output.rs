@@ -55,9 +55,46 @@ pub fn css(themes: &[Theme]) -> String {
         for ((name, light), (_, dark)) in theme.light.named().iter().zip(theme.dark.named()) {
             let _ = write!(out, "--tv-{}:light-dark({light},{dark});", dashed(name));
         }
+        let (light, dark) = (theme.motif(false), theme.motif(true));
+        let _ = write!(out, "--tv-motif:light-dark({light},{dark});");
+        let _ = write!(out, "--tv-motifs:{};", motifs(theme.motifs));
         out.push_str("}\n");
     }
     out
+}
+
+/// Desenin bir karesindeki çizimler: yeri, boyu ve dönüşü. Kareler yan yana gelince dizi belli
+/// olmasın diye düzensiz durur; kenara değmez.
+/// The drawings in one square of the pattern: place, size and turn. They are placed unevenly so that
+/// no rows are seen when the squares repeat; they do not touch the edges.
+const SCATTER: [(u16, u16, f32, i16); 9] = [
+    (34, 40, 1.1, -14),
+    (150, 26, 0.8, 22),
+    (262, 58, 1.3, 9),
+    (88, 128, 0.75, 38),
+    (204, 142, 1.0, -28),
+    (316, 170, 0.8, 16),
+    (42, 226, 1.2, 12),
+    (150, 268, 0.9, -20),
+    (268, 292, 1.1, 30),
+];
+
+/// Desenin karesi, CSS'te maske olarak kullanılan SVG. Çizim yoksa boş maskedir.
+/// The square of the pattern, an SVG used as a mask in CSS. Without drawings it is an empty mask.
+fn motifs(paths: &[&str]) -> String {
+    if paths.is_empty() {
+        return "linear-gradient(transparent,transparent)".to_owned();
+    }
+    let mut out = String::from(
+        "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='350' height='330' fill-opacity='.4' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E",
+    );
+    for ((x, y, size, turn), path) in SCATTER.iter().zip(paths.iter().cycle()) {
+        let _ = write!(
+            out,
+            "%3Cpath transform='translate({x} {y}) rotate({turn}) scale({size}) translate(-12 -12)' d='{path}'/%3E",
+        );
+    }
+    out + "%3C/svg%3E\")"
 }
 
 /// Android'in Kotlin dosyası.

@@ -10,6 +10,10 @@ use crate::Color;
 /// picture behind is.
 pub const GLASS_COVER: f32 = 0.8;
 
+/// Koyu görünümde zemindeki küçük çizimlere katılan ana rengin payı.
+/// The share of the accent color mixed into the small drawings on the ground in the dark look.
+const MOTIF_COVER: f32 = 0.16;
+
 const TEXT: f64 = 4.5;
 const CONTROL: f64 = 3.0;
 
@@ -110,9 +114,27 @@ pub struct Theme {
     /// Koyu görünümün renkleri.
     /// The colors of the dark look.
     pub dark: Colors,
+    /// Zemine seyrek ve soluk serpilen küçük çizimlerin yolları, 24 birimlik karede ve SVG'nin `d`
+    /// yazımıyla. Boşsa zemin düzdür.
+    /// The paths of the small drawings scattered sparsely and faintly on the ground, on a 24-unit
+    /// square and written like the `d` of SVG. If it is empty the ground is plain.
+    pub motifs: &'static [&'static str],
 }
 
 impl Theme {
+    /// Zemindeki çizimlerin rengi: açıkta kartın zemini, koyuda ana renge çalan zemin.
+    /// The color of the drawings on the ground: the ground of a card when light, a ground close to
+    /// the accent color when dark.
+    #[must_use]
+    pub fn motif(&self, dark: bool) -> Color {
+        let colors = self.colors(dark);
+        if dark {
+            colors.background.mix(colors.accent, MOTIF_COVER)
+        } else {
+            colors.surface
+        }
+    }
+
     /// Görünümün renkleri.
     /// The colors of the look.
     #[must_use]
@@ -158,6 +180,13 @@ impl Theme {
             for behind in [("black", Color::BLACK), ("white", Color::WHITE)] {
                 let glass = behind.1.mix(c.background, GLASS_COVER);
                 pairs.push((("text", c.text), (behind.0, glass), TEXT));
+            }
+
+            // Zemindeki çizimlerin üstüne sayfanın yazıları gelir.
+            // The texts of the page come over the drawings on the ground.
+            if !self.motifs.is_empty() {
+                let ground = ("motifs", self.motif(dark));
+                pairs.extend(texts[..3].iter().map(|&text| (text, ground, TEXT)));
             }
 
             for ((color, value), (on, ground), needed) in pairs {

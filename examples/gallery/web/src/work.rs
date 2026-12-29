@@ -4,19 +4,23 @@
 
 use gallery_common::GalleryTexts;
 use leptos::prelude::*;
-use turevia::locale::{Date, DateTime, Time};
-use turevia::screens::{Event, TaskBoard};
-use turevia::theme::Icon;
+use turevia::locale::{Currency, Date, DateTime, Locale, Time};
+use turevia::screens::Event;
+use turevia::theme::{Icon, Tone};
 use turevia::web::{
-    AgendaView, Card, Moment, Notice, Tabs, Tag, TaskBoardView, TaskCard, Timeline, text,
-    use_locale, use_notices,
+    AgendaView, Card, Moment, Notice, PeopleFilter, Segments, Tabs, Timeline, text, use_locale,
+    use_notices,
 };
+
+use crate::tasks::{Tasks, person, team};
 
 /// Örneklerin bugünü.
 /// Today in the examples.
 pub const TODAY: Date = day(25);
 
-const fn day(day: u8) -> Date {
+/// Ayın verilen günü.
+/// The given day of the month.
+pub const fn day(day: u8) -> Date {
     match Date::new(2026, 12, day) {
         Some(day) => day,
         None => panic!("geçerli gün"),
@@ -45,11 +49,6 @@ enum Part {
 pub fn Work() -> impl IntoView {
     let locale = use_locale();
     let part = RwSignal::new(Part::Board);
-    let board = RwSignal::new(TaskBoard::new([
-        ("todo", vec!["offer", "contract"]),
-        ("doing", vec!["server"]),
-        ("done", vec!["training"]),
-    ]));
     let parts = Signal::derive(move || {
         let texts = GalleryTexts::of(&locale.get());
         vec![
@@ -67,59 +66,11 @@ pub fn Work() -> impl IntoView {
             on_select=move |chosen| part.set(chosen)
         >
             {move || match part.get() {
-                Part::Board => view! { <Tasks board /> }.into_any(),
+                Part::Board => view! { <Tasks /> }.into_any(),
                 Part::Agenda => view! { <Calendar /> }.into_any(),
                 Part::Stream => view! { <Stream /> }.into_any(),
             }}
         </Tabs>
-    }
-}
-
-#[component]
-fn Tasks(board: RwSignal<TaskBoard>) -> impl IntoView {
-    let locale = use_locale();
-    let notices = use_notices();
-    let title = move |id: String| {
-        let texts = GalleryTexts::of(&locale.get());
-        let title = match id.as_str() {
-            "todo" => texts.column_todo,
-            "doing" => texts.column_doing,
-            _ => texts.column_done,
-        };
-        title.to_owned()
-    };
-    let card = move |id: String| {
-        let texts = GalleryTexts::of(&locale.get());
-        let sales = Tag::new("sales", texts.label_sales, 0);
-        let legal = Tag::new("legal", texts.legal, 4);
-        let (title, tags, due, people): (_, _, _, &[&str]) = match id.as_str() {
-            "offer" => (texts.task_offer, vec![sales], 28, &["Ada Brook"]),
-            "contract" => (
-                texts.task_contract,
-                vec![legal, sales],
-                30,
-                &["Omar Salim", "Deniz Kaya"],
-            ),
-            "server" => (
-                texts.task_server,
-                vec![Tag::new("it", texts.computing, 2)],
-                26,
-                &["Deniz Kaya", "Ada Brook", "Omar Salim", "Grace Field"],
-            ),
-            _ => (texts.task_training, Vec::new(), 22, &["Grace Field"]),
-        };
-        TaskCard {
-            title: title.to_owned(),
-            tags,
-            due: Some(day(due)),
-            people: people.iter().map(|&name| name.to_owned()).collect(),
-        }
-    };
-    let open = move |id: String| {
-        notices.show(Notice::success(card(id).title));
-    };
-    view! {
-        <TaskBoardView label=text(|t: &GalleryTexts| t.work) board title card on_open=open />
     }
 }
 
@@ -156,42 +107,133 @@ fn Calendar() -> impl IntoView {
     view! { <AgendaView events day=TODAY today=TODAY color /> }
 }
 
+/// Akışta gösterilenler.
+/// What is shown in the timeline.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Shown {
+    All,
+    Comments,
+    Changes,
+}
+
+/// Kişiye ve türe göre süzülen akış.
+/// The timeline filtered by person and kind.
 #[component]
 pub fn Stream() -> impl IntoView {
-    let locale = use_locale();
-    let records = Signal::derive(move || {
+    let (locale, notices) = (use_locale(), use_notices());
+    let chosen = RwSignal::new(Vec::<String>::new());
+    let shown = RwSignal::new(Shown::All);
+    let older = RwSignal::new(false);
+    let kinds = Signal::derive(move || {
         let texts = GalleryTexts::of(&locale.get());
-        let moment = |icon, title: &str, detail: Option<&str>, at| Moment {
-            icon,
-            title: title.to_owned(),
-            detail: detail.map(ToOwned::to_owned),
-            at,
-        };
         vec![
-            moment(Icon::Check, texts.moment_order, None, at(25, 14, 20)),
-            moment(
-                Icon::File,
-                texts.moment_file,
-                Some("teklif-2026.pdf"),
-                at(25, 9, 5),
-            ),
-            moment(
-                Icon::User,
-                texts.moment_person,
-                Some("Grace Field"),
-                at(24, 16, 40),
-            ),
-            moment(
-                Icon::Edit,
-                texts.moment_edit,
-                Some(texts.task_contract),
-                at(21, 11, 0),
-            ),
+            (Shown::All, texts.stream_all.to_owned()),
+            (Shown::Comments, texts.comments.to_owned()),
+            (Shown::Changes, texts.stream_changes.to_owned()),
         ]
     });
+    let records = Signal::derive(move || {
+        let mut all = moments(&locale.get(), older.get());
+        all.retain(|one| match shown.get() {
+            Shown::All => true,
+            Shown::Comments => one.comment.is_some(),
+            Shown::Changes => !one.changes.is_empty(),
+        });
+        chosen.with(|chosen| {
+            all.retain(|one| {
+                let person = one.person.as_ref();
+                chosen.is_empty() || person.is_some_and(|who| chosen.contains(&who.name))
+            });
+        });
+        all
+    });
+    let open = move |id: String| {
+        let all = moments(&locale.get_untracked(), true);
+        let title = all
+            .into_iter()
+            .filter_map(|one| one.record)
+            .find(|one| one.0 == id);
+        if let Some((_, title)) = title {
+            notices.show(Notice::success(title));
+        }
+    };
     view! {
-        <Card>
-            <Timeline records today=TODAY />
-        </Card>
+        <div class="stack">
+            <div class="work-bar">
+                <Segments
+                    name="stream-kind"
+                    label=text(|t: &GalleryTexts| t.stream)
+                    options=kinds
+                    selected=shown
+                    on_select=move |kind| shown.set(kind)
+                />
+                <PeopleFilter
+                    label=text(|t: &GalleryTexts| t.persons)
+                    people=Signal::stored(team())
+                    chosen
+                    on_change=move |names| chosen.set(names)
+                />
+            </div>
+            <Card>
+                <Timeline
+                    records
+                    today=TODAY
+                    on_open=open
+                    on_more=move |()| older.set(true)
+                    more=Signal::derive(move || !older.get())
+                />
+            </Card>
+        </div>
     }
+    .into_any()
+}
+
+/// Akışın kayıtları; `older` eski olanları da ekler.
+/// The records of the timeline; `older` adds the old ones too.
+fn moments(locale: &Locale, older: bool) -> Vec<Moment> {
+    let texts = GalleryTexts::of(locale);
+    let money = |amount| Currency::LIRA.format(amount, locale.numbers);
+    let mut all = vec![
+        Moment::new(Icon::Check, texts.did_approve, at(25, 14, 20))
+            .tone(Tone::Success)
+            .person(person("Grace Field"))
+            .record("order", "SIP-2026-118"),
+        Moment::new(Icon::Comment, texts.did_comment, at(25, 11, 45))
+            .tone(Tone::Info)
+            .person(person("Omar Salim"))
+            .record("contract", texts.task_contract)
+            .comment(texts.comment_fine),
+        Moment::new(Icon::Attach, texts.did_attach, at(25, 9, 5))
+            .person(person("Ada Brook"))
+            .record("file", "teklif-2026.pdf"),
+        Moment::new(Icon::Warning, texts.did_fail, at(25, 3, 0))
+            .tone(Tone::Danger)
+            .record("backup", texts.task_backup),
+        Moment::new(Icon::Edit, texts.did_change, at(24, 16, 40))
+            .tone(Tone::Warning)
+            .person(person("Deniz Kaya"))
+            .record("offer", texts.task_offer)
+            .change(texts.state, texts.column_todo, texts.column_doing)
+            .change(texts.total, money(1_250_000), money(1_425_000)),
+        Moment::new(Icon::Comment, texts.did_comment, at(24, 16, 10))
+            .tone(Tone::Info)
+            .person(person("Ada Brook"))
+            .record("offer", texts.task_offer)
+            .comment(texts.comment_ready),
+    ];
+    if older {
+        all.push(
+            Moment::new(Icon::Edit, texts.did_change, at(21, 11, 0))
+                .tone(Tone::Warning)
+                .person(person("Lina Noor"))
+                .record("site", texts.task_site)
+                .change(texts.owner, "Ada Brook", "Lina Noor"),
+        );
+        all.push(
+            Moment::new(Icon::User, texts.did_join, at(18, 10, 30))
+                .tone(Tone::Success)
+                .person(person("Lina Noor")),
+        );
+    }
+    all
 }

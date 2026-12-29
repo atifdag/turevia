@@ -17,4 +17,4 @@ pub use day::{DayName, by_day};
 pub use mailbox::{Folder, Mail, MailAct, MailShow, Mailbox};
 pub use notes::{Note, NoteAct, NoteList};
 pub use slides::Slides;
-pub use tasks::{TaskBoard, TaskColumn, TaskStep};
+pub use tasks::{Priority, TaskBoard, TaskColumn, TaskStep};

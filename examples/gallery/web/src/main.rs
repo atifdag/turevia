@@ -15,6 +15,7 @@ mod outside;
 mod parts;
 mod prices;
 mod sample;
+mod tasks;
 mod work;
 
 use gallery_common::Choices;
@@ -39,6 +40,13 @@ const STYLE: &str = "
 .stack { grid-template-columns: minmax(0, 1fr); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-gap); }
 .muted { margin: 0; color: var(--tv-muted); }
+.work-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(var(--tv-gap) * 1.5); }
+.work-bar > .tv-muted { margin-inline-end: auto; }
+.work-bar > .tv-box { flex: 0 1 16rem; min-inline-size: 0; }
+.work-bar > .tv-segments + .tv-faces { margin-inline-start: auto; }
+.work-more { margin-block-start: calc(var(--tv-gap) * 3); padding-block-start: calc(var(--tv-gap) * 2); border-block-start: 1px solid var(--tv-line); }
+.work-write { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-gap); }
+.work-write > :first-child { flex: 1 1 14rem; }
 .people { inline-size: 100%; border-collapse: collapse; white-space: nowrap; }
 .people td { padding: var(--tv-gap); }
 .people td:last-child { text-align: end; }

@@ -147,14 +147,15 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 
 | Parça | Davranışı |
 | --- | --- |
-| İş panosu | [Pano davranışına](screens.md#iş-panosu) uyar. Sütun başlığında adı, kart sayısı ve ekleme düğmesi; kartta etiketler, başlık, bitiş günü ve kişiler durur. Kart sürüklenir; menüsü aynı taşımayı fare olmadan yapar. Dar ekranda sütunlar kendi içinde yana kayar. |
+| İş panosu | [Pano davranışına](screens.md#iş-panosu) uyar. Sütun başlığında adı, kart sayısı ve ekleme düğmesi; kartta numara, önceliğin renkli noktası, başlık, etiketler, kişiler, bitiş günü, biten adımların ve yorumların sayısı durur. Önceliğin adını ve sayıların anlamını ekran okuyucu okur. Kart sürüklenir; menüsü aynı taşımayı fare olmadan yapar. Dar ekranda sütunlar kendi içinde yana kayar. |
 | Takvim | Tuşları [takvim davranışına](screens.md#takvim) uyar. Bugünün numarası dolu zeminlidir. Güne basınca olayları pencerede açılır. Dar yerde olaylar çizgiye iner ve seçili günün olayları takvimin altında yazar. |
-| Zaman çizelgesi | [Akış kuralına](screens.md#akış) uyar. Her kayıtta simge, ne olduğu ve saati yazar. |
+| Zaman çizelgesi | [Akış kuralına](screens.md#akış) uyar. Her kayıtta kim, ne yaptı ve saati yazar; kişinin resminin köşesinde, kişi yoksa tek başına renkli simge durur. Altında ilgili kayıt, değişen değerlerin eskisi ile yenisi ve yorum yer alır. İlgili kayda basılınca açılabilir. Eski kayıtlar sondaki düğmeyle gelir. |
 | Yazışma, e-posta | [Sohbet](screens.md#sohbet) ve [e-posta](screens.md#e-posta) davranışına uyar. Liste başta, açık olan sondadır; dar ekranda açılan, listenin yerine geçer ve ok geri döner. |
 | Yazışmanın iletileri | Kullanıcının yazdıkları sonda, başkalarınınki baştadır. Kullanıcı en sondaysa yeni ileti görünür; yukarı kaydırdıysa okuduğu yer değişmez. Her iletinin kopyalama düğmesi vardır. |
 | Notlar | [Not davranışına](screens.md#notlar) uyar. Yapılacaklar notun üstünden işaretlenir, bitenin üstü çizilir. Notun başlığına veya metnine basınca düzenleme penceresi açılır; altındaki düğmeler onu düzenler, sabitler, arşivler ve siler. |
 | Kayan kartlar | Parmakla, düğmelerle ve noktalarla gezilir. Yalnız kayan kartta duran önemli bilgi olmaz. |
 | Kişi kartı, kişi resimleri | Kartta resim, ad, kısa bilgi ve düğmeler durur. Yan yana resimlerin sığmayanları “+1” gibi sayılır; ekran okuyucu adlarını okur. |
+| Kişi süzmesi | Basılan resim seçilir, yeniden basılınca bırakılır; birkaç kişi birlikte seçilebilir. Seçim varken ötekiler soluklaşır. Hiçbiri seçili değilse liste süzülmez. |
 | Tanıtım | Üstte bağlantılar, başta büyük başlık ve düğmeler, yanda canlı örnek durur. İlk ekranın zemini her görünümde koyudur; arkasında sessiz bir video dönebilir. Video bilgi taşımaz ve ekran okuyucu onu atlar. Köşedeki düğme videoyu kapatır; az hareket isteyen kullanıcıda video inmez, ilk karesi durur. |
 | Kayıt | Parola en az on iki karakterdir ve koşullar kabul edilmeden gönderilmez. |
 | Parola yenileme | Gönderince adresin kayıtlı olup olmadığını söylemez. |
