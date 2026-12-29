@@ -163,6 +163,73 @@ struct Tools: View {
 - `tip` is an extra explanation shown when the button is held and read by the screen reader. Do not put information people must know only in the tip.
 - One of the `TureviaSegments` options is always selected. Options that do not fit move to the next line.
 
+## Form
+
+The [form](form.md) sets the fields and the rules in Rust and Swift draws the screen. Add the `form` feature to the `turevia` dependency and the texts `email`, `birthday`, `city`, `ankara` and `izmir` to your translation file. Write a function that builds the form in the Rust part:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::form::{Field, Form};
+use turevia_mobile::PhoneForm;
+
+#[uniffi::export]
+pub fn join_form(language: &Language) -> Arc<PhoneForm> {
+    Arc::new(PhoneForm::new(Form::new(language.locale(), [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ])))
+}
+```
+
+On the screen `TureviaField` draws the box that fits the kind of the field and ties the label, the explanation and the error to it:
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Join: View {
+    @Environment(\.turevia) private var turevia
+    @State private var form = TureviaForm(joinForm)
+    let texts: ShopTexts
+    let onSave: ([String: FieldValue], @escaping (Bool) -> Void) -> Void
+
+    var body: some View {
+        let cities = [(value: "ankara", name: texts.ankara), (value: "izmir", name: texts.izmir)]
+        TureviaScroll(texts.basket) {
+            TureviaFormView(form, onSave: { onSave(form.core.values(), form.finish) }) {
+                TureviaFields {
+                    TureviaField("email", label: texts.email)
+                    TureviaField("birthday", label: texts.birthday)
+                    TureviaField("city", label: texts.city, options: cities, widget: .search)
+                }
+                TureviaSubmit(turevia.words.save)
+            }
+        }
+    }
+}
+```
+
+- `TureviaForm` builds the form once; what was typed stays when the language changes.
+- `onSave` runs only if all the fields are right. The form is locked while saving; when it ends call `form.finish(true)`, or `form.finish(false)` if saving failed.
+- If there is an error, the focus goes to the first wrong field. Put the form in a `TureviaScroll` so that the screen scrolls there and the digits keyboard closes when scrolling.
+- `help` is the explanation below the box and `unit` is the unit next to it. `autofill` chooses what is suggested from the information stored on the phone.
+- `TureviaFields` places the fields in one to four columns by the width. Choose a field that takes the whole row with `wide: true`.
+- Write the error on a field the server did not accept in Rust: `form.with(|form| form.reject("email", code))`. Call that function in Swift inside `form.change`; this is how the screen is refreshed. Give the sentences for your own error codes with `PhoneForm::explain`.
+
+[`widget`](form.md#choices-and-files) sets how a choice field looks; in Swift the names are `.radios`, `.search`, `.transfer` and `.switch`.
+
+### Files and steps
+
+- The file button opens the phone's file window. The number and the place of the files that enter the list come with `onFiles`, and the number of a file to be tried again comes with `onRetry`. Before reading the file call the `startAccessingSecurityScopedResource` function of its place, and `stopAccessingSecurityScopedResource` when you finish.
+- Report the progress with `form.change { $0.setFile(name: "papers", id: id, state: .going(percent: 40)) }`; give `.done` when it ends and `.failed` if it did not work.
+- In a form with steps, write only the fields of that step in `TureviaFields`; the current step is `form.step`. Show the names of the steps with `TureviaSteps`. Until the last step `TureviaSubmit` says “Next” and goes to the next step. `TureviaBack` is not shown on the first step.
+- `TureviaDetails` lists labels and values for reading.
+
+You can also use the boxes without a form: `TureviaTextBox`, `TureviaPasswordBox`, `TureviaLongText`, `TureviaCheckbox`, `TureviaRadios`, `TureviaChecks`, `TureviaSelect`, `TureviaSearchSelect`, `TureviaSearchChecks`, `TureviaTransfer`, `TureviaDateBox`, `TureviaRange`, `TureviaColorBox` and `TureviaFilePicker`. Give the label, the explanation and the error with `TureviaNaming`; lock the box with `disabled`.
+
 ## Layout
 
 | Component | Purpose |

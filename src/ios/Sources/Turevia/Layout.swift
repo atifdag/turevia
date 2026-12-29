@@ -78,12 +78,32 @@ public struct TureviaScroll<Content: View>: View {
     }
 
     public var body: some View {
-        ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: spacing) { content }
-                .frame(maxWidth: .infinity, alignment: .leading)
+        ScrollViewReader { scrolling in
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: spacing) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            // Rakam klavyesinde kapatma tuşu yoktur; ekran kaydırılınca klavye kapanır.
+            // A digits keyboard has no key that closes it; the keyboard closes when the screen is
+            // scrolled.
+            .scrollDismissesKeyboard(.interactively)
+            .environment(\.scrolling, scrolling)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
+    }
+}
+
+private struct ScrollingKey: EnvironmentKey {
+    static let defaultValue: ScrollViewProxy? = nil
+}
+
+extension EnvironmentValues {
+    /// İçinde durulan kaydırma alanı; form hatalı alana onunla kayar.
+    /// The scroll area around; the form scrolls to a wrong field with it.
+    var scrolling: ScrollViewProxy? {
+        get { self[ScrollingKey.self] }
+        set { self[ScrollingKey.self] = newValue }
     }
 }
 

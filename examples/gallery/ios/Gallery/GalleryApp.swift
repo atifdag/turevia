@@ -65,15 +65,16 @@ struct GalleryScreen: View {
                         ForEach(TureviaIcon.allCases) { TureviaSymbol($0) }
                     }
                 }
+                SampleForm(texts: texts)
                 People(texts: texts)
             }
             .padding(.horizontal, TureviaSize.gap * 2)
         }
     }
+}
 
-    private func named(_ choices: [Choice]) -> [(value: String, name: String)] {
-        choices.map { (value: $0.id, name: $0.name) }
-    }
+func named(_ choices: [Choice]) -> [(value: String, name: String)] {
+    choices.map { (value: $0.id, name: $0.name) }
 }
 
 private struct Buttons: View {
@@ -121,7 +122,7 @@ private struct People: View {
     }
 }
 
-private struct Heading: View {
+struct Heading: View {
     @Environment(\.turevia) private var turevia
     private let text: String
     private let size: CGFloat

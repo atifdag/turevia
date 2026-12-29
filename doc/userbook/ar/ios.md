@@ -185,6 +185,81 @@ struct Tools: View {
 - `tip` شرح إضافي يظهر عند الضغط المطوّل ويقرؤه قارئ الشاشة. لا تضع معلومة ضرورية في التلميح وحده.
 - يبقى أحد خيارات `TureviaSegments` محددًا دائمًا. الخيار الذي لا يتسع ينتقل إلى السطر التالي.
 
+## النموذج
+
+يحدد [النموذج](form.md) الحقول والقواعد في Rust، ويرسم Swift الشاشة. أضف الميزة `form` إلى اعتمادية `turevia`، وأضف النصوص `email` و`birthday` و`city` و`ankara` و`izmir` إلى ملف الترجمة. اكتب في قسم Rust دالة تبني النموذج:
+
+</div>
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::form::{Field, Form};
+use turevia_mobile::PhoneForm;
+
+#[uniffi::export]
+pub fn join_form(language: &Language) -> Arc<PhoneForm> {
+    Arc::new(PhoneForm::new(Form::new(language.locale(), [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ])))
+}
+```
+
+<div dir="rtl">
+
+يرسم `TureviaField` على الشاشة المربع المناسب لنوع الحقل ويربط به التسمية والشرح والخطأ:
+
+</div>
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Join: View {
+    @Environment(\.turevia) private var turevia
+    @State private var form = TureviaForm(joinForm)
+    let texts: ShopTexts
+    let onSave: ([String: FieldValue], @escaping (Bool) -> Void) -> Void
+
+    var body: some View {
+        let cities = [(value: "ankara", name: texts.ankara), (value: "izmir", name: texts.izmir)]
+        TureviaScroll(texts.basket) {
+            TureviaFormView(form, onSave: { onSave(form.core.values(), form.finish) }) {
+                TureviaFields {
+                    TureviaField("email", label: texts.email)
+                    TureviaField("birthday", label: texts.birthday)
+                    TureviaField("city", label: texts.city, options: cities, widget: .search)
+                }
+                TureviaSubmit(turevia.words.save)
+            }
+        }
+    }
+}
+```
+
+<div dir="rtl">
+
+- يبني `TureviaForm` النموذج مرة واحدة، ويبقى ما كُتب عند تغيّر اللغة.
+- يعمل `onSave` فقط إذا كانت كل الحقول صحيحة. يُقفل النموذج أثناء الحفظ؛ عند انتهائه استدعِ `form.finish(true)`، أو `form.finish(false)` إذا فشل الحفظ.
+- عند وجود خطأ ينتقل التركيز إلى أول حقل خاطئ. ضع النموذج داخل `TureviaScroll` كي تنتقل الشاشة إليه وتُغلق لوحة الأرقام عند التمرير.
+- `help` هو الشرح أسفل المربع و`unit` هي الوحدة بجانبه. يختار `autofill` ما يُقترح من المعلومات المحفوظة على الهاتف.
+- يرتّب `TureviaFields` الحقول في عمود واحد إلى أربعة أعمدة حسب العرض. اختر الحقل الذي يشغل الصف كله بواسطة `wide: true`.
+- اكتب خطأ الحقل الذي لم يقبله الخادم في Rust: `form.with(|form| form.reject("email", code))`. استدعِ هذه الدالة في Swift داخل `form.change`، فبذلك تتحدث الشاشة. أعطِ جمل رموز الخطأ الخاصة بك بواسطة `PhoneForm::explain`.
+
+يحدد [`widget`](form.md#الاختيارات-والملفات) شكل حقل الاختيار؛ أسماؤه في Swift هي `.radios` و`.search` و`.transfer` و`.switch`.
+
+### الملفات والخطوات
+
+- يفتح زر الملفات نافذة الملفات في الهاتف. تصل أرقام الملفات التي دخلت القائمة وأماكنها مع `onFiles`، ويصل رقم الملف المراد إعادة محاولته مع `onRetry`. قبل قراءة الملف استدعِ الدالة `startAccessingSecurityScopedResource` من مكانه، وعند الانتهاء `stopAccessingSecurityScopedResource`.
+- أبلغ عن التقدم بواسطة `form.change { $0.setFile(name: "papers", id: id, state: .going(percent: 40)) }`؛ أعطِ `.done` عند الانتهاء و`.failed` عند الفشل.
+- في النموذج ذي الخطوات اكتب حقول الخطوة الحالية فقط داخل `TureviaFields`؛ والخطوة الحالية هي `form.step`. اعرض أسماء الخطوات بواسطة `TureviaSteps`. يكتب `TureviaSubmit` «التالي» وينتقل إلى الخطوة التالية حتى الخطوة الأخيرة. لا يظهر `TureviaBack` في الخطوة الأولى.
+- يعرض `TureviaDetails` التسميات والقيم للقراءة.
+
+يمكنك استخدام المربعات دون نموذج أيضًا: `TureviaTextBox` و`TureviaPasswordBox` و`TureviaLongText` و`TureviaCheckbox` و`TureviaRadios` و`TureviaChecks` و`TureviaSelect` و`TureviaSearchSelect` و`TureviaSearchChecks` و`TureviaTransfer` و`TureviaDateBox` و`TureviaRange` و`TureviaColorBox` و`TureviaFilePicker`. أعطِ التسمية والشرح والخطأ بواسطة `TureviaNaming`، واقفل المربع بواسطة `disabled`.
+
 ## التخطيط
 
 | المكوّن | وظيفته |

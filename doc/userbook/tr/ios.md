@@ -163,6 +163,73 @@ struct Tools: View {
 - `tip`, basılı tutunca görünen ve ekran okuyucuda okunan ek açıklamadır. Bilinmesi şart olan bilgiyi yalnız ipucuna yazmayın.
 - `TureviaSegments` seçeneklerinden biri hep seçilidir. Sığmayan seçenek alt satıra geçer.
 
+## Form
+
+Alanları ve kuralları Rust'ta [form](form.md) belirler, ekranı Swift çizer. `turevia` bağımlılığına `form` özelliğini, çeviri dosyanıza `email`, `birthday`, `city`, `ankara` ve `izmir` yazılarını ekleyin. Rust bölümüne formu kuran bir işlev yazın:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::form::{Field, Form};
+use turevia_mobile::PhoneForm;
+
+#[uniffi::export]
+pub fn join_form(language: &Language) -> Arc<PhoneForm> {
+    Arc::new(PhoneForm::new(Form::new(language.locale(), [
+        Field::email("email").required(),
+        Field::date("birthday", Default::default()),
+        Field::choice("city").required(),
+    ])))
+}
+```
+
+Ekranda `TureviaField` alanın türüne uyan kutuyu çizer; etiketi, açıklamayı ve hatayı ona bağlar:
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Join: View {
+    @Environment(\.turevia) private var turevia
+    @State private var form = TureviaForm(joinForm)
+    let texts: ShopTexts
+    let onSave: ([String: FieldValue], @escaping (Bool) -> Void) -> Void
+
+    var body: some View {
+        let cities = [(value: "ankara", name: texts.ankara), (value: "izmir", name: texts.izmir)]
+        TureviaScroll(texts.basket) {
+            TureviaFormView(form, onSave: { onSave(form.core.values(), form.finish) }) {
+                TureviaFields {
+                    TureviaField("email", label: texts.email)
+                    TureviaField("birthday", label: texts.birthday)
+                    TureviaField("city", label: texts.city, options: cities, widget: .search)
+                }
+                TureviaSubmit(turevia.words.save)
+            }
+        }
+    }
+}
+```
+
+- `TureviaForm` formu bir kez kurar; dil değişince yazılanlar kalır.
+- `onSave` yalnız bütün alanlar doğruysa çalışır. Kayıt sürerken form kilitlidir; bitince `form.finish(true)`, kayıt başarısızsa `form.finish(false)` çağırın.
+- Hata varsa odak ilk hatalı alana geçer. Ekranın oraya kayması ve rakam klavyesinin kaydırınca kapanması için formu `TureviaScroll` içine koyun.
+- `help` kutunun altındaki açıklama, `unit` yanındaki birimdir. `autofill`, telefonda kayıtlı bilgiden neyin önerileceğini seçer.
+- `TureviaFields` alanları genişliğe göre bir ile dört sütuna dizer. Bütün satırı kaplayacak alanı `wide: true` ile seçin.
+- Sunucunun kabul etmediği alana hatayı Rust'ta yazın: `form.with(|form| form.reject("email", kod))`. Bu işlevi Swift'te `form.change` içinde çağırın; ekran böyle yenilenir. Kendi hata kodlarınızın cümlesini `PhoneForm::explain` ile verin.
+
+Seçim alanının görünüşünü [`widget`](form.md#seçimler-ve-dosyalar) belirler; Swift'te adları `.radios`, `.search`, `.transfer` ve `.switch` olur.
+
+### Dosyalar ve adımlar
+
+- Dosya düğmesi telefonun dosya penceresini açar. Listeye giren dosyaların numarası ve yeri `onFiles` ile, yeniden denenecek dosyanın numarası `onRetry` ile gelir. Dosyayı okumadan önce yerinin `startAccessingSecurityScopedResource` işlevini, bitince `stopAccessingSecurityScopedResource` işlevini çağırın.
+- İlerlemeyi `form.change { $0.setFile(name: "papers", id: id, state: .going(percent: 40)) }` ile bildirin; bitince `.done`, olmazsa `.failed` verin.
+- Adımlı formda `TureviaFields` içine yalnız o adımın alanlarını yazın; bulunulan adım `form.step` değeridir. Adımların adlarını `TureviaSteps` ile gösterin. `TureviaSubmit` son adıma kadar “İleri” yazar ve sonraki adıma geçer. `TureviaBack` ilk adımda görünmez.
+- `TureviaDetails`, etiketleri ve değerleri okunur biçimde sıralar.
+
+Kutuları form olmadan da kullanabilirsiniz: `TureviaTextBox`, `TureviaPasswordBox`, `TureviaLongText`, `TureviaCheckbox`, `TureviaRadios`, `TureviaChecks`, `TureviaSelect`, `TureviaSearchSelect`, `TureviaSearchChecks`, `TureviaTransfer`, `TureviaDateBox`, `TureviaRange`, `TureviaColorBox` ve `TureviaFilePicker`. Etiketi, açıklamayı ve hatayı `TureviaNaming` ile verin; kutuyu `disabled` ile kilitleyin.
+
 ## Yerleşim
 
 | Parça | Görevi |

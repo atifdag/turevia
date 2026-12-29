@@ -13,8 +13,7 @@ public struct TureviaScreen {
     public let words: Words
 
     init(theme: TureviaTheme, dark: Bool, language: Language?) {
-        let phone = Locale.preferredLanguages.joined(separator: ",")
-        let chosen = language ?? chooseLanguage(languages: phone)
+        let chosen = language ?? phoneLanguage()
         self.theme = theme
         self.language = chosen
         colors = dark ? theme.dark : theme.light
@@ -31,6 +30,12 @@ public struct TureviaScreen {
         }
         return .custom("\(family)-\(strong ? "SemiBold" : "Regular")", size: size, relativeTo: .body)
     }
+}
+
+/// Telefonun dili; hazır değilse İngilizce.
+/// The language of the phone; English if it is not ready.
+func phoneLanguage() -> Language {
+    chooseLanguage(languages: Locale.preferredLanguages.joined(separator: ","))
 }
 
 /// Paketteki yazı tiplerini bir kez tanıtır. Uygulamanın kendi yazı tipini uygulama tanıtır.
@@ -104,7 +109,8 @@ public struct TureviaRoot<Content: View>: View {
             // Text never gets smaller than its normal size.
             .dynamicTypeSize(DynamicTypeSize.large...)
             .environment(\.turevia, screen)
-            .environment(\.locale, Locale(identifier: screen.language.id))
+            .environment(\.locale, screen.language.locale)
+            .environment(\.calendar, screen.language.calendar)
             .environment(\.layoutDirection, screen.language.rightToLeft ? .rightToLeft : .leftToRight)
             .environment(\.colorScheme, scheme)
             // Saat ve pil gibi simgeler, uygulamanın seçtiği görünümde de okunur kalır.
