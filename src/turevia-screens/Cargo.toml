@@ -1,0 +1,16 @@
+[package]
+name = "turevia-screens"
+description = "Takvim, iş panosu, akış, yazışma, e-posta ve notların ekran bilmeyen davranışı"
+keywords = ["calendar", "kanban", "chat", "mail", "ui"]
+categories = ["gui"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+turevia-locale.workspace = true
+
+[lints]
+workspace = true

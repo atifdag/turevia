@@ -541,6 +541,135 @@ turevia_locale::texts! {
         /// Parola yenilemede giriş bağlantısının sorusu.
         /// The question of the sign in link while resetting the password.
         remembered_password,
+        /// Dün.
+        /// Yesterday.
+        yesterday,
+        /// Saati olmayan olay.
+        /// An event without a time.
+        all_day,
+        /// Günün olayı yok.
+        /// The day has no events.
+        no_events,
+        /// Günün olay sayısı.
+        /// How many events the day has.
+        event_count,
+        /// Güne sığmayan olay sayısı.
+        /// How many events did not fit in the day.
+        more_events,
+        /// Kartı sütuna taşıma.
+        /// Moving a card to a column.
+        move_to,
+        /// Kayan kartın sırası.
+        /// The place of a sliding card.
+        slide,
+        /// Hepsi.
+        /// All of them.
+        all,
+        /// Okunmamış.
+        /// Unread.
+        unread,
+        /// Açık sohbet yok.
+        /// No chat is open.
+        choose_chat,
+        /// Sohbetin iletileri.
+        /// The messages of a chat.
+        messages,
+        /// İleti yazma kutusu.
+        /// The box for writing a message.
+        write_message,
+        /// Gönderme.
+        /// Sending.
+        send,
+        /// İleti yolda.
+        /// The message is on its way.
+        sending,
+        /// İleti gitti.
+        /// The message has gone.
+        sent,
+        /// İleti okundu.
+        /// The message was read.
+        read,
+        /// İleti gitmedi.
+        /// The message did not go.
+        not_sent,
+        /// Listede e-posta yok.
+        /// There are no emails in the list.
+        no_messages,
+        /// Açık e-posta yok.
+        /// No email is open.
+        choose_mail,
+        /// E-posta klasörleri.
+        /// The mail folders.
+        folders,
+        /// Gelen e-postalar.
+        /// Received emails.
+        inbox,
+        /// Gönderilen e-postalar.
+        /// Sent emails.
+        sent_mail,
+        /// Silinen e-postalar.
+        /// Deleted emails.
+        trash,
+        /// Yıldızlı e-postalar.
+        /// Starred emails.
+        starred,
+        /// Yıldızlama.
+        /// Starring.
+        star,
+        /// Yanıtlama.
+        /// Replying.
+        reply,
+        /// İletme.
+        /// Forwarding.
+        forward,
+        /// Yeni e-posta.
+        /// A new email.
+        write_mail,
+        /// Tek not.
+        /// A single note.
+        note,
+        /// Notlar.
+        /// Notes.
+        notes,
+        /// Not ekleme.
+        /// Adding a note.
+        add_note,
+        /// Not yok.
+        /// There are no notes.
+        no_notes,
+        /// Sabitlenen notlar.
+        /// Pinned notes.
+        pinned,
+        /// Sabitlenmeyen notlar.
+        /// Notes that are not pinned.
+        other_notes,
+        /// Üstte sabitleme.
+        /// Pinning to the top.
+        pin,
+        /// Arşiv.
+        /// The archive.
+        archive,
+        /// Arşive kaldırma.
+        /// Putting into the archive.
+        to_archive,
+        /// Arşivden çıkarma.
+        /// Taking out of the archive.
+        bring_back,
+        /// Etiketler.
+        /// Labels.
+        labels,
+        /// Etikete göre süzülmeyen.
+        /// Not filtered by label.
+        all_labels,
+        /// Başlık.
+        /// The title.
+        title,
+        /// Yapılacaklar.
+        /// Things to do.
+        todos,
+        /// Yapılacakların nasıl yazıldığı.
+        /// How things to do are written.
+        one_per_line,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

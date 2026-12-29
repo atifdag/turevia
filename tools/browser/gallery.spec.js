@@ -6,7 +6,7 @@ import { expect, focused, language, open, pressed, root, test } from "./page.js"
 // Örnek uygulamanın bütün sayfaları.
 // All pages of the example app.
 const PAGES = [
-  "overview", "parts", "form", "data", "frame", "settings", "welcome", "sign-in", "sign-up", "reset", "splash",
+  "overview", "parts", "form", "data", "frame", "work", "chat", "mail", "notes", "settings", "welcome", "sign-in", "sign-up", "reset", "splash",
 ];
 
 const box = (page, name) => page.locator(`#job-${name}`);

@@ -1,0 +1,71 @@
+# Hazır ekranlar
+
+`screens` özelliği iş panosunun, takvimin, akışın, sohbetin, e-postanın, notların ve kayan kartların davranışını tutar. Ekran çizmez; kayıtları uygulamanız saklar.
+
+## Davranış
+
+```rust
+use turevia::locale::{Date, Weekday};
+use turevia::screens::{Agenda, Event, NoteAct, Note, NoteList, TaskBoard, TaskStep};
+
+let mut board = TaskBoard::new([("todo", vec!["offer", "contract"]), ("done", vec![])]);
+board.step("offer", TaskStep::Forward);
+assert_eq!(board.place("offer"), Some((1, 0)));
+
+let day = |day| Date::new(2026, 12, day).unwrap();
+let events = [Event::days("fair", "Fuar", day(10), day(15))];
+let agenda = Agenda::new(day(10), Weekday::Monday);
+let weeks = agenda.weeks(&events, 3);
+assert_eq!(weeks[1].strips.len(), 1);
+assert_eq!(Agenda::on(&events, day(12)).len(), 1);
+
+let mut notes = Vec::new();
+let note = Note { id: "1".to_owned(), title: "Kâğıt".to_owned(), ..Note::default() };
+NoteAct::Save(note).apply(&mut notes);
+NoteAct::Pin("1".to_owned()).apply(&mut notes);
+let (pinned, _) = NoteList::default().found(&notes);
+assert_eq!(pinned[0].title, "Kâğıt");
+```
+
+- `TaskBoard` kartların yerini tutar. `step` ve `move_to` bir şey değiştiyse `true` döner.
+- `Agenda::weeks` ayın haftalarını, birkaç gün süren olayların çizgilerini ve sığmayan olay sayısını verir.
+- `MailAct` ve `NoteAct` kullanıcının ne yaptığını söyler. `apply` bunu bellekteki listeye uygular; kayıtlarınız sunucudaysa isteği siz gönderirsiniz.
+
+## Web'de ekranlar
+
+```rust
+use leptos::prelude::*;
+use turevia::messages::Words;
+use turevia::screens::{Mail, MailAct, Note, NoteAct, TaskBoard};
+use turevia::web::{MailView, NotesView, TaskBoardView, TaskCard, text, use_locale};
+
+#[component]
+fn Office() -> impl IntoView {
+    let locale = use_locale();
+    let board = RwSignal::new(TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]));
+    let title = move |column: String| {
+        let words = Words::of(&locale.get());
+        if column == "done" { words.done } else { words.waiting }.to_owned()
+    };
+    let card = |id: String| TaskCard { title: id, ..TaskCard::default() };
+    let mails = RwSignal::new(Vec::<Mail>::new());
+    let notes = RwSignal::new(Vec::<Note>::new());
+    view! {
+        <TaskBoardView label=text(|w: &Words| w.todos) board title card />
+        <MailView id="mail" mails on_act=move |act: MailAct| mails.update(|all| act.apply(all)) />
+        <NotesView
+            id="notes"
+            notes
+            new_id=move |()| format!("note-{}", notes.with(Vec::len))
+            on_act=move |act: NoteAct| notes.update(|all| act.apply(all))
+        />
+    }
+}
+```
+
+- Panoda kart sürüklenir, Ctrl veya Cmd ile oklarla taşınır, menüsünden başka sütuna gönderilir. `on_move` taşınan kartı, `on_open` basılan kartı bildirir; `on_add` verirseniz sütun başlığında ekleme düğmesi çıkar.
+- `AgendaView` olayları ayda, `Timeline` olan biteni günlere bölerek gösterir. `today` verilmezse kullanıcının günü kullanılır.
+- `ChatView` iletiyi `on_send` ile, yeniden denemeyi `on_retry` ile bildirir. İletiyi listeye eklemek ve gidişini (`Delivery`) değiştirmek uygulamanızın işidir.
+- `MailView` yazma, yanıtlama ve iletme isteğini bildirir; o ekranı siz açarsınız.
+- `NotesView` için kullanılabilen etiketleri `tags` ile verin.
+- `Carousel` kayan kartları, `PersonCard` ve `People` kişileri, `Tags` renkli etiketleri çizer. Önemli bilgiyi yalnız kayan kartta bırakmayın.

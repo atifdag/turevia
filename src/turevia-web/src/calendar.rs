@@ -39,7 +39,7 @@ fn calendar_key(event: &KeyboardEvent) -> Option<Key> {
 
 /// Tarayıcının saatine göre bugün. Sunucuda `None`.
 /// Today by the browser's clock. `None` on the server.
-fn today() -> Option<Date> {
+pub(crate) fn today() -> Option<Date> {
     if !cfg!(target_arch = "wasm32") {
         return None;
     }

@@ -12,3 +12,4 @@ Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 - [Form](form.md): alanları, hataları, göndermeyi ve adımları yönetmek
 - [Veri](data.md): kayıtları aramak, süzmek, sıralamak; tabloda ve grafikte göstermek
 - [Uygulama çerçevesi](shell.md): gezinme menüsü, menüler, komut paleti, paneller, giriş ve açılış ekranları
+- [Hazır ekranlar](screens.md): iş panosu, takvim, akış, sohbet, e-posta, notlar ve kayan kartlar

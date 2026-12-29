@@ -11,7 +11,7 @@ Sürüm altı grubun hepsi bitince yayımlanır.
 - [ ] [Geri bildirim](devbook/components.md#geri-bildirim): masaüstü, Android ve iPhone parçaları
 - [ ] [Veri](devbook/components.md#veri): masaüstü, Android ve iPhone parçaları
 - [ ] [Uygulama çerçevesi](devbook/components.md#uygulama-çerçevesi): masaüstü, Android ve iPhone parçaları
-- [ ] [Hazır ekranlar](devbook/components.md#hazır-ekranlar)
+- [ ] [Hazır ekranlar](devbook/components.md#hazır-ekranlar): masaüstü, Android ve iPhone parçaları; kod düzenleyicisi, konsol ve günlük listesi
 - [ ] Yayın hazırlığı: son denemeler, sürüm notları, yayın provası, paket adlarının boş olduğunun kontrolü. crates.io yayını proje sahibinin ayrı onayıyla ve hesabıyla yapılır.
 
 Bir grup; sözleşmesi, parçaları, testleri, üç dilde kitabı, örnek uygulamadaki bölümü ve elle deneme listesi tamamsa biter.

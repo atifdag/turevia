@@ -18,8 +18,9 @@ fonts = ["dep:turevia-fonts"]
 form = ["validation", "dep:turevia-form"]
 locale = ["dep:turevia-locale"]
 validation = ["locale", "dep:turevia-validation"]
-web = ["data", "form", "messages", "shell", "theme", "dep:turevia-web"]
+web = ["data", "form", "messages", "screens", "shell", "theme", "dep:turevia-web"]
 messages = ["validation", "dep:turevia-messages"]
+screens = ["locale", "dep:turevia-screens"]
 shell = ["locale", "dep:turevia-shell"]
 theme = ["dep:turevia-theme"]
 
@@ -31,6 +32,7 @@ turevia-fonts = { workspace = true, optional = true }
 turevia-form = { workspace = true, optional = true }
 turevia-locale = { workspace = true, optional = true }
 turevia-messages = { workspace = true, optional = true }
+turevia-screens = { workspace = true, optional = true }
 turevia-shell = { workspace = true, optional = true }
 turevia-theme = { workspace = true, optional = true }
 turevia-validation = { workspace = true, optional = true }

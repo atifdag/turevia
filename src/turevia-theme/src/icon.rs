@@ -59,12 +59,18 @@ icons! {
     /// Ekleme.
     /// Adding.
     Add "add" "M12 5v14M5 12h14",
+    /// Arşiv.
+    /// The archive.
+    Archive "archive" "M4 5h16v4H4zM5.5 9v9.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9M10 13h4",
     /// Küçükten büyüğe sıralı.
     /// Sorted ascending.
     ArrowUp "arrow-up" "M12 19V5M6.5 10.5L12 5l5.5 5.5",
     /// Büyükten küçüğe sıralı.
     /// Sorted descending.
     ArrowDown "arrow-down" "M12 5v14M6.5 13.5L12 19l5.5-5.5",
+    /// Eklenen dosya.
+    /// An attached file.
+    Attach "attach" "M19 11.5l-7.3 7.3a4.6 4.6 0 0 1-6.5-6.5l7.6-7.6a3.1 3.1 0 0 1 4.4 4.4l-7.5 7.5a1.6 1.6 0 0 1-2.2-2.2l6.7-6.8",
     /// Takvim.
     /// Calendar.
     Calendar "calendar" "M5.5 6h13a1 1 0 0 1 1 1v11.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4.5 10.5h15M8.5 3.8V8M15.5 3.8V8",
@@ -122,6 +128,9 @@ icons! {
     /// Klasör.
     /// Folder.
     Folder "folder" "M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2.2 2.5h8.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z",
+    /// İletme.
+    /// Forwarding.
+    Forward "forward" "M14 6l5.5 5.5L14 17M19.5 11.5H11a6.5 6.5 0 0 0-6.5 6.5",
     /// Tutup taşıma.
     /// Holding and moving.
     Grip "grip" "M9.5 6h.01M14.5 6h.01M9.5 12h.01M14.5 12h.01M9.5 18h.01M14.5 18h.01",
@@ -140,6 +149,9 @@ icons! {
     /// Son sayfa.
     /// Last page.
     Last "last" "M7 6l6 6-6 6M17 6v12",
+    /// E-posta.
+    /// Email.
+    Mail "mail" "M4.5 6h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 7l8 6 8-6",
     /// Menü.
     /// Menu.
     Menu "menu" "M4.5 7h15M4.5 12h15M4.5 17h15",
@@ -152,18 +164,30 @@ icons! {
     /// Öteki işler.
     /// Other actions.
     More "more" "M6 12h.01M12 12h.01M18 12h.01",
+    /// Not.
+    /// A note.
+    Note "note" "M5.5 4.5h13a1 1 0 0 1 1 1V14l-5.5 5.5H5.5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM19.5 14H14v5.5M8 9h8M8 12.5h4",
     /// Renk seçme.
     /// Choosing a color.
     Palette "palette" "M12 4a8 8 0 1 0 0 16c1.2 0 1.8-.8 1.8-1.6 0-1.4-1-1.5-1-2.6 0-.9.7-1.5 1.6-1.5h2.2A3.4 3.4 0 0 0 20 10.9C20 7 16.4 4 12 4zM8 12.3h.01M9.4 8.4h.01M14 7.8h.01",
+    /// Üstte sabitleme.
+    /// Pinning to the top.
+    Pin "pin" "M9 4h6l-.8 6 3.3 3.5h-11L9.8 10zM12 13.5V20",
     /// Yenileme.
     /// Refreshing.
     Refresh "refresh" "M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15",
+    /// Yanıtlama.
+    /// Replying.
+    Reply "reply" "M10 6l-5.5 5.5L10 17M4.5 11.5H13a6.5 6.5 0 0 1 6.5 6.5",
     /// Kaydetme.
     /// Saving.
     Save "save" "M5.5 4.5h10.6l3.4 3.4v10.6a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM8 4.5V9h6.5V4.5M8 19.5V14h8v5.5",
     /// Arama.
     /// Searching.
     Search "search" "M10.8 4.3a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5l4.5 4.5",
+    /// Gönderme.
+    /// Sending.
+    Send "send" "M4.5 12L20 4.5 15.5 20l-4-6.5zM20 4.5l-8.5 9",
     /// Ayarlar.
     /// Settings.
     Settings "settings" "M4.5 8h7.9M17 8h2.5M4.5 16H7M11.6 16h7.9M14.7 5.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM9.3 13.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z",
@@ -176,6 +200,9 @@ icons! {
     /// Sıralama.
     /// Sorting.
     Sort "sort" "M8 19V5M4.5 8.5L8 5l3.5 3.5M16 5v14M12.5 15.5L16 19l3.5-3.5",
+    /// Yıldız.
+    /// A star.
+    Star "star" "M12 4l2.5 5.2 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z",
     /// Açık görünüm.
     /// Light look.
     Sun "sun" "M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1",
@@ -203,7 +230,14 @@ impl Icon {
     pub const fn turns(self) -> bool {
         matches!(
             self,
-            Self::ChevronStart | Self::ChevronEnd | Self::First | Self::Last | Self::Undo
+            Self::ChevronStart
+                | Self::ChevronEnd
+                | Self::First
+                | Self::Forward
+                | Self::Last
+                | Self::Reply
+                | Self::Send
+                | Self::Undo
         )
     }
 

@@ -22,6 +22,9 @@ pub use turevia_locale as locale;
 #[cfg(feature = "messages")]
 #[doc(inline)]
 pub use turevia_messages as messages;
+#[cfg(feature = "screens")]
+#[doc(inline)]
+pub use turevia_screens as screens;
 #[cfg(feature = "shell")]
 #[doc(inline)]
 pub use turevia_shell as shell;

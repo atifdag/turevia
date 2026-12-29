@@ -1,10 +1,16 @@
 use leptos::prelude::*;
-use turevia_locale::{Locale, fill};
+use turevia_locale::{Locale, Value, fill};
 use turevia_messages::Words;
 use turevia_theme::{Icon, Tone};
 
 use crate::notice::ToneMark;
 use crate::{IconView, text, use_locale};
+
+/// Yazının içine konacak sayı.
+/// The number to put into a text.
+pub(crate) fn number(count: usize) -> Value {
+    i64::try_from(count).unwrap_or(i64::MAX).into()
+}
 
 /// Yüzdenin dildeki yazılışı.
 /// How the percentage is written in the language.

@@ -130,6 +130,7 @@ fn features() -> Outcome {
         "theme",
         "data",
         "export",
+        "screens",
         "shell",
         "desktop",
     ] {

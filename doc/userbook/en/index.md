@@ -12,3 +12,4 @@
 - [Form](form.md): managing fields, errors, submitting and steps
 - [Data](data.md): searching, filtering, sorting and showing records in a table and in charts
 - [Application frame](shell.md): navigation menu, menus, command search, panels, sign in and splash screens
+- [Ready screens](screens.md): the task board, calendar, timeline, chat, email, notes and sliding cards

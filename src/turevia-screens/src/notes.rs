@@ -1,0 +1,171 @@
+//! Notlar.
+//! Notes.
+
+use turevia_locale::search::find;
+
+/// Bir not.
+/// A note.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+pub struct Note {
+    /// Değişmeyen kısa adı.
+    /// Its short name that never changes.
+    pub id: String,
+    /// Başlığı; boş olabilir.
+    /// Its title, which can be empty.
+    pub title: String,
+    /// Metni.
+    /// Its text.
+    pub text: String,
+    /// Yapılacaklar ve bitip bitmedikleri.
+    /// The things to do and whether they are done.
+    pub todos: Vec<(String, bool)>,
+    /// Etiketlerinin kısa adları.
+    /// The short names of its labels.
+    pub labels: Vec<String>,
+    /// Üstte mi durur?
+    /// Does it stay on top?
+    pub pinned: bool,
+    /// Arşivde mi?
+    /// Is it in the archive?
+    pub archived: bool,
+}
+
+/// Kullanıcının nota yaptığı.
+/// What the user did to a note.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NoteAct {
+    /// Notu ekler veya değiştirir.
+    /// Adds or changes the note.
+    Save(Note),
+    /// Yapılacağı işaretler veya işaretini kaldırır: notun kısa adı ve sırası.
+    /// Ticks a thing to do or removes the tick: the short name of the note and the place.
+    Tick(String, usize),
+    /// Üste sabitler veya bırakır.
+    /// Pins to the top or lets go.
+    Pin(String),
+    /// Arşive kaldırır veya geri getirir.
+    /// Puts into the archive or brings back.
+    Archive(String),
+    /// Siler.
+    /// Deletes.
+    Delete(String),
+}
+
+impl NoteAct {
+    /// Yapılanı bellekteki notlara uygular. Yeni not başa eklenir.
+    /// Applies what was done to the notes in memory. A new note is added to the start.
+    pub fn apply(self, notes: &mut Vec<Note>) {
+        let place = |id: &str| notes.iter().position(|note| note.id == id);
+        match self {
+            Self::Save(note) => match place(&note.id) {
+                Some(at) => notes[at] = note,
+                None => notes.insert(0, note),
+            },
+            Self::Tick(id, at) => {
+                let todo = place(&id).and_then(|note| notes[note].todos.get_mut(at));
+                if let Some(todo) = todo {
+                    todo.1 = !todo.1;
+                }
+            }
+            Self::Pin(id) => {
+                if let Some(at) = place(&id) {
+                    notes[at].pinned = !notes[at].pinned;
+                }
+            }
+            Self::Archive(id) => {
+                if let Some(at) = place(&id) {
+                    notes[at].archived = !notes[at].archived;
+                    notes[at].pinned = false;
+                }
+            }
+            Self::Delete(id) => notes.retain(|note| note.id != id),
+        }
+    }
+}
+
+/// Notların araması ve süzgeci.
+/// The search and the filter of the notes.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct NoteList {
+    /// Aranan.
+    /// What is searched for.
+    pub query: String,
+    /// Yalnız bu etikettekiler; yoksa hepsi.
+    /// Only the ones with this label; all if there is none.
+    pub label: Option<String>,
+    /// Arşiv mi görünüyor?
+    /// Is the archive shown?
+    pub archive: bool,
+}
+
+impl NoteList {
+    /// Sabitlenen ve öteki notlar, verildikleri sırada.
+    /// The pinned notes and the others in the order they were given.
+    #[must_use]
+    pub fn found<'a>(&self, notes: &'a [Note]) -> (Vec<&'a Note>, Vec<&'a Note>) {
+        let query = self.query.trim();
+        let holds = |note: &&Note| {
+            let mut texts = [&note.title, &note.text]
+                .into_iter()
+                .chain(note.todos.iter().map(|todo| &todo.0));
+            note.archived == self.archive
+                && self
+                    .label
+                    .as_ref()
+                    .is_none_or(|label| note.labels.contains(label))
+                && (query.is_empty() || texts.any(|text| find(text, query).is_some()))
+        };
+        notes.iter().filter(holds).partition(|note| note.pinned)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn note(id: &str) -> Note {
+        Note {
+            id: id.to_owned(),
+            title: format!("Not {id}"),
+            todos: vec![("Süt".to_owned(), false)],
+            labels: vec!["home".to_owned()],
+            ..Note::default()
+        }
+    }
+
+    #[test]
+    fn acts_are_applied_and_the_archive_lets_go_of_the_pin() {
+        let mut notes = vec![note("1"), note("2")];
+        let id = || "2".to_owned();
+        NoteAct::Pin(id()).apply(&mut notes);
+        NoteAct::Tick(id(), 0).apply(&mut notes);
+        NoteAct::Tick(id(), 9).apply(&mut notes);
+        let list = NoteList::default();
+        let (pinned, others) = list.found(&notes);
+        assert_eq!((pinned[0].id.as_str(), others.len()), ("2", 1));
+        assert!(pinned[0].todos[0].1);
+
+        NoteAct::Archive(id()).apply(&mut notes);
+        let archive = NoteList {
+            archive: true,
+            ..NoteList::default()
+        };
+        assert_eq!(archive.found(&notes), (vec![], vec![&notes[1]]));
+        NoteAct::Save(note("3")).apply(&mut notes);
+        assert_eq!(notes[0].id, "3");
+        NoteAct::Delete(id()).apply(&mut notes);
+        assert_eq!(notes.len(), 2);
+    }
+
+    #[test]
+    fn search_looks_at_the_things_to_do() {
+        let notes = [note("1")];
+        let mut list = NoteList {
+            query: "SÜT".to_owned(),
+            ..NoteList::default()
+        };
+        assert_eq!(list.found(&notes).1.len(), 1);
+        list.label = Some("work".to_owned());
+        assert!(list.found(&notes).1.is_empty());
+    }
+}

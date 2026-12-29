@@ -249,3 +249,46 @@ fn Feedback() -> impl IntoView {
         </Card>
     }
 }
+
+/// Kişi kartları ve kayan kartlar.
+/// The person cards and the sliding cards.
+#[component]
+pub fn PeopleParts() -> impl IntoView {
+    let slide = |at: usize| {
+        let texts = [
+            |t: &GalleryTexts| t.feature_form,
+            |t: &GalleryTexts| t.feature_data,
+            |t: &GalleryTexts| t.feature_look,
+        ];
+        view! {
+            <Card>
+                <p class="plain">{text(texts[at])}</p>
+            </Card>
+        }
+        .into_any()
+    };
+    let names = [
+        "Ada Brook",
+        "Omar Salim",
+        "Deniz Kaya",
+        "Grace Field",
+        "Lina Noor",
+    ];
+    view! {
+        <div class="sides">
+            <Card>
+                <div class="stack">
+                    <h2>{text(|t: &GalleryTexts| t.persons)}</h2>
+                    <PersonCard name="Ada Brook" detail=text(|t: &GalleryTexts| t.sales_team)>
+                        <People names=names.map(ToOwned::to_owned).to_vec() />
+                    </PersonCard>
+                    <PersonCard name="Omar Salim" detail=text(|t: &GalleryTexts| t.legal) />
+                </div>
+            </Card>
+            <div class="stack">
+                <h2>{text(|t: &GalleryTexts| t.cards_slide)}</h2>
+                <Carousel label=text(|t: &GalleryTexts| t.cards_slide) count=3 slide />
+            </div>
+        </div>
+    }
+}

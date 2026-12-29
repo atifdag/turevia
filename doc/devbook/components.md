@@ -147,6 +147,14 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 
 | Parça | Davranışı |
 | --- | --- |
+| İş panosu | [Pano davranışına](screens.md#iş-panosu) uyar. Sütun başlığında adı, kart sayısı ve ekleme düğmesi; kartta etiketler, başlık, bitiş günü ve kişiler durur. Kart sürüklenir; menüsü aynı taşımayı fare olmadan yapar. Dar ekranda sütunlar kendi içinde yana kayar. |
+| Takvim | Tuşları [takvim davranışına](screens.md#takvim) uyar. Bugünün numarası dolu zeminlidir. Güne basınca olayları pencerede açılır. Dar yerde olaylar çizgiye iner ve seçili günün olayları takvimin altında yazar. |
+| Zaman çizelgesi | [Akış kuralına](screens.md#akış) uyar. Her kayıtta simge, ne olduğu ve saati yazar. |
+| Yazışma, e-posta | [Sohbet](screens.md#sohbet) ve [e-posta](screens.md#e-posta) davranışına uyar. Liste başta, açık olan sondadır; dar ekranda açılan, listenin yerine geçer ve ok geri döner. |
+| Yazışmanın iletileri | Kullanıcının yazdıkları sonda, başkalarınınki baştadır. Kullanıcı en sondaysa yeni ileti görünür; yukarı kaydırdıysa okuduğu yer değişmez. Her iletinin kopyalama düğmesi vardır. |
+| Notlar | [Not davranışına](screens.md#notlar) uyar. Yapılacaklar notun üstünden işaretlenir, bitenin üstü çizilir. Notun başlığına veya metnine basınca düzenleme penceresi açılır; altındaki düğmeler onu düzenler, sabitler, arşivler ve siler. |
+| Kayan kartlar | Parmakla, düğmelerle ve noktalarla gezilir. Yalnız kayan kartta duran önemli bilgi olmaz. |
+| Kişi kartı, kişi resimleri | Kartta resim, ad, kısa bilgi ve düğmeler durur. Yan yana resimlerin sığmayanları “+1” gibi sayılır; ekran okuyucu adlarını okur. |
 | Tanıtım | Üstte bağlantılar, başta büyük başlık ve düğmeler, yanda canlı örnek durur. İlk ekranın zemini her görünümde koyudur. |
 | Kayıt | Parola en az on iki karakterdir ve koşullar kabul edilmeden gönderilmez. |
 | Parola yenileme | Gönderince adresin kayıtlı olup olmadığını söylemez. |

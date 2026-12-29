@@ -1,0 +1,255 @@
+// İş panosu, takvim, akış, sohbet, e-posta, notlar ve kayan kartları gerçek tarayıcılarda sınar.
+// Tests the task board, calendar, timeline, chat, email, notes and sliding cards in real browsers.
+
+import { expect, focused, open, test } from "./page.js";
+
+const at = (page, name, rest = "lang=tr") => open(page, `/hydrate/?page=${name}&${rest}`);
+const tab = (page, name) => page.getByRole("tab", { name }).click();
+
+test.describe("işler", () => {
+  const column = (page, name) => page.getByRole("region", { name }).locator(".tv-task-title");
+
+  test("kart klavyeyle gezilir ve taşınır, odak kartta kalır", async ({ page }) => {
+    await at(page, "work");
+    const offer = page.getByRole("button", { name: "Teklifi gönder", exact: true });
+    await offer.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(focused(page)).toHaveText("Sunucuyu taşı");
+    await page.keyboard.press("ArrowLeft");
+    await expect(offer).toBeFocused();
+    await page.keyboard.press("ControlOrMeta+ArrowRight");
+    await expect(column(page, "Sürüyor")).toHaveText(["Teklifi gönder", "Sunucuyu taşı"]);
+    await expect(offer).toBeFocused();
+    await page.keyboard.press("ControlOrMeta+ArrowDown");
+    await expect(column(page, "Sürüyor")).toHaveText(["Sunucuyu taşı", "Teklifi gönder"]);
+    await expect(offer).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".tv-notice")).toContainText("Teklifi gönder");
+  });
+
+  test("kart fareyle ve menüsüyle taşınır", async ({ page }) => {
+    await at(page, "work");
+    const card = (id) => page.locator(`[data-card=${id}]`);
+    await card("offer").dragTo(card("training"), { targetPosition: { x: 40, y: 5 } });
+    await expect(column(page, "Bitti")).toHaveText(["Teklifi gönder", "Eğitimi hazırla"]);
+    await page.getByRole("button", { name: "Eğitimi hazırla seçenekleri" }).press("Enter");
+    await page.getByRole("menuitem", { name: "Taşı: Yapılacak" }).press("Enter");
+    await expect(column(page, "Yapılacak")).toHaveText(["Eğitimi hazırla", "Sözleşmeyi gözden geçir"]);
+  });
+
+  test("sağdan sola dilde sağ ok önceki sütuna gider", async ({ page }) => {
+    await at(page, "work", "lang=ar");
+    await page.locator("[data-card=server] .tv-task-title").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(focused(page)).toHaveText("إرسال العرض");
+  });
+
+  test("takvim klavyeyle gezilir, gün bütün olaylarını açar", async ({ page }) => {
+    await at(page, "work");
+    await tab(page, "Takvim");
+    const today = page.getByRole("button", { name: "25 Aralık 2026, Etkinlik sayısı: 5" });
+    await expect(today).toHaveAttribute("aria-current", "date");
+    await expect(today).toContainText("+2 daha");
+    await today.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(focused(page)).toHaveAccessibleName("1 Ocak 2027, Etkinlik sayısı: 0");
+    await expect(page.locator(".tv-agenda h2")).toHaveText("Ocak 2027");
+    await page.keyboard.press("Home");
+    await expect(today).toBeFocused();
+    await page.keyboard.press("PageDown");
+    await expect(page.locator(".tv-agenda h2")).toHaveText("Ocak 2027");
+    await page.getByRole("button", { name: "Bugün", exact: true }).click();
+    await today.press("Enter");
+    const list = page.getByRole("dialog", { name: "25 Aralık 2026" });
+    await expect(list.locator(".tv-event strong")).toHaveText([
+      "İzin", "Haftalık toplantı", "Müşteri ziyareti", "Telefon görüşmesi", "Teklifi gönder",
+    ]);
+    await page.keyboard.press("Escape");
+    await expect(today).toBeFocused();
+  });
+
+  test("birkaç gün süren olay günlerinin üstünde tek çizgidir", async ({ page }) => {
+    await at(page, "work");
+    await tab(page, "Takvim");
+    const day = async (number) => (await page.getByRole("button", { name: `${number} Aralık 2026,` }).boundingBox());
+    const [first, last] = [await day(24), await day(25)];
+    const strip = await page.locator(".tv-strip", { hasText: "İzin" }).boundingBox();
+    expect(strip.x).toBeGreaterThanOrEqual(first.x);
+    expect(strip.x + strip.width).toBeGreaterThan(last.x + last.width / 2);
+    expect(strip.x + strip.width).toBeLessThanOrEqual(last.x + last.width);
+    await expect(page.locator(".tv-strip", { hasText: "Fuar" })).toHaveCount(2);
+  });
+
+  test("akış günlere bölünür, yeni üsttedir", async ({ page }) => {
+    await at(page, "work");
+    await tab(page, "Akış");
+    await expect(page.locator(".tv-timeline h3")).toHaveText(["Bugün", "Dün", "21 Aralık 2026"]);
+    await expect(page.locator(".tv-timeline section").first().locator("li")).toContainText(["14:20", "09:05"]);
+  });
+});
+
+test.describe("sohbet", () => {
+  const row = (page, name) => page.locator(".tv-inbox-row", { hasText: name });
+
+  test("gönderilemeyen ileti yerinde kalır ve yeniden denenir", async ({ page }) => {
+    await at(page, "chat");
+    await expect(page.getByText("Yazışmak için bir sohbet seçin.")).toBeVisible();
+    await expect(row(page, "Grace Field").locator(".tv-inbox-count")).toHaveText("2");
+    await row(page, "Grace Field").press("Enter");
+    const write = page.getByRole("textbox", { name: "İleti yazın" });
+    await expect(write).toBeFocused();
+    await expect(row(page, "Grace Field").locator(".tv-inbox-count")).toHaveCount(0);
+    await expect(page.locator(".tv-talk-day")).toHaveText(["Dün", "Bugün"]);
+    await page.keyboard.type("ilk");
+    await page.keyboard.press("Shift+Enter");
+    await page.keyboard.type("son");
+    await page.keyboard.press("Enter");
+    await expect(write).toHaveValue("");
+    const sent = page.locator(".tv-talk li").last();
+    await expect(sent.locator(".tv-bubble")).toHaveText("ilk\nson", { useInnerText: true });
+    await expect(sent).toContainText("Gönderilemedi");
+    await sent.getByRole("button", { name: "Yeniden dene" }).press("Enter");
+    await expect(sent).toContainText("Okundu");
+    await page.keyboard.press("Tab");
+    await write.fill("   ");
+    await expect(page.getByRole("button", { name: "Gönder", exact: true })).toBeDisabled();
+  });
+
+  test("yarım kalan yazı durur, liste aranır ve daraltılır", async ({ page }) => {
+    await at(page, "chat");
+    await row(page, "Deniz Kaya").click();
+    const write = page.getByRole("textbox", { name: "İleti yazın" });
+    await write.fill("yarım");
+    await row(page, "Satış ekibi").click();
+    await expect(write).toHaveValue("");
+    await row(page, "Deniz Kaya").click();
+    await expect(write).toHaveValue("yarım");
+    await page.locator(".tv-inbox").getByRole("searchbox").fill("YOLA");
+    await expect(page.locator(".tv-inbox-name")).toHaveText(["Satış ekibi"]);
+    await page.locator(".tv-inbox").getByRole("searchbox").fill("");
+    await page.getByRole("radio", { name: "Okunmamış" }).check();
+    // Açık sohbet, okunmuş olsa da listede kalır.
+    // The open chat stays in the list even though it is read.
+    await expect(page.locator(".tv-inbox-name")).toHaveText(["Grace Field", "Deniz Kaya"]);
+  });
+
+  test("en sondayken yeni ileti görünür, yukarıdayken okunan yer değişmez", async ({ page }) => {
+    await at(page, "chat");
+    await row(page, "Grace Field").click();
+    const write = page.getByRole("textbox", { name: "İleti yazın" });
+    const talk = page.locator(".tv-talk");
+    const left = () => talk.evaluate((one) => one.scrollHeight - one.scrollTop - one.clientHeight);
+    for (let turn = 0; turn < 12; turn += 1) {
+      await write.fill(`ileti ${turn}`);
+      await write.press("Enter");
+    }
+    await expect(talk.locator(".tv-bubble").last()).toBeInViewport();
+    await expect.poll(left).toBeLessThan(5);
+    await talk.evaluate((one) => { one.scrollTop = 0; });
+    await expect.poll(left).toBeGreaterThan(100);
+    await write.fill("aşağıda");
+    await write.press("Enter");
+    await expect(talk.locator(".tv-bubble").last()).toHaveText("aşağıda");
+    expect(await talk.evaluate((one) => one.scrollTop)).toBe(0);
+  });
+});
+
+test.describe("e-posta", () => {
+  const subjects = (page) => page.locator(".tv-inbox-subject");
+
+  test("açılan okunur, silinen silinenlere gider ve oradan kalkar", async ({ page }) => {
+    await at(page, "mail");
+    await expect(page.locator(".tv-mail-tools")).toContainText("Gelen (1)");
+    await expect(subjects(page)).toHaveText(["Yeni yıl teklifi", "Müşteri ziyareti", "Eğitimi hazırla"]);
+    await page.locator(".tv-inbox-row").first().press("Enter");
+    await expect(page.locator(".tv-inbox-page h2")).toBeFocused();
+    await expect(page.locator(".tv-mail-files")).toContainText("teklif-2026.pdf");
+    await expect(page.locator(".tv-mail-tools")).not.toContainText("(1)");
+    await page.getByRole("button", { name: "Yıldızla" }).click();
+    await expect(page.getByRole("button", { name: "Yıldızla" })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Sil", exact: true }).click();
+    await expect(subjects(page)).toHaveText(["Müşteri ziyareti", "Eğitimi hazırla"]);
+    await expect(page.getByText("Okumak için bir ileti seçin.")).toBeVisible();
+    await page.getByRole("radio", { name: "Silinen" }).check();
+    await page.locator(".tv-inbox-row").click();
+    await page.getByRole("button", { name: "Sil", exact: true }).click();
+    await expect(page.getByText("İleti yok")).toBeVisible();
+  });
+
+  test("dar ekranda ileti listenin yerinde açılır, ok geri döner", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await at(page, "mail");
+    await expect(page.locator(".tv-inbox-page")).toBeHidden();
+    await page.locator(".tv-inbox-row").first().click();
+    await expect(page.locator(".tv-inbox-list")).toBeHidden();
+    await page.getByRole("button", { name: "Geri" }).press("Enter");
+    await expect(page.locator(".tv-inbox-row").first()).toBeFocused();
+  });
+});
+
+test.describe("notlar", () => {
+  const titles = (page) => page.locator(".tv-memo h4");
+
+  test("not eklenir, işaretlenir, sabitlenir ve arşivlenir", async ({ page }) => {
+    await at(page, "notes");
+    await expect(titles(page)).toHaveText(["Bu hafta", "Sunucuyu taşı", "Haftalık toplantı"]);
+    const call = page.getByRole("checkbox", { name: "Telefon görüşmesi" });
+    await call.press("Space");
+    await expect(call).toBeChecked();
+
+    await page.getByRole("button", { name: "Not ekle" }).press("Enter");
+    const form = page.getByRole("dialog", { name: "Not", exact: true });
+    await expect(form.getByRole("button", { name: "Kaydet" })).toBeDisabled();
+    await form.getByLabel("Başlık").fill("Alışveriş");
+    await form.getByLabel("Yapılacaklar").fill("Kâğıt\n\nKalem");
+    await form.getByRole("button", { name: "Kaydet" }).click();
+    const own = page.locator(".tv-memo", { hasText: "Alışveriş" });
+    await expect(own.getByRole("checkbox")).toHaveCount(2);
+
+    await own.getByRole("checkbox", { name: "Kâğıt" }).press("Space");
+    await own.locator("h4").click();
+    await form.getByLabel("Yapılacaklar").fill("Kâğıt\nSilgi");
+    await form.getByRole("button", { name: "Kaydet" }).click();
+    await expect(own.getByRole("checkbox", { name: "Kâğıt" })).toBeChecked();
+    await expect(own.getByRole("checkbox", { name: "Silgi" })).not.toBeChecked();
+
+    await own.getByRole("button", { name: "Sabitle" }).click();
+    await expect(form).toBeHidden();
+    await expect(page.locator(".tv-notes-part").first().locator("h4")).toHaveText(["Alışveriş", "Bu hafta"]);
+    await own.getByRole("button", { name: "Arşivle" }).click();
+    await expect(own).toHaveCount(0);
+    await page.getByRole("radio", { name: "Arşiv" }).check();
+    await expect(titles(page)).toHaveText(["Alışveriş", "Fuar"]);
+  });
+
+  test("notlar aranır ve etikete daraltılır", async ({ page }) => {
+    await at(page, "notes");
+    const labels = page.getByLabel("Etiketler");
+    await expect(labels.locator("option:checked")).toHaveText("Bütün etiketler");
+    await labels.selectOption({ label: "Bilgi işlem" });
+    await expect(titles(page)).toHaveText(["Sunucuyu taşı"]);
+    await labels.selectOption({ label: "Bütün etiketler" });
+    await page.locator(".tv-notes-tools").getByRole("searchbox").fill("SÖZLEŞME");
+    await expect(titles(page)).toHaveText(["Bu hafta"]);
+    await page.locator(".tv-notes-tools").getByRole("searchbox").fill("yokböyle");
+    await expect(page.getByText("Not yok")).toBeVisible();
+  });
+});
+
+for (const lang of ["tr", "ar"]) {
+  test(`kayan kartlar düğmeyle ve noktayla gezilir, sonda durur: ${lang}`, async ({ page }) => {
+    await at(page, "parts", `lang=${lang}`);
+    const slides = page.locator(".tv-slide");
+    const [back, next] = [page.locator(".tv-slides-foot .tv-button").first(), page.locator(".tv-slides-foot .tv-button").last()];
+    await slides.first().scrollIntoViewIfNeeded();
+    await expect(back).toBeDisabled();
+    await next.click();
+    await expect(slides.nth(1)).toBeInViewport({ ratio: 0.9 });
+    await page.locator(".tv-dot").nth(2).click();
+    await expect(slides.nth(2)).toBeInViewport({ ratio: 0.9 });
+    await expect(page.locator(".tv-dot").nth(2)).toHaveAttribute("aria-current", "true");
+    await expect(next).toBeDisabled();
+    await back.click();
+    await expect(slides.nth(1)).toBeInViewport({ ratio: 0.9 });
+  });
+}

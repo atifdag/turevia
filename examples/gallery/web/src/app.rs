@@ -11,7 +11,7 @@ use turevia::web::{
     SettingRow, SettingsCard, Tabs, text, use_locale, use_notices,
 };
 
-use crate::{board, charts, data, documents, frame, outside, parts, prices, sample};
+use crate::{board, charts, data, documents, frame, office, outside, parts, prices, sample, work};
 
 /// Uygulamanın sayfaları; ilki adres boşken açılır.
 /// The pages of the app; the first one opens when the address is empty.
@@ -32,6 +32,18 @@ pub enum Page {
     /// Menüler, sekmeler ve paneller.
     /// Menus, tabs and panels.
     Frame,
+    /// İş panosu, takvim ve akış.
+    /// The task board, the calendar and the timeline.
+    Work,
+    /// Sohbet.
+    /// The chat.
+    Chat,
+    /// E-posta.
+    /// Email.
+    Mail,
+    /// Notlar.
+    /// Notes.
+    Notes,
     /// Ayarlar.
     /// Settings.
     Settings,
@@ -53,12 +65,16 @@ pub enum Page {
 }
 
 impl Page {
-    const ALL: [Self; 11] = [
+    const ALL: [Self; 15] = [
         Self::Overview,
         Self::Parts,
         Self::Form,
         Self::Data,
         Self::Frame,
+        Self::Work,
+        Self::Chat,
+        Self::Mail,
+        Self::Notes,
         Self::Settings,
         Self::Welcome,
         Self::SignIn,
@@ -74,6 +90,10 @@ impl Page {
             Self::Form => "form",
             Self::Data => "data",
             Self::Frame => "frame",
+            Self::Work => "work",
+            Self::Chat => "chat",
+            Self::Mail => "mail",
+            Self::Notes => "notes",
             Self::Settings => "settings",
             Self::Welcome => "welcome",
             Self::SignIn => "sign-in",
@@ -97,6 +117,10 @@ impl Page {
             Self::Form => texts.form,
             Self::Data => texts.data,
             Self::Frame => texts.frame,
+            Self::Work => texts.work,
+            Self::Chat => texts.chat,
+            Self::Mail => texts.mail,
+            Self::Notes => words.notes,
             Self::Settings => words.settings,
             Self::Welcome => texts.welcome,
             Self::SignIn => words.sign_in,
@@ -201,6 +225,10 @@ pub fn App(
         let texts = GalleryTexts::of(&choices.get().locale);
         let parts = [Page::Parts, Page::Form, Page::Data, Page::Frame];
         let screens = [
+            Page::Work,
+            Page::Chat,
+            Page::Mail,
+            Page::Notes,
             Page::Welcome,
             Page::SignIn,
             Page::SignUp,
@@ -271,7 +299,11 @@ pub fn App(
         }
     };
     let inside = move || match page.get() {
-        Page::Parts => view! { <parts::Parts /> }.into_any(),
+        Page::Parts => view! {
+            <parts::Parts />
+            <parts::PeopleParts />
+        }
+        .into_any(),
         Page::Form => view! { <sample::SampleForm /> }.into_any(),
         Page::Data => view! {
             <data::Customers />
@@ -280,6 +312,10 @@ pub fn App(
         }
         .into_any(),
         Page::Frame => view! { <frame::FrameParts /> }.into_any(),
+        Page::Work => view! { <work::Work /> }.into_any(),
+        Page::Chat => view! { <office::Chats /> }.into_any(),
+        Page::Mail => view! { <office::Mails /> }.into_any(),
+        Page::Notes => view! { <office::Notes /> }.into_any(),
         Page::Settings => view! { <Settings choices change /> }.into_any(),
         _ => view! {
             <charts::Charts />

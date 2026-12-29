@@ -9,10 +9,12 @@ mod charts;
 mod data;
 mod documents;
 mod frame;
+mod office;
 mod outside;
 mod parts;
 mod prices;
 mod sample;
+mod work;
 
 use gallery_common::Choices;
 use leptos::prelude::*;
@@ -24,7 +26,7 @@ use turevia::web::{ThemeRoot, style};
 use crate::app::{App, Page};
 
 const STYLE: &str = "
-.stack :is(h2, h3) { margin: 0; font-weight: 600; font-size: 1rem; }
+:where(.stack) :where(h2, h3) { margin: 0; font-weight: 600; font-size: 1rem; }
 .plain { margin: 0; }
 .target { display: grid; place-items: center; min-block-size: 10rem; border: 1px dashed var(--tv-control); border-radius: var(--tv-panel-radius); }
 .link { padding: .25rem; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }

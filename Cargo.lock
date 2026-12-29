@@ -4785,6 +4785,7 @@ dependencies = [
  "turevia-form",
  "turevia-locale",
  "turevia-messages",
+ "turevia-screens",
  "turevia-shell",
  "turevia-theme",
  "turevia-validation",
@@ -4889,6 +4890,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "turevia-screens"
+version = "0.1.0"
+dependencies = [
+ "turevia-locale",
+]
+
+[[package]]
 name = "turevia-shell"
 version = "0.1.0"
 dependencies = [
@@ -4917,6 +4925,7 @@ dependencies = [
  "turevia-form",
  "turevia-locale",
  "turevia-messages",
+ "turevia-screens",
  "turevia-shell",
  "turevia-theme",
  "turevia-validation",

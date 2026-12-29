@@ -24,11 +24,12 @@ turevia-export = { workspace = true, optional = true }
 turevia-form.workspace = true
 turevia-locale.workspace = true
 turevia-messages.workspace = true
+turevia-screens.workspace = true
 turevia-shell.workspace = true
 turevia-theme.workspace = true
 turevia-validation.workspace = true
 web-sys = { workspace = true, features = [
-    "ClipboardEvent", "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "Event", "EventInit", "File", "FileList", "FocusEvent",
+    "Clipboard", "ClipboardEvent", "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "Event", "EventInit", "File", "FileList", "FocusEvent",
     "HtmlCollection", "HtmlDialogElement", "HtmlElement", "HtmlInputElement", "HtmlOptionElement", "HtmlSelectElement",
     "HtmlTextAreaElement", "InputEvent", "KeyboardEvent", "Location", "Navigator", "PointerEvent", "NodeList", "MediaQueryList", "MouseEvent", "ResizeObserver",
     "ScrollIntoViewOptions", "ScrollLogicalPosition", "Storage", "Window",
