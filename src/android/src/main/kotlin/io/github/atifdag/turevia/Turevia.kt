@@ -47,6 +47,7 @@ import java.util.Locale
 
 private const val OUTSIDE = "Parçalar Turevia { } içinde kullanılır."
 private val LocalColors = staticCompositionLocalOf<TureviaColors> { error(OUTSIDE) }
+private val LocalSeries = staticCompositionLocalOf<List<Color>> { error(OUTSIDE) }
 private val LocalLanguage = staticCompositionLocalOf<Language> { error(OUTSIDE) }
 private val LocalWords = staticCompositionLocalOf<Words> { error(OUTSIDE) }
 private val LocalNotices = staticCompositionLocalOf<TureviaNotices> { error(OUTSIDE) }
@@ -58,6 +59,13 @@ private val LocalNotices = staticCompositionLocalOf<TureviaNotices> { error(OUTS
 object Turevia {
     val colors: TureviaColors
         @Composable @ReadOnlyComposable get() = LocalColors.current
+
+    /**
+     * Grafikteki serilerin renkleri, sırasıyla. Bütün temalarda aynıdır.
+     * The colors of the series in a chart, in order. They are the same in all themes.
+     */
+    val series: List<Color>
+        @Composable @ReadOnlyComposable get() = LocalSeries.current
 
     val language: Language
         @Composable @ReadOnlyComposable get() = LocalLanguage.current
@@ -113,6 +121,7 @@ fun Turevia(
     InLanguage(chosen) {
         CompositionLocalProvider(
             LocalColors provides colors,
+            LocalSeries provides if (dark) seriesDark else seriesLight,
             LocalLanguage provides chosen,
             LocalWords provides words,
             LocalNotices provides notices,

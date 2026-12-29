@@ -221,8 +221,13 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     }
     let _ = writeln!(
         out,
-        "}}\n\ninternal const val HOVER = {HOVER}f\ninternal const val PRESS = {PRESS}f\n\nenum class TureviaLook(val id: String) {{"
+        "}}\n\ninternal const val HOVER = {HOVER}f\ninternal const val PRESS = {PRESS}f"
     );
+    for (name, dark) in [("seriesLight", false), ("seriesDark", true)] {
+        let colors = series(dark, |tone| format!("Color(0xFF{tone})"));
+        let _ = writeln!(out, "internal val {name} = listOf({colors})");
+    }
+    out.push_str("\nenum class TureviaLook(val id: String) {\n");
     for look in Look::ALL {
         let _ = writeln!(out, "    {}(\"{}\"),", pascal(look.id()), look.id());
     }
@@ -332,7 +337,12 @@ pub fn swift(themes: &[Theme]) -> String {
             camel(name)
         );
     }
-    let _ = writeln!(out, "}}\n\nlet pressShare: Double = {PRESS}\n");
+    let _ = writeln!(out, "}}\n\nlet pressShare: Double = {PRESS}");
+    for (name, dark) in [("seriesLight", false), ("seriesDark", true)] {
+        let colors = series(dark, |tone| format!("tone(0x{tone})"));
+        let _ = writeln!(out, "let {name}: [Color] = [{colors}]");
+    }
+    out.push('\n');
 
     let cases = Look::ALL.into_iter().map(Look::id);
     swift_cases(&mut out, "TureviaLook", cases);
@@ -383,6 +393,16 @@ pub fn swift(themes: &[Theme]) -> String {
         turning.join(", ")
     );
     out
+}
+
+/// Grafik serilerinin renkleri, araları virgüllü.
+/// The colors of the chart series, separated by commas.
+fn series(dark: bool, write: impl Fn(String) -> String) -> String {
+    let color = |one: &SeriesColor| {
+        let Color { red, green, blue } = if dark { one.dark } else { one.light };
+        write(format!("{red:02X}{green:02X}{blue:02X}"))
+    };
+    SERIES.iter().map(color).collect::<Vec<_>>().join(", ")
 }
 
 /// Swift'te saklanan değeri kısa adı olan seçenekler. Türün sonunu çağıran kapatır.

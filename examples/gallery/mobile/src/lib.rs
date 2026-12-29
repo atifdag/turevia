@@ -8,7 +8,7 @@ use gallery_common::{
     GalleryTexts, LANGUAGES, PEOPLE, STEPS, explain, field_help, field_label, field_options, looks,
     summary, themes,
 };
-use turevia_mobile::{Language, PhoneForm, texts};
+use turevia_mobile::{Language, PhoneChange, PhoneChart, PhoneForm, texts};
 
 uniffi::setup_scaffolding!();
 
@@ -157,6 +157,65 @@ pub fn sample_summary(form: &PhoneForm, language: &Language) -> Vec<Detail> {
     let values = form.with(|form| form.values());
     let rows = summary(&values, &language.locale()).into_iter();
     rows.map(|(label, value)| Detail { label, value }).collect()
+}
+
+/// Adı olan grafik.
+/// A chart with a name.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct NamedChart {
+    /// Başlığı.
+    /// Title.
+    pub title: String,
+    /// Grafiği.
+    /// Chart.
+    pub chart: PhoneChart,
+}
+
+/// Bir özet kartı.
+/// A summary card.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SummaryCard {
+    /// Değerin adı.
+    /// Name of the value.
+    pub label: String,
+    /// Yazılmış değer.
+    /// The written value.
+    pub value: String,
+    /// Öncekine göre değişimi.
+    /// Its change compared with the one before.
+    pub change: Option<PhoneChange>,
+    /// Eğilim çizgisinin değerleri.
+    /// The values of the trend line.
+    pub trend: Vec<i64>,
+}
+
+/// Her türden bir grafik.
+/// One chart of every kind.
+#[must_use]
+#[uniffi::export]
+pub fn sample_charts(language: &Language) -> Vec<NamedChart> {
+    let locale = language.locale();
+    let charts = gallery_common::charts(&locale).into_iter();
+    let named = charts.map(|(title, chart)| NamedChart {
+        title: title.to_owned(),
+        chart: PhoneChart::new(&chart, &locale),
+    });
+    named.collect()
+}
+
+/// Üç özet kartı.
+/// Three summary cards.
+#[must_use]
+#[uniffi::export]
+pub fn sample_summaries(language: &Language) -> Vec<SummaryCard> {
+    let all = gallery_common::summaries(&language.locale()).into_iter();
+    let cards = all.map(|(label, value, change, trend)| SummaryCard {
+        label,
+        value,
+        change: change.map(Into::into),
+        trend,
+    });
+    cards.collect()
 }
 
 fn choice(id: &str, name: &str) -> Choice {

@@ -90,6 +90,7 @@ private fun Gallery() {
             }
             SampleForm(texts)
             Feedback(texts)
+            Charts()
             People(texts)
             Spacer(Modifier.navigationBarsPadding())
         }

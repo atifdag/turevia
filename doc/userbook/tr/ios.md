@@ -279,6 +279,55 @@ struct EmptyBasket: View {
 | `TureviaBadge` | Kaydın durumu: “Ödendi”, “Taslak”. Etkin kayıtta `active` verin; rozet temanın ana rengiyle dolar. |
 | `tureviaCount` | Bir öğenin köşesindeki sayı veya nokta. `label` ile tam adını verin: “3 okunmamış ileti”. |
 
+## Grafik ve özet kartı
+
+[Grafiğin](data.md#grafik-ve-özet-kartı) türünü ve değerlerini Rust'ta verin; telefon çizer. `turevia` bağımlılığına `data` özelliğini, çeviri dosyanıza `last_year` yazısını ekleyin. Rust bölümüne grafiği kuran bir işlev yazın:
+
+```rust,ignore
+// src/lib.rs
+use turevia::data::{Chart, ChartKind, ColumnKind};
+use turevia::locale::Currency;
+use turevia_mobile::PhoneChart;
+
+#[uniffi::export]
+pub fn sales_chart(language: &Language) -> PhoneChart {
+    let money = ColumnKind::Money(Currency::LIRA);
+    let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        .with("İzmir", [18_400_000, 21_500_000])
+        .with("Ankara", [14_200_000, 16_900_000]);
+    PhoneChart::new(&chart, &language.locale())
+}
+```
+
+Ekran, dil değişince grafiği yeniden kurar; sayılar ve paralar o dilde yazılır:
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Sales: View {
+    @Environment(\.turevia) private var turevia
+    let texts: ShopTexts
+
+    var body: some View {
+        TureviaSummary(
+            texts.items,
+            value: "384",
+            change: changeBetween(before: 326, now: 384, about: texts.lastYear, lowerIsBetter: false),
+            values: [298, 326, 384]
+        )
+        TureviaCard {
+            TureviaChart(texts.items, salesChart(language: turevia.language))
+        }
+    }
+}
+```
+
+- Kullanıcı grafiğe dokununca veya parmağını yana kaydırınca oradaki bütün değerler okunur. Yukarı aşağı kaydırma sayfayı kaydırır.
+- Köşedeki düğme aynı değerleri tablo olarak gösterir; renkleri ayırt edemeyen veya çok büyük yazı kullanan kişi oradan okur.
+- Ekran okuyucu grafikte ses tuşuyla ilerler ve her yerin değerlerini söyler. Grafiğe verdiğiniz ad ilk o okunur.
+- `changeBetween` iki değerin yüzde farkını bulur; önceki değer sıfırsa boş döner ve kart değişimi yazmaz. Azalmasının iyi olduğu değerde `lowerIsBetter` için `true` verin.
+
 ## Yerleşim
 
 | Parça | Görevi |

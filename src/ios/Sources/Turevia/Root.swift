@@ -7,6 +7,9 @@ import UIKit
 public struct TureviaScreen {
     public let theme: TureviaTheme
     public let colors: TureviaColors
+    /// Grafikteki serilerin renkleri, sırasıyla. Bütün temalarda aynıdır.
+    /// The colors of the series in a chart, in order. They are the same in all themes.
+    public let series: [Color]
     public let language: Language
     /// “Kaydet” ve “Vazgeç” gibi ortak sözler, ekranın dilinde.
     /// Common words such as “Save” and “Cancel”, in the language of the screen.
@@ -21,6 +24,7 @@ public struct TureviaScreen {
         self.notices = notices
         self.language = chosen
         colors = dark ? theme.dark : theme.light
+        series = dark ? seriesDark : seriesLight
         words = Words(readyWords(language: chosen))
     }
 
@@ -33,6 +37,15 @@ public struct TureviaScreen {
             return .system(size: scaled, weight: strong ? .semibold : .regular)
         }
         return .custom("\(family)-\(strong ? "SemiBold" : "Regular")", size: size, relativeTo: .body)
+    }
+
+    /// Verilen boyda duran yazı tipi; yazının yeri çizilmeden önce onunla ölçülür.
+    /// The font that stays at the given size; the place of a text is measured with it before drawing.
+    func fixedFont(_ size: CGFloat, strong: Bool) -> UIFont {
+        _ = fontsAreReady
+        let family = theme.font?.replacingOccurrences(of: " ", with: "")
+        let own = family.flatMap { UIFont(name: "\($0)-\(strong ? "SemiBold" : "Regular")", size: size) }
+        return own ?? .systemFont(ofSize: size, weight: strong ? .semibold : .regular)
     }
 }
 

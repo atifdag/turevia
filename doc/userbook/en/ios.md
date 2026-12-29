@@ -279,6 +279,55 @@ struct EmptyBasket: View {
 | `TureviaBadge` | The state of a record: “Paid”, “Draft”. Give `active` for a record in use; the badge is filled with the accent color of the theme. |
 | `tureviaCount` | The number or dot at the corner of an item. Give its full name with `label`: “3 unread messages”. |
 
+## Chart and summary card
+
+Set the kind and the values of the [chart](data.md#chart-and-summary-card) in Rust; the phone draws it. Add the `data` feature to the `turevia` dependency and the text `last_year` to your translation file. Write a function in the Rust part that builds the chart:
+
+```rust,ignore
+// src/lib.rs
+use turevia::data::{Chart, ChartKind, ColumnKind};
+use turevia::locale::Currency;
+use turevia_mobile::PhoneChart;
+
+#[uniffi::export]
+pub fn sales_chart(language: &Language) -> PhoneChart {
+    let money = ColumnKind::Money(Currency::LIRA);
+    let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        .with("İzmir", [18_400_000, 21_500_000])
+        .with("Ankara", [14_200_000, 16_900_000]);
+    PhoneChart::new(&chart, &language.locale())
+}
+```
+
+The screen builds the chart again when the language changes; numbers and money are written in that language:
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Sales: View {
+    @Environment(\.turevia) private var turevia
+    let texts: ShopTexts
+
+    var body: some View {
+        TureviaSummary(
+            texts.items,
+            value: "384",
+            change: changeBetween(before: 326, now: 384, about: texts.lastYear, lowerIsBetter: false),
+            values: [298, 326, 384]
+        )
+        TureviaCard {
+            TureviaChart(texts.items, salesChart(language: turevia.language))
+        }
+    }
+}
+```
+
+- When the user touches the chart or slides a finger sideways, all the values there are read. Sliding up and down scrolls the page.
+- The button in the corner shows the same values as a table; people who cannot tell the colors apart or use very large text read them there.
+- A screen reader moves through the chart with the volume keys and tells the values of each place. The name you give the chart is read first.
+- `changeBetween` finds the difference of two values as a percentage; if the value before is zero it returns nothing and the card does not write a change. For a value that is better when it falls, give `true` for `lowerIsBetter`.
+
 ## Layout
 
 | Component | Purpose |

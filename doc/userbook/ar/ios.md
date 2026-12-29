@@ -313,6 +313,63 @@ struct EmptyBasket: View {
 | `TureviaBadge` | حالة السجل: «مدفوع»، «مسودة». أعطِ `active` للسجل النشط فتمتلئ الشارة باللون الأساسي للسمة. |
 | `tureviaCount` | الرقم أو النقطة في زاوية العنصر. أعطِ اسمه الكامل بواسطة `label`: «3 رسائل غير مقروءة». |
 
+## المخطط وبطاقة الملخص
+
+حدد نوع [المخطط](data.md#المخطط-وبطاقة-الملخص) وقيمه في Rust، ويرسمه الهاتف. أضف الميزة `data` إلى اعتمادية `turevia`، وأضف النص `last_year` إلى ملف الترجمة. اكتب في قسم Rust دالة تبني المخطط:
+
+</div>
+
+```rust,ignore
+// src/lib.rs
+use turevia::data::{Chart, ChartKind, ColumnKind};
+use turevia::locale::Currency;
+use turevia_mobile::PhoneChart;
+
+#[uniffi::export]
+pub fn sales_chart(language: &Language) -> PhoneChart {
+    let money = ColumnKind::Money(Currency::LIRA);
+    let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        .with("İzmir", [18_400_000, 21_500_000])
+        .with("Ankara", [14_200_000, 16_900_000]);
+    PhoneChart::new(&chart, &language.locale())
+}
+```
+
+<div dir="rtl">
+
+تعيد الشاشة بناء المخطط عند تغير اللغة؛ فالأرقام والمبالغ تُكتب بتلك اللغة:
+
+</div>
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Sales: View {
+    @Environment(\.turevia) private var turevia
+    let texts: ShopTexts
+
+    var body: some View {
+        TureviaSummary(
+            texts.items,
+            value: "384",
+            change: changeBetween(before: 326, now: 384, about: texts.lastYear, lowerIsBetter: false),
+            values: [298, 326, 384]
+        )
+        TureviaCard {
+            TureviaChart(texts.items, salesChart(language: turevia.language))
+        }
+    }
+}
+```
+
+<div dir="rtl">
+
+- عندما يلمس المستخدم المخطط أو يمرر إصبعه جانبًا تُقرأ كل القيم في ذلك الموضع. أما التمرير إلى أعلى وأسفل فيحرك الصفحة.
+- يعرض الزر في الزاوية القيم نفسها في جدول؛ ومنه يقرأ من لا يميز الألوان أو يستخدم خطًا كبيرًا جدًا.
+- يتنقل قارئ الشاشة في المخطط بمفتاحي الصوت وينطق قيم كل موضع. ويُقرأ أولًا الاسم الذي تعطيه للمخطط.
+- تحسب `changeBetween` الفرق بين قيمتين نسبةً مئوية؛ فإن كانت القيمة السابقة صفرًا لا تعيد شيئًا ولا تكتب البطاقة تغيرًا. وللقيمة التي يكون انخفاضها أفضل أعط `lowerIsBetter` القيمة `true`.
+
 ## التخطيط
 
 | المكوّن | وظيفته |

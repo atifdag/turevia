@@ -6,6 +6,7 @@
 //! The app builds its own small Rust package on top of this one; its translation files, its own
 //! languages and its rules are in that package.
 
+mod chart;
 mod form;
 mod notice;
 
@@ -14,6 +15,10 @@ use std::collections::HashMap;
 use turevia_locale::{Direction, Locale, Texts, Value, Weekday, fill};
 use turevia_messages::Words;
 
+pub use chart::{
+    ChartBar, ChartEntry, ChartPoint, ChartRun, ChartSlice, ChartSpot, ChartTick, PhoneChange,
+    PhoneChart, PhoneChartKind, change_between, trend_points,
+};
 pub use form::{
     Day, FieldKeyboard, FieldKind, FieldState, FieldValue, ListedFile, Moment, PhoneForm, Pressed,
     Sending, Typed, add_chosen, ready_colors, search_options, shift_chosen,

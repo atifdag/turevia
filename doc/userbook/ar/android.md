@@ -375,6 +375,66 @@ fun EmptyBasket(texts: ShopTexts, empty: () -> Unit, restore: () -> Unit) {
 | `TureviaBadge` | حالة السجل: «مدفوع»، «مسودة». أعطِ `active` للسجل النشط فتمتلئ الشارة باللون الأساسي للسمة. |
 | `TureviaCountBadge` | الرقم أو النقطة في زاوية العنصر. أعطِ اسمه الكامل بواسطة `label`: «3 رسائل غير مقروءة». |
 
+## المخطط وبطاقة الملخص
+
+حدد نوع [المخطط](data.md#المخطط-وبطاقة-الملخص) وقيمه في Rust، ويرسمه الهاتف. أضف الميزة `data` إلى اعتمادية `turevia`، وأضف النص `last_year` إلى ملف الترجمة. اكتب في قسم Rust دالة تبني المخطط:
+
+</div>
+
+```rust,ignore
+// src/lib.rs
+use turevia::data::{Chart, ChartKind, ColumnKind};
+use turevia::locale::Currency;
+use turevia_mobile::PhoneChart;
+
+#[uniffi::export]
+pub fn sales_chart(language: &Language) -> PhoneChart {
+    let money = ColumnKind::Money(Currency::LIRA);
+    let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        .with("İzmir", [18_400_000, 21_500_000])
+        .with("Ankara", [14_200_000, 16_900_000]);
+    PhoneChart::new(&chart, &language.locale())
+}
+```
+
+<div dir="rtl">
+
+أعد بناء المخطط عند تغير لغة الشاشة؛ فالأرقام والمبالغ تُكتب بتلك اللغة:
+
+</div>
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaCard
+import io.github.atifdag.turevia.TureviaChart
+import io.github.atifdag.turevia.TureviaSummary
+import io.github.atifdag.turevia.changeBetween
+
+@Composable
+fun Sales(texts: ShopTexts) {
+    val language = Turevia.language
+    val chart = remember(language) { salesChart(language) }
+    TureviaSummary(
+        texts.items,
+        value = "384",
+        change = changeBetween(before = 326, now = 384, about = texts.lastYear, lowerIsBetter = false),
+        values = listOf(298, 326, 384),
+    )
+    TureviaCard { TureviaChart(texts.items, chart) }
+}
+```
+
+<div dir="rtl">
+
+- عندما يلمس المستخدم المخطط أو يمرر إصبعه جانبًا تُقرأ كل القيم في ذلك الموضع. أما التمرير إلى أعلى وأسفل فيحرك الصفحة.
+- يعرض الزر في الزاوية القيم نفسها في جدول؛ ومنه يقرأ من لا يميز الألوان أو يستخدم خطًا كبيرًا جدًا.
+- يتنقل قارئ الشاشة في المخطط بمفتاحي الصوت وينطق قيم كل موضع. ويُقرأ أولًا الاسم الذي تعطيه للمخطط.
+- تحسب `changeBetween` الفرق بين قيمتين نسبةً مئوية؛ فإن كانت القيمة السابقة صفرًا لا تعيد شيئًا ولا تكتب البطاقة تغيرًا. وللقيمة التي يكون انخفاضها أفضل أعط `lowerIsBetter` القيمة `true`.
+
 ## التخطيط
 
 | المكوّن | وظيفته |
