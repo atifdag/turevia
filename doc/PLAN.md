@@ -9,7 +9,7 @@ Sürüm altı grubun hepsi bitince yayımlanır.
 - [ ] [Temel](devbook/components.md#temel): iPhone parçalarının ve örnek uygulamasının Mac'te derlenmesi ve denenmesi; masaüstü parçalarının macOS'te, masaüstü ve Android parçalarının ekran okuyucuyla, Android parçalarının gerçek telefonda denenmesi
 - [ ] [Form](devbook/components.md#form): masaüstü, Android ve iPhone parçaları
 - [ ] [Geri bildirim](devbook/components.md#geri-bildirim): masaüstü, Android ve iPhone parçaları
-- [ ] [Veri](devbook/components.md#veri)
+- [ ] [Veri](devbook/components.md#veri): masaüstü, Android ve iPhone parçaları
 - [ ] [Uygulama çerçevesi](devbook/components.md#uygulama-çerçevesi)
 - [ ] [Hazır ekranlar](devbook/components.md#hazır-ekranlar)
 - [ ] Yayın hazırlığı: son denemeler, sürüm notları, yayın provası, paket adlarının boş olduğunun kontrolü. crates.io yayını proje sahibinin ayrı onayıyla ve hesabıyla yapılır.

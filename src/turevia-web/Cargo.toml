@@ -9,17 +9,25 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+default = []
+export = [
+    "dep:turevia-export", "web-sys/AddEventListenerOptions", "web-sys/Blob", "web-sys/BlobPropertyBag",
+    "web-sys/HtmlAnchorElement", "web-sys/Url",
+]
+
 [dependencies]
 js-sys.workspace = true
 leptos.workspace = true
 turevia-data.workspace = true
+turevia-export = { workspace = true, optional = true }
 turevia-form.workspace = true
 turevia-locale.workspace = true
 turevia-messages.workspace = true
 turevia-theme.workspace = true
 turevia-validation.workspace = true
 web-sys = { workspace = true, features = [
-    "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "File", "FileList", "FocusEvent",
+    "ClipboardEvent", "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "Event", "EventInit", "File", "FileList", "FocusEvent",
     "HtmlCollection", "HtmlDialogElement", "HtmlElement", "HtmlInputElement", "HtmlOptionElement", "HtmlSelectElement",
     "HtmlTextAreaElement", "InputEvent", "KeyboardEvent", "Navigator", "PointerEvent", "ResizeObserver",
     "ScrollIntoViewOptions", "ScrollLogicalPosition", "Storage", "Window",

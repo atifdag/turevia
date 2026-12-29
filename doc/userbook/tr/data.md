@@ -195,3 +195,70 @@ fn Overview() -> impl IntoView {
 - `least` kutunun en küçük boyudur. `hidden` verilen kutu, kullanıcı “Kutu ekle” ile seçince görünür.
 - `remember` verirseniz yerleşim tarayıcıda saklanır. Kendiniz saklamak için `Board::layout` ve `Board::set_layout` kullanın.
 - Dar ekranda kutular alt alta iner.
+
+## Hesap tablosu
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Row, Sheet, SheetChanges, SheetColumn, SheetKind};
+use turevia::locale::Currency;
+use turevia::validation::{MoneyRule, TextRule};
+use turevia::web::SheetView;
+
+#[component]
+fn Prices() -> impl IntoView {
+    let price = MoneyRule::new(Currency::LIRA).min(0);
+    let columns = [
+        SheetColumn::new("product", SheetKind::Text(TextRule::new())).required(),
+        SheetColumn::new("price", SheetKind::Money(price)),
+    ];
+    let rows = [Row::new("1", ["Çay".into(), 4_250.into()])];
+    let sheet = RwSignal::new(Sheet::new(columns, rows).growing());
+    let heading = |id: &'static str| match id {
+        "price" => "Fiyat".to_owned(),
+        _ => "Ürün".to_owned(),
+    };
+    let save = move |changes: SheetChanges| {
+        leptos::logging::log!("{} satır", changes.count());
+        sheet.update(|sheet| sheet.set_rows([Row::new("1", ["Çay".into(), 4_500.into()])]));
+    };
+    view! { <SheetView label="Fiyatlar" sheet heading on_save=save /> }
+}
+```
+
+- `on_save` eklenen, değişen ve silinen satırları birlikte verir. Hepsini tek seferde kaydedin, sonra kayıtları `Sheet::set_rows` ile yenileyin. Kayıt sürerken `busy` verin.
+- Hatalı hücre varken `on_save` çalışmaz; kullanıcı o hücreye götürülür.
+- `growing` sona, yazılınca yeni kayıt olan boş bir satır koyar.
+- `required` boş bırakılamayan, `locked` yalnız okunan sütundur.
+- Sütun türleri: `Text`, `Number`, `Money`, `Date`, `Time`, `Switch` ve `Choice`. Açık olan açma kapama hücresinin değeri `Cell::On`, kapalı olanınki `Cell::Empty` olur.
+- Kullanıcı hücreleri başka bir hesap tablosundan yapıştırabilir ve oraya kopyalayabilir.
+
+## Dışa aktarma
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Row, Table};
+use turevia::export::Report;
+use turevia::web::{ExportMenu, use_locale};
+
+#[component]
+fn Export(table: RwSignal<Table>, rows: RwSignal<Vec<Row>>) -> impl IntoView {
+    let locale = use_locale();
+    let report = move |()| {
+        let locale = locale.get_untracked();
+        let heading = |id: &'static str| id.to_owned();
+        table.with_untracked(|table| {
+            rows.with_untracked(|rows| {
+                Report::of_table("Müşteriler", table, rows, heading, &locale)
+            })
+        })
+    };
+    view! { <ExportMenu report=report /> }
+}
+```
+
+- Menüyü tablonun üst şeridine, `TableView` veya `SheetView` etiketinin içine koyun.
+- `Report::of_table` seçili satırları, seçim yoksa süzülenlerin hepsini alır. Kayıtlar sunucudan sayfa sayfa geliyorsa hepsini kendiniz getirip `Report::new` ile verin.
+- `Report::of_sheet` hesap tablosunun raporudur.
+- PDF için tarayıcının yazdırma penceresi açılır; kullanıcı orada “PDF olarak kaydet” seçer.
+- `export` özelliği `web` ile birlikte ayrıca açılır. Web olmadan `Report::xlsx` dosyanın içeriğini verir.

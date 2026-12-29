@@ -195,3 +195,70 @@ fn Overview() -> impl IntoView {
 - `least` is the smallest size of the box. A box given `hidden` appears when the user chooses it with “Add box”.
 - If you give `remember`, the layout is kept in the browser. To keep it yourself, use `Board::layout` and `Board::set_layout`.
 - On a narrow screen the boxes go below each other.
+
+## Sheet
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Row, Sheet, SheetChanges, SheetColumn, SheetKind};
+use turevia::locale::Currency;
+use turevia::validation::{MoneyRule, TextRule};
+use turevia::web::SheetView;
+
+#[component]
+fn Prices() -> impl IntoView {
+    let price = MoneyRule::new(Currency::LIRA).min(0);
+    let columns = [
+        SheetColumn::new("product", SheetKind::Text(TextRule::new())).required(),
+        SheetColumn::new("price", SheetKind::Money(price)),
+    ];
+    let rows = [Row::new("1", ["Çay".into(), 4_250.into()])];
+    let sheet = RwSignal::new(Sheet::new(columns, rows).growing());
+    let heading = |id: &'static str| match id {
+        "price" => "Fiyat".to_owned(),
+        _ => "Ürün".to_owned(),
+    };
+    let save = move |changes: SheetChanges| {
+        leptos::logging::log!("{} satır", changes.count());
+        sheet.update(|sheet| sheet.set_rows([Row::new("1", ["Çay".into(), 4_500.into()])]));
+    };
+    view! { <SheetView label="Fiyatlar" sheet heading on_save=save /> }
+}
+```
+
+- `on_save` gives the added, changed and removed rows together. Save all of them at once, then renew the records with `Sheet::set_rows`. Give `busy` while saving.
+- While a cell has an error, `on_save` does not run; the user is taken to that cell.
+- `growing` puts an empty row at the end which becomes a new record when it is written into.
+- A `required` column cannot be left empty, a `locked` one can only be read.
+- Kinds of columns: `Text`, `Number`, `Money`, `Date`, `Time`, `Switch` and `Choice`. The value of a switch cell is `Cell::On` when it is on and `Cell::Empty` when it is off.
+- The user can paste cells from another spreadsheet and copy cells to it.
+
+## Exporting
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Row, Table};
+use turevia::export::Report;
+use turevia::web::{ExportMenu, use_locale};
+
+#[component]
+fn Export(table: RwSignal<Table>, rows: RwSignal<Vec<Row>>) -> impl IntoView {
+    let locale = use_locale();
+    let report = move |()| {
+        let locale = locale.get_untracked();
+        let heading = |id: &'static str| id.to_owned();
+        table.with_untracked(|table| {
+            rows.with_untracked(|rows| {
+                Report::of_table("Müşteriler", table, rows, heading, &locale)
+            })
+        })
+    };
+    view! { <ExportMenu report=report /> }
+}
+```
+
+- Put the menu in the bar above the table, inside the `TableView` or `SheetView` tag.
+- `Report::of_table` takes the chosen rows, or all that pass the filters if nothing is chosen. If the records come from the server page by page, get all of them yourself and give them with `Report::new`.
+- `Report::of_sheet` is the report of a sheet.
+- For a PDF the print window of the browser opens; the user chooses “Save as PDF” there.
+- The `export` feature is turned on separately, together with `web`. Without the web, `Report::xlsx` gives the content of the file.

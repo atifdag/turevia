@@ -4,11 +4,13 @@
 use gallery_common::{GalleryTexts, customer_heading, customer_options, customer_table, customers};
 use leptos::prelude::*;
 use turevia::data::{Cell, Row};
+use turevia::export::Report;
 use turevia::locale::fill;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Tone};
 use turevia::web::{
-    Badge, Button, FilterBar, Notice, RowAction, TableView, text, use_locale, use_notices,
+    Badge, Button, ExportMenu, FilterBar, Notice, RowAction, TableView, text, use_locale,
+    use_notices,
 };
 
 /// Süzülen, sıralanan ve taşınan müşteri tablosu. Ekleme taklittir.
@@ -86,6 +88,15 @@ pub fn Customers() -> impl IntoView {
         };
         (column == "state").then(|| view! { <Badge label tone /> }.into_any())
     };
+    let report = move |()| {
+        let locale = locale.get_untracked();
+        let heading = |id| customer_heading(id, &locale).to_owned();
+        let title = GalleryTexts::of(&locale).customers;
+        let of = |table: &_| {
+            rows.with_untracked(|rows| Report::of_table(title, table, rows, heading, &locale))
+        };
+        table.with_untracked(of)
+    };
     view! {
         <section class="stack" id="customers" aria-labelledby="customers-title">
             <h2 id="customers-title">{text(|t: &GalleryTexts| t.customers)}</h2>
@@ -107,6 +118,7 @@ pub fn Customers() -> impl IntoView {
                 on_move=shift
                 remember="gallery-customers"
             >
+                <ExportMenu report=report />
                 <Button
                     label=text(|t: &GalleryTexts| t.add_customer)
                     icon=Icon::Add

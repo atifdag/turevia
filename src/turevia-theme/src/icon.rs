@@ -179,6 +179,9 @@ icons! {
     /// Tablo.
     /// Table.
     Table "table" "M5.5 5h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4.5 9.5h15M4.5 14.3h15M9.5 9.5V19",
+    /// Geri alma.
+    /// Undoing.
+    Undo "undo" "M8.5 5L4.5 9l4 4M4.5 9h9.3a5 5 0 0 1 0 10H9",
     /// Yükleme.
     /// Uploading.
     Upload "upload" "M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14",
@@ -197,7 +200,7 @@ impl Icon {
     pub const fn turns(self) -> bool {
         matches!(
             self,
-            Self::ChevronStart | Self::ChevronEnd | Self::First | Self::Last
+            Self::ChevronStart | Self::ChevronEnd | Self::First | Self::Last | Self::Undo
         )
     }
 

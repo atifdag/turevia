@@ -11,8 +11,9 @@ repository.workspace = true
 
 [features]
 default = []
-data = ["locale", "dep:turevia-data"]
+data = ["validation", "dep:turevia-data"]
 desktop = ["messages", "theme", "dep:turevia-desktop"]
+export = ["data", "dep:turevia-export", "turevia-web?/export"]
 fonts = ["dep:turevia-fonts"]
 form = ["validation", "dep:turevia-form"]
 locale = ["dep:turevia-locale"]
@@ -24,6 +25,7 @@ theme = ["dep:turevia-theme"]
 [dependencies]
 turevia-data = { workspace = true, optional = true }
 turevia-desktop = { workspace = true, optional = true }
+turevia-export = { workspace = true, optional = true }
 turevia-fonts = { workspace = true, optional = true }
 turevia-form = { workspace = true, optional = true }
 turevia-locale = { workspace = true, optional = true }

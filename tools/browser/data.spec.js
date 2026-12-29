@@ -1,6 +1,8 @@
 // Veri parçalarını gerçek tarayıcılarda sınar.
 // Tests the data parts in real browsers.
 
+import { readFileSync } from "node:fs";
+
 import { expect, focused, open, test } from "./page.js";
 
 test.describe("tablo", () => {
@@ -244,5 +246,158 @@ test.describe("pano", () => {
     await expect(sales.getByRole("button", { name: "Genişlet" })).toHaveCount(0);
     await sales.getByRole("button", { name: "Aşağı taşı" }).press("Enter");
     await expect.poll(async () => (await top(sales)) > (await top(requests))).toBe(true);
+  });
+});
+
+test.describe("hesap tablosu", () => {
+  const start = async (page, lang = "tr") => {
+    await open(page, `/hydrate/?lang=${lang}`);
+    const sheet = page.locator("#prices .tv-sheet");
+    const cell = (row, column) => sheet.locator("tbody tr").nth(row).getByRole("gridcell").nth(column);
+    return { sheet, cell, grid: sheet.getByRole("grid") };
+  };
+
+  test("yazınca üstüne yazar, Enter alta, Tab yana geçer, Esc geri verir", async ({ page }) => {
+    const { sheet, cell } = await start(page);
+    await cell(0, 1).click();
+    await page.keyboard.type("99,5");
+    await page.keyboard.press("Enter");
+    await expect(cell(0, 1)).toHaveText("₺99,50");
+    await expect(cell(1, 1)).toBeFocused();
+    await page.keyboard.press("F2");
+    await expect(cell(1, 1).getByRole("textbox")).toHaveValue("319,00");
+    await page.keyboard.type("1");
+    await page.keyboard.press("Escape");
+    await expect(cell(1, 1)).toHaveText("₺319,00");
+    await expect(cell(1, 1)).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(sheet.getByRole("status")).toHaveText("Önceki değer: ₺42,50 · Kaydedilmemiş satır: 1");
+    await page.keyboard.type("5");
+    await page.keyboard.press("Tab");
+    await expect(cell(0, 2)).toBeFocused();
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(cell(0, 1)).toHaveText("₺99,50");
+    await sheet.getByRole("button", { name: "Değişiklikleri bırak" }).press("Enter");
+    await expect(cell(0, 1)).toHaveText("₺42,50");
+  });
+
+  test("boş satır kayıt olur, hatalıyken kaydetmez, düzelince kaydeder", async ({ page }) => {
+    const { sheet, cell } = await start(page);
+    await expect(sheet.locator("tbody tr")).toHaveCount(4);
+    await cell(3, 1).click();
+    await page.keyboard.type("12");
+    await page.keyboard.press("Enter");
+    await expect(sheet.locator("tbody tr")).toHaveCount(5);
+    const save = sheet.getByRole("button", { name: "Kaydet" });
+    await save.press("Enter");
+    await expect(cell(3, 0)).toBeFocused();
+    await expect(cell(3, 0)).toHaveAttribute("aria-invalid", "true");
+    await expect(sheet.getByRole("status")).toContainText("Bu alanı doldurun");
+    await page.keyboard.type("Kova");
+    await page.keyboard.press("Enter");
+    await cell(0, 0).click();
+    await sheet.getByRole("button", { name: "Satırı sil" }).press("Enter");
+    await expect(sheet.getByRole("button", { name: "Satırı geri getir" })).toBeVisible();
+    await save.press("Enter");
+    await expect(sheet.locator("tbody tr")).toHaveCount(4);
+    await expect(cell(2, 0)).toHaveText("Kova");
+    await expect(save).toBeDisabled();
+  });
+
+  test("seçenek, tarih ve açma kapama hücresi", async ({ page }) => {
+    const { cell } = await start(page);
+    await cell(0, 3).dblclick();
+    await expect(cell(0, 3).getByRole("combobox")).toBeFocused();
+    await cell(0, 3).getByRole("option", { name: "Kutu" }).click();
+    await expect(cell(0, 3)).toHaveText("Kutu");
+    await page.keyboard.type("ad");
+    await expect(cell(0, 3).getByRole("option")).toHaveText(["Adet"]);
+    await page.keyboard.press("Enter");
+    await expect(cell(0, 3)).toHaveText("Adet");
+    await cell(0, 4).dblclick();
+    await cell(0, 4).getByRole("button", { name: "Tarih seç" }).press("Enter");
+    await cell(0, 4).getByRole("button", { name: "24 Aralık 2026" }).press("Enter");
+    await expect(cell(0, 4)).toHaveText("24.12.2026");
+    const on = cell(0, 5).getByRole("switch");
+    await on.click();
+    await expect(on).not.toBeChecked();
+    await expect(cell(0, 5)).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(on).toBeChecked();
+  });
+
+  test("birkaç hücre seçilir, kopyalanır, yapıştırılır ve boşaltılır", async ({ page }) => {
+    const { sheet, cell, grid } = await start(page);
+    // Panoya izin istememek için olaylar elle verilir.
+    // The events are given by hand so that no permission is asked for the clipboard.
+    const board = (kind, text = "") => grid.evaluate((grid, [kind, text]) => {
+      const data = new DataTransfer();
+      if (text) data.setData("text/plain", text);
+      const event = new ClipboardEvent(kind, {
+        // Firefox içeriği ayrı alanlarla alır.
+        // Firefox takes the content with separate fields.
+        ...(text && { data: text, dataType: "text/plain" }),
+        clipboardData: data, bubbles: true, cancelable: true,
+      });
+      grid.querySelector("[tabindex='0']").dispatchEvent(event);
+      return event.clipboardData.getData("text/plain");
+    }, [kind, text]);
+    await cell(0, 1).click();
+    await cell(1, 2).click({ modifiers: ["Shift"] });
+    await expect(sheet.locator(".tv-chosen")).toHaveCount(4);
+    expect(await board("copy")).toBe("₺42,50\t1.200\n₺319,00\t85");
+    await cell(2, 0).click();
+    await board("paste", "Fincan\t85,00\tçok\nTabak\t70\t40\tkoli");
+    await expect(cell(2, 0)).toHaveText("Fincan");
+    await expect(cell(3, 1)).toHaveText("₺70,00");
+    await expect(cell(2, 2)).toHaveText("çok");
+    await expect(cell(2, 2)).toHaveAttribute("aria-invalid", "true");
+    await expect(sheet.getByRole("status")).toContainText("Yapıştırılamayan hücre: 1");
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(cell(2, 0)).toHaveText("Çaydanlık");
+    await cell(0, 1).click();
+    await page.keyboard.press("Shift+ArrowDown");
+    await page.keyboard.press("Delete");
+    await expect(cell(1, 1)).toHaveText("");
+  });
+
+  test("sağdan sola dilde sol ok sonraki hücreye geçer", async ({ page }) => {
+    const { cell } = await start(page, "ar");
+    await cell(0, 0).click();
+    await page.keyboard.press("ArrowLeft");
+    await expect(cell(0, 1)).toBeFocused();
+  });
+});
+
+test.describe("dışa aktarma", () => {
+  test("Excel dosyası tablonun adıyla iner", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    const customers = page.locator("#customers");
+    await customers.getByRole("button", { name: "Dışa aktar" }).press("Enter");
+    const waiting = page.waitForEvent("download");
+    await customers.getByRole("button", { name: "Excel (.xlsx)" }).press("Enter");
+    const file = await waiting;
+    expect(file.suggestedFilename()).toBe("Müşteriler.xlsx");
+    const bytes = readFileSync(await file.path()).toString("utf8");
+    expect(bytes.startsWith("PK")).toBe(true);
+    expect(bytes).toContain('<autoFilter ref="A1:E61"/>');
+  });
+
+  test("PDF için yalnız rapor yazdırılır, sonra sayfa eski hâline döner", async ({ page }) => {
+    await page.addInitScript(() => { window.print = () => { window.printed = document.title; }; });
+    await open(page, "/hydrate/?lang=tr");
+    const title = await page.title();
+    const prices = page.locator("#prices");
+    await prices.getByRole("button", { name: "Dışa aktar" }).press("Enter");
+    await prices.getByRole("button", { name: "PDF (.pdf)" }).press("Enter");
+    await expect.poll(() => page.evaluate(() => window.printed)).toBe("Fiyat listesi");
+    await page.emulateMedia({ media: "print" });
+    const paper = page.locator(".tv-print");
+    await expect(paper.getByRole("row")).toHaveCount(4);
+    await expect(paper.getByRole("row").nth(1)).toHaveText(/₺42,50.*Evet/);
+    await expect(prices).toBeHidden();
+    await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+    await expect(paper).toHaveCount(0);
+    expect(await page.title()).toBe(title);
   });
 });

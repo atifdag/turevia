@@ -125,3 +125,35 @@ let chart = Chart::new(ChartKind::Columns, ColumnKind::Money(Currency::LIRA), ["
 - Gizlenen kutu yeniden eklenince en alta gelir.
 - Dar yerde kutular okuma sırasıyla tek sütuna iner; taşımak komşusuyla yer değiştirmektir.
 - `layout` yerleşimi saklanacak tek satır yazıya çevirir, `set_layout` geri okur. Tanınmayan kutu yok sayılır, yazıda bulunmayan kutu kendi yerinde kalır.
+
+## Hesap tablosu
+
+`Sheet` kayıtları, üzerinde durulan hücreyi, seçimi, açık hücreyi ve kaydedilmemiş değişiklikleri tutar. Hücre değeri kendi türüyle durur; okunamayan yazı hatasıyla birlikte olduğu gibi kalır.
+
+| Tuş | Gezerken | Hücre açıkken |
+| --- | --- | --- |
+| Oklar, Home, End | Hücreden hücreye geçer; Shift ile seçimi büyütür | Kutunundur |
+| Enter | Hücreyi açar, açma kapama hücresini çevirir | Alttaki hücreye geçer |
+| F2 | Hücreyi açar | Etkisizdir |
+| Tab | Tablodan çıkar | Sonraki hücreye geçer, Shift ile öncekine |
+| Esc | Etkisizdir | Eski değeri geri getirir |
+| Harf, rakam | Hücreyi açar ve eski değerin yerine geçer | Yazılır |
+| Delete | Seçili hücreleri boşaltır | Kutunundur |
+| Ctrl veya Cmd ile A, C, V, Z | Hepsini seçer, kopyalar, yapıştırır, son işi geri alır | Kutunundur |
+
+- Yazılan, hücreden çıkınca [doğrulama kuralıyla](validation.md) okunur.
+- `growing` tablonun sonunda boş bir satır durur; yazılınca yeni kayıt olur. Hiçbir şey yazılmayan yeni kayıt kalmaz.
+- Yapıştırma seçimin başından yerleşir ve tek iştir; en çok 1.000 satır alınır. Okunur sütuna denk gelen hücre ile listede bulunmayan seçenek yapıştırılmaz ve sayısı bildirilir.
+- Son 50 iş geri alınır. Değişiklikleri bırakmak da geri alınabilir.
+- Silinen kayıt kaydedilene kadar üstü çizili durur ve geri getirilebilir; yeni kayıt hemen gider.
+- Kaydet bütün değişiklikleri birlikte verir. Hatalı hücre varken vermez, o hücreye gidilir.
+
+## Dışa aktarma
+
+`turevia-export` içindeki `Report` kayıtları başlıkları ve türleriyle taşır; dosyanın adı raporun adıdır.
+
+- Tablodan görünen sütunlar ekrandaki sırayla girer. Seçili satır varsa yalnız onlar, yoksa bütün sayfalardaki süzülen kayıtlar girer.
+- Hesap tablosundan kaydedilmemiş değişiklikler de girer; silinecek satırlar girmez.
+- Excel dosyasında sayı, tutar, tarih ve açma kapama gerçek değerdir. Başlık satırı yerinde durur ve süzülebilir. `=` ile başlayan yazı formül olmaz. Sağdan sola dilde sayfa sağdan başlar.
+- Kâğıt A4'tür; sütunlar dik sayfaya sığmazsa sayfa yan döner, sığmayan yazı alt satıra iner. Başlık satırı her sayfada yinelenir, altta sayfa numarası durur.
+- Web'de PDF, tarayıcının yazdırma penceresinden saklanır.

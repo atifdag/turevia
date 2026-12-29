@@ -9,7 +9,7 @@ Turevia'nın geçerli kuralları bu klasördedir. Her kuralın tek yeri vardır;
 | [Dil ve yazım](locale.md) | Diller, yazı yönü, sayı ve tarih yazımı, arama |
 | [Doğrulama](validation.md) | Kurallar, hata kodları ve hazır cümleler |
 | [Form davranışı](form.md) | Hatanın ne zaman göründüğü, odak, gönderme ve yeniden deneme |
-| [Veri davranışı](data.md) | Tablonun sütunları, sıralaması, filtreleri, sayfaları ve seçimi; grafiğin ölçüleri, ağaç, konum yolu ve pano |
+| [Veri davranışı](data.md) | Tablonun sütunları, sıralaması, filtreleri, sayfaları ve seçimi; grafiğin ölçüleri, ağaç, konum yolu, pano, hesap tablosu ve dışa aktarma |
 | [Görünüm](appearance.md) | Temalar, renk görevleri, cam, yazı tipi, simgeler ve web sözleşmesi |
 | [Ekran parçaları](components.md) | Parçaların listesi, kabul koşulları, davranışları, klavye ve ekran okuyucu |
 | [Platformlar](platforms.md) | Kullanılan kütüphaneler, deneme yeri ve deneme yolu |

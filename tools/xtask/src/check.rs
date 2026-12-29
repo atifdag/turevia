@@ -128,6 +128,8 @@ fn features() -> Outcome {
         "form",
         "messages",
         "theme",
+        "data",
+        "export",
         "desktop",
     ] {
         run(cargo(alone).args(["--features", feature]))?;
@@ -138,7 +140,7 @@ fn features() -> Outcome {
     }
     let rules = "check -p turevia --features form,messages,theme --target";
     run(cargo(rules).arg(WASM))?;
-    for mode in ["leptos/csr", "leptos/hydrate"] {
+    for mode in ["leptos/csr", "leptos/hydrate,export"] {
         run(cargo("check -p turevia-web --features").args([mode, "--target", WASM]))?;
     }
 

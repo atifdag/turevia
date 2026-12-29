@@ -4780,6 +4780,7 @@ version = "0.1.0"
 dependencies = [
  "turevia-data",
  "turevia-desktop",
+ "turevia-export",
  "turevia-fonts",
  "turevia-form",
  "turevia-locale",
@@ -4803,6 +4804,7 @@ name = "turevia-data"
 version = "0.1.0"
 dependencies = [
  "turevia-locale",
+ "turevia-validation",
 ]
 
 [[package]]
@@ -4820,6 +4822,14 @@ dependencies = [
  "turevia-locale",
  "turevia-theme",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "turevia-export"
+version = "0.1.0"
+dependencies = [
+ "turevia-data",
+ "turevia-locale",
 ]
 
 [[package]]
@@ -4895,6 +4905,7 @@ dependencies = [
  "js-sys",
  "leptos",
  "turevia-data",
+ "turevia-export",
  "turevia-form",
  "turevia-locale",
  "turevia-messages",

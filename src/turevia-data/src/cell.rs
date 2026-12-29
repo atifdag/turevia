@@ -31,9 +31,23 @@ pub enum Cell {
     /// Gün ve saat.
     /// Day and time.
     DateTime(DateTime),
+    /// Açık. Kapalı olan hücre boştur.
+    /// On. A cell that is off is empty.
+    On,
 }
 
 impl Cell {
+    /// Değer yok mu, yazısı boş mu?
+    /// Is there no value, or is its text empty?
+    #[must_use]
+    pub const fn is_blank(&self) -> bool {
+        match self {
+            Self::Empty => true,
+            Self::Text(text) | Self::Choice(_, text) => text.is_empty(),
+            _ => false,
+        }
+    }
+
     /// Seçenek hücresi.
     /// An option cell.
     #[must_use]
@@ -56,6 +70,7 @@ impl Cell {
             Self::Date(day) => locale.dates.format(*day),
             Self::Time(time) => locale.times.format(*time),
             Self::DateTime(moment) => locale.format_date_time(*moment),
+            Self::On => "1".to_owned(),
         }
     }
 
@@ -63,13 +78,14 @@ impl Cell {
     /// Its place in the order; an empty cell has none.
     pub(crate) fn place(&self, locale: &Locale) -> Option<Place> {
         Some(match self {
+            _ if self.is_blank() => return None,
             Self::Empty => return None,
-            Self::Text(text) | Self::Choice(_, text) if text.is_empty() => return None,
             Self::Text(text) | Self::Choice(_, text) => Place::Text(locale.sort_key(text)),
             Self::Number(value) => Place::Number(*value),
             Self::Date(day) => Place::Date(*day),
             Self::Time(time) => Place::Time(*time),
             Self::DateTime(moment) => Place::DateTime(*moment),
+            Self::On => Place::Number(1),
         })
     }
 }

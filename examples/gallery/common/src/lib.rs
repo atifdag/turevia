@@ -5,10 +5,12 @@
 mod charts;
 mod data;
 mod form;
+mod prices;
 
 pub use charts::*;
 pub use data::*;
 pub use form::*;
+pub use prices::*;
 
 use turevia_locale::Locale;
 use turevia_messages::Words;
@@ -185,6 +187,17 @@ turevia_locale::texts! {
         file_name,
         folder,
         board,
+        prices,
+        product,
+        price,
+        stock,
+        unit,
+        on_sale,
+        piece,
+        box_unit,
+        tea,
+        tray,
+        kettle,
     }
     "tr" = "texts/tr.ftl",
     "en" = "texts/en.ftl",

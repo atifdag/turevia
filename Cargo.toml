@@ -19,6 +19,7 @@ uniffi = { version = "0.33.0", default-features = false }
 web-sys = "0.3.108"
 turevia-data = { path = "src/turevia-data", version = "0.1.0" }
 turevia-desktop = { path = "src/turevia-desktop", version = "0.1.0" }
+turevia-export = { path = "src/turevia-export", version = "0.1.0" }
 turevia-fonts = { path = "src/turevia-fonts", version = "0.1.0" }
 turevia-form = { path = "src/turevia-form", version = "0.1.0" }
 turevia-locale = { path = "src/turevia-locale", version = "0.1.0" }

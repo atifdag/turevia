@@ -195,3 +195,70 @@ fn Overview() -> impl IntoView {
 - `least` هو أصغر حجم للمربع. يظهر المربع الذي أُعطي `hidden` عندما يختاره المستخدم من «إضافة مربع».
 - إذا أعطيت `remember` يُحفظ الترتيب في المتصفح. لحفظه بنفسك استخدم `Board::layout` و`Board::set_layout`.
 - على الشاشة الضيقة تنزل المربعات بعضها تحت بعض.
+
+## جدول البيانات القابل للتحرير
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Row, Sheet, SheetChanges, SheetColumn, SheetKind};
+use turevia::locale::Currency;
+use turevia::validation::{MoneyRule, TextRule};
+use turevia::web::SheetView;
+
+#[component]
+fn Prices() -> impl IntoView {
+    let price = MoneyRule::new(Currency::LIRA).min(0);
+    let columns = [
+        SheetColumn::new("product", SheetKind::Text(TextRule::new())).required(),
+        SheetColumn::new("price", SheetKind::Money(price)),
+    ];
+    let rows = [Row::new("1", ["Çay".into(), 4_250.into()])];
+    let sheet = RwSignal::new(Sheet::new(columns, rows).growing());
+    let heading = |id: &'static str| match id {
+        "price" => "Fiyat".to_owned(),
+        _ => "Ürün".to_owned(),
+    };
+    let save = move |changes: SheetChanges| {
+        leptos::logging::log!("{} satır", changes.count());
+        sheet.update(|sheet| sheet.set_rows([Row::new("1", ["Çay".into(), 4_500.into()])]));
+    };
+    view! { <SheetView label="Fiyatlar" sheet heading on_save=save /> }
+}
+```
+
+- يعطي `on_save` الصفوف المضافة والمتغيرة والمحذوفة معًا. احفظها كلها مرة واحدة ثم جدّد السجلات بواسطة `Sheet::set_rows`. أعطِ `busy` أثناء الحفظ.
+- لا يعمل `on_save` ما دامت هناك خلية فيها خطأ، ويُنقل المستخدم إلى تلك الخلية.
+- يضع `growing` في النهاية صفًا فارغًا يصبح سجلًا جديدًا عند الكتابة فيه.
+- لا يمكن ترك العمود `required` فارغًا، والعمود `locked` للقراءة فقط.
+- أنواع الأعمدة: `Text` و`Number` و`Money` و`Date` و`Time` و`Switch` و`Choice`. قيمة خلية التشغيل `Cell::On` عندما تكون مشغّلة و`Cell::Empty` عندما تكون متوقفة.
+- يستطيع المستخدم لصق خلايا من جدول بيانات آخر ونسخها إليه.
+
+## التصدير
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Row, Table};
+use turevia::export::Report;
+use turevia::web::{ExportMenu, use_locale};
+
+#[component]
+fn Export(table: RwSignal<Table>, rows: RwSignal<Vec<Row>>) -> impl IntoView {
+    let locale = use_locale();
+    let report = move |()| {
+        let locale = locale.get_untracked();
+        let heading = |id: &'static str| id.to_owned();
+        table.with_untracked(|table| {
+            rows.with_untracked(|rows| {
+                Report::of_table("Müşteriler", table, rows, heading, &locale)
+            })
+        })
+    };
+    view! { <ExportMenu report=report /> }
+}
+```
+
+- ضع القائمة في الشريط أعلى الجدول، داخل وسم `TableView` أو `SheetView`.
+- يأخذ `Report::of_table` الصفوف المحددة، أو كل ما يمر من المرشحات إذا لم يُحدد شيء. إذا كانت السجلات تأتي من الخادم صفحة بعد صفحة فاجلبها كلها بنفسك وأعطها بواسطة `Report::new`.
+- `Report::of_sheet` هو تقرير جدول البيانات القابل للتحرير.
+- للحصول على PDF تُفتح نافذة الطباعة في المتصفح، ويختار المستخدم منها «حفظ بتنسيق PDF».
+- تُفعَّل خاصية `export` على حدة إلى جانب `web`. وبدون الويب يعطي `Report::xlsx` محتوى الملف.

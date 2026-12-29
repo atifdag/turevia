@@ -21,7 +21,7 @@ ssr = ["leptos/ssr"]
 console_error_panic_hook = "0.1.7"
 gallery-common = { path = "../common" }
 leptos.workspace = true
-turevia = { path = "../../../src/turevia", features = ["fonts", "web"] }
+turevia = { path = "../../../src/turevia", features = ["export", "fonts", "web"] }
 
 [lints]
 workspace = true

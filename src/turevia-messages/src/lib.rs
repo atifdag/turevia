@@ -433,6 +433,30 @@ turevia_locale::texts! {
         /// Öğeyi gizler.
         /// Hides the item.
         hide,
+        /// Satırı silen düğme.
+        /// The button that removes the row.
+        remove_row,
+        /// Silinecek satırı geri getiren düğme.
+        /// The button that brings back a row to be removed.
+        keep_row,
+        /// Kaydedilmemiş her şeyi bırakan düğme.
+        /// The button that drops everything that is not saved.
+        drop_changes,
+        /// Hücrenin kaydedilmiş değeri.
+        /// The saved value of the cell.
+        old_value,
+        /// Kaydedilmemiş satırların sayısı.
+        /// The number of unsaved rows.
+        changed_rows,
+        /// Yapıştırılamayan hücrelerin sayısı.
+        /// The number of cells that could not be pasted.
+        not_pasted,
+        /// Sondaki boş satırın adı.
+        /// The name of the empty row at the end.
+        new_record,
+        /// Kayıtları dosyaya aktaran menünün düğmesi.
+        /// The button of the menu that exports the records to a file.
+        export,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

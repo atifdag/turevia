@@ -157,7 +157,8 @@ impl Date {
 
     /// 1 Ocak 0001 için 0 olan gün sırası.
     /// The order of the day, 0 for 1 January 0001.
-    fn number(self) -> i32 {
+    #[must_use]
+    pub fn number(self) -> i32 {
         let months = (1..self.month).map(|month| i32::from(Self::days_in_month(self.year, month)));
         days_before_year(self.year) + months.sum::<i32>() + i32::from(self.day) - 1
     }

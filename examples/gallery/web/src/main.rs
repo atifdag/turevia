@@ -7,6 +7,7 @@ mod board;
 mod charts;
 mod data;
 mod documents;
+mod prices;
 
 use std::time::Duration;
 
@@ -143,6 +144,7 @@ fn Gallery(first: Choices) -> impl IntoView {
                 <SampleForm />
                 <charts::Charts />
                 <data::Customers />
+                <prices::Prices />
                 <board::Overview />
                 <documents::Documents />
                 <Card>

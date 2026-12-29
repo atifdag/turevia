@@ -208,7 +208,7 @@
 .tv-tick::before, .tv-mark::before { content: ""; inline-size: .7rem; block-size: .6rem; }
 :is(.tv-tick:checked, [aria-selected=true] > .tv-mark)::before { background: var(--tv-on-accent); clip-path: polygon(12% 45%, 0 60%, 38% 100%, 100% 16%, 87% 0, 37% 72%); }
 .tv-tick:indeterminate::before { block-size: 2px; background: var(--tv-on-accent); clip-path: none; }
-.tv-check .tv-switch {
+:is(.tv-check, .tv-sheet) .tv-switch {
     appearance: none;
     position: relative;
     inline-size: 2.25rem;
@@ -457,6 +457,27 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
     .tv-tile-end, .tv-tile-bottom, .tv-tile-corner { display: none; }
 }
 
+.tv-sheet .tv-table tr > * { border-inline-end: 1px solid var(--tv-line); }
+.tv-sheet .tv-table tr > :last-child { border-inline-end: 0; }
+.tv-sheet .tv-table tbody tr, .tv-sheet .tv-table tbody tr:not(.tv-table-empty):hover { background: var(--tv-surface); }
+.tv-sheet .tv-table tr > .tv-sheet-number { inline-size: 1px; min-inline-size: 3rem; padding-inline: var(--tv-gap); color: var(--tv-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.tv-sheet-number .tv-icon { inline-size: 1rem; block-size: 1rem; vertical-align: middle; }
+.tv-sheet td[role=gridcell] { position: relative; min-inline-size: 7rem; cursor: cell; }
+.tv-sheet .tv-middle { text-align: center; }
+.tv-sheet .tv-middle .tv-switch { display: block; margin-inline: auto; }
+.tv-sheet td.tv-changed { background: color-mix(in srgb, var(--tv-surface), var(--tv-warning) 16%); }
+.tv-sheet td.tv-chosen { background: var(--tv-selected); }
+.tv-sheet td.tv-wrong { box-shadow: inset 0 0 0 2px var(--tv-danger); }
+.tv-sheet td[tabindex="0"], .tv-sheet td[tabindex="0"]:focus-visible { outline: var(--tv-focus) solid var(--tv-accent); outline-offset: calc(var(--tv-focus) * -1); }
+.tv-sheet td.tv-open { padding: 0; outline: none; }
+.tv-sheet td.tv-open .tv-box { min-block-size: calc(var(--tv-row) + var(--tv-gap) / 2); border-radius: 0; }
+.tv-removed > td, .tv-removed > th { color: var(--tv-muted); text-decoration: line-through; }
+.tv-sheet-foot { display: grid; gap: var(--tv-gap); padding: var(--tv-gap) calc(var(--tv-gap) * 2); }
+.tv-sheet-note { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--tv-gap) / 2) calc(var(--tv-gap) * 2); min-block-size: 1.5rem; color: var(--tv-muted); }
+.tv-sheet-error { display: flex; align-items: center; gap: calc(var(--tv-gap) / 2); color: var(--tv-danger); }
+.tv-sheet-actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--tv-gap) / 2); }
+.tv-sheet-gap { flex: 1; }
+
 .tv-tree { display: grid; grid-template-columns: minmax(0, 1fr); }
 .tv-branch { border-radius: var(--tv-item-radius); cursor: pointer; }
 .tv-branch:focus-visible { outline-offset: calc(var(--tv-focus) * -1); }
@@ -609,4 +630,21 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
     .tv-tick:is(:checked, :indeterminate), [aria-selected=true] > .tv-mark { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
     .tv-tick::before, .tv-mark::before { background: HighlightText; }
     [aria-selected=true] > .tv-day, .tv-row[aria-selected=true] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+.tv-print { display: none; }
+@page {
+    margin: 14mm 12mm;
+    @bottom-center { content: counter(page) " / " counter(pages); font-size: 8pt; }
+}
+@media print {
+    body:has(> .tv-print) { background: #fff; }
+    body:has(> .tv-print) > :not(.tv-print) { display: none; }
+    .tv-print { display: block; color: #000; font-size: 9pt; }
+    .tv-print h1 { margin: 0 0 4mm; font-size: 14pt; }
+    .tv-print table { inline-size: 100%; border-collapse: collapse; }
+    .tv-print :is(th, td) { padding: 1.2mm 2mm; border-block-end: .2mm solid #999; text-align: start; overflow-wrap: anywhere; }
+    .tv-print th { font-weight: 600; border-color: #000; }
+    .tv-print .tv-number { text-align: end; font-variant-numeric: tabular-nums; }
+    .tv-print tr { break-inside: avoid; }
 }

@@ -53,12 +53,13 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 
 | Paket | Görevi |
 | --- | --- |
-| `turevia` | Giriş paketi. `locale`, `validation`, `messages`, `form`, `data`, `theme`, `fonts`, `web` ve `desktop` özelliklerinden seçileni açar. |
+| `turevia` | Giriş paketi. `locale`, `validation`, `messages`, `form`, `data`, `export`, `theme`, `fonts`, `web` ve `desktop` özelliklerinden seçileni açar. |
 | `turevia-locale` | Dillerin yönü, sayı, para, tarih ve saat yazımı, takvim, arama, çeviri dosyaları |
 | `turevia-validation` | Metin, e-posta, telefon, T.C. kimlik numarası, sayı, para, tarih, saat, renk, seçim ve dosya kuralları; hata kodları |
 | `turevia-messages` | Türkçe, İngilizce ve Arapça hazır hata cümleleri ve “Kaydet” gibi ortak sözler |
 | `turevia-form` | Alanların değeri, görünen hata, gönderme ve adımlar; liste, takvim ve sürgü davranışı |
-| `turevia-data` | Tablonun aranması, süzülmesi, sıralanması, sayfaları, seçimi ve sütun ayarları; grafiklerin ölçüleri, ağaç, konum yolu ve pano |
+| `turevia-data` | Tablonun aranması, süzülmesi, sıralanması, sayfaları, seçimi ve sütun ayarları; grafiklerin ölçüleri, ağaç, konum yolu, pano ve hesap tablosu |
+| `turevia-export` | Kayıtların Excel dosyasına yazılması ve yazdırılacak rapor |
 | `turevia-theme` | Temalar, ölçüler ve simgeler; CSS, Kotlin ve Swift karşılıkları |
 | `turevia-fonts` | Temaların yazı tipleri: Turevia Sans ve Turevia Serif |
 | `turevia-web` | Leptos ile yazılan web parçaları |

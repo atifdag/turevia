@@ -26,6 +26,9 @@ pub enum ColumnKind {
     /// Gün ve saat.
     /// Day and time.
     DateTime,
+    /// Açık veya kapalı; açık olan `1` yazılır.
+    /// On or off; on is written as `1`.
+    Switch,
 }
 
 impl ColumnKind {

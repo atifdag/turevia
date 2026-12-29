@@ -7,6 +7,9 @@ pub use turevia_data as data;
 #[cfg(feature = "desktop")]
 #[doc(inline)]
 pub use turevia_desktop as desktop;
+#[cfg(feature = "export")]
+#[doc(inline)]
+pub use turevia_export as export;
 #[cfg(feature = "fonts")]
 #[doc(inline)]
 pub use turevia_fonts as fonts;
