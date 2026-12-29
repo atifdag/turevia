@@ -16,8 +16,8 @@ use crate::ui::{Ui, paint};
 
 /// Yüzdenin dildeki yazılışı.
 /// How the percentage is written in the language.
-pub(crate) fn percent(value: u8, locale: &Locale) -> String {
-    let value = [("value", i64::from(value).into())];
+pub(crate) fn percent(value: impl Into<i64>, locale: &Locale) -> String {
+    let value = [("value", value.into().into())];
     fill(Words::of(locale).percent, locale, &value)
 }
 
@@ -210,10 +210,7 @@ impl Ui {
         label: impl Into<String>,
         content: impl Into<Element<'a, Message>>,
     ) -> Element<'a, Message> {
-        let written = match count {
-            0..=99 => self.locale.numbers.format(count.into(), 0),
-            _ => "99+".to_owned(),
-        };
+        let written = turevia_shell::badge_text(count, &self.locale);
         let colors = (self.colors().on_danger, self.colors().danger);
         let bubble = pill(self, written, colors)
             .padding([1.0, 5.0])

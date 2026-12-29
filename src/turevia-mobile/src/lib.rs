@@ -7,6 +7,7 @@
 //! languages and its rules are in that package.
 
 mod form;
+mod notice;
 
 use std::collections::HashMap;
 
@@ -17,6 +18,7 @@ pub use form::{
     Day, FieldKeyboard, FieldKind, FieldState, FieldValue, ListedFile, Moment, PhoneForm, Pressed,
     Sending, Typed, add_chosen, ready_colors, search_options, shift_chosen,
 };
+pub use notice::{NoticeOrder, badge_text, notice_seconds};
 
 uniffi::setup_scaffolding!();
 

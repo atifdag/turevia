@@ -1,0 +1,108 @@
+package io.github.atifdag.turevia.gallery
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.TextFieldValue
+import io.github.atifdag.turevia.TextValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaAlert
+import io.github.atifdag.turevia.TureviaBadge
+import io.github.atifdag.turevia.TureviaButton
+import io.github.atifdag.turevia.TureviaButtonKind
+import io.github.atifdag.turevia.TureviaCard
+import io.github.atifdag.turevia.TureviaConfirm
+import io.github.atifdag.turevia.TureviaCountBadge
+import io.github.atifdag.turevia.TureviaDialog
+import io.github.atifdag.turevia.TureviaEmpty
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaLoading
+import io.github.atifdag.turevia.TureviaNaming
+import io.github.atifdag.turevia.TureviaProgress
+import io.github.atifdag.turevia.TureviaSize
+import io.github.atifdag.turevia.TureviaSkeleton
+import io.github.atifdag.turevia.TureviaTextBox
+import io.github.atifdag.turevia.TureviaTone
+import io.github.atifdag.turevia.fillText
+import kotlinx.coroutines.delay
+
+/**
+ * Bildirimler, pencereler, rozetler ve bekleme parçaları. Silme taklittir.
+ * Notices, windows, badges and the waiting parts. Deleting is imitated.
+ */
+@Composable
+internal fun Feedback(texts: GalleryTexts) = TureviaCard(spacing = TureviaSize.gap * 2) {
+    val (words, notices) = Turevia.words to Turevia.notices
+    var unread by rememberSaveable { mutableStateOf(3) }
+    Heading(texts.feedback)
+    TureviaAlert(texts.offline) {
+        TureviaButton(words.retry) { notices.show(texts.noticeLater, TureviaTone.Info) }
+    }
+    Wrap {
+        TureviaButton(words.info) { notices.show(texts.noticeLater, TureviaTone.Info) }
+        TureviaButton(words.success) { notices.show(texts.noticeSaved) }
+        TureviaButton(words.warning) { notices.show(texts.noticeSpace, TureviaTone.Warning) }
+        TureviaButton(words.error) { notices.show(texts.noticeFailed, TureviaTone.Danger) }
+    }
+    Wrap {
+        EditName(texts)
+        DeletePerson(texts)
+        val label = fillText(texts.unread, Turevia.language, mapOf("count" to TextValue.Number(unread.toLong())))
+        TureviaCountBadge(unread, label) { TureviaButton(texts.messages) { unread = 0 } }
+    }
+    Wrap {
+        TureviaBadge(texts.paid, tone = TureviaTone.Success)
+        TureviaBadge(texts.pending, tone = TureviaTone.Warning)
+        TureviaBadge(texts.late, tone = TureviaTone.Danger)
+        TureviaBadge(texts.draft)
+        TureviaBadge(texts.active, active = true)
+    }
+    TureviaProgress(texts.exporting, percent = 60)
+    TureviaProgress(texts.connecting)
+    TureviaLoading()
+    TureviaSkeleton(2)
+    TureviaEmpty(texts.noMessages, text = texts.noMessagesHelp, icon = TureviaIcon.File) {
+        TureviaButton(words.refresh, icon = TureviaIcon.Refresh) { unread = 120 }
+    }
+}
+
+@Composable
+private fun EditName(texts: GalleryTexts) = Box {
+    val (words, notices) = Turevia.words to Turevia.notices
+    var open by rememberSaveable { mutableStateOf(false) }
+    var name by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("Ada Brook")) }
+    TureviaButton(texts.editTitle, icon = TureviaIcon.Edit) { open = true }
+    if (open) {
+        TureviaDialog(texts.editTitle, { open = false }, actions = {
+            TureviaButton(words.cancel, kind = TureviaButtonKind.Quiet) { open = false }
+            TureviaButton(words.save, kind = TureviaButtonKind.Primary, icon = TureviaIcon.Save) {
+                open = false
+                notices.show(texts.noticeSaved)
+            }
+        }) { TureviaTextBox(TureviaNaming(texts.name), name, { name = it }) }
+    }
+}
+
+@Composable
+private fun DeletePerson(texts: GalleryTexts) = Box {
+    val (words, notices) = Turevia.words to Turevia.notices
+    var open by rememberSaveable { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    TureviaButton(words.delete, icon = TureviaIcon.Delete) { open = true }
+    if (busy) {
+        LaunchedEffect(Unit) {
+            delay(1200)
+            busy = false
+            open = false
+            notices.show(texts.deleted, action = words.undo) { notices.show(texts.restored) }
+        }
+    }
+    if (open) {
+        TureviaConfirm(texts.deleteTitle, texts.deleteText, words.delete, { busy = true }, { open = false }, busy)
+    }
+}

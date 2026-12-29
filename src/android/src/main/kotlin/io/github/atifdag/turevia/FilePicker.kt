@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -120,13 +119,9 @@ private fun Line(file: ListedFile, locked: Boolean, onRetry: (Long) -> Unit, onR
             TureviaIconButton(TureviaIcon.Close, "${words.remove}: ${file.name}", enabled = !locked) { onRemove(file.id) }
         }
         (file.state as? Sending.Going)?.let { going ->
-            LinearProgressIndicator(
-                { going.percent / 100f },
-                // Yüzde, dosyanın kendi satırında okunur.
-                // The percentage is read in the file's own row.
-                Modifier.fillMaxWidth().clearAndSetSemantics {},
-                trackColor = colors.line,
-            )
+            // Yüzde, dosyanın kendi satırında okunur.
+            // The percentage is read in the file's own row.
+            ProgressLine(going.percent.toInt())
         }
     }
 }

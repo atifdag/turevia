@@ -11,10 +11,14 @@ public struct TureviaScreen {
     /// “Kaydet” ve “Vazgeç” gibi ortak sözler, ekranın dilinde.
     /// Common words such as “Save” and “Cancel”, in the language of the screen.
     public let words: Words
+    /// Biten işi ve hatayı ekranın altında gösterir.
+    /// Shows finished work and errors at the bottom of the screen.
+    public let notices: TureviaNotices
 
-    init(theme: TureviaTheme, dark: Bool, language: Language?) {
+    init(theme: TureviaTheme, dark: Bool, language: Language?, notices: TureviaNotices) {
         let chosen = language ?? phoneLanguage()
         self.theme = theme
+        self.notices = notices
         self.language = chosen
         colors = dark ? theme.dark : theme.light
         words = Words(readyWords(language: chosen))
@@ -49,7 +53,12 @@ private let fontsAreReady: Bool = {
 }()
 
 private struct ScreenKey: EnvironmentKey {
-    static let defaultValue = TureviaScreen(theme: TureviaTheme.allCases[0], dark: false, language: nil)
+    static let defaultValue = TureviaScreen(
+        theme: TureviaTheme.allCases[0],
+        dark: false,
+        language: nil,
+        notices: TureviaNotices()
+    )
 }
 
 extension EnvironmentValues {
@@ -71,6 +80,7 @@ extension EnvironmentValues {
 /// without a language the phone's language. SwiftUI parts get the same colors and font too.
 public struct TureviaRoot<Content: View>: View {
     @Environment(\.colorScheme) private var phone
+    @State private var notices = TureviaNotices()
     private let theme: TureviaTheme
     private let look: TureviaLook
     private let language: Language?
@@ -98,10 +108,11 @@ public struct TureviaRoot<Content: View>: View {
 
     public var body: some View {
         let scheme = chosen ?? phone
-        let screen = TureviaScreen(theme: theme, dark: scheme == .dark, language: language)
+        let screen = TureviaScreen(theme: theme, dark: scheme == .dark, language: language, notices: notices)
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(screen.colors.background)
+            .overlay { NoticeCorner() }
             .foregroundStyle(screen.colors.text)
             .tint(screen.colors.accent)
             .font(screen.font())

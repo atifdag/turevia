@@ -282,6 +282,61 @@ fun Join(texts: ShopTexts, onSave: (Map<String, FieldValue>, (Boolean) -> Unit) 
 
 You can also use the boxes without a form: `TureviaTextBox`, `TureviaPasswordBox`, `TureviaLongText`, `TureviaCheckbox`, `TureviaRadios`, `TureviaChecks`, `TureviaSelect`, `TureviaSearchSelect`, `TureviaSearchChecks`, `TureviaTransfer`, `TureviaDateBox`, `TureviaRange`, `TureviaColorBox` and `TureviaFilePicker`. Give the label, the explanation and the error with `TureviaNaming`.
 
+## Feedback
+
+Show work that is done with a notice, an action with heavy results with a confirmation window, and a problem that goes on with an alert strip.
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaButton
+import io.github.atifdag.turevia.TureviaConfirm
+
+@Composable
+fun EmptyBasket(texts: ShopTexts, empty: () -> Unit, restore: () -> Unit) {
+    val words = Turevia.words
+    val notices = Turevia.notices
+    var asking by rememberSaveable { mutableStateOf(false) }
+    TureviaButton(words.delete) { asking = true }
+    if (asking) {
+        TureviaConfirm(
+            title = texts.basket,
+            text = texts.tax,
+            action = words.delete,
+            onConfirm = {
+                asking = false
+                empty()
+                notices.show(texts.basket, action = words.undo, onAction = restore)
+            },
+            onClose = { asking = false },
+        )
+    }
+}
+```
+
+- `Turevia.notices` is used from any screen. The time, order and place of a notice are set by themselves; an error shown with `TureviaTone.Danger` stays until the user closes it. The notices stay when the screen is turned.
+- `onAction` runs after the screen was left too; change your app's record, not a value of the screen.
+- Draw the window only while it is open. The back gesture and the cross call `onClose`; touching outside does not close it.
+- Write the action and the record in the title, and the name of the action on the button. Give `busy` while the work goes on; the window does not close and the button cannot be pressed again.
+- `TureviaConfirmDelete` asks before deleting a record that cannot be brought back; its texts are ready.
+- `TureviaDialog` shows any content in a window that opens in front. Write the buttons in `actions`; they are seen while the content scrolls too.
+
+| Part | When |
+| --- | --- |
+| `TureviaAlert` | A problem goes on and affects the screen. Put the button that solves it inside. |
+| `TureviaProgress` | Long work. If you do not know the percentage, leave out `percent` and the line moves. |
+| `TureviaLoading` | A short wait. It is not seen for work shorter than 0.3 seconds. |
+| `TureviaSkeleton` | A list loads for the first time. |
+| `TureviaEmpty` | There is nothing to show. Put the button of what can be done inside. |
+| `TureviaBadge` | The state of a record: “Paid”, “Draft”. Give `active` for a record in use; the badge is filled with the accent color of the theme. |
+| `TureviaCountBadge` | The number or dot at the corner of an item. Give its full name with `label`: “3 unread messages”. |
+
 ## Layout
 
 | Component | Purpose |

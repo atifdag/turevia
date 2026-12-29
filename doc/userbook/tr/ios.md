@@ -230,6 +230,55 @@ Seçim alanının görünüşünü [`widget`](form.md#seçimler-ve-dosyalar) bel
 
 Kutuları form olmadan da kullanabilirsiniz: `TureviaTextBox`, `TureviaPasswordBox`, `TureviaLongText`, `TureviaCheckbox`, `TureviaRadios`, `TureviaChecks`, `TureviaSelect`, `TureviaSearchSelect`, `TureviaSearchChecks`, `TureviaTransfer`, `TureviaDateBox`, `TureviaRange`, `TureviaColorBox` ve `TureviaFilePicker`. Etiketi, açıklamayı ve hatayı `TureviaNaming` ile verin; kutuyu `disabled` ile kilitleyin.
 
+## Geri bildirim
+
+Biten işi bildirimle, sonucu ağır işi onay penceresiyle, süren sorunu uyarı şeridiyle gösterin.
+
+```swift
+import SwiftUI
+import Turevia
+
+struct EmptyBasket: View {
+    @Environment(\.turevia) private var turevia
+    @State private var asking = false
+    let texts: ShopTexts
+    let empty: () -> Void
+    let restore: () -> Void
+
+    var body: some View {
+        let words = turevia.words
+        TureviaButton(words.delete) { asking = true }
+            .tureviaConfirm(
+                texts.basket,
+                text: texts.tax,
+                action: words.delete,
+                isPresented: $asking
+            ) {
+                asking = false
+                empty()
+                turevia.notices.show(texts.basket, action: words.undo, onAction: restore)
+            }
+    }
+}
+```
+
+- `turevia.notices` her ekrandan kullanılır. Bildirimin süresi, sırası ve yeri kendiliğinden ayarlanır; `.danger` ile gösterilen hata, kullanıcı kapatana kadar kalır.
+- `onAction` ekrandan çıkılmışken de çalışır; ekranın değerini değil, uygulamanızın kaydını değiştirin.
+- Pencereyi çarpı ve ekran okuyucunun kapatma hareketi kapatır; dışına dokunmak kapatmaz.
+- Başlıkta işi ve kaydı, düğmede işin adını yazın. İş sürerken `busy` verin; pencere kapanmaz ve düğmeye yeniden basılamaz.
+- `tureviaConfirmDelete` geri getirilemeyen kaydı silmeden önce sorar; yazıları hazırdır.
+- `tureviaDialog` her içeriği öne açılan pencerede gösterir. Düğmeleri `actions` içine yazın; içerik kayınca da görünürler.
+
+| Parça | Ne zaman |
+| --- | --- |
+| `TureviaAlert` | Sorun sürüyor ve ekranı etkiliyor. Çözüm düğmesini içine koyun. |
+| `TureviaProgress` | Uzun iş. Yüzdesini bilmiyorsanız `percent` vermeyin, çizgi hareket eder. |
+| `TureviaLoading` | Kısa bekleme. 0,3 saniyeden kısa işte görünmez. |
+| `TureviaSkeleton` | Liste ilk kez yükleniyor. |
+| `TureviaEmpty` | Gösterilecek kayıt yok. Yapılabilecek işin düğmesini içine koyun. |
+| `TureviaBadge` | Kaydın durumu: “Ödendi”, “Taslak”. Etkin kayıtta `active` verin; rozet temanın ana rengiyle dolar. |
+| `tureviaCount` | Bir öğenin köşesindeki sayı veya nokta. `label` ile tam adını verin: “3 okunmamış ileti”. |
+
 ## Yerleşim
 
 | Parça | Görevi |

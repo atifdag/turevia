@@ -21,6 +21,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,6 +49,7 @@ private const val OUTSIDE = "Parçalar Turevia { } içinde kullanılır."
 private val LocalColors = staticCompositionLocalOf<TureviaColors> { error(OUTSIDE) }
 private val LocalLanguage = staticCompositionLocalOf<Language> { error(OUTSIDE) }
 private val LocalWords = staticCompositionLocalOf<Words> { error(OUTSIDE) }
+private val LocalNotices = staticCompositionLocalOf<TureviaNotices> { error(OUTSIDE) }
 
 /**
  * Ekranın o anda kullandığı renkler, dil ve hazır sözler.
@@ -66,6 +68,13 @@ object Turevia {
      */
     val words: Words
         @Composable @ReadOnlyComposable get() = LocalWords.current
+
+    /**
+     * Biten işi ve hatayı ekranın altında gösterir.
+     * Shows finished work and errors at the bottom of the screen.
+     */
+    val notices: TureviaNotices
+        @Composable @ReadOnlyComposable get() = LocalNotices.current
 }
 
 /**
@@ -95,6 +104,7 @@ fun Turevia(
     val phone = LocalConfiguration.current.locales.toLanguageTags()
     val chosen = language ?: remember(phone) { chooseLanguage(phone) }
     val words = remember(chosen) { Words(readyWords(chosen)) }
+    val notices = retain { TureviaNotices() }
     val assets = LocalContext.current.assets
     val font = remember(theme, assets) { fontOf(theme, assets) }
     val text = remember(font, chosen) { textStyle(font, chosen) }
@@ -105,11 +115,15 @@ fun Turevia(
             LocalColors provides colors,
             LocalLanguage provides chosen,
             LocalWords provides words,
+            LocalNotices provides notices,
             LocalContentColor provides colors.text,
         ) {
             MaterialTheme(materialColors(colors, dark), shapes = shapes, typography = typography(text)) {
                 ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
-                    Box(modifier.background(colors.background)) { content() }
+                    Box(modifier.background(colors.background)) {
+                        content()
+                        NoticeCorner(notices)
+                    }
                 }
             }
         }

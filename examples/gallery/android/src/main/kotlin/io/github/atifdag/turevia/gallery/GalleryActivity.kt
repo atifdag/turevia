@@ -89,6 +89,7 @@ private fun Gallery() {
                 Wrap { for (icon in TureviaIcon.entries) TureviaIcon(icon) }
             }
             SampleForm(texts)
+            Feedback(texts)
             People(texts)
             Spacer(Modifier.navigationBarsPadding())
         }
@@ -152,7 +153,7 @@ internal fun Heading(text: String, large: Boolean = false) {
 }
 
 @Composable
-private fun Wrap(content: @Composable () -> Unit) = FlowRow(
+internal fun Wrap(content: @Composable () -> Unit) = FlowRow(
     horizontalArrangement = Arrangement.spacedBy(TureviaSize.gap),
     verticalArrangement = Arrangement.spacedBy(TureviaSize.gap),
     itemVerticalAlignment = Alignment.CenterVertically,

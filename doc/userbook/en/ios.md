@@ -230,6 +230,55 @@ struct Join: View {
 
 You can also use the boxes without a form: `TureviaTextBox`, `TureviaPasswordBox`, `TureviaLongText`, `TureviaCheckbox`, `TureviaRadios`, `TureviaChecks`, `TureviaSelect`, `TureviaSearchSelect`, `TureviaSearchChecks`, `TureviaTransfer`, `TureviaDateBox`, `TureviaRange`, `TureviaColorBox` and `TureviaFilePicker`. Give the label, the explanation and the error with `TureviaNaming`; lock the box with `disabled`.
 
+## Feedback
+
+Show work that is done with a notice, an action with heavy results with a confirmation window, and a problem that goes on with an alert strip.
+
+```swift
+import SwiftUI
+import Turevia
+
+struct EmptyBasket: View {
+    @Environment(\.turevia) private var turevia
+    @State private var asking = false
+    let texts: ShopTexts
+    let empty: () -> Void
+    let restore: () -> Void
+
+    var body: some View {
+        let words = turevia.words
+        TureviaButton(words.delete) { asking = true }
+            .tureviaConfirm(
+                texts.basket,
+                text: texts.tax,
+                action: words.delete,
+                isPresented: $asking
+            ) {
+                asking = false
+                empty()
+                turevia.notices.show(texts.basket, action: words.undo, onAction: restore)
+            }
+    }
+}
+```
+
+- `turevia.notices` is used from any screen. The time, order and place of a notice are set by themselves; an error shown with `.danger` stays until the user closes it.
+- `onAction` runs after the screen was left too; change your app's record, not a value of the screen.
+- The cross and the closing gesture of the screen reader close the window; touching outside does not.
+- Write the action and the record in the title, and the name of the action on the button. Give `busy` while the work goes on; the window does not close and the button cannot be pressed again.
+- `tureviaConfirmDelete` asks before deleting a record that cannot be brought back; its texts are ready.
+- `tureviaDialog` shows any content in a window that opens in front. Write the buttons in `actions`; they are seen while the content scrolls too.
+
+| Part | When |
+| --- | --- |
+| `TureviaAlert` | A problem goes on and affects the screen. Put the button that solves it inside. |
+| `TureviaProgress` | Long work. If you do not know the percentage, leave out `percent` and the line moves. |
+| `TureviaLoading` | A short wait. It is not seen for work shorter than 0.3 seconds. |
+| `TureviaSkeleton` | A list loads for the first time. |
+| `TureviaEmpty` | There is nothing to show. Put the button of what can be done inside. |
+| `TureviaBadge` | The state of a record: “Paid”, “Draft”. Give `active` for a record in use; the badge is filled with the accent color of the theme. |
+| `tureviaCount` | The number or dot at the corner of an item. Give its full name with `label`: “3 unread messages”. |
+
 ## Layout
 
 | Component | Purpose |

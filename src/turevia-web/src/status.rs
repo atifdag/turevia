@@ -194,8 +194,7 @@ pub fn CountBadge(
     let locale = use_locale();
     let written = move || match count.get() {
         _ if dot => String::new(),
-        count @ 0..=99 => locale.get().numbers.format(count.into(), 0),
-        _ => "99+".to_owned(),
+        count => turevia_shell::badge_text(count, &locale.get()),
     };
     view! {
         <span class="tv-corner">

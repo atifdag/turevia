@@ -260,6 +260,59 @@ struct Join: View {
 
 يمكنك استخدام المربعات دون نموذج أيضًا: `TureviaTextBox` و`TureviaPasswordBox` و`TureviaLongText` و`TureviaCheckbox` و`TureviaRadios` و`TureviaChecks` و`TureviaSelect` و`TureviaSearchSelect` و`TureviaSearchChecks` و`TureviaTransfer` و`TureviaDateBox` و`TureviaRange` و`TureviaColorBox` و`TureviaFilePicker`. أعطِ التسمية والشرح والخطأ بواسطة `TureviaNaming`، واقفل المربع بواسطة `disabled`.
 
+## الملاحظات
+
+أظهر العمل المنتهي بإشعار، والإجراء ذا النتائج الكبيرة بنافذة تأكيد، والمشكلة المستمرة بشريط تنبيه.
+
+</div>
+
+```swift
+import SwiftUI
+import Turevia
+
+struct EmptyBasket: View {
+    @Environment(\.turevia) private var turevia
+    @State private var asking = false
+    let texts: ShopTexts
+    let empty: () -> Void
+    let restore: () -> Void
+
+    var body: some View {
+        let words = turevia.words
+        TureviaButton(words.delete) { asking = true }
+            .tureviaConfirm(
+                texts.basket,
+                text: texts.tax,
+                action: words.delete,
+                isPresented: $asking
+            ) {
+                asking = false
+                empty()
+                turevia.notices.show(texts.basket, action: words.undo, onAction: restore)
+            }
+    }
+}
+```
+
+<div dir="rtl">
+
+- يُستخدم `turevia.notices` من أي شاشة. تُضبط مدة الإشعار وترتيبه ومكانه تلقائيًا، ويبقى الخطأ المعروض بواسطة `.danger` حتى يغلقه المستخدم.
+- يعمل `onAction` بعد مغادرة الشاشة أيضًا؛ فغيّر سجل تطبيقك لا قيمة الشاشة.
+- تغلق علامة الإغلاق وحركة الإغلاق في قارئ الشاشة النافذة، ولا يغلقها اللمس خارجها.
+- اكتب الإجراء والسجل في العنوان، واسم الإجراء على الزر. أعطِ `busy` أثناء العمل؛ فلا تُغلق النافذة ولا يمكن الضغط على الزر مرة أخرى.
+- يسأل `tureviaConfirmDelete` قبل حذف سجل لا يمكن استرجاعه، ونصوصه جاهزة.
+- يعرض `tureviaDialog` أي محتوى في نافذة أمامية. اكتب الأزرار في `actions`؛ فتبقى ظاهرة عند تمرير المحتوى.
+
+| الجزء | متى |
+| --- | --- |
+| `TureviaAlert` | مشكلة مستمرة تؤثر في الشاشة. ضع زر الحل داخله. |
+| `TureviaProgress` | عمل طويل. إن لم تعرف النسبة فلا تعطِ `percent`، فيتحرك الخط. |
+| `TureviaLoading` | انتظار قصير. لا يظهر في عمل أقصر من 0.3 ثانية. |
+| `TureviaSkeleton` | قائمة تُحمَّل أول مرة. |
+| `TureviaEmpty` | لا يوجد ما يُعرض. ضع زر ما يمكن فعله داخله. |
+| `TureviaBadge` | حالة السجل: «مدفوع»، «مسودة». أعطِ `active` للسجل النشط فتمتلئ الشارة باللون الأساسي للسمة. |
+| `tureviaCount` | الرقم أو النقطة في زاوية العنصر. أعطِ اسمه الكامل بواسطة `label`: «3 رسائل غير مقروءة». |
+
 ## التخطيط
 
 | المكوّن | وظيفته |

@@ -1,25 +1,17 @@
 package io.github.atifdag.turevia
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,11 +19,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
@@ -147,31 +134,5 @@ private fun Press(
                 interactionSource = source,
             ) { content() }
         }
-    }
-}
-
-/**
- * Bekleyen düğmedeki dönen simge. Telefonda hareketler kapatılmışsa durur.
- * The spinning icon in a waiting button. It stands still if animations are turned off on the phone.
- */
-@Composable
-private fun Spinner() {
-    val color = LocalContentColor.current
-    val turn by rememberInfiniteTransition().animateFloat(
-        0f,
-        360f,
-        infiniteRepeatable(tween(1000, easing = LinearEasing)),
-    )
-    Canvas(Modifier.size(TureviaSize.icon).graphicsLayer { rotationZ = turn }) {
-        val line = 2.dp.toPx()
-        drawArc(
-            color,
-            startAngle = -90f,
-            sweepAngle = 270f,
-            useCenter = false,
-            topLeft = Offset(line, line),
-            size = Size(size.width - line * 2, size.height - line * 2),
-            style = Stroke(line, cap = StrokeCap.Round),
-        )
     }
 }

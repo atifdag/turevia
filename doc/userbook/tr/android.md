@@ -282,6 +282,61 @@ Seçim alanının görünüşünü [`widget`](form.md#seçimler-ve-dosyalar) bel
 
 Kutuları form olmadan da kullanabilirsiniz: `TureviaTextBox`, `TureviaPasswordBox`, `TureviaLongText`, `TureviaCheckbox`, `TureviaRadios`, `TureviaChecks`, `TureviaSelect`, `TureviaSearchSelect`, `TureviaSearchChecks`, `TureviaTransfer`, `TureviaDateBox`, `TureviaRange`, `TureviaColorBox` ve `TureviaFilePicker`. Etiketi, açıklamayı ve hatayı `TureviaNaming` ile verin.
 
+## Geri bildirim
+
+Biten işi bildirimle, sonucu ağır işi onay penceresiyle, süren sorunu uyarı şeridiyle gösterin.
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaButton
+import io.github.atifdag.turevia.TureviaConfirm
+
+@Composable
+fun EmptyBasket(texts: ShopTexts, empty: () -> Unit, restore: () -> Unit) {
+    val words = Turevia.words
+    val notices = Turevia.notices
+    var asking by rememberSaveable { mutableStateOf(false) }
+    TureviaButton(words.delete) { asking = true }
+    if (asking) {
+        TureviaConfirm(
+            title = texts.basket,
+            text = texts.tax,
+            action = words.delete,
+            onConfirm = {
+                asking = false
+                empty()
+                notices.show(texts.basket, action = words.undo, onAction = restore)
+            },
+            onClose = { asking = false },
+        )
+    }
+}
+```
+
+- `Turevia.notices` her ekrandan kullanılır. Bildirimin süresi, sırası ve yeri kendiliğinden ayarlanır; `TureviaTone.Danger` ile gösterilen hata, kullanıcı kapatana kadar kalır. Ekran döndürülünce bildirimler durur.
+- `onAction` ekrandan çıkılmışken de çalışır; ekranın değerini değil, uygulamanızın kaydını değiştirin.
+- Pencereyi yalnız açıkken çizin. Geri hareketi ve çarpı `onClose` çağırır; dışına dokunmak kapatmaz.
+- Başlıkta işi ve kaydı, düğmede işin adını yazın. İş sürerken `busy` verin; pencere kapanmaz ve düğmeye yeniden basılamaz.
+- `TureviaConfirmDelete` geri getirilemeyen kaydı silmeden önce sorar; yazıları hazırdır.
+- `TureviaDialog` her içeriği öne açılan pencerede gösterir. Düğmeleri `actions` içine yazın; içerik kayınca da görünürler.
+
+| Parça | Ne zaman |
+| --- | --- |
+| `TureviaAlert` | Sorun sürüyor ve ekranı etkiliyor. Çözüm düğmesini içine koyun. |
+| `TureviaProgress` | Uzun iş. Yüzdesini bilmiyorsanız `percent` vermeyin, çizgi hareket eder. |
+| `TureviaLoading` | Kısa bekleme. 0,3 saniyeden kısa işte görünmez. |
+| `TureviaSkeleton` | Liste ilk kez yükleniyor. |
+| `TureviaEmpty` | Gösterilecek kayıt yok. Yapılabilecek işin düğmesini içine koyun. |
+| `TureviaBadge` | Kaydın durumu: “Ödendi”, “Taslak”. Etkin kayıtta `active` verin; rozet temanın ana rengiyle dolar. |
+| `TureviaCountBadge` | Bir öğenin köşesindeki sayı veya nokta. `label` ile tam adını verin: “3 okunmamış ileti”. |
+
 ## Yerleşim
 
 | Parça | Görevi |

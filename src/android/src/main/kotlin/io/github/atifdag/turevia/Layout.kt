@@ -50,7 +50,8 @@ fun TureviaIcon(
     modifier: Modifier = Modifier,
     label: String? = null,
     color: Color = LocalContentColor.current,
-) = Icon(remember(icon) { drawing(icon) }, label, modifier.size(TureviaSize.icon), color)
+    size: Dp = TureviaSize.icon,
+) = Icon(remember(icon) { drawing(icon) }, label, modifier.size(size), color)
 
 private fun drawing(icon: TureviaIcon) =
     ImageVector.Builder(icon.id, 24.dp, 24.dp, 24f, 24f, autoMirror = icon.turns).addPath(

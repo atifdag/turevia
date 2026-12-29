@@ -8,7 +8,7 @@ use std::fmt::Write;
 
 use crate::{
     Bar, ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS, SERIES, SeriesColor,
-    Theme, size,
+    Theme, Tone, size,
     theme::{BAR_GLOW, BAR_TINT, SCENE_COVER},
 };
 
@@ -241,6 +241,18 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
             kind.id()
         );
     }
+    out.push_str("}\n\nenum class TureviaTone(\n    val id: String,\n    internal val color: (TureviaColors) -> Color,\n    internal val icon: TureviaIcon?,\n) {\n");
+    for tone in Tone::ALL {
+        let icon = tone.icon().map(|icon| pascal(icon.id()));
+        let icon = icon.map_or("null".to_owned(), |icon| format!("TureviaIcon.{icon}"));
+        let _ = writeln!(
+            out,
+            "    {}(\"{}\", {{ it.{} }}, {icon}),",
+            pascal(tone.id()),
+            tone.id(),
+            camel(tone_role(tone))
+        );
+    }
     out.push_str(
         "}\n\nenum class TureviaIcon(val id: String, internal val path: String, internal val turns: Boolean) {\n",
     );
@@ -344,6 +356,17 @@ pub fn swift(themes: &[Theme]) -> String {
     }
     out.push_str("}\n\n");
 
+    swift_cases(&mut out, "TureviaTone", Tone::ALL.into_iter().map(Tone::id));
+    let colors = Tone::ALL.map(|tone| (tone.id(), format!("colors.{}", camel(tone_role(tone)))));
+    let start = "func color(_ colors: TureviaColors) -> Color";
+    swift_switch(&mut out, start, colors.into_iter());
+    let icons = Tone::ALL.map(|tone| {
+        let icon = tone.icon().map(|icon| format!(".{}", camel(icon.id())));
+        (tone.id(), icon.unwrap_or_else(|| "nil".to_owned()))
+    });
+    swift_switch(&mut out, "var icon: TureviaIcon?", icons.into_iter());
+    out.push_str("}\n\n");
+
     swift_cases(
         &mut out,
         "TureviaIcon",
@@ -411,12 +434,21 @@ fn checked(theme: &Theme) {
 fn button_roles(kind: ButtonKind) -> [Option<&'static str>; 3] {
     let probe = Colors::distinct();
     let colors = kind.colors(&probe);
-    [Some(colors.text), colors.ground, colors.border].map(|color| {
-        let mut named = probe.named().into_iter();
-        named
-            .find(|(_, one)| Some(*one) == color)
-            .map(|(name, _)| name)
-    })
+    [Some(colors.text), colors.ground, colors.border].map(|color| role(&probe, color?))
+}
+
+/// Türün renginin görevi.
+/// The role of the color of the kind.
+fn tone_role(tone: Tone) -> &'static str {
+    let probe = Colors::distinct();
+    role(&probe, tone.color(&probe)).expect("türün rengi temadan gelir")
+}
+
+/// Her rengi ayrı olan temada `color` renginin görevi.
+/// The role of `color` in a theme where every color is different.
+fn role(probe: &Colors, color: Color) -> Option<&'static str> {
+    let mut named = probe.named().into_iter();
+    named.find(|(_, one)| *one == color).map(|(name, _)| name)
 }
 
 fn dashed(name: &str) -> String {
@@ -467,12 +499,18 @@ mod tests {
         assert!(kotlin.contains("    Primary(\"primary\", { it.onAccent }, { it.accent }, null),"));
         assert!(kotlin.contains("    Quiet(\"quiet\", { it.text }, null, null),"));
 
+        assert!(
+            kotlin.contains("    Danger(\"danger\", { it.danger }, TureviaIcon.Error),"),
+            "hatanın rengi ve simgesi"
+        );
+
         let swift = swift(&themes);
         assert!(swift.contains("case myShop = \"my-shop\""));
         assert!(swift.contains("case .myShop: return nil"));
         assert!(swift.contains("onAccent: tone(0x010203)"));
         assert!(swift.contains("case .primary: return colors.onAccent"));
         assert!(swift.contains("case .quiet: return nil"));
+        assert!(swift.contains("case .danger: return .error"));
     }
 
     /// Hazır temadan türetilen tema kendi üst çubuğunu taşımalı, vermediği çizimi de ilk yazılan

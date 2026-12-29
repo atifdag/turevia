@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
@@ -54,9 +55,13 @@ internal fun keyboardFocus(source: InteractionSource): Boolean {
  * The focus ring. In a part that clips its own area the ring is drawn inside.
  */
 @Composable
-internal fun Modifier.focusRing(visible: Boolean, radius: Dp, inside: Boolean = false): Modifier {
+internal fun Modifier.focusRing(
+    visible: Boolean,
+    radius: Dp,
+    inside: Boolean = false,
+    color: Color = Turevia.colors.accent,
+): Modifier {
     if (!visible) return this
-    val color = Turevia.colors.accent
     return drawWithContent {
         drawContent()
         val line = TureviaSize.focus.toPx()

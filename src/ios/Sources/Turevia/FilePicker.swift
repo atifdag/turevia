@@ -115,7 +115,7 @@ private struct FileRow: View {
                 TureviaIconButton(.close, label: "\(words.remove): \(file.name)") { onRemove(file.id) }
             }
             if case .going(let percent) = file.state {
-                ProgressView(value: Double(percent), total: 100).accessibilityHidden(true)
+                ProgressLine(percent: Int(percent))
             }
         }
         // Gönderilemeyen dosyayı ekran okuyucu kendiliğinden söyler.

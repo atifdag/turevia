@@ -9,6 +9,8 @@ import io.github.atifdag.turevia.gallery.sampleForm
 
 class ShopTexts(texts: Map<String, String>) {
     val basket: String = texts.getValue("basket")
+    val price: String = texts.getValue("price")
+    val tax: String = texts.getValue("tax")
     val items: String = texts.getValue("items")
     val email: String = texts.getValue("email")
     val birthday: String = texts.getValue("birthday")

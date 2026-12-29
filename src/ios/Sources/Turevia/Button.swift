@@ -77,28 +77,15 @@ public struct TureviaIconButton: View {
     }
 }
 
-/// Düğmenin simgesi; beklerken yerine dönen gösterge gelir. Telefonda hareket azaltılmışsa dönmez.
-/// The icon of the button; while waiting, a spinning indicator takes its place. It does not spin if
-/// motion is reduced on the phone.
+/// Düğmenin simgesi; beklerken yerine dönen simge gelir.
+/// The icon of the button; while waiting, the spinning icon takes its place.
 private struct Mark: View {
-    @Environment(\.accessibilityReduceMotion) private var still
     let icon: TureviaIcon?
     let busy: Bool
 
     var body: some View {
         if busy {
-            Group {
-                if still {
-                    Circle()
-                        .trim(from: 0, to: 0.75)
-                        .stroke(style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                        .padding(2)
-                } else {
-                    ProgressView()
-                }
-            }
-            .frame(width: TureviaSize.icon, height: TureviaSize.icon)
-            .accessibilityHidden(true)
+            Spinner()
         } else if let icon {
             TureviaSymbol(icon)
         }

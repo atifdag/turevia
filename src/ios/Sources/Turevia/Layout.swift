@@ -6,17 +6,19 @@ import SwiftUI
 public struct TureviaSymbol: View {
     private let icon: TureviaIcon
     private let label: String?
+    private let size: CGFloat
 
-    public init(_ icon: TureviaIcon, label: String? = nil) {
+    public init(_ icon: TureviaIcon, label: String? = nil, size: CGFloat = TureviaSize.icon) {
         self.icon = icon
         self.label = label
+        self.size = size
     }
 
     public var body: some View {
         Image(icon.rawValue, bundle: .module)
             .renderingMode(.template)
             .resizable()
-            .frame(width: TureviaSize.icon, height: TureviaSize.icon)
+            .frame(width: size, height: size)
             .flipsForRightToLeftLayoutDirection(icon.turns)
             .accessibilityLabel(label ?? "")
             .accessibilityHidden(label == nil)
