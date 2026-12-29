@@ -102,7 +102,15 @@ mod tests {
 
     #[test]
     fn invisible_text_is_empty() {
-        for text in ["", "  ", "\u{a0}", "\u{200b}\u{feff}", "\u{202a}\u{202c}"] {
+        for text in [
+            "",
+            "  ",
+            "\u{a0}",
+            "\u{200b}\u{feff}",
+            "\u{202a}\u{202c}",
+            "\u{2800}",
+            "\u{115f}\u{1160}",
+        ] {
             let value = TextRule::new().read(&Locale::TURKISH, text).unwrap();
             assert_eq!(require(value), Err(Error::new(Code::Required)), "{text:?}");
         }

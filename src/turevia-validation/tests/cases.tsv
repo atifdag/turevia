@@ -3,11 +3,14 @@
 # rule	locale	options	text	expected
 text	tr	required	"\u{200b} "	!required
 text	tr		"\u{a0}"	-
+text	tr	required	"\u{2800}\u{1160}"	!required
 text	tr	min=3	"Çağrı"	=Çağrı
 text	tr	min=3	" şu "	!too_short
 text	tr	max=5	"Çağrım"	!too_long
 email	tr		"ada@example.com"	=ada@example.com
 email	tr		"ada@posta.örnek.com.tr"	=ada@posta.örnek.com.tr
+email	tr		"ada@हिन्दी.com"	=ada@हिन्दी.com
+email	tr		"ada lovelace@example.com"	!invalid_email
 email	tr		"ada@example"	!invalid_email
 email	en	required	""	!required
 phone	tr		"0312 000 00 00"	=+903120000000

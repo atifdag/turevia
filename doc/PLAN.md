@@ -19,6 +19,3 @@ Bir grup; sözleşmesi, parçaları, testleri, üç dilde kitabı, örnek uygula
 ## Doğrulama
 
 - [ ] macOS'te, tarayıcıda, Android'de ve iPhone'da denenmesi.
-- [ ] Hint alfabesindeki alan adlarının e-posta adresinde kabul edilmesi.
-- [ ] `U+2800` ve `U+1160` gibi boş görünen karakterlerin boş sayılması.
-- [ ] E-posta kutusuna yapıştırılan yazının ortasındaki boşluğun iki sözcüğü birleştirmemesi.

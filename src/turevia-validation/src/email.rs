@@ -1,7 +1,7 @@
 //! E-posta adresi kuralı.
 
 use turevia_locale::Locale;
-use turevia_locale::letters::{is_blank, trim};
+use turevia_locale::letters::{is_blank, is_invisible, trim};
 
 use crate::{Code, Error, Input, Rule};
 
@@ -19,10 +19,19 @@ pub struct EmailRule;
 impl Rule for EmailRule {
     type Value = String;
 
-    /// Boşlukları atar. Uzun adresi kesmez; kesilen adres başka birinin adresi olabilir.
+    /// Boşluk tuşunu yok sayar, baştaki ve sondaki boşlukları atar. Yapıştırılan yazının
+    /// ortasındaki boşluk ve uzun adres olduğu gibi kalır; birleştirilen veya kesilen adres başka
+    /// birinin adresi olabilir.
     fn edit(&self, _: &Locale, before: &Input, after: Input) -> Input {
-        let text = after.text.chars().filter(|letter| !is_blank(*letter));
-        after.corrected(before, text.collect(), |letter| !is_blank(letter))
+        let blanks = |text: &str| text.chars().filter(|letter| is_blank(*letter)).count();
+        if blanks(&after.text) > blanks(&before.text)
+            && let Some(unchanged) = after.unchanged(before)
+        {
+            return unchanged;
+        }
+        let mut text = trim(&after.text).to_owned();
+        text.retain(|letter| !is_invisible(letter));
+        after.corrected(before, text, |letter| !is_blank(letter))
     }
 
     fn read(&self, _: &Locale, text: &str) -> Result<Option<String>, Error> {
@@ -78,8 +87,24 @@ fn is_label(label: &str) -> bool {
 }
 
 /// Her alfabenin harfi ve rakamı. `ö` gibi harfler, harf ve ayrı bir işaret olarak da gelebilir.
+/// Hint ve Güneydoğu Asya alfabelerinde sözcüğün parçası olan bazı işaretler harf sayılmaz.
 fn is_letter(letter: char) -> bool {
-    letter.is_alphanumeric() || matches!(letter, '\u{300}'..='\u{36f}')
+    letter.is_alphanumeric()
+        || matches!(letter, '\u{300}'..='\u{36f}')
+        // Ünlüyü düşüren ve harfin sesini değiştiren işaretler: Devanagari, Bengal, Gurmuki,
+        // Gucerat, Oriya, Tamil, Telugu, Kannada, Malayalam, Sinhala.
+        || matches!(
+            letter,
+            '\u{93c}' | '\u{94d}' | '\u{9bc}' | '\u{9cd}' | '\u{a3c}' | '\u{a4d}' | '\u{abc}'
+                | '\u{acd}' | '\u{b3c}' | '\u{b4d}' | '\u{bcd}' | '\u{c3c}' | '\u{c4d}'
+                | '\u{cbc}' | '\u{ccd}' | '\u{d4d}' | '\u{dca}'
+        )
+        // Ton ve kısaltma işaretleri: Tay, Lao, Birman, Kmer.
+        || matches!(
+            letter,
+            '\u{e47}'..='\u{e4e}' | '\u{ec8}'..='\u{ecd}' | '\u{1037}' | '\u{1039}'
+                | '\u{103a}' | '\u{17c9}'..='\u{17d3}'
+        )
 }
 
 #[cfg(test)]
@@ -108,6 +133,10 @@ mod tests {
             "ada@example.com",
             "a.b+c@posta.örnek.com.tr",
             "Ada@Example.com",
+            "ada@उदाहरण.परीक्षा",
+            "ada@हिन्दी.com",
+            "ada@தமிழ்.com",
+            "ada@ที่นี่.com",
         ] {
             assert!(is_read(text), "{text}");
         }
@@ -121,15 +150,29 @@ mod tests {
             "ada@-example.com",
             "ada@10.0.0.1",
             "a b@c.co",
+            "ada@उदाहरण।परीक्षा",
         ] {
             assert!(!is_read(text), "{text}");
         }
-        assert_eq!(
-            EmailRule
-                .edit(TR, &Input::default(), Input::at_end(" ada @example.com"))
-                .text,
-            "ada@example.com"
-        );
+    }
+
+    /// Ortadaki boşluğu atmak iki sözcüğü birleştirir, başka birinin adresini yazardı.
+    #[test]
+    fn a_pasted_space_never_joins_two_words() {
+        let edit = |before: &str, after: Input| EmailRule.edit(TR, &Input::at_end(before), after);
+        for (pasted, kept) in [
+            (" ada@example.com\n", "ada@example.com"),
+            ("ada\u{200b}@example.com", "ada@example.com"),
+            ("ada lovelace@example.com", "ada lovelace@example.com"),
+        ] {
+            assert_eq!(edit("", Input::at_end(pasted)).text, kept);
+        }
+        assert!(!is_read("ada lovelace@example.com"));
+        // Boşluk tuşu hiçbir yerde yazmaz ve imleci kaydırmaz.
+        for (typed, caret) in [("ada @x.co", 4), ("ada@x.co ", 9)] {
+            let seen = edit("ada@x.co", Input::new(typed, caret));
+            assert_eq!((seen.text.as_str(), seen.caret), ("ada@x.co", caret - 1));
+        }
     }
 
     #[test]

@@ -25,7 +25,7 @@ Her kuralın üç işi vardır:
 - Türkiye ve Kuzey Amerika telefonlarında ülke kodundan sonra 10 rakam beklenir. 444'lü yedi rakamlı numaralar geçerlidir. Öteki ülkelerde yalnız uzunluk denetlenir: ülke koduyla birlikte 7 ile 15 rakam. Alan ve operatör kodlarının listesi tutulmaz. 112 gibi kısa numaralar kabul edilmez.
 - Telefon yazarken gruplanır: Türkiye'de `0312 000 00 00`, 444'lü numarada `444 1 000`, Kuzey Amerika'da `+1 202 555 0100`. Öteki ülkelerde kullanıcının ayırdığı kalır. Alandan çıkınca ülke kodu eklenir: `+90 312 000 00 00`.
 - Telefonun başındaki `00`, `+` sayılır. `+` yalnız başta yazılır, `(0)` ve `+90` sonrasındaki sıfır atılır. En çok 15 rakam yazılır; dolu kutunun ortasına yazılan rakam sondakini silmez. Okurken fazla rakam veya harf atılmaz, numara reddedilir.
-- E-postanın alan adında en az bir nokta bulunur. Türkçe ve başka alfabelerdeki harfler kabul edilir. Büyük ve küçük harfler yazıldığı gibi saklanır.
+- E-postanın alan adında en az bir nokta bulunur. Bütün alfabelerin harfleri ve onlara bağlı işaretler kabul edilir. Büyük ve küçük harfler yazıldığı gibi saklanır. Kutuda boşluk tuşu yazmaz; yapıştırılan adresin başındaki ve sonundaki boşluk atılır, ortasındaki kalır ve hata alır, çünkü onu atmak iki sözcüğü birleştirip başka bir adres yapardı.
 - Sayı, tarih ve rakamlar [seçilen dilin yazımıyla](locale.md) okunur ve yazılır.
 - E-postanın, telefonun ve kimlik numarasının yalnız biçimi denetlenir; gerçekten var olduğu bilinmez.
 - İstemcideki doğrulama sunucudaki denetimin yerini tutmaz.
