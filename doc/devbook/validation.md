@@ -9,7 +9,7 @@ Her kuralın üç işi vardır:
 | Kural | Doğru sayılan | Saklanan değer |
 | --- | --- | --- |
 | Zorunlu alan | Boşluk dışında en az bir karakter | Baştaki ve sondaki boşlukları atılmış metin |
-| Metin uzunluğu | Verilen en az ve en çok karakter sayısının arası | Metin |
+| Metin uzunluğu | Verilen en az ve en çok karakter sayısının arası; parolada baştaki ve sondaki boşluk da sayılır | Metin |
 | E-posta | Adı ve alan adı olan, en çok 254 karakterlik adres | `ad@ornek.com` |
 | Telefon | Ülke kodu, alan kodu ve numara. Ülke kodu yazılmazsa Türkiye sayılır. | `+902120000000` |
 | T.C. kimlik numarası | Son iki rakamı ötekilerle tutan 11 rakam | 11 rakam |

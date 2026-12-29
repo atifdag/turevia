@@ -47,6 +47,13 @@ impl CountRule {
         .checked()
     }
 
+    /// En çok seçim; sınır yoksa `None`.
+    /// The largest number of choices; `None` if there is no limit.
+    #[must_use]
+    pub const fn largest(&self) -> Option<usize> {
+        self.max
+    }
+
     const fn checked(self) -> Self {
         if let Some(max) = self.max {
             assert!(self.min <= max, "en az seçim en çok seçimden büyük olamaz");

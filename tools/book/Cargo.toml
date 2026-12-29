@@ -9,7 +9,7 @@ license.workspace = true
 [dev-dependencies]
 iced = { workspace = true, features = ["thread-pool", "tiny-skia", "wayland", "x11"] }
 leptos.workspace = true
-turevia = { path = "../../src/turevia", features = ["desktop", "fonts", "messages", "theme", "web"] }
+turevia = { path = "../../src/turevia", features = ["desktop", "fonts", "form", "messages", "theme", "web"] }
 
 [lints]
 workspace = true

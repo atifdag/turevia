@@ -57,6 +57,20 @@ impl NumberRule {
         Self { max, ..self }.checked()
     }
 
+    /// Kesir basamaklarının sayısı.
+    /// The number of decimal places.
+    #[must_use]
+    pub const fn decimals(&self) -> u8 {
+        self.decimals
+    }
+
+    /// Eksi sayı kabul ediliyor mu? Ekran klavyesi buna göre seçilir.
+    /// Are negative numbers accepted? The on-screen keyboard is chosen by this.
+    #[must_use]
+    pub const fn allows_negative(&self) -> bool {
+        self.min < 0
+    }
+
     const fn checked(self) -> Self {
         assert!(
             self.min <= self.max,

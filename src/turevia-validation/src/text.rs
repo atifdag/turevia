@@ -17,6 +17,7 @@ use crate::{Code, Error, Limit, Rule};
 pub struct TextRule {
     min: usize,
     max: Option<usize>,
+    keeps_spaces: bool,
 }
 
 impl TextRule {
@@ -24,7 +25,11 @@ impl TextRule {
     /// Text without a length limit.
     #[must_use]
     pub const fn new() -> Self {
-        Self { min: 0, max: None }
+        Self {
+            min: 0,
+            max: None,
+            keeps_spaces: false,
+        }
     }
 
     /// En az karakter sayısı.
@@ -55,6 +60,18 @@ impl TextRule {
         .checked()
     }
 
+    /// Baştaki ve sondaki boşlukları metnin parçası sayar; parolada kullanılır. Yalnız boşluktan
+    /// oluşan metin yine boştur.
+    /// Counts the spaces at the start and end as part of the text; it is used for passwords. Text
+    /// made only of spaces is still empty.
+    #[must_use]
+    pub const fn keep_spaces(self) -> Self {
+        Self {
+            keeps_spaces: true,
+            ..self
+        }
+    }
+
     const fn checked(self) -> Self {
         if let Some(max) = self.max {
             assert!(
@@ -70,10 +87,10 @@ impl Rule for TextRule {
     type Value = String;
 
     fn read(&self, _: &Locale, text: &str) -> Result<Option<String>, Error> {
-        let text = trim(text);
-        if text.is_empty() {
+        if trim(text).is_empty() {
             return Ok(None);
         }
+        let text = if self.keeps_spaces { text } else { trim(text) };
         let length = text.chars().count();
         if length < self.min {
             return Err(Error::with_limit(Code::TooShort, Limit::Length(self.min)));
@@ -85,7 +102,8 @@ impl Rule for TextRule {
     }
 
     fn tidy(&self, _: &Locale, text: &str) -> String {
-        trim(text).to_owned()
+        let text = if self.keeps_spaces { text } else { trim(text) };
+        text.to_owned()
     }
 }
 
@@ -107,6 +125,14 @@ mod tests {
             read("Çağrım"),
             Err(Error::with_limit(Code::TooLong, Limit::Length(5)))
         );
+    }
+
+    #[test]
+    fn a_password_keeps_its_spaces() {
+        let (rule, tr) = (TextRule::new().min(5).keep_spaces(), Locale::TURKISH);
+        assert_eq!(rule.read(&tr, " abc "), Ok(Some(" abc ".into())));
+        assert_eq!(rule.tidy(&tr, " abc "), " abc ");
+        assert_eq!(rule.read(&tr, "     "), Ok(None));
     }
 
     #[test]

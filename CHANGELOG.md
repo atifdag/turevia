@@ -9,6 +9,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `turevia-locale`: Türkçe, İngilizce ve Arapçanın yönü, sayı, para, tarih ve saat yazımı; takvim hesabı; I, ı, İ ve i harflerini ayırmayan arama. Uygulama kendi dilini ekleyebilir.
 - `turevia-validation`: metin, e-posta, telefon, T.C. kimlik numarası, sayı, para, tarih, saat ve renk kuralları; seçim sayısı, dosya boyutu ve türü denetimi. Alana girince, yazarken ve alandan çıkınca yazıyı düzenler, imlecin yerini korur; sayı ve tarihi Türkçe, İngilizce, Arapça veya uygulamanın verdiği yazımla okur.
 - `turevia-messages`: Türkçe, İngilizce ve Arapça hazır hata cümleleri ve “Kaydet”, “Vazgeç”, “Bugün” gibi ortak sözler, ay ve gün adları. Yazılar her dil için bir Fluent (`.ftl`) dosyasındadır; uygulama onları değiştirebilir, kendi yazılarını ve yeni dil ekleyebilir. Sayıya göre değişen cümleler desteklenir.
+- `turevia-form`: metinden dosyaya 18 türde alanın değeri ve hatası; ne zaman hata görüneceği, gönderme, sunucudan dönen hata, adımlar ve kaydedilmemiş değişiklik. Açılan liste, takvim ve sürgünün klavye davranışı. Ekran kütüphanesi bilmez.
 - `turevia-theme`: açık ve koyu hâlleriyle Turevia, Bahar, Yaz, Güz ve Kış temaları, ölçüler ve 31 simge. Uygulamanın temasının okunurluğunu denetler; CSS, Kotlin ve Swift karşılıklarını üretir.
 - `turevia-fonts`: temaların yazı tipleri, TTF ve WOFF2: Turevia Sans ve Turevia Serif. İkisinde de Latin ve Arapça harfler, eşit genişlikte rakamlar ve ₺ vardır; `tools/fonts/build.py` onları açık lisanslı kaynaklardan üretir.
 - `turevia-web`: Leptos ile düğme, simgeli düğme, yan yana seçim düğmesi, ipucu, kart, cam çubuk, ayırma çizgisi, kaydırma alanı ve simge. Aynı kaynak sunucuda ve tarayıcıda çizilir.
@@ -18,7 +19,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `examples/gallery`: örnek uygulamanın web, masaüstü ve Android sürümleri.
 - `turevia`: her paketi kendi adındaki özellikle açan giriş paketi.
 - `tools/check.sh`: biçim, uyarı, test, kitap, özellik, lisans ve belge kurallarının denetimi.
-- Üç dilde kullanım kitabının dil, görünüm, doğrulama, web, masaüstü ve Android sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
+- Üç dilde kullanım kitabının dil, görünüm, doğrulama, form, web, masaüstü ve Android sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
 
 ### Denenen sistemler
 

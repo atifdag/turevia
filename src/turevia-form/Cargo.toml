@@ -1,0 +1,17 @@
+[package]
+name = "turevia-form"
+description = "Form alanlarının değerini, hatasını ve gönderilmesini yöneten, ekran bilmeyen davranış"
+keywords = ["form", "validation", "ui", "wizard"]
+categories = ["gui"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+turevia-locale.workspace = true
+turevia-validation.workspace = true
+
+[lints]
+workspace = true

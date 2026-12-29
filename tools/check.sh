@@ -121,19 +121,20 @@ features() {
     run cargo check -p turevia --no-default-features --locked
     run cargo check -p turevia --no-default-features --features locale --locked
     run cargo check -p turevia --no-default-features --features validation --locked
+    run cargo check -p turevia --no-default-features --features form --locked
     run cargo check -p turevia --no-default-features --features messages --locked
     run cargo check -p turevia --no-default-features --features theme --locked
     run cargo check -p turevia --no-default-features --features desktop --locked
 
     wasm=wasm32-unknown-unknown
     [ -d "$(rustc --print sysroot)/lib/rustlib/$wasm/lib" ] || missing "Rust hedefi $wasm"
-    run cargo check -p turevia --features messages,theme --target "$wasm" --locked
+    run cargo check -p turevia --features form,messages,theme --target "$wasm" --locked
 
     for mode in csr hydrate; do
         run cargo check -p turevia-web --features "leptos/$mode" --target "$wasm" --locked
     done
 
-    tree="$(cargo tree -p turevia --no-default-features --features messages,theme \
+    tree="$(cargo tree -p turevia --no-default-features --features form,messages,theme \
         -e normal --prefix none --locked)" || exit 1
     if others="$(echo "$tree" | foreign)"; then
         echo "Kural ve görünüm paketleri başka üreticinin paketini kullanamaz:" >&2

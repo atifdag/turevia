@@ -62,6 +62,13 @@ impl MoneyRule {
         self.currency
     }
 
+    /// Eksi tutar kabul ediliyor mu?
+    /// Are negative amounts accepted?
+    #[must_use]
+    pub const fn allows_negative(&self) -> bool {
+        self.number.allows_negative()
+    }
+
     /// Yazıdaki bu birime ait işareti atar. Başka birimin işareti kalır ve hata alır.
     /// Removes this currency's sign from the text. The sign of another currency stays and is an
     /// error.

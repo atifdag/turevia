@@ -7,6 +7,9 @@ pub use turevia_desktop as desktop;
 #[cfg(feature = "fonts")]
 #[doc(inline)]
 pub use turevia_fonts as fonts;
+#[cfg(feature = "form")]
+#[doc(inline)]
+pub use turevia_form as form;
 #[cfg(feature = "locale")]
 #[doc(inline)]
 pub use turevia_locale as locale;

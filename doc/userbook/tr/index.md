@@ -9,3 +9,4 @@ Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 - [Android parçaları](android.md): aynı parçaları telefonda Jetpack Compose ile kullanmak
 - [iPhone parçaları](ios.md): aynı parçaları iPhone'da SwiftUI ile kullanmak
 - [Doğrulama](validation.md): alanlara yazılanı okumak, düzeltmek ve hata cümlesi göstermek
+- [Form](form.md): alanları, hataları, göndermeyi ve adımları yönetmek

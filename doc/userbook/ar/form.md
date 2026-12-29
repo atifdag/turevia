@@ -1,0 +1,144 @@
+<div dir="rtl">
+
+# النموذج
+
+تحفظ ميزة `form` قيم الحقول والخطأ الذي يظهر وحالة الإرسال والخطوات. لا ترسم شاشة، وتعرض أجزاء الويب وسطح المكتب والهاتف النموذج نفسه.
+
+## التثبيت
+
+</div>
+
+```toml
+[dependencies]
+turevia = { git = "https://github.com/atifdag/turevia", features = ["form", "messages"] }
+```
+
+<div dir="rtl">
+
+إذا كنت ستكتب جمل الخطأ بنفسك فلن تحتاج إلى `messages`.
+
+## الاستخدام
+
+</div>
+
+```rust
+use turevia::form::{Field, Form, Submit};
+use turevia::locale::Locale;
+use turevia::validation::Code;
+
+let mut form = Form::new(Locale::TURKISH, [
+    Field::text("name").required(),
+    Field::email("email").required(),
+    Field::checkbox("news"),
+]);
+
+form.write("name", "Ada");
+form.write("email", "ada@");
+form.leave("email");
+assert_eq!(form.error("email").unwrap().code, Code::InvalidEmail);
+assert_eq!(form.submit(), Submit::Wrong("email"));
+
+form.write("email", "ada@example.com");
+let Submit::Ready(values) = form.submit() else { panic!() };
+assert_eq!(values.text("email"), Some("ada@example.com"));
+assert!(!values.flag("news"));
+
+form.finish(false);
+form.reject("email", Code::Custom("email_taken"));
+assert_eq!(form.error("email").unwrap().code.id(), "email_taken");
+```
+
+<div dir="rtl">
+
+- لا يظهر خطأ أثناء الكتابة لأول مرة، بل عند مغادرة الحقل، ويختفي عند تصحيحه.
+- تخبر `write` بما كُتب، وتخبر `enter` و`leave` بدخول الحقل ومغادرته. إذا كنت تعرف موضع المؤشر أيضًا فاستخدم `edit`.
+- تعطي `submit` اسم أول حقل خاطئ أو تعطي القيم. وبعد إعطاء القيم يُقفل النموذج، فأخبره بنتيجة الحفظ عبر `finish`.
+- تكتب `reject` خطأً على حقل لم يقبله الخادم، ويختفي عندما يغيّر المستخدم الحقل.
+- تعطي `error` رمزًا، وتكتب [`messages`](validation.md) جملته.
+
+## الحقول
+
+| الحقل | تُقرأ قيمته عبر |
+| --- | --- |
+| `text`، `text_with`، `long_text`، `password`، `email`، `phone`، `identity_number`، `color` | `values.text(name)` |
+| `number`، `money`، `slider` | `values.number(name)` |
+| `date`، `time`، `date_time` | `values.date(name)`، `values.time(name)`، `values.date_time(name)` |
+| `checkbox` | `values.flag(name)` |
+| `choice`، `choices` | `values.choice(name)`، `values.choices(name)` |
+| `files` | `values.files(name)` |
+
+يمكنك استخدام قاعدتك الخاصة عبر `Field::own`. تجعل `required` الحقل مطلوبًا، ومربع الاختيار المطلوب يجب تحديده.
+
+## قواعدك الخاصة والخطوات
+
+تنظر `Field::check` إلى حقل واحد، وتنظر `Form::check` إلى عدة حقول معًا. يظهر الخطأ على الحقل الذي تسميه. تقسم `steps` النموذج إلى خطوات، وتفحص `next_step` حقول تلك الخطوة فقط.
+
+</div>
+
+```rust
+use turevia::form::{Field, Form};
+use turevia::locale::Locale;
+use turevia::validation::{Code, TextRule};
+
+let password = TextRule::new().min(8);
+let mut form = Form::new(Locale::TURKISH, [
+    Field::email("email").required(),
+    Field::password("password", password).required(),
+    Field::password("again", password).required(),
+])
+.check("again", |values| {
+    let same = values.text("password") == values.text("again");
+    (!same).then_some(Code::Custom("passwords_differ"))
+})
+.steps([vec!["email"], vec!["password", "again"]]);
+
+assert_eq!(form.next_step(), Err("email"));
+form.write("email", "ada@example.com");
+assert_eq!(form.next_step(), Ok(()));
+assert_eq!((form.step(), form.step_count()), (1, 2));
+```
+
+<div dir="rtl">
+
+## الاختيارات والملفات
+
+أنت من يحفظ محتوى الملف ويرسله، ويعرض النموذج اسمه وحجمه وحالته. الملف غير المناسب لا يدخل القائمة ويظهر السبب على الحقل.
+
+</div>
+
+```rust
+use turevia::form::{Field, FileState, Form};
+use turevia::locale::Locale;
+use turevia::validation::{Code, CountRule, FileRule};
+
+let papers = FileRule::new().max_size(5 * 1024 * 1024).kinds(&["pdf"]);
+let mut form = Form::new(Locale::TURKISH, [
+    Field::choice("city").required(),
+    Field::choices("days", CountRule::new().min(2)),
+    Field::files("papers", papers, CountRule::new().max(3)),
+]);
+
+form.choose("city", Some("ankara"));
+form.toggle("days", "monday");
+form.toggle("days", "friday");
+
+let id = form.add_file("papers", "report.pdf", 2048).unwrap();
+form.set_file("papers", id, FileState::Sending(40));
+
+assert_eq!(form.add_file("papers", "photo.png", 2048), None);
+assert_eq!(form.error("papers").unwrap().code, Code::WrongFileType);
+```
+
+<div dir="rtl">
+
+## عند تغيير اللغة
+
+تعيد `change_locale` كتابة الأرقام والتواريخ والأوقات المقروءة بطريقة اللغة الجديدة. النص الذي لا يمكن قراءته يبقى كما هو، ويبقى خطؤه حتى يغيّره المستخدم.
+
+## الحدود
+
+- إذا استخدمت اسمًا غير موجود في النموذج يتوقف البرنامج ويذكر الاسم.
+- يجب أن يفحص خادمك القيم أيضًا.
+- لا يظهر ما كُتب ولا أسماء الملفات في مخرجات تتبع الأخطاء. وعدم كتابة القيم التي تأخذها من `values` في السجلات مسؤوليتك.
+
+</div>

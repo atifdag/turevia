@@ -4552,6 +4552,7 @@ version = "0.1.0"
 dependencies = [
  "turevia-desktop",
  "turevia-fonts",
+ "turevia-form",
  "turevia-locale",
  "turevia-messages",
  "turevia-theme",
@@ -4590,6 +4591,14 @@ name = "turevia-fonts"
 version = "0.1.0"
 dependencies = [
  "turevia-theme",
+]
+
+[[package]]
+name = "turevia-form"
+version = "0.1.0"
+dependencies = [
+ "turevia-locale",
+ "turevia-validation",
 ]
 
 [[package]]

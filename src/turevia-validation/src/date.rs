@@ -58,6 +58,13 @@ impl DateRule {
         .checked()
     }
 
+    /// Kabul edilen ilk ve son gün; takvim yalnız bu günleri seçtirir.
+    /// The first and last day accepted; the calendar lets only these days be chosen.
+    #[must_use]
+    pub const fn days(&self) -> (Option<Date>, Option<Date>) {
+        (self.first, self.last)
+    }
+
     const fn checked(self) -> Self {
         if let (Some(first), Some(last)) = (self.first, self.last) {
             assert!(!first.is_after(last), "ilk gün son günden sonra olamaz");
