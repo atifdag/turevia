@@ -3,13 +3,15 @@
 The `locale` feature gives you number and date formats, writing direction and search for Turkish, English and Arabic.
 
 ```rust
-use turevia::locale::{Date, Direction, Locale, search};
+use turevia::locale::{Currency, Date, Direction, Locale, Time, search};
 
 let locale = Locale::TURKISH;
 let day = Date::new(2026, 12, 25).unwrap();
 
 assert_eq!(locale.dates.format(day), "25.12.2026");
+assert_eq!(locale.times.format(Time::new(14, 30).unwrap()), "14:30");
 assert_eq!(locale.numbers.format(123_450, 2), "1.234,50");
+assert_eq!(Currency::LIRA.format(123_450, locale.numbers), "₺1.234,50");
 assert_eq!(Direction::of("مرحبا"), Some(Direction::RightToLeft));
 
 let name = "Işık Yılmaz";
@@ -107,10 +109,10 @@ fn main() {
 
 ## Languages
 
-| Language | Short name | Number | Date |
-| --- | --- | --- | --- |
-| Turkish | `tr` | `1.234,50` | `25.12.2026` |
-| English | `en` | `1,234.50` | `12/25/2026` |
-| Arabic | `ar` | `1,234.50` | `25/12/2026` |
+| Language | Short name | Number | Date | Time |
+| --- | --- | --- | --- | --- |
+| Turkish | `tr` | `1.234,50` | `25.12.2026` | `14:30` |
+| English | `en` | `1,234.50` | `12/25/2026` | `2:30 PM` |
+| Arabic | `ar` | `1,234.50` | `25/12/2026` | `2:30 م` |
 
-For another language, write your own `Locale` value: a short name, a direction, the number marks, the date order and the number forms are enough.
+For another language, write your own `Locale` value: a short name, a direction, the number marks, the date order, the time form, the first day of the week and the number forms are enough. `CalendarWords` holds the names of months and days; add yours with `CalendarWords::replace`.

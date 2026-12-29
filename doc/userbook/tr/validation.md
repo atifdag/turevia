@@ -60,7 +60,7 @@ assert_eq!(email("").unwrap_err().code, Code::Required);
 
 ## Yazarken düzeltme
 
-Kullanıcı alana girince `focus` sayının binlik işaretlerini kaldırır. Her değişiklikte `edit`, kutunun önceki ve yeni durumunu alır; kutuda duracak yazıyı ve imlecin yerini verir. Alandan çıkınca `tidy` doğru yazıyı alışılmış biçime getirir; okunamayan yazıya dokunmaz. İmlecin yerini bilmiyorsanız `Input::at_end` kullanın.
+Kullanıcı alana girince `focus` sayının binlik işaretlerini kaldırır. Her değişiklikte `edit`, kutunun önceki ve yeni durumunu alır; kutuda duracak yazıyı ve imlecin yerini verir. Alandan çıkınca `tidy` doğru yazıyı alışılmış biçime getirir; okunamayan yazıya dokunmaz. Tarih ve saat yazarken ayırıcı kendiliğinden konur. İmlecin yerini bilmiyorsanız `Input::at_end` kullanın.
 
 ```rust
 use turevia::locale::Locale;
@@ -113,6 +113,7 @@ assert_eq!(
 ```rust
 use turevia::messages::Messages;
 use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plurals};
+use turevia::locale::{TimeStyle, Weekday};
 use turevia::validation::{Code, Error};
 
 const GERMAN: Locale = Locale {
@@ -120,6 +121,8 @@ const GERMAN: Locale = Locale {
     direction: Direction::LeftToRight,
     numbers: NumberStyle { decimal: ',', group: '.' },
     dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+    times: TimeStyle { separator: ':', halves: None },
+    week_start: Weekday::Monday,
     plurals: Plurals::One,
 };
 const MESSAGES: Messages = Messages {
@@ -143,7 +146,13 @@ assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 | `PhoneRule` | Ülke kodlu numara; kod yazılmazsa Türkiye sayılır | `+903120000000` |
 | `IdentityNumberRule` | Son iki rakamı ötekilerle tutan 11 rakamlı T.C. kimlik numarası | 11 rakam |
 | `NumberRule` | Dilin işaretleriyle yazılmış sayı | Kesir basamakları dahil tam sayı |
+| `MoneyRule` | Birimin işaretiyle veya işaretsiz yazılmış tutar | En küçük birimle tam sayı; lirada kuruş |
 | `DateRule` | Takvimde bulunan gün; yıl dört rakamdır | Yıl, ay ve gün |
+| `TimeRule` | 24 saatlik yazım; 12 saatlik dilde `2:30 PM` de okunur | Saat ve dakika |
+| `DateTimeRule` | Aralarında boşluk bulunan tarih ve saat | İkisi birlikte |
+| `ColorRule` | `#1A2B3C`, `1a2b3c` veya `#abc` | `#1A2B3C` |
+
+`CountRule` seçilenlerin sayısını, `FileRule` dosyanın boyutunu ve uzantısını `check` ile denetler.
 
 Arap ve Fars rakamları sayı, tarih, telefon ve kimlik numarasında okunur.
 
@@ -157,7 +166,11 @@ Arap ve Fars rakamları sayı, tarih, telefon ve kimlik numarasında okunur.
 | `invalid_number` | Sayı bu dilin yazımına uymuyor |
 | `too_small`, `too_large` | Sayı sınırın dışında |
 | `invalid_date` | Böyle bir gün yok veya yazım yanlış |
-| `too_early`, `too_late` | Tarih sınırın dışında |
+| `invalid_time`, `invalid_date_time` | Saat veya tarih ile saat okunamadı |
+| `too_early`, `too_late` | Tarih veya saat sınırın dışında |
+| `invalid_color` | Renk okunamadı |
+| `too_few`, `too_many` | Az veya çok seçenek ya da dosya seçildi |
+| `file_too_large`, `wrong_file_type` | Dosya büyük veya türü uygun değil |
 
 Yeni sürümler kod ekleyebilir. `match` yazarken `_` kolu bırakın.
 

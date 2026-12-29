@@ -78,7 +78,7 @@ assert_eq!(email("").unwrap_err().code, Code::Required);
 
 ## التصحيح أثناء الكتابة
 
-عند الدخول إلى الحقل تزيل `focus` فواصل الآلاف من الرقم. وبعد كل تغيير تأخذ `edit` حالة الحقل السابقة والجديدة، وتعطي النص الذي يظهر فيه وموضع المؤشر. وعند مغادرة الحقل تكتب `tidy` القيمة الصحيحة بشكلها المعتاد، ولا تغيّر النص الذي لا يمكن قراءته. إذا كنت لا تعرف موضع المؤشر فاستخدم `Input::at_end`.
+عند الدخول إلى الحقل تزيل `focus` فواصل الآلاف من الرقم. وبعد كل تغيير تأخذ `edit` حالة الحقل السابقة والجديدة، وتعطي النص الذي يظهر فيه وموضع المؤشر. وعند مغادرة الحقل تكتب `tidy` القيمة الصحيحة بشكلها المعتاد، ولا تغيّر النص الذي لا يمكن قراءته. وتظهر الفواصل تلقائيًا أثناء كتابة التاريخ أو الوقت. إذا كنت لا تعرف موضع المؤشر فاستخدم `Input::at_end`.
 
 </div>
 
@@ -145,6 +145,7 @@ assert_eq!(
 ```rust
 use turevia::messages::Messages;
 use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plurals};
+use turevia::locale::{TimeStyle, Weekday};
 use turevia::validation::{Code, Error};
 
 const GERMAN: Locale = Locale {
@@ -152,6 +153,8 @@ const GERMAN: Locale = Locale {
     direction: Direction::LeftToRight,
     numbers: NumberStyle { decimal: ',', group: '.' },
     dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+    times: TimeStyle { separator: ':', halves: None },
+    week_start: Weekday::Monday,
     plurals: Plurals::One,
 };
 const MESSAGES: Messages = Messages {
@@ -177,7 +180,13 @@ assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 | `PhoneRule` | رقم مع رمز البلد، ومن دونه يُعدّ رقمًا تركيًا | `+903120000000` |
 | `IdentityNumberRule` | رقم هوية تركي من 11 رقمًا يتوافق آخر رقمين فيه مع بقية الأرقام | 11 رقمًا |
 | `NumberRule` | رقم مكتوب بعلامات اللغة | عدد صحيح يشمل المنازل العشرية |
+| `MoneyRule` | مبلغ مكتوب مع علامة العملة أو من دونها | عدد صحيح بأصغر وحدة، مثل القرش |
 | `DateRule` | يوم موجود في التقويم، وسنته من أربعة أرقام | السنة والشهر واليوم |
+| `TimeRule` | نظام 24 ساعة، وتقرأ لغات نظام 12 ساعة أيضًا `2:30 PM` | الساعة والدقيقة |
+| `DateTimeRule` | تاريخ ووقت بينهما مسافة | كلاهما معًا |
+| `ColorRule` | `#1A2B3C` أو `1a2b3c` أو `#abc` | `#1A2B3C` |
+
+تفحص `CountRule` عدد الاختيارات، وتفحص `FileRule` حجم الملف وامتداده، وكلتاهما عبر `check`.
 
 تُقرأ الأرقام العربية المشرقية والفارسية في الأعداد والتواريخ وأرقام الهاتف والهوية.
 
@@ -191,7 +200,11 @@ assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 | `invalid_number` | الرقم لا يتبع طريقة الكتابة في هذه اللغة |
 | `too_small`، `too_large` | الرقم خارج الحدود |
 | `invalid_date` | اليوم غير موجود أو مكتوب بشكل غير صحيح |
-| `too_early`، `too_late` | التاريخ خارج الحدود |
+| `invalid_time`، `invalid_date_time` | تعذّرت قراءة الوقت أو التاريخ مع الوقت |
+| `too_early`، `too_late` | التاريخ أو الوقت خارج الحدود |
+| `invalid_color` | تعذّرت قراءة اللون |
+| `too_few`، `too_many` | عدد الخيارات أو الملفات المختارة قليل أو كثير |
+| `file_too_large`، `wrong_file_type` | الملف كبير أو نوعه غير مناسب |
 
 قد تضيف الإصدارات الجديدة رموزًا أخرى، لذلك أبقِ الفرع `_` عند استخدام `match`.
 

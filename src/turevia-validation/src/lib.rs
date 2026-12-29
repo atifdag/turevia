@@ -16,20 +16,28 @@
 //! ```
 
 mod caret;
+mod choice;
+mod color;
 mod date;
 mod email;
 mod error;
 mod identity;
+mod money;
 mod number;
 mod phone;
 mod rule;
 mod text;
+mod time;
 
+pub use choice::{CountRule, FileRule};
+pub use color::ColorRule;
 pub use date::DateRule;
 pub use email::EmailRule;
 pub use error::{Code, Error, Limit};
 pub use identity::IdentityNumberRule;
+pub use money::MoneyRule;
 pub use number::NumberRule;
 pub use phone::PhoneRule;
 pub use rule::{Input, Rule, require};
 pub use text::TextRule;
+pub use time::{DateTimeRule, TimeRule};

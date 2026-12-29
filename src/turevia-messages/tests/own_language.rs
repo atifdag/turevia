@@ -3,7 +3,9 @@
 //! An app changing a ready text and adding a language. The choice applies to the whole program, so
 //! it is tried in a program of its own.
 
-use turevia_locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plurals};
+use turevia_locale::{
+    DateOrder, DateStyle, Direction, Locale, NumberStyle, Plurals, TimeStyle, Weekday,
+};
 use turevia_messages::{Messages, Words};
 use turevia_validation::{Code, Error};
 
@@ -18,6 +20,11 @@ const GERMAN: Locale = Locale {
         order: DateOrder::DayMonthYear,
         separator: '.',
     },
+    times: TimeStyle {
+        separator: ':',
+        halves: None,
+    },
+    week_start: Weekday::Monday,
     plurals: Plurals::One,
 };
 

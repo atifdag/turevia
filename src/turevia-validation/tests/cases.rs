@@ -3,10 +3,10 @@
 
 use std::fmt::Display;
 
-use turevia_locale::Locale;
+use turevia_locale::{Currency, Locale};
 use turevia_validation::{
-    Code, DateRule, EmailRule, Error, IdentityNumberRule, NumberRule, PhoneRule, Rule, TextRule,
-    require,
+    Code, ColorRule, DateRule, DateTimeRule, EmailRule, Error, IdentityNumberRule, MoneyRule,
+    NumberRule, PhoneRule, Rule, TextRule, TimeRule, require,
 };
 
 const CASES: &str = include_str!("cases.tsv");
@@ -121,6 +121,10 @@ impl Case<'_> {
                 }
                 self.read(&rule)
             }
+            "time" => self.read(&TimeRule::new()),
+            "date_time" => self.read(&DateTimeRule::new()),
+            "money" => self.read(&MoneyRule::new(Currency::LIRA)),
+            "color" => self.read(&ColorRule),
             "email" => self.read(&EmailRule),
             "phone" => self.read(&PhoneRule),
             "identity_number" => self.read(&IdentityNumberRule),
@@ -168,7 +172,15 @@ fn every_case_gives_the_expected_result() {
 #[test]
 fn every_code_has_a_case() {
     let cases = cases();
-    for code in Code::ALL {
+    // Seçimler ve dosyalar yazı değildir; onları kendi testleri dener.
+    // Choices and files are not text; their own tests cover them.
+    let chosen = [
+        Code::TooFew,
+        Code::TooMany,
+        Code::FileTooLarge,
+        Code::WrongFileType,
+    ];
+    for code in Code::ALL.iter().filter(|code| !chosen.contains(code)) {
         let expected = format!("!{}", code.id());
         assert!(
             cases.iter().any(|case| case.expected == expected),

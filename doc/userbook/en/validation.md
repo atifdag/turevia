@@ -60,7 +60,7 @@ assert_eq!(email("").unwrap_err().code, Code::Required);
 
 ## Correct while typing
 
-When the user enters the field, `focus` removes a number's thousands marks. After each change, `edit` takes the previous and new state of the box and gives the text and cursor position it should have. When the user leaves the field, `tidy` writes a valid value in its usual form and leaves unreadable text alone. If you do not know the cursor position, use `Input::at_end`.
+When the user enters the field, `focus` removes a number's thousands marks. After each change, `edit` takes the previous and new state of the box and gives the text and cursor position it should have. When the user leaves the field, `tidy` writes a valid value in its usual form and leaves unreadable text alone. While a date or time is typed, its separators appear by themselves. If you do not know the cursor position, use `Input::at_end`.
 
 ```rust
 use turevia::locale::Locale;
@@ -113,6 +113,7 @@ You can replace any sentence, describe how another language writes numbers and d
 ```rust
 use turevia::messages::Messages;
 use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plurals};
+use turevia::locale::{TimeStyle, Weekday};
 use turevia::validation::{Code, Error};
 
 const GERMAN: Locale = Locale {
@@ -120,6 +121,8 @@ const GERMAN: Locale = Locale {
     direction: Direction::LeftToRight,
     numbers: NumberStyle { decimal: ',', group: '.' },
     dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+    times: TimeStyle { separator: ':', halves: None },
+    week_start: Weekday::Monday,
     plurals: Plurals::One,
 };
 const MESSAGES: Messages = Messages {
@@ -143,7 +146,13 @@ assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 | `PhoneRule` | A number with its country code; without one it is treated as Turkish | `+903120000000` |
 | `IdentityNumberRule` | An 11-digit Turkish ID number whose last two digits match the rest | 11 digits |
 | `NumberRule` | A number written with the language's marks | An integer that includes the decimals |
+| `MoneyRule` | An amount written with or without its currency sign | An integer in the smallest unit, such as cents |
 | `DateRule` | A day that exists, with a four-digit year | Year, month and day |
+| `TimeRule` | 24-hour form; a 12-hour language also reads `2:30 PM` | Hour and minute |
+| `DateTimeRule` | A date and a time with a space between them | Both together |
+| `ColorRule` | `#1A2B3C`, `1a2b3c` or `#abc` | `#1A2B3C` |
+
+`CountRule` checks how many were chosen and `FileRule` checks the size and extension of a file, both with `check`.
 
 Arabic and Persian digits are read in numbers, dates, phone numbers and ID numbers.
 
@@ -157,7 +166,11 @@ Arabic and Persian digits are read in numbers, dates, phone numbers and ID numbe
 | `invalid_number` | The number does not follow this language's format |
 | `too_small`, `too_large` | The number is outside its limits |
 | `invalid_date` | The day does not exist or is not written correctly |
-| `too_early`, `too_late` | The date is outside its limits |
+| `invalid_time`, `invalid_date_time` | The time, or the date with time, could not be read |
+| `too_early`, `too_late` | The date or time is outside its limits |
+| `invalid_color` | The color could not be read |
+| `too_few`, `too_many` | Too few or too many options or files were chosen |
+| `file_too_large`, `wrong_file_type` | The file is too large or of the wrong type |
 
 New versions may add codes. Keep a `_` arm when you `match` on them.
 

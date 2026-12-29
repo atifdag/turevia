@@ -44,15 +44,7 @@ impl Date {
     /// A day whose year is between 1 and 9999; `None` if it is not in the calendar.
     #[must_use]
     pub const fn new(year: i32, month: u8, day: u8) -> Option<Self> {
-        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-        let last = match month {
-            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-            4 | 6 | 9 | 11 => 30,
-            2 if leap => 29,
-            2 => 28,
-            _ => return None,
-        };
-        if year < 1 || year > 9999 || day < 1 || day > last {
+        if year < 1 || year > 9999 || day < 1 || day > Self::days_in_month(year, month) {
             return None;
         }
         Some(Self { year, month, day })
@@ -88,6 +80,138 @@ impl Date {
 
     const fn rank(self) -> i32 {
         self.year * 10_000 + self.month as i32 * 100 + self.day as i32
+    }
+}
+
+/// Haftanın günü.
+/// Day of the week.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Weekday {
+    /// Pazartesi.
+    /// Monday.
+    Monday,
+    /// Salı.
+    /// Tuesday.
+    Tuesday,
+    /// Çarşamba.
+    /// Wednesday.
+    Wednesday,
+    /// Perşembe.
+    /// Thursday.
+    Thursday,
+    /// Cuma.
+    /// Friday.
+    Friday,
+    /// Cumartesi.
+    /// Saturday.
+    Saturday,
+    /// Pazar.
+    /// Sunday.
+    Sunday,
+}
+
+impl Weekday {
+    /// Pazartesiden başlayarak bütün günler.
+    /// All days, starting from Monday.
+    pub const ALL: [Self; 7] = [
+        Self::Monday,
+        Self::Tuesday,
+        Self::Wednesday,
+        Self::Thursday,
+        Self::Friday,
+        Self::Saturday,
+        Self::Sunday,
+    ];
+
+    /// Bu günle başlayan hafta.
+    /// The week that starts with this day.
+    #[must_use]
+    pub fn week(self) -> [Self; 7] {
+        let mut week = Self::ALL;
+        week.rotate_left(self as usize);
+        week
+    }
+}
+
+/// 1 Ocak 0001'den önceki günlerin sayısı; bütün hesaplar bu sayıyla yapılır.
+/// The number of days before 1 January 0001; all calculations use this number.
+const fn days_before_year(year: i32) -> i32 {
+    let past = year - 1;
+    past * 365 + past / 4 - past / 100 + past / 400
+}
+
+impl Date {
+    /// Ayın gün sayısı; ay 1 ile 12 arasında değilse 0.
+    /// The number of days in the month; 0 if the month is not between 1 and 12.
+    #[must_use]
+    pub const fn days_in_month(year: i32, month: u8) -> u8 {
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        match month {
+            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+            4 | 6 | 9 | 11 => 30,
+            2 if leap => 29,
+            2 => 28,
+            _ => 0,
+        }
+    }
+
+    /// 1 Ocak 0001 için 0 olan gün sırası.
+    /// The order of the day, 0 for 1 January 0001.
+    fn number(self) -> i32 {
+        let months = (1..self.month).map(|month| i32::from(Self::days_in_month(self.year, month)));
+        days_before_year(self.year) + months.sum::<i32>() + i32::from(self.day) - 1
+    }
+
+    /// Haftanın hangi günü olduğu.
+    /// Which day of the week it is.
+    #[must_use]
+    pub fn weekday(self) -> Weekday {
+        // 1 Ocak 0001 pazartesidir.
+        // 1 January 0001 is a Monday.
+        Weekday::ALL[self.number().rem_euclid(7) as usize]
+    }
+
+    /// Verilen gün sayısı kadar sonrası, eksi sayıda öncesi. Takvimin dışına çıkarsa `None`.
+    /// The day that many days later, or earlier for a negative count. `None` outside the calendar.
+    #[must_use]
+    pub fn add_days(self, days: i32) -> Option<Self> {
+        let number = self.number().checked_add(days)?;
+        if !(0..days_before_year(10_000)).contains(&number) {
+            return None;
+        }
+        let mut year = number / 366 + 1;
+        while days_before_year(year + 1) <= number {
+            year += 1;
+        }
+        let (mut month, mut rest) = (1, number - days_before_year(year));
+        while rest >= i32::from(Self::days_in_month(year, month)) {
+            rest -= i32::from(Self::days_in_month(year, month));
+            month += 1;
+        }
+        Self::new(year, month, u8::try_from(rest + 1).ok()?)
+    }
+
+    /// Verilen ay sayısı kadar sonrası. Gün o ayda yoksa ayın son günü alınır.
+    /// The day that many months later. If the month lacks the day, its last day is taken.
+    #[must_use]
+    pub fn add_months(self, months: i32) -> Option<Self> {
+        let total = (self.year * 12 + i32::from(self.month) - 1).checked_add(months)?;
+        let (year, month) = (total.div_euclid(12), total.rem_euclid(12) as u8 + 1);
+        Self::new(year, month, self.day.min(Self::days_in_month(year, month)))
+    }
+
+    /// Bu günün ayını gösteren haftalar. Öteki ayların günleri de yerindedir; takvimin dışında
+    /// kalan gün `None` olur.
+    /// The weeks that show the month of this day. Days of other months are in place too; a day
+    /// outside the calendar is `None`.
+    #[must_use]
+    pub fn month_weeks(self, start: Weekday) -> Vec<[Option<Self>; 7]> {
+        let first = Self { day: 1, ..self };
+        let before = (first.weekday() as i32 - start as i32).rem_euclid(7);
+        let days = before + i32::from(Self::days_in_month(self.year, self.month));
+        (0..(days + 6) / 7)
+            .map(|week| std::array::from_fn(|day| first.add_days(week * 7 + day as i32 - before)))
+            .collect()
     }
 }
 
@@ -207,6 +331,41 @@ mod tests {
         ] {
             assert_eq!(text.parse::<Date>(), Err(ParseDateError), "{text}");
         }
+    }
+
+    fn day(text: &str) -> Date {
+        text.parse().unwrap()
+    }
+
+    #[test]
+    fn days_and_months_are_counted_on_the_calendar() {
+        assert_eq!(day("2026-12-25").weekday(), Weekday::Friday);
+        assert_eq!(day("2000-01-01").weekday(), Weekday::Saturday);
+        for (from, days, to) in [
+            ("2026-12-31", 1, "2027-01-01"),
+            ("2024-03-01", -1, "2024-02-29"),
+            ("0001-01-01", 3_652_058, "9999-12-31"),
+            ("9999-12-31", -3_652_058, "0001-01-01"),
+        ] {
+            assert_eq!(day(from).add_days(days), Some(day(to)), "{from} {days}");
+        }
+        assert_eq!(day("9999-12-31").add_days(1), None);
+        assert_eq!(day("0001-01-01").add_days(-1), None);
+        assert_eq!(day("2026-01-31").add_months(1), Some(day("2026-02-28")));
+        assert_eq!(day("2026-01-31").add_months(-2), Some(day("2025-11-30")));
+        assert_eq!(day("9999-12-01").add_months(1), None);
+    }
+
+    #[test]
+    fn a_month_is_split_into_weeks() {
+        let weeks = day("2026-12-25").month_weeks(Weekday::Monday);
+        assert_eq!(weeks.len(), 5);
+        assert_eq!(weeks[0][0], Some(day("2026-11-30")));
+        assert_eq!(weeks[4][6], Some(day("2027-01-03")));
+        let weeks = day("2026-12-25").month_weeks(Weekday::Sunday);
+        assert_eq!(weeks[0][0], Some(day("2026-11-29")));
+        assert_eq!(day("0001-01-01").month_weeks(Weekday::Sunday)[0][0], None);
+        assert_eq!(Weekday::Sunday.week()[1], Weekday::Monday);
     }
 
     #[test]

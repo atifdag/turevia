@@ -3,13 +3,15 @@
 `locale` özelliği Türkçe, İngilizce ve Arapçanın sayı ve tarih yazımını, yazı yönünü ve aramayı verir.
 
 ```rust
-use turevia::locale::{Date, Direction, Locale, search};
+use turevia::locale::{Currency, Date, Direction, Locale, Time, search};
 
 let locale = Locale::TURKISH;
 let day = Date::new(2026, 12, 25).unwrap();
 
 assert_eq!(locale.dates.format(day), "25.12.2026");
+assert_eq!(locale.times.format(Time::new(14, 30).unwrap()), "14:30");
 assert_eq!(locale.numbers.format(123_450, 2), "1.234,50");
+assert_eq!(Currency::LIRA.format(123_450, locale.numbers), "₺1.234,50");
 assert_eq!(Direction::of("مرحبا"), Some(Direction::RightToLeft));
 
 let name = "Işık Yılmaz";
@@ -107,10 +109,10 @@ fn main() {
 
 ## Diller
 
-| Dil | Kısa adı | Sayı | Tarih |
-| --- | --- | --- | --- |
-| Türkçe | `tr` | `1.234,50` | `25.12.2026` |
-| İngilizce | `en` | `1,234.50` | `12/25/2026` |
-| Arapça | `ar` | `1,234.50` | `25/12/2026` |
+| Dil | Kısa adı | Sayı | Tarih | Saat |
+| --- | --- | --- | --- | --- |
+| Türkçe | `tr` | `1.234,50` | `25.12.2026` | `14:30` |
+| İngilizce | `en` | `1,234.50` | `12/25/2026` | `2:30 PM` |
+| Arapça | `ar` | `1,234.50` | `25/12/2026` | `2:30 م` |
 
-Başka bir dil için kendi `Locale` değerinizi yazın: kısa adı, yönü, sayı işaretleri, tarih sırası ve sayıya göre değişen biçimleri yeter.
+Başka bir dil için kendi `Locale` değerinizi yazın: kısa adı, yönü, sayı işaretleri, tarih sırası, saat yazımı, haftanın ilk günü ve sayıya göre değişen biçimleri yeter. Ay ve gün adlarını `CalendarWords` taşır; onu da `CalendarWords::replace` ile ekleyin.

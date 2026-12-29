@@ -14,11 +14,19 @@ Her kuralın üç işi vardır:
 | Telefon | Ülke kodu, alan kodu ve numara. Ülke kodu yazılmazsa Türkiye sayılır. | `+902120000000` |
 | T.C. kimlik numarası | Son iki rakamı ötekilerle tutan 11 rakam | 11 rakam |
 | Sayı | Dilin ondalık ve binlik işaretleriyle yazılmış, sınırlar içindeki sayı | Tam sayı |
+| Para | Birimin işaretiyle veya işaretsiz yazılmış, sınırlar içindeki tutar | Tam sayı; lirada kuruş |
 | Tarih | Takvimde bulunan, verilen ilk ve son günün arasındaki gün | Yıl, ay ve gün |
+| Saat | 00:00 ile 23:59 arasında, sınırlar içindeki saat | Saat ve dakika |
+| Tarih ve saat | Aralarında boşluk bulunan tarih ve saat | İkisi birlikte |
+| Renk | `#1A2B3C`, `1a2b3c` veya kısa yazımıyla `#abc` | `#1A2B3C` |
+| Seçimler | Verilen en az ve en çok sayının arasında seçenek | Seçeneklerin kısa adları |
+| Dosyalar | Sayısı, boyutu ve uzantısı uygun dosyalar | Dosyaların adı ve boyutu |
 
 - Zorunlu olmayan boş alan hata değildir. Yalnız boşluk ve görünmeyen karakter içeren alan boş sayılır.
 - Çok uzun sayı okunamadı sayılmaz, sınır hatası alır.
 - Kullanıcı alana girince sayının binlik işaretleri kalkar, çıkınca geri gelir. Yazarken veya yapıştırırken konan işarete dokunulmaz; `12.5` yazısındaki noktayı atmak sayıyı sessizce `125` yapardı. Sayı alanı harfi ayıklamaz; harfi atılan `1e5` sessizce `15` olurdu. Hata alandan çıkınca görünür.
+- Tarih ve saat yazarken ayırıcı kendiliğinden konur: `2512` yazan `25.12.` görür. Kullanıcının koyduğu ayırıcı yinelenmez, silinen ayırıcı geri gelmez.
+- Dosyanın yalnız adındaki uzantıya bakılır; içeriğini sunucu denetler.
 - Alana sığmayan yapıştırılmış yazı kesilmez, reddedilir. Kesilen numara veya adres başkasınınki olabilir.
 - Dil değişince okunabilen sayı ve tarih yeni yazıma çevrilir; sınırı aşan değer de çevrilir.
 - En küçük sınırı en büyüğünden büyük olan kural, açık bir iletiyle programı durdurur.
@@ -44,7 +52,13 @@ Hata; kodu ve gerekiyorsa sınır değerini taşır. Kullanıcının yazdığı 
 | `invalid_number` | Yazılan sayı okunamadı | Kesir basamaklarının sayısı |
 | `too_small`, `too_large` | Sayı sınırın dışında | Sınır |
 | `invalid_date` | Tarih okunamadı veya takvimde yok | |
-| `too_early`, `too_late` | Tarih sınırın dışında | Sınır |
+| `invalid_time` | Saat okunamadı | |
+| `invalid_date_time` | Tarih ve saat birlikte okunamadı | |
+| `too_early`, `too_late` | Tarih veya saat sınırın dışında | Sınır |
+| `invalid_color` | Renk okunamadı | |
+| `too_few`, `too_many` | Az veya çok seçenek ya da dosya seçildi | Sınır |
+| `file_too_large` | Dosya büyük | En büyük boyut |
+| `wrong_file_type` | Dosyanın türü uygun değil | |
 
 Yayımlanan bir kodun adı ve anlamı değişmez. Yeni kod eklenebilir; Rust'taki tür, kullanan kodun bozulmaması için yeni değere açık tanımlanır.
 

@@ -4,6 +4,7 @@
 use turevia_locale::letters::{is_invisible, plain_digits, trim};
 use turevia_locale::{Date, Locale};
 
+use crate::caret::{date_groups, separate};
 use crate::{Code, Error, Input, Limit, Rule};
 
 /// İlk ve son günü belli tarih. Bugünün tarihini kendisi okumaz, uygulama verir.
@@ -68,11 +69,15 @@ impl DateRule {
 impl Rule for DateRule {
     type Value = Date;
 
-    /// Rakam ve ayırıcı dışındakileri atar.
-    /// Removes everything except digits and separators.
+    /// Rakam ve ayırıcı dışındakileri atar, dolan günün ve ayın ardına ayırıcı koyar.
+    /// Removes everything except digits and separators, and adds a separator after a full day and
+    /// month.
     fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
         let mut text = plain_digits(&after.text);
         text.retain(|letter| letter.is_ascii_digit() || locale.dates.is_separator(letter));
+        let [first, second, _] = date_groups(locale.dates);
+        let is_mark = |letter| locale.dates.is_separator(letter);
+        let text = separate(&before.text, text, &[first, second], is_mark);
         after.corrected(before, text, |letter| {
             !letter.is_alphabetic() && !is_invisible(letter)
         })
@@ -206,6 +211,28 @@ mod tests {
         // places in the other language.
         let late = DateRule::new().last(date(2020, 1, 1));
         assert_eq!(late.rewrite("5.1.2026", TR, EN), "01/05/2026");
+    }
+
+    #[test]
+    fn a_full_day_and_month_bring_their_separator() {
+        let rule = DateRule::new();
+        let edit = |before: &str, after: &str| {
+            let edited = rule.edit(TR, &Input::at_end(before), Input::at_end(after));
+            edited.text
+        };
+        let mut seen = String::new();
+        for letter in "25122026".chars() {
+            seen = edit(&seen, &format!("{seen}{letter}"));
+        }
+        assert_eq!(seen, "25.12.2026");
+        assert_eq!(edit("25.", "25.."), "25.");
+        assert_eq!(edit("25.", "25"), "25", "silinen ayırıcı geri gelmez");
+        assert_eq!(edit("25", "251"), "25.1");
+        assert_eq!(
+            edit("", "25122026"),
+            "25122026",
+            "yapıştırılan yazı değişmez"
+        );
     }
 
     #[test]

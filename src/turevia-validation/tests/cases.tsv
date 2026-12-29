@@ -52,3 +52,17 @@ date	tr		"31.02.2026"	!invalid_date
 date	tr	first=2026-01-10;last=2026-12-20	"10.01.2026"	=2026-01-10
 date	tr	first=2026-01-10;last=2026-12-20	"09.01.2026"	!too_early
 date	tr	first=2026-01-10;last=2026-12-20	"21.12.2026"	!too_late
+time	tr		"14.30"	=14:30
+time	en		"2:30 PM"	=14:30
+time	en		"12:05 am"	=00:05
+time	ar		"٢:٣٠ م"	=14:30
+time	tr		"24:00"	!invalid_time
+date_time	tr		"5.1.2026 9:30"	=2026-01-05T09:30
+date_time	en		"1/5/2026 9:30 PM"	=2026-01-05T21:30
+date_time	tr		"05.01.2026"	!invalid_date_time
+money	tr		"₺1.234,50"	=123450
+money	en		"1,234.50 TRY"	=123450
+money	tr		"$5"	!invalid_number
+color	tr		"1a2b3c"	=#1A2B3C
+color	tr		"#abc"	=#AABBCC
+color	tr		"mavi"	!invalid_color

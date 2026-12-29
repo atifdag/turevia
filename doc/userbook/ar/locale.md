@@ -7,13 +7,15 @@
 </div>
 
 ```rust
-use turevia::locale::{Date, Direction, Locale, search};
+use turevia::locale::{Currency, Date, Direction, Locale, Time, search};
 
 let locale = Locale::TURKISH;
 let day = Date::new(2026, 12, 25).unwrap();
 
 assert_eq!(locale.dates.format(day), "25.12.2026");
+assert_eq!(locale.times.format(Time::new(14, 30).unwrap()), "14:30");
 assert_eq!(locale.numbers.format(123_450, 2), "1.234,50");
+assert_eq!(Currency::LIRA.format(123_450, locale.numbers), "₺1.234,50");
 assert_eq!(Direction::of("مرحبا"), Some(Direction::RightToLeft));
 
 let name = "Işık Yılmaz";
@@ -125,12 +127,12 @@ fn main() {
 
 ## اللغات
 
-| اللغة | الاسم المختصر | الرقم | التاريخ |
-| --- | --- | --- | --- |
-| التركية | `tr` | `1.234,50` | `25.12.2026` |
-| الإنجليزية | `en` | `1,234.50` | `12/25/2026` |
-| العربية | `ar` | `1,234.50` | `25/12/2026` |
+| اللغة | الاسم المختصر | الرقم | التاريخ | الوقت |
+| --- | --- | --- | --- | --- |
+| التركية | `tr` | `1.234,50` | `25.12.2026` | `14:30` |
+| الإنجليزية | `en` | `1,234.50` | `12/25/2026` | `2:30 PM` |
+| العربية | `ar` | `1,234.50` | `25/12/2026` | `2:30 م` |
 
-للغة أخرى اكتب قيمة `Locale` خاصة بك: يكفي الاسم المختصر والاتجاه وعلامات الأرقام وترتيب التاريخ وصيغ العدد.
+للغة أخرى اكتب قيمة `Locale` خاصة بك: يكفي الاسم المختصر والاتجاه وعلامات الأرقام وترتيب التاريخ وشكل الوقت وأول أيام الأسبوع وصيغ العدد. تحمل `CalendarWords` أسماء الأشهر والأيام، فأضف أسماء لغتك عبر `CalendarWords::replace`.
 
 </div>

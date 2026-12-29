@@ -16,7 +16,73 @@ pub struct NumberStyle {
     pub group: char,
 }
 
+/// Para birimi.
+/// Currency.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Currency {
+    /// Üç harfli kodu, örneğin `TRY`.
+    /// Its three-letter code, for example `TRY`.
+    pub code: &'static str,
+    /// İşareti, örneğin `₺`.
+    /// Its sign, for example `₺`.
+    pub symbol: &'static str,
+    /// Kesir basamaklarının sayısı.
+    /// The number of decimal places.
+    pub decimals: u8,
+}
+
+impl Currency {
+    /// Türk lirası.
+    /// Turkish lira.
+    pub const LIRA: Self = Self::new("TRY", "₺");
+    /// Amerikan doları.
+    /// United States dollar.
+    pub const DOLLAR: Self = Self::new("USD", "$");
+    /// Avro.
+    /// Euro.
+    pub const EURO: Self = Self::new("EUR", "€");
+
+    const fn new(code: &'static str, symbol: &'static str) -> Self {
+        Self {
+            code,
+            symbol,
+            decimals: 2,
+        }
+    }
+
+    /// Tutarın yazımı: `123450` kuruş, Türkçede `₺1.234,50` olur.
+    /// The amount as written: `123450` becomes `₺1.234,50` in Turkish.
+    #[must_use]
+    pub fn format(self, value: i64, style: NumberStyle) -> String {
+        let number = style.format(value, self.decimals);
+        match number.strip_prefix('-') {
+            Some(number) => format!("-{}{number}", self.symbol),
+            None => format!("{}{number}", self.symbol),
+        }
+    }
+}
+
 impl NumberStyle {
+    /// Dosya boyutunun yazımı: `1,5 MB`.
+    /// The size of a file as written: `1,5 MB`.
+    #[must_use]
+    pub fn format_bytes(self, bytes: u64) -> String {
+        let units = ["B", "KB", "MB", "GB", "TB"];
+        let (mut unit, mut size) = (0, 1_u128);
+        while unit + 1 < units.len() && u128::from(bytes) >= size * 1024 {
+            size *= 1024;
+            unit += 1;
+        }
+        let tenths = (u128::from(bytes) * 10 + size / 2) / size;
+        let tenths = i64::try_from(tenths).unwrap_or(i64::MAX);
+        let number = if tenths % 10 == 0 {
+            self.format(tenths / 10, 0)
+        } else {
+            self.format(tenths, 1)
+        };
+        format!("{number} {}", units[unit])
+    }
+
     /// Tam sayı olarak saklanan değerin yazımı: iki basamakta `123450`, Türkçede `1.234,50` olur.
     /// The written form of a value stored as a whole number: with two decimals `123450` becomes
     /// `1.234,50` in Turkish.
@@ -126,5 +192,27 @@ impl Amount {
             text.push_str(fraction);
         }
         text
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Locale;
+
+    #[test]
+    fn money_and_file_sizes_follow_the_locale() {
+        let (turkish, english) = (Locale::TURKISH.numbers, Locale::ENGLISH.numbers);
+        assert_eq!(Currency::LIRA.format(123_450, turkish), "₺1.234,50");
+        assert_eq!(Currency::DOLLAR.format(-5, english), "-$0.05");
+        for (bytes, text) in [
+            (0, "0 B"),
+            (1_023, "1.023 B"),
+            (1_024, "1 KB"),
+            (1_572_864, "1,5 MB"),
+            (u64::MAX, "16.777.216 TB"),
+        ] {
+            assert_eq!(turkish.format_bytes(bytes), text);
+        }
     }
 }

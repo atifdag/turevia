@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-use turevia_locale::Date;
+use turevia_locale::{Date, DateTime, Time};
 
 /// Kodları, adlarını ve bütün kodların listesini tek satırdan üretir; biri unutulamaz.
 /// Produces the codes, their names and the list of all codes from a single line; none can be
@@ -75,12 +75,33 @@ codes! {
     /// Yazılan, takvimde bulunan bir gün değil.
     /// What was written is not a day in the calendar.
     InvalidDate = "invalid_date",
-    /// Tarih ilk günden önce.
-    /// The date is before the first day.
+    /// Yazılan, günün bir saati değil.
+    /// What was written is not a time of the day.
+    InvalidTime = "invalid_time",
+    /// Yazılan, bir tarih ve saat değil.
+    /// What was written is not a date with a time.
+    InvalidDateTime = "invalid_date_time",
+    /// Tarih veya saat ilk sınırdan önce.
+    /// The date or time is before the first limit.
     TooEarly = "too_early",
-    /// Tarih son günden sonra.
-    /// The date is after the last day.
+    /// Tarih veya saat son sınırdan sonra.
+    /// The date or time is after the last limit.
     TooLate = "too_late",
+    /// Yazılan bir renk değil.
+    /// What was written is not a color.
+    InvalidColor = "invalid_color",
+    /// Gerekenden az seçim yapıldı.
+    /// Fewer were chosen than needed.
+    TooFew = "too_few",
+    /// İzin verilenden çok seçim yapıldı.
+    /// More were chosen than allowed.
+    TooMany = "too_many",
+    /// Dosya en büyük boyuttan büyük.
+    /// The file is larger than the largest size.
+    FileTooLarge = "file_too_large",
+    /// Dosyanın türü kabul edilmiyor.
+    /// The kind of the file is not accepted.
+    WrongFileType = "wrong_file_type",
 }
 
 /// Aşılan sınır. Hata cümlesi bu değeri gösterir.
@@ -88,8 +109,8 @@ codes! {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Limit {
-    /// Karakter sayısı.
-    /// Number of characters.
+    /// Karakter, seçenek veya dosya sayısı.
+    /// Number of characters, options or files.
     Length(usize),
     /// Yazılabilen kesir basamaklarının sayısı; okunamayan sayının cümlesi buna göre örnek verir.
     /// The number of decimal places that can be written; the message for an unreadable number gives
@@ -108,6 +129,15 @@ pub enum Limit {
     /// Gün.
     /// Day.
     Date(Date),
+    /// Saat.
+    /// Time.
+    Time(Time),
+    /// Tarih ve saat.
+    /// Date with time.
+    DateTime(DateTime),
+    /// Dosya boyutu, bayt olarak.
+    /// File size, in bytes.
+    Bytes(u64),
 }
 
 /// Kod ve varsa aşılan sınır.
@@ -161,7 +191,7 @@ mod tests {
     #[test]
     fn codes_have_unique_snake_case_ids() {
         let ids: HashSet<_> = Code::ALL.iter().map(|code| code.id()).collect();
-        assert_eq!(ids.len(), 12);
+        assert_eq!(ids.len(), Code::ALL.len());
         assert_eq!(Code::InvalidIdentityNumber.id(), "invalid_identity_number");
         assert_eq!(Code::Custom("taken").id(), "taken");
         assert_eq!(Error::new(Code::Required).to_string(), "required");

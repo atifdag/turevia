@@ -16,11 +16,13 @@ mod locale;
 mod number;
 pub mod search;
 mod texts;
+mod time;
 
-pub use date::{Date, DateOrder, DateStyle, ParseDateError};
+pub use date::{Date, DateOrder, DateStyle, ParseDateError, Weekday};
 pub use fill::{Plurals, Value, fill};
 pub use locale::{Direction, Locale};
-pub use number::{Amount, NumberStyle};
+pub use number::{Amount, Currency, NumberStyle};
 pub use texts::Texts;
 #[doc(hidden)]
-pub use texts::{check_known, check_texts, find_text, text_or};
+pub use texts::{check_known, find_text, read_texts, text_or};
+pub use time::{DateTime, ParseTimeError, Time, TimeStyle};

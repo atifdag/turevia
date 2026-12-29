@@ -1,20 +1,25 @@
 # Dil ve yazım
 
-`turevia-locale` bir dilin yazım alışkanlıklarını tutar. Dil beş bilgiden oluşur: kısa adı, yazı yönü, sayı yazımı, tarih yazımı ve sayıya göre değişen biçimleri.
+`turevia-locale` bir dilin yazım alışkanlıklarını tutar. Dil yedi bilgiden oluşur: kısa adı, yazı yönü, sayı yazımı, tarih yazımı, saat yazımı, haftanın ilk günü ve sayıya göre değişen biçimleri.
 
-| Dil | Kısa adı | Yönü | Sayı | Tarih |
-| --- | --- | --- | --- | --- |
-| Türkçe | `tr` | Soldan sağa | `1.234,50` | `25.12.2026` |
-| İngilizce | `en` | Soldan sağa | `1,234.50` | `12/25/2026` |
-| Arapça | `ar` | Sağdan sola | `1,234.50` | `25/12/2026` |
+| Dil | Kısa adı | Yönü | Sayı | Tarih | Saat | Haftanın ilk günü |
+| --- | --- | --- | --- | --- | --- | --- |
+| Türkçe | `tr` | Soldan sağa | `1.234,50` | `25.12.2026` | `14:30` | Pazartesi |
+| İngilizce | `en` | Soldan sağa | `1,234.50` | `12/25/2026` | `2:30 PM` | Pazar |
+| Arapça | `ar` | Sağdan sola | `1,234.50` | `25/12/2026` | `2:30 م` | Cumartesi |
 
-- Üç dil hazır gelir, liste kapalı değildir. Uygulama kendi dilini bu beş bilgiyle tanımlar.
+- Üç dil hazır gelir, liste kapalı değildir. Uygulama kendi dilini bu bilgilerle tanımlar.
 - Uygulama dil vermezse ekran parçaları ortamın dilini kullanır: bilgisayarda ve telefonda işletim sisteminin, web'de tarayıcının dil listesindeki ilk hazır dil seçilir. Listede hazır dil yoksa İngilizce kullanılır. Bölge ayrılmaz: `tr-TR` ve `tr-CY` Türkçedir.
 - Sunucuda çizilen web sayfasında dili, tarayıcının gönderdiği `Accept-Language` başlığından sunucu seçer; tarayıcı sayfayı aynı dille devralır.
 - Uygulama sunduğu dilleri bildirebilir; ortamın dili o zaman yalnız onların arasından seçilir. Listeye kendi dilini ekleyebilir, hazır bir dili çıkarabilir. Listede İngilizce yoksa ilk dil onun yerini tutar.
 - Uygulamanın veya kullanıcının seçtiği dil, ortamın dilinden önce gelir. Seçimi saklamak uygulamanın işidir.
 - Dil türlerini yalnız bu paket verir; öteki paketler onları kendi adıyla yeniden sunmaz.
 - Sayı, kesir basamaklarıyla birlikte tam sayı olarak tutulur: iki basamakta `1.234,50`, `123450` olur.
+- Para, birimin işareti öne konarak yazılır: `₺1.234,50`. Birim; kodu, işareti ve kesir basamaklarının sayısıdır. Türk lirası, dolar ve avro hazır gelir, uygulama başkasını tanımlar.
+- Saat 24 saatlik yazılışıyla her dilde okunur; 12 saatlik dilde yanındaki işaret (`AM`, `PM`, `ص`, `م`) de okunur. Saniye tutulmaz.
+- Tarih ile saat tek değer olarak `2026-12-25T14:30` biçiminde saklanır. Saat dilimi tutulmaz; değer kullanıcının yazdığı yerel saattir.
+- Takvim Miladidir. Ay eklenince gün yeni ayda yoksa ayın son günü alınır: 31 Ocak'tan bir ay sonrası 28 Şubat'tır.
+- Dosya boyutu 1024'ün katlarıyla ve en çok bir kesir basamağıyla yazılır: `1,5 MB`.
 - Arap rakamları (`١٢٣` ve `۱۲۳`) her dilde okunur, `0`–`9` olarak saklanır.
 - Başka dilin işaretleriyle yazılmış sayı okunmaz. Sıfırla başlayan `0.500` binlik sayılmaz.
 - Metnin kendi yönünü ilk harfi belirler; harfi olmayan metnin yönü yoktur.
@@ -25,7 +30,7 @@
 
 Ekranda görünen veya ekran okuyucuda okunan yazılar kodda değil, dil başına bir dosyada durur: `tr.ftl`, `en.ftl`, `ar.ftl`. Dosya Fluent biçimindedir: `save = Kaydet`. Değişen yer `{ $limit }` ile yazılır; sayıya göre değişen yazı `one`, `few`, `other` gibi biçimlerini yan yana verir. Fluent'in öteki özellikleri kullanılmaz, kullanan yazı derlemeyi durdurur.
 
-- Kütüphanenin hazır yazıları `turevia-messages/texts` klasöründedir: `messages` hata cümlelerini, `words` “Kaydet”, “Vazgeç” ve “Bugün” gibi ortak sözleri taşır.
+- Kütüphanenin hazır yazıları `turevia-messages/texts` klasöründedir: `messages` hata cümlelerini, `words` “Kaydet”, “Vazgeç” ve “Bugün” gibi ortak sözleri, `calendar` ay ve gün adlarını taşır.
 - Uygulama kendi yazıları için aynı biçimde dosya ekler ve onları `texts!` ile okur. Dosyalar derlenirken okunur, program çalışırken dosya aranmaz.
 - Bir dilde eksik, boş, fazla veya yinelenen yazı derlemeyi durdurur.
 - Seçili dilin dosyası yoksa İngilizce dosya, o da yoksa ilk yazılan dosya kullanılır.

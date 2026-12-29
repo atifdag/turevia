@@ -3,7 +3,7 @@
 
 use std::sync::{PoisonError, RwLock};
 
-use crate::{DateOrder, DateStyle, NumberStyle, Plurals};
+use crate::{DateOrder, DateStyle, NumberStyle, Plurals, TimeStyle, Weekday};
 
 static OFFERED: RwLock<&[Locale]> = RwLock::new(&Locale::ALL);
 
@@ -74,6 +74,12 @@ pub struct Locale {
     /// Tarih yazımı.
     /// How dates are written.
     pub dates: DateStyle,
+    /// Saat yazımı.
+    /// How times are written.
+    pub times: TimeStyle,
+    /// Takvimde haftanın ilk günü.
+    /// The first day of the week in the calendar.
+    pub week_start: Weekday,
     /// Sayıya göre değişen biçimler.
     /// The forms that change with the number.
     pub plurals: Plurals,
@@ -154,6 +160,11 @@ impl Locale {
             order: DateOrder::DayMonthYear,
             separator: '.',
         },
+        times: TimeStyle {
+            separator: ':',
+            halves: None,
+        },
+        week_start: Weekday::Monday,
         plurals: Plurals::One,
     };
 
@@ -170,6 +181,11 @@ impl Locale {
             order: DateOrder::MonthDayYear,
             separator: '/',
         },
+        times: TimeStyle {
+            separator: ':',
+            halves: Some(("AM", "PM")),
+        },
+        week_start: Weekday::Sunday,
         plurals: Plurals::One,
     };
 
@@ -183,6 +199,11 @@ impl Locale {
             order: DateOrder::DayMonthYear,
             separator: '/',
         },
+        times: TimeStyle {
+            separator: ':',
+            halves: Some(("ص", "م")),
+        },
+        week_start: Weekday::Saturday,
         plurals: Plurals::Arabic,
     };
 }

@@ -79,10 +79,11 @@ macro_rules! texts {
             }
 
             const fn read(file: &'static str, extra: &str) -> Self {
-                $crate::check_texts(file, [$(stringify!($key)),+].len(), extra);
+                const COUNT: usize = [$(stringify!($key)),+].len();
+                let entries = $crate::read_texts::<COUNT>(file, extra);
                 Self {
                     $($key: $crate::find_text(
-                        file,
+                        &entries,
                         stringify!($key),
                         concat!("çeviri dosyasında `", stringify!($key), "` yazısı yok veya boş"),
                     ),)+
@@ -95,9 +96,14 @@ macro_rules! texts {
             /// that change; an unknown key stops the build.
             #[must_use]
             $see const fn with(self, file: &'static str) -> Self {
-                $crate::check_known(file, &[$(stringify!($key)),+]);
+                const KEYS: &[&str] = &[$(stringify!($key)),+];
+                let entries = $crate::read_texts::<{ KEYS.len() }>(
+                    file,
+                    "dosyada fazla veya yinelenen yazı var",
+                );
+                $crate::check_known(&entries, KEYS);
                 Self {
-                    $($key: $crate::text_or(file, stringify!($key), self.$key),)+
+                    $($key: $crate::text_or(&entries, stringify!($key), self.$key),)+
                 }
             }
 
@@ -133,12 +139,36 @@ macro_rules! texts {
     };
 }
 
+/// Dosyadaki bir yazının anahtarı ve kendisi.
+/// The key of a text in the file, and the text itself.
+type Entry = (&'static str, &'static str);
+
+/// Dosyayı bir kez okur; her anahtar için baştan okumak derlemeyi yavaşlatırdı. Yazılar `N` sayısından
+/// çoksa derleme `extra` ile durur, azsa kalan yerler boştur.
+/// Reads the file once; reading it again for every key would slow the build down. If there are more
+/// than `N` texts the build stops with `extra`; if there are fewer, the remaining places are empty.
+#[doc(hidden)]
+#[must_use]
+pub const fn read_texts<const N: usize>(file: &'static str, extra: &str) -> [Entry; N] {
+    let mut entries = [("", ""); N];
+    let (mut rest, mut count) = (file, 0);
+    while let Some((name, text, after)) = entry(rest) {
+        if count == N {
+            panic!("{}", extra)
+        }
+        entries[count] = (name, text);
+        count += 1;
+        rest = after;
+    }
+    entries
+}
+
 /// `texts!` için: anahtarın yazısı. Yoksa derleme `missing` ile durur.
 /// For `texts!`: the text of the key. If it is missing, the build stops with `missing`.
 #[doc(hidden)]
 #[must_use]
-pub const fn find_text(file: &'static str, key: &str, missing: &str) -> &'static str {
-    match lookup(file, key) {
+pub const fn find_text(entries: &[Entry], key: &str, missing: &str) -> &'static str {
+    match lookup(entries, key) {
         Some(text) if !text.is_empty() => text,
         _ => panic!("{}", missing),
     }
@@ -148,8 +178,8 @@ pub const fn find_text(file: &'static str, key: &str, missing: &str) -> &'static
 /// For `with`: the text of the key, or the old one if the file does not have it.
 #[doc(hidden)]
 #[must_use]
-pub const fn text_or(file: &'static str, key: &str, old: &'static str) -> &'static str {
-    match lookup(file, key) {
+pub const fn text_or(entries: &[Entry], key: &str, old: &'static str) -> &'static str {
+    match lookup(entries, key) {
         Some(text) if !text.is_empty() => text,
         _ => old,
     }
@@ -158,43 +188,29 @@ pub const fn text_or(file: &'static str, key: &str, old: &'static str) -> &'stat
 /// `with` için: dosyada bilinmeyen anahtar varsa derleme onun adıyla durur.
 /// For `with`: if the file has an unknown key, the build stops with its name.
 #[doc(hidden)]
-pub const fn check_known(file: &'static str, keys: &[&str]) {
-    let mut rest = file;
-    while let Some((name, _, after)) = entry(rest) {
+pub const fn check_known(entries: &[Entry], keys: &[&str]) {
+    let mut index = 0;
+    while index < entries.len() && !entries[index].0.is_empty() {
         let mut at = 0;
-        while at < keys.len() && !same(name, keys[at]) {
+        while at < keys.len() && !same(entries[index].0, keys[at]) {
             at += 1;
         }
         if at == keys.len() {
-            panic!("{}", name)
+            panic!("{}", entries[index].0)
         }
-        rest = after;
+        index += 1;
     }
 }
 
-const fn lookup(file: &'static str, key: &str) -> Option<&'static str> {
-    let mut rest = file;
-    while let Some((name, text, after)) = entry(rest) {
-        if same(name, key) {
-            return Some(text);
+const fn lookup(entries: &[Entry], key: &str) -> Option<&'static str> {
+    let mut at = 0;
+    while at < entries.len() {
+        if same(entries[at].0, key) {
+            return Some(entries[at].1);
         }
-        rest = after;
+        at += 1;
     }
     None
-}
-
-/// `texts!` için: dosyadaki satır sayısı beklenenden çoksa derleme durur.
-/// For `texts!`: the build stops if the file has more lines than expected.
-#[doc(hidden)]
-pub const fn check_texts(file: &'static str, expected: usize, extra: &str) {
-    let (mut rest, mut count) = (file, 0);
-    while let Some((_, _, after)) = entry(rest) {
-        count += 1;
-        rest = after;
-    }
-    if count > expected {
-        panic!("{}", extra)
-    }
 }
 
 /// İlk yazının anahtarı, kendisi ve dosyanın kalanı. Boş satırı ve açıklamayı atlar.
@@ -307,24 +323,24 @@ mod tests {
 
     const FILE: &str = "# Açıklama = değil\r\n\r\nsave = Kaydet \r\nrate=1 = 100\nempty =\n\
         records = { $count ->\n    [one] { $count } record\n   *[other] { $count } records\n}\nlast = Son\n";
+    const ENTRIES: [Entry; 5] = read_texts(FILE, "");
 
     #[test]
     fn texts_are_read_whatever_the_line_ending() {
-        assert_eq!(find_text(FILE, "save", ""), "Kaydet");
-        assert_eq!(find_text(FILE, "rate", ""), "1 = 100");
-        assert_eq!(find_text(FILE, "last", ""), "Son");
-        check_texts(FILE, 5, "");
+        assert_eq!(find_text(&ENTRIES, "save", ""), "Kaydet");
+        assert_eq!(find_text(&ENTRIES, "rate", ""), "1 = 100");
+        assert_eq!(find_text(&ENTRIES, "last", ""), "Son");
     }
 
     #[test]
     #[should_panic(expected = "title")]
     fn unsupported_syntax_is_refused_by_name() {
-        let _ = find_text("title = { NUMBER($x) }", "title", "");
+        let _ = read_texts::<1>("title = { NUMBER($x) }", "");
     }
 
     #[test]
     fn numbers_choose_the_form_of_the_language() {
-        let records = find_text(FILE, "records", "");
+        let records = find_text(&ENTRIES, "records", "");
         let count = |count| {
             fill(
                 records,
@@ -357,12 +373,12 @@ mod tests {
     #[test]
     #[should_panic(expected = "boş yazı")]
     fn an_empty_text_is_missing() {
-        let _ = find_text(FILE, "empty", "boş yazı");
+        let _ = find_text(&ENTRIES, "empty", "boş yazı");
     }
 
     #[test]
     #[should_panic(expected = "fazla")]
     fn an_extra_line_is_reported() {
-        check_texts(FILE, 4, "fazla");
+        let _ = read_texts::<4>(FILE, "fazla");
     }
 }

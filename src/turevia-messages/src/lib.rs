@@ -13,7 +13,7 @@
 //! );
 //! ```
 
-use turevia_locale::{Date, Locale, Texts, Value, fill};
+use turevia_locale::{Date, DateTime, Locale, Texts, Time, Value, Weekday, fill};
 use turevia_validation::{Code, Error, Limit};
 
 turevia_locale::texts! {
@@ -57,12 +57,34 @@ turevia_locale::texts! {
         /// The date could not be read; `{ $example }` is an example day written the way the
         /// language does.
         invalid_date,
-        /// Tarih erken; `{ $limit }` ilk gündür.
-        /// The date is early; `{ $limit }` is the first day.
+        /// Saat okunamadı; `{ $example }` dilin yazımıyla örnek bir saattir.
+        /// The time could not be read; `{ $example }` is an example time as the language writes it.
+        invalid_time,
+        /// Tarih ve saat okunamadı; `{ $example }` dilin yazımıyla bir örnektir.
+        /// The date and time could not be read; `{ $example }` is an example as the language writes
+        /// it.
+        invalid_date_time,
+        /// Tarih veya saat erken; `{ $limit }` ilk sınırdır.
+        /// The date or time is early; `{ $limit }` is the first limit.
         too_early,
-        /// Tarih geç; `{ $limit }` son gündür.
-        /// The date is late; `{ $limit }` is the last day.
+        /// Tarih veya saat geç; `{ $limit }` son sınırdır.
+        /// The date or time is late; `{ $limit }` is the last limit.
         too_late,
+        /// Renk okunamadı; `{ $example }` örnek bir renktir.
+        /// The color could not be read; `{ $example }` is an example color.
+        invalid_color,
+        /// Az seçim yapıldı; `{ $limit }` en az sayıdır.
+        /// Too few were chosen; `{ $limit }` is the smallest number.
+        too_few,
+        /// Çok seçim yapıldı; `{ $limit }` en çok sayıdır.
+        /// Too many were chosen; `{ $limit }` is the largest number.
+        too_many,
+        /// Dosya büyük; `{ $limit }` en büyük boyuttur.
+        /// The file is large; `{ $limit }` is the largest size.
+        file_too_large,
+        /// Dosyanın türü kabul edilmiyor.
+        /// The kind of the file is not accepted.
+        wrong_file_type,
         /// Örnek e-posta adresi.
         /// Example email address.
         email_example,
@@ -222,10 +244,229 @@ turevia_locale::texts! {
         /// Koyu.
         /// Dark.
         dark,
+        /// Parolayı göster.
+        /// Show password.
+        show_password,
+        /// Parolayı gizle.
+        /// Hide password.
+        hide_password,
+        /// Seçin.
+        /// Choose.
+        choose,
+        /// Tarih seç.
+        /// Choose a date.
+        choose_date,
+        /// Saat seç.
+        /// Choose a time.
+        choose_time,
+        /// Renk seç.
+        /// Choose a color.
+        choose_color,
+        /// Dosya seç.
+        /// Choose files.
+        choose_files,
+        /// Dosyaları buraya bırakabilirsiniz.
+        /// You can drop files here.
+        drop_files,
+        /// Sonuç yok.
+        /// No results.
+        no_results,
+        /// Seçenekler.
+        /// Options.
+        options,
+        /// Seçilenler.
+        /// Chosen.
+        chosen,
+        /// Önceki ay.
+        /// Previous month.
+        previous_month,
+        /// Sonraki ay.
+        /// Next month.
+        next_month,
+        /// Zorunlu.
+        /// Required.
+        required,
+        /// Bekliyor.
+        /// Waiting.
+        waiting,
+        /// Yüklendi.
+        /// Uploaded.
+        uploaded,
+        /// Yüklenemedi.
+        /// Could not be uploaded.
+        failed,
+        /// Boş.
+        /// Empty.
+        empty,
+        /// Adım { $step } / { $count }.
+        /// Step { $step } of { $count }.
+        step,
+        /// Tamamlandı.
+        /// Completed.
+        done,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",
     "ar" = "texts/words/ar.ftl",
+}
+
+turevia_locale::texts! {
+    /// Ay ve gün adları.
+    /// Names of months and days.
+    pub struct CalendarWords {
+        /// Ocak.
+        /// January.
+        january,
+        /// Şubat.
+        /// February.
+        february,
+        /// Mart.
+        /// March.
+        march,
+        /// Nisan.
+        /// April.
+        april,
+        /// Mayıs.
+        /// May.
+        may,
+        /// Haziran.
+        /// June.
+        june,
+        /// Temmuz.
+        /// July.
+        july,
+        /// Ağustos.
+        /// August.
+        august,
+        /// Eylül.
+        /// September.
+        september,
+        /// Ekim.
+        /// October.
+        october,
+        /// Kasım.
+        /// November.
+        november,
+        /// Aralık.
+        /// December.
+        december,
+        /// Pazartesi.
+        /// Monday.
+        monday,
+        /// Salı.
+        /// Tuesday.
+        tuesday,
+        /// Çarşamba.
+        /// Wednesday.
+        wednesday,
+        /// Perşembe.
+        /// Thursday.
+        thursday,
+        /// Cuma.
+        /// Friday.
+        friday,
+        /// Cumartesi.
+        /// Saturday.
+        saturday,
+        /// Pazar.
+        /// Sunday.
+        sunday,
+        /// Pzt.
+        /// Mon.
+        mon,
+        /// Sal.
+        /// Tue.
+        tue,
+        /// Çar.
+        /// Wed.
+        wed,
+        /// Per.
+        /// Thu.
+        thu,
+        /// Cum.
+        /// Fri.
+        fri,
+        /// Cmt.
+        /// Sat.
+        sat,
+        /// Paz.
+        /// Sun.
+        sun,
+    }
+    "tr" = "texts/calendar/tr.ftl",
+    "en" = "texts/calendar/en.ftl",
+    "ar" = "texts/calendar/ar.ftl",
+}
+
+impl CalendarWords {
+    /// Türkçe adlar.
+    /// Turkish names.
+    pub const TURKISH: Self = <Self as Texts>::ALL[0].1;
+    /// İngilizce adlar.
+    /// English names.
+    pub const ENGLISH: Self = <Self as Texts>::ALL[1].1;
+    /// Arapça adlar.
+    /// Arabic names.
+    pub const ARABIC: Self = <Self as Texts>::ALL[2].1;
+
+    /// Ayın adı ve yılı: “Aralık 2026”.
+    /// Name of the month and the year: “December 2026”.
+    #[must_use]
+    pub fn month(&self, date: Date) -> String {
+        let names = [
+            self.january,
+            self.february,
+            self.march,
+            self.april,
+            self.may,
+            self.june,
+            self.july,
+            self.august,
+            self.september,
+            self.october,
+            self.november,
+            self.december,
+        ];
+        format!("{} {}", names[usize::from(date.month() - 1)], date.year())
+    }
+
+    /// Günün adı.
+    /// Name of the day.
+    #[must_use]
+    pub const fn day(&self, day: Weekday) -> &'static str {
+        match day {
+            Weekday::Monday => self.monday,
+            Weekday::Tuesday => self.tuesday,
+            Weekday::Wednesday => self.wednesday,
+            Weekday::Thursday => self.thursday,
+            Weekday::Friday => self.friday,
+            Weekday::Saturday => self.saturday,
+            Weekday::Sunday => self.sunday,
+        }
+    }
+
+    /// Günün kısa adı.
+    /// Short name of the day.
+    #[must_use]
+    pub const fn short_day(&self, day: Weekday) -> &'static str {
+        match day {
+            Weekday::Monday => self.mon,
+            Weekday::Tuesday => self.tue,
+            Weekday::Wednesday => self.wed,
+            Weekday::Thursday => self.thu,
+            Weekday::Friday => self.fri,
+            Weekday::Saturday => self.sat,
+            Weekday::Sunday => self.sun,
+        }
+    }
+
+    /// Takvimde bir günün ekran okuyucuda okunan adı: “25 Aralık 2026, Cuma”.
+    /// The name of a day in the calendar as read by the screen reader: “25 December 2026, Friday”.
+    #[must_use]
+    pub fn full_day(&self, date: Date) -> String {
+        let (month, day) = (self.month(date), self.day(date.weekday()));
+        format!("{} {month}, {day}", date.day())
+    }
 }
 
 impl Words {
@@ -263,6 +504,13 @@ impl Messages {
             Code::TooSmall => self.too_small,
             Code::TooLarge => self.too_large,
             Code::InvalidDate => self.invalid_date,
+            Code::InvalidTime => self.invalid_time,
+            Code::InvalidDateTime => self.invalid_date_time,
+            Code::InvalidColor => self.invalid_color,
+            Code::TooFew => self.too_few,
+            Code::TooMany => self.too_many,
+            Code::FileTooLarge => self.file_too_large,
+            Code::WrongFileType => self.wrong_file_type,
             Code::TooEarly => self.too_early,
             Code::TooLate => self.too_late,
             _ => return None,
@@ -281,6 +529,9 @@ impl Messages {
                 Value::Text(locale.numbers.format(value, decimals))
             }
             Some(Limit::Date(date)) => Value::Text(locale.dates.format(date)),
+            Some(Limit::Time(time)) => Value::Text(locale.times.format(time)),
+            Some(Limit::DateTime(moment)) => Value::Text(locale.format_date_time(moment)),
+            Some(Limit::Bytes(bytes)) => Value::Text(locale.numbers.format_bytes(bytes)),
             _ => Value::Text(String::new()),
         };
         let example = match (error.code, error.limit) {
@@ -290,12 +541,24 @@ impl Messages {
             (Code::InvalidNumber, _) => example_number(locale, 0),
             (Code::InvalidEmail, _) => self.email_example.to_owned(),
             (Code::InvalidPhone, _) => "+90 312 000 00 00".to_owned(),
-            _ => Date::new(2026, 12, 25)
-                .map(|date| locale.dates.format(date))
-                .unwrap_or_default(),
+            (Code::InvalidColor, _) => "#1A2B3C".to_owned(),
+            (code, _) => example_moment(locale, code),
         };
         let values = [("limit", limit), ("example", Value::Text(example))];
         Some(fill(sentence, locale, &values))
+    }
+}
+
+/// Örnek bir gün, saat veya ikisi.
+/// An example day, time or both.
+fn example_moment(locale: &Locale, code: Code) -> String {
+    let (Some(date), Some(time)) = (Date::new(2026, 12, 25), Time::new(14, 30)) else {
+        return String::new();
+    };
+    match code {
+        Code::InvalidTime => locale.times.format(time),
+        Code::InvalidDateTime => locale.format_date_time(DateTime::new(date, time)),
+        _ => locale.dates.format(date),
     }
 }
 
@@ -319,7 +582,10 @@ mod tests {
         for (id, messages) in Messages::ALL {
             for code in Code::ALL {
                 let limit = match code {
-                    Code::TooShort | Code::TooLong => Some(Limit::Length(3)),
+                    Code::TooShort | Code::TooLong | Code::TooFew | Code::TooMany => {
+                        Some(Limit::Length(3))
+                    }
+                    Code::FileTooLarge => Some(Limit::Bytes(5_242_880)),
                     Code::TooSmall | Code::TooLarge => Some(Limit::Number {
                         value: 3,
                         decimals: 0,
@@ -375,6 +641,21 @@ mod tests {
                 .unwrap(),
             "Tarihi 25.12.2026 biçiminde yazın."
         );
+    }
+
+    #[test]
+    fn times_and_sizes_are_written_for_the_locale() {
+        let time = Time::new(9, 0).unwrap();
+        let early = Error::with_limit(Code::TooEarly, Limit::Time(time));
+        let english = |error| Messages::ENGLISH.text(&error, &Locale::ENGLISH).unwrap();
+        assert_eq!(english(early), "Enter 9:00 AM or later.");
+        assert_eq!(
+            english(Error::new(Code::InvalidDateTime)),
+            "Enter the date and time like 12/25/2026 2:30 PM."
+        );
+        let day = Date::new(2026, 12, 25).unwrap();
+        assert_eq!(CalendarWords::TURKISH.full_day(day), "25 Aralık 2026, Cuma");
+        assert_eq!(CalendarWords::ARABIC.month(day), "ديسمبر 2026");
     }
 
     #[test]

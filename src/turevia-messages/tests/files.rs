@@ -4,7 +4,7 @@
 #[test]
 fn every_file_is_valid_fluent() {
     let mut count = 0;
-    for kind in ["messages", "words"] {
+    for kind in ["calendar", "messages", "words"] {
         let folder = format!("{}/texts/{kind}", env!("CARGO_MANIFEST_DIR"));
         for file in std::fs::read_dir(folder).expect("çeviri klasörü") {
             let path = file.expect("dosya").path();
@@ -15,5 +15,5 @@ fn every_file_is_valid_fluent() {
             count += 1;
         }
     }
-    assert_eq!(count, 6);
+    assert_eq!(count, 9);
 }
