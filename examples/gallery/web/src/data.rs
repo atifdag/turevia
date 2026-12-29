@@ -96,7 +96,7 @@ pub fn Customers() -> impl IntoView {
     };
     view! {
         <section class="stack" id="customers" aria-labelledby="customers-title">
-            <h2 id="customers-title">{text(|t: &GalleryTexts| t.customers)}</h2>
+            <h2 id="customers-title" class="tv-hidden">{text(|t: &GalleryTexts| t.customers)}</h2>
             <FilterBar
                 table
                 heading

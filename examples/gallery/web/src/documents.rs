@@ -42,7 +42,7 @@ pub fn Documents() -> impl IntoView {
     view! {
         <Card>
             <section class="stack" id="documents" aria-labelledby="documents-title">
-                <h2 id="documents-title">{text(|t: &GalleryTexts| t.documents)}</h2>
+                <h2 id="documents-title" class="tv-hidden">{text(|t: &GalleryTexts| t.documents)}</h2>
                 <div class="sides">
                     <TreeView
                         label=text(|t: &GalleryTexts| t.documents)

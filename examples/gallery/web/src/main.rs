@@ -9,6 +9,7 @@ mod charts;
 mod data;
 mod documents;
 mod frame;
+mod loads;
 mod office;
 mod outside;
 mod parts;
@@ -36,7 +37,6 @@ const STYLE: &str = "
 .stack { display: grid; gap: calc(var(--tv-gap) * 2); }
 .stack { grid-template-columns: minmax(0, 1fr); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-gap); }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: calc(var(--tv-gap) * 3); align-items: center; }
 .muted { margin: 0; color: var(--tv-muted); }
 .people { inline-size: 100%; border-collapse: collapse; white-space: nowrap; }
 .people td { padding: var(--tv-gap); }

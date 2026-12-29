@@ -121,6 +121,7 @@ let chart = Chart::new(ChartKind::Columns, ColumnKind::Money(Currency::LIRA), ["
 `Board` on iki sütunda duran kutuların yerini, boyunu, kapalı ve gizli olanlarını tutar.
 
 - Taşınan veya boyu değişen kutu istenen yerde durur; ötekiler onun altına iner. Sonra bütün kutular, sıraları değişmeden boş kalan yere doğru yukarı toplanır.
+- Kenarından çekilen kutunun karşı kenarı yerinde kalır.
 - Kutu en küçük boyundan küçülmez, sütunların dışına çıkmaz. Kapalı kutu bir satırdır; açılınca eski boyuna döner.
 - Gizlenen kutu yeniden eklenince en alta gelir.
 - Dar yerde kutular okuma sırasıyla tek sütuna iner; taşımak komşusuyla yer değiştirmektir.

@@ -105,7 +105,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Özet kartı | Değerin adını, kendisini, öncekine göre değişimini ve eğilimini gösterir. Değişimin yönü okla, iyi veya kötü olduğu renkle belli olur; ekran okuyucu “Artış” veya “Azalış” der. |
 | Hesap tablosu | Tuşları, yapıştırması ve kaydı [hesap tablosu davranışına](data.md#hesap-tablosu) uyar. Başında satır numarası durur. Tarih ve saat hücresinde seçici, seçenek hücresinde aranan liste açılır. Değişen hücre renklenir; altta hatanın cümlesi, hücrenin önceki değeri ve kaydedilmemiş satır sayısı görünür. Alttaki düğmeler: düzenle, satırı sil, geri al, değişiklikleri bırak, kaydet. Kaydedilmemiş değişiklik varken sayfadan çıkmadan önce tarayıcı sorar. |
 | Dışa aktarma | Tablonun üst şeridindeki “Dışa aktar” menüsü Excel ve PDF seçeneklerini açar. İçerik [dışa aktarma kurallarına](data.md#dışa-aktarma) uyar. |
-| Pano | Kutu başlığından sürüklenir, sondaki ve alttaki kenarından veya köşesinden boyutlanır; Esc sürüklemeyi geri alır. “…” menüsü aynı işleri klavyeyle yapar ve kutuyu gizler, “Kutu ekle” gizleneni geri getirir. Parmak sayfayı kaydırır, kutuyu taşımaz. Kutudaki grafik kutunun boyuna uzar. |
+| Pano | Kutu başlığından sürüklenir ve imleci izler, bırakılacağı yer görünür. Bütün kenarlarından ve köşelerinden boyutlanır; başlıkta tutma işareti, sondaki alt köşede boyutlandırma işareti durur. Esc sürüklemeyi geri alır. “…” menüsü aynı işleri klavyeyle yapar ve kutuyu gizler, “Kutu ekle” gizleneni geri getirir. Parmak kutuyu yalnız tutma işaretinden taşır ve işaretli köşesinden boyutlandırır, başka yerde sayfayı kaydırır. Kutular tek sütundayken yalnız menü taşır. Kutudaki grafik kutunun boyuna uzar. |
 | Ağaç | Tuşları [ağaç davranışına](data.md#ağaç) uyar. Dalın okuna basmak veya dala çift tıklamak açar ve kapatır. İçeriği yüklenen dalın altında dönen simge görünür. |
 | Konum yolu | Adıma basınca oraya gidilir; bulunulan yer düğme değildir. Sığmayan adımlar “…” menüsündedir. |
 | Bilgi listesi | Etiketleri ve değerleri satır satır gösterir; boş değerin yerinde “Boş” yazar. |
@@ -127,7 +127,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Komut paleti | [Arama kurallarına](shell.md#komut-paleti) uyar. Oklar gezer, Enter çalıştırır, Esc kapatır. Her satırda işin bölümü ve kısayolu yazar. |
 | Menü, ikili düğme, sağ tık menüsü | Tuşları [menü davranışına](shell.md#menü) uyar. Sağ tık menüsü basılan yerde, klavyenin menü tuşuyla öğenin üstünde açılır. İkili düğmenin başı asıl işi yapar, sonundaki ok öteki seçenekleri açar. |
 | Sayfa başlığı | Sayfanın tek büyük başlığıdır; sonunda sayfanın düğmeleri durur. |
-| Sekmeler | Tab bir kez durur, sağ ve sol ok komşu sekmeyi açar, Home ve End başa ve sona gider. Sığmayan sekmeler kendi içinde kayar. |
+| Sekmeler | Uzun sayfayı bölümlere ayırır. Açık sekmenin adı ve çizgisi ana renktedir. Tab bir kez durur, sağ ve sol ok komşu sekmeyi açar, Home ve End başa ve sona gider. Sığmayan sekmeler kendi içinde kayar. |
 | Açılıp kapanan bölüm | Başlığına basınca veya Enter ile açılır. |
 | Panel | [Panel davranışına](shell.md#paneller) uyar. Kenarı sürüklenir; odaktayken oklarla yürür, Enter paneli kapatır. Dar ekranda sayfanın altına iner. |
 | Kişi resmi | Resim yoksa adın baş harflerini yazar. |

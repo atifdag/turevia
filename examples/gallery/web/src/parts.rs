@@ -11,57 +11,24 @@ use turevia::theme::{ButtonKind, Icon, Tone};
 use turevia::validation::Input;
 use turevia::web::*;
 
-/// Tek başına kullanılan parçalar.
-/// The parts that are used alone.
+/// Bütün simgeler.
+/// All icons.
 #[component]
-pub fn Parts() -> impl IntoView {
-    let locale = use_locale();
+pub fn Icons() -> impl IntoView {
     view! {
-        <Buttons />
-        <Feedback />
-                <Card>
-                    <div class="stack">
-                        <h2>{text(|t: &GalleryTexts| t.icons)}</h2>
-                        <div class="row">
-                            {Icon::ALL
-                                .iter()
-                                .map(|icon| view! { <IconView icon=*icon /> })
-                                .collect_view()}
-                        </div>
-                    </div>
-                </Card>
-                <Card>
-                    <div class="stack">
-                        <h2>{text(|t: &GalleryTexts| t.people)}</h2>
-                        <ScrollArea label=text(|t: &GalleryTexts| t.people)>
-                            <table class="people">
-                                <tbody>
-                                    {PEOPLE
-                                        .map(|(name, amount)| {
-                                            view! {
-                                                <tr>
-                                                    <td>
-                                                        <bdi>{name}</bdi>
-                                                    </td>
-                                                    <td>
-                                                        {move || locale.get().numbers.format(amount, 2)}
-                                                    </td>
-                                                </tr>
-                                            }
-                                        })
-                                        .collect_view()}
-                                </tbody>
-                            </table>
-                        </ScrollArea>
-                        <Separator />
-                        <p class="muted">{text(|t: &GalleryTexts| t.about)}</p>
-                    </div>
-                </Card>
+        <Card>
+            <h2 class="tv-hidden">{text(|t: &GalleryTexts| t.icons)}</h2>
+            <div class="row">
+                {Icon::ALL.iter().map(|icon| view! { <IconView icon=*icon /> }).collect_view()}
+            </div>
+        </Card>
     }
 }
 
+/// Düğme türleri, bekletme ve kapalı düğme.
+/// The kinds of buttons, waiting and a disabled button.
 #[component]
-fn Buttons() -> impl IntoView {
+pub fn Buttons() -> impl IntoView {
     let count = RwSignal::new(0_i64);
     let busy = RwSignal::new(false);
     let press = move || count.update(|count| *count += 1);
@@ -69,7 +36,7 @@ fn Buttons() -> impl IntoView {
     view! {
         <Card>
             <div class="stack">
-                <h2>{text(|t: &GalleryTexts| t.buttons)}</h2>
+                <h2 class="tv-hidden">{text(|t: &GalleryTexts| t.buttons)}</h2>
                 <div class="row">
                     <Button
                         label=text(|t: &Words| t.save)
@@ -110,10 +77,10 @@ fn Buttons() -> impl IntoView {
     }
 }
 
-/// Bildirimler, pencereler, ilerleme ve rozetler. Silme ve aktarma taklittir.
-/// Notices, windows, progress and badges. Deleting and exporting are imitated.
+/// Bildirimler, pencereler, rozetler ve boş durum. Silme taklittir.
+/// Notices, windows, badges and the empty state. Deleting is imitated.
 #[component]
-fn Feedback() -> impl IntoView {
+pub fn Feedback() -> impl IntoView {
     let locale = use_locale();
     let notices = use_notices();
     let say = move |pick: fn(&GalleryTexts) -> &'static str| {
@@ -145,7 +112,7 @@ fn Feedback() -> impl IntoView {
     view! {
         <Card>
             <div class="stack" id="feedback">
-                <h2>{text(|t: &GalleryTexts| t.feedback)}</h2>
+                <h2 class="tv-hidden">{text(|t: &GalleryTexts| t.feedback)}</h2>
                 <Alert text=text(|t: &GalleryTexts| t.offline)>
                     <Button label=text(|t: &Words| t.retry) on_press=|| () />
                 </Alert>
@@ -186,25 +153,17 @@ fn Feedback() -> impl IntoView {
                     <Badge label=text(|t: &GalleryTexts| t.late) tone=Tone::Danger />
                     <Badge label=text(|t: &GalleryTexts| t.draft) />
                 </div>
-                <div class="pair">
-                    <div class="stack">
-                        <Progress label=text(|t: &GalleryTexts| t.exporting) value=Some(40) />
-                        <Progress label=text(|t: &GalleryTexts| t.connecting) />
-                        <Loading />
-                        <Skeleton />
-                    </div>
-                    <EmptyState
-                        icon=Icon::File
-                        title=text(|t: &GalleryTexts| t.no_messages)
-                        text=text(|t: &GalleryTexts| t.no_messages_help)
-                    >
-                        <Button
-                            label=text(|t: &Words| t.refresh)
-                            icon=Icon::Refresh
-                            on_press=move || unread.set(120)
-                        />
-                    </EmptyState>
-                </div>
+                <EmptyState
+                    icon=Icon::File
+                    title=text(|t: &GalleryTexts| t.no_messages)
+                    text=text(|t: &GalleryTexts| t.no_messages_help)
+                >
+                    <Button
+                        label=text(|t: &Words| t.refresh)
+                        icon=Icon::Refresh
+                        on_press=move || unread.set(120)
+                    />
+                </EmptyState>
                 <Confirm
                     open=asking
                     title=text(|t: &GalleryTexts| t.delete_title)
@@ -250,10 +209,11 @@ fn Feedback() -> impl IntoView {
     }
 }
 
-/// Kişi kartları ve kayan kartlar.
-/// The person cards and the sliding cards.
+/// Kişi kartları, kayan kartlar ve kaydırma alanındaki liste.
+/// The person cards, the sliding cards and the list in a scroll area.
 #[component]
 pub fn PeopleParts() -> impl IntoView {
+    let locale = use_locale();
     let slide = |at: usize| {
         let texts = [
             |t: &GalleryTexts| t.feature_form,
@@ -290,5 +250,32 @@ pub fn PeopleParts() -> impl IntoView {
                 <Carousel label=text(|t: &GalleryTexts| t.cards_slide) count=3 slide />
             </div>
         </div>
+        <Card>
+            <div class="stack">
+                <h2>{text(|t: &GalleryTexts| t.people)}</h2>
+                <ScrollArea label=text(|t: &GalleryTexts| t.people)>
+                    <table class="people">
+                        <tbody>
+                            {PEOPLE
+                                .map(|(name, amount)| {
+                                    view! {
+                                        <tr>
+                                            <td>
+                                                <bdi>{name}</bdi>
+                                            </td>
+                                            <td>
+                                                {move || locale.get().numbers.format(amount, 2)}
+                                            </td>
+                                        </tr>
+                                    }
+                                })
+                                .collect_view()}
+                        </tbody>
+                    </table>
+                </ScrollArea>
+                <Separator />
+                <p class="muted">{text(|t: &GalleryTexts| t.about)}</p>
+            </div>
+        </Card>
     }
 }

@@ -194,6 +194,7 @@ fn Overview() -> impl IntoView {
 - `Tile::new` takes the name, the column, the row, the width and the height of the box. The board has twelve columns.
 - `least` is the smallest size of the box. A box given `hidden` appears when the user chooses it with “Add box”.
 - If you give `remember`, the layout is kept in the browser. To keep it yourself, use `Board::layout` and `Board::set_layout`.
+- Boxes are moved by their title and resized by their edges and corners. Put a chart that should not move into a `Card`, not on the board.
 - On a narrow screen the boxes go below each other.
 
 ## Sheet

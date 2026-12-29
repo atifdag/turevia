@@ -37,7 +37,7 @@ pub fn Charts() -> impl IntoView {
     let all = all.collect_view();
     view! {
         <section class="stack" id="charts" aria-labelledby="charts-title">
-            <h2 id="charts-title">{text(|t: &GalleryTexts| t.charts)}</h2>
+            <h2 id="charts-title" class="tv-hidden">{text(|t: &GalleryTexts| t.charts)}</h2>
             <div class="tiles">{cards}</div>
             <div class="tiles wide">{all}</div>
         </section>

@@ -41,7 +41,7 @@ pub fn Overview() -> impl IntoView {
     };
     view! {
         <section class="stack" id="board" aria-labelledby="board-title">
-            <h2 id="board-title">{text(|t: &GalleryTexts| t.board)}</h2>
+            <h2 id="board-title" class="tv-hidden">{text(|t: &GalleryTexts| t.board)}</h2>
             <BoardView
                 label=text(|t: &GalleryTexts| t.board)
                 board

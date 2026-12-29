@@ -245,6 +245,7 @@ test.describe("notlar", () => {
 for (const lang of ["tr", "ar"]) {
   test(`kayan kartlar düğmeyle ve noktayla gezilir, sonda durur: ${lang}`, async ({ page }) => {
     await at(page, "parts", `lang=${lang}`);
+    await page.locator("#parts-3").click();
     const slides = page.locator(".tv-slide");
     const [back, next] = [page.locator(".tv-slides-foot .tv-button").first(), page.locator(".tv-slides-foot .tv-button").last()];
     await slides.first().scrollIntoViewIfNeeded();

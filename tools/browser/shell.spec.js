@@ -82,6 +82,7 @@ test.describe("çerçeve", () => {
 
   test("panel kenarından ve klavyeyle boyutlanır, çok daralınca kapanır", async ({ page }) => {
     await at(page, "frame");
+    await page.locator("#frame-1").click();
     const panel = page.getByRole("region", { name: "Ayrıntılar" });
     const edge = panel.getByRole("separator");
     await edge.focus();
@@ -110,6 +111,51 @@ test.describe("çerçeve", () => {
     await expect(panel).toContainText("0.1.0");
     await panel.getByText("Turevia, MIT").click();
     await expect(panel.locator("pre")).toBeVisible();
+  });
+});
+
+test.describe("yavaş bağlantı", () => {
+  const speed = (page, name) => page.getByRole("radio", { name }).check();
+
+  test("ilk açılışta taslak, sonra eski satırlar görünür; hata yeniden denenir", async ({ page }) => {
+    await at(page, "loads");
+    const rows = page.locator("tbody tr:not(.tv-table-empty)");
+    await expect(page.locator(".tv-table-empty .tv-skeleton")).toBeVisible();
+    await expect(rows).toHaveCount(10, { timeout: 8000 });
+    await speed(page, "Kopuk");
+    await page.locator("main").getByRole("button", { name: "Yenile" }).click();
+    await expect(page.getByRole("alert")).toContainText("Sunucudan yanıt alınamadı");
+    await expect(rows).toHaveCount(10);
+    await speed(page, "Hızlı");
+    await page.getByRole("button", { name: "Yeniden dene" }).click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("sayfanın gelen bölümü ötekini beklemez", async ({ page }) => {
+    await at(page, "loads");
+    await page.locator("#loads-1").click();
+    await expect(page.getByText("Müşteri bilgileri getiriliyor")).toBeVisible();
+    await expect(page.locator(".tv-details")).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText("Son işlemler getiriliyor")).toBeVisible();
+    await expect(page.getByText("Sipariş onaylandı")).toBeVisible({ timeout: 8000 });
+  });
+
+  test("bağlantı kopunca rapor yarıda durur, denenince kaldığı yerden sürer", async ({ page }) => {
+    await at(page, "loads");
+    await speed(page, "Kopuk");
+    await page.locator("#loads-2").click();
+    const report = page.locator("#report");
+    await report.getByRole("button", { name: "Raporu hazırla" }).click();
+    await expect(report).toContainText("120 müşteriden 60 yazıldı", { timeout: 9000 });
+    await expect(report.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "50");
+    await report.getByRole("button", { name: "Yeniden dene" }).click();
+    await expect(page.locator(".tv-notices")).toContainText("Rapor hazır", { timeout: 9000 });
+
+    await page.locator("#connection").getByRole("button", { name: "Bağlan", exact: true }).click();
+    const line = page.getByRole("progressbar", { name: "Sunucuya bağlanılıyor" });
+    await expect(line).not.toHaveAttribute("aria-valuenow");
+    await expect(page.locator(".tv-notices")).toContainText("Sunucuya bağlanıldı", { timeout: 8000 });
+    await expect(line).toHaveCount(0);
   });
 });
 

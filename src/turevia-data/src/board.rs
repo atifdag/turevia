@@ -110,6 +110,49 @@ impl Tile {
     }
 }
 
+/// Kutunun tutulan kenarları; komşu iki kenar köşedir.
+/// The held edges of a box; two neighboring edges make a corner.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct TileEdges {
+    /// Baştaki kenar; Türkçede sol.
+    /// The start edge; the left one in English.
+    pub start: bool,
+    /// Sondaki kenar; Türkçede sağ.
+    /// The end edge; the right one in English.
+    pub end: bool,
+    /// Üst kenar.
+    /// The top edge.
+    pub top: bool,
+    /// Alt kenar.
+    /// The bottom edge.
+    pub bottom: bool,
+}
+
+impl TileEdges {
+    /// Dört kenar ve dört köşe.
+    /// The four edges and the four corners.
+    pub const ALL: [Self; 8] = {
+        const fn edges(start: bool, end: bool, top: bool, bottom: bool) -> TileEdges {
+            TileEdges {
+                start,
+                end,
+                top,
+                bottom,
+            }
+        }
+        [
+            edges(true, false, false, false),
+            edges(false, true, false, false),
+            edges(false, false, true, false),
+            edges(false, false, false, true),
+            edges(true, false, true, false),
+            edges(false, true, true, false),
+            edges(true, false, false, true),
+            edges(false, true, false, true),
+        ]
+    };
+}
+
 /// Kutuya menüden verilen iş.
 /// The work given to a box from its menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -205,6 +248,45 @@ impl Board {
                 tile.height = height;
             }
         });
+    }
+
+    /// Kutuyu tutulan kenarlarından çeker; `by` sütun ve satırdır, sona ve aşağı doğru artar. Karşı
+    /// kenar yerinde kalır. Kapalı kutunun boyu değişmez.
+    /// Pulls a box from the held edges; `by` is in columns and rows and grows to the end and
+    /// downwards. The opposite edge stays in place. The height of a folded box does not change.
+    pub fn stretch(&mut self, id: &str, edges: TileEdges, by: (i32, i32)) {
+        let pull = |from: u16, by: i32, least: u16, most: u16| {
+            let place = i32::from(from).saturating_add(by);
+            let place = place.min(i32::from(most)).max(i32::from(least));
+            u16::try_from(place).unwrap_or(least)
+        };
+        self.change(id, |tile| {
+            let (end, bottom) = (tile.x + tile.width, tile.y + tile.height);
+            if edges.start {
+                tile.x = pull(tile.x, by.0, 0, end - tile.least.0);
+                tile.width = end - tile.x;
+            } else if edges.end {
+                tile.width = pull(end, by.0, tile.x + tile.least.0, BOARD_COLUMNS) - tile.x;
+            }
+            if tile.folded {
+                return;
+            }
+            if edges.top {
+                tile.y = pull(tile.y, by.1, 0, bottom - tile.least.1);
+                tile.height = bottom - tile.y;
+            } else if edges.bottom {
+                let most = tile.y.saturating_add(TALLEST);
+                tile.height = pull(bottom, by.1, tile.y + tile.least.1, most) - tile.y;
+            }
+        });
+    }
+
+    /// Panonun satır sayısı.
+    /// The number of rows of the board.
+    #[must_use]
+    pub fn rows(&self) -> u16 {
+        let shown = self.tiles.iter().filter(|tile| !tile.hidden);
+        shown.map(Tile::bottom).max().unwrap_or(0)
     }
 
     /// Kutunun yalnız başlığını bırakır veya yeniden açar.
@@ -432,6 +514,28 @@ mod tests {
         assert_eq!(board.tile("b").unwrap().size(), (2, 2));
         board.fold("c");
         assert_eq!(board.tile("c").unwrap().size(), (12, 1));
+    }
+
+    #[test]
+    fn a_pulled_edge_moves_and_the_opposite_one_stays() {
+        let pull = |id: &str, edges: TileEdges, by| {
+            let mut board = board();
+            board.stretch(id, edges, by);
+            let tile = board.tile(id).unwrap().clone();
+            (tile.place(), tile.size())
+        };
+        let [start, end, top, bottom] = [0, 1, 2, 3].map(|at| TileEdges::ALL[at]);
+        assert_eq!(pull("b", start, (-2, 5)), ((4, 0), (8, 3)));
+        assert_eq!(pull("b", start, (9, 0)), ((10, 0), (2, 3)));
+        assert_eq!(pull("b", start, (-99, 0)), ((0, 0), (12, 3)));
+        assert_eq!(pull("a", end, (2, 0)), ((0, 0), (8, 3)));
+        assert_eq!(pull("a", end, (-99, 0)), ((0, 0), (2, 3)));
+        assert_eq!(pull("b", end, (5, 0)), ((6, 0), (6, 3)));
+        // Çekilen kutu ötekileri aşağı iter, sonra yukarı toplanır.
+        // The pulled box pushes the others down, then gathers upwards.
+        assert_eq!(pull("c", top, (0, -2)), ((0, 0), (12, 6)));
+        assert_eq!(pull("a", bottom, (0, 4)), ((0, 0), (6, 7)));
+        assert_eq!(pull("a", TileEdges::ALL[7], (1, -9)), ((0, 0), (7, 2)));
     }
 
     #[test]

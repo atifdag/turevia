@@ -147,6 +147,7 @@ test.describe("tablo", () => {
 test.describe("grafik", () => {
   test("ok tuşlarıyla ve fareyle okunur, tablo olarak gösterilir", async ({ page }) => {
     await open(page, "/hydrate/?page=overview&lang=tr");
+    await page.locator("#overview-1").click();
     const sales = page.locator("#charts").getByRole("slider", { name: "Satışlar" });
     // Sütunlar aynı çizgiden yukarı çıkar; büyük değerin sütunu daha uzundur.
     // The columns rise from the same line and the bigger value has the longer one.
@@ -181,6 +182,7 @@ test.describe("grafik", () => {
 
   test("sağdan sola dilde baştan sona gider", async ({ page }) => {
     await open(page, "/hydrate/?page=overview&lang=ar");
+    await page.locator("#overview-1").click();
     const sales = page.locator("#charts").getByRole("slider", { name: "المبيعات" });
     await sales.focus();
     const first = await sales.locator(".tv-band.tv-active").boundingBox();
@@ -194,6 +196,7 @@ test.describe("grafik", () => {
 test.describe("ağaç", () => {
   test("oklarla açılır ve gezilir, yolu seçimle değişir, dal açılınca yüklenir", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
+    await page.locator("#data-2").click();
     const tree = page.getByRole("tree", { name: "Belgeler" });
     const path = page.getByRole("navigation", { name: "Konum" });
     await expect(path).toContainText(/Arşiv\s*2026\s*Aralık\s*Fatura-1042\.pdf/);
@@ -217,6 +220,7 @@ test.describe("ağaç", () => {
   test("dar yerde yolun ortası menüye girer", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await open(page, "/hydrate/?page=data&lang=tr");
+    await page.locator("#data-2").click();
     const path = page.getByRole("navigation", { name: "Konum" });
     await expect(path.locator("strong")).toHaveText("Fatura-1042.pdf");
     await path.getByRole("button", { name: "Ara adımlar" }).press("Enter");
@@ -230,6 +234,7 @@ test.describe("pano", () => {
   const box = (one) => one.evaluate((one) => one.style.cssText.replaceAll(" ", ""));
 
   test("kutu fareyle taşınır ve boyutlanır, yeri saklanır", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page, "/hydrate/?page=overview&lang=tr");
     const sales = tile(page, "sales");
     await sales.scrollIntoViewIfNeeded();
@@ -238,19 +243,41 @@ test.describe("pano", () => {
       const { x: left, y: top, width, height } = await from.boundingBox();
       await page.mouse.move(left + width / 2, top + height / 2);
       await page.mouse.down();
-      await page.mouse.move(left + width / 2 + x, top + height / 2 + y, { steps: 6 });
+      const end = [left + width / 2 + x, top + height / 2 + y];
+      await page.mouse.move(...end, { steps: 6 });
+      return end;
     };
     const { width } = await sales.boundingBox();
-    await drag(sales.locator("h3"), width, 0);
-    await expect.poll(() => box(sales)).not.toBe(before);
+    // Başlık kutunun üstünde boydan boya durur, içi onun altındadır.
+    // The title runs across the top of the tile and the inside is below it.
+    const [head, body] = await Promise.all([".tv-tile-head", ".tv-tile-body"].map((one) => sales.locator(one).boundingBox()));
+    expect(head.width).toBeGreaterThan(width - 4);
+    expect(body.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
+    const [left, top] = await drag(sales.locator("h3"), width, 0);
+    await expect(page.locator(".tv-tile-target")).toBeVisible();
+    // Kutu bir sütuna oturmayı beklemez, imleçle birlikte gider.
+    // The box does not wait to sit in a column, it goes with the pointer.
+    const held = await sales.locator("h3").boundingBox();
+    await page.mouse.move(left + 7, top);
+    const moved = await sales.locator("h3").boundingBox();
+    expect(Math.abs(moved.x - held.x - 7)).toBeLessThan(1);
     await page.keyboard.press("Escape");
     await expect.poll(() => box(sales)).toBe(before);
     await page.mouse.up();
     await drag(sales.locator("h3"), width, 0);
     await page.mouse.up();
     await expect.poll(() => box(sales)).toContain("--x:6;--y:1");
-    await drag(sales.locator(".tv-tile-corner"), -width / 3, 0);
+    await drag(sales.locator(".tv-tile-edge.tv-to-end.tv-to-bottom"), -width / 3, 0);
     await page.mouse.up();
+    expect(await box(sales)).toContain("--x:6;--y:1");
+    // Baştaki kenar çekilince karşı kenar yerinde kalır.
+    // When the start edge is pulled, the opposite edge stays in place.
+    const old = await sales.boundingBox();
+    await drag(sales.locator(".tv-tile-edge.tv-to-start:not(.tv-to-top, .tv-to-bottom)"), -width / 3, 0);
+    await page.mouse.up();
+    const wider = await sales.boundingBox();
+    expect(wider.x).toBeLessThan(old.x - 50);
+    expect(Math.abs(wider.x + wider.width - old.x - old.width)).toBeLessThan(2);
     const after = await box(sales);
     expect(after).not.toContain("--wide:7");
     await open(page, "/hydrate/?page=overview&lang=tr");
@@ -296,6 +323,7 @@ test.describe("pano", () => {
 test.describe("hesap tablosu", () => {
   const start = async (page, lang = "tr") => {
     await open(page, `/hydrate/?page=data&lang=${lang}`);
+    await page.locator("#data-1").click();
     const sheet = page.locator("#prices .tv-sheet");
     const cell = (row, column) => sheet.locator("tbody tr").nth(row).getByRole("gridcell").nth(column);
     return { sheet, cell, grid: sheet.getByRole("grid") };
@@ -336,6 +364,18 @@ test.describe("hesap tablosu", () => {
     await cell(1, 0).click();
     await expect(cell(0, 1)).toHaveAttribute("aria-invalid", "true");
     await expect(sheet.getByRole("status")).toContainText("Fiyat, 1: Sayıyı");
+  });
+
+  test("yarım kalan değişiklik sekme değişince durur", async ({ page }) => {
+    const { cell } = await start(page);
+    await cell(0, 1).click();
+    await page.keyboard.type("99");
+    await page.keyboard.press("Enter");
+    await page.locator("#data-1").press("ArrowLeft");
+    await expect(page.locator("#data-0")).toHaveAttribute("aria-selected", "true");
+    await expect(cell(0, 1)).toBeHidden();
+    await page.keyboard.press("ArrowRight");
+    await expect(cell(0, 1)).toHaveText("₺99,00");
   });
 
   test("boş satır kayıt olur, hatalıyken kaydetmez, düzelince kaydeder", async ({ page }) => {
@@ -443,6 +483,7 @@ test.describe("dışa aktarma", () => {
   test("PDF için yalnız rapor yazdırılır, sonra sayfa eski hâline döner", async ({ page }) => {
     await page.addInitScript(() => { window.print = () => { window.printed = document.title; }; });
     await open(page, "/hydrate/?page=data&lang=tr");
+    await page.locator("#data-1").click();
     const title = await page.title();
     const prices = page.locator("#prices");
     await prices.getByRole("button", { name: "Dışa aktar" }).press("Enter");

@@ -157,7 +157,7 @@ fn Calendar() -> impl IntoView {
 }
 
 #[component]
-fn Stream() -> impl IntoView {
+pub fn Stream() -> impl IntoView {
     let locale = use_locale();
     let records = Signal::derive(move || {
         let texts = GalleryTexts::of(&locale.get());

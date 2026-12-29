@@ -6,7 +6,7 @@ import { expect, focused, language, open, pressed, root, test } from "./page.js"
 // Örnek uygulamanın bütün sayfaları.
 // All pages of the example app.
 const PAGES = [
-  "overview", "parts", "form", "data", "frame", "work", "chat", "mail", "notes", "settings", "welcome", "sign-in", "sign-up", "reset", "splash",
+  "overview", "parts", "form", "data", "frame", "loads", "work", "chat", "mail", "notes", "settings", "welcome", "sign-in", "sign-up", "reset", "splash",
 ];
 
 const box = (page, name) => page.locator(`#job-${name}`);
@@ -247,10 +247,14 @@ test.describe("form", () => {
 test.describe("geri bildirim", () => {
   const feedback = (page) => page.locator("#feedback");
   const press = (page, name) => feedback(page).getByRole("button", { name, exact: true }).click();
+  const show = async (page) => {
+    await open(page, "/hydrate/?page=parts&lang=tr");
+    await page.locator("#parts-1").click();
+  };
   const shown = (page) => page.locator(".tv-notice");
 
   test("onay sorulur, iş sürerken kapanmaz, sonucu geri alınabilir", async ({ page }) => {
-    await open(page, "/hydrate/?page=parts&lang=tr");
+    await show(page);
     const window = page.getByRole("dialog", { name: "Ada Brook silinsin mi?" });
     await press(page, "Sil");
     await expect(window.getByRole("button", { name: "Vazgeç" })).toBeFocused();
@@ -266,7 +270,7 @@ test.describe("geri bildirim", () => {
   });
 
   test("pencere odağı ilk alana koyar, içinde tutar ve kapanınca geri verir", async ({ page }) => {
-    await open(page, "/hydrate/?page=parts&lang=tr");
+    await show(page);
     const opener = feedback(page).getByRole("button", { name: "Kişiyi düzenle" });
     await opener.press("Enter");
     await expect(page.locator("#edit-name")).toBeFocused();
@@ -282,7 +286,7 @@ test.describe("geri bildirim", () => {
     // numaraları verir.
     // The time is really waited for: the artificial clock of the tests gives timer numbers too big
     // for the page to cancel.
-    await open(page, "/hydrate/?page=parts&lang=tr");
+    await show(page);
     await press(page, "Hata");
     await press(page, "Bilgi");
     await expect(shown(page)).toHaveCount(2);
@@ -297,7 +301,7 @@ test.describe("geri bildirim", () => {
   });
 
   test("sayı sıfırken görünmez, çoksa kısalır, tam adı okunur", async ({ page }) => {
-    await open(page, "/hydrate/?page=parts&lang=tr");
+    await show(page);
     const count = page.locator(".tv-count-badge");
     await expect(count).toHaveText("3");
     await expect(page.locator(".tv-corner")).toContainText("3 okunmamış ileti");
@@ -464,7 +468,12 @@ test.describe("dar ekranda", () => {
   for (const [lang, name] of ["tr", "ar"].flatMap((lang) => PAGES.map((name) => [lang, name]))) {
     test(`iki kat yazıda sayfa yana kaymaz: ${name} ${lang}`, async ({ page }) => {
       await open(page, `/hydrate/?page=${name}&lang=${lang}&theme=autumn`);
-      for (const size of ["100%", "200%"]) {
+      // Sayfanın her sekmesine ayrı bakılır.
+      // Every tab of the page is looked at separately.
+      const count = await page.locator(`[role=tab][id^="${name}-"]`).count();
+      const tabs = count ? [...Array(count).keys()] : [null];
+      for (const [tab, size] of tabs.flatMap((tab) => ["100%", "200%"].map((size) => [tab, size]))) {
+        if (tab !== null) await page.locator(`#${name}-${tab}`).click();
         const cut = await page.evaluate((size) => {
           document.documentElement.style.fontSize = size;
           const all = document.querySelectorAll(".tv-button, .tv-segment, .tv-check, .tv-steps li, .tv-place, .tv-tab");
@@ -472,7 +481,7 @@ test.describe("dar ekranda", () => {
           const page = document.documentElement.scrollWidth > innerWidth ? ["sayfa"] : [];
           return [...page, ...cut.map((one) => one.textContent)];
         }, size);
-        expect(cut, size).toEqual([]);
+        expect(cut, `${size} ${tab ?? ""}`).toEqual([]);
       }
     });
   }

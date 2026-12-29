@@ -37,7 +37,7 @@ pub fn Prices() -> impl IntoView {
     };
     view! {
         <section class="stack" id="prices" aria-labelledby="prices-title">
-            <h2 id="prices-title">{text(|t: &GalleryTexts| t.prices)}</h2>
+            <h2 id="prices-title" class="tv-hidden">{text(|t: &GalleryTexts| t.prices)}</h2>
             <SheetView
                 label=text(|t: &GalleryTexts| t.prices)
                 sheet

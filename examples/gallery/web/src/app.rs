@@ -11,7 +11,9 @@ use turevia::web::{
     SettingRow, SettingsCard, Tabs, text, use_locale, use_notices,
 };
 
-use crate::{board, charts, data, documents, frame, office, outside, parts, prices, sample, work};
+use crate::{
+    board, charts, data, documents, frame, loads, office, outside, parts, prices, sample, work,
+};
 
 /// Uygulamanın sayfaları; ilki adres boşken açılır.
 /// The pages of the app; the first one opens when the address is empty.
@@ -32,6 +34,9 @@ pub enum Page {
     /// Menüler, sekmeler ve paneller.
     /// Menus, tabs and panels.
     Frame,
+    /// Yavaş ve kopuk bağlantıda görünenler.
+    /// What is seen on a slow or lost connection.
+    Loads,
     /// İş panosu, takvim ve akış.
     /// The task board, the calendar and the timeline.
     Work,
@@ -65,12 +70,13 @@ pub enum Page {
 }
 
 impl Page {
-    const ALL: [Self; 15] = [
+    const ALL: [Self; 16] = [
         Self::Overview,
         Self::Parts,
         Self::Form,
         Self::Data,
         Self::Frame,
+        Self::Loads,
         Self::Work,
         Self::Chat,
         Self::Mail,
@@ -90,6 +96,7 @@ impl Page {
             Self::Form => "form",
             Self::Data => "data",
             Self::Frame => "frame",
+            Self::Loads => "loads",
             Self::Work => "work",
             Self::Chat => "chat",
             Self::Mail => "mail",
@@ -117,6 +124,7 @@ impl Page {
             Self::Form => texts.form,
             Self::Data => texts.data,
             Self::Frame => texts.frame,
+            Self::Loads => texts.loads,
             Self::Work => texts.work,
             Self::Chat => texts.chat,
             Self::Mail => texts.mail,
@@ -223,7 +231,13 @@ pub fn App(
     };
     let items = Signal::derive(move || {
         let texts = GalleryTexts::of(&choices.get().locale);
-        let parts = [Page::Parts, Page::Form, Page::Data, Page::Frame];
+        let parts = [
+            Page::Parts,
+            Page::Form,
+            Page::Data,
+            Page::Frame,
+            Page::Loads,
+        ];
         let screens = [
             Page::Work,
             Page::Chat,
@@ -299,29 +313,51 @@ pub fn App(
         }
     };
     let inside = move || match page.get() {
-        Page::Parts => view! {
-            <parts::Parts />
-            <parts::PeopleParts />
-        }
-        .into_any(),
+        Page::Parts => tabbed(
+            "parts",
+            |t| t.parts,
+            vec![
+                (|t| t.buttons, view! { <parts::Buttons /> }.into_any()),
+                (|t| t.feedback, view! { <parts::Feedback /> }.into_any()),
+                (|t| t.icons, view! { <parts::Icons /> }.into_any()),
+                (|t| t.people, view! { <parts::PeopleParts /> }.into_any()),
+            ],
+        ),
         Page::Form => view! { <sample::SampleForm /> }.into_any(),
-        Page::Data => view! {
-            <data::Customers />
-            <prices::Prices />
-            <documents::Documents />
-        }
-        .into_any(),
-        Page::Frame => view! { <frame::FrameParts /> }.into_any(),
+        Page::Data => tabbed(
+            "data",
+            |t| t.data,
+            vec![
+                (|t| t.customers, view! { <data::Customers /> }.into_any()),
+                (|t| t.prices, view! { <prices::Prices /> }.into_any()),
+                (
+                    |t| t.documents,
+                    view! { <documents::Documents /> }.into_any(),
+                ),
+            ],
+        ),
+        Page::Frame => tabbed(
+            "frame",
+            |t| t.frame,
+            vec![
+                (|t| t.menus, view! { <frame::Menus /> }.into_any()),
+                (|t| t.panels, view! { <frame::Panels /> }.into_any()),
+            ],
+        ),
+        Page::Loads => view! { <loads::Loads /> }.into_any(),
         Page::Work => view! { <work::Work /> }.into_any(),
         Page::Chat => view! { <office::Chats /> }.into_any(),
         Page::Mail => view! { <office::Mails /> }.into_any(),
         Page::Notes => view! { <office::Notes /> }.into_any(),
         Page::Settings => view! { <Settings choices change /> }.into_any(),
-        _ => view! {
-            <charts::Charts />
-            <board::Overview />
-        }
-        .into_any(),
+        _ => tabbed(
+            "overview",
+            |t| t.board,
+            vec![
+                (|t| t.board_tab, view! { <board::Overview /> }.into_any()),
+                (|t| t.charts, view! { <charts::Charts /> }.into_any()),
+            ],
+        ),
     };
     let title = Signal::derive(move || {
         let locale = locale.get();
@@ -463,4 +499,35 @@ fn Settings(choices: RwSignal<Choices>, change: Change) -> impl IntoView {
             }}
         </Tabs>
     }
+}
+
+type Name = fn(&GalleryTexts) -> &'static str;
+
+/// Bölümleri sekmelere ayrılmış sayfa. Öteki sekmeler sayfada gizli kalır; yarım kalan değişiklik
+/// ve seçim, sekme değişince kaybolmaz.
+/// A page whose parts are divided into tabs. The other tabs stay hidden on the page; a half-done
+/// change and a selection are not lost when the tab changes.
+fn tabbed(id: &'static str, label: Name, parts: Vec<(Name, AnyView)>) -> AnyView {
+    let locale = use_locale();
+    let tab = RwSignal::new(0_usize);
+    let (names, parts): (Vec<_>, Vec<_>) = parts.into_iter().unzip();
+    let options = Signal::derive(move || {
+        let texts = GalleryTexts::of(&locale.get());
+        let names = names.iter().map(|name| name(texts).to_owned());
+        names.enumerate().collect::<Vec<_>>()
+    });
+    let part = |(index, inside): (usize, AnyView)| {
+        view! {
+            <div class="stack" hidden=move || tab.get() != index>
+                {inside}
+            </div>
+        }
+    };
+    let parts = parts.into_iter().enumerate().map(part).collect_view();
+    view! {
+        <Tabs id label=text(label) options selected=tab on_select=move |index| tab.set(index)>
+            {parts}
+        </Tabs>
+    }
+    .into_any()
 }

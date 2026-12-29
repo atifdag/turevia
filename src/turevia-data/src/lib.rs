@@ -27,7 +27,7 @@ mod summary;
 mod table;
 mod tree;
 
-pub use board::{BOARD_COLUMNS, Board, Tile, TileStep};
+pub use board::{BOARD_COLUMNS, Board, Tile, TileEdges, TileStep};
 pub use cell::{Cell, Row};
 pub use chart::{Bar, Chart, ChartKind, Entry, MOST_SERIES, Run, Series, Slice, Tick};
 pub use column::{Column, ColumnKind};

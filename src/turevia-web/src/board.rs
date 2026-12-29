@@ -1,7 +1,9 @@
+use std::fmt::Write;
+
 use leptos::ev::PointerEvent;
 use leptos::html::Div;
 use leptos::prelude::*;
-use turevia_data::{BOARD_COLUMNS, Board, TileStep};
+use turevia_data::{BOARD_COLUMNS, Board, TileEdges, TileStep};
 use turevia_locale::{Direction, fill};
 use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon};
@@ -11,22 +13,29 @@ use crate::keep::keep;
 use crate::popup::focus_first;
 use crate::{IconView, PopupButton, text, use_locale};
 
-/// Fareyle tutulan kutu: tutulduğu yer ve o andaki pano.
-/// The box held with the mouse: where it was grabbed and the board at that moment.
+/// Tutulan kutu: tutulduğu yer, o andaki pano ve kutunun yeni yerinden kaç piksel uzakta durduğu.
+/// The box being held: where it was grabbed, the board at that moment and how many pixels the box is
+/// away from its new place.
 #[derive(Clone)]
 struct Held {
     id: String,
     from: (f64, f64),
     board: Board,
     grip: Grip,
+    shift: (f64, f64),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Grip {
     Title,
-    /// Sondaki kenar, alt kenar veya köşe: eni ve boyu değişir mi?
-    /// The end edge, the bottom edge or the corner: do the width and the height change?
-    Edge(bool, bool),
+    Edges(TileEdges),
+}
+
+/// Kutunun panodaki yeri ve boyu, stil olarak.
+/// The place and the size of a box on the board, as a style.
+fn place_style(tile: &turevia_data::Tile) -> String {
+    let ((x, y), (width, height)) = (tile.place(), tile.size());
+    format!("--x:{};--y:{};--wide:{width};--tall:{height}", x + 1, y + 1)
 }
 
 /// Kutuları taşınan, boyu değişen, kapanan ve gizlenen özet panosu. Dar yerde kutular alt alta
@@ -112,6 +121,16 @@ pub fn BoardView(
         let rows = hidden.get().into_iter().map(row).collect_view();
         view! { <div class="tv-options">{rows}</div> }
     };
+    // Kutunun bırakılacağı yer.
+    // The place where the box will be dropped.
+    let target = move || {
+        let id = held.with(|held| {
+            let held = held.as_ref().filter(|held| held.grip == Grip::Title)?;
+            Some(held.id.clone())
+        })?;
+        let style = board.with(|board| board.tile(&id).map(place_style))?;
+        Some(view! { <div class="tv-tile-target" style=style></div> })
+    };
     view! {
         <div class="tv-board" role="group" aria-label=move || label.get()>
             <div class="tv-actions">
@@ -124,7 +143,13 @@ pub fn BoardView(
                     {menu}
                 </PopupButton>
             </div>
-            <div class="tv-tiles" node_ref=node class:tv-holding=move || held.with(Option::is_some)>
+            <div
+                class="tv-tiles"
+                node_ref=node
+                class:tv-holding=move || held.with(Option::is_some)
+                style=move || format!("--rows:{}", board.with(Board::rows))
+            >
+                {target}
                 <For
                     each=move || shown.get()
                     key=String::clone
@@ -164,30 +189,48 @@ fn TileView(
     let style = move || {
         tile.with(|tile| {
             let tile = tile.as_ref()?;
-            let ((x, y), (width, height)) = (tile.place(), tile.size());
-            Some(format!(
-                "--x:{};--y:{};--wide:{width};--tall:{height}",
-                x + 1,
-                y + 1
-            ))
+            let mut style = place_style(tile);
+            held.with(|held| {
+                let own = held.as_ref().filter(|held| held.id == tile.id());
+                if let Some(Held { shift: (x, y), .. }) = own {
+                    let _ = write!(style, ";translate:{x:.1}px {y:.1}px");
+                }
+            });
+            Some(style)
         })
     };
-    let grab = move |event: PointerEvent, grip: Grip| {
-        // Parmak sayfayı kaydırır; telefonda kutu menüden taşınır.
-        // A finger scrolls the page; on a phone a box is moved from the menu.
-        let mouse = event.pointer_type() != "touch" && event.button() == 0;
-        if !mouse || is_stacked(grid) {
+    // Fareye değil panoya göre; sürüklerken sayfa kayarsa kutu yine imlecin altındadır.
+    // Measured from the board; if the page scrolls while dragging, the box is still under the
+    // pointer.
+    let point = move |event: &PointerEvent| {
+        let corner = grid
+            .get_untracked()
+            .map(|grid| grid.get_bounding_client_rect());
+        let corner = corner.map_or((0.0, 0.0), |corner| (corner.left(), corner.top()));
+        (
+            f64::from(event.client_x()) - corner.0,
+            f64::from(event.client_y()) - corner.1,
+        )
+    };
+    let grab = move |event: PointerEvent, grip: Grip, by_finger: bool| {
+        // Parmak başlığın geri kalanında sayfayı kaydırır; telefonda kutu menüden taşınır.
+        // On the rest of the title a finger scrolls the page; on a phone a box is moved from the
+        // menu.
+        let allowed = by_finger || event.pointer_type() != "touch";
+        if !allowed || event.button() != 0 || is_stacked(grid) {
             return;
         }
         event.prevent_default();
         let _ = event_target::<Element>(&event).set_pointer_capture(event.pointer_id());
         held.set(Some(Held {
             id: id.get_value(),
-            from: (event.client_x().into(), event.client_y().into()),
+            from: point(&event),
             board: board.get_untracked(),
             grip,
+            shift: (0.0, 0.0),
         }));
     };
+    let holding = held;
     let drag = move |event: PointerEvent| {
         let (Some(held), Some(grid)) = (held.get_untracked(), grid.get_untracked()) else {
             return;
@@ -205,10 +248,9 @@ fn TileView(
         } else {
             1.0
         };
-        let by = (
-            (f64::from(event.client_x()) - held.from.0) * turn / column,
-            (f64::from(event.client_y()) - held.from.1) / row,
-        );
+        let now = point(&event);
+        let (across, down) = (now.0 - held.from.0, now.1 - held.from.1);
+        let by = (across * turn / column, down / row);
         let Some(old) = held.board.tile(&held.id) else {
             return;
         };
@@ -218,12 +260,23 @@ fn TileView(
             Grip::Title => {
                 next.move_to(&held.id, add(old.place().0, by.0), add(old.place().1, by.1));
             }
-            Grip::Edge(wide, tall) => {
-                let (width, height) = old.size();
-                let width = if wide { add(width, by.0) } else { width };
-                let height = if tall { add(height, by.1) } else { height };
-                next.resize(&held.id, width, height);
+            Grip::Edges(edges) => {
+                let whole = |by: f64| by.round().clamp(-9_999.0, 9_999.0) as i32;
+                next.stretch(&held.id, edges, (whole(by.0), whole(by.1)));
             }
+        }
+        if let (Grip::Title, Some(new)) = (held.grip, next.tile(&held.id)) {
+            let steps = |new: u16, old: u16| f64::from(new) - f64::from(old);
+            let moved = (
+                steps(new.place().0, old.place().0) * turn * column,
+                steps(new.place().1, old.place().1) * row,
+            );
+            let shift = (across - moved.0, down - moved.1);
+            holding.update(|held| {
+                if let Some(held) = held {
+                    held.shift = shift;
+                }
+            });
         }
         if board.with_untracked(|board| *board != next) {
             board.set(next);
@@ -313,36 +366,60 @@ fn TileView(
         let values = [("name", name().as_str().into())];
         fill(Words::of(&locale).options_of, &locale, &values)
     };
-    let edge = move |class: &'static str, wide: bool, tall: bool| {
+    let edge = move |edges: TileEdges| {
+        // Parmakla yalnız işareti görünen köşe tutulur.
+        // With a finger only the corner whose mark is seen is held.
+        let marked = edges.end && edges.bottom;
+        let sides = [
+            (edges.start, " tv-to-start"),
+            (edges.end, " tv-to-end"),
+            (edges.top, " tv-to-top"),
+            (edges.bottom, " tv-to-bottom"),
+        ];
+        let sides = sides.into_iter().filter(|side| side.0).map(|side| side.1);
+        let class = "tv-tile-edge".to_owned() + &sides.collect::<String>();
         view! {
             <span
                 class=class
                 aria-hidden="true"
-                on:pointerdown=move |event| grab(event, Grip::Edge(wide, tall))
+                on:pointerdown=move |event| grab(event, Grip::Edges(edges), marked)
                 on:pointermove=drag
                 on:pointerup=drop
                 on:pointercancel=drop
             ></span>
         }
     };
-    let is_held = move || {
+    let holds = move |moved: bool| {
         held.with(|held| {
-            held.as_ref()
-                .is_some_and(|h| id.with_value(|id| h.id == *id))
+            let own = held.as_ref();
+            own.is_some_and(|h| id.with_value(|id| h.id == *id) && (h.grip == Grip::Title) == moved)
         })
     };
+    let (is_held, is_moved) = (move || holds(false), move || holds(true));
     view! {
         <section
             class="tv-card tv-tile"
             class:tv-held=is_held
+            class:tv-moved=is_moved
+            class:tv-folded=move || folded.get()
             data-tile=id.get_value()
             aria-labelledby=title_id
             style=style
         >
             <div class="tv-tile-head">
+                <span
+                    class="tv-tile-grip"
+                    aria-hidden="true"
+                    on:pointerdown=move |event| grab(event, Grip::Title, true)
+                    on:pointermove=drag
+                    on:pointerup=drop
+                    on:pointercancel=drop
+                >
+                    <IconView icon=Icon::Grip />
+                </span>
                 <h3
                     id=title_id
-                    on:pointerdown=move |event| grab(event, Grip::Title)
+                    on:pointerdown=move |event| grab(event, Grip::Title, false)
                     on:pointermove=drag
                     on:pointerup=drop
                     on:pointercancel=drop
@@ -368,9 +445,7 @@ fn TileView(
             <div class="tv-tile-body" hidden=move || folded.get()>
                 {draw.run(id.get_value())}
             </div>
-            {edge("tv-tile-end", true, false)}
-            {edge("tv-tile-bottom", false, true)}
-            {edge("tv-tile-corner", true, true)}
+            {TileEdges::ALL.into_iter().map(edge).collect_view()}
         </section>
     }
     .into_any()

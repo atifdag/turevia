@@ -194,6 +194,7 @@ fn Overview() -> impl IntoView {
 - `Tile::new` kutunun adını, sütununu, satırını, enini ve boyunu alır. Pano on iki sütundur.
 - `least` kutunun en küçük boyudur. `hidden` verilen kutu, kullanıcı “Kutu ekle” ile seçince görünür.
 - `remember` verirseniz yerleşim tarayıcıda saklanır. Kendiniz saklamak için `Board::layout` ve `Board::set_layout` kullanın.
+- Kutular başlığından taşınır, kenarlarından ve köşelerinden boyutlanır. Taşınmaması gereken grafiği panoya değil `Card` içine koyun.
 - Dar ekranda kutular alt alta iner.
 
 ## Hesap tablosu
