@@ -21,6 +21,7 @@ pub const WINDOW: Size = Size::new(600.0, 300.0);
 pub struct Screen {
     renderer: iced::Renderer,
     cache: Option<user_interface::Cache>,
+    pub size: Size,
 }
 
 impl Screen {
@@ -33,6 +34,7 @@ impl Screen {
             ))
             .expect("çizici"),
             cache: Some(user_interface::Cache::default()),
+            size: WINDOW,
         }
     }
 
@@ -45,7 +47,7 @@ impl Screen {
         ) -> T,
     ) -> T {
         let cache = self.cache.take().expect("önceki durum");
-        let mut ui = UserInterface::build(view, WINDOW, cache, &mut self.renderer);
+        let mut ui = UserInterface::build(view, self.size, cache, &mut self.renderer);
         let result = act(&mut ui, &mut self.renderer);
         self.cache = Some(ui.into_cache());
         result
@@ -102,8 +104,9 @@ impl Screen {
     }
 
     pub fn read(&mut self, view: Element<'_, u8>) -> TreeUpdate {
+        let size = self.size;
         self.with(view, |ui, renderer| {
-            read("Deneme", WINDOW, 1.0, |operation| {
+            read("Deneme", size, 1.0, |operation| {
                 ui.operate(renderer, operation)
             })
         })

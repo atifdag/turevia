@@ -153,6 +153,18 @@ impl TileEdges {
     };
 }
 
+/// Kutunun tutulduğu yer.
+/// Where a box is held.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TileGrip {
+    /// Başlığı; kutu taşınır.
+    /// Its title; the box is moved.
+    Title,
+    /// Kenarı veya köşesi; kutu boyutlanır.
+    /// Its edge or corner; the box is resized.
+    Edges(TileEdges),
+}
+
 /// Kutuya menüden verilen iş.
 /// The work given to a box from its menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -279,6 +291,28 @@ impl Board {
                 tile.height = pull(bottom, by.1, tile.y + tile.least.1, most) - tile.y;
             }
         });
+    }
+
+    /// Tutulan kutu verilen sütun ve satır kadar çekilince panonun alacağı hâl. `by` okuma yönünde
+    /// ve aşağı doğru artar; en yakın sütuna ve satıra yuvarlanır.
+    /// What the board becomes when a held box is pulled by the given columns and rows. `by` grows in
+    /// the reading direction and downwards; it is rounded to the nearest column and row.
+    #[must_use]
+    pub fn pulled(&self, id: &str, grip: TileGrip, by: (f64, f64)) -> Self {
+        let mut next = self.clone();
+        let Some(tile) = self.tile(id) else {
+            return next;
+        };
+        match grip {
+            TileGrip::Title => {
+                let add = |start: u16, by: f64| (f64::from(start) + by).round() as u16;
+                next.move_to(id, add(tile.x, by.0), add(tile.y, by.1));
+            }
+            TileGrip::Edges(edges) => {
+                next.stretch(id, edges, (by.0.round() as i32, by.1.round() as i32));
+            }
+        }
+        next
     }
 
     /// Panonun satır sayısı.
@@ -536,6 +570,29 @@ mod tests {
         assert_eq!(pull("c", top, (0, -2)), ((0, 0), (12, 6)));
         assert_eq!(pull("a", bottom, (0, 4)), ((0, 0), (6, 7)));
         assert_eq!(pull("a", TileEdges::ALL[7], (1, -9)), ((0, 0), (7, 2)));
+    }
+
+    /// Neyi: tutulan kutunun en yakın sütuna yuvarlanması ve panonun dışına çekilince kenarda
+    /// kalması. Niçin: imleç panodan çıkınca eksi sayı en uzak satıra dönüşürse kutu kaybolur.
+    /// Nasıl: kutu yarım sütundan azla, çokla ve çok uzağa çekilir.
+    /// What: a held box being rounded to the nearest column and staying at the edge when pulled out
+    /// of the board. Why: if a negative number turned into the furthest row when the pointer leaves
+    /// the board, the box would be lost. How: a box is pulled by less and by more than half a
+    /// column, and very far.
+    #[test]
+    fn a_held_box_follows_the_pull() {
+        let place = |grip, by| {
+            let next = board().pulled("b", grip, by);
+            let tile = next.tile("b").unwrap();
+            (tile.place(), tile.size())
+        };
+        assert_eq!(place(TileGrip::Title, (-0.4, 0.4)), ((6, 0), (6, 3)));
+        assert_eq!(place(TileGrip::Title, (-1.6, 0.0)), ((4, 0), (6, 3)));
+        assert_eq!(place(TileGrip::Title, (-1e9, -1e9)), ((0, 0), (6, 3)));
+        assert_eq!(place(TileGrip::Title, (1e9, 0.0)), ((6, 0), (6, 3)));
+        let start = TileGrip::Edges(TileEdges::ALL[0]);
+        assert_eq!(place(start, (-2.4, 9.0)), ((4, 0), (8, 3)));
+        assert_eq!(board().pulled("yok", start, (1.0, 1.0)), board());
     }
 
     #[test]

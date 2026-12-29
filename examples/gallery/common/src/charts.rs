@@ -1,7 +1,7 @@
 //! Grafiklerin uydurma değerleri.
 //! The made-up values of the charts.
 
-use turevia_data::{Change, Chart, ChartKind, ColumnKind};
+use turevia_data::{Board, Change, Chart, ChartKind, ColumnKind, Tile};
 use turevia_locale::{Currency, Locale};
 use turevia_messages::CalendarWords;
 
@@ -37,6 +37,27 @@ pub fn summaries(locale: &Locale) -> [Summary; 3] {
             vec![31, 28, 30, 24, 20, 14],
         ),
     ]
+}
+
+/// Grafiklerin kutularda durduğu pano.
+/// The board with the charts in its boxes.
+#[must_use]
+pub fn overview() -> Board {
+    Board::new([
+        Tile::new("sales", 0, 0, 7, 7).least(4, 5),
+        Tile::new("requests", 7, 0, 5, 7).least(3, 5),
+        Tile::new("third", 0, 7, 12, 6).least(4, 5),
+        Tile::new("fourth", 0, 13, 6, 7).least(4, 5).hidden(),
+    ])
+}
+
+/// Panonun kutusundaki grafik ve başlığı.
+/// The chart in a box of the board and its title.
+#[must_use]
+pub fn overview_chart(id: &str, locale: &Locale) -> (&'static str, Chart) {
+    let tiles = ["sales", "requests", "third", "fourth"];
+    let at = tiles.iter().position(|tile| *tile == id);
+    charts(locale)[at.unwrap_or(0)].clone()
 }
 
 /// Her türden bir grafik ve başlığı.

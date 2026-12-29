@@ -344,6 +344,50 @@ fn sales(ui: &Ui) -> Element<'_, Message> {
 - Kullanıcı fareyle veya ok tuşlarıyla gezer; hangi değerin okunduğunu grafik kendisi tutar, ileti beklemeyin.
 - Grafik bulunduğu yerin genişliğini kaplar. Yüksekliği belli bir kutuda `fill` çağırın, kutunun boyuna uzar.
 
+## Özet panosu
+
+```rust
+use iced::Element;
+use turevia::data::{Board, Tile};
+use turevia::desktop::{BoardView, Ui};
+
+struct Overview {
+    board: Board,
+}
+
+impl Overview {
+    fn new() -> Self {
+        Self {
+            board: Board::new([
+                Tile::new("sales", 0, 0, 8, 6).least(4, 4),
+                Tile::new("orders", 8, 0, 4, 6),
+                Tile::new("stock", 0, 6, 12, 4).hidden(),
+            ]),
+        }
+    }
+
+    fn update(&mut self, board: Board) {
+        self.board = board;
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Board> {
+        let title = |id: &str| match id {
+            "sales" => "Satışlar".to_owned(),
+            "orders" => "Siparişler".to_owned(),
+            _ => "Stok".to_owned(),
+        };
+        let own = *ui;
+        let draw = move |id: &str| own.text(id.to_owned()).into();
+        BoardView::new(ui, "Özet", &self.board, title, draw, |board| board).into()
+    }
+}
+```
+
+- Kutuların yeri, boyu ve gizli başlayanlar [veri sayfasındaki](data.md#özet-panosu) gibidir. `Board` uygulamanızın durumunda durur; ileti yeni hâlini verir ve sürüklerken art arda gelir.
+- Yerleşimi `Board::layout` ile yazıya çevirip uygulamanızın ayarlarında saklayın, açılışta `set_layout` ile geri verin.
+- Kutudaki grafikte `fill` çağırın, kutunun boyuna uzar. Kutuya sığmayabilecek uzun içeriği `Ui::scroll` içine koyun.
+- Dar pencerede kutular alt alta iner ve yalnız menüden taşınır; bunun için bir şey yapmanız gerekmez.
+
 ## Tablo ve filtre çubuğu
 
 ```rust

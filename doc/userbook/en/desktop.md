@@ -344,6 +344,50 @@ fn sales(ui: &Ui) -> Element<'_, Message> {
 - The user moves with the mouse or the arrow keys; the chart itself keeps which value is being read, so do not expect a message.
 - The chart takes the width of its place. In a box with a known height call `fill` and it grows to the height of the box.
 
+## Summary board
+
+```rust
+use iced::Element;
+use turevia::data::{Board, Tile};
+use turevia::desktop::{BoardView, Ui};
+
+struct Overview {
+    board: Board,
+}
+
+impl Overview {
+    fn new() -> Self {
+        Self {
+            board: Board::new([
+                Tile::new("sales", 0, 0, 8, 6).least(4, 4),
+                Tile::new("orders", 8, 0, 4, 6),
+                Tile::new("stock", 0, 6, 12, 4).hidden(),
+            ]),
+        }
+    }
+
+    fn update(&mut self, board: Board) {
+        self.board = board;
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Board> {
+        let title = |id: &str| match id {
+            "sales" => "Satışlar".to_owned(),
+            "orders" => "Siparişler".to_owned(),
+            _ => "Stok".to_owned(),
+        };
+        let own = *ui;
+        let draw = move |id: &str| own.text(id.to_owned()).into();
+        BoardView::new(ui, "Özet", &self.board, title, draw, |board| board).into()
+    }
+}
+```
+
+- The places and sizes of the boxes, and the ones that begin hidden, work as on the [data page](data.md#summary-board). `Board` lives in the state of your app; the message gives its new state and comes again and again while dragging.
+- Turn the layout into text with `Board::layout`, keep it in the settings of your app and give it back with `set_layout` when the app opens.
+- Call `fill` on a chart in a box and it grows to the height of the box. Put long content that may not fit into `Ui::scroll`.
+- In a narrow window the boxes go below each other and are moved only from the menu; you do not need to do anything for this.
+
 ## Table and filter bar
 
 ```rust

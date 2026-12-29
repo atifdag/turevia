@@ -19,7 +19,7 @@ use turevia_theme::{Icon, size};
 use crate::cells::{Cells, Edge, Head, Kind, Line, Roomy};
 use crate::choice::{Mark, tick};
 use crate::motion::{LINE, Motion, Shape};
-use crate::opener::Opener;
+use crate::opener::{Opener, line};
 use crate::part::{Facts, Part};
 use crate::short::Short;
 use crate::ui::{Ui, paint};
@@ -707,21 +707,10 @@ fn sort_menu<'a, Message: Clone + 'a>(
     let mut rows: Vec<Element<'a, Message>> = vec![title.into()];
     for (id, name) in names.iter() {
         let message = change.with(|table| table.press_heading(id, true));
-        let mut items = vec![Short::new(ui, name.clone()).into()];
-        items.extend(sort_mark(ui, &change.table, id));
-        let line = crate::choice::Line {
-            content: ui.row(items).into(),
-            chosen: false,
-            current: false,
-            message: Some(message.clone()),
-        };
-        let mut part = Part::new(Role::Button, name.clone(), line.draw(ui));
-        part.facts.checked = Some(change.table.order(id).is_some());
-        let press = message.clone();
-        let part = part.keys(ui, move |key| {
-            matches!(key, Named::Enter | Named::Space).then(|| press.clone())
-        });
-        rows.push(part.on_press(message).into());
+        let mark = sort_mark(ui, &change.table, id);
+        let mut row = line(ui, name.clone(), mark, message);
+        row.facts.checked = Some(change.table.order(id).is_some());
+        rows.push(row.into());
     }
     ui.column(rows).spacing(0).into()
 }

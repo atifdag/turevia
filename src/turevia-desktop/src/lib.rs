@@ -6,6 +6,7 @@
 //! The app sets up the look once with [`Ui`] and gives it to every part. Iced does not know about
 //! keyboard focus or screen readers, so the parts introduce themselves with [`Part`].
 
+mod board;
 mod button;
 mod calendar;
 mod cells;
@@ -40,12 +41,14 @@ mod status;
 mod system;
 mod table;
 mod text_box;
+mod tiles;
 mod transfer;
 mod tree;
 mod ui;
 mod watch;
 mod wrap;
 
+pub use board::BoardView;
 pub use button::Button;
 pub use calendar::{DateBox, DayLimits, Moment};
 pub use chart::ChartView;

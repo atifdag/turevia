@@ -8,10 +8,11 @@ mod documents;
 mod feedback;
 mod sample;
 
-use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, themes};
+use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, overview, themes};
 use iced::widget::{container, space};
 use iced::window::{self, Id};
 use iced::{Element, Event, Length, Subscription, Task, event, system, theme};
+use turevia::data::Board;
 use turevia::desktop::{self, Button, Reader, Segments, Settings, Ui};
 use turevia::fonts;
 use turevia::locale::fill;
@@ -53,6 +54,7 @@ struct App {
     feedback: Feedback,
     documents: Documents,
     customers: Customers,
+    board: Board,
 }
 
 #[derive(Debug, Clone)]
@@ -71,6 +73,7 @@ enum Message {
     Feedback(feedback::Event),
     Documents(documents::Event),
     Customers(customers::Event),
+    Board(Board),
     Closed,
 }
 
@@ -83,6 +86,7 @@ impl App {
             feedback: Feedback::default(),
             documents: Documents::new(&choices.locale),
             customers: Customers::new(&choices.locale),
+            board: overview(),
             choices,
             settings: None,
             system_dark: None,
@@ -142,6 +146,7 @@ impl App {
                 let work = self.customers.update(event, &self.choices.locale);
                 return work.map(Message::Customers);
             }
+            Message::Board(board) => self.board = board,
             Message::Press => self.count += 1,
             Message::Wait => self.busy = !self.busy,
             Message::Closed => return iced::exit(),
@@ -196,6 +201,7 @@ impl App {
                 self.sample.view(&ui).map(Message::Sample),
                 self.feedback.view(&ui).map(Message::Feedback),
                 charts::view(&ui),
+                charts::board(&ui, &self.board).map(Message::Board),
                 self.customers.view(&ui).map(Message::Customers),
                 self.documents.view(&ui).map(Message::Documents),
                 self.people(&ui),
@@ -396,6 +402,35 @@ mod tests {
             let ui = app.ui();
             let page = container(charts::view::<Message>(&ui)).padding(size::GAP * 2.0);
             draw(name, &ui, size, ui.ground(false, page));
+        }
+    }
+
+    /// `SHOTS` klasörüne panoyu yazar; gözle bakmak içindir.
+    /// Writes the board into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_board() {
+        for (name, query, size, press) in [
+            ("board", "lang=tr&look=light", (1000.0, 1000.0), None),
+            (
+                "board-ar",
+                "lang=ar&look=dark",
+                (1000.0, 1000.0),
+                Some((64.0, 104.0)),
+            ),
+            ("board-narrow", "lang=en&look=light", (420.0, 1300.0), None),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            let ui = app.ui();
+            let page = || {
+                let page = charts::board(&ui, &app.board);
+                ui.ground(false, container(page).padding(size::GAP * 2.0))
+            };
+            match press {
+                Some(place) => draw_pressed(name, &ui, size, page, place),
+                None => draw(name, &ui, size, page()),
+            }
         }
     }
 

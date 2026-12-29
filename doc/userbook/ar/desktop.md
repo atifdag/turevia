@@ -362,6 +362,50 @@ fn sales(ui: &Ui) -> Element<'_, Message> {
 - يتنقل المستخدم بالفأرة أو بمفاتيح الأسهم؛ يحتفظ المخطط بنفسه بالقيمة التي تُقرأ، فلا تنتظر رسالة.
 - يملأ المخطط عرض مكانه. في صندوق معروف الارتفاع استدعِ `fill` فيمتد بطول الصندوق.
 
+## لوحة الملخص
+
+```rust
+use iced::Element;
+use turevia::data::{Board, Tile};
+use turevia::desktop::{BoardView, Ui};
+
+struct Overview {
+    board: Board,
+}
+
+impl Overview {
+    fn new() -> Self {
+        Self {
+            board: Board::new([
+                Tile::new("sales", 0, 0, 8, 6).least(4, 4),
+                Tile::new("orders", 8, 0, 4, 6),
+                Tile::new("stock", 0, 6, 12, 4).hidden(),
+            ]),
+        }
+    }
+
+    fn update(&mut self, board: Board) {
+        self.board = board;
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Board> {
+        let title = |id: &str| match id {
+            "sales" => "Satışlar".to_owned(),
+            "orders" => "Siparişler".to_owned(),
+            _ => "Stok".to_owned(),
+        };
+        let own = *ui;
+        let draw = move |id: &str| own.text(id.to_owned()).into();
+        BoardView::new(ui, "Özet", &self.board, title, draw, |board| board).into()
+    }
+}
+```
+
+- أماكن المربعات وأحجامها والتي تبدأ مخفية كما في [صفحة البيانات](data.md#لوحة-الملخص). توجد `Board` في حالة تطبيقك، وتعطيك الرسالة حالتها الجديدة وتأتي مرة بعد مرة أثناء السحب.
+- حوّل التخطيط إلى نص بواسطة `Board::layout` واحفظه في إعدادات تطبيقك، ثم أعده بواسطة `set_layout` عند فتح التطبيق.
+- استدعِ `fill` على المخطط داخل المربع فيمتد إلى ارتفاعه. وضع المحتوى الطويل الذي قد لا يتسع داخل `Ui::scroll`.
+- في النافذة الضيقة تنزل المربعات بعضها تحت بعض ولا تُنقل إلا من القائمة، ولا يلزمك فعل شيء لذلك.
+
 ## الجدول وشريط التصفية
 
 ```rust

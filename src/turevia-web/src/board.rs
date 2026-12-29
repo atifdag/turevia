@@ -3,7 +3,7 @@ use std::fmt::Write;
 use leptos::ev::PointerEvent;
 use leptos::html::Div;
 use leptos::prelude::*;
-use turevia_data::{BOARD_COLUMNS, Board, TileEdges, TileStep};
+use turevia_data::{BOARD_COLUMNS, Board, TileEdges, TileGrip, TileStep};
 use turevia_locale::{Direction, fill};
 use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon};
@@ -21,14 +21,8 @@ struct Held {
     id: String,
     from: (f64, f64),
     board: Board,
-    grip: Grip,
+    grip: TileGrip,
     shift: (f64, f64),
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Grip {
-    Title,
-    Edges(TileEdges),
 }
 
 /// Kutunun panodaki yeri ve boyu, stil olarak.
@@ -125,7 +119,7 @@ pub fn BoardView(
     // The place where the box will be dropped.
     let target = move || {
         let id = held.with(|held| {
-            let held = held.as_ref().filter(|held| held.grip == Grip::Title)?;
+            let held = held.as_ref().filter(|held| held.grip == TileGrip::Title)?;
             Some(held.id.clone())
         })?;
         let style = board.with(|board| board.tile(&id).map(place_style))?;
@@ -212,7 +206,7 @@ fn TileView(
             f64::from(event.client_y()) - corner.1,
         )
     };
-    let grab = move |event: PointerEvent, grip: Grip, by_finger: bool| {
+    let grab = move |event: PointerEvent, grip: TileGrip, by_finger: bool| {
         // Parmak başlığın geri kalanında sayfayı kaydırır; telefonda kutu menüden taşınır.
         // On the rest of the title a finger scrolls the page; on a phone a box is moved from the
         // menu.
@@ -254,18 +248,8 @@ fn TileView(
         let Some(old) = held.board.tile(&held.id) else {
             return;
         };
-        let add = |start: u16, by: f64| (f64::from(start) + by).round().clamp(0.0, 9_999.0) as u16;
-        let mut next = held.board.clone();
-        match held.grip {
-            Grip::Title => {
-                next.move_to(&held.id, add(old.place().0, by.0), add(old.place().1, by.1));
-            }
-            Grip::Edges(edges) => {
-                let whole = |by: f64| by.round().clamp(-9_999.0, 9_999.0) as i32;
-                next.stretch(&held.id, edges, (whole(by.0), whole(by.1)));
-            }
-        }
-        if let (Grip::Title, Some(new)) = (held.grip, next.tile(&held.id)) {
+        let next = held.board.pulled(&held.id, held.grip, by);
+        if let (TileGrip::Title, Some(new)) = (held.grip, next.tile(&held.id)) {
             let steps = |new: u16, old: u16| f64::from(new) - f64::from(old);
             let moved = (
                 steps(new.place().0, old.place().0) * turn * column,
@@ -382,7 +366,7 @@ fn TileView(
             <span
                 class=class
                 aria-hidden="true"
-                on:pointerdown=move |event| grab(event, Grip::Edges(edges), marked)
+                on:pointerdown=move |event| grab(event, TileGrip::Edges(edges), marked)
                 on:pointermove=drag
                 on:pointerup=drop
                 on:pointercancel=drop
@@ -392,7 +376,9 @@ fn TileView(
     let holds = move |moved: bool| {
         held.with(|held| {
             let own = held.as_ref();
-            own.is_some_and(|h| id.with_value(|id| h.id == *id) && (h.grip == Grip::Title) == moved)
+            own.is_some_and(|h| {
+                id.with_value(|id| h.id == *id) && (h.grip == TileGrip::Title) == moved
+            })
         })
     };
     let (is_held, is_moved) = (move || holds(false), move || holds(true));
@@ -410,7 +396,7 @@ fn TileView(
                 <span
                     class="tv-tile-grip"
                     aria-hidden="true"
-                    on:pointerdown=move |event| grab(event, Grip::Title, true)
+                    on:pointerdown=move |event| grab(event, TileGrip::Title, true)
                     on:pointermove=drag
                     on:pointerup=drop
                     on:pointercancel=drop
@@ -419,7 +405,7 @@ fn TileView(
                 </span>
                 <h3
                     id=title_id
-                    on:pointerdown=move |event| grab(event, Grip::Title, false)
+                    on:pointerdown=move |event| grab(event, TileGrip::Title, false)
                     on:pointermove=drag
                     on:pointerup=drop
                     on:pointercancel=drop
