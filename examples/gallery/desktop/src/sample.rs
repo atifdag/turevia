@@ -121,7 +121,7 @@ fn widget(name: &str) -> Widget {
 
 /// Sunucunun yanıtını taklit eder.
 /// Imitates the answer of a server.
-fn wait(event: Event) -> Task<Event> {
+pub fn wait<T: Send + 'static>(event: T) -> Task<T> {
     let (send, receive) = oneshot::channel();
     thread::spawn(move || {
         thread::sleep(Duration::from_millis(800));

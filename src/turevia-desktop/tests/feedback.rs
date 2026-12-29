@@ -1,0 +1,202 @@
+//! Bildirimin, pencerenin ve durum parçalarının klavye ve ekran okuyucuyla davranışı.
+//! How the notice, the window and the status parts behave with a keyboard and a screen reader.
+
+mod common;
+
+use std::time::{Duration, Instant};
+
+use accesskit::Live;
+use common::{Screen, find, focused, ui};
+use iced::keyboard::key::Named;
+use iced::{Element, Event, Point, mouse, window};
+use turevia_desktop::{Button, Dialog, Notice, NoticeEvent, Notices, Role, Ui};
+use turevia_locale::Locale;
+use turevia_theme::{ButtonKind, Tone};
+
+fn draw(now: Instant) -> Event {
+    Event::Window(window::Event::RedrawRequested(now))
+}
+
+fn page<'a>(ui: &Ui) -> Element<'a, u8> {
+    iced::widget::column![
+        Button::new(ui, "Baş").on_press(1),
+        Button::new(ui, "Aç").on_press(2),
+    ]
+    .into()
+}
+
+fn asking<'a>(open: bool, busy: bool) -> Element<'a, u8> {
+    let ui = ui(Locale::TURKISH);
+    let dialog = open.then(|| {
+        let delete = Button::new(&ui, "Sil").kind(ButtonKind::Danger);
+        let delete = delete.busy(busy).on_press(3);
+        Dialog::confirm(&ui, "Kayıt silinsin mi?", "Geri alınamaz.", delete, 4)
+    });
+    ui.with_dialog(page(&ui), dialog)
+}
+
+/// Neyi: onay penceresinin odağı, Tab sırası ve kapanışı. Niçin: arkadaki sayfa kullanılabilirse
+/// yanlış kayıt silinir; odak kaybolursa klavye kullanan yerini bulamaz. Nasıl: ikinci düğmeden
+/// pencere açılır, Tab ile bir tur atılır, Esc'ten sonra odağa bakılır.
+/// What: the focus, the Tab order and the closing of the confirmation window. Why: the wrong record
+/// is deleted if the page behind can be used; someone using a keyboard loses their place if the
+/// focus is lost. How: the window is opened from the second button, Tab goes round once and the
+/// focus is checked after Esc.
+#[test]
+fn a_window_keeps_the_focus_inside_and_gives_it_back() {
+    let mut screen = Screen::new();
+    screen.tab(asking(false, false));
+    screen.tab(asking(false, false));
+    assert_eq!(focused(&screen.read(asking(false, false))), "Aç");
+
+    assert!(
+        screen
+            .send(asking(true, false), draw(Instant::now()))
+            .is_empty()
+    );
+    let mut seen = vec![focused(&screen.read(asking(true, false)))];
+    for _ in 0..3 {
+        screen.tab(asking(true, false));
+        seen.push(focused(&screen.read(asking(true, false))));
+    }
+    assert_eq!(seen, ["Vazgeç", "Sil", "Kapat", "Vazgeç"]);
+    let tree = screen.read(asking(true, false));
+    let (_, window) = find(&tree, "Kayıt silinsin mi?");
+    assert!(window.role() == Role::Dialog && window.is_modal());
+    assert!(
+        tree.nodes
+            .iter()
+            .all(|(_, node)| node.label() != Some("Baş"))
+    );
+
+    assert_eq!(screen.key(asking(true, false), Named::Escape), [4]);
+    screen.send(asking(false, false), draw(Instant::now()));
+    assert_eq!(focused(&screen.read(asking(false, false))), "Aç");
+}
+
+/// Neyi: iş sürerken pencerenin kapanmaması. Niçin: silme sürerken kapanan pencere, işin durduğunu
+/// sandırır. Nasıl: bekleyen pencerede Esc'e basılır ve pencerenin dışına tıklanır.
+/// What: the window does not close while work is in progress. Why: a window that closes while
+/// deleting makes one think the work has stopped. How: Esc is pressed in a waiting window and the
+/// outside of the window is clicked.
+#[test]
+fn a_window_does_not_close_while_working_or_with_a_press_outside() {
+    let mut screen = Screen::new();
+    assert!(screen.key(asking(true, true), Named::Escape).is_empty());
+    let press = Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left));
+    for busy in [true, false] {
+        let sent = screen.at(asking(true, busy), press.clone(), Point::new(4.0, 4.0));
+        assert!(sent.is_empty());
+    }
+}
+
+fn close(event: NoticeEvent) -> u8 {
+    match event {
+        NoticeEvent::Close(_) => 8,
+        NoticeEvent::Act(_) => 9,
+    }
+}
+
+fn noticed<'a>(notices: &Notices<u8>) -> Element<'a, u8> {
+    let ui = ui(Locale::TURKISH);
+    ui.with_notices(page(&ui), notices, close)
+}
+
+/// Neyi: bildirimin süresi. Niçin: okunmadan kapanan bildirim ve kendiliğinden giden hata,
+/// kullanıcıdan bilgi saklar. Nasıl: saat ileri alınır; odak bildirimdeyken ve hata varken hiçbir
+/// bildirimin kapanmadığına bakılır.
+/// What: how long a notice stays. Why: a notice that closes before it is read and an error that
+/// goes by itself hide information from the user. How: the clock is moved forward; no notice may
+/// close while the focus is in it or if it is an error.
+#[test]
+fn a_notice_leaves_in_time_but_not_while_it_is_used() {
+    let mut notices = Notices::default();
+    notices.show(Notice::success("Kaydedildi"));
+    let (mut screen, start) = (Screen::new(), Instant::now());
+    let after = |seconds| draw(start + Duration::from_secs(seconds));
+    assert!(screen.send(noticed(&notices), after(0)).is_empty());
+    assert!(screen.send(noticed(&notices), after(4)).is_empty());
+    for _ in 0..3 {
+        screen.tab(noticed(&notices));
+    }
+    assert_eq!(focused(&screen.read(noticed(&notices))), "Kapat");
+    assert!(screen.send(noticed(&notices), after(60)).is_empty());
+    screen.tab(noticed(&notices));
+    assert!(screen.send(noticed(&notices), after(61)).is_empty());
+    assert_eq!(screen.send(noticed(&notices), after(66)), [8]);
+
+    let (mut errors, mut screen) = (Notices::default(), Screen::new());
+    errors.show(Notice::error("Kaydedilemedi"));
+    screen.send(noticed(&errors), after(0));
+    assert!(screen.send(noticed(&errors), after(600)).is_empty());
+    let tree = screen.read(noticed(&errors));
+    let (_, node) = find(&tree, "Hata: Kaydedilemedi");
+    assert_eq!(
+        (node.role(), node.live()),
+        (Role::Alert, Some(Live::Assertive))
+    );
+}
+
+/// Neyi: bildirimin düğmesi ve kapanınca odağın yeri. Niçin: geri alma bir kez çalışmalı ve
+/// klavye kullanan kaldığı yerden sürdürmelidir. Nasıl: odak sayfadan bildirimin düğmesine
+/// götürülür, düğmeye basılır, bildirim kapandıktan sonra odağa bakılır.
+/// What: the button of a notice and where the focus is after it closes. Why: undo must run once and
+/// someone using a keyboard must go on from where they were. How: the focus is taken from the page
+/// to the button of the notice, the button is pressed and the focus is checked after the notice
+/// closes.
+#[test]
+fn the_button_of_a_notice_runs_once_and_the_focus_returns() {
+    let mut notices = Notices::default();
+    let id = notices.show(Notice::success("Silindi").action("Geri al", 7));
+    let (mut screen, now) = (Screen::new(), Instant::now());
+    screen.tab(noticed(&notices));
+    screen.tab(noticed(&notices));
+    screen.send(noticed(&notices), draw(now));
+    screen.tab(noticed(&notices));
+    screen.send(noticed(&notices), draw(now));
+    assert_eq!(focused(&screen.read(noticed(&notices))), "Geri al");
+    assert_eq!(screen.key(noticed(&notices), Named::Enter), [9]);
+
+    assert_eq!(notices.update(NoticeEvent::Act(id)), Some(7));
+    assert_eq!(notices.update(NoticeEvent::Act(id)), None);
+    screen.send(noticed(&notices), draw(now));
+    assert_eq!(focused(&screen.read(noticed(&notices))), "Aç");
+}
+
+/// Neyi: durum parçalarının ekran okuyucuda okunanı. Niçin: renk, çizgi ve sayı ekranı görmeyene
+/// yalnız bu sözlerle ulaşır. Nasıl: parçalar bir ekrana konur ve okunan ağaca bakılır.
+/// What: what a screen reader reads of the status parts. Why: colors, lines and numbers reach
+/// someone who does not see the screen only with these words. How: the parts are put on a screen
+/// and the tree that is read is checked.
+#[test]
+fn the_state_is_read_with_words() {
+    let ui = ui(Locale::TURKISH);
+    let view = || -> Element<'_, u8> {
+        let messages = Button::new(&ui, "İletiler").on_press(1);
+        iced::widget::column![
+            ui.alert(Tone::Warning, "Bağlantı yok", None),
+            ui.progress("Dosya gönderiliyor", Some(40)),
+            ui.count_badge(120, "120 okunmamış ileti", messages),
+            ui.skeleton(2),
+            ui.loading(Some("Rapor hazırlanıyor")),
+        ]
+        .into()
+    };
+    let mut screen = Screen::new();
+    let tree = screen.read(view());
+    assert_eq!(find(&tree, "Uyarı: Bağlantı yok").1.role(), Role::Status);
+    let (_, progress) = find(&tree, "Dosya gönderiliyor");
+    assert_eq!(progress.numeric_value(), Some(40.0));
+    assert_eq!(progress.value(), Some("%40"));
+    find(&tree, "120 okunmamış ileti");
+    assert!(find(&tree, "Yükleniyor").1.is_busy());
+    // Kısa süren iş okunmaz.
+    // Short work is not read.
+    let late = |tree: &accesskit::TreeUpdate| {
+        let mut nodes = tree.nodes.iter();
+        nodes.any(|(_, node)| node.label() == Some("Rapor hazırlanıyor"))
+    };
+    assert!(!late(&tree));
+    screen.send(view(), draw(Instant::now() + Duration::from_secs(1)));
+    assert!(late(&screen.read(view())));
+}

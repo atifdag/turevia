@@ -2,6 +2,7 @@
 //! The desktop version of the example app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod feedback;
 mod sample;
 
 use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, themes};
@@ -14,6 +15,7 @@ use turevia::locale::fill;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, size};
 
+use crate::feedback::Feedback;
 use crate::sample::Sample;
 
 fn main() -> iced::Result {
@@ -43,6 +45,7 @@ struct App {
     busy: bool,
     count: i64,
     sample: Sample,
+    feedback: Feedback,
 }
 
 #[derive(Debug, Clone)]
@@ -58,6 +61,7 @@ enum Message {
     Press,
     Wait,
     Sample(sample::Event),
+    Feedback(feedback::Event),
     Closed,
 }
 
@@ -67,6 +71,7 @@ impl App {
         Self {
             reader: Reader::default(),
             sample: Sample::new(choices.locale),
+            feedback: Feedback::default(),
             choices,
             settings: None,
             system_dark: None,
@@ -113,6 +118,10 @@ impl App {
                 self.sample.change_locale(choices.locale);
             }
             Message::Sample(event) => return self.sample.update(event).map(Message::Sample),
+            Message::Feedback(event) => {
+                let work = self.feedback.update(event, &self.choices.locale);
+                return work.map(Message::Feedback);
+            }
             Message::Press => self.count += 1,
             Message::Wait => self.busy = !self.busy,
             Message::Closed => return iced::exit(),
@@ -165,10 +174,12 @@ impl App {
                     Element::from(ui.row(icons(&ui)).wrap()),
                 ])),
                 self.sample.view(&ui).map(Message::Sample),
+                self.feedback.view(&ui).map(Message::Feedback),
                 self.people(&ui),
             ])
             .spacing(size::GAP * 2.0);
         let page = ui.scroll(texts.title, container(content).padding(size::GAP * 2.0));
+        let page = self.feedback.over(&ui, page, Message::Feedback);
         self.reader
             .screen(texts.title, self.scale(), ui.ground(self.glass, page))
     }
@@ -269,6 +280,7 @@ fn ask(id: Id) -> Task<Message> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::feedback::Open;
     use iced_test::Simulator;
     use turevia::theme::{Look, Theme};
 
@@ -299,6 +311,42 @@ mod tests {
             let mut screen = Simulator::with_size(settings, (760.0, 760.0), app.view(Id::unique()));
             let shot = screen.snapshot(&app.ui().iced()).expect("görüntü");
             let _ = shot.matches_image(format!("{folder}/{}", theme.id));
+        }
+    }
+
+    /// `SHOTS` klasörüne bildirimleri ve pencereleri yazar; gözle bakmak içindir.
+    /// Writes the notices and the windows into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_feedback() {
+        let folder = std::env::var("SHOTS").expect("SHOTS klasörü");
+        for (name, query, open, width) in [
+            ("feedback", "lang=tr&look=light", None, 900.0),
+            ("feedback-ar", "lang=ar&look=dark", None, 900.0),
+            ("feedback-narrow", "lang=en&look=light", None, 420.0),
+            ("delete", "lang=tr&look=light", Some(Open::Delete), 700.0),
+            ("edit-ar", "lang=ar&look=dark", Some(Open::Edit), 700.0),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            app.feedback = Feedback::shown(&app.choices.locale, open);
+            let ui = app.ui();
+            let page = app.feedback.view(&ui).map(Message::Feedback);
+            let page = container(page)
+                .padding(size::GAP * 2.0)
+                .height(Length::Fill);
+            let page = app.feedback.over(&ui, page.into(), Message::Feedback);
+            let fonts = fonts::ALL
+                .iter()
+                .flat_map(|one| [one.regular, one.semibold]);
+            let settings = iced::Settings {
+                fonts: fonts.map(Into::into).collect(),
+                ..iced::Settings::default()
+            };
+            let page = ui.ground(false, page);
+            let mut screen = Simulator::with_size(settings, (width, 960.0), page);
+            let shot = screen.snapshot(&ui.iced()).expect("görüntü");
+            let _ = shot.matches_image(format!("{folder}/{name}"));
         }
     }
 

@@ -235,6 +235,85 @@ You can also use the boxes without a form: `TextBox`, `PasswordBox`, `LongText`,
 
 The screen reader reads the name, the value and the error of a text box; it does not read the place of the caret or the selected letters.
 
+## Feedback
+
+Show work that is done with a notice, an action with heavy results with a confirmation window, and a problem that goes on with an alert strip.
+
+```rust
+use iced::Element;
+use turevia::desktop::{Button, Dialog, Notice, NoticeEvent, Notices, Ui};
+use turevia::messages::Words;
+use turevia::theme::ButtonKind;
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+#[derive(Default)]
+struct Basket {
+    notices: Notices<Message>,
+    asking: bool,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Ask(bool),
+    Empty,
+    Restore,
+    Notice(NoticeEvent),
+}
+
+impl Basket {
+    fn update(&mut self, ui: &Ui, message: Message) {
+        match message {
+            Message::Ask(asking) => self.asking = asking,
+            Message::Empty => {
+                self.asking = false;
+                let undo = Words::of(&ui.locale).undo;
+                let emptied = Notice::success(ShopTexts::of(&ui.locale).basket);
+                self.notices.show(emptied.action(undo, Message::Restore));
+            }
+            Message::Restore => {}
+            Message::Notice(event) => {
+                if let Some(message) = self.notices.update(event) {
+                    self.update(ui, message);
+                }
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let (texts, words) = (ShopTexts::of(&ui.locale), Words::of(&ui.locale));
+        let page = Button::new(ui, words.delete).on_press(Message::Ask(true));
+        let dialog = self.asking.then(|| {
+            let delete = Button::new(ui, words.delete).kind(ButtonKind::Danger);
+            let delete = delete.on_press(Message::Empty);
+            Dialog::confirm(ui, texts.basket, texts.tax, delete, Message::Ask(false))
+        });
+        let page = ui.with_notices(page, &self.notices, Message::Notice);
+        ui.with_dialog(page, dialog)
+    }
+}
+```
+
+- `with_notices` and `with_dialog` wrap the whole window; call them while there is no notice and no open window too. What is behind an open window cannot be used, and when it closes the focus returns to the item that opened it.
+- `Notices` is kept in the state of your app. `update` gives the message of the notice whose button was pressed. The time, order and place of a notice are set by themselves; an error shown with `Notice::error` stays until the user closes it.
+- Write the action and the record in the title of `Dialog::confirm`, and the name of the action on its button. Give `busy` to the button while the work goes on; the window does not close and the button cannot be pressed again.
+- `Dialog::new` shows any content in a window that opens in front. The message you give comes when the user wants to close it; you close the window yourself. Call `wide` for content with columns and lay out the buttons at the bottom with `Ui::actions`.
+
+| `Ui` function | When |
+| --- | --- |
+| `alert` | A problem goes on and affects the page. Give the button that solves it with `action`. |
+| `progress` | Long work. If you do not know the percentage, give `None` and the line moves. |
+| `loading` | A short wait. It is not seen for work shorter than 0.3 seconds. |
+| `skeleton` | A list loads for the first time. |
+| `empty` | There is nothing to show. Give the button of what can be done. |
+| `badge`, `active_badge` | The state of a record: “Paid”, “Draft”. For a record in use `active_badge` is filled with the accent color of the theme. |
+| `count_badge`, `dot_badge` | The number or dot at the corner of an item. Give its full name: “3 unread messages”. |
+
 ## Layout
 
 | `Ui` function | Purpose |

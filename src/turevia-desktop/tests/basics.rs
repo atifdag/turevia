@@ -1,108 +1,17 @@
 //! Parçaların klavye ve ekran okuyucuyla davranışı.
 //! How the parts behave with a keyboard and a screen reader.
 
+mod common;
+
 use std::time::Instant;
 
-use accesskit::{Action, ActionRequest, Node, NodeId, TreeId, TreeUpdate};
-use iced::advanced::clipboard;
-use iced::advanced::renderer::Headless;
-use iced::advanced::widget::operation::{Operation, Outcome, focusable};
+use accesskit::{Action, ActionRequest, TreeId};
+use common::{Screen, WINDOW, find, ui};
 use iced::keyboard::{self, Key, key::Named};
-use iced::{Element, Event, Font, Pixels, Size, mouse, window};
-use iced_test::runtime::{UserInterface, user_interface};
-use turevia_desktop::{Button, Role, Segments, Ui, answer, read};
+use iced::{Element, Event, window};
+use turevia_desktop::{Button, Role, Segments, answer};
 use turevia_locale::Locale;
-use turevia_theme::{Icon, Theme};
-
-const WINDOW: Size = Size::new(600.0, 300.0);
-
-/// Ekranı bellekte açar; durum iletiler arasında korunur.
-/// Opens the screen in memory; the state is kept between messages.
-struct Screen {
-    renderer: iced::Renderer,
-    cache: Option<user_interface::Cache>,
-}
-
-impl Screen {
-    fn new() -> Self {
-        Self {
-            renderer: iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
-                Font::DEFAULT,
-                Pixels(14.0),
-                Some("tiny-skia"),
-            ))
-            .expect("çizici"),
-            cache: Some(user_interface::Cache::default()),
-        }
-    }
-
-    fn with<T>(
-        &mut self,
-        view: Element<'_, u8>,
-        act: impl FnOnce(
-            &mut UserInterface<'_, u8, iced::Theme, iced::Renderer>,
-            &mut iced::Renderer,
-        ) -> T,
-    ) -> T {
-        let cache = self.cache.take().expect("önceki durum");
-        let mut ui = UserInterface::build(view, WINDOW, cache, &mut self.renderer);
-        let result = act(&mut ui, &mut self.renderer);
-        self.cache = Some(ui.into_cache());
-        result
-    }
-
-    fn send(&mut self, view: Element<'_, u8>, event: Event) -> Vec<u8> {
-        self.with(view, |ui, renderer| {
-            let mut messages = Vec::new();
-            let _ = ui.update(
-                &[event],
-                mouse::Cursor::Unavailable,
-                renderer,
-                &mut clipboard::Null,
-                &mut messages,
-            );
-            messages
-        })
-    }
-
-    fn key(&mut self, view: Element<'_, u8>, key: Named) -> Vec<u8> {
-        let press = iced_test::simulator::press_key(Key::Named(key), None);
-        self.send(view, press)
-    }
-
-    fn tab(&mut self, view: Element<'_, u8>) {
-        self.with(view, |ui, renderer| {
-            let mut next: Option<Box<dyn Operation>> = Some(Box::new(focusable::focus_next()));
-            while let Some(mut operation) = next.take() {
-                ui.operate(renderer, operation.as_mut());
-                if let Outcome::Chain(chained) = operation.finish() {
-                    next = Some(chained);
-                }
-            }
-        });
-    }
-
-    fn read(&mut self, view: Element<'_, u8>) -> TreeUpdate {
-        self.with(view, |ui, renderer| {
-            read("Deneme", WINDOW, 1.0, |operation| {
-                ui.operate(renderer, operation)
-            })
-        })
-    }
-}
-
-fn find<'t>(tree: &'t TreeUpdate, name: &str) -> &'t (NodeId, Node) {
-    let mut nodes = tree.nodes.iter();
-    let found = nodes.find(|(_, node)| node.label() == Some(name));
-    found.unwrap_or_else(|| panic!("{name} bulunamadı"))
-}
-
-fn ui(locale: Locale) -> Ui {
-    Ui {
-        locale,
-        ..Ui::new(Theme::TUREVIA, false)
-    }
-}
+use turevia_theme::Icon;
 
 fn save<'a>(busy: bool) -> Element<'a, u8> {
     Button::new(&ui(Locale::TURKISH), "Kaydet")

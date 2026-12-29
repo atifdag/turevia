@@ -52,6 +52,9 @@ pub(crate) struct Facts {
     /// Değişince ekran okuyucu kendiliğinden okur.
     /// The screen reader reads it by itself when it changes.
     pub live: bool,
+    /// Açıkken arkası kullanılamaz mı?
+    /// Can what is behind not be used while it is open?
+    pub modal: bool,
 }
 
 /// Parçanın, ekranı gezen işe verdiği bilgi ve aldığı yanıt.
@@ -132,6 +135,13 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
     /// The screen reader reads it by itself when it changes.
     pub(crate) fn live(mut self) -> Self {
         self.facts.live = true;
+        self
+    }
+
+    /// Odak çerçevesinin rengi.
+    /// The color of the focus ring.
+    pub(crate) fn ring(mut self, color: turevia_theme::Color) -> Self {
+        self.ring = self.ring.map(|(_, radius)| (paint(color), radius));
         self
     }
 

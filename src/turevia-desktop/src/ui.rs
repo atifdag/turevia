@@ -162,9 +162,20 @@ impl Ui {
         text: &str,
         color: Color,
     ) -> Element<'a, Message> {
+        self.passage(text, color, size::SMALL_TEXT)
+    }
+
+    /// Birden çok satıra bölünebilen, boyu verilen yazı.
+    /// A text of the given size that can break into several lines.
+    pub(crate) fn passage<'a, Message: 'a>(
+        &self,
+        text: &str,
+        color: Color,
+        height: f32,
+    ) -> Element<'a, Message> {
         let piece = |words: String| {
             self.text(words)
-                .size(size::SMALL_TEXT)
+                .size(height)
                 .line_height(text::LineHeight::Relative(LINE))
                 .color(paint(color))
         };
@@ -190,7 +201,7 @@ impl Ui {
         let pieces = pieces.into_iter().map(|(_, words)| piece(words).into());
         self.row(pieces.collect())
             .wrap()
-            .spacing(size::SMALL_TEXT / 4.0)
+            .spacing(height / 4.0)
             .into()
     }
 

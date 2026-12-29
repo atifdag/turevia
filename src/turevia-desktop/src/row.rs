@@ -14,6 +14,7 @@ pub struct Row<'a, Message> {
     items: Vec<Element<'a, Message>>,
     rtl: bool,
     wrap: bool,
+    hug: bool,
     spacing: f32,
 }
 
@@ -23,6 +24,7 @@ impl<'a, Message> Row<'a, Message> {
             items,
             rtl,
             wrap: false,
+            hug: false,
             spacing: size::GAP,
         }
     }
@@ -32,6 +34,14 @@ impl<'a, Message> Row<'a, Message> {
     #[must_use]
     pub fn wrap(mut self) -> Self {
         self.wrap = true;
+        self
+    }
+
+    /// İlk öğe ötekilerden kalan yere sığar; yer artarsa satır içeriği kadar kalır.
+    /// The first item fits into the room left by the others; if there is room to spare the row
+    /// stays as wide as its content.
+    pub(crate) fn hug(mut self) -> Self {
+        self.hug = true;
         self
     }
 
@@ -75,6 +85,31 @@ impl<'a, Message> Row<'a, Message> {
         }
         layout::Node::with_children(Size::new(width, y + height), nodes)
     }
+
+    fn hugged(
+        &mut self,
+        trees: &mut [Tree],
+        renderer: &iced::Renderer,
+        limits: &layout::Limits,
+    ) -> layout::Node {
+        let mut room = limits.max();
+        let mut nodes = Vec::with_capacity(self.items.len());
+        for (item, tree) in self.items.iter_mut().zip(trees).rev() {
+            let limits = layout::Limits::new(Size::ZERO, room);
+            let node = item.as_widget_mut().layout(tree, renderer, &limits);
+            room.width = (room.width - node.size().width - self.spacing).max(0.0);
+            nodes.push(node);
+        }
+        nodes.reverse();
+        let (mut x, mut height) = (0.0_f32, 0.0_f32);
+        for node in &mut nodes {
+            node.move_to_mut(Point::new(x, 0.0));
+            x += node.size().width + self.spacing;
+            height = height.max(node.size().height);
+        }
+        center(&mut nodes, height);
+        layout::Node::with_children(Size::new((x - self.spacing).max(0.0), height), nodes)
+    }
 }
 
 /// Bir satırın öğelerini yükseklikçe ortalar.
@@ -100,7 +135,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Row<'_, Message> {
             .items
             .iter()
             .any(|item| item.as_widget().size_hint().width.is_fill());
-        let width = if fills && !self.wrap {
+        let width = if fills && !self.wrap && !self.hug {
             Length::Fill
         } else {
             Length::Shrink
@@ -116,6 +151,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Row<'_, Message> {
     ) -> layout::Node {
         let node = if self.wrap {
             self.lines(&mut tree.children, renderer, limits)
+        } else if self.hug {
+            self.hugged(&mut tree.children, renderer, limits)
         } else {
             let width = Widget::<Message, Theme, iced::Renderer>::size(self).width;
             flex::resolve(

@@ -6,10 +6,10 @@ use std::path::PathBuf;
 use accesskit::Role;
 use iced::advanced::widget::{Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer};
-use iced::widget::{Column, Space, container, row};
+use iced::widget::{Column, container};
 use iced::{Border, Element, Event, Length, Rectangle, Size, Theme, Vector, mouse, window};
 use turevia_form::{File, FileState};
-use turevia_locale::{Locale, fill};
+use turevia_locale::Locale;
 use turevia_messages::Words;
 use turevia_theme::{Icon, size};
 
@@ -17,6 +17,7 @@ use crate::Button;
 use crate::choice::one_line;
 use crate::frame::Naming;
 use crate::part::Part;
+use crate::status::{line, percent};
 use crate::ui::{Ui, paint};
 
 /// Dosya seçme alanında olan.
@@ -106,7 +107,7 @@ impl<'a, Message: Clone + 'a> FilePicker<'a, Message> {
         act(Icon::Close, words.remove, FileEvent::Remove(file.id));
         let mut lines = vec![ui.row(items).into()];
         if let FileState::Sending(part) = file.state {
-            lines.push(progress(ui, part));
+            lines.push(line(ui, Some(part)));
         }
         let content = container(ui.column(lines).spacing(size::GAP / 2.0));
         let content = content
@@ -123,33 +124,11 @@ impl<'a, Message: Clone + 'a> FilePicker<'a, Message> {
     }
 }
 
-/// Gönderilme çizgisi.
-/// The line of how much has been sent.
-fn progress<'a, Message: 'a>(ui: &Ui, percent: u8) -> Element<'a, Message> {
-    const LINE: f32 = 4.0;
-    let (accent, ground) = (paint(ui.colors().accent), paint(ui.colors().line));
-    let percent = u16::from(percent.min(100));
-    let bar = |share: u16, color| {
-        let bar = container(Space::new().width(Length::Fill).height(LINE));
-        let bar = bar.width(Length::FillPortion(share));
-        bar.style(move |_| container::background(color).border(iced::border::rounded(LINE / 2.0)))
-    };
-    let (done, rest) = (bar(percent, accent), bar(100 - percent, ground));
-    match percent {
-        0 => rest.into(),
-        100 => done.into(),
-        _ if ui.rtl() => row![rest, done].into(),
-        _ => row![done, rest].into(),
-    }
-}
-
 fn told(state: FileState, locale: &Locale) -> String {
     let words = Words::of(locale);
     match state {
         FileState::Waiting => words.waiting.to_owned(),
-        FileState::Sending(part) => {
-            fill(words.percent, locale, &[("value", i64::from(part).into())])
-        }
+        FileState::Sending(part) => percent(part, locale),
         FileState::Done => words.uploaded.to_owned(),
         FileState::Failed => words.failed.to_owned(),
     }

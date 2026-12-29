@@ -1,14 +1,11 @@
-use std::time::Instant;
-
 use accesskit::Role;
-use iced::advanced::svg::{Renderer as _, Svg};
-use iced::advanced::widget::{Id, Tree, tree};
-use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, renderer};
+use iced::advanced::widget::Id;
 use iced::keyboard::key::Named;
-use iced::widget::{button, container, svg, text};
-use iced::{Border, Element, Event, Length, Rectangle, Size, Theme, mouse, window};
-use turevia_theme::{ButtonKind, HOVER, Icon, PRESS, size};
+use iced::widget::{button, container, text};
+use iced::{Border, Element, Length};
+use turevia_theme::{ButtonColors, ButtonKind, Color, HOVER, Icon, PRESS, size};
 
+use crate::motion::{Motion, Shape};
 use crate::part::Part;
 use crate::ui::{Ui, paint};
 
@@ -24,6 +21,7 @@ pub struct Button<'a, Message> {
     tip: Option<String>,
     on_press: Option<Message>,
     id: Option<Id>,
+    ink: Option<Color>,
     lifetime: std::marker::PhantomData<&'a ()>,
 }
 
@@ -41,6 +39,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             tip: None,
             on_press: None,
             id: None,
+            ink: None,
             lifetime: std::marker::PhantomData,
         }
     }
@@ -105,6 +104,18 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self.id = Some(id.into());
         self
     }
+
+    pub(crate) const fn is_busy(&self) -> bool {
+        self.busy
+    }
+
+    /// Dolu renkli zeminin üstünde durur; yazısı, simgesi ve odak çerçevesi verilen renktedir.
+    /// It stands on a ground filled with a color; its text, icon and focus ring have the given
+    /// color.
+    pub(crate) fn ink(mut self, color: Color) -> Self {
+        self.ink = Some(color);
+        self
+    }
 }
 
 impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message> {
@@ -112,15 +123,18 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
         let ui = own.ui;
         let disabled = own.on_press.is_none();
         let fade = if disabled { 0.5 } else { 1.0 };
-        let (tones, ink) = (own.kind.colors(ui.colors()), ui.colors().text);
+        let own_ink = own.ink.map(|text| ButtonColors {
+            text,
+            ground: None,
+            border: None,
+        });
+        let tones = own_ink.unwrap_or_else(|| own.kind.colors(ui.colors()));
+        let ink = own.ink.unwrap_or(ui.colors().text);
         let color = paint(tones.text).scale_alpha(fade);
 
         let mut items = Vec::new();
         if own.busy {
-            items.push(Element::new(Spinner {
-                color,
-                still: ui.still,
-            }));
+            items.push(Element::new(Motion::new(Shape::Spinner(color), ui.still)));
         } else if let Some(icon) = own.icon {
             items.push(ui.painted_icon(icon, color));
         }
@@ -174,6 +188,9 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
                 let pressed = matches!(key, Named::Enter | Named::Space);
                 message.clone().filter(|_| pressed)
             });
+            if let Some(ink) = own.ink {
+                part = part.ring(ink);
+            }
         }
         if let Some(message) = press {
             part = part.on_press(message);
@@ -185,85 +202,5 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
             Some(tip) => part.tip(&ui, tip).into(),
             None => part.into(),
         }
-    }
-}
-
-/// Bekleyen düğmedeki dönen simge. Hareket azaltılmışsa durur.
-/// The spinning icon in a waiting button. It stands still if motion is reduced.
-struct Spinner {
-    color: iced::Color,
-    still: bool,
-}
-
-/// Bir turun süresi.
-/// How long one turn takes.
-const TURN: f32 = 1.0;
-
-struct Spin {
-    start: Instant,
-    turn: f32,
-}
-
-impl<Message> Widget<Message, Theme, iced::Renderer> for Spinner {
-    fn tag(&self) -> tree::Tag {
-        tree::Tag::of::<Spin>()
-    }
-
-    fn state(&self) -> tree::State {
-        tree::State::new(Spin {
-            start: Instant::now(),
-            turn: 0.0,
-        })
-    }
-
-    fn size(&self) -> Size<Length> {
-        Size::new(Length::Fixed(size::ICON), Length::Fixed(size::ICON))
-    }
-
-    fn layout(
-        &mut self,
-        _tree: &mut Tree,
-        _renderer: &iced::Renderer,
-        _limits: &layout::Limits,
-    ) -> layout::Node {
-        layout::Node::new(Size::new(size::ICON, size::ICON))
-    }
-
-    fn update(
-        &mut self,
-        tree: &mut Tree,
-        event: &Event,
-        _layout: Layout<'_>,
-        _cursor: mouse::Cursor,
-        _renderer: &iced::Renderer,
-        _clipboard: &mut dyn Clipboard,
-        shell: &mut Shell<'_, Message>,
-        _viewport: &Rectangle,
-    ) {
-        if let Event::Window(window::Event::RedrawRequested(now)) = event
-            && !self.still
-        {
-            let spin: &mut Spin = tree.state.downcast_mut();
-            spin.turn = now.duration_since(spin.start).as_secs_f32() / TURN % 1.0;
-            shell.request_redraw();
-        }
-    }
-
-    fn draw(
-        &self,
-        tree: &Tree,
-        renderer: &mut iced::Renderer,
-        _theme: &Theme,
-        _style: &renderer::Style,
-        layout: Layout<'_>,
-        _cursor: mouse::Cursor,
-        viewport: &Rectangle,
-    ) {
-        const ARC: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-9 9"/></svg>"#;
-        let spin: &Spin = tree.state.downcast_ref();
-        let drawing = Svg::new(svg::Handle::from_memory(ARC))
-            .color(self.color)
-            .rotation(iced::Radians(spin.turn * std::f32::consts::TAU));
-        renderer.draw_svg(drawing, layout.bounds(), *viewport);
     }
 }

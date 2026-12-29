@@ -4824,6 +4824,7 @@ dependencies = [
  "turevia-form",
  "turevia-locale",
  "turevia-messages",
+ "turevia-shell",
  "turevia-theme",
  "turevia-validation",
  "windows-sys 0.61.2",

@@ -249,6 +249,89 @@ fn update(form: &mut Form, event: FormEvent) -> Task<FormEvent> {
 
 يقرأ قارئ الشاشة اسم مربع النص وقيمته وخطأه، ولا يقرأ مكان المؤشر ولا الحروف المحددة.
 
+## الملاحظات
+
+أظهر العمل المنتهي بإشعار، والإجراء ذا النتائج الكبيرة بنافذة تأكيد، والمشكلة المستمرة بشريط تنبيه.
+
+</div>
+
+```rust
+use iced::Element;
+use turevia::desktop::{Button, Dialog, Notice, NoticeEvent, Notices, Ui};
+use turevia::messages::Words;
+use turevia::theme::ButtonKind;
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+#[derive(Default)]
+struct Basket {
+    notices: Notices<Message>,
+    asking: bool,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Ask(bool),
+    Empty,
+    Restore,
+    Notice(NoticeEvent),
+}
+
+impl Basket {
+    fn update(&mut self, ui: &Ui, message: Message) {
+        match message {
+            Message::Ask(asking) => self.asking = asking,
+            Message::Empty => {
+                self.asking = false;
+                let undo = Words::of(&ui.locale).undo;
+                let emptied = Notice::success(ShopTexts::of(&ui.locale).basket);
+                self.notices.show(emptied.action(undo, Message::Restore));
+            }
+            Message::Restore => {}
+            Message::Notice(event) => {
+                if let Some(message) = self.notices.update(event) {
+                    self.update(ui, message);
+                }
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let (texts, words) = (ShopTexts::of(&ui.locale), Words::of(&ui.locale));
+        let page = Button::new(ui, words.delete).on_press(Message::Ask(true));
+        let dialog = self.asking.then(|| {
+            let delete = Button::new(ui, words.delete).kind(ButtonKind::Danger);
+            let delete = delete.on_press(Message::Empty);
+            Dialog::confirm(ui, texts.basket, texts.tax, delete, Message::Ask(false))
+        });
+        let page = ui.with_notices(page, &self.notices, Message::Notice);
+        ui.with_dialog(page, dialog)
+    }
+}
+```
+
+<div dir="rtl">
+
+- يحيط `with_notices` و`with_dialog` بالنافذة كلها؛ استدعهما حتى عندما لا يوجد إشعار ولا نافذة مفتوحة. لا يمكن استخدام ما خلف النافذة المفتوحة، وعند إغلاقها يعود التركيز إلى العنصر الذي فتحها.
+- يبقى `Notices` في حالة تطبيقك. يعطي `update` رسالة الإشعار الذي ضُغط زره. تُضبط مدة الإشعار وترتيبه ومكانه تلقائيًا، ويبقى الخطأ المعروض بواسطة `Notice::error` حتى يغلقه المستخدم.
+- اكتب الإجراء والسجل في عنوان `Dialog::confirm`، واسم الإجراء على زره. أعطِ الزر `busy` أثناء العمل؛ فلا تُغلق النافذة ولا يمكن الضغط على الزر مرة أخرى.
+- يعرض `Dialog::new` أي محتوى في نافذة أمامية. تصل الرسالة التي أعطيتها عندما يريد المستخدم إغلاقها، وأنت من يغلق النافذة. استدعِ `wide` للمحتوى ذي الأعمدة، ورتّب الأزرار السفلية بواسطة `Ui::actions`.
+
+| دالة `Ui` | متى |
+| --- | --- |
+| `alert` | مشكلة مستمرة تؤثر في الصفحة. أعطِ زر الحل بواسطة `action`. |
+| `progress` | عمل طويل. إن لم تعرف النسبة فأعطِ `None`، فيتحرك الخط. |
+| `loading` | انتظار قصير. لا يظهر في عمل أقصر من 0.3 ثانية. |
+| `skeleton` | قائمة تُحمَّل أول مرة. |
+| `empty` | لا يوجد ما يُعرض. أعطِ زر ما يمكن فعله. |
+| `badge` و`active_badge` | حالة السجل: «مدفوع»، «مسودة». يمتلئ `active_badge` للسجل النشط باللون الأساسي للسمة. |
+| `count_badge` و`dot_badge` | الرقم أو النقطة في زاوية العنصر. أعطِ اسمه الكامل: «3 رسائل غير مقروءة». |
+
 ## التخطيط
 
 | دالة `Ui` | وظيفتها |

@@ -201,7 +201,16 @@ impl Item {
             node.set_label(facts.name.as_str());
         }
         if facts.live {
-            node.set_live(Live::Polite);
+            // Hata, okunan sözü keser; öteki haberler sırasını bekler.
+            // An error interrupts what is being read; other news waits for its turn.
+            node.set_live(if facts.role == Role::Alert {
+                Live::Assertive
+            } else {
+                Live::Polite
+            });
+        }
+        if facts.modal {
+            node.set_modal();
         }
         if let Some(text) = &facts.description {
             node.set_description(text.as_str());
@@ -267,6 +276,8 @@ fn names_itself(role: Role) -> bool {
             | Role::ListItem
             | Role::Slider
             | Role::Status
+            | Role::Alert
+            | Role::ProgressIndicator
     )
 }
 

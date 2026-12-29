@@ -235,6 +235,85 @@ Kutuları form olmadan da kullanabilirsiniz: `TextBox`, `PasswordBox`, `LongText
 
 Ekran okuyucu metin kutusunun adını, değerini ve hatasını okur; imlecin yerini ve seçili harfleri okumaz.
 
+## Geri bildirim
+
+Biten işi bildirimle, sonucu ağır işi onay penceresiyle, süren sorunu uyarı şeridiyle gösterin.
+
+```rust
+use iced::Element;
+use turevia::desktop::{Button, Dialog, Notice, NoticeEvent, Notices, Ui};
+use turevia::messages::Words;
+use turevia::theme::ButtonKind;
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+#[derive(Default)]
+struct Basket {
+    notices: Notices<Message>,
+    asking: bool,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Ask(bool),
+    Empty,
+    Restore,
+    Notice(NoticeEvent),
+}
+
+impl Basket {
+    fn update(&mut self, ui: &Ui, message: Message) {
+        match message {
+            Message::Ask(asking) => self.asking = asking,
+            Message::Empty => {
+                self.asking = false;
+                let undo = Words::of(&ui.locale).undo;
+                let emptied = Notice::success(ShopTexts::of(&ui.locale).basket);
+                self.notices.show(emptied.action(undo, Message::Restore));
+            }
+            Message::Restore => {}
+            Message::Notice(event) => {
+                if let Some(message) = self.notices.update(event) {
+                    self.update(ui, message);
+                }
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let (texts, words) = (ShopTexts::of(&ui.locale), Words::of(&ui.locale));
+        let page = Button::new(ui, words.delete).on_press(Message::Ask(true));
+        let dialog = self.asking.then(|| {
+            let delete = Button::new(ui, words.delete).kind(ButtonKind::Danger);
+            let delete = delete.on_press(Message::Empty);
+            Dialog::confirm(ui, texts.basket, texts.tax, delete, Message::Ask(false))
+        });
+        let page = ui.with_notices(page, &self.notices, Message::Notice);
+        ui.with_dialog(page, dialog)
+    }
+}
+```
+
+- `with_notices` ve `with_dialog` pencerenin tamamını sarar; bildirim ve açık pencere yokken de çağırın. Pencere açıkken arkası kullanılamaz, kapanınca odak açan öğeye döner.
+- `Notices` uygulamanızın durumunda durur. `update`, düğmesine basılan bildirimin iletisini verir. Bildirimin süresi, sırası ve yeri kendiliğinden ayarlanır; `Notice::error` ile gösterilen hata, kullanıcı kapatana kadar kalır.
+- `Dialog::confirm` başlığında işi ve kaydı, düğmesinde işin adını yazın. İş sürerken düğmeye `busy` verin; pencere kapanmaz ve düğmeye yeniden basılamaz.
+- `Dialog::new` her içeriği öne açılan pencerede gösterir. Kullanıcı kapatmak isteyince verdiğiniz ileti gelir; pencereyi siz kapatırsınız. Sütunlu içerik için `wide` çağırın, alttaki düğmeleri `Ui::actions` ile dizin.
+
+| `Ui` işlevi | Ne zaman |
+| --- | --- |
+| `alert` | Sorun sürüyor ve sayfayı etkiliyor. Çözüm düğmesini `action` ile verin. |
+| `progress` | Uzun iş. Yüzdesini bilmiyorsanız `None` verin, çizgi hareket eder. |
+| `loading` | Kısa bekleme. 0,3 saniyeden kısa işte görünmez. |
+| `skeleton` | Liste ilk kez yükleniyor. |
+| `empty` | Gösterilecek kayıt yok. Yapılabilecek işin düğmesini verin. |
+| `badge`, `active_badge` | Kaydın durumu: “Ödendi”, “Taslak”. Etkin kayıtta `active_badge` temanın ana rengiyle dolar. |
+| `count_badge`, `dot_badge` | Bir öğenin köşesindeki sayı veya nokta. Tam adını verin: “3 okunmamış ileti”. |
+
 ## Yerleşim
 
 | `Ui` işlevi | Görevi |

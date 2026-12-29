@@ -20,6 +20,7 @@ iced = { workspace = true, features = ["advanced", "svg", "thread-pool"] }
 turevia-form.workspace = true
 turevia-locale.workspace = true
 turevia-messages.workspace = true
+turevia-shell.workspace = true
 turevia-theme.workspace = true
 turevia-validation.workspace = true
 

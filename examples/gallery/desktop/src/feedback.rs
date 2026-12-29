@@ -1,0 +1,200 @@
+//! Bildirimler, pencereler, rozetler ve bekleme parçaları. Silme taklittir.
+//! Notices, windows, badges and the waiting parts. Deleting is imitated.
+
+use gallery_common::GalleryTexts;
+use iced::{Element, Task};
+use turevia::desktop::{Button, Dialog, Naming, Notice, NoticeEvent, Notices, TextBox, Ui};
+use turevia::locale::{Locale, fill};
+use turevia::messages::Words;
+use turevia::theme::{ButtonKind, Icon, Tone, size};
+use turevia::validation::Input;
+
+use crate::sample::wait;
+
+pub struct Feedback {
+    notices: Notices<Event>,
+    open: Option<Open>,
+    deleting: bool,
+    unread: u32,
+    name: Input,
+}
+
+/// Açık pencere.
+/// The open window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Open {
+    Delete,
+    Edit,
+}
+
+#[derive(Debug, Clone)]
+pub enum Event {
+    Show(Tone),
+    Notice(NoticeEvent),
+    Open(Open),
+    Close,
+    Delete,
+    Deleted,
+    Restore,
+    Name(Input),
+    Save,
+    Unread(u32),
+}
+
+impl Default for Feedback {
+    fn default() -> Self {
+        Self {
+            notices: Notices::default(),
+            open: None,
+            deleting: false,
+            unread: 3,
+            name: Input::at_end("Ada Brook"),
+        }
+    }
+}
+
+impl Feedback {
+    pub fn update(&mut self, event: Event, locale: &Locale) -> Task<Event> {
+        let texts = GalleryTexts::of(locale);
+        match event {
+            Event::Show(tone) => {
+                let text = match tone {
+                    Tone::Plain | Tone::Info => texts.notice_later,
+                    Tone::Success => texts.notice_saved,
+                    Tone::Warning => texts.notice_space,
+                    Tone::Danger => texts.notice_failed,
+                };
+                self.notices.show(Notice::new(tone, text));
+            }
+            Event::Notice(event) => {
+                if let Some(event) = self.notices.update(event) {
+                    return self.update(event, locale);
+                }
+            }
+            Event::Open(open) => self.open = Some(open),
+            Event::Close => self.open = None,
+            Event::Delete => {
+                self.deleting = true;
+                return wait(Event::Deleted);
+            }
+            Event::Deleted => {
+                (self.deleting, self.open) = (false, None);
+                let undo = Words::of(locale).undo;
+                let deleted = Notice::success(texts.deleted).action(undo, Event::Restore);
+                self.notices.show(deleted);
+            }
+            Event::Restore => {
+                self.notices.show(Notice::success(texts.restored));
+            }
+            Event::Name(name) => self.name = name,
+            Event::Save => {
+                self.open = None;
+                self.notices.show(Notice::success(texts.notice_saved));
+            }
+            Event::Unread(unread) => self.unread = unread,
+        }
+        Task::none()
+    }
+
+    pub fn view(&self, ui: &Ui) -> Element<'_, Event> {
+        let (texts, words) = (GalleryTexts::of(&ui.locale), Words::of(&ui.locale));
+        let button = |label: &str, event| Button::new(ui, label).on_press(event);
+        let kinds = [
+            (words.info, Tone::Info),
+            (words.success, Tone::Success),
+            (words.warning, Tone::Warning),
+            (words.error, Tone::Danger),
+        ];
+        let kinds = kinds.map(|(label, tone)| button(label, Event::Show(tone)).into());
+        let unread = [("count", i64::from(self.unread).into())];
+        let unread = fill(texts.unread, &ui.locale, &unread);
+        let messages = button(texts.messages, Event::Unread(0));
+        let windows = vec![
+            button(texts.edit_title, Event::Open(Open::Edit))
+                .icon(Icon::Edit)
+                .into(),
+            button(words.delete, Event::Open(Open::Delete))
+                .icon(Icon::Delete)
+                .into(),
+            ui.count_badge(self.unread, unread, messages),
+        ];
+        let badges = vec![
+            ui.badge(texts.paid, Tone::Success),
+            ui.badge(texts.pending, Tone::Warning),
+            ui.badge(texts.late, Tone::Danger),
+            ui.badge(texts.draft, Tone::Plain),
+            ui.active_badge(texts.active),
+        ];
+        let retry = button(words.retry, Event::Show(Tone::Info)).into();
+        let refresh = button(words.refresh, Event::Unread(120)).icon(Icon::Refresh);
+        let parts = vec![
+            ui.strong_text(texts.feedback).into(),
+            ui.alert(Tone::Warning, texts.offline, Some(retry)),
+            ui.row(kinds.into()).wrap().into(),
+            ui.row(windows).wrap().into(),
+            ui.row(badges).wrap().into(),
+            ui.progress(texts.exporting, Some(60)),
+            ui.progress(texts.connecting, None),
+            ui.loading(None),
+            ui.skeleton(2),
+            ui.empty(
+                Some(Icon::File),
+                texts.no_messages,
+                texts.no_messages_help,
+                Some(refresh.into()),
+            ),
+        ];
+        ui.card(ui.column(parts).spacing(size::GAP * 2.0))
+    }
+
+    /// Bildirimleri ve açık pencereyi sayfanın üstünde gösterir.
+    /// Shows the notices and the open window over the page.
+    pub fn over<'a, Message: Clone + 'a>(
+        &'a self,
+        ui: &Ui,
+        page: Element<'a, Message>,
+        send: fn(Event) -> Message,
+    ) -> Element<'a, Message> {
+        let (texts, words) = (GalleryTexts::of(&ui.locale), Words::of(&ui.locale));
+        let dialog = self.open.map(|open| match open {
+            Open::Delete => {
+                let delete = Button::new(ui, words.delete).kind(ButtonKind::Danger);
+                let delete = delete.busy(self.deleting).on_press(send(Event::Delete));
+                let (title, text) = (texts.delete_title, texts.delete_text);
+                Dialog::confirm(ui, title, text, delete, send(Event::Close))
+            }
+            Open::Edit => {
+                let naming = Naming::new(texts.name);
+                let edit = move |input| send(Event::Name(input));
+                let name = TextBox::new(ui, &naming, self.name.clone(), edit);
+                let cancel = Button::new(ui, words.cancel).kind(ButtonKind::Quiet);
+                let save = Button::new(ui, words.save).kind(ButtonKind::Primary);
+                let body = ui.column(vec![
+                    name.into(),
+                    ui.actions(vec![
+                        cancel.on_press(send(Event::Close)).into(),
+                        save.icon(Icon::Save).on_press(send(Event::Save)).into(),
+                    ]),
+                ]);
+                Dialog::new(ui, texts.edit_title, body, send(Event::Close))
+            }
+        });
+        let page = ui.with_notices(page, &self.notices, move |event| send(Event::Notice(event)));
+        ui.with_dialog(page, dialog)
+    }
+}
+
+#[cfg(test)]
+impl Feedback {
+    /// Bütün bildirimleri ve istenen pencereyi gösteren hâli.
+    /// Its state with all the notices and the wanted window.
+    pub fn shown(locale: &Locale, open: Option<Open>) -> Self {
+        let mut own = Self::default();
+        for tone in [Tone::Info, Tone::Success, Tone::Warning, Tone::Danger] {
+            let _ = own.update(Event::Show(tone), locale);
+        }
+        let _ = own.update(Event::Deleted, locale);
+        own.open = open;
+        own
+    }
+}

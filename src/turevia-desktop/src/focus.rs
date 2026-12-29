@@ -22,15 +22,15 @@ pub fn tabs() -> Subscription<bool> {
     })
 }
 
-/// Odağı sıradaki öğeye, `back` doğruysa öncekine verir ve öğeyi görünür kılar.
+/// Odağı sıradaki öğeye, `back` doğruysa öncekine verir ve öğeyi görünür kılar. Son öğeden sonra
+/// ilkine dönülür.
 /// Gives the focus to the next item, or to the previous one if `back` is true, and makes the item
-/// visible.
+/// visible. After the last item it goes back to the first one.
 pub fn tab<T: Send + 'static>(back: bool) -> Task<T> {
-    let step: Task<()> = if back {
-        operate(focusable::focus_previous())
-    } else {
-        operate(focusable::focus_next())
-    };
+    let step: Task<()> = operate(Step {
+        back,
+        look: Go::away(),
+    });
     step.chain(operate(show())).discard()
 }
 
@@ -145,6 +145,86 @@ impl Operation for Scroll {
     ) {
         for (_, by) in self.moves.iter().filter(|one| one.0 == self.count) {
             state.scroll_by(AbsoluteOffset { x: by.x, y: by.y }, bounds, content);
+        }
+        self.count += 1;
+    }
+}
+
+/// Odağın yerini bulup bir adım götüren iş.
+/// The operation that finds where the focus is and takes it one step.
+struct Step {
+    back: bool,
+    look: Go,
+}
+
+impl Operation for Step {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        operate(self);
+    }
+
+    fn focusable(&mut self, id: Option<&Id>, bounds: Rectangle, state: &mut dyn Focusable) {
+        self.look.focusable(id, bounds, state);
+    }
+
+    fn finish(&self) -> Outcome<()> {
+        let count = self.look.count;
+        let to = match (self.look.was, self.back) {
+            _ if count == 0 => return Outcome::None,
+            (None, false) => 0,
+            (None, true) => count - 1,
+            (Some(was), false) => (was + 1) % count,
+            (Some(was), true) => (was + count - 1) % count,
+        };
+        Outcome::Chain(Box::new(Go::to(to)))
+    }
+}
+
+/// Odağı verilen sıradaki öğeye götüren iş; öteki öğeler odağı bırakır.
+/// The operation that takes the focus to the item in the given order; the other items let go of the
+/// focus.
+pub(crate) struct Go {
+    to: Option<usize>,
+    /// Gezilen öğe sayısı.
+    /// The number of items walked.
+    pub count: usize,
+    /// Odağın bulunduğu sıra.
+    /// The order the focus was at.
+    pub was: Option<usize>,
+}
+
+impl Go {
+    pub(crate) const fn to(order: usize) -> Self {
+        Self {
+            to: Some(order),
+            count: 0,
+            was: None,
+        }
+    }
+
+    /// Odağı bütün öğelerden kaldırır.
+    /// Takes the focus away from all items.
+    pub(crate) const fn away() -> Self {
+        Self {
+            to: None,
+            count: 0,
+            was: None,
+        }
+    }
+}
+
+impl Operation for Go {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        operate(self);
+    }
+
+    fn focusable(&mut self, _id: Option<&Id>, _bounds: Rectangle, state: &mut dyn Focusable) {
+        if state.is_focused() {
+            self.was = Some(self.count);
+        }
+        if self.to == Some(self.count) {
+            state.focus();
+        } else {
+            state.unfocus();
         }
         self.count += 1;
     }
