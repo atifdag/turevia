@@ -14,9 +14,9 @@ Aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ort
 
 Önce kullananın göreceği sonuç ve işin hangi koşullarda kabul edileceği yazılır. Sonra bütün seçenekler, eldeki çözüm de dahil, aynı koşullarda ve şu sırayla karşılaştırılır. Üst sıradaki koşulu bozan seçenek elenir; alt sıradaki kazanç onu kurtarmaz.
 
-1. **Doğruluk ve güvenlik:** Beklenen sonucu verdiği sınanarak görülür. Kişisel bilgiyi ve kullanıcının yazdığını korur, her platformda ve üç dilde aynı sonucu verir. Klavyeyle ve ekran okuyucuyla kullanılabilmek ile işin zorunlu süre ve bellek sınırı da bu sıradadır.
+1. **Doğruluk, güvenlik ve akıcılık:** Beklenen sonucu verdiği sınanarak görülür. Kişisel bilgiyi ve kullanıcının yazdığını korur, her platformda ve üç dilde aynı sonucu verir. Klavyeyle ve ekran okuyucuyla kullanılır. Yazarken, kaydırırken ve açılırken takılmaz; işin zorunlu süre ve bellek sınırını aşmaz.
 2. **Tutarlılık ve sadelik:** Sözleşmelere uyar ve benzer işin depodaki çözümüne benzer. Kalanlar içinde okuması, sınaması ve değiştirmesi en kolay olan seçilir. Aynı işi yapan iki yol, yalnız geçiş dönemi gibi somut bir gerekçeyle yan yana durur.
-3. **Hız:** Zorunlu sınırın ötesindeki kazançtır. Gerçekçi veriyle ve cihazda, değişiklikten önce ve sonra aynı koşulda ölçülür. Ölçülmemiş hız gerekçe olmaz; ölçümden ölçüme değişen kadar küçük fark üstünlük sayılmaz.
+3. **Ek hız:** Zaten akıcı olan çözümü daha da hızlandırmaktır. Kodu karmaşıklaştırıyorsa ölçülmüş ve hissedilir bir yararı olmalıdır. Gerçekçi veriyle ve cihazda, değişiklikten önce ve sonra aynı koşulda ölçülür. Ölçülmemiş hız gerekçe olmaz; ölçümden ölçüme değişen kadar küçük fark üstünlük sayılmaz.
 4. **Güncellik:** Kararlı ve bakımı süren yöntem yeğlenir. Yalnız yeni olduğu için yöntem değiştirilmez; sağlayacağı somut yarar, geçişin ve bakımın yüküyle karşılaştırılır.
 
 İki örnek:
