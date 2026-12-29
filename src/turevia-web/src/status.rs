@@ -8,9 +8,9 @@ use crate::{IconView, text, use_locale};
 
 /// Yüzdenin dildeki yazılışı.
 /// How the percentage is written in the language.
-pub(crate) fn percent(value: u8, locale: &Locale) -> String {
+pub(crate) fn percent(value: impl Into<i64>, locale: &Locale) -> String {
     let words = Words::of(locale);
-    fill(words.percent, locale, &[("value", i64::from(value).into())])
+    fill(words.percent, locale, &[("value", value.into().into())])
 }
 
 /// Sorun bitene kadar kalan uyarı şeridi. Çözüm düğmesi çocuk olarak verilir.

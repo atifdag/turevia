@@ -459,7 +459,7 @@ pub fn Details(
                         view! {
                             <div>
                                 <dt dir="auto">{label}</dt>
-                                <dd dir="auto" class:tv-nothing=nothing>
+                                <dd dir="auto" class=if nothing { "tv-value tv-nothing" } else { "tv-value" }>
                                     {value}
                                 </dd>
                             </div>

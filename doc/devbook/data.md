@@ -69,3 +69,59 @@ Sayfada 10, 25, 50 veya 100 satır olur; başlangıç 25'tir, uygulama başka sa
 ### Sütun ayarları
 
 Kullanıcı sütunu gizler, sırasını ve genişliğini değiştirir. `layout` bunları sayfadaki satır sayısıyla birlikte tek satır yazıya çevirir, `set_layout` geri okur. Tanınmayan sütun yok sayılır, yazıda bulunmayan yeni sütun kendi yerinde görünür; böylece uygulamanın yeni sürümü eski ayarı bozmaz.
+
+## Grafik
+
+```rust
+let chart = Chart::new(ChartKind::Columns, ColumnKind::Money(Currency::LIRA), ["Ocak", "Şubat"])
+    .with("Geçen yıl", [18_400_000, 20_100_000])
+    .with("Bu yıl", [Some(21_500_000), None]);
+```
+
+`Chart` değerleri tutar ve çizilecek yerleri 0 ile 1 arasında verir; ekran bunları kendi ölçüsüne çevirir. Değer tablodaki gibi tam sayıdır ve sütun türüyle yazılır; `unit` arkasına birim ekler.
+
+| Tür | Ne için |
+| --- | --- |
+| `Columns` | Birkaç şeyi yan yana karşılaştırmak |
+| `Stacked` | Bütünü ve bölümlerini birlikte göstermek |
+| `Bars` | Adı uzun olan şeyleri karşılaştırmak |
+| `Lines` | Zamanla değişimi göstermek |
+| `Areas` | Zamanla değişen miktarı göstermek |
+| `Ring` | Bir bütünün bölümlerini göstermek; her serinin toplamı bir dilimdir |
+
+- Değer ekseni yuvarlak sayılarda durur ve en çok altı aralığa bölünür. Sütun, çubuk ve alan sıfırdan başlar; yalnız birbirine yakın değerlerin çizgisi sıfırdan başlamayabilir.
+- Bilinmeyen değer çizilmez, çizgi orada kesilir, okununca “-” yazar. Halkada sıfır ve eksi değerin dilimi olmaz.
+- En çok sekiz seri olur; fazlası “Diğer” adıyla toplanır. Seri rengini eklenme sırasından alır; serileri değişen grafikte `with_color` her serinin rengini sabit tutar.
+- Tek serili grafikte renk açıklaması yoktur, onu grafiğin başlığı anlatır.
+
+## Değişim ve eğilim
+
+`Change::between` iki değerin farkını yüzde olarak verir; önceki değer sıfır veya eksiyse vermez. Artış iyi sayılır, `lower_is_better` tersine çevirir. `trend` küçük çizginin noktalarını verir; en küçük değer altta, en büyük değer üsttedir.
+
+## Ağaç
+
+`Tree` açık dalları, odaktaki ve seçili satırı tutar; satırlar uygulamadadır. `TreeItem::later` ile verilen dalın içeriği açılınca yüklenir.
+
+| Olay | Sonuç |
+| --- | --- |
+| `In` | Kapalı dalı açar, açık dalın ilk satırına iner |
+| `Out` | Açık dalı kapatır, kapalıysa üst dala çıkar |
+| `Up`, `Down`, `First`, `Last` | Görünen satırlar arasında gezer |
+
+- Soldan sağa dilde sağ ok `In`, sol ok `Out`tur; sağdan sola dilde yer değiştirirler.
+- Gezinmek seçmez; Enter, boşluk veya basmak seçer. Seçilen satırın üstündeki dallar açılır.
+- İçinde odak olan dal kapanınca odak dala geçer.
+
+## Konum yolu
+
+`path` kökten seçili satıra kadar olan adımları verir. Yer yetmeyince `hidden_steps` ortadaki adımları menüye alır; ilk ve son adım hep görünür.
+
+## Pano
+
+`Board` on iki sütunda duran kutuların yerini, boyunu, kapalı ve gizli olanlarını tutar.
+
+- Taşınan veya boyu değişen kutu istenen yerde durur; ötekiler onun altına iner. Sonra bütün kutular, sıraları değişmeden boş kalan yere doğru yukarı toplanır.
+- Kutu en küçük boyundan küçülmez, sütunların dışına çıkmaz. Kapalı kutu bir satırdır; açılınca eski boyuna döner.
+- Gizlenen kutu yeniden eklenince en alta gelir.
+- Dar yerde kutular okuma sırasıyla tek sütuna iner; taşımak komşusuyla yer değiştirmektir.
+- `layout` yerleşimi saklanacak tek satır yazıya çevirir, `set_layout` geri okur. Tanınmayan kutu yok sayılır, yazıda bulunmayan kutu kendi yerinde kalır.

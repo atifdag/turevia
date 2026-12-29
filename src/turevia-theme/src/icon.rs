@@ -68,6 +68,9 @@ icons! {
     /// Takvim.
     /// Calendar.
     Calendar "calendar" "M5.5 6h13a1 1 0 0 1 1 1v11.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4.5 10.5h15M8.5 3.8V8M15.5 3.8V8",
+    /// Grafik.
+    /// Chart.
+    Chart "chart" "M4.5 19.5h15M7.5 16v-5M12 16V5M16.5 16V8.5",
     /// Seçili, tamam.
     /// Selected, done.
     Check "check" "M5 12.5l4.5 4.5L19 7.5",
@@ -173,6 +176,9 @@ icons! {
     /// Açık görünüm.
     /// Light look.
     Sun "sun" "M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1",
+    /// Tablo.
+    /// Table.
+    Table "table" "M5.5 5h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4.5 9.5h15M4.5 14.3h15M9.5 9.5V19",
     /// Yükleme.
     /// Uploading.
     Upload "upload" "M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14",

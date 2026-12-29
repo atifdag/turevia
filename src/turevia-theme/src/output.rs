@@ -6,7 +6,10 @@
 
 use std::fmt::Write;
 
-use crate::{ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS, Theme, size};
+use crate::{
+    ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS, SERIES, SeriesColor, Theme,
+    size,
+};
 
 /// Web'in değişkenleri. Tema `data-theme`, görünüm `data-look` özelliğinden okunur.
 /// The variables of the web. The theme is read from the `data-theme` attribute, the look from
@@ -35,6 +38,9 @@ pub fn css(themes: &[Theme]) -> String {
         ("press", PRESS),
     ] {
         let _ = write!(out, "--tv-{name}:{}%;", (share * 100.0).round());
+    }
+    for (index, SeriesColor { light, dark }) in SERIES.iter().enumerate() {
+        let _ = write!(out, "--tv-series-{}:light-dark({light},{dark});", index + 1);
     }
     out.push_str("}\n");
     for (index, theme) in themes.iter().enumerate() {

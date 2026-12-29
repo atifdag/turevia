@@ -8,6 +8,7 @@ use turevia_messages::Words;
 use turevia_theme::Icon;
 use web_sys::Element;
 
+use crate::keep::keep;
 use crate::{
     Button, Checkbox, EmptyState, IconButton, IconView, PopupButton, Skeleton, text, use_locale,
 };
@@ -102,7 +103,7 @@ pub fn TableView(
 ) -> impl IntoView {
     let locale = use_locale();
     if let Some(name) = remember {
-        keep_layout(table, name);
+        keep(name, table, Table::layout, Table::set_layout);
     }
     // Seçim ve sayfa değişince kayıtlar yeniden süzülmez.
     // The records are not filtered again when the selection or the page changes.
@@ -258,24 +259,6 @@ impl Shared {
             work(&ids)
         })
     }
-}
-
-/// Tarayıcıda saklanan sütun ayarlarını okur ve değiştikçe yazar.
-/// Reads the column settings kept in the browser and writes them as they change.
-fn keep_layout(table: RwSignal<Table>, name: String) {
-    let storage = || window().local_storage().ok().flatten();
-    let layout = Memo::new(move |_| table.with(Table::layout));
-    Effect::new(move |before: Option<()>| {
-        let now = layout.get();
-        let Some(storage) = storage() else { return };
-        if before.is_some() {
-            // Yer kalmadıysa ayar yalnız bu açılışta geçerlidir.
-            // If there is no room left, the setting lasts only until the page is closed.
-            let _ = storage.set_item(&name, &now);
-        } else if let Ok(Some(kept)) = storage.get_item(&name) {
-            table.update(|table| table.set_layout(&kept));
-        }
-    });
 }
 
 /// Seçim sayısı, sütun ve sıralama menüleri, uygulamanın düğmeleri.

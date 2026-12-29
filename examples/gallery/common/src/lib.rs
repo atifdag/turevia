@@ -2,9 +2,11 @@
 //! The part of the example app shared by every platform: the user's choices and the texts in three
 //! languages.
 
+mod charts;
 mod data;
 mod form;
 
+pub use charts::*;
 pub use data::*;
 pub use form::*;
 
@@ -161,6 +163,28 @@ turevia_locale::texts! {
         konya,
         mersin,
         opened,
+        charts,
+        than_last_month,
+        sales,
+        complaints,
+        last_year,
+        this_year,
+        requests,
+        support,
+        invoice,
+        setup,
+        other,
+        visits,
+        website,
+        temperature,
+        income,
+        returns,
+        documents,
+        archive,
+        backups,
+        file_name,
+        folder,
+        board,
     }
     "tr" = "texts/tr.ftl",
     "en" = "texts/en.ftl",

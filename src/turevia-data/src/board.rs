@@ -1,0 +1,456 @@
+use std::fmt::Write;
+
+/// Panonun sütun sayısı.
+/// The number of columns of the board.
+pub const BOARD_COLUMNS: u16 = 12;
+
+const TALLEST: u16 = 60;
+const LOWEST: u16 = 6_000;
+
+/// Panodaki bir kutunun yeri ve boyu; birimi sütun ve satırdır.
+/// The place and the size of a box on the board; the units are columns and rows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tile {
+    id: String,
+    x: u16,
+    y: u16,
+    width: u16,
+    height: u16,
+    least: (u16, u16),
+    folded: bool,
+    hidden: bool,
+}
+
+impl Tile {
+    /// Yeri ve boyu verilen kutu.
+    /// A box with the given place and size.
+    pub fn new(id: impl Into<String>, x: u16, y: u16, width: u16, height: u16) -> Self {
+        let tile = Self {
+            id: id.into(),
+            x,
+            y,
+            width,
+            height,
+            least: (2, 2),
+            folded: false,
+            hidden: false,
+        };
+        tile.fit()
+    }
+
+    /// Kutunun küçülebileceği en küçük boy; verilmezse iki sütun ve iki satırdır.
+    /// The smallest size the box can shrink to; two columns and two rows if it is not given.
+    #[must_use]
+    pub fn least(mut self, width: u16, height: u16) -> Self {
+        self.least = (width.clamp(1, BOARD_COLUMNS), height.clamp(1, TALLEST));
+        self.fit()
+    }
+
+    /// Kullanıcı ekleyene kadar gizli durur.
+    /// Stays hidden until the user adds it.
+    #[must_use]
+    pub const fn hidden(mut self) -> Self {
+        self.hidden = true;
+        self
+    }
+
+    fn fit(mut self) -> Self {
+        self.width = self.width.clamp(self.least.0, BOARD_COLUMNS);
+        self.height = self.height.clamp(self.least.1, TALLEST);
+        self.x = self.x.min(BOARD_COLUMNS - self.width);
+        self.y = self.y.min(LOWEST);
+        self
+    }
+
+    /// Tek adı.
+    /// Its unique name.
+    #[must_use]
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    /// Baştan ve üstten uzaklığı.
+    /// Its distance from the start and from the top.
+    #[must_use]
+    pub const fn place(&self) -> (u16, u16) {
+        (self.x, self.y)
+    }
+
+    /// Eni ve boyu. Kapalı kutunun boyu bir satırdır.
+    /// Its width and height. A folded box is one row high.
+    #[must_use]
+    pub const fn size(&self) -> (u16, u16) {
+        (self.width, if self.folded { 1 } else { self.height })
+    }
+
+    /// Yalnız başlığı mı görünüyor?
+    /// Is only its title seen?
+    #[must_use]
+    pub const fn is_folded(&self) -> bool {
+        self.folded
+    }
+
+    /// Gizli mi?
+    /// Is it hidden?
+    #[must_use]
+    pub const fn is_hidden(&self) -> bool {
+        self.hidden
+    }
+
+    const fn bottom(&self) -> u16 {
+        self.y + self.size().1
+    }
+
+    const fn shares_column(&self, other: &Self) -> bool {
+        self.x < other.x + other.width && other.x < self.x + self.width
+    }
+
+    const fn touches(&self, other: &Self) -> bool {
+        self.shares_column(other) && self.y < other.bottom() && other.y < self.bottom()
+    }
+}
+
+/// Kutuya menüden verilen iş.
+/// The work given to a box from its menu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TileStep {
+    /// Üstündeki kutunun yerine geçer.
+    /// Takes the place of the box above.
+    Up,
+    /// Altındaki kutunun altına iner.
+    /// Goes below the box under it.
+    Down,
+    /// Bir sütun başa gider.
+    /// Moves one column to the start.
+    Back,
+    /// Bir sütun sona gider.
+    /// Moves one column to the end.
+    Forward,
+    /// Bir sütun genişler.
+    /// Gets one column wider.
+    Wider,
+    /// Bir sütun daralır.
+    /// Gets one column narrower.
+    Narrower,
+    /// Bir satır uzar.
+    /// Gets one row taller.
+    Taller,
+    /// Bir satır kısalır.
+    /// Gets one row shorter.
+    Shorter,
+}
+
+/// Kutuları taşınan, boyu değişen, kapanan ve gizlenen on iki sütunlu pano.
+/// A board of twelve columns whose boxes are moved, resized, folded and hidden.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Board {
+    tiles: Vec<Tile>,
+}
+
+impl Board {
+    /// Kutuları verilen pano. Üst üste gelen kutular aşağı kayar.
+    /// A board with the given boxes. Boxes that overlap slide down.
+    pub fn new(tiles: impl IntoIterator<Item = Tile>) -> Self {
+        let mut board = Self {
+            tiles: tiles.into_iter().collect(),
+        };
+        board.settle(None);
+        board
+    }
+
+    /// Görünen kutular, okuma sırasıyla.
+    /// The visible boxes, in reading order.
+    #[must_use]
+    pub fn shown(&self) -> Vec<&Tile> {
+        let mut shown: Vec<_> = self.tiles.iter().filter(|tile| !tile.hidden).collect();
+        shown.sort_by_key(|tile| (tile.y, tile.x));
+        shown
+    }
+
+    /// Eklenebilecek gizli kutuların adları.
+    /// The names of the hidden boxes that can be added.
+    pub fn hidden(&self) -> impl Iterator<Item = &str> {
+        let hidden = self.tiles.iter().filter(|tile| tile.hidden);
+        hidden.map(Tile::id)
+    }
+
+    /// Adı verilen kutu.
+    /// The box with the given name.
+    #[must_use]
+    pub fn tile(&self, id: &str) -> Option<&Tile> {
+        self.tiles.iter().find(|tile| tile.id == id)
+    }
+
+    fn change(&mut self, id: &str, change: impl FnOnce(&mut Tile)) {
+        if let Some(at) = self.tiles.iter().position(|tile| tile.id == id) {
+            let mut tile = self.tiles[at].clone();
+            change(&mut tile);
+            self.tiles[at] = tile.fit();
+            self.settle(Some(at));
+        }
+    }
+
+    /// Kutuyu verilen sütuna ve satıra taşır; ötekiler yer açar.
+    /// Moves a box to the given column and row; the others make room.
+    pub fn move_to(&mut self, id: &str, x: u16, y: u16) {
+        self.change(id, |tile| (tile.x, tile.y) = (x, y));
+    }
+
+    /// Kutunun enini ve boyunu değiştirir. Kapalı kutunun boyu değişmez.
+    /// Changes the width and the height of a box. The height of a folded box does not change.
+    pub fn resize(&mut self, id: &str, width: u16, height: u16) {
+        self.change(id, |tile| {
+            tile.width = width.min(BOARD_COLUMNS - tile.x);
+            if !tile.folded {
+                tile.height = height;
+            }
+        });
+    }
+
+    /// Kutunun yalnız başlığını bırakır veya yeniden açar.
+    /// Leaves only the title of a box, or opens it again.
+    pub fn fold(&mut self, id: &str) {
+        self.change(id, |tile| tile.folded = !tile.folded);
+    }
+
+    /// Kutuyu gizler.
+    /// Hides a box.
+    pub fn hide(&mut self, id: &str) {
+        self.change(id, |tile| tile.hidden = true);
+    }
+
+    /// Gizli kutuyu en alta ekler.
+    /// Adds a hidden box at the bottom.
+    pub fn show(&mut self, id: &str) {
+        let bottom = self.shown().iter().map(|tile| tile.bottom()).max();
+        self.change(id, |tile| {
+            tile.hidden = false;
+            tile.y = bottom.unwrap_or(0);
+        });
+    }
+
+    /// Menüden verilen işi yapar.
+    /// Does the work given from the menu.
+    pub fn step(&mut self, id: &str, step: TileStep) {
+        let Some(own) = self.tile(id).cloned() else {
+            return;
+        };
+        let others = || {
+            let others = self.tiles.iter().filter(|tile| !tile.hidden);
+            others.filter(|tile| tile.id != id && tile.shares_column(&own))
+        };
+        match step {
+            TileStep::Up => {
+                let above = others()
+                    .filter(|tile| tile.y < own.y)
+                    .max_by_key(|tile| tile.y);
+                if let Some(y) = above.map(|tile| tile.y) {
+                    self.move_to(id, own.x, y);
+                }
+            }
+            TileStep::Down => {
+                let below = others()
+                    .filter(|tile| tile.y > own.y)
+                    .min_by_key(|tile| tile.y);
+                if let Some(y) = below.map(Tile::bottom) {
+                    self.move_to(id, own.x, y);
+                }
+            }
+            TileStep::Back => self.move_to(id, own.x.saturating_sub(1), own.y),
+            TileStep::Forward => self.move_to(id, own.x + 1, own.y),
+            TileStep::Wider => self.resize(id, own.width + 1, own.height),
+            TileStep::Narrower => self.resize(id, own.width - 1, own.height),
+            TileStep::Taller => self.resize(id, own.width, own.height + 1),
+            TileStep::Shorter => self.resize(id, own.width, own.height - 1),
+        }
+    }
+
+    /// Kutuların tek sütuna dizildiği dar ekranda kutuyu bir öncekiyle veya sonrakiyle değiştirir.
+    /// On a narrow screen, where the boxes are in one column, swaps a box with the one before or
+    /// after it.
+    pub fn swap(&mut self, id: &str, forward: bool) {
+        let shown = self.shown();
+        let at = shown.iter().position(|tile| tile.id == id);
+        let other = at.and_then(|at| {
+            if forward {
+                Some(at + 1)
+            } else {
+                at.checked_sub(1)
+            }
+        });
+        let other = other.and_then(|other| shown.get(other));
+        let (Some(own), Some(other)) = (self.tile(id), other) else {
+            return;
+        };
+        let (own_place, other_place) = (own.place(), other.place());
+        let other = other.id.clone();
+        for tile in &mut self.tiles {
+            if tile.id == id {
+                (tile.x, tile.y) = other_place;
+            } else if tile.id == other {
+                (tile.x, tile.y) = own_place;
+            } else {
+                continue;
+            }
+            *tile = tile.clone().fit();
+        }
+        self.settle(None);
+    }
+
+    /// Çakışan kutuları `held` olanın altına iter, sonra hepsini yukarı toplar.
+    /// Pushes the boxes that overlap below the `held` one, then gathers all of them upwards.
+    fn settle(&mut self, held: Option<usize>) {
+        let mut order: Vec<usize> = (0..self.tiles.len()).collect();
+        order.retain(|at| !self.tiles[*at].hidden);
+        order.sort_by_key(|at| {
+            let tile = &self.tiles[*at];
+            (Some(*at) != held, tile.y, tile.x)
+        });
+        for (count, at) in order.iter().enumerate() {
+            let placed = &order[..count];
+            let hit = |tile: &Tile| {
+                let others = placed.iter().map(|other| &self.tiles[*other]);
+                others
+                    .filter(|other| tile.touches(other))
+                    .map(Tile::bottom)
+                    .max()
+            };
+            let mut tile = self.tiles[*at].clone();
+            while let Some(bottom) = hit(&tile) {
+                tile.y = bottom;
+            }
+            self.tiles[*at] = tile;
+        }
+        order.sort_by_key(|at| (self.tiles[*at].y, self.tiles[*at].x));
+        let mut floor = [0_u16; BOARD_COLUMNS as usize];
+        for at in order {
+            let tile = &mut self.tiles[at];
+            let columns = usize::from(tile.x)..usize::from(tile.x + tile.width);
+            tile.y = floor[columns.clone()].iter().copied().max().unwrap_or(0);
+            floor[columns].fill(tile.bottom());
+        }
+    }
+
+    /// Yerleşim, saklanacak tek satır yazı olarak.
+    /// The layout, as one line of text to keep.
+    #[must_use]
+    pub fn layout(&self) -> String {
+        let mut out = String::new();
+        for tile in &self.tiles {
+            let hidden = if tile.hidden { "-" } else { "" };
+            let folded = if tile.folded { "," } else { "" };
+            let Tile {
+                id,
+                x,
+                y,
+                width,
+                height,
+                ..
+            } = tile;
+            let _ = write!(out, "{hidden}{id}={x},{y},{width},{height}{folded};");
+        }
+        out
+    }
+
+    /// `layout` ile alınan yazıyı geri okur. Tanınmayan kutu ve okunamayan yer yok sayılır, yazıda
+    /// bulunmayan kutu kendi yerinde kalır.
+    /// Reads back the text taken with `layout`. An unknown box and a place that cannot be read are
+    /// ignored, and a box that is not in the text stays in its own place.
+    pub fn set_layout(&mut self, text: &str) {
+        for part in text.split(';') {
+            let Some((id, place)) = part.rsplit_once('=') else {
+                continue;
+            };
+            let shown = id.strip_prefix('-');
+            let id = shown.unwrap_or(id);
+            let numbers: Vec<u16> = place.split(',').map_while(|one| one.parse().ok()).collect();
+            let tile = self.tiles.iter_mut().find(|tile| tile.id == id);
+            if let (Some(tile), &[x, y, width, height]) = (tile, numbers.as_slice()) {
+                *tile = Tile {
+                    x,
+                    y,
+                    width,
+                    height,
+                    folded: place.ends_with(','),
+                    hidden: shown.is_some(),
+                    ..tile.clone()
+                }
+                .fit();
+            }
+        }
+        self.settle(None);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn board() -> Board {
+        Board::new([
+            Tile::new("a", 0, 0, 6, 3),
+            Tile::new("b", 6, 0, 6, 3),
+            Tile::new("c", 0, 3, 12, 4),
+        ])
+    }
+
+    fn places(board: &Board) -> Vec<(&str, u16, u16)> {
+        let shown = board.shown().into_iter();
+        shown.map(|tile| (tile.id(), tile.x, tile.y)).collect()
+    }
+
+    #[test]
+    fn a_moved_box_pushes_the_others_and_gaps_close() {
+        let mut board = board();
+        board.move_to("a", 6, 0);
+        assert_eq!(places(&board), [("a", 6, 0), ("b", 6, 3), ("c", 0, 6)]);
+        board.move_to("b", 0, 10);
+        assert_eq!(places(&board), [("a", 6, 0), ("c", 0, 3), ("b", 0, 7)]);
+        board.hide("a");
+        assert_eq!(places(&board), [("c", 0, 0), ("b", 0, 4)]);
+        assert_eq!(board.hidden().collect::<Vec<_>>(), ["a"]);
+        board.show("a");
+        assert_eq!(places(&board)[2], ("a", 6, 4));
+    }
+
+    #[test]
+    fn the_menu_moves_and_resizes() {
+        let mut board = board();
+        board.step("c", TileStep::Up);
+        assert_eq!(places(&board), [("c", 0, 0), ("a", 0, 4), ("b", 6, 4)]);
+        board.step("c", TileStep::Down);
+        assert_eq!(places(&board)[2], ("c", 0, 3));
+        board.step("b", TileStep::Wider);
+        assert_eq!(board.tile("b").unwrap().size(), (6, 3), "yer yok");
+        board.step("b", TileStep::Back);
+        assert_eq!(board.tile("b").unwrap().place(), (5, 0));
+        assert_eq!(board.tile("a").unwrap().place(), (0, 3));
+        for _ in 0..9 {
+            board.step("b", TileStep::Narrower);
+            board.step("b", TileStep::Shorter);
+        }
+        assert_eq!(board.tile("b").unwrap().size(), (2, 2));
+        board.fold("c");
+        assert_eq!(board.tile("c").unwrap().size(), (12, 1));
+    }
+
+    #[test]
+    fn neighbors_swap_on_a_narrow_screen() {
+        let mut board = board();
+        board.swap("a", true);
+        assert_eq!(places(&board), [("b", 0, 0), ("a", 6, 0), ("c", 0, 3)]);
+        board.swap("b", false);
+        assert_eq!(places(&board)[0], ("b", 0, 0));
+    }
+
+    #[test]
+    fn the_layout_is_read_back() {
+        let mut changed = board();
+        changed.move_to("c", 0, 0);
+        changed.fold("a");
+        changed.hide("b");
+        let mut fresh = board();
+        fresh.set_layout(&(changed.layout() + "x=1,1,1,1;a=9;"));
+        assert_eq!(fresh, changed);
+    }
+}

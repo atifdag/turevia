@@ -94,3 +94,104 @@ fn Basket() -> impl IntoView {
 - يتيح لك `draw` رسم الخلية شارةً أو رابطًا.
 - يحفظ `remember` إعدادات الأعمدة في المتصفح بهذا الاسم.
 - اكتب الأزرار مثل «إضافة» داخل `TableView`، ويأتي العمل الأساسي في الآخر. ويعطي `Table::picked` الصفوف المحددة.
+
+## المخطط وبطاقة الملخص
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Change, Chart, ChartKind, ColumnKind};
+use turevia::locale::Currency;
+use turevia::web::{ChartView, SummaryCard, use_locale};
+
+#[component]
+fn Sales() -> impl IntoView {
+    let locale = use_locale();
+    let money = ColumnKind::Money(Currency::LIRA);
+    let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        .with("İzmir", [18_400_000, 21_500_000])
+        .with("Konya", [Some(9_200_000), None]);
+    let total = move || Currency::LIRA.format(21_500_000, locale.get().numbers);
+    view! {
+        <SummaryCard
+            label="2026"
+            value=Signal::derive(total)
+            change=Change::between(18_400_000, 21_500_000, "2025")
+            values=vec![184, 190, 215]
+        />
+        <ChartView label="Satış" chart />
+    }
+}
+```
+
+- الأنواع هي `Columns` و`Stacked` و`Bars` و`Lines` و`Areas` و`Ring`. في الحلقة اترك قائمة العناوين فارغة، وكل سلسلة شريحة.
+- القيم أعداد صحيحة، ويُكتب المال بأصغر وحداته. يضيف `unit` وحدة مثل `kg` بعد القيمة.
+- أعطِ `None` للقيمة غير المعروفة. الحد الأقصى ثماني سلاسل، واجمع الباقي باسم «أخرى».
+- يستطيع المستخدم رؤية القيم نفسها في جدول أيضًا دون أن تكتب شيئًا لذلك.
+- للقيم التي يكون انخفاضها جيدًا، مثل عدد الشكاوى، استعمل `lower_is_better` مع `Change`.
+
+## الشجرة وشريط الموقع
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Tree, TreeItem, path};
+use turevia::web::{PathBar, TreeView};
+
+#[component]
+fn Files() -> impl IntoView {
+    let items = RwSignal::new(vec![
+        TreeItem::branch("archive", "Arşiv", [TreeItem::leaf("tea", "çay.pdf")]),
+        TreeItem::later("backup", "Yedek"),
+    ]);
+    let tree = RwSignal::new(Tree::opened(["archive"]));
+    let steps = Signal::derive(move || {
+        items.with(|items| {
+            let found = tree.with(|tree| tree.chosen().and_then(|id| path(items, id)));
+            let step = |item: &&TreeItem| (item.id.clone(), item.label.clone());
+            found.iter().flatten().map(step).collect::<Vec<_>>()
+        })
+    });
+    let go = move |id: String| {
+        items.with_untracked(|items| tree.update(|tree| tree.choose(&id, items)));
+    };
+    let load = move |_: String| {
+        items.update(|items| items[1] = TreeItem::branch("backup", "Yedek", []));
+    };
+    view! {
+        <PathBar steps on_go=go />
+        <TreeView label="Dosyalar" items tree on_load=load />
+    }
+}
+```
+
+- يُطلب محتوى الفرع المعطى بواسطة `TreeItem::later` عن طريق `on_load` عند فتحه أول مرة. بعد تحميله استبدل الفرع بـ`TreeItem::branch`.
+- يعمل `on_choose` عند اختيار صف، ويعطي `icon` أيقونة أخرى بدل المجلد والملف.
+- إذا لم يتسع المكان للمسار ينقل الشريط الخطوات الوسطى إلى قائمة بنفسه.
+
+## لوحة الملخص
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Board, Tile};
+use turevia::web::BoardView;
+
+#[component]
+fn Overview() -> impl IntoView {
+    let board = RwSignal::new(Board::new([
+        Tile::new("sales", 0, 0, 8, 6).least(4, 4),
+        Tile::new("orders", 8, 0, 4, 6),
+        Tile::new("stock", 0, 6, 12, 4).hidden(),
+    ]));
+    let title = |id: String| match id.as_str() {
+        "sales" => "Satışlar".to_owned(),
+        "orders" => "Siparişler".to_owned(),
+        _ => "Stok".to_owned(),
+    };
+    let draw = |id: String| view! { <p>{id}</p> }.into_any();
+    view! { <BoardView label="Özet" board title draw remember="overview" /> }
+}
+```
+
+- يأخذ `Tile::new` اسم المربع وعموده وصفه وعرضه وارتفاعه. تتكون اللوحة من اثني عشر عمودًا.
+- `least` هو أصغر حجم للمربع. يظهر المربع الذي أُعطي `hidden` عندما يختاره المستخدم من «إضافة مربع».
+- إذا أعطيت `remember` يُحفظ الترتيب في المتصفح. لحفظه بنفسك استخدم `Board::layout` و`Board::set_layout`.
+- على الشاشة الضيقة تنزل المربعات بعضها تحت بعض.

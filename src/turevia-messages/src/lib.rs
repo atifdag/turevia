@@ -388,6 +388,51 @@ turevia_locale::texts! {
         /// Son sayfa.
         /// The last page.
         last_page,
+        /// Grafiğin değerlerini tablo olarak gösteren düğme.
+        /// The button that shows the values of a chart as a table.
+        show_table,
+        /// Tablodan grafiğe dönen düğme.
+        /// The button that goes back from the table to the chart.
+        show_chart,
+        /// Değerin arttığı.
+        /// That the value went up.
+        increase,
+        /// Değerin azaldığı.
+        /// That the value went down.
+        decrease,
+        /// Bulunulan yerin yolu.
+        /// The path of the current place.
+        path,
+        /// Yolun sığmayan adımlarını açan düğme.
+        /// The button that opens the steps of the path that do not fit.
+        middle_steps,
+        /// Panoya gizli bir kutuyu ekleyen düğme.
+        /// The button that adds a hidden box to the board.
+        add_box,
+        /// Bir öğenin menüsünü açan düğme.
+        /// The button that opens the menu of an item.
+        options_of,
+        /// Bir sütun başa taşır.
+        /// Moves one column to the start.
+        move_back,
+        /// Bir sütun sona taşır.
+        /// Moves one column to the end.
+        move_forward,
+        /// Bir sütun genişletir.
+        /// Makes it one column wider.
+        wider,
+        /// Bir sütun daraltır.
+        /// Makes it one column narrower.
+        narrower,
+        /// Bir satır uzatır.
+        /// Makes it one row taller.
+        taller,
+        /// Bir satır kısaltır.
+        /// Makes it one row shorter.
+        shorter,
+        /// Öğeyi gizler.
+        /// Hides the item.
+        hide,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",
@@ -497,7 +542,15 @@ impl CalendarWords {
     /// Name of the month and the year: “December 2026”.
     #[must_use]
     pub fn month(&self, date: Date) -> String {
-        let names = [
+        let name = self.months()[usize::from(date.month() - 1)];
+        format!("{name} {}", date.year())
+    }
+
+    /// Ayların adları, ocaktan aralığa.
+    /// The names of the months, from January to December.
+    #[must_use]
+    pub const fn months(&self) -> [&'static str; 12] {
+        [
             self.january,
             self.february,
             self.march,
@@ -510,8 +563,7 @@ impl CalendarWords {
             self.october,
             self.november,
             self.december,
-        ];
-        format!("{} {}", names[usize::from(date.month() - 1)], date.year())
+        ]
     }
 
     /// Günün adı.

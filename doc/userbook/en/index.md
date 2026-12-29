@@ -10,4 +10,4 @@
 - [iPhone components](ios.md): use the same components on iPhone with SwiftUI
 - [Validation](validation.md): read and correct what users type, and show error messages
 - [Form](form.md): managing fields, errors, submitting and steps
-- [Data](data.md): searching, filtering, sorting and showing records in a table
+- [Data](data.md): searching, filtering, sorting and showing records in a table and in charts

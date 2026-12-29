@@ -103,3 +103,146 @@ test.describe("tablo", () => {
     await expect(page.locator(".tv-notice")).toContainText("Açılan kayıt: Defne Aydan");
   });
 });
+
+test.describe("grafik", () => {
+  test("ok tuşlarıyla ve fareyle okunur, tablo olarak gösterilir", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    const sales = page.locator("#charts").getByRole("slider", { name: "Satışlar" });
+    await sales.focus();
+    await expect(sales).toHaveAttribute("aria-valuetext", /^Temmuz, Geçen yıl: ₺184\.000,00/);
+    await page.keyboard.press("ArrowRight");
+    await expect(sales).toHaveAttribute("aria-valuetext", /^Ağustos/);
+    await expect(sales.locator(".tv-chart-tip")).toContainText("₺250.000,00");
+    await page.keyboard.press("End");
+    await expect(sales).toHaveAttribute("aria-valuetext", /^Aralık/);
+    await page.keyboard.press("Escape");
+    await expect(sales.locator(".tv-chart-tip")).toHaveCount(0);
+
+    const visits = page.locator("#charts").getByRole("slider", { name: "Ziyaretler" });
+    await visits.locator(".tv-band").nth(2).hover();
+    await expect(visits.locator(".tv-chart-tip")).toContainText("3.800");
+    const ring = page.locator("#charts").getByRole("slider", { name: "Taleplerin konusu" });
+    await expect(ring).toContainText("402");
+    await ring.locator("path").first().hover({ position: { x: 20, y: 6 } });
+    await expect(ring).toContainText("Destek");
+
+    const card = page.locator("#charts .tv-chart").filter({ has: page.getByRole("slider", { name: "Taleplerin konusu" }) });
+    await card.getByRole("button", { name: "Tablo olarak göster" }).press("Enter");
+    const sheet = page.getByRole("table", { name: "Taleplerin konusu" });
+    await expect(sheet.getByRole("row", { name: "Fatura 58" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Grafik olarak göster" })).toBeFocused();
+  });
+
+  test("sağdan sola dilde baştan sona gider", async ({ page }) => {
+    await open(page, "/hydrate/?lang=ar");
+    const sales = page.locator("#charts").getByRole("slider", { name: "المبيعات" });
+    await sales.focus();
+    const first = await sales.locator(".tv-band.tv-active").boundingBox();
+    await page.keyboard.press("ArrowLeft");
+    await expect(sales).toHaveAttribute("aria-valuenow", "2");
+    const second = await sales.locator(".tv-band.tv-active").boundingBox();
+    expect(second.x).toBeLessThan(first.x);
+  });
+});
+
+test.describe("ağaç", () => {
+  test("oklarla açılır ve gezilir, yolu seçimle değişir, dal açılınca yüklenir", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    const tree = page.getByRole("tree", { name: "Belgeler" });
+    const path = page.getByRole("navigation", { name: "Konum" });
+    await expect(path).toContainText(/Arşiv\s*2026\s*Aralık\s*Fatura-1042\.pdf/);
+    await tree.getByRole("treeitem", { name: "Fatura-1042.pdf" }).focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(focused(page)).toHaveText("Aralık");
+    await page.keyboard.press("ArrowLeft");
+    await expect(focused(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(tree.getByRole("treeitem", { name: "Fatura-1042.pdf" })).toHaveCount(0);
+    await page.keyboard.press("End");
+    await expect(focused(page)).toHaveText("Yedekler");
+    await page.keyboard.press("ArrowRight");
+    await expect(tree).toContainText("Yükleniyor");
+    await expect(tree.getByRole("treeitem", { name: "Fatura-1.pdf" })).toBeVisible();
+    await tree.getByText("Fatura-1.pdf").click();
+    await expect(path.locator("strong")).toHaveText("Fatura-1.pdf");
+    await path.getByRole("button", { name: "Yedekler" }).click();
+    await expect(tree.getByRole("treeitem", { name: "Yedekler" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("dar yerde yolun ortası menüye girer", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await open(page, "/hydrate/?lang=tr");
+    const path = page.getByRole("navigation", { name: "Konum" });
+    await expect(path.locator("strong")).toHaveText("Fatura-1042.pdf");
+    await path.getByRole("button", { name: "Ara adımlar" }).press("Enter");
+    await path.getByRole("button", { name: "2026" }).press("Enter");
+    await expect(path.locator("strong")).toHaveText("2026");
+  });
+});
+
+test.describe("pano", () => {
+  const tile = (page, id) => page.locator(`[data-tile=${id}]`);
+  const box = (one) => one.evaluate((one) => one.style.cssText.replaceAll(" ", ""));
+
+  test("kutu fareyle taşınır ve boyutlanır, yeri saklanır", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    const sales = tile(page, "sales");
+    await sales.scrollIntoViewIfNeeded();
+    const before = await box(sales);
+    const drag = async (from, x, y) => {
+      const { x: left, y: top, width, height } = await from.boundingBox();
+      await page.mouse.move(left + width / 2, top + height / 2);
+      await page.mouse.down();
+      await page.mouse.move(left + width / 2 + x, top + height / 2 + y, { steps: 6 });
+    };
+    const { width } = await sales.boundingBox();
+    await drag(sales.locator("h3"), width, 0);
+    await expect.poll(() => box(sales)).not.toBe(before);
+    await page.keyboard.press("Escape");
+    await expect.poll(() => box(sales)).toBe(before);
+    await page.mouse.up();
+    await drag(sales.locator("h3"), width, 0);
+    await page.mouse.up();
+    await expect.poll(() => box(sales)).toContain("--x:6;--y:1");
+    await drag(sales.locator(".tv-tile-corner"), -width / 3, 0);
+    await page.mouse.up();
+    const after = await box(sales);
+    expect(after).not.toContain("--wide:7");
+    await open(page, "/hydrate/?lang=tr");
+    await expect.poll(() => box(sales)).toBe(after);
+  });
+
+  test("menüyle taşınır, gizlenir, geri eklenir, başlığından kapanır", async ({ page }) => {
+    await open(page, "/hydrate/?lang=tr");
+    const requests = tile(page, "requests");
+    await requests.getByRole("button", { name: "Taleplerin konusu seçenekleri" }).press("Enter");
+    const menu = requests.getByRole("dialog");
+    await menu.getByRole("button", { name: "Başa doğru taşı" }).press("Enter");
+    await menu.getByRole("button", { name: "Genişlet" }).press("Enter");
+    await expect.poll(() => box(requests)).toContain("--x:7;");
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(focused(page)).toHaveAccessibleName("Taleplerin konusu seçenekleri");
+    const fold = requests.getByRole("button", { name: "Taleplerin konusu", exact: true });
+    await fold.press("Enter");
+    await expect(fold).toHaveAttribute("aria-expanded", "false");
+    await expect(requests.getByRole("slider")).toBeHidden();
+    await requests.getByRole("button", { name: "Taleplerin konusu seçenekleri" }).press("Enter");
+    await menu.getByRole("button", { name: "Gizle" }).press("Enter");
+    await expect(requests).toHaveCount(0);
+    await page.getByRole("button", { name: "Kutu ekle" }).press("Enter");
+    await page.getByRole("button", { name: "Taleplerin konusu" }).press("Enter");
+    await expect(requests).toBeVisible();
+  });
+
+  test("dar ekranda kutular alt alta iner ve sırası menüden değişir", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await open(page, "/hydrate/?lang=tr");
+    const [sales, requests] = [tile(page, "sales"), tile(page, "requests")];
+    const top = async (one) => (await one.boundingBox()).y;
+    expect(await top(sales)).toBeLessThan(await top(requests));
+    await sales.getByRole("button", { name: "Satışlar seçenekleri" }).press("Enter");
+    await expect(sales.getByRole("button", { name: "Genişlet" })).toHaveCount(0);
+    await sales.getByRole("button", { name: "Aşağı taşı" }).press("Enter");
+    await expect.poll(async () => (await top(sales)) > (await top(requests))).toBe(true);
+  });
+});

@@ -101,6 +101,12 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Satır taşıma | Satır başındaki tutamaçla sürüklenir, odaktayken yukarı ve aşağı okla yürür. Tablo sıralıyken taşınmaz. |
 | Filtre çubuğu | Arama kutusu ve “Filtre ekle” düğmesi durur. Seçilen filtre “Şehir: Konya” gibi bir etiket olur; basınca değerleri açılır, çarpısı filtreyi kaldırır, “Temizle” aramayı ve hepsini kaldırır. |
 | Bekleme ve boş tablo | Kayıtlar ilk kez beklenirken taslak, yenilenirken üstte yürüyen çizgi görünür; 0,3 saniyeden kısa bekleyiş ekranı oynatmaz. Sonuç yoksa bunu söyler ve “Temizle” düğmesini gösterir. |
+| Grafik | [Ölçüleri](data.md#grafik) ortaktır. Fare üstüne gelince veya ok tuşlarıyla gezilince o yerdeki bütün değerler okunur; Home ve End başa ve sona gider, Esc bırakır. Birden çok serinin adı üstünde yazar. Düğmesi aynı değerleri tablo olarak gösterir. Tek serili çubuğun değeri ucunda, halkanın toplamı ortasında yazar. |
+| Özet kartı | Değerin adını, kendisini, öncekine göre değişimini ve eğilimini gösterir. Değişimin yönü okla, iyi veya kötü olduğu renkle belli olur; ekran okuyucu “Artış” veya “Azalış” der. |
+| Pano | Kutu başlığından sürüklenir, sondaki ve alttaki kenarından veya köşesinden boyutlanır; Esc sürüklemeyi geri alır. “…” menüsü aynı işleri klavyeyle yapar ve kutuyu gizler, “Kutu ekle” gizleneni geri getirir. Parmak sayfayı kaydırır, kutuyu taşımaz. Kutudaki grafik kutunun boyuna uzar. |
+| Ağaç | Tuşları [ağaç davranışına](data.md#ağaç) uyar. Dalın okuna basmak veya dala çift tıklamak açar ve kapatır. İçeriği yüklenen dalın altında dönen simge görünür. |
+| Konum yolu | Adıma basınca oraya gidilir; bulunulan yer düğme değildir. Sığmayan adımlar “…” menüsündedir. |
+| Bilgi listesi | Etiketleri ve değerleri satır satır gösterir; boş değerin yerinde “Boş” yazar. |
 
 ### Uygulama çerçevesi
 

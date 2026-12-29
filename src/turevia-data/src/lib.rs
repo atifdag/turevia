@@ -1,7 +1,7 @@
-//! Veri parçalarının davranışı: tablonun sütunları, süzülmesi, sıralanması, sayfaları ve seçimi.
-//! Ekran çizmez.
+//! Veri parçalarının davranışı: tablonun sütunları, süzülmesi, sıralanması, sayfaları ve seçimi;
+//! grafiğin ölçüleri ve okunan değerleri. Ekran çizmez.
 //! The behaviour of the data parts: the columns, filtering, sorting, pages and selection of a
-//! table. It draws no screen.
+//! table; the measures and the read values of a chart. It draws no screen.
 //!
 //! ```
 //! use turevia_data::{Cell, Column, Row, Table};
@@ -16,12 +16,20 @@
 //! assert_eq!(table.found(&rows, &Locale::TURKISH), [1, 0]);
 //! ```
 
+mod board;
 mod cell;
+mod chart;
 mod column;
 mod filter;
+mod summary;
 mod table;
+mod tree;
 
+pub use board::{BOARD_COLUMNS, Board, Tile, TileStep};
 pub use cell::{Cell, Row};
+pub use chart::{Bar, Chart, ChartKind, Entry, MOST_SERIES, Run, Series, Slice, Tick};
 pub use column::{Column, ColumnKind};
 pub use filter::Filter;
+pub use summary::{Change, trend};
 pub use table::{Order, Query, Table};
+pub use tree::{Below, Tree, TreeItem, TreeKey, TreeRow, hidden_steps, path};

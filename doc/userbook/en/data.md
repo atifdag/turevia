@@ -94,3 +94,104 @@ fn Basket() -> impl IntoView {
 - `draw` lets you draw a cell as a badge or a link.
 - `remember` keeps the column settings in the browser under this name.
 - Write buttons such as “Add” inside `TableView`; the main action comes last. `Table::picked` gives the chosen rows.
+
+## Chart and summary card
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Change, Chart, ChartKind, ColumnKind};
+use turevia::locale::Currency;
+use turevia::web::{ChartView, SummaryCard, use_locale};
+
+#[component]
+fn Sales() -> impl IntoView {
+    let locale = use_locale();
+    let money = ColumnKind::Money(Currency::LIRA);
+    let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        .with("İzmir", [18_400_000, 21_500_000])
+        .with("Konya", [Some(9_200_000), None]);
+    let total = move || Currency::LIRA.format(21_500_000, locale.get().numbers);
+    view! {
+        <SummaryCard
+            label="2026"
+            value=Signal::derive(total)
+            change=Change::between(18_400_000, 21_500_000, "2025")
+            values=vec![184, 190, 215]
+        />
+        <ChartView label="Satış" chart />
+    }
+}
+```
+
+- The kinds are `Columns`, `Stacked`, `Bars`, `Lines`, `Areas` and `Ring`. For a ring, leave the list of labels empty; each series is one slice.
+- Values are whole numbers; money is given in its smallest unit. `unit` adds a unit such as `kg` after the value.
+- Give `None` for an unknown value. There can be at most eight series; add up the rest as “Other”.
+- The user can also see the same values as a table; you do not need to write anything for this.
+- For values that are better when lower, such as the number of complaints, use `lower_is_better` on `Change`.
+
+## Tree and path bar
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Tree, TreeItem, path};
+use turevia::web::{PathBar, TreeView};
+
+#[component]
+fn Files() -> impl IntoView {
+    let items = RwSignal::new(vec![
+        TreeItem::branch("archive", "Arşiv", [TreeItem::leaf("tea", "çay.pdf")]),
+        TreeItem::later("backup", "Yedek"),
+    ]);
+    let tree = RwSignal::new(Tree::opened(["archive"]));
+    let steps = Signal::derive(move || {
+        items.with(|items| {
+            let found = tree.with(|tree| tree.chosen().and_then(|id| path(items, id)));
+            let step = |item: &&TreeItem| (item.id.clone(), item.label.clone());
+            found.iter().flatten().map(step).collect::<Vec<_>>()
+        })
+    });
+    let go = move |id: String| {
+        items.with_untracked(|items| tree.update(|tree| tree.choose(&id, items)));
+    };
+    let load = move |_: String| {
+        items.update(|items| items[1] = TreeItem::branch("backup", "Yedek", []));
+    };
+    view! {
+        <PathBar steps on_go=go />
+        <TreeView label="Dosyalar" items tree on_load=load />
+    }
+}
+```
+
+- The content of a branch given with `TreeItem::later` is asked for with `on_load` when it is first opened. When it is loaded, replace the branch with `TreeItem::branch`.
+- `on_choose` runs when a row is chosen; `icon` gives another icon instead of the folder and the file.
+- When the path does not fit, the bar itself moves the steps in the middle into a menu.
+
+## Summary board
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Board, Tile};
+use turevia::web::BoardView;
+
+#[component]
+fn Overview() -> impl IntoView {
+    let board = RwSignal::new(Board::new([
+        Tile::new("sales", 0, 0, 8, 6).least(4, 4),
+        Tile::new("orders", 8, 0, 4, 6),
+        Tile::new("stock", 0, 6, 12, 4).hidden(),
+    ]));
+    let title = |id: String| match id.as_str() {
+        "sales" => "Satışlar".to_owned(),
+        "orders" => "Siparişler".to_owned(),
+        _ => "Stok".to_owned(),
+    };
+    let draw = |id: String| view! { <p>{id}</p> }.into_any();
+    view! { <BoardView label="Özet" board title draw remember="overview" /> }
+}
+```
+
+- `Tile::new` takes the name, the column, the row, the width and the height of the box. The board has twelve columns.
+- `least` is the smallest size of the box. A box given `hidden` appears when the user chooses it with “Add box”.
+- If you give `remember`, the layout is kept in the browser. To keep it yourself, use `Board::layout` and `Board::set_layout`.
+- On a narrow screen the boxes go below each other.

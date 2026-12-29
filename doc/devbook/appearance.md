@@ -36,6 +36,8 @@ Yazı renkleri dört zeminin (`background`, `surface`, `field`, `selected`) heps
 
 Fare üstüne gelince ve basınca zemin, `text` rengine biraz yaklaşır; yazının karşıtlığı bu sırada da yeterli kalır.
 
+Grafik serilerinin sekiz rengi bütün temalarda aynıdır ve sırası değişmez; yan yana gelen iki rengi, renkleri ayırt etmekte zorlananlar da ayırır. Açık görünümde bazıları kart zeminine karşı 3'e 1'in altında kalır; bu yüzden grafikte değer yalnız renkle anlatılmaz. Web'deki adları `--tv-series-1` ile `--tv-series-8` arasındadır.
+
 ## Cam
 
 Cam yalnız pencere zemininde ve çerçevesinde, web'de sayfanın üstünde sabit duran çubukta kullanılır; kart, kutu ve açılan pencere opaktır. Cam üstündeki bütün yazılar `text` rengindedir; arkadaki görüntü ne olursa olsun 4,5'e 1 karşıtlığı korur. Sistemde saydamlık azaltılmışsa veya sistem camı desteklemiyorsa zemin opak çizilir.

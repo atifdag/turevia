@@ -1,8 +1,9 @@
 //! Tablonun uydurma müşterileri.
 //! The made-up customers of the table.
 
-use turevia_data::{Cell, Column, Row, Table};
+use turevia_data::{Cell, Column, Row, Table, TreeItem};
 use turevia_locale::{Currency, Date, Locale};
+use turevia_messages::CalendarWords;
 
 use crate::GalleryTexts;
 
@@ -91,4 +92,32 @@ pub fn customers(locale: &Locale) -> Vec<Row> {
             )
         })
         .collect()
+}
+
+/// Uydurma belge arşivi. Yedekler, dal açılınca yüklenir.
+/// A made-up archive of documents. The backups are loaded when the branch is opened.
+#[must_use]
+pub fn documents(locale: &Locale, loaded: bool) -> Vec<TreeItem> {
+    let texts = GalleryTexts::of(locale);
+    let months = CalendarWords::of(locale).months();
+    let file = |number: i64| {
+        let name = format!("{}-{number}.pdf", texts.invoice);
+        TreeItem::leaf(format!("file-{number}"), name)
+    };
+    let month = |id: &str, at: usize, files: Vec<TreeItem>| TreeItem::branch(id, months[at], files);
+    let this_year = [
+        month("november", 10, vec![file(1_041)]),
+        month("december", 11, vec![file(1_042), file(1_043)]),
+    ];
+    let old = [month("june", 5, vec![file(987)])];
+    let archive = [
+        TreeItem::branch("2025", "2025", old),
+        TreeItem::branch("2026", "2026", this_year),
+    ];
+    let backups = if loaded {
+        TreeItem::branch("backups", texts.backups, [file(1)])
+    } else {
+        TreeItem::later("backups", texts.backups)
+    };
+    vec![TreeItem::branch("archive", texts.archive, archive), backups]
 }

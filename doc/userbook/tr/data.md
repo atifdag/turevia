@@ -94,3 +94,104 @@ fn Basket() -> impl IntoView {
 - `draw` bir hücreyi rozet veya bağlantı olarak çizmenizi sağlar.
 - `remember` sütun ayarlarını tarayıcıda bu adla saklar.
 - Ekleme gibi düğmeleri `TableView` içine yazın; asıl iş en sona gelir. Seçilenleri `Table::picked` verir.
+
+## Grafik ve özet kartı
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Change, Chart, ChartKind, ColumnKind};
+use turevia::locale::Currency;
+use turevia::web::{ChartView, SummaryCard, use_locale};
+
+#[component]
+fn Sales() -> impl IntoView {
+    let locale = use_locale();
+    let money = ColumnKind::Money(Currency::LIRA);
+    let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        .with("İzmir", [18_400_000, 21_500_000])
+        .with("Konya", [Some(9_200_000), None]);
+    let total = move || Currency::LIRA.format(21_500_000, locale.get().numbers);
+    view! {
+        <SummaryCard
+            label="2026"
+            value=Signal::derive(total)
+            change=Change::between(18_400_000, 21_500_000, "2025")
+            values=vec![184, 190, 215]
+        />
+        <ChartView label="Satış" chart />
+    }
+}
+```
+
+- Türler: `Columns`, `Stacked`, `Bars`, `Lines`, `Areas` ve `Ring`. Halkada başlık listesi boş bırakılır, her seri bir dilimdir.
+- Değerler tam sayıdır; parada en küçük birimle yazılır. `unit` değerin arkasına `kg` gibi bir birim ekler.
+- Bilinmeyen değer için `None` verin. En çok sekiz seri olur; fazlasını “Diğer” adıyla toplayın.
+- Kullanıcı aynı değerleri tablo olarak da görebilir; bunun için bir şey yazmanız gerekmez.
+- Şikâyet sayısı gibi azalması iyi olan değerlerde `Change` için `lower_is_better` kullanın.
+
+## Ağaç ve konum yolu
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Tree, TreeItem, path};
+use turevia::web::{PathBar, TreeView};
+
+#[component]
+fn Files() -> impl IntoView {
+    let items = RwSignal::new(vec![
+        TreeItem::branch("archive", "Arşiv", [TreeItem::leaf("tea", "çay.pdf")]),
+        TreeItem::later("backup", "Yedek"),
+    ]);
+    let tree = RwSignal::new(Tree::opened(["archive"]));
+    let steps = Signal::derive(move || {
+        items.with(|items| {
+            let found = tree.with(|tree| tree.chosen().and_then(|id| path(items, id)));
+            let step = |item: &&TreeItem| (item.id.clone(), item.label.clone());
+            found.iter().flatten().map(step).collect::<Vec<_>>()
+        })
+    });
+    let go = move |id: String| {
+        items.with_untracked(|items| tree.update(|tree| tree.choose(&id, items)));
+    };
+    let load = move |_: String| {
+        items.update(|items| items[1] = TreeItem::branch("backup", "Yedek", []));
+    };
+    view! {
+        <PathBar steps on_go=go />
+        <TreeView label="Dosyalar" items tree on_load=load />
+    }
+}
+```
+
+- `TreeItem::later` ile verdiğiniz dalın içeriği ilk açılışta `on_load` ile istenir. Yüklenince dalı `TreeItem::branch` ile değiştirin.
+- `on_choose` satır seçilince çalışır; `icon` klasör ve dosya yerine başka simge verir.
+- Konum yolu sığmayınca ortadaki adımları kendisi menüye alır.
+
+## Özet panosu
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Board, Tile};
+use turevia::web::BoardView;
+
+#[component]
+fn Overview() -> impl IntoView {
+    let board = RwSignal::new(Board::new([
+        Tile::new("sales", 0, 0, 8, 6).least(4, 4),
+        Tile::new("orders", 8, 0, 4, 6),
+        Tile::new("stock", 0, 6, 12, 4).hidden(),
+    ]));
+    let title = |id: String| match id.as_str() {
+        "sales" => "Satışlar".to_owned(),
+        "orders" => "Siparişler".to_owned(),
+        _ => "Stok".to_owned(),
+    };
+    let draw = |id: String| view! { <p>{id}</p> }.into_any();
+    view! { <BoardView label="Özet" board title draw remember="overview" /> }
+}
+```
+
+- `Tile::new` kutunun adını, sütununu, satırını, enini ve boyunu alır. Pano on iki sütundur.
+- `least` kutunun en küçük boyudur. `hidden` verilen kutu, kullanıcı “Kutu ekle” ile seçince görünür.
+- `remember` verirseniz yerleşim tarayıcıda saklanır. Kendiniz saklamak için `Board::layout` ve `Board::set_layout` kullanın.
+- Dar ekranda kutular alt alta iner.

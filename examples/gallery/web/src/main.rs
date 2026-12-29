@@ -3,7 +3,10 @@
 //! The web version of the example app. Built with the `ssr` feature, it writes the page for the
 //! given choices and the browser's language list.
 
+mod board;
+mod charts;
 mod data;
+mod documents;
 
 use std::time::Duration;
 
@@ -28,8 +31,11 @@ use turevia::web::{
 const STYLE: &str = "
 .bar { position: sticky; top: 0; z-index: 1; }
 .bar, main { padding: var(--tv-gap) calc(var(--tv-gap) * 2); }
-h1, h2 { margin: 0; font-weight: 600; font-size: var(--tv-title); }
-h2 { font-size: 1rem; }
+h1, h2, h3 { margin: 0; font-weight: 600; font-size: var(--tv-title); }
+h2, h3 { font-size: 1rem; }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: calc(var(--tv-gap) * 3); align-items: start; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: calc(var(--tv-gap) * 2); }
+.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
 main, .stack { display: grid; gap: calc(var(--tv-gap) * 2); }
 .stack { grid-template-columns: minmax(0, 1fr); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-gap); }
@@ -135,7 +141,10 @@ fn Gallery(first: Choices) -> impl IntoView {
                 <Buttons />
                 <Feedback />
                 <SampleForm />
+                <charts::Charts />
                 <data::Customers />
+                <board::Overview />
+                <documents::Documents />
                 <Card>
                     <div class="stack">
                         <h2>{text(|t: &GalleryTexts| t.icons)}</h2>

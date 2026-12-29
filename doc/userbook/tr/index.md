@@ -10,4 +10,4 @@ Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 - [iPhone parçaları](ios.md): aynı parçaları iPhone'da SwiftUI ile kullanmak
 - [Doğrulama](validation.md): alanlara yazılanı okumak, düzeltmek ve hata cümlesi göstermek
 - [Form](form.md): alanları, hataları, göndermeyi ve adımları yönetmek
-- [Veri](data.md): kayıtları aramak, süzmek, sıralamak ve tabloda göstermek
+- [Veri](data.md): kayıtları aramak, süzmek, sıralamak; tabloda ve grafikte göstermek
