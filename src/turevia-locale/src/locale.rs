@@ -1,4 +1,5 @@
 //! Bir dilin yazım alışkanlıkları.
+//! The writing habits of one language.
 
 use std::sync::{PoisonError, RwLock};
 
@@ -7,16 +8,20 @@ use crate::{DateOrder, DateStyle, NumberStyle, Plurals};
 static OFFERED: RwLock<&[Locale]> = RwLock::new(&Locale::ALL);
 
 /// Yazının okunduğu yön.
+/// The direction in which text is read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Direction {
     /// Soldan sağa.
+    /// Left to right.
     LeftToRight,
     /// Sağdan sola.
+    /// Right to left.
     RightToLeft,
 }
 
 impl Direction {
     /// Sayfanın `dir` değeri.
+    /// The `dir` value of the page.
     #[must_use]
     pub const fn id(self) -> &'static str {
         match self {
@@ -26,6 +31,7 @@ impl Direction {
     }
 
     /// Metnin kendi yönü. İlk harfi belirler; harfi olmayan metnin yönü yoktur.
+    /// The text's own direction. Its first letter decides; a text without letters has no direction.
     ///
     /// ```
     /// use turevia_locale::Direction;
@@ -38,6 +44,7 @@ impl Direction {
     pub fn of(text: &str) -> Option<Self> {
         let first = text.chars().find(|letter| letter.is_alphabetic())?;
         // İbranice, Arapça ve onların eski yazılışları.
+        // Hebrew, Arabic and their older scripts.
         let right_to_left = matches!(
             first,
             '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{fefc}'
@@ -51,42 +58,56 @@ impl Direction {
 }
 
 /// Bir dilin yönü, sayı ve tarih yazımı. Uygulama başka bir dil için kendi değerini kurabilir.
+/// The direction of a language and how it writes numbers and dates. The app can build its own value
+/// for another language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Locale {
     /// Dilin kısa adı, örneğin `tr`.
+    /// The short name of the language, for example `tr`.
     pub id: &'static str,
     /// Okuma yönü.
+    /// Reading direction.
     pub direction: Direction,
     /// Sayı yazımı.
+    /// How numbers are written.
     pub numbers: NumberStyle,
     /// Tarih yazımı.
+    /// How dates are written.
     pub dates: DateStyle,
     /// Sayıya göre değişen biçimler.
+    /// The forms that change with the number.
     pub plurals: Plurals,
 }
 
 impl Locale {
     /// Hazır diller.
+    /// The ready languages.
     pub const ALL: [Self; 3] = [Self::TURKISH, Self::ENGLISH, Self::ARABIC];
 
     /// Uygulamanın sunduğu dilleri bildirir; ortamın dili yalnız bunların arasından seçilir.
     /// Program açılırken bir kez çağrılır. Çağrılmazsa hazır diller sunulur.
+    /// Declares the languages the app offers; the language of the environment is chosen only from
+    /// these. It is called once, when the program starts. If it is not called, the ready languages
+    /// are offered.
     ///
     /// # Panics
     ///
     /// Liste boşsa durur.
+    /// Stops if the list is empty.
     pub fn offer(locales: &'static [Self]) {
         assert!(!locales.is_empty(), "en az bir dil sunulmalıdır");
         *OFFERED.write().unwrap_or_else(PoisonError::into_inner) = locales;
     }
 
     /// Uygulamanın sunduğu diller.
+    /// The languages the app offers.
     #[must_use]
     pub fn offered() -> &'static [Self] {
         *OFFERED.read().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Kısa adı verilen, sunulan dil.
+    /// The offered language with the given short name.
     #[must_use]
     pub fn from_id(id: &str) -> Option<Self> {
         let mut offered = Self::offered().iter();
@@ -95,8 +116,11 @@ impl Locale {
 
     /// Kullanıcının dil listesinden sunulan ilk dil. Hiçbiri sunulmuyorsa İngilizce, o da
     /// sunulmuyorsa sunulan ilk dil.
+    /// The first offered language from the user's language list. If none is offered, English; if
+    /// that is not offered either, the first language offered.
     ///
     /// Tarayıcının `Accept-Language` başlığını ve işletim sistemlerinin yazımını okur.
+    /// Reads the browser's `Accept-Language` header and the form the operating systems use.
     ///
     /// ```
     /// use turevia_locale::Locale;
@@ -118,6 +142,7 @@ impl Locale {
     }
 
     /// Türkçe: `1.234,50` ve `25.12.2026`.
+    /// Turkish: `1.234,50` and `25.12.2026`.
     pub const TURKISH: Self = Self {
         id: "tr",
         direction: Direction::LeftToRight,
@@ -133,6 +158,7 @@ impl Locale {
     };
 
     /// İngilizce: `1,234.50` ve `12/25/2026`.
+    /// English: `1,234.50` and `12/25/2026`.
     pub const ENGLISH: Self = Self {
         id: "en",
         direction: Direction::LeftToRight,
@@ -148,6 +174,7 @@ impl Locale {
     };
 
     /// Arapça: `1,234.50` ve `25/12/2026`.
+    /// Arabic: `1,234.50` and `25/12/2026`.
     pub const ARABIC: Self = Self {
         id: "ar",
         direction: Direction::RightToLeft,

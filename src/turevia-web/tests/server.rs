@@ -1,4 +1,5 @@
 //! Parçaların sunucuda çizilen hâli. Betik kapalıyken sayfada yalnız bu bulunur.
+//! The parts as drawn on the server. With scripts turned off this is all there is on the page.
 
 use leptos::prelude::*;
 use turevia_locale::Locale;
@@ -10,6 +11,7 @@ fn html<V: IntoView + 'static>(view: impl FnOnce() -> V) -> String {
 }
 
 /// Sayfadaki ilk `name` öğesinin açılış etiketi.
+/// The opening tag of the first `name` item on the page.
 fn tag(html: &str, name: &str) -> String {
     let from = html.find(&format!("<{name} ")).expect("öğe sayfada yok");
     let length = html[from..].find('>').expect("etiket kapanmıyor");

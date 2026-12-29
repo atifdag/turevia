@@ -1,10 +1,13 @@
 //! Örnek uygulamanın bütün platformlarda ortak bölümü: kullanıcının seçimleri ve üç dilde yazılar.
+//! The part of the example app shared by every platform: the user's choices and the texts in three
+//! languages.
 
 use turevia_locale::Locale;
 use turevia_messages::Words;
 use turevia_theme::{Look, Theme};
 
 /// Seçilebilen diller ve kendi dillerindeki adları.
+/// The languages to choose from and their names in their own language.
 pub const LANGUAGES: [(Locale, &str); 3] = [
     (Locale::TURKISH, "Türkçe"),
     (Locale::ENGLISH, "English"),
@@ -12,19 +15,25 @@ pub const LANGUAGES: [(Locale, &str); 3] = [
 ];
 
 /// Kullanıcının dili, teması ve görünümü.
+/// The user's language, theme and look.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Choices {
     /// Dil.
+    /// Language.
     pub locale: Locale,
     /// Tema.
+    /// Theme.
     pub theme: Theme,
     /// Açık, koyu veya sistemin seçimi.
+    /// Light, dark or the system's choice.
     pub look: Look,
 }
 
 impl Choices {
     /// `lang=ar&theme=spring&look=dark` yazısından okur; tanınmayan değer yok sayılır.
     /// Dil yazılmamışsa ortamın dili olan `locale` kullanılır.
+    /// Reads from `lang=ar&theme=spring&look=dark`; an unknown value is ignored. If no language is
+    /// given, `locale`, the language of the environment, is used.
     #[must_use]
     pub fn read(text: &str, locale: Locale) -> Self {
         let mut choices = Self {
@@ -52,6 +61,7 @@ impl Choices {
     }
 
     /// `read` ile okunan yazı.
+    /// The text that `read` reads.
     #[must_use]
     pub fn write(&self) -> String {
         let (lang, theme, look) = (self.locale.id, self.theme.id, self.look.id());
@@ -61,6 +71,7 @@ impl Choices {
 
 turevia_locale::texts! {
     /// Örnek uygulamanın yazıları.
+    /// Texts of the example app.
     #[allow(missing_docs)]
     pub struct GalleryTexts {
         title,
@@ -79,6 +90,7 @@ turevia_locale::texts! {
 }
 
 /// Temaların adları, `Theme::ALL` sırasıyla.
+/// Names of the themes, in the order of `Theme::ALL`.
 #[must_use]
 pub fn themes(locale: &Locale) -> Vec<(Theme, String)> {
     let words = Words::of(locale);
@@ -96,6 +108,7 @@ pub fn themes(locale: &Locale) -> Vec<(Theme, String)> {
 }
 
 /// Görünümlerin adları, `Look::ALL` sırasıyla.
+/// Names of the looks, in the order of `Look::ALL`.
 #[must_use]
 pub fn looks(locale: &Locale) -> Vec<(Look, String)> {
     let words = Words::of(locale);
@@ -107,6 +120,7 @@ pub fn looks(locale: &Locale) -> Vec<(Look, String)> {
 }
 
 /// Uydurma kişiler: adı ve tutarı, iki kesir basamağıyla.
+/// Made-up people: name and amount, with two decimal places.
 pub const PEOPLE: [(&str, i64); 4] = [
     ("Işık Yağmur", 123_450),
     ("Ada Brook", 98_700),

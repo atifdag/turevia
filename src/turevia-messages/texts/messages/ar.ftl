@@ -1,4 +1,5 @@
-# رسائل الخطأ. يحل الحد المتجاوز محل { $limit } ومثال مكتوب بشكل صحيح محل { $example }.
+# Hata cümleleri. { $limit } aşılan sınırla, { $example } doğru yazılmış bir örnekle doldurulur.
+# Error messages. { $limit } becomes the limit that was crossed, { $example } a correctly written example.
 
 required = املأ هذا الحقل.
 too_short = الحد الأدنى لعدد الأحرف: { $limit }

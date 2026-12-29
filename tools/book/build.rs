@@ -1,4 +1,5 @@
 //! Kitabın bütün sayfalarını bulur; yeni sayfa için kod yazmak gerekmez.
+//! Finds all pages of the book; no code has to be written for a new page.
 
 use std::fmt::Write;
 use std::path::Path;

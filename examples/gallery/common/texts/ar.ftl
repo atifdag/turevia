@@ -1,4 +1,5 @@
-# نصوص التطبيق المثال.
+# Örnek uygulamanın yazıları.
+# Texts of the example app.
 
 title = أمثلة Turevia
 buttons = الأزرار

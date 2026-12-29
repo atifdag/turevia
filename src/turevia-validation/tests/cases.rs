@@ -1,4 +1,5 @@
 //! Bütün platformların okuduğu ortak örnekleri çalıştırır.
+//! Runs the shared examples that every platform reads.
 
 use std::fmt::Display;
 
@@ -20,6 +21,7 @@ struct Case<'a> {
 }
 
 /// Bozuk satır atlanmaz; atlanan satır çalıştığı sanılan bir örnek bırakırdı.
+/// A broken line is not skipped; a skipped line would leave an example that only seems to run.
 fn cases() -> Vec<Case<'static>> {
     CASES
         .lines()

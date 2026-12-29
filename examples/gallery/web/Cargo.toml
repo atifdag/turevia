@@ -8,10 +8,13 @@ repository.workspace = true
 
 [features]
 # Sayfayı yalnız tarayıcı çizer.
+# Only the browser draws the page.
 csr = ["leptos/csr"]
 # Sunucudan gelen sayfayı tarayıcı devralır.
+# The browser takes over a page that came from the server.
 hydrate = ["leptos/hydrate"]
 # Sayfayı sunucu hazırlar.
+# The server prepares the page.
 ssr = ["leptos/ssr"]
 
 [dependencies]

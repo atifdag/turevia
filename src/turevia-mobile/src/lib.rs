@@ -1,7 +1,10 @@
 //! Kuralları ve yazıları Kotlin'e ve Swift'e açar.
+//! Opens the rules and the texts to Kotlin and Swift.
 //!
 //! Uygulama kendi küçük Rust paketini bunun üzerine kurar; çeviri dosyaları, kendi dilleri ve
 //! kuralları o pakettedir.
+//! The app builds its own small Rust package on top of this one; its translation files, its own
+//! languages and its rules are in that package.
 
 use std::collections::HashMap;
 
@@ -11,16 +14,20 @@ use turevia_messages::Words;
 uniffi::setup_scaffolding!();
 
 /// Arayüzün dili.
+/// The language of the interface.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct Language {
     /// Kısa adı, örneğin `tr`. Kullanıcının seçimi bununla saklanır.
+    /// Its short name, for example `tr`. The user's choice is stored with it.
     pub id: String,
     /// Sağdan sola mı yazılıyor?
+    /// Is it written right to left?
     pub right_to_left: bool,
 }
 
 impl Language {
     /// Dilin yazım kuralları. Uygulamanın sunmadığı dilde İngilizce kullanılır.
+    /// The writing rules of the language. English is used for a language the app does not offer.
     #[must_use]
     pub fn locale(&self) -> Locale {
         Locale::choose(&self.id)
@@ -37,21 +44,28 @@ impl From<Locale> for Language {
 }
 
 /// Yazıya konacak değer.
+/// The value to put into the text.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum TextValue {
     /// Tam sayı; dilin yazımıyla görünür ve yazının sayıya göre biçimini seçer.
+    /// Whole number; it is written the way the language does and selects the plural form of the
+    /// text.
     Number {
         /// Sayı.
+        /// Number.
         number: i64,
     },
     /// Hazır yazı.
+    /// Ready text.
     Text {
         /// Yazı.
+        /// Text.
         text: String,
     },
 }
 
 /// Uygulamanın sunduğu diller.
+/// The languages the app offers.
 #[must_use]
 #[uniffi::export]
 pub fn languages() -> Vec<Language> {
@@ -60,6 +74,8 @@ pub fn languages() -> Vec<Language> {
 }
 
 /// Kullanıcının dil listesinden (`tr-TR,en-US`) sunulan ilk dil; hiçbiri yoksa İngilizce.
+/// The first offered language from the user's language list (`tr-TR,en-US`); English if there is
+/// none.
 #[must_use]
 #[uniffi::export]
 pub fn choose_language(languages: &str) -> Language {
@@ -67,6 +83,7 @@ pub fn choose_language(languages: &str) -> Language {
 }
 
 /// Hazır ortak sözler, anahtarlarıyla.
+/// Ready common words, by key.
 #[must_use]
 #[uniffi::export]
 pub fn ready_words(language: &Language) -> HashMap<String, String> {
@@ -74,6 +91,7 @@ pub fn ready_words(language: &Language) -> HashMap<String, String> {
 }
 
 /// `{ $ad }` yerlerini değerlerle doldurur, sayıya göre biçimi seçer.
+/// Fills the `{ $name }` places with the values and selects the form by the number.
 #[must_use]
 #[uniffi::export]
 pub fn fill_text(text: &str, language: &Language, values: HashMap<String, TextValue>) -> String {
@@ -91,6 +109,8 @@ pub fn fill_text(text: &str, language: &Language, values: HashMap<String, TextVa
 }
 
 /// Tam sayı olarak saklanan değerin yazımı: iki basamakta `123450`, Türkçede `1.234,50` olur.
+/// The written form of a value stored as a whole number: with two decimals `123450` becomes
+/// `1.234,50` in Turkish.
 #[must_use]
 #[uniffi::export]
 pub fn format_number(value: i64, decimals: u8, language: &Language) -> String {
@@ -98,6 +118,7 @@ pub fn format_number(value: i64, decimals: u8, language: &Language) -> String {
 }
 
 /// Çeviri dosyasının bir dildeki yazıları, anahtarlarıyla. Uygulama kendi yazılarını bununla açar.
+/// The texts of a translation file in one language, by key. The app opens its own texts with this.
 #[must_use]
 pub fn texts<T: Texts>(language: &Language) -> HashMap<String, String> {
     let named = T::of(&language.locale()).named();

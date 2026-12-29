@@ -1,4 +1,5 @@
-# كلمات شائعة في الأزرار والقوائم والإعدادات.
+# Düğmelerde, menülerde ve ayarlarda geçen ortak sözler.
+# Common words used in buttons, menus and settings.
 
 save = حفظ
 cancel = إلغاء

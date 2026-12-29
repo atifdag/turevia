@@ -9,6 +9,7 @@ use crate::ui::{Ui, paint};
 
 impl Ui {
     /// İlgili içeriği opak bir zeminde toplar.
+    /// Gathers related content on an opaque ground.
     pub fn card<'a, Message: 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
@@ -28,6 +29,7 @@ impl Ui {
     }
 
     /// Bölümleri ayıran ince çizgi.
+    /// Thin line that separates sections.
     #[must_use]
     pub fn separator<'a, Message: 'a>(&self) -> Element<'a, Message> {
         let color = paint(self.colors().line);
@@ -37,6 +39,8 @@ impl Ui {
     }
 
     /// Pencerenin zemini. `glass` doğruysa arkası bulanık görünür; değeri [`crate::glass`] verir.
+    /// The ground of the window. If `glass` is true, what is behind looks blurred; [`crate::glass`]
+    /// gives the value.
     pub fn ground<'a, Message: 'a>(
         &self,
         glass: bool,
@@ -52,6 +56,7 @@ impl Ui {
     }
 
     /// Sığmayan içeriği kendi içinde kaydırır. `label` ekran okuyucuda okunur.
+    /// Scrolls content that does not fit inside itself. `label` is read by the screen reader.
     pub fn scroll<'a, Message: Clone + 'a>(
         &self,
         label: impl Into<String>,

@@ -11,6 +11,7 @@ repository.workspace = true
 turevia-locale.workspace = true
 turevia-messages.workspace = true
 # Bu özellik kapalıyken üretilen Kotlin ve Swift kodu hata vermeden boş çıkar.
+# While this feature is off, the generated Kotlin and Swift code comes out empty without an error.
 uniffi = { workspace = true, features = ["macro-scaffolding"] }
 
 [lints]

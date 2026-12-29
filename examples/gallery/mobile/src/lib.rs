@@ -1,4 +1,5 @@
 //! Örnek uygulamanın telefonlardaki Rust bölümü.
+//! The Rust part of the example app on phones.
 
 use std::collections::HashMap;
 
@@ -8,24 +9,31 @@ use turevia_mobile::{Language, texts};
 uniffi::setup_scaffolding!();
 
 /// Kullanıcının seçebildiği bir şey.
+/// Something the user can choose.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct Choice {
     /// Saklanan kısa adı.
+    /// The short name that is stored.
     pub id: String,
     /// Ekrandaki adı.
+    /// The name on the screen.
     pub name: String,
 }
 
 /// Uydurma bir kişi.
+/// A made-up person.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct Person {
     /// Adı.
+    /// Name.
     pub name: String,
     /// Dilin yazımıyla tutarı.
+    /// Amount, written the way the language does.
     pub amount: String,
 }
 
 /// Örnek uygulamanın yazıları, anahtarlarıyla.
+/// Texts of the example app, by key.
 #[must_use]
 #[uniffi::export]
 pub fn gallery_texts(language: &Language) -> HashMap<String, String> {
@@ -33,6 +41,7 @@ pub fn gallery_texts(language: &Language) -> HashMap<String, String> {
 }
 
 /// Diller, kendi dillerindeki adlarıyla.
+/// Languages, with their names in their own language.
 #[must_use]
 #[uniffi::export]
 pub fn language_choices() -> Vec<Choice> {
@@ -43,6 +52,7 @@ pub fn language_choices() -> Vec<Choice> {
 }
 
 /// Temalar.
+/// Themes.
 #[must_use]
 #[uniffi::export]
 pub fn theme_choices(language: &Language) -> Vec<Choice> {
@@ -53,6 +63,7 @@ pub fn theme_choices(language: &Language) -> Vec<Choice> {
 }
 
 /// Açık, koyu veya sistemin görünümü.
+/// Light, dark or the system's look.
 #[must_use]
 #[uniffi::export]
 pub fn look_choices(language: &Language) -> Vec<Choice> {
@@ -61,6 +72,7 @@ pub fn look_choices(language: &Language) -> Vec<Choice> {
 }
 
 /// Uydurma kişiler ve tutarları.
+/// Made-up people and their amounts.
 #[must_use]
 #[uniffi::export]
 pub fn people(language: &Language) -> Vec<Person> {

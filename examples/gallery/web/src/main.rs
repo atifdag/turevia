@@ -1,5 +1,7 @@
 //! Örnek uygulamanın web sürümü. `ssr` özelliğiyle derlenince, verilen seçimlerin ve
 //! tarayıcının dil listesinin sayfasını yazar.
+//! The web version of the example app. Built with the `ssr` feature, it writes the page for the
+//! given choices and the browser's language list.
 
 use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, themes};
 use leptos::prelude::*;
@@ -46,6 +48,7 @@ fn main() {
 }
 
 /// Seçimler adreste durur; sunucu da tarayıcı da aynı yerden okur.
+/// The choices live in the address; the server and the browser read them from the same place.
 #[cfg(any(feature = "csr", feature = "hydrate"))]
 fn from_address() -> Choices {
     let query = window().location().search().unwrap_or_default();

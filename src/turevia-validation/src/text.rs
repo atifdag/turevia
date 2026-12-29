@@ -1,4 +1,5 @@
 //! Serbest metin kuralı.
+//! The free text rule.
 
 use turevia_locale::Locale;
 use turevia_locale::letters::trim;
@@ -6,9 +7,12 @@ use turevia_locale::letters::trim;
 use crate::{Code, Error, Limit, Rule};
 
 /// Uzunluğu denetlenen metin.
+/// Text whose length is checked.
 ///
 /// Uzunluk karakter sayısıdır; baştaki ve sondaki boşluklar sayılmaz. Birkaç karakterden oluşan
 /// işaretler parça parça sayılır.
+/// The length is the number of characters; spaces at the start and end do not count. Signs made of
+/// several characters are counted piece by piece.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TextRule {
     min: usize,
@@ -17,26 +21,31 @@ pub struct TextRule {
 
 impl TextRule {
     /// Uzunluk sınırı olmayan metin.
+    /// Text without a length limit.
     #[must_use]
     pub const fn new() -> Self {
         Self { min: 0, max: None }
     }
 
     /// En az karakter sayısı.
+    /// The smallest number of characters.
     ///
     /// # Panics
     ///
     /// En çok uzunluktan büyükse durur.
+    /// Stops if it is larger than the largest length.
     #[must_use]
     pub const fn min(self, min: usize) -> Self {
         Self { min, ..self }.checked()
     }
 
     /// En çok karakter sayısı.
+    /// The largest number of characters.
     ///
     /// # Panics
     ///
     /// En az uzunluktan küçükse durur.
+    /// Stops if it is smaller than the smallest length.
     #[must_use]
     pub const fn max(self, max: usize) -> Self {
         Self {

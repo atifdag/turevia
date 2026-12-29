@@ -13,25 +13,34 @@ use crate::reader::{answer, read};
 use crate::system::link;
 
 /// Bir pencerenin ekran okuyucuyla bağı. Kopyaları aynı bağı gösterir.
+/// The link between a window and the screen reader. Its copies point to the same link.
 ///
 /// 1. Pencere gizli açılır, gösterilmeden önce [`Reader::attach`] çalıştırılır.
+///    The window opens hidden, and [`Reader::attach`] runs before it is shown.
 /// 2. Ekranın tamamı [`Reader::screen`] ile sarılır.
+///    The whole screen is wrapped with [`Reader::screen`].
 /// 3. [`Reader::requests`] dinlenir. Gelen haberde iş yoktur; ekran okuyucunun isteği, haberin
 ///    ardından çizilen ekranda yerine gelir.
+///    [`Reader::requests`] is listened to. The news itself carries no work; the screen reader's
+///    request is carried out in the screen drawn after it.
 ///
 /// Ekran okuyucu çalışmıyorsa hiçbir şey toplanmaz.
+/// Nothing is collected if no screen reader is running.
 #[derive(Debug, Clone, Default)]
 pub struct Reader(Arc<Shared>);
 
 /// Pencerenin ve sistemin birlikte kullandığı bilgiler.
+/// Information shared by the window and the system.
 #[derive(Debug, Default)]
 pub(crate) struct Shared {
     listening: AtomicBool,
     /// Ekran ölçeği, `f32` bitleriyle; 0 bilinmediğini gösterir.
+    /// The screen scale, as `f32` bits; 0 means it is not known.
     scale: AtomicU32,
     requests: Mutex<Vec<ActionRequest>>,
     wake: Mutex<Option<UnboundedSender<()>>>,
     /// Sisteme en son verilen ekran; değişmeyen ekran yeniden verilmez.
+    /// The last screen given to the system; a screen that has not changed is not given again.
     last: Mutex<Option<TreeUpdate>>,
 }
 
@@ -54,6 +63,7 @@ impl Shared {
     fn wake(&self) {
         if let Some(sender) = &*lock(&self.wake) {
             // Dinleyen kalmadıysa ekran da yoktur.
+            // If nobody is listening any more, there is no screen either.
             let _ = sender.unbounded_send(());
         }
     }
@@ -82,6 +92,8 @@ impl Reader {
     }
 
     /// Pencereyi ekran okuyucuya bağlar. Windows'ta görünen pencere artık bağlanamaz.
+    /// Connects the window to the screen reader. On Windows a visible window can no longer be
+    /// connected.
     pub fn attach<T: Send + 'static>(&self, window: Id) -> Task<T> {
         let (scale, reader) = (self.clone(), self.clone());
         window::scale_factor(window)
@@ -93,11 +105,13 @@ impl Reader {
     }
 
     /// Ekran okuyucu bir şey istediğinde haber verir.
+    /// Tells when the screen reader asks for something.
     pub fn requests(&self) -> Subscription<()> {
         Subscription::run_with(self.clone(), |reader| {
             let (sender, receiver) = unbounded();
             *lock(&reader.0.wake) = Some(sender);
             // İstek, dinlemeye başlamadan önce gelmiş olabilir.
+            // The request may have come before listening started.
             reader.0.wake();
             receiver
         })
@@ -105,6 +119,8 @@ impl Reader {
 
     /// Ekranın tamamını sarar. `title` pencerenin adı, `scale` Iced'e verilen `scale_factor`
     /// değeridir.
+    /// Wraps the whole screen. `title` is the name of the window, `scale` is the `scale_factor`
+    /// value given to Iced.
     pub fn screen<'a, Message: 'a>(
         &self,
         title: impl Into<String>,
@@ -129,6 +145,7 @@ struct Screen<'a, Message> {
 
 impl<Message> Screen<'_, Message> {
     /// İşi içerikte ve onun üstünde açılan yüzeylerde çalıştırır.
+    /// Runs the operation in the content and in the surfaces open above it.
     fn walk(
         &mut self,
         tree: &mut Tree,
@@ -221,6 +238,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
                     self.walk(tree, layout, renderer, viewport, operation);
                 });
                 // Üstte açılan yüzey isteği bir sonraki çizimde görür.
+                // A surface open above sees the request in the next drawing.
                 shell.request_redraw();
             }
         }
@@ -228,6 +246,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
             tree, event, layout, cursor, renderer, clipboard, shell, viewport,
         );
         // Yeri değişecek ekran okunmaz; dizilince bu olay yeniden gelir.
+        // A screen whose layout is about to change is not read; this event comes again once it is
+        // laid out.
         if !draws || !reader.0.listening.load(Ordering::Relaxed) || shell.is_layout_invalid() {
             return;
         }
@@ -240,6 +260,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
         if last.as_ref() != Some(&screen) {
             *last = Some(screen.clone());
             // Sistem bu çağrının içinden ekranı yeniden isteyebilir.
+            // The system may ask for the screen again from inside this call.
             drop(last);
             link::publish(reader.key(), screen);
         }

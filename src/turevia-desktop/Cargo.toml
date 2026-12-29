@@ -10,9 +10,12 @@ license.workspace = true
 repository.workspace = true
 
 # Ekranı ekran kartının mı işlemcinin mi çizeceğini uygulama seçer.
+# The app chooses whether the graphics card or the processor draws the screen.
 [dependencies]
 accesskit.workspace = true
 # Iced, yürütücüsü seçilmeden derlenmez. Uygulama `tokio` veya `smol` seçerse o kullanılır.
+# Iced does not compile unless an executor is chosen. If the app picks `tokio` or `smol`, that one
+# is used.
 iced = { workspace = true, features = ["advanced", "svg", "thread-pool"] }
 turevia-locale.workspace = true
 turevia-theme.workspace = true
@@ -34,6 +37,7 @@ iced = { workspace = true, features = ["tiny-skia"] }
 iced_test.workspace = true
 
 # `unsafe` yalnız sistem çağrılarının toplandığı `system` klasöründe açılır.
+# `unsafe` is allowed only in the `system` folder, where the system calls are gathered.
 [lints.rust]
 unsafe_code = "deny"
 missing_docs = "warn"

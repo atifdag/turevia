@@ -1,6 +1,7 @@
 import XCTest
 
 /// Parçaların dokunma ve ekran okuyucuyla davranışı, çalışan örnek uygulamada.
+/// How the parts behave with touch and a screen reader, in the running example app.
 final class BasicsTests: XCTestCase {
     private let app = XCUIApplication()
 
@@ -38,6 +39,7 @@ final class BasicsTests: XCTestCase {
         button("Ayrıntılar").press(forDuration: 1)
         XCTAssertTrue(text("Son değişiklikleri gösterir").waitForExistence(timeout: 3))
         // Açık ipucu arkasındaki ekranı ekran okuyucudan gizler; önce kapatılır.
+        // An open tooltip hides the screen behind it from the screen reader; it is closed first.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)).tap()
         XCTAssertTrue(text("Basılma sayısı: 0").waitForExistence(timeout: 3))
     }
@@ -86,6 +88,8 @@ final class BasicsTests: XCTestCase {
             }
         }
         // Renklerin okunurluğunu tema denetimi sınar; pasif düğme orada istisnadır.
+        // The theme check tests whether colors are readable; a disabled button is an exception
+        // there.
         try app.performAccessibilityAudit(for: [.hitRegion, .sufficientElementDescription, .textClipped, .trait])
     }
 }

@@ -1,5 +1,7 @@
 # Rust, tarayıcı ve Android testlerinin ortak doğrulama örnekleri. Sütunlar sekmeyle ayrılır.
+# Validation examples shared by the Rust, browser and Android tests. Tabs separate the columns.
 # expected: `=` ile saklanan değer, `!` ile hata kodu, boş kutu için `-`. \u{...} bir karakterdir.
+# expected: the stored value after `=`, the error code after `!`, `-` for an empty box. \u{...} is a character.
 # rule	locale	options	text	expected
 text	tr	required	"\u{200b} "	!required
 text	tr		"\u{a0}"	-

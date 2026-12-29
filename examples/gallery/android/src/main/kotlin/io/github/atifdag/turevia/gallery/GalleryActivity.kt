@@ -55,6 +55,7 @@ class GalleryActivity : ComponentActivity() {
 @Composable
 private fun Gallery() {
     // Kullanıcı seçene kadar telefonun dili kullanılır.
+    // The phone's language is used until the user chooses one.
     var language by rememberSaveable { mutableStateOf<String?>(null) }
     var theme by rememberSaveable { mutableStateOf(TureviaTheme.Turevia) }
     var look by rememberSaveable { mutableStateOf(TureviaLook.System) }
@@ -154,7 +155,10 @@ private fun Wrap(content: @Composable () -> Unit) = FlowRow(
     itemVerticalAlignment = Alignment.CenterVertically,
 ) { content() }
 
-/** Örnek uygulamanın kendi yazıları, ekranın dilinde. */
+/**
+ * Örnek uygulamanın kendi yazıları, ekranın dilinde.
+ * The example app's own texts, in the language of the screen.
+ */
 @Composable
 private fun galleryTexts(): GalleryTexts {
     val language = Turevia.language

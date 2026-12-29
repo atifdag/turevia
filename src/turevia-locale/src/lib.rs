@@ -1,4 +1,5 @@
 //! Dillerin yazım alışkanlıkları: yön, sayı ve tarih yazımı, arama.
+//! The writing habits of languages: direction, numbers and dates, and search.
 //!
 //! ```
 //! use turevia_locale::{Date, Locale};

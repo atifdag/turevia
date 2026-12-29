@@ -1,29 +1,38 @@
 //! Renk ve karşıtlık hesabı.
+//! Color and contrast calculation.
 
 use std::fmt;
 
 /// Opak bir renk.
+/// An opaque color.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Color {
     /// Kırmızı.
+    /// Red.
     pub red: u8,
     /// Yeşil.
+    /// Green.
     pub green: u8,
     /// Mavi.
+    /// Blue.
     pub blue: u8,
 }
 
 impl Color {
     /// Siyah.
+    /// Black.
     pub const BLACK: Self = Self::hex("#000000");
     /// Beyaz.
+    /// White.
     pub const WHITE: Self = Self::hex("#FFFFFF");
 
     /// `#RRGGBB` biçimindeki renk.
+    /// A color in the form `#RRGGBB`.
     ///
     /// # Panics
     ///
     /// Yazım yanlışsa durur; sabitlerde bu, derlemeyi durdurur:
+    /// Stops if the form is wrong; in constants this stops the build:
     ///
     /// ```compile_fail
     /// const WRONG: turevia_theme::Color = turevia_theme::Color::hex("#12345");
@@ -43,6 +52,7 @@ impl Color {
     }
 
     /// İki rengin WCAG 2 karşıtlığı: 1 ile 21 arasında.
+    /// The WCAG 2 contrast of two colors: between 1 and 21.
     #[must_use]
     pub fn contrast(self, other: Self) -> f64 {
         let (one, two) = (self.luminance(), other.luminance());
@@ -50,6 +60,8 @@ impl Color {
     }
 
     /// İki rengin karışımı. `amount` 0 ise bu renk, 1 ise `other` olur.
+    /// The mix of two colors. If `amount` is 0 the result is this color, if it is 1 the result is
+    /// `other`.
     #[must_use]
     pub fn mix(self, other: Self, amount: f32) -> Self {
         let amount = amount.clamp(0.0, 1.0);
@@ -105,6 +117,7 @@ mod tests {
         assert!((Color::BLACK.contrast(Color::WHITE) - 21.0).abs() < 1e-9);
         assert!((Color::WHITE.contrast(Color::WHITE) - 1.0).abs() < 1e-9);
         // Beyaz zeminde 4,5 sınırını geçen en açık gri.
+        // The lightest gray that passes the 4.5 limit on a white ground.
         assert!(Color::hex("#767676").contrast(Color::WHITE) >= 4.5);
         assert!(Color::hex("#777777").contrast(Color::WHITE) < 4.5);
     }

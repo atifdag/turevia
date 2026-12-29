@@ -1,4 +1,6 @@
 //! Ekranın ağacını işletim sistemine veren bağ. Pencerenin iş parçacığında durur.
+//! The link that gives the tree of the screen to the operating system. It lives on the window's
+//! thread.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -21,11 +23,13 @@ thread_local! {
 }
 
 /// Sistemin çağırdığı işler; başka bir iş parçacığından gelebilir.
+/// The work the system calls for; it may come from another thread.
 struct Calls(Weak<Shared>);
 
 impl ActivationHandler for Calls {
     fn request_initial_tree(&mut self) -> Option<TreeUpdate> {
         // Ağaç bir sonraki çizimde verilir.
+        // The tree is given in the next drawing.
         if let Some(shared) = self.0.upgrade() {
             shared.listen(true);
         }
@@ -51,8 +55,10 @@ impl accesskit::DeactivationHandler for Calls {
 }
 
 /// Pencereyi bağlar. Bağlanamayan pencere ekran okuyucusuz çalışır.
+/// Connects the window. A window that cannot be connected works without a screen reader.
 pub(crate) fn open(key: usize, window: &dyn Window, shared: &Arc<Shared>) {
     // Aynı pencere iki kez bağlanamaz.
+    // The same window cannot be connected twice.
     if LINKS.with_borrow(|links| links.contains_key(&key)) {
         return;
     }
@@ -72,8 +78,10 @@ fn adapter(window: &dyn Window, calls: impl Fn() -> Calls) -> Option<Adapter> {
     };
     let place = handle.hwnd.get() as *mut std::ffi::c_void;
     // SAFETY: Pencere bu çağrı boyunca açıktır; yalnız görünüp görünmediği okunur.
+    // SAFETY: The window is open during this call; only whether it is visible is read.
     if unsafe { IsWindowVisible(place) } != 0 {
         // Görünen pencereyi bağlamak programı durdurur.
+        // Connecting a visible window would stop the program.
         return None;
     }
     Some(Adapter::new(
@@ -93,6 +101,8 @@ fn adapter(window: &dyn Window, calls: impl Fn() -> Calls) -> Option<Adapter> {
         return None;
     };
     // SAFETY: Adres, bu çağrı boyunca açık olan pencerenin görünümüdür; ana iş parçacığındayız.
+    // SAFETY: The address is the view of a window that is open during this call; we are on the main
+    // thread.
     Some(unsafe { Adapter::new(handle.ns_view.as_ptr(), calls(), calls()) })
 }
 
@@ -102,12 +112,15 @@ fn adapter(_window: &dyn Window, calls: impl Fn() -> Calls) -> Option<Adapter> {
 }
 
 /// Ekranın yeni ağacını verir.
+/// Gives the new tree of the screen.
 pub(crate) fn publish(key: usize, screen: TreeUpdate) {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     {
         let events =
             LINKS.with_borrow_mut(|links| links.get_mut(&key)?.update_if_active(|| screen));
         // Sistem bu çağrının içinden bağa yeniden gelebilir; bağ bu sırada boştadır.
+        // The system may come back to the link from inside this call; the link is not borrowed at
+        // that moment.
         if let Some(events) = events {
             events.raise();
         }
@@ -121,6 +134,7 @@ pub(crate) fn publish(key: usize, screen: TreeUpdate) {
 }
 
 /// Pencerenin öne gelip gittiğini bildirir. Windows bunu kendisi izler.
+/// Reports that the window came to the front or left it. Windows follows this itself.
 #[cfg_attr(target_os = "windows", allow(unused_variables))]
 pub(crate) fn focus(key: usize, focused: bool) {
     #[cfg(target_os = "macos")]
@@ -140,8 +154,10 @@ pub(crate) fn focus(key: usize, focused: bool) {
 }
 
 /// Bağı bırakır.
+/// Drops the link.
 pub(crate) fn close(key: usize) {
     // Program kapanırken bağlar daha önce silinmiş olabilir.
+    // The links may already have been destroyed while the program is closing.
     let _ = LINKS.try_with(|links| {
         let adapter = links
             .try_borrow_mut()

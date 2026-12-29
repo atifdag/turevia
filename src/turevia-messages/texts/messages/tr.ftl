@@ -1,4 +1,5 @@
 # Hata cümleleri. { $limit } aşılan sınırla, { $example } doğru yazılmış bir örnekle doldurulur.
+# Error messages. { $limit } becomes the limit that was crossed, { $example } a correctly written example.
 
 required = Bu alanı doldurun.
 too_short = En az { $limit } karakter yazın.

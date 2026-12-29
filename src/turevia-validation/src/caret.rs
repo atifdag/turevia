@@ -1,6 +1,8 @@
 //! Düzeltilen yazıda imlecin yeri.
+//! The place of the caret in the corrected text.
 
 /// Yazıya yalnız bir karakter mi eklendi?
+/// Was only one character added to the text?
 pub(crate) fn one_letter_more(before: &str, after: &str) -> bool {
     let same = before.chars().zip(after.chars());
     let start = same.take_while(|(old, new)| old == new).count();
@@ -9,6 +11,8 @@ pub(crate) fn one_letter_more(before: &str, after: &str) -> bool {
 }
 
 /// Düzeltilen yazıda imlecin yeri: sağında kalan `own` karakterlerinin sayısı değişmez.
+/// The place of the caret in the corrected text: the number of `own` characters to its right does
+/// not change.
 pub(crate) fn caret_by(typed: &str, at: usize, text: &str, own: impl Fn(char) -> bool) -> usize {
     if typed == text {
         return at;

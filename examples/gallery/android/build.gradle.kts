@@ -1,6 +1,8 @@
 // Örnek uygulamanın Android sürümü.
+// The Android version of the example app.
 buildscript {
     // Android eklentisinin içindeki Kotlin, Compose derleyicisiyle aynı sürümde olmalıdır.
+    // The Kotlin inside the Android plugin must be the same version as the Compose compiler.
     dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21") }
 }
 plugins {
@@ -10,6 +12,7 @@ plugins {
 }
 
 // Derleme çıktıları Rust'ınkilerle aynı klasörde durur.
+// Build output sits in the same folder as Rust's.
 allprojects {
     layout.buildDirectory.set(rootDir.resolve("../../../target/android/${project.name}"))
 }
@@ -29,6 +32,7 @@ android {
         isShrinkResources = true
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         // Mağazaya gitmez; yalnız küçültülmüş sürümü denemek içindir.
+        // Not for the store; it only serves to try the shrunk build.
         signingConfig = signingConfigs.getByName("debug")
     }
     buildFeatures { compose = true }
@@ -40,6 +44,7 @@ android {
 }
 
 // Kitaptaki Kotlin örnekleri de bu uygulamayla derlenir.
+// The Kotlin examples in the book are compiled with this app too.
 providers.gradleProperty("turevia.book").orNull?.let { book ->
     androidComponents.onVariants {
         it.sources.kotlin?.addStaticSourceDirectory(rootDir.resolve(book).path)

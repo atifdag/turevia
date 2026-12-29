@@ -1,4 +1,5 @@
 //! Örnek uygulamanın masaüstü sürümü.
+//! The desktop version of the example app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, themes};
@@ -16,6 +17,7 @@ fn main() -> iced::Result {
         .title(|app: &App, _| app.texts().title.to_owned())
         .theme(|app: &App, _| app.ui().iced())
         // Camın görünmesi için zemini ekranın kendisi boyar.
+        // The screen paints its own ground so that the glass can be seen.
         .style(|_, theme| theme::Style {
             background_color: iced::Color::TRANSPARENT,
             text_color: theme.palette().text,
@@ -67,6 +69,7 @@ impl App {
     }
 
     /// Pencere gizli açılır; ekran okuyucuya bağlanınca gösterilir.
+    /// The window opens hidden; it is shown once connected to the screen reader.
     fn open() -> (Self, Task<Message>) {
         let (_, open) = window::open(window::Settings {
             size: iced::Size::new(760.0, 760.0),
@@ -242,6 +245,7 @@ fn icons<'a>(ui: &Ui) -> Vec<Element<'a, Message>> {
 }
 
 /// Kullanıcının bilgisayardaki seçimlerini okur.
+/// Reads the user's choices on the computer.
 fn ask(id: Id) -> Task<Message> {
     Task::batch([
         desktop::settings(id).map(Message::Read),
@@ -256,6 +260,7 @@ mod tests {
     use turevia::theme::{Look, Theme};
 
     /// `SHOTS` klasörüne her temanın görüntüsünü yazar; gözle bakmak içindir.
+    /// Writes a picture of every theme into the `SHOTS` folder, for looking at by eye.
     #[test]
     #[ignore = "görüntü dosyası yazar"]
     fn draw_every_theme() {

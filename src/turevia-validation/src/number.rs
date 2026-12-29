@@ -1,4 +1,5 @@
 //! Sayı kuralı.
+//! The number rule.
 
 use turevia_locale::Locale;
 use turevia_locale::letters::{is_invisible, trim};
@@ -6,6 +7,7 @@ use turevia_locale::letters::{is_invisible, trim};
 use crate::{Code, Error, Input, Limit, Rule};
 
 /// Kesir basamağı ve sınırları belli sayı. Değer tam sayı olarak saklanır.
+/// A number with known decimal places and limits. The value is stored as a whole number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NumberRule {
     decimals: u8,
@@ -15,10 +17,12 @@ pub struct NumberRule {
 
 impl NumberRule {
     /// Kesir basamaklarının sayısıyla başlar; sınır yoktur.
+    /// Starts with the number of decimal places; there is no limit.
     ///
     /// # Panics
     ///
     /// 18'den çok basamak istenirse durur; `i64` daha fazlasını taşıyamaz.
+    /// Stops if more than 18 places are asked for; `i64` cannot carry more.
     #[must_use]
     pub const fn new(decimals: u8) -> Self {
         assert!(decimals <= 18, "en çok 18 kesir basamağı olabilir");
@@ -30,20 +34,24 @@ impl NumberRule {
     }
 
     /// Kabul edilen en küçük değer, saklanan biçimde: iki basamakta `10,00` için `1000`.
+    /// The smallest value accepted, in the stored form: `1000` for `10,00` with two decimals.
     ///
     /// # Panics
     ///
     /// En büyük değerden büyükse durur.
+    /// Stops if it is larger than the largest value.
     #[must_use]
     pub const fn min(self, min: i64) -> Self {
         Self { min, ..self }.checked()
     }
 
     /// Kabul edilen en büyük değer, saklanan biçimde.
+    /// The largest value accepted, in the stored form.
     ///
     /// # Panics
     ///
     /// En küçük değerden küçükse durur.
+    /// Stops if it is smaller than the smallest value.
     #[must_use]
     pub const fn max(self, max: i64) -> Self {
         Self { max, ..self }.checked()
@@ -72,6 +80,7 @@ impl Rule for NumberRule {
     type Value = i64;
 
     /// Gösterilen sayının binlik işaretlerini kaldırır; `tidy` onları geri koyar.
+    /// Removes the thousands marks of the number shown; `tidy` puts them back.
     fn focus(&self, locale: &Locale, text: &str) -> String {
         let style = locale.numbers;
         if style.parse(text, self.decimals).is_none() {
@@ -84,6 +93,8 @@ impl Rule for NumberRule {
 
     /// Kullanıcının yazdığı işaretlere ve harflere dokunmaz; `12.5` yazısındaki noktayı atmak
     /// sayıyı sessizce `125` yapardı.
+    /// Does not touch the marks and letters the user wrote; removing the dot in `12.5` would
+    /// silently turn the number into `125`.
     fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
         let text = locale.numbers.clean(&after.text);
         after.corrected(before, text, |letter| !is_invisible(letter))
@@ -114,6 +125,7 @@ impl Rule for NumberRule {
     }
 
     /// Sınırı aşan sayıyı da çevirir; okunamayan yazı aynı kalır.
+    /// Rewrites a number past the limit too; text that cannot be read stays the same.
     fn rewrite(&self, text: &str, from: &Locale, to: &Locale) -> String {
         match from.numbers.parse(text, self.decimals) {
             Some(amount) => amount.format(to.numbers, self.decimals),
@@ -226,6 +238,8 @@ mod tests {
         assert_eq!(RULE.rewrite("1234,5", TR, EN), "1,234.50");
         assert_eq!(RULE.rewrite("on", TR, EN), "on");
         // Sınırı aşan sayı da çevrilir; yoksa öteki dilde başka bir sayı olarak okunurdu.
+        // A number past the limit is rewritten too; otherwise it would be read as another number in
+        // the other language.
         assert_eq!(
             NumberRule::new(3).max(5).rewrite("1.234", TR, EN),
             "1,234.000"

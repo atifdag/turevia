@@ -1,22 +1,29 @@
 //! Çeviri dosyaları.
+//! Translation files.
 
 use std::sync::{PoisonError, RwLock};
 
 use crate::Locale;
 
 /// Çeviri dosyalarından gelen yazılar. [`texts!`](crate::texts!) kurar.
+/// Texts that come from translation files. [`texts!`](crate::texts!) sets them up.
 pub trait Texts: Sized + 'static {
     /// Dillerin kısa adları ve yazıları, dosyaların sırasıyla.
+    /// The short names of the languages and their texts, in the order of the files.
     const ALL: &'static [(&'static str, Self)];
 
     /// Uygulamanın değiştirdiği veya eklediği diller.
+    /// The languages the app has changed or added.
     #[doc(hidden)]
     fn own() -> &'static RwLock<&'static [(&'static str, Self)]>;
 
     /// Yazıların anahtarları ve kendileri.
+    /// The keys of the texts and the texts themselves.
     fn named(&self) -> Vec<(&'static str, &'static str)>;
 
     /// Dilin yazıları. O dil yoksa İngilizce, o da yoksa ilk dil kullanılır.
+    /// The texts of the language. If that language is missing English is used, and if that is
+    /// missing too, the first language.
     #[must_use]
     fn of(locale: &Locale) -> &'static Self {
         let own: &'static [_] = *Self::own().read().unwrap_or_else(PoisonError::into_inner);
@@ -29,10 +36,14 @@ pub trait Texts: Sized + 'static {
 }
 
 /// Çeviri dosyalarını derlenirken okur ve her yazıyı bir alan yapar.
+/// Reads the translation files at compile time and turns every text into a field.
 ///
 /// Dosyalar Fluent biçimindedir (`.ftl`): `anahtar = yazı`. Yolu paketin klasöründen başlar. Bir
 /// dilde eksik veya fazla yazı derlemeyi durdurur. İçinde `{ $ad }` bulunan yazı
 /// [`fill`](crate::fill) ile doldurulur.
+/// The files are in Fluent form (`.ftl`): `key = text`. The path starts from the package's folder.
+/// A missing or extra text in a language stops the build. A text containing `{ $name }` is filled
+/// with [`fill`](crate::fill).
 ///
 /// ```ignore
 /// turevia_locale::texts! {
@@ -60,6 +71,8 @@ macro_rules! texts {
         #[allow(dead_code)]
         impl $name {
             /// Dilin yazıları. O dil yoksa İngilizce, o da yoksa ilk dil kullanılır.
+            /// The texts of the language. If that language is missing English is used, and if that
+            /// is missing too, the first language.
             #[must_use]
             $see fn of(locale: &$crate::Locale) -> &'static Self {
                 <Self as $crate::Texts>::of(locale)
@@ -78,6 +91,8 @@ macro_rules! texts {
 
             /// Yazıları çeviri dosyasındakilerle değiştirir. Dosyada yalnız değişen satırlar
             /// bulunur; bilinmeyen anahtar derlemeyi durdurur.
+            /// Replaces the texts with those in the translation file. The file holds only the lines
+            /// that change; an unknown key stops the build.
             #[must_use]
             $see const fn with(self, file: &'static str) -> Self {
                 $crate::check_known(file, &[$(stringify!($key)),+]);
@@ -88,6 +103,8 @@ macro_rules! texts {
 
             /// Verilen dillerin yazılarını programın her yerinde değiştirir veya ekler. Program
             /// açılırken bir kez çağrılır.
+            /// Replaces or adds the texts of the given languages everywhere in the program. It is
+            /// called once, when the program starts.
             $see fn replace(texts: &'static [(&'static str, Self)]) {
                 *<Self as $crate::Texts>::own()
                     .write()
@@ -117,6 +134,7 @@ macro_rules! texts {
 }
 
 /// `texts!` için: anahtarın yazısı. Yoksa derleme `missing` ile durur.
+/// For `texts!`: the text of the key. If it is missing, the build stops with `missing`.
 #[doc(hidden)]
 #[must_use]
 pub const fn find_text(file: &'static str, key: &str, missing: &str) -> &'static str {
@@ -127,6 +145,7 @@ pub const fn find_text(file: &'static str, key: &str, missing: &str) -> &'static
 }
 
 /// `with` için: anahtarın yazısı, dosyada yoksa eskisi.
+/// For `with`: the text of the key, or the old one if the file does not have it.
 #[doc(hidden)]
 #[must_use]
 pub const fn text_or(file: &'static str, key: &str, old: &'static str) -> &'static str {
@@ -137,6 +156,7 @@ pub const fn text_or(file: &'static str, key: &str, old: &'static str) -> &'stat
 }
 
 /// `with` için: dosyada bilinmeyen anahtar varsa derleme onun adıyla durur.
+/// For `with`: if the file has an unknown key, the build stops with its name.
 #[doc(hidden)]
 pub const fn check_known(file: &'static str, keys: &[&str]) {
     let mut rest = file;
@@ -164,6 +184,7 @@ const fn lookup(file: &'static str, key: &str) -> Option<&'static str> {
 }
 
 /// `texts!` için: dosyadaki satır sayısı beklenenden çoksa derleme durur.
+/// For `texts!`: the build stops if the file has more lines than expected.
 #[doc(hidden)]
 pub const fn check_texts(file: &'static str, expected: usize, extra: &str) {
     let (mut rest, mut count) = (file, 0);
@@ -177,6 +198,8 @@ pub const fn check_texts(file: &'static str, expected: usize, extra: &str) {
 }
 
 /// İlk yazının anahtarı, kendisi ve dosyanın kalanı. Boş satırı ve açıklamayı atlar.
+/// The key of the first text, the text itself and the rest of the file. Skips empty lines and
+/// comments.
 const fn entry(file: &'static str) -> Option<(&'static str, &'static str, &'static str)> {
     let mut rest = file;
     while !rest.is_empty() {
@@ -197,6 +220,7 @@ const fn entry(file: &'static str) -> Option<(&'static str, &'static str, &'stat
 }
 
 /// Yazının dosyadaki uzunluğu: girintili satırlar ve `{ }` içindeki satırlar ona aittir.
+/// The length of the text in the file: indented lines and the lines inside `{ }` belong to it.
 const fn value_length(from: &str) -> usize {
     let bytes = from.as_bytes();
     let (mut at, mut depth) = (0, 0);
@@ -214,6 +238,8 @@ const fn value_length(from: &str) -> usize {
 
 /// Okunamayan yazıda derlemeyi anahtarın adıyla durdurur. `{ $ad }` ve sayıya göre seçim
 /// okunur; Fluent'in öteki özellikleri ve çok satırlı düz yazı okunmaz.
+/// Stops the build with the name of the key if a text cannot be read. `{ $name }` and selection by
+/// number are read; Fluent's other features and plain text over several lines are not.
 const fn check_value(name: &str, text: &str) {
     if name.is_empty() || !name.as_bytes()[0].is_ascii_alphabetic() {
         panic!("{}", name)
@@ -245,6 +271,7 @@ const fn check_value(name: &str, text: &str) {
 }
 
 /// Yazıyı ilk `mark` işaretinden böler; işaret yoksa ikinci parça boştur.
+/// Splits the text at the first `mark`; if there is none, the second part is empty.
 const fn cut(text: &'static str, mark: u8) -> (&'static str, &'static str) {
     let bytes = text.as_bytes();
     let mut at = 0;

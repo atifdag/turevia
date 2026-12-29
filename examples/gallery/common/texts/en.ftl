@@ -1,3 +1,4 @@
+# Örnek uygulamanın yazıları.
 # Texts of the example app.
 
 title = Turevia gallery

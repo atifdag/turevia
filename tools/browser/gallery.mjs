@@ -1,5 +1,7 @@
-// Örnek uygulamayı gerçek tarayıcıda sınar: node tools/browser/gallery.mjs <derlenen sayfalar> <sayfayı hazırlayan program>
-// SHOTS değişkeni bir klasör gösterirse temaların görüntüleri de oraya yazılır.
+// Örnek uygulamayı gerçek tarayıcıda sınar. İlk değer derlenen sayfaların klasörü, ikincisi sayfayı
+// hazırlayan programdır. SHOTS değişkeni bir klasör gösterirse temaların görüntüleri oraya yazılır.
+// Tests the example app in a real browser. The first value is the folder of the built pages, the
+// second the program that prepares the page. If SHOTS names a folder, pictures of the themes go there.
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -12,6 +14,7 @@ const [pages, server] = process.argv.slice(2);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".woff2": "font/woff2" };
 
 // /csr/ yalnız tarayıcıda çizilen, /hydrate/ sunucunun hazırladığı sayfadır.
+// /csr/ is the page drawn only in the browser, /hydrate/ the one prepared by the server.
 const site = createServer((request, answer) => {
   const { pathname, search } = new URL(request.url, "http://localhost");
   const file = join(pages, normalize(pathname.endsWith("/") ? `${pathname}index.html` : pathname));
@@ -32,6 +35,8 @@ const focused = (page) => page.run("document.activeElement.textContent || docume
 const ready = async (page, address) => {
   await page.open(root + address);
   // Betik çalışınca düğme saymaya başlar; sayaç sınamadan önce sıfıra yakın bir sayıdır.
+  // Once the script runs, the button starts counting; before the test the counter is a number close
+  // to zero.
   const before = await until("sayfanın çizilmesi", () => page.run(`document.querySelector("#count") && 1`));
   assert(before);
   await until("betiğin çalışması", async () => {
@@ -43,6 +48,8 @@ const ready = async (page, address) => {
 const tests = {
   async "iki yolda aynı sayfa çıkar ve konsol temizdir"(page) {
     // Öznitelik sırası sayfayı değiştirmez; sayaç da sınamanın kaç kez bastığına bağlıdır.
+    // The order of attributes does not change the page; the counter depends on how many times the
+    // test pressed.
     const html = `(() => {
       const read = (one) => one.nodeType === 3 ? one.data : one.nodeType !== 1 ? "" :
         "\\n<" + [one.localName, ...[...one.attributes].map(({ name, value }) => name + "=" + value).sort()].join(" ") + ">" +

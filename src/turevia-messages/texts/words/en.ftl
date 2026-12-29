@@ -1,4 +1,5 @@
-# Common words for buttons, menus and settings.
+# Düğmelerde, menülerde ve ayarlarda geçen ortak sözler.
+# Common words used in buttons, menus and settings.
 
 save = Save
 cancel = Cancel

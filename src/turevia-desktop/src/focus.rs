@@ -1,4 +1,5 @@
 //! Tab ile gezinme ve odağı görünür tutma.
+//! Moving with Tab and keeping the focus visible.
 
 use iced::advanced::widget::operation::scrollable::AbsoluteOffset;
 use iced::advanced::widget::operation::{Focusable, Outcome, Scrollable, focusable};
@@ -8,6 +9,8 @@ use iced::{Rectangle, Subscription, Task, Vector};
 
 /// Tab tuşuna basılınca haber verir; Shift ile basılmışsa `true` gelir. Gelen değer [`tab`]
 /// işlevine verilir.
+/// Tells when the Tab key is pressed; `true` arrives if Shift was held. The value is passed to the
+/// [`tab`] function.
 pub fn tabs() -> Subscription<bool> {
     keyboard::listen().filter_map(|event| match event {
         keyboard::Event::KeyPressed {
@@ -20,6 +23,8 @@ pub fn tabs() -> Subscription<bool> {
 }
 
 /// Odağı sıradaki öğeye, `back` doğruysa öncekine verir ve öğeyi görünür kılar.
+/// Gives the focus to the next item, or to the previous one if `back` is true, and makes the item
+/// visible.
 pub fn tab<T: Send + 'static>(back: bool) -> Task<T> {
     let step: Task<()> = if back {
         operate(focusable::focus_previous())
@@ -30,17 +35,20 @@ pub fn tab<T: Send + 'static>(back: bool) -> Task<T> {
 }
 
 /// Odaktaki öğeyi, içinde bulunduğu kaydırma alanlarında görünür kılan iş.
+/// The operation that makes the focused item visible inside the scroll areas around it.
 pub(crate) fn show() -> impl Operation {
     Find::default()
 }
 
 /// Bir kaydırma alanının sırası ve odağın görünmesi için gereken kayma.
+/// The order of a scroll area and the shift needed for the focus to be seen.
 type Move = (usize, Vector);
 
 #[derive(Default)]
 struct Find {
     count: usize,
     /// İçinde bulunulan alanlar, dıştan içe: sırası ve görünen yeri.
+    /// The areas we are in, from the outside in: their order and visible place.
     inside: Vec<(usize, Rectangle)>,
     entered: Option<(usize, Rectangle)>,
     moves: Vec<Move>,
@@ -74,6 +82,7 @@ impl Operation for Find {
             return;
         }
         // Dıştaki alan, içtekinin kendisini görünür kılar.
+        // The outer area makes the inner one itself visible.
         let mut target = bounds;
         for (index, seen) in self.inside.iter().rev() {
             let by = Vector::new(
@@ -100,6 +109,7 @@ impl Operation for Find {
 }
 
 /// Öğenin tamamının görünmesi için gereken kayma; sığmayan öğenin başı görünür.
+/// The shift needed for the whole item to be seen; an item that does not fit shows its beginning.
 fn missing(start: f32, length: f32, seen: f32, room: f32) -> f32 {
     if start < seen || length > room {
         start - seen
@@ -134,6 +144,7 @@ impl Operation for Scroll {
 }
 
 /// Odaktaki kaydırma alanını tuşla kaydıran iş. Yalnız ilk alan kayar.
+/// The operation that scrolls the focused scroll area by key. Only the first area scrolls.
 pub(crate) struct Push {
     pub key: Named,
     pub done: bool,
@@ -141,6 +152,7 @@ pub(crate) struct Push {
 
 impl Push {
     /// Tuş kaydırma tuşu mu?
+    /// Is the key a scrolling key?
     pub(crate) fn accepts(key: Named) -> bool {
         matches!(
             key,

@@ -1,6 +1,8 @@
 import SwiftUI
 
 /// Simge. Yanında yazı yoksa ekran okuyucu için `label` verilir. Rengini bulunduğu yazıdan alır.
+/// Icon. If there is no text next to it, `label` is given for the screen reader. It takes its color
+/// from the text around it.
 public struct TureviaSymbol: View {
     private let icon: TureviaIcon
     private let label: String?
@@ -22,6 +24,7 @@ public struct TureviaSymbol: View {
 }
 
 /// Kart. İçindekiler alt alta dizilir.
+/// Card. Its content is stacked vertically.
 public struct TureviaCard<Content: View>: View {
     @Environment(\.turevia) private var turevia
     private let spacing: CGFloat
@@ -43,6 +46,7 @@ public struct TureviaCard<Content: View>: View {
 }
 
 /// İnce ayırma çizgisi.
+/// Thin dividing line.
 public struct TureviaSeparator: View {
     @Environment(\.turevia) private var turevia
 
@@ -57,6 +61,7 @@ public struct TureviaSeparator: View {
 }
 
 /// Dikey kaydırma alanı. `label` ekran okuyucuda okunur.
+/// Vertical scroll area. `label` is read by the screen reader.
 public struct TureviaScroll<Content: View>: View {
     private let label: String
     private let spacing: CGFloat
@@ -83,6 +88,8 @@ public struct TureviaScroll<Content: View>: View {
 }
 
 /// Öğeleri okuma yönünde yan yana dizer; sığmayan alt satıra geçer.
+/// Lays the items side by side in the reading direction; one that does not fit moves to the next
+/// line.
 public struct TureviaWrap: Layout {
     private let spacing: CGFloat
 
@@ -119,6 +126,7 @@ public struct TureviaWrap: Layout {
         var height: CGFloat = 0
 
         // Satırdaki öğeler dikeyde ortalanır.
+        // The items in a line are centered vertically.
         func finishRow() {
             for index in row..<frames.count {
                 frames[index].origin.y += (height - frames[index].height) / 2
@@ -132,6 +140,7 @@ public struct TureviaWrap: Layout {
                 item = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
             }
             // Yarım pikselin altındaki yuvarlama farkı satırı bozmaz.
+            // A rounding difference below half a pixel does not break the line.
             if x > 0 && x + item.width > width + 0.5 {
                 finishRow()
                 x = 0

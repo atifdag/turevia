@@ -6,6 +6,8 @@ static LANGUAGES: LazyLock<String> = LazyLock::new(languages);
 
 /// İşletim sisteminin dil listesinden uygulamanın sunduğu ilk dil; yoksa İngilizce. Liste program
 /// açılınca bir kez okunur.
+/// The first language offered by the app from the operating system's language list; otherwise
+/// English. The list is read once, when the program starts.
 #[must_use]
 pub fn system_locale() -> Locale {
     Locale::choose(&LANGUAGES)
@@ -20,6 +22,8 @@ fn languages() -> String {
     let (mut count, mut length) = (0_u32, 512_u32);
     // SAFETY: Yazılacak yer `names`, uzunluğu `length` değişkenindedir; Windows bu uzunluğu
     // aşmaz ve adresleri saklamaz.
+    // SAFETY: The place to write is `names` and its length is in the variable `length`; Windows
+    // does not exceed this length and does not keep the addresses.
     let read = unsafe {
         GetUserPreferredUILanguages(
             MUI_LANGUAGE_NAME,
@@ -32,6 +36,7 @@ fn languages() -> String {
         return String::new();
     }
     // Adlar sıfırla ayrılır.
+    // The names are separated by zeros.
     String::from_utf16_lossy(&names[..(length as usize).min(names.len())]).replace('\0', ",")
 }
 
@@ -54,6 +59,8 @@ fn languages() -> String {
 #[cfg(test)]
 mod tests {
     /// Sonuç bilgisayarın diline bağlıdır; listenin bu sistemde okunduğu denenir.
+    /// The result depends on the computer's language; this checks that the list can be read on this
+    /// system.
     #[test]
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     fn the_system_names_a_language() {

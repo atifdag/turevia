@@ -1,4 +1,5 @@
 //! Türkçe, İngilizce ve Arapça hazır hata cümleleri ve ortak sözler.
+//! Ready error messages and common words in Turkish, English and Arabic.
 //!
 //! ```
 //! use turevia_messages::Messages;
@@ -17,35 +18,53 @@ use turevia_validation::{Code, Error, Limit};
 
 turevia_locale::texts! {
     /// Bir dilin hata cümleleri. Uygulama istediği cümleyi değiştirebilir.
+    /// The error messages of a language. The app can change any message it wants.
     ///
     /// Cümledeki `{ $limit }` aşılan sınırla, `{ $example }` doğru yazılmış bir örnekle doldurulur; ikisi
     /// de dilin yazımıyla görünür.
+    /// In a message `{ $limit }` is filled with the limit that was crossed and `{ $example }` with
+    /// a correctly written example; both are written the way the language does.
     pub struct Messages {
         /// Zorunlu alan boş.
+        /// A required field is empty.
         required,
         /// Metin kısa; `{ $limit }` en az karakter sayısıdır.
+        /// The text is short; `{ $limit }` is the smallest number of characters.
         too_short,
         /// Metin uzun; `{ $limit }` en çok karakter sayısıdır.
+        /// The text is long; `{ $limit }` is the largest number of characters.
         too_long,
         /// E-posta adresi yanlış; `{ $example }` örnek adrestir.
+        /// The email address is wrong; `{ $example }` is an example address.
         invalid_email,
         /// Telefon numarası yanlış; `{ $example }` örnek numaradır.
+        /// The phone number is wrong; `{ $example }` is an example number.
         invalid_phone,
         /// T.C. kimlik numarası yanlış.
+        /// The Turkish identity number is wrong.
         invalid_identity_number,
         /// Sayı okunamadı; `{ $example }` dilin yazımıyla örnek bir sayıdır.
+        /// The number could not be read; `{ $example }` is an example number written the way the
+        /// language does.
         invalid_number,
         /// Sayı küçük; `{ $limit }` en küçük değerdir.
+        /// The number is small; `{ $limit }` is the smallest value.
         too_small,
         /// Sayı büyük; `{ $limit }` en büyük değerdir.
+        /// The number is large; `{ $limit }` is the largest value.
         too_large,
         /// Tarih okunamadı; `{ $example }` dilin yazımıyla örnek bir gündür.
+        /// The date could not be read; `{ $example }` is an example day written the way the
+        /// language does.
         invalid_date,
         /// Tarih erken; `{ $limit }` ilk gündür.
+        /// The date is early; `{ $limit }` is the first day.
         too_early,
         /// Tarih geç; `{ $limit }` son gündür.
+        /// The date is late; `{ $limit }` is the last day.
         too_late,
         /// Örnek e-posta adresi.
+        /// Example email address.
         email_example,
     }
     "tr" = "texts/messages/tr.ftl",
@@ -55,6 +74,7 @@ turevia_locale::texts! {
 
 turevia_locale::texts! {
     /// Düğmelerde, menülerde ve ayarlarda geçen ortak sözler.
+    /// Common words used in buttons, menus and settings.
     ///
     /// ```
     /// use turevia_locale::Locale;
@@ -65,96 +85,142 @@ turevia_locale::texts! {
     /// ```
     pub struct Words {
         /// Kaydet.
+        /// Save.
         save,
         /// Vazgeç.
+        /// Cancel.
         cancel,
         /// Sil.
+        /// Delete.
         delete,
         /// Düzenle.
+        /// Edit.
         edit,
         /// Ekle.
+        /// Add.
         add,
         /// Kaldır.
+        /// Remove.
         remove,
         /// Uygula.
+        /// Apply.
         apply,
         /// Geri al.
+        /// Undo.
         undo,
         /// Tamam.
+        /// OK.
         ok,
         /// Evet.
+        /// Yes.
         yes,
         /// Hayır.
+        /// No.
         no,
         /// Aç.
+        /// Open.
         open,
         /// Kapat.
+        /// Close.
         close,
         /// Geri.
+        /// Back.
         back,
         /// İleri.
+        /// Next.
         next,
         /// Önceki.
+        /// Previous.
         previous,
         /// Bitir.
+        /// Finish.
         finish,
         /// Yeniden dene.
+        /// Retry.
         retry,
         /// Yenile.
+        /// Refresh.
         refresh,
         /// Yükleniyor.
+        /// Loading.
         loading,
         /// Ara.
+        /// Search.
         search,
         /// Filtrele.
+        /// Filter.
         filter,
         /// Sırala.
+        /// Sort.
         sort,
         /// Temizle.
+        /// Clear.
         clear,
         /// Tümünü seç.
+        /// Select all.
         select_all,
         /// Kopyala.
+        /// Copy.
         copy,
         /// İndir.
+        /// Download.
         download,
         /// Yükle.
+        /// Upload.
         upload,
         /// Yazdır.
+        /// Print.
         print,
         /// Daha fazla.
+        /// More.
         more,
         /// Ayrıntılar.
+        /// Details.
         details,
         /// Yardım.
+        /// Help.
         help,
         /// Ayarlar.
+        /// Settings.
         settings,
         /// Giriş yap.
+        /// Sign in.
         sign_in,
         /// Çıkış yap.
+        /// Sign out.
         sign_out,
         /// Bugün.
+        /// Today.
         today,
         /// Dil.
+        /// Language.
         language,
         /// Tema.
+        /// Theme.
         theme,
         /// Bahar.
+        /// Spring.
         spring,
         /// Yaz.
+        /// Summer.
         summer,
         /// Güz.
+        /// Autumn.
         autumn,
         /// Kış.
+        /// Winter.
         winter,
         /// Görünüm.
+        /// Look.
         look,
         /// Sistem.
+        /// System.
         system,
         /// Açık.
+        /// Light.
         light,
         /// Koyu.
+        /// Dark.
         dark,
     }
     "tr" = "texts/words/tr.ftl",
@@ -164,19 +230,25 @@ turevia_locale::texts! {
 
 impl Words {
     /// Türkçe sözler.
+    /// Turkish words.
     pub const TURKISH: Self = <Self as Texts>::ALL[0].1;
     /// İngilizce sözler.
+    /// English words.
     pub const ENGLISH: Self = <Self as Texts>::ALL[1].1;
     /// Arapça sözler.
+    /// Arabic words.
     pub const ARABIC: Self = <Self as Texts>::ALL[2].1;
 }
 
 impl Messages {
     /// Türkçe cümleler.
+    /// Turkish messages.
     pub const TURKISH: Self = <Self as Texts>::ALL[0].1;
     /// İngilizce cümleler.
+    /// English messages.
     pub const ENGLISH: Self = <Self as Texts>::ALL[1].1;
     /// Arapça cümleler.
+    /// Arabic messages.
     pub const ARABIC: Self = <Self as Texts>::ALL[2].1;
 
     const fn sentence(&self, code: Code) -> Option<&'static str> {
@@ -198,6 +270,8 @@ impl Messages {
     }
 
     /// Hatanın cümlesi. Uygulamanın kendi kodunda `None` döner; onun cümlesini uygulama yazar.
+    /// The message of the error. `None` comes back for the app's own code; the app writes that
+    /// message.
     #[must_use]
     pub fn text(&self, error: &Error, locale: &Locale) -> Option<String> {
         let sentence = self.sentence(error.code)?;
@@ -226,8 +300,10 @@ impl Messages {
 }
 
 /// İki işareti de gösteren örnek sayı: `1.234,50`, basamaksız sayıda `1.234`.
+/// An example number that shows both marks: `1.234,50`, or `1.234` for a number without decimals.
 fn example_number(locale: &Locale, decimals: u8) -> String {
     // On beşten çok basamak `i64` içine sığmaz; örnek için o kadarı yeter.
+    // More than fifteen decimals do not fit in `i64`; that many is enough for an example.
     let decimals = decimals.min(15);
     let unit = 10_i64.pow(decimals.into());
     locale.numbers.format(1_234 * unit + unit / 2, decimals)

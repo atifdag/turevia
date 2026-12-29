@@ -1,9 +1,13 @@
 //! Her dilde çalışan arama.
+//! Search that works in every language.
 
 use std::ops::Range;
 
 /// Aramada aynı sayılan harfleri birleştirir. “I” Türkçede “ı”, İngilizcede “i” harfinin
 /// büyüğüdür; bir listede iki dilden ad bulunabildiği için dördü de aynı sayılır.
+/// Merges the letters that count as the same in a search. “I” is the capital of “ı” in Turkish and
+/// of “i” in English; since one list can hold names from both languages, all four count as the
+/// same.
 fn fold(letter: char) -> char {
     match letter {
         'I' | 'ı' | 'İ' => 'i',
@@ -12,6 +16,7 @@ fn fold(letter: char) -> char {
 }
 
 /// Arananın yazıda ilk geçtiği yer, bayt olarak. Boş arama hiçbir şey bulmaz.
+/// The first place where the query occurs in the text, in bytes. An empty search finds nothing.
 #[must_use]
 pub fn find(text: &str, query: &str) -> Option<Range<usize>> {
     let query: Vec<char> = query.trim().chars().map(fold).collect();

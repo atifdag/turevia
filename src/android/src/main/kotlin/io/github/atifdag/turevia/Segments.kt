@@ -36,9 +36,13 @@ import androidx.compose.ui.unit.dp
 /**
  * Yan yana duran, biri hep seçili olan seçenekler. Klavye odağı grupta bir kez durur, ok tuşları
  * seçer.
+ * Options side by side, one of which is always selected. The keyboard focus stops once in the group
+ * and the arrow keys select.
  *
  * @param label ekran okuyucuda okunan adı.
+ * The name read by the screen reader.
  * @param options değerler ve yazıları.
+ * The values and their texts.
  */
 @Composable
 fun <T> TureviaSegments(
@@ -95,6 +99,7 @@ private fun Segment(text: String, selected: Boolean, onSelect: () -> Unit) {
             .background(ground, RoundedCornerShape(TureviaSize.controlRadius - 1.dp))
             .drawBehind {
                 // Seçili olan yalnız renkle değil, altındaki çizgiyle de belli olur.
+                // The selected one is told apart not only by color but also by the line under it.
                 if (selected) {
                     val side = TureviaSize.controlRadius.toPx()
                     val line = 3.dp.toPx()
@@ -111,7 +116,10 @@ private fun Segment(text: String, selected: Boolean, onSelect: () -> Unit) {
     ) { Text(text, color = colors.text) }
 }
 
-/** Ok tuşunun kaç seçenek ilerlettiği. Sağdan sola dilde sağ ve sol yer değiştirir. */
+/**
+ * Ok tuşunun kaç seçenek ilerlettiği. Sağdan sola dilde sağ ve sol yer değiştirir.
+ * How many options an arrow key moves. In a right-to-left language right and left change places.
+ */
 private fun step(key: Key, rightToLeft: Boolean): Int? = when (key) {
     Key.DirectionDown -> 1
     Key.DirectionUp -> -1

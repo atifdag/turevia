@@ -1,4 +1,5 @@
 //! Tarih kuralı.
+//! The date rule.
 
 use turevia_locale::letters::{is_invisible, plain_digits, trim};
 use turevia_locale::{Date, Locale};
@@ -6,6 +7,7 @@ use turevia_locale::{Date, Locale};
 use crate::{Code, Error, Input, Limit, Rule};
 
 /// İlk ve son günü belli tarih. Bugünün tarihini kendisi okumaz, uygulama verir.
+/// A date with a known first and last day. It does not read today's date itself, the app gives it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct DateRule {
     first: Option<Date>,
@@ -14,6 +16,7 @@ pub struct DateRule {
 
 impl DateRule {
     /// Sınırı olmayan tarih.
+    /// A date without limits.
     #[must_use]
     pub const fn new() -> Self {
         Self {
@@ -23,10 +26,12 @@ impl DateRule {
     }
 
     /// Kabul edilen ilk gün.
+    /// The first day accepted.
     ///
     /// # Panics
     ///
     /// Son günden sonraysa durur.
+    /// Stops if it is after the last day.
     #[must_use]
     pub const fn first(self, date: Date) -> Self {
         Self {
@@ -37,10 +42,12 @@ impl DateRule {
     }
 
     /// Kabul edilen son gün.
+    /// The last day accepted.
     ///
     /// # Panics
     ///
     /// İlk günden önceyse durur.
+    /// Stops if it is before the first day.
     #[must_use]
     pub const fn last(self, date: Date) -> Self {
         Self {
@@ -62,6 +69,7 @@ impl Rule for DateRule {
     type Value = Date;
 
     /// Rakam ve ayırıcı dışındakileri atar.
+    /// Removes everything except digits and separators.
     fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
         let mut text = plain_digits(&after.text);
         text.retain(|letter| letter.is_ascii_digit() || locale.dates.is_separator(letter));
@@ -94,6 +102,7 @@ impl Rule for DateRule {
     }
 
     /// Sınırın dışındaki günü de çevirir; okunamayan yazı aynı kalır.
+    /// Rewrites a day outside the limits too; text that cannot be read stays the same.
     fn rewrite(&self, text: &str, from: &Locale, to: &Locale) -> String {
         match from.dates.parse(text) {
             Some(date) => to.dates.format(date),
@@ -193,6 +202,8 @@ mod tests {
         assert_eq!(rule.rewrite("5.1.2026", TR, EN), "01/05/2026");
         assert_eq!(rule.rewrite("yarın", TR, EN), "yarın");
         // Sınırı aşan gün de çevrilir; yoksa öteki dilde ay ile gün yer değiştirirdi.
+        // A day past the limit is rewritten too; otherwise the month and the day would change
+        // places in the other language.
         let late = DateRule::new().last(date(2020, 1, 1));
         assert_eq!(late.rewrite("5.1.2026", TR, EN), "01/05/2026");
     }

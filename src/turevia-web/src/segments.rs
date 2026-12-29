@@ -1,21 +1,27 @@
 use leptos::prelude::*;
 
 /// Yan yana duran, biri hep seçili olan seçenekler.
+/// Options side by side, one of which is always selected.
 #[component]
 pub fn Segments<T>(
     /// Seçeneklerin sayfada tek olan ortak adı.
+    /// The name shared by the options, unique on the page.
     #[prop(into)]
     name: String,
     /// Ekran okuyucuda okunan adı.
+    /// The name read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
     /// Değerler ve yazıları.
+    /// The values and their texts.
     #[prop(into)]
     options: Signal<Vec<(T, String)>>,
     /// Seçili değer.
+    /// The selected value.
     #[prop(into)]
     selected: Signal<T>,
     /// Başka bir değer seçilince yapılacak iş.
+    /// What to do when another value is selected.
     #[prop(into)]
     on_select: Callback<T>,
 ) -> impl IntoView
@@ -51,6 +57,8 @@ where
         }
     };
     // Yazılar değişince öğeler yeniden kurulmaz; kurulsaydı klavye odağı kaybolurdu.
+    // The items are not rebuilt when the texts change; if they were, the keyboard focus would be
+    // lost.
     view! {
         <div class="tv-segments" role="radiogroup" aria-label=move || label.get()>
             <For

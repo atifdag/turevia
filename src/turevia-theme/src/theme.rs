@@ -1,10 +1,13 @@
 //! Tema, renklerin görevleri ve okunurluk denetimi.
+//! The theme, the roles of colors and the readability check.
 
 use std::fmt;
 
 use crate::Color;
 
 /// Pencere zeminindeki camın örtücülüğü. Bu değerde yazı, arkadaki görüntü ne olursa olsun okunur.
+/// How much the glass on the window ground covers. At this value text can be read whatever the
+/// picture behind is.
 pub const GLASS_COVER: f32 = 0.8;
 
 const TEXT: f64 = 4.5;
@@ -13,6 +16,7 @@ const CONTROL: f64 = 3.0;
 macro_rules! colors {
     ($($(#[doc = $about:literal])+ $name:ident,)*) => {
         /// Bir görünümün renkleri, görevlerine göre.
+        /// The colors of a look, by their roles.
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub struct Colors {
             $($(#[doc = $about])+ pub $name: Color,)*
@@ -20,12 +24,14 @@ macro_rules! colors {
 
         impl Colors {
             /// Görevlerin adları ve renkleri.
+            /// The names of the roles and their colors.
             #[must_use]
             pub const fn named(&self) -> [(&'static str, Color); Self::COUNT] {
                 [$((stringify!($name), self.$name),)*]
             }
 
             /// Her görevi ayrı renkte olan, yalnız görevleri ayırt etmeye yarayan renkler.
+            /// Colors in which every role has a different color, only for telling the roles apart.
             pub(crate) fn distinct() -> Self {
                 let mut count = 0;
                 let mut next = || {
@@ -42,62 +48,85 @@ macro_rules! colors {
 
 colors! {
     /// Pencerenin ve sayfanın zemini.
+    /// The ground of the window and the page.
     background,
     /// Kart, panel ve açılan pencere.
+    /// Card, panel and a window that opens.
     surface,
     /// Yazı kutusu.
+    /// Text box.
     field,
     /// Seçili satır.
+    /// Selected row.
     selected,
     /// İnce ayırma çizgisi.
+    /// Thin dividing line.
     line,
     /// Ana yazı.
+    /// Main text.
     text,
     /// İkincil yazı.
+    /// Secondary text.
     muted,
     /// Yazı kutusunun ve onay kutusunun çerçevesi.
+    /// The border of a text box and a checkbox.
     control,
     /// Ana düğme, odak ve etkin denetim.
+    /// The main button, the focus and an active control.
     accent,
     /// Vurgu üstündeki yazı.
+    /// Text on the accent.
     on_accent,
     /// Olumlu sonuç.
+    /// Successful result.
     success,
     /// Uyarı.
+    /// Warning.
     warning,
     /// Bilgi.
+    /// Information.
     info,
     /// Hata ve silme.
+    /// Error and deletion.
     danger,
     /// Silme düğmesinin yazısı.
+    /// The text of the delete button.
     on_danger,
 }
 
 /// Açık ve koyu hâliyle bir tema.
+/// A theme with its light and dark looks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Theme {
     /// Değişmeyen kısa adı; küçük harf, rakam ve tire içerir.
+    /// Its short name, which never changes; it has lowercase letters, digits and hyphens.
     pub id: &'static str,
     /// Yazı tipi ailesinin adı; yoksa sistemin yazı tipi kullanılır.
+    /// The name of the font family; if there is none, the system font is used.
     pub font: Option<&'static str>,
     /// Açık görünümün renkleri.
+    /// The colors of the light look.
     pub light: Colors,
     /// Koyu görünümün renkleri.
+    /// The colors of the dark look.
     pub dark: Colors,
 }
 
 impl Theme {
     /// Görünümün renkleri.
+    /// The colors of the look.
     #[must_use]
     pub const fn colors(&self, dark: bool) -> &Colors {
         if dark { &self.dark } else { &self.light }
     }
 
     /// Bütün yazıların ve çerçevelerin okunur olduğunu denetler.
+    /// Checks that all texts and borders are readable.
     ///
     /// # Errors
     ///
     /// Zemininden yeterince ayrılmayan her renk için bir kayıt döner.
+    /// Returns one record for every color that does not stand out enough from its ground.
     pub fn check(&self) -> Result<(), Vec<Unreadable>> {
         let mut found = Vec::new();
         for dark in [false, true] {
@@ -150,20 +179,27 @@ impl Theme {
 }
 
 /// Zemininden yeterince ayrılmayan renk.
+/// A color that does not stand out enough from its ground.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 pub struct Unreadable {
     /// Temanın kısa adı.
+    /// The short name of the theme.
     pub theme: &'static str,
     /// Koyu görünümde mi?
+    /// Is it in the dark look?
     pub dark: bool,
     /// Rengin görevi.
+    /// The role of the color.
     pub color: &'static str,
     /// Zeminin görevi. `black` ve `white`, camın arkasındaki görüntüdür.
+    /// The role of the ground. `black` and `white` are the picture behind the glass.
     pub on: &'static str,
     /// Ölçülen karşıtlık.
+    /// The contrast that was measured.
     pub contrast: f64,
     /// Gereken karşıtlık.
+    /// The contrast that is needed.
     pub needed: f64,
 }
 
@@ -181,22 +217,28 @@ impl fmt::Display for Unreadable {
 impl std::error::Error for Unreadable {}
 
 /// Kullanıcının açık veya koyu seçimi.
+/// The user's choice of light or dark.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Look {
     /// İşletim sisteminin seçimi.
+    /// The operating system's choice.
     #[default]
     System,
     /// Hep açık.
+    /// Always light.
     Light,
     /// Hep koyu.
+    /// Always dark.
     Dark,
 }
 
 impl Look {
     /// Bütün seçenekler, ekrandaki sırayla.
+    /// All options, in their order on the screen.
     pub const ALL: [Self; 3] = [Self::System, Self::Light, Self::Dark];
 
     /// Saklanacak kısa ad.
+    /// The short name to store.
     #[must_use]
     pub const fn id(self) -> &'static str {
         match self {
@@ -207,12 +249,14 @@ impl Look {
     }
 
     /// Saklanan addan seçimi bulur.
+    /// Finds the choice from the stored name.
     #[must_use]
     pub fn from_id(id: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|look| look.id() == id)
     }
 
     /// Koyu mu çizilecek? Sistemin seçimi bilinmiyorsa açık çizilir.
+    /// Is it drawn dark? If the system's choice is not known, it is drawn light.
     #[must_use]
     pub fn is_dark(self, system: Option<bool>) -> bool {
         match self {

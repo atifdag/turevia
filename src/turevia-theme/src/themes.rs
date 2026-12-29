@@ -1,9 +1,11 @@
 //! Hazır temaların renk değerleri.
+//! The color values of the ready themes.
 
 use crate::{Color, Colors, Theme};
 
 impl Theme {
     /// Hazır temalar, seçim listesindeki sırayla.
+    /// The ready themes, in their order in the selection list.
     pub const ALL: [Self; 5] = [
         Self::TUREVIA,
         Self::SPRING,
@@ -13,6 +15,7 @@ impl Theme {
     ];
 
     /// Çivit mavisi; seçilmemişse kullanılan tema.
+    /// Indigo blue; the theme used when none was chosen.
     pub const TUREVIA: Self = Self {
         id: "turevia",
         font: Some("Turevia Sans"),
@@ -53,6 +56,7 @@ impl Theme {
     };
 
     /// Bahar: yaprak yeşili.
+    /// Spring: leaf green.
     pub const SPRING: Self = Self {
         id: "spring",
         font: Some("Turevia Sans"),
@@ -93,6 +97,7 @@ impl Theme {
     };
 
     /// Yaz: deniz mavisi.
+    /// Summer: sea blue.
     pub const SUMMER: Self = Self {
         id: "summer",
         font: Some("Turevia Serif"),
@@ -133,6 +138,7 @@ impl Theme {
     };
 
     /// Güz: toprak kahvesi.
+    /// Autumn: earth brown.
     pub const AUTUMN: Self = Self {
         id: "autumn",
         font: Some("Turevia Serif"),
@@ -173,6 +179,7 @@ impl Theme {
     };
 
     /// Kış: buz grisi.
+    /// Winter: ice gray.
     pub const WINTER: Self = Self {
         id: "winter",
         font: Some("Turevia Sans"),

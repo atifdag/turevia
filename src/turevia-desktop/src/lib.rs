@@ -1,7 +1,10 @@
 //! Bilgisayar uygulamaları için Iced ile yazılan ekran parçaları.
+//! Screen parts for computer apps, written with Iced.
 //!
 //! Uygulama görünümü [`Ui`] ile bir kez kurar ve her parçaya verir. Iced klavye odağını ve ekran
 //! okuyucuyu bilmediği için parçalar kendilerini [`Part`] ile tanıtır.
+//! The app sets up the look once with [`Ui`] and gives it to every part. Iced does not know about
+//! keyboard focus or screen readers, so the parts introduce themselves with [`Part`].
 
 mod button;
 mod focus;

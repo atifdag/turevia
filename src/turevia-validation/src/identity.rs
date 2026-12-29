@@ -1,4 +1,5 @@
 //! T.C. kimlik numarası kuralı.
+//! The Turkish identity number rule.
 
 use turevia_locale::Locale;
 use turevia_locale::letters::{is_blank, is_digit, plain_digits};
@@ -6,9 +7,12 @@ use turevia_locale::letters::{is_blank, is_digit, plain_digits};
 use crate::{Code, Error, Input, Rule};
 
 /// Numaranın rakam sayısı.
+/// The number of digits.
 const LENGTH: usize = 11;
 
 /// T.C. kimlik numarası. Rakamların birbirini tuttuğunu denetler, kişinin var olduğunu bilemez.
+/// Turkish identity number. It checks that the digits agree with each other, it cannot know that
+/// the person exists.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct IdentityNumberRule;
 
@@ -16,6 +20,8 @@ impl Rule for IdentityNumberRule {
     type Value = String;
 
     /// Rakam dışındakileri atar. Dolu kutuya bir rakam daha yazılınca kutu değişmez.
+    /// Removes everything except digits. When one more digit is typed into a full box, the box does
+    /// not change.
     fn edit(&self, _: &Locale, before: &Input, after: Input) -> Input {
         let mut digits = plain_digits(&after.text);
         digits.retain(|letter| letter.is_ascii_digit());
@@ -48,6 +54,7 @@ impl Rule for IdentityNumberRule {
 }
 
 /// Onuncu rakam ilk dokuzundan, on birinci rakam ilk onundan hesaplanır.
+/// The tenth digit is calculated from the first nine, the eleventh from the first ten.
 fn is_identity_number(text: &str) -> bool {
     let digits: Option<Vec<u32>> = text.chars().map(|letter| letter.to_digit(10)).collect();
     let Some(digits) = digits.filter(|digits| digits.len() == LENGTH && digits[0] != 0) else {
@@ -56,6 +63,8 @@ fn is_identity_number(text: &str) -> bool {
     let odd: u32 = digits[..9].iter().step_by(2).sum();
     let even: u32 = digits[1..8].iter().step_by(2).sum();
     // Çift sıradakilerin toplamı en çok 36'dır; 40 eklemek kalanı değiştirmez, eksiye düşürmez.
+    // The sum of the even places is at most 36; adding 40 does not change the remainder and keeps
+    // it from going below zero.
     let tenth = (odd * 7 + 40 - even) % 10;
     let eleventh = digits[..10].iter().sum::<u32>() % 10;
     digits[9] == tenth && digits[10] == eleventh

@@ -1,4 +1,5 @@
 //! Ekrandaki parçaları ekran okuyucunun ağacına çevirir.
+//! Turns the parts on the screen into the screen reader's tree.
 
 use std::any::Any;
 use std::collections::HashSet;
@@ -16,8 +17,11 @@ use crate::part::{Facts, Talk};
 const WINDOW: u64 = 1;
 
 /// Ekranı ekran okuyucunun göreceği biçimde okur; testler içindir.
+/// Reads the screen the way a screen reader sees it; for tests.
 ///
 /// `scale` bir birimin kaç piksel olduğudur. `operate`, verilen işi ekranda çalıştırır:
+/// `|operation| ui.operate(&renderer, operation)`.
+/// `scale` is how many pixels one unit is. `operate` runs the given operation on the screen:
 /// `|operation| ui.operate(&renderer, operation)`.
 pub fn read(
     title: &str,
@@ -32,6 +36,8 @@ pub fn read(
 
 /// Ekran okuyucunun isteğini ekrana iletir. Basma isteği, ekran bir sonraki olayı alınca
 /// uygulamanın iletisine dönüşür.
+/// Passes the screen reader's request to the screen. A press request becomes the app's message when
+/// the screen receives its next event.
 pub fn answer(request: &ActionRequest, size: Size, operate: impl FnOnce(&mut dyn Operation)) {
     if matches!(request.action, Action::Click | Action::Focus) {
         operate(&mut Walk::new(
@@ -45,20 +51,27 @@ struct Item {
     id: u64,
     facts: Facts,
     /// Pencerede görünen bölümü.
+    /// The section visible in the window.
     bounds: Option<Rectangle>,
     texts: Vec<String>,
     children: Vec<usize>,
 }
 
 /// Ekranı gezen iş.
+/// The operation that walks the screen.
 struct Walk {
     /// İlki penceredir.
+    /// The first one is the window.
     items: Vec<Item>,
     /// İçinde bulunulan öğeler, dıştan içe.
+    /// The items we are in, from the outside in.
     inside: Vec<usize>,
     /// Tanıtılan son öğe; hemen ardından içeriği gezilir.
+    /// The last item introduced; its content is walked right after it.
     next: Option<usize>,
     /// Kaydırılan içeriğin kayması ve görünen bölüm; bir sonraki alanınki `scrolled` içindedir.
+    /// The shift of the scrolled content and its visible section; those of the next area are in
+    /// `scrolled`.
     shift: Vector,
     seen: Rectangle,
     scrolled: Option<(Vector, Rectangle)>,
@@ -98,6 +111,8 @@ impl Walk {
     }
 
     /// Kimlik yerden, türden ve addan gelir; aynı öğe her çizimde aynı kimliği alır.
+    /// The identity comes from the place, kind and name; the same item gets the same identity in
+    /// every drawing.
     fn add(&mut self, facts: Facts, bounds: Rectangle, texts: Vec<String>) -> usize {
         let parent = self.parent();
         let mut hasher = DefaultHasher::new();
@@ -125,6 +140,7 @@ impl Walk {
     fn finish(mut self, title: &str, scale: f32) -> TreeUpdate {
         title.clone_into(&mut self.items[0].facts.name);
         // Odaktaki grubun yerine seçili öğesi okunur.
+        // Instead of the focused group, its selected item is read.
         let mut focus = self.items[self.focus].children.iter().copied();
         let focus = focus
             .find(|&index| self.items[index].facts.checked == Some(true))
@@ -226,6 +242,7 @@ impl Operation for Walk {
 
     fn text(&mut self, _id: Option<&Id>, bounds: Rectangle, text: &str) {
         // Düğmenin içindeki yazı zaten onun adıdır.
+        // The text inside a button is already its name.
         let role = self.items[self.parent()].facts.role;
         if text.trim().is_empty() || matches!(role, Role::Button | Role::RadioButton) {
             return;

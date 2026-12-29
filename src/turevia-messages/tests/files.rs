@@ -1,4 +1,5 @@
 //! Hazır çeviri dosyaları, onları açacak çeviri araçları için geçerli Fluent olmalıdır.
+//! The ready translation files must be valid Fluent for the translation tools that will open them.
 
 #[test]
 fn every_file_is_valid_fluent() {

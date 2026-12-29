@@ -1,24 +1,32 @@
 //! Sayı yazımı. Hesap rakamlarla yapılır; kesirli sayı türü yuvarlama hatası getirirdi.
+//! How numbers are written. The arithmetic is done with digits; a floating-point type would bring
+//! rounding errors.
 
 use crate::letters::{is_invisible, plain_digit, trim};
 
 /// Dilin sayı işaretleri.
+/// The number marks of the language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NumberStyle {
     /// Kesri ayıran işaret.
+    /// The mark that separates the fraction.
     pub decimal: char,
     /// Binlikleri ayıran işaret.
+    /// The mark that separates the thousands.
     pub group: char,
 }
 
 impl NumberStyle {
     /// Tam sayı olarak saklanan değerin yazımı: iki basamakta `123450`, Türkçede `1.234,50` olur.
+    /// The written form of a value stored as a whole number: with two decimals `123450` becomes
+    /// `1.234,50` in Turkish.
     #[must_use]
     pub fn format(self, value: i64, decimals: u8) -> String {
         Amount::new(value < 0, &value.unsigned_abs().to_string()).format(self, decimals)
     }
 
     /// Rakamları ve işaretleri dilin yazımına getirir, görünmeyen karakterleri atar.
+    /// Brings digits and marks to the form of the language and removes invisible characters.
     #[must_use]
     pub fn clean(self, text: &str) -> String {
         text.chars()
@@ -34,6 +42,7 @@ impl NumberStyle {
     }
 
     /// Yazılan sayı; bu dilin yazımına uymuyorsa `None`.
+    /// The number written; `None` if it does not follow the form of this language.
     #[must_use]
     pub fn parse(self, text: &str, decimals: u8) -> Option<Amount> {
         let text = self.clean(trim(text));
@@ -50,6 +59,8 @@ impl NumberStyle {
 
         let groups: Vec<&str> = whole.split(self.group).collect();
         // Binliklere ayrılan sayı sıfırla başlamaz; `0.500` başka bir dilin kesirli sayısıdır.
+        // A number split into thousands does not start with zero; `0.500` is another language's
+        // fraction.
         let grouped = groups.len() == 1
             || (1..=3).contains(&groups[0].len())
                 && !groups[0].starts_with('0')
@@ -61,10 +72,13 @@ impl NumberStyle {
 }
 
 /// Okunan sayı. `i64` içine sığmayan sayı da burada durur; böylece okunamadı sayılmaz.
+/// The number read. One that does not fit in `i64` lives here too, so it does not count as
+/// unreadable.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Amount {
     negative: bool,
     /// Kesir basamakları dahil, başında sıfır olmayan rakamlar. Sıfır için boştur.
+    /// The digits, including the decimals, without leading zeros. Empty for zero.
     digits: String,
 }
 
@@ -78,6 +92,7 @@ impl Amount {
     }
 
     /// Saklanacak tam sayı; sığmıyorsa `None`.
+    /// The whole number to store; `None` if it does not fit.
     #[must_use]
     pub fn value(&self) -> Option<i64> {
         let sign = if self.negative { "-" } else { "" };
@@ -85,12 +100,14 @@ impl Amount {
     }
 
     /// Sıfırdan küçük mü? Saklanamayacak kadar uzun sayıda da bilinir.
+    /// Is it below zero? This is known even for a number too long to store.
     #[must_use]
     pub fn is_negative(&self) -> bool {
         self.negative
     }
 
     /// Sayının verilen dildeki yazımı.
+    /// The number as the given language writes it.
     #[must_use]
     pub fn format(&self, style: NumberStyle, decimals: u8) -> String {
         let decimals = usize::from(decimals);

@@ -1,4 +1,5 @@
 //! E-posta adresi kuralı.
+//! The email address rule.
 
 use turevia_locale::Locale;
 use turevia_locale::letters::{is_blank, is_invisible, trim};
@@ -6,13 +7,17 @@ use turevia_locale::letters::{is_blank, is_invisible, trim};
 use crate::{Code, Error, Input, Rule};
 
 /// Adresin en çok karakter sayısı.
+/// The largest number of characters in the address.
 const LONGEST: usize = 254;
 /// `@` işaretinden önceki adın en çok karakter sayısı.
+/// The largest number of characters in the name before the `@` sign.
 const LONGEST_NAME: usize = 64;
 /// Alan adında iki nokta arasının en çok karakter sayısı.
+/// The largest number of characters between two dots in the domain name.
 const LONGEST_LABEL: usize = 63;
 
 /// E-posta adresi. Yalnız yazımı denetler, adresin var olduğunu bilemez.
+/// Email address. It only checks how the address is written, it cannot know that it exists.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct EmailRule;
 
@@ -22,6 +27,9 @@ impl Rule for EmailRule {
     /// Boşluk tuşunu yok sayar, baştaki ve sondaki boşlukları atar. Yapıştırılan yazının
     /// ortasındaki boşluk ve uzun adres olduğu gibi kalır; birleştirilen veya kesilen adres başka
     /// birinin adresi olabilir.
+    /// Ignores the space key and removes spaces at the start and end. A space in the middle of
+    /// pasted text and a long address stay as they are; a joined or cut address could be someone
+    /// else's.
     fn edit(&self, _: &Locale, before: &Input, after: Input) -> Input {
         let blanks = |text: &str| text.chars().filter(|letter| is_blank(*letter)).count();
         if blanks(&after.text) > blanks(&before.text)
@@ -70,6 +78,7 @@ fn is_name(name: &str) -> bool {
 fn is_host(host: &str) -> bool {
     let labels: Vec<&str> = host.split('.').collect();
     // Son bölümü yalnız rakam olan ad, sunucu adı değil IP adresidir.
+    // A name whose last section is only digits is an IP address, not a host name.
     let named = labels
         .last()
         .is_some_and(|last| !last.chars().all(char::is_numeric));
@@ -88,11 +97,16 @@ fn is_label(label: &str) -> bool {
 
 /// Her alfabenin harfi ve rakamı. `ö` gibi harfler, harf ve ayrı bir işaret olarak da gelebilir.
 /// Hint ve Güneydoğu Asya alfabelerinde sözcüğün parçası olan bazı işaretler harf sayılmaz.
+/// The letters and digits of every alphabet. Letters such as `ö` can also arrive as a letter and a
+/// separate mark. In the alphabets of India and Southeast Asia some marks that are part of a word
+/// do not count as letters.
 fn is_letter(letter: char) -> bool {
     letter.is_alphanumeric()
         || matches!(letter, '\u{300}'..='\u{36f}')
         // Ünlüyü düşüren ve harfin sesini değiştiren işaretler: Devanagari, Bengal, Gurmuki,
         // Gucerat, Oriya, Tamil, Telugu, Kannada, Malayalam, Sinhala.
+        // Marks that drop the vowel or change the sound of a letter: Devanagari, Bengali, Gurmukhi,
+        // Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam, Sinhala.
         || matches!(
             letter,
             '\u{93c}' | '\u{94d}' | '\u{9bc}' | '\u{9cd}' | '\u{a3c}' | '\u{a4d}' | '\u{abc}'
@@ -100,6 +114,7 @@ fn is_letter(letter: char) -> bool {
                 | '\u{cbc}' | '\u{ccd}' | '\u{d4d}' | '\u{dca}'
         )
         // Ton ve kısaltma işaretleri: Tay, Lao, Birman, Kmer.
+        // Tone and abbreviation marks: Thai, Lao, Burmese, Khmer.
         || matches!(
             letter,
             '\u{e47}'..='\u{e4e}' | '\u{ec8}'..='\u{ecd}' | '\u{1037}' | '\u{1039}'
@@ -157,6 +172,7 @@ mod tests {
     }
 
     /// Ortadaki boşluğu atmak iki sözcüğü birleştirir, başka birinin adresini yazardı.
+    /// Removing the space in the middle would join two words and write someone else's address.
     #[test]
     fn a_pasted_space_never_joins_two_words() {
         let edit = |before: &str, after: Input| EmailRule.edit(TR, &Input::at_end(before), after);
@@ -169,6 +185,7 @@ mod tests {
         }
         assert!(!is_read("ada lovelace@example.com"));
         // Boşluk tuşu hiçbir yerde yazmaz ve imleci kaydırmaz.
+        // The space key types nothing anywhere and does not move the caret.
         for (typed, caret) in [("ada @x.co", 4), ("ada@x.co ", 9)] {
             let seen = edit("ada@x.co", Input::new(typed, caret));
             assert_eq!((seen.text.as_str(), seen.caret), ("ada@x.co", caret - 1));

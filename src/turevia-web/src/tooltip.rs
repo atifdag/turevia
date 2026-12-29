@@ -8,6 +8,8 @@ use web_sys::{Element, PointerEvent};
 const WAIT: Duration = Duration::from_millis(500);
 
 /// İpucunun açılıp kapanması. İpucu, anlattığı öğenin içinde durur ve yerini ondan bulur.
+/// Opening and closing the tooltip. The tooltip sits inside the item it explains and finds its
+/// place from it.
 #[derive(Clone, Copy)]
 pub(crate) struct Tip {
     node: NodeRef<Span>,
@@ -27,6 +29,8 @@ impl Tip {
     }
 
     /// Fare öğenin üstüne geldi. Dokunmada ipucu açılmaz; parmak onu zaten örterdi.
+    /// The mouse came over the item. The tooltip does not open on touch; the finger would cover it
+    /// anyway.
     pub(crate) fn enter(self, event: &PointerEvent) {
         if event.pointer_type() == "mouse" {
             self.stop();
@@ -36,6 +40,7 @@ impl Tip {
     }
 
     /// Odak geldi. Fareyle basınca gelen odak ipucunu açmaz.
+    /// The focus arrived. Focus that comes from pressing with the mouse does not open the tooltip.
     pub(crate) fn focus(self, target: &Element) {
         if target.matches(":focus-visible").unwrap_or(false) {
             self.show();
@@ -50,6 +55,7 @@ impl Tip {
     }
 
     /// Bekleyen zamanlayıcıyı ve Esc dinleyicisini bırakır.
+    /// Drops the waiting timer and the Esc listener.
     fn stop(self) {
         if let Some(Some(timer)) = self.timer.try_update_value(Option::take) {
             timer.clear();
@@ -97,6 +103,8 @@ impl Tip {
 }
 
 /// İpucunun yeri: öğenin altı, sığmıyorsa üstü. Pencerenin yanlarından taşmaz.
+/// The place of the tooltip: below the item, or above it if it does not fit. It does not overflow
+/// the sides of the window.
 fn place(
     (left, top, width, height): (f64, f64, f64, f64),
     (tip_width, tip_height): (f64, f64),
@@ -113,8 +121,10 @@ fn place(
 }
 
 /// İpucunun kendisi.
+/// The tooltip itself.
 pub(crate) fn tip_view(tip: Tip, text: Signal<String>, id: Option<String>) -> impl IntoView {
     // Kimliği olmayan ipucunun metnini, içinde durduğu öğe kendisi söyler.
+    // The text of a tooltip without an identity is told by the item it sits in.
     let hidden = id.is_none().then_some("true");
     view! {
         <span
@@ -133,15 +143,20 @@ pub(crate) fn tip_view(tip: Tip, text: Signal<String>, id: Option<String>) -> im
 
 /// Kendi öğenize ipucu ekler. Ekran okuyucuda da okunması için öğenin `aria-describedby`
 /// değerine ipucunun kimliğini yazın.
+/// Adds a tooltip to your own item. For it to be read by the screen reader too, write the tooltip's
+/// identity in the item's `aria-describedby` value.
 #[component]
 pub fn Tooltip(
     /// İpucunun sayfada tek olan kimliği.
+    /// The identity of the tooltip, unique on the page.
     #[prop(into)]
     id: String,
     /// İpucunun metni.
+    /// The text of the tooltip.
     #[prop(into)]
     text: Signal<String>,
     /// Anlatılan öğe; klavyeyle odaklanabilmelidir.
+    /// The item being explained; it must be focusable by keyboard.
     children: Children,
 ) -> impl IntoView {
     let tip = Tip::new();

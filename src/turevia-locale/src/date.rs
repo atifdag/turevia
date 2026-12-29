@@ -1,4 +1,5 @@
 //! Tarih ve yazımı.
+//! The date and how it is written.
 
 use std::fmt;
 use std::str::FromStr;
@@ -6,6 +7,7 @@ use std::str::FromStr;
 use crate::letters::{is_invisible, plain_digits, trim};
 
 /// Günün, ayın ve yılın sırası.
+/// The order of day, month and year.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DateOrder {
     /// 25.12.2026
@@ -17,15 +19,19 @@ pub enum DateOrder {
 }
 
 /// Dilin tarih yazımı.
+/// How the language writes dates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DateStyle {
     /// Parçaların sırası.
+    /// The order of the parts.
     pub order: DateOrder,
     /// Parçaları ayıran işaret.
+    /// The mark that separates the parts.
     pub separator: char,
 }
 
 /// Takvimde bulunan bir gün. Saklanan yazımı `2026-12-25` biçimindedir.
+/// A day that exists in the calendar. It is stored in the form `2026-12-25`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Date {
     year: i32,
@@ -35,6 +41,7 @@ pub struct Date {
 
 impl Date {
     /// Yılı 1 ile 9999 arasında olan gün; takvimde yoksa `None`.
+    /// A day whose year is between 1 and 9999; `None` if it is not in the calendar.
     #[must_use]
     pub const fn new(year: i32, month: u8, day: u8) -> Option<Self> {
         let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
@@ -52,24 +59,28 @@ impl Date {
     }
 
     /// Yıl.
+    /// Year.
     #[must_use]
     pub const fn year(self) -> i32 {
         self.year
     }
 
     /// Ay, 1 ile 12 arasında.
+    /// Month, between 1 and 12.
     #[must_use]
     pub const fn month(self) -> u8 {
         self.month
     }
 
     /// Ayın günü.
+    /// Day of the month.
     #[must_use]
     pub const fn day(self) -> u8 {
         self.day
     }
 
     /// Bu gün ötekinden sonra mı? `>` işaretinden farkı, sabitlerde de çalışmasıdır.
+    /// Is this day after the other? Unlike the `>` sign, it also works in constants.
     #[must_use]
     pub const fn is_after(self, other: Self) -> bool {
         self.rank() > other.rank()
@@ -87,6 +98,7 @@ impl fmt::Display for Date {
 }
 
 /// Yazı, saklanan tarih biçiminde değil.
+/// The text is not in the form in which dates are stored.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ParseDateError;
 
@@ -102,6 +114,7 @@ impl FromStr for Date {
     type Err = ParseDateError;
 
     /// Yalnız saklanan biçimi okur: `2026-12-25`.
+    /// Reads only the stored form: `2026-12-25`.
     fn from_str(text: &str) -> Result<Self, ParseDateError> {
         let style = DateStyle {
             order: DateOrder::YearMonthDay,
@@ -116,6 +129,7 @@ impl FromStr for Date {
 
 impl DateStyle {
     /// Günün bu dildeki yazımı.
+    /// The day as this language writes it.
     #[must_use]
     pub fn format(self, date: Date) -> String {
         let Date { year, month, day } = date;
@@ -128,12 +142,14 @@ impl DateStyle {
     }
 
     /// Tarihin parçalarını ayırabilen karakter mi?
+    /// Can the character separate the parts of a date?
     #[must_use]
     pub fn is_separator(self, letter: char) -> bool {
         letter == self.separator || matches!(letter, '.' | '/' | '-') || letter.is_whitespace()
     }
 
     /// Yazılan gün; ayırıcının hangisi olduğuna bakılmaz, sıra dilin sırasıdır.
+    /// The day written; which separator is used does not matter, the order is that of the language.
     #[must_use]
     pub fn parse(self, text: &str) -> Option<Date> {
         let mut text = plain_digits(trim(text));
@@ -165,6 +181,7 @@ impl DateStyle {
 }
 
 /// Yalnız rakamlardan oluşan sayı; `+5` gibi işaretli yazıyı kabul etmez.
+/// A number made only of digits; it does not accept signed text such as `+5`.
 fn number(text: &str) -> Option<u16> {
     text.chars()
         .all(|letter| letter.is_ascii_digit())

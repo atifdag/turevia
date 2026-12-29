@@ -1,9 +1,13 @@
 import SwiftUI
 
 /// Yazılı düğme. SwiftUI'ın `disabled` ayarıyla pasif olur.
+/// Button with a text. SwiftUI's `disabled` setting disables it.
 ///
 /// - `busy`: iş sürüyor mu? Bekleyen düğme basılmaz, beklediğini ekran okuyucuya bildirir.
+///   Is work in progress? A waiting button cannot be pressed and tells the screen reader that it is
+///   waiting.
 /// - `tip`: basılı tutunca görünen ve ekran okuyucuda okunan ek açıklama.
+///   Extra explanation shown on a long press and read by the screen reader.
 public struct TureviaButton: View {
     private let label: String
     private let kind: TureviaButtonKind
@@ -43,6 +47,7 @@ public struct TureviaButton: View {
 }
 
 /// Yalnız simge taşıyan düğme. `label` ekran okuyucuda okunur ve ipucunda görünür.
+/// Button that carries only an icon. `label` is read by the screen reader and shown in the tooltip.
 public struct TureviaIconButton: View {
     private let icon: TureviaIcon
     private let label: String
@@ -73,6 +78,8 @@ public struct TureviaIconButton: View {
 }
 
 /// Düğmenin simgesi; beklerken yerine dönen gösterge gelir. Telefonda hareket azaltılmışsa dönmez.
+/// The icon of the button; while waiting, a spinning indicator takes its place. It does not spin if
+/// motion is reduced on the phone.
 private struct Mark: View {
     @Environment(\.accessibilityReduceMotion) private var still
     let icon: TureviaIcon?
@@ -102,6 +109,7 @@ private struct Press<Label: View>: View {
     @Environment(\.turevia) private var turevia
     @State private var tipIsOpen = false
     /// Parmak ipucunu açacak kadar basılı kaldı mı?
+    /// Was the finger held long enough to open the tooltip?
     @State private var held = false
 
     let kind: TureviaButtonKind
@@ -114,6 +122,7 @@ private struct Press<Label: View>: View {
     var body: some View {
         Button {
             // Basılı tutmak düğmeye basmaz.
+            // A long press does not press the button.
             if !busy && !held { action() }
         } label: {
             label
@@ -150,6 +159,7 @@ private struct PressStyle: ButtonStyle {
     let kind: TureviaButtonKind
     let side: CGFloat
     /// Parmak düğmeye değince çalışır.
+    /// Runs when a finger touches the button.
     let onTouch: () -> Void
 
     func makeBody(configuration: Configuration) -> some View {

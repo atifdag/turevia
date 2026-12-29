@@ -40,7 +40,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-/** Simge. Yanında yazı yoksa ekran okuyucu için [label] verilir. */
+/**
+ * Simge. Yanında yazı yoksa ekran okuyucu için [label] verilir.
+ * Icon. If there is no text next to it, [label] is given for the screen reader.
+ */
 @Composable
 fun TureviaIcon(
     icon: TureviaIcon,
@@ -58,7 +61,10 @@ private fun drawing(icon: TureviaIcon) =
         strokeLineJoin = StrokeJoin.Round,
     ).build()
 
-/** Kart. İçindekiler alt alta dizilir. */
+/**
+ * Kart. İçindekiler alt alta dizilir.
+ * Card. Its content is stacked vertically.
+ */
 @Composable
 fun TureviaCard(
     modifier: Modifier = Modifier,
@@ -78,12 +84,18 @@ fun TureviaCard(
     )
 }
 
-/** İnce ayırma çizgisi. */
+/**
+ * İnce ayırma çizgisi.
+ * Thin dividing line.
+ */
 @Composable
 fun TureviaSeparator(modifier: Modifier = Modifier) =
     HorizontalDivider(modifier, 1.dp, Turevia.colors.line)
 
-/** Dikey kaydırma alanı. [label] ekran okuyucuda okunur; ok tuşları kaydırır. */
+/**
+ * Dikey kaydırma alanı. [label] ekran okuyucuda okunur; ok tuşları kaydırır.
+ * Vertical scroll area. [label] is read by the screen reader; the arrow keys scroll it.
+ */
 @Composable
 fun TureviaScroll(
     label: String,
@@ -106,6 +118,7 @@ fun TureviaScroll(
                     else -> 0
                 }
                 // İçindeki bir parça odaktayken ok tuşları o parçanındır.
+                // While a part inside has the focus, the arrow keys belong to that part.
                 val own = focused && way != 0
                 if (own && it.type == KeyEventType.KeyDown) {
                     scope.launch { place.animateScrollBy(way * place.viewportSize / 4f) }

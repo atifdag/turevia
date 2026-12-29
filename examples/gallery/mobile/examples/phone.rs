@@ -1,4 +1,5 @@
 //! Telefon uygulamasının Kotlin veya Swift kodunu ve kitaplığını hazırlar.
+//! Prepares the Kotlin or Swift code and the library of the phone app.
 
 use gallery_common::GalleryTexts;
 use turevia_phone::Phone;

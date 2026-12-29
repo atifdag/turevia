@@ -1,19 +1,26 @@
 //! Temaların, ölçülerin ve simgelerin CSS, Kotlin ve Swift karşılıkları.
+//! The CSS, Kotlin and Swift versions of the themes, sizes and icons.
 //!
 //! Listedeki ilk tema, seçim yapılmamışsa kullanılan temadır.
+//! The first theme in the list is the one used when no choice was made.
 
 use std::fmt::Write;
 
 use crate::{ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS, Theme, size};
 
 /// Web'in değişkenleri. Tema `data-theme`, görünüm `data-look` özelliğinden okunur.
+/// The variables of the web. The theme is read from the `data-theme` attribute, the look from
+/// `data-look`.
 ///
 /// Ölçüler `rem` ile yazılır; kullanıcı yazıyı büyütünce parçalar da büyür.
+/// Sizes are written in `rem`; when the user enlarges the text, the parts grow too.
 ///
 /// # Panics
 ///
 /// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
 /// tireden başka karakter varsa durur.
+/// Stops if the short name of the theme has a character other than lowercase letters, digits and
+/// hyphens, or the font name one other than letters, digits, spaces and hyphens.
 #[must_use]
 pub fn css(themes: &[Theme]) -> String {
     let mut out = String::from(
@@ -48,15 +55,18 @@ pub fn css(themes: &[Theme]) -> String {
 }
 
 /// Android'in Kotlin dosyası.
+/// The Kotlin file for Android.
 ///
 /// # Panics
 ///
 /// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
 /// tireden başka karakter varsa durur.
+/// Stops if the short name of the theme has a character other than lowercase letters, digits and
+/// hyphens, or the font name one other than letters, digits, spaces and hyphens.
 #[must_use]
 pub fn kotlin(themes: &[Theme], package: &str) -> String {
     let mut out = format!(
-        "// Bu dosya üretilir, elle değiştirilmez.\npackage {package}\n\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.unit.dp\n\ndata class TureviaColors(\n"
+        "// Bu dosya üretilir, elle değiştirilmez.\n// This file is generated and is not edited by hand.\npackage {package}\n\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.unit.dp\n\ndata class TureviaColors(\n"
     );
     for (name, _) in Theme::TUREVIA.light.named() {
         let _ = writeln!(out, "    val {}: Color,", camel(name));
@@ -134,15 +144,18 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
 }
 
 /// iPhone'un Swift dosyası. Simgelerin çizimi ayrıca SVG olarak yazılır.
+/// The Swift file for the iPhone. The drawings of the icons are written separately as SVG.
 ///
 /// # Panics
 ///
 /// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
 /// tireden başka karakter varsa durur.
+/// Stops if the short name of the theme has a character other than lowercase letters, digits and
+/// hyphens, or the font name one other than letters, digits, spaces and hyphens.
 #[must_use]
 pub fn swift(themes: &[Theme]) -> String {
     let mut out = String::from(
-        "// Bu dosya üretilir, elle değiştirilmez.\nimport SwiftUI\n\npublic struct TureviaColors {\n",
+        "// Bu dosya üretilir, elle değiştirilmez.\n// This file is generated and is not edited by hand.\nimport SwiftUI\n\npublic struct TureviaColors {\n",
     );
     for (name, _) in Theme::TUREVIA.light.named() {
         let _ = writeln!(out, "    public let {}: Color", camel(name));
@@ -231,6 +244,7 @@ pub fn swift(themes: &[Theme]) -> String {
 }
 
 /// Swift'te saklanan değeri kısa adı olan seçenekler. Türün sonunu çağıran kapatır.
+/// Options in Swift whose stored value is their short name. The caller closes the type.
 fn swift_cases(out: &mut String, name: &str, ids: impl Iterator<Item = &'static str>) {
     let _ = writeln!(
         out,
@@ -243,6 +257,7 @@ fn swift_cases(out: &mut String, name: &str, ids: impl Iterator<Item = &'static 
 }
 
 /// Swift'te her seçeneğin değerini veren özellik veya işlev.
+/// The Swift property or function that gives the value of each option.
 fn swift_switch(
     out: &mut String,
     start: &str,
@@ -273,6 +288,7 @@ fn checked(theme: &Theme) {
 }
 
 /// Düğmenin yazısında, zemininde ve çerçevesinde kullanılan renklerin görevleri.
+/// The roles of the colors used in a button's text, ground and border.
 fn button_roles(kind: ButtonKind) -> [Option<&'static str>; 3] {
     let probe = Colors::distinct();
     let colors = kind.colors(&probe);
@@ -295,6 +311,7 @@ fn pascal(name: &str) -> String {
 }
 
 /// Alanın Kotlin ve Swift'teki adı: `on_accent`, `onAccent` olur.
+/// The name of the field in Kotlin and Swift: `on_accent` becomes `onAccent`.
 #[doc(hidden)]
 #[must_use]
 pub fn camel(name: &str) -> String {

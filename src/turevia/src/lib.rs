@@ -1,4 +1,5 @@
 //! Turevia'nın giriş paketi. Yalnız seçilen özelliklerin paketleri kurulur.
+//! The entry package of Turevia. Only the packages of the chosen features are installed.
 
 #[cfg(feature = "desktop")]
 #[doc(inline)]

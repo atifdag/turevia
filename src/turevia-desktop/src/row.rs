@@ -8,6 +8,8 @@ use turevia_theme::size;
 
 /// Okuma yönünde dizilen satır. Sağdan sola dilde öğelerin yalnız yeri aynalanır; Tab ve ekran
 /// okuyucu verilen sırayı izler.
+/// A row laid out in the reading direction. In a right-to-left language only the places of the
+/// items are mirrored; Tab and the screen reader follow the given order.
 pub struct Row<'a, Message> {
     items: Vec<Element<'a, Message>>,
     rtl: bool,
@@ -26,6 +28,7 @@ impl<'a, Message> Row<'a, Message> {
     }
 
     /// Sığmayan öğeler alt satıra geçer.
+    /// Items that do not fit move to the next line.
     #[must_use]
     pub fn wrap(mut self) -> Self {
         self.wrap = true;
@@ -33,6 +36,7 @@ impl<'a, Message> Row<'a, Message> {
     }
 
     /// Öğelerin arasındaki boşluk.
+    /// The space between the items.
     #[must_use]
     pub fn spacing(mut self, spacing: impl Into<iced::Pixels>) -> Self {
         self.spacing = spacing.into().0;
@@ -65,6 +69,7 @@ impl<'a, Message> Row<'a, Message> {
         }
         center(&mut nodes[start..], height);
         // Aynalanan satırların ortak kenarı, alanın tamamı kullanılınca belli olur.
+        // The shared edge of the mirrored lines is known only when the whole width is used.
         if y > 0.0 && room.is_finite() {
             width = room;
         }
@@ -73,6 +78,7 @@ impl<'a, Message> Row<'a, Message> {
 }
 
 /// Bir satırın öğelerini yükseklikçe ortalar.
+/// Centers the items of a line by height.
 fn center(line: &mut [layout::Node], height: f32) {
     for node in line {
         let down = (height - node.size().height) / 2.0;

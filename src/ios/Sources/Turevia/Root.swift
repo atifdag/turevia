@@ -3,11 +3,13 @@ import SwiftUI
 import UIKit
 
 /// Ekranın o anda kullandığı tema, renkler, dil ve hazır sözler.
+/// The theme, colors, language and ready words the screen is using at the moment.
 public struct TureviaScreen {
     public let theme: TureviaTheme
     public let colors: TureviaColors
     public let language: Language
     /// “Kaydet” ve “Vazgeç” gibi ortak sözler, ekranın dilinde.
+    /// Common words such as “Save” and “Cancel”, in the language of the screen.
     public let words: Words
 
     init(theme: TureviaTheme, dark: Bool, language: Language?) {
@@ -20,6 +22,7 @@ public struct TureviaScreen {
     }
 
     /// Temanın yazı tipi. Telefondaki yazı boyutu ayarıyla büyür.
+    /// The font of the theme. It grows with the text size setting of the phone.
     public func font(_ size: CGFloat = TureviaSize.textSize, strong: Bool = false) -> Font {
         _ = fontsAreReady
         guard let family = theme.font?.replacingOccurrences(of: " ", with: "") else {
@@ -31,6 +34,7 @@ public struct TureviaScreen {
 }
 
 /// Paketteki yazı tiplerini bir kez tanıtır. Uygulamanın kendi yazı tipini uygulama tanıtır.
+/// Registers the fonts in the package once. The app registers its own font itself.
 private let fontsAreReady: Bool = {
     let files = Bundle.module.urls(forResourcesWithExtension: "ttf", subdirectory: "fonts") ?? []
     for file in files {
@@ -45,6 +49,7 @@ private struct ScreenKey: EnvironmentKey {
 
 extension EnvironmentValues {
     /// Ekranın renkleri, dili ve hazır sözleri: `@Environment(\.turevia) var turevia`.
+    /// The colors, language and ready words of the screen: `@Environment(\.turevia) var turevia`.
     public internal(set) var turevia: TureviaScreen {
         get { self[ScreenKey.self] }
         set { self[ScreenKey.self] = newValue }
@@ -52,9 +57,13 @@ extension EnvironmentValues {
 }
 
 /// Uygulamanın kökü: temayı, görünümü ve dili içindeki bütün parçalara verir, zemini boyar.
+/// The root of the app: gives the theme, look and language to every part inside and paints the
+/// ground.
 ///
 /// Tema verilmezse ilk tema, görünüm verilmezse telefonun açık veya koyu seçimi, dil verilmezse
 /// telefonun dili kullanılır. SwiftUI parçaları da aynı renkleri ve yazı tipini alır.
+/// Without a theme the first theme is used, without a look the phone's light or dark choice, and
+/// without a language the phone's language. SwiftUI parts get the same colors and font too.
 public struct TureviaRoot<Content: View>: View {
     @Environment(\.colorScheme) private var phone
     private let theme: TureviaTheme
@@ -92,12 +101,15 @@ public struct TureviaRoot<Content: View>: View {
             .tint(screen.colors.accent)
             .font(screen.font())
             // Yazı olağan boyutun altına inmez.
+            // Text never gets smaller than its normal size.
             .dynamicTypeSize(DynamicTypeSize.large...)
             .environment(\.turevia, screen)
             .environment(\.locale, Locale(identifier: screen.language.id))
             .environment(\.layoutDirection, screen.language.rightToLeft ? .rightToLeft : .leftToRight)
             .environment(\.colorScheme, scheme)
             // Saat ve pil gibi simgeler, uygulamanın seçtiği görünümde de okunur kalır.
+            // Icons such as the clock and the battery stay readable in the look the app has chosen
+            // too.
             .preferredColorScheme(chosen)
     }
 }

@@ -2,4 +2,5 @@
 target = "index.html"
 locked = true
 # Sayfa bir alt klasörden de sunulabilir.
+# The page can also be served from a subfolder.
 public_url = "./"

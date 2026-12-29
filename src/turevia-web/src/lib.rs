@@ -1,8 +1,12 @@
 //! Web için ekran parçaları.
+//! Screen parts for the web.
 //!
 //! Aynı parça sunucuda ve tarayıcıda çizilir. Uygulama Leptos'un `csr`, `ssr` veya `hydrate`
 //! özelliğini kendisi seçer, [`style`] metnini sayfaya ekler ve parçaları [`ThemeRoot`] içine
 //! koyar.
+//! The same part is drawn on the server and in the browser. The app itself chooses Leptos's `csr`,
+//! `ssr` or `hydrate` feature, adds the [`style`] text to the page and puts the parts into
+//! [`ThemeRoot`].
 
 mod button;
 mod layout;
@@ -17,11 +21,14 @@ pub use tooltip::*;
 use turevia_theme::{Theme, output};
 
 /// Temaların ve parçaların stili. İlk tema, seçim yapılmamışsa kullanılır.
+/// The style of the themes and the parts. The first theme is used when no choice was made.
 ///
 /// # Panics
 ///
 /// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
 /// tireden başka karakter varsa durur.
+/// Stops if the short name of the theme has a character other than lowercase letters, digits and
+/// hyphens, or the font name one other than letters, digits, spaces and hyphens.
 #[must_use]
 pub fn style(themes: &[Theme]) -> String {
     output::css(themes) + include_str!("style.css")
@@ -32,6 +39,7 @@ mod tests {
     use super::*;
 
     /// Tanımsız bir değişken, tarayıcının bütün satırı sessizce atmasına yol açar.
+    /// An undefined variable makes the browser silently drop the whole line.
     #[test]
     fn every_variable_in_the_style_has_one_meaning() {
         let variables = output::css(&[Theme::TUREVIA]);

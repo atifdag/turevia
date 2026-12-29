@@ -13,6 +13,7 @@ use crate::part::Part;
 use crate::ui::{Ui, paint};
 
 /// Düğme. `on_press` verilmezse pasiftir.
+/// Button. It is disabled if `on_press` is not given.
 pub struct Button<'a, Message> {
     ui: Ui,
     label: String,
@@ -27,6 +28,7 @@ pub struct Button<'a, Message> {
 
 impl<'a, Message: Clone + 'a> Button<'a, Message> {
     /// Yazılı düğme.
+    /// Button with a text.
     pub fn new(ui: &Ui, label: impl Into<String>) -> Self {
         Self {
             ui: *ui,
@@ -42,6 +44,8 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     }
 
     /// Yalnız simge taşıyan düğme. `label` ekran okuyucuda okunur ve ipucunda görünür.
+    /// Button that carries only an icon. `label` is read by the screen reader and shown in the
+    /// tooltip.
     pub fn only_icon(ui: &Ui, icon: Icon, label: impl Into<String>) -> Self {
         let label = label.into();
         Self {
@@ -53,6 +57,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     }
 
     /// Düğmenin türü.
+    /// The kind of the button.
     #[must_use]
     pub fn kind(mut self, kind: ButtonKind) -> Self {
         self.kind = kind;
@@ -60,6 +65,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     }
 
     /// Yazının önündeki simge.
+    /// The icon in front of the text.
     #[must_use]
     pub fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
@@ -67,6 +73,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     }
 
     /// İş sürüyor mu? Bekleyen düğme basılmaz ama odağı kaybetmez.
+    /// Is work in progress? A waiting button cannot be pressed but keeps the focus.
     #[must_use]
     pub fn busy(mut self, busy: bool) -> Self {
         self.busy = busy;
@@ -74,6 +81,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     }
 
     /// İpucunda görünen ve ekran okuyucuda okunan ek açıklama.
+    /// Extra explanation shown in the tooltip and read by the screen reader.
     #[must_use]
     pub fn tip(mut self, text: impl Into<String>) -> Self {
         self.tip = Some(text.into());
@@ -81,6 +89,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     }
 
     /// Basılınca gönderilecek ileti.
+    /// The message to send when pressed.
     #[must_use]
     pub fn on_press(mut self, message: Message) -> Self {
         self.on_press = Some(message);
@@ -167,12 +176,14 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
 }
 
 /// Bekleyen düğmedeki dönen simge. Hareket azaltılmışsa durur.
+/// The spinning icon in a waiting button. It stands still if motion is reduced.
 struct Spinner {
     color: iced::Color,
     still: bool,
 }
 
 /// Bir turun süresi.
+/// How long one turn takes.
 const TURN: f32 = 1.0;
 
 struct Spin {

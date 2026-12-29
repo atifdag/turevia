@@ -8,6 +8,8 @@ use crate::part::Part;
 use crate::ui::{Ui, paint};
 
 /// Yan yana duran, biri hep seçili olan seçenekler. Tab grupta bir kez durur, ok tuşları seçer.
+/// Options side by side, one of which is always selected. Tab stops once in the group and the arrow
+/// keys select.
 pub struct Segments<'a, Message> {
     ui: Ui,
     label: String,
@@ -17,6 +19,7 @@ pub struct Segments<'a, Message> {
 
 impl<'a, Message: Clone + 'a> Segments<'a, Message> {
     /// Seçenekleri kurar. `label` ekran okuyucuda okunan addır.
+    /// Sets up the options. `label` is the name read by the screen reader.
     pub fn new<T: PartialEq>(
         ui: &Ui,
         label: impl Into<String>,
@@ -37,6 +40,7 @@ impl<'a, Message: Clone + 'a> Segments<'a, Message> {
 }
 
 /// Ok tuşunun kaç seçenek ilerlettiği. Sağdan sola dilde sağ ve sol yer değiştirir.
+/// How many options an arrow key moves. In a right-to-left language right and left change places.
 fn step(key: Named, rtl: bool) -> Option<isize> {
     match key {
         Named::ArrowDown => Some(1),
@@ -78,6 +82,7 @@ impl<'a, Message: Clone + 'a> From<Segments<'a, Message>> for Element<'a, Messag
                     }
                 });
             // Seçili olan yalnız renkle değil, altındaki çizgiyle de belli olur.
+            // The selected one is told apart not only by color but also by the line under it.
             let mut layers = stack![drawn];
             if checked {
                 let line = container(space().width(Length::Fill).height(3))

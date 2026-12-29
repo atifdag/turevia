@@ -39,14 +39,20 @@ import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Odak bu parçada mı ve klavyeyle mi geldi? */
+/**
+ * Odak bu parçada mı ve klavyeyle mi geldi?
+ * Is the focus on this part, and did it arrive by keyboard?
+ */
 @Composable
 internal fun keyboardFocus(source: InteractionSource): Boolean {
     val focused by source.collectIsFocusedAsState()
     return focused && LocalInputModeManager.current.inputMode == InputMode.Keyboard
 }
 
-/** Odak çerçevesi. Kendi alanını kırpan parçada çerçeve içeri çizilir. */
+/**
+ * Odak çerçevesi. Kendi alanını kırpan parçada çerçeve içeri çizilir.
+ * The focus ring. In a part that clips its own area the ring is drawn inside.
+ */
 @Composable
 internal fun Modifier.focusRing(visible: Boolean, radius: Dp, inside: Boolean = false): Modifier {
     if (!visible) return this
@@ -65,7 +71,10 @@ internal fun Modifier.focusRing(visible: Boolean, radius: Dp, inside: Boolean = 
     }
 }
 
-/** İpucu: fareyle bekleyince, basılı tutunca ve klavyeyle odaklanınca açılır. */
+/**
+ * İpucu: fareyle bekleyince, basılı tutunca ve klavyeyle odaklanınca açılır.
+ * Tooltip: opens when the mouse rests, on a long press and when focused by keyboard.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun Tip(text: String?, source: InteractionSource, content: @Composable () -> Unit) {
@@ -94,12 +103,16 @@ internal fun Tip(text: String?, source: InteractionSource, content: @Composable 
             .onHold { scope.launch { state.show() } },
         focusable = false,
         // Material fareyle beklemeden açar.
+        // Material opens it for the mouse without waiting.
         enableUserInput = false,
         content = content,
     )
 }
 
-/** Parmak basılı tutulunca çalışır; parmak kalkınca düğmeye basılmış sayılmaz. */
+/**
+ * Parmak basılı tutulunca çalışır; parmak kalkınca düğmeye basılmış sayılmaz.
+ * Runs when a finger is held down; lifting the finger does not count as pressing the button.
+ */
 private fun Modifier.onHold(act: () -> Unit) = pointerInput(Unit) {
     awaitEachGesture {
         val first = PointerEventPass.Initial

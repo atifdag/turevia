@@ -1,4 +1,5 @@
 // Chrome'u açar ve yönetir. Başka paket gerektirmez.
+// Opens and controls Chrome. It needs no other package.
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -20,6 +21,7 @@ const KEYS = {
 };
 
 /// Koşul sağlanana kadar bekler; sağlanmazsa neyin beklendiğini söyleyip durur.
+/// Waits until the condition holds; if it does not, says what was awaited and stops.
 export async function until(what, check, limit = 10_000) {
   for (const end = Date.now() + limit; Date.now() < end; await wait(25)) {
     const value = await check();
@@ -137,6 +139,7 @@ class Page {
   }
 
   /// Ekran okuyucunun gördüğü, verilen türdeki öğeler.
+  /// The items of the given kind that the screen reader sees.
   async reader(role) {
     const { nodes } = await this.send("Accessibility.getFullAXTree");
     return nodes.filter((node) => !node.ignored && node.role?.value === role).map((node) => ({

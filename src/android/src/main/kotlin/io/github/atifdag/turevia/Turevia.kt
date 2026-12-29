@@ -49,7 +49,10 @@ private val LocalColors = staticCompositionLocalOf<TureviaColors> { error(OUTSID
 private val LocalLanguage = staticCompositionLocalOf<Language> { error(OUTSIDE) }
 private val LocalWords = staticCompositionLocalOf<Words> { error(OUTSIDE) }
 
-/** Ekranın o anda kullandığı renkler, dil ve hazır sözler. */
+/**
+ * Ekranın o anda kullandığı renkler, dil ve hazır sözler.
+ * The colors, language and ready words the screen is using at the moment.
+ */
 object Turevia {
     val colors: TureviaColors
         @Composable @ReadOnlyComposable get() = LocalColors.current
@@ -57,16 +60,23 @@ object Turevia {
     val language: Language
         @Composable @ReadOnlyComposable get() = LocalLanguage.current
 
-    /** “Kaydet” ve “Vazgeç” gibi ortak sözler, ekranın dilinde. */
+    /**
+     * “Kaydet” ve “Vazgeç” gibi ortak sözler, ekranın dilinde.
+     * Common words such as “Save” and “Cancel”, in the language of the screen.
+     */
     val words: Words
         @Composable @ReadOnlyComposable get() = LocalWords.current
 }
 
 /**
  * Uygulamanın kökü: temayı, görünümü ve dili içindeki bütün parçalara verir, zemini boyar.
+ * The root of the app: gives the theme, look and language to every part inside and paints the
+ * ground.
  *
  * Tema verilmezse ilk tema, görünüm verilmezse telefonun açık veya koyu seçimi, dil verilmezse
  * telefonun dili kullanılır. Material parçaları da aynı renkleri ve yazı tipini alır.
+ * Without a theme the first theme is used, without a look the phone's light or dark choice, and
+ * without a language the phone's language. Material parts get the same colors and font too.
  */
 @Composable
 fun Turevia(
@@ -106,7 +116,10 @@ fun Turevia(
     }
 }
 
-/** Yönü ve Android'in kendi yazılarını seçilen dile getirir. */
+/**
+ * Yönü ve Android'in kendi yazılarını seçilen dile getirir.
+ * Brings the direction and Android's own texts to the chosen language.
+ */
 @Composable
 private fun InLanguage(language: Language, content: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -123,12 +136,16 @@ private fun InLanguage(language: Language, content: @Composable () -> Unit) {
         LocalConfiguration provides settings,
         LocalLayoutDirection provides if (language.rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
         // Yazı olağan boyutun altına inmez.
+        // Text never gets smaller than its normal size.
         LocalDensity provides if (density.fontScale < 1f) Density(density.density, 1f) else density,
         content = content,
     )
 }
 
-/** Saat ve pil gibi simgeler, uygulamanın seçtiği görünümde de okunur kalır. */
+/**
+ * Saat ve pil gibi simgeler, uygulamanın seçtiği görünümde de okunur kalır.
+ * Icons such as the clock and the battery stay readable in the look the app has chosen too.
+ */
 @Composable
 private fun BarIcons(dark: Boolean) {
     val window = LocalActivity.current?.window ?: return
@@ -141,7 +158,10 @@ private fun BarIcons(dark: Boolean) {
     }
 }
 
-/** Yazı tipinin dosyaları `assets/fonts` klasöründedir: `Turevia Sans`, `TureviaSans-Regular.ttf`. */
+/**
+ * Yazı tipinin dosyaları `assets/fonts` klasöründedir: `Turevia Sans`, `TureviaSans-Regular.ttf`.
+ * The font files are in the `assets/fonts` folder: `Turevia Sans`, `TureviaSans-Regular.ttf`.
+ */
 private fun fontOf(theme: TureviaTheme, assets: AssetManager): FontFamily {
     val name = theme.font?.replace(" ", "") ?: return FontFamily.Default
     return FontFamily(
@@ -150,7 +170,10 @@ private fun fontOf(theme: TureviaTheme, assets: AssetManager): FontFamily {
     )
 }
 
-/** Her yazı kendi yönünde okunur ama ekranın başladığı yana yaslanır. */
+/**
+ * Her yazı kendi yönünde okunur ama ekranın başladığı yana yaslanır.
+ * Every text reads in its own direction but leans on the side where the screen starts.
+ */
 private fun textStyle(font: FontFamily, language: Language) = TextStyle(
     fontFamily = font,
     fontWeight = FontWeight.Normal,
@@ -230,7 +253,10 @@ private fun materialColors(colors: TureviaColors, dark: Boolean) =
         outlineVariant = colors.line,
     )
 
-/** Rengi `share` kadar ötekine yaklaştırır. */
+/**
+ * Rengi `share` kadar ötekine yaklaştırır.
+ * Moves the color towards the other one by `share`.
+ */
 internal fun Color.mix(other: Color, share: Float) = Color(
     red + (other.red - red) * share,
     green + (other.green - green) * share,

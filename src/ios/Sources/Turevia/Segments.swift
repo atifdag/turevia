@@ -1,8 +1,11 @@
 import SwiftUI
 
 /// Yan yana duran, biri hep seçili olan seçenekler. Sığmayan seçenek alt satıra geçer.
+/// Options side by side, one of which is always selected. An option that does not fit moves to the
+/// next line.
 ///
 /// `label` ekran okuyucuda okunan adıdır; `options` değerler ve yazılarıdır.
+/// `label` is the name read by the screen reader; `options` are the values and their texts.
 public struct TureviaSegments<Value: Hashable>: View {
     @Environment(\.turevia) private var turevia
     private let label: String
@@ -60,6 +63,7 @@ private struct SegmentFace<Label: View>: View {
             .background(colors.text.opacity(pressed ? pressShare : 0), in: shape)
             .background(selected ? colors.selected : .clear, in: shape)
             // Seçili olan yalnız renkle değil, altındaki çizgiyle de belli olur.
+            // The selected one is told apart not only by color but also by the line under it.
             .overlay(alignment: .bottom) {
                 if selected {
                     Rectangle()

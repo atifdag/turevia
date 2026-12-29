@@ -42,9 +42,12 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Yazılı düğme.
+ * Button with a text.
  *
  * @param busy iş sürüyor mu? Bekleyen düğme basılmaz ama odağı kaybetmez.
+ * Is work in progress? A waiting button cannot be pressed but keeps the focus.
  * @param tip ipucunda görünen ve ekran okuyucuda okunan ek açıklama.
+ * Extra explanation shown in the tooltip and read by the screen reader.
  */
 @Composable
 fun TureviaButton(
@@ -67,7 +70,10 @@ fun TureviaButton(
     }
 }
 
-/** Yalnız simge taşıyan düğme. [label] ekran okuyucuda okunur ve ipucunda görünür. */
+/**
+ * Yalnız simge taşıyan düğme. [label] ekran okuyucuda okunur ve ipucunda görünür.
+ * Button that carries only an icon. [label] is read by the screen reader and shown in the tooltip.
+ */
 @Composable
 fun TureviaIconButton(
     icon: TureviaIcon,
@@ -112,6 +118,8 @@ private fun Press(
 
     Tip(tip, source) {
         // Basılınca zemini yukarıdaki renk değiştirir; Material'in dalgası yazının okunurluğunu düşürür.
+        // The color above changes the ground when pressed; Material's ripple would make the text
+        // harder to read.
         CompositionLocalProvider(LocalRippleConfiguration provides null) {
             Button(
                 onClick = { if (!busy) onClick() },
@@ -142,7 +150,10 @@ private fun Press(
     }
 }
 
-/** Bekleyen düğmedeki dönen simge. Telefonda hareketler kapatılmışsa durur. */
+/**
+ * Bekleyen düğmedeki dönen simge. Telefonda hareketler kapatılmışsa durur.
+ * The spinning icon in a waiting button. It stands still if animations are turned off on the phone.
+ */
 @Composable
 private fun Spinner() {
     val color = LocalContentColor.current

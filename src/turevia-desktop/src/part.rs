@@ -14,17 +14,20 @@ use crate::focus::Push;
 use crate::ui::{Ui, paint};
 
 /// Fare bu kadar bekleyince ipucu açılır.
+/// The tooltip opens after the mouse rests this long.
 const DELAY: Duration = Duration::from_millis(500);
 
 type OnKey<'a, Message> = Box<dyn Fn(Named) -> Option<Message> + 'a>;
 
 /// Parçanın ekran okuyucuya söyledikleri.
+/// What the part tells the screen reader.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Facts {
     pub role: Role,
     pub name: String,
     pub description: Option<String>,
     /// Seçim düğmesi seçili mi?
+    /// Is the option button selected?
     pub checked: Option<bool>,
     pub busy: bool,
     pub disabled: bool,
@@ -33,16 +36,20 @@ pub(crate) struct Facts {
 }
 
 /// Parçanın, ekranı gezen işe verdiği bilgi ve aldığı yanıt.
+/// The information the part gives to the operation walking the screen, and the answer it gets.
 #[derive(Default)]
 pub(crate) struct Talk {
     pub facts: Facts,
     /// Ekran okuyucu bu parçaya basılmasını istedi.
+    /// The screen reader asked for this part to be pressed.
     pub press: bool,
 }
 
 /// İçeriğini ekran okuyucuya tanıtan ve istenirse klavye odağı alan sarmal.
+/// A wrapper that introduces its content to the screen reader and takes keyboard focus if asked.
 ///
 /// Uygulamanın kendi çizdiği öğeler içindir; hazır parçalar zaten sarılıdır.
+/// It is for items the app draws itself; the ready parts are already wrapped.
 pub struct Part<'a, Message> {
     content: Element<'a, Message>,
     pub(crate) facts: Facts,
@@ -56,6 +63,7 @@ pub struct Part<'a, Message> {
 
 impl<'a, Message: Clone + 'a> Part<'a, Message> {
     /// Tab sırasına girmeyen, yalnız tanıtılan öğe.
+    /// An item that does not join the Tab order and is only introduced.
     pub fn new(
         role: Role,
         name: impl Into<String>,
@@ -79,6 +87,8 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
 
     /// Klavye odağı alır; odaktayken basılan tuş iletiye çevrilir. `None` dönen tuş uygulamaya
     /// kalır.
+    /// Takes keyboard focus; a key pressed while focused becomes a message. A key that returns
+    /// `None` is left to the app.
     #[must_use]
     pub fn keys(mut self, ui: &Ui, on_key: impl Fn(Named) -> Option<Message> + 'a) -> Self {
         self.ring = Some((paint(ui.colors().accent), size::CONTROL_RADIUS));
@@ -88,6 +98,7 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
     }
 
     /// Ekran okuyucu basınca gönderilecek ileti.
+    /// The message to send when the screen reader presses.
     #[must_use]
     pub fn on_press(mut self, message: Message) -> Self {
         self.facts.pressable = true;
@@ -96,6 +107,7 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
     }
 
     /// Addan sonra okunan açıklama.
+    /// The description read after the name.
     #[must_use]
     pub fn description(mut self, text: impl Into<String>) -> Self {
         self.facts.description = Some(text.into());
@@ -103,6 +115,8 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
     }
 
     /// Fare bekleyince ve klavyeyle odaklanınca açılan ipucu. Esc ile ve basınca kapanır.
+    /// The tooltip that opens when the mouse rests and when focused by keyboard. It closes with Esc
+    /// and on a press.
     #[must_use]
     pub fn tip(mut self, ui: &Ui, tip: impl Into<String>) -> Self {
         let tip = tip.into();
@@ -123,6 +137,7 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
     }
 
     /// Odaktayken yön tuşları içindeki alanı kaydırır.
+    /// While focused, the arrow keys scroll the area inside.
     pub(crate) fn scrolls(self, ui: &Ui) -> Self {
         let mut own = self.keys(ui, |_| None);
         own.scrolls = true;
@@ -130,6 +145,8 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
     }
 
     /// Aynı yere gelebilen öğeleri ayırır; kimliği değişen öğe odağı devralmaz.
+    /// Tells apart items that can land in the same place; an item whose identity changes does not
+    /// inherit the focus.
     #[must_use]
     pub fn id(mut self, id: impl Into<Id>) -> Self {
         self.id = Some(id.into());
@@ -142,12 +159,17 @@ struct State {
     id: Option<Id>,
     focused: bool,
     /// Odak klavyeyle geldi; fareyle basılan öğe çerçevelenmez.
+    /// The focus came by keyboard; an item pressed with the mouse gets no ring.
     ring: bool,
     /// Ekran okuyucunun isteği; sonraki olayda iletiye çevrilir.
+    /// The screen reader's request; it becomes a message on the next event.
     press: bool,
     /// Farenin öğenin üstüne geldiği an.
+    /// The moment the mouse came over the item.
     hovered: Option<Instant>,
     /// Kullanıcı ipucunu kapattı; fare veya odak gidip gelene kadar açılmaz.
+    /// The user closed the tooltip; it does not open until the mouse or the focus leaves and
+    /// returns.
     closed: bool,
 }
 
@@ -259,6 +281,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
         viewport: &Rectangle,
     ) {
         // Önce içerik: içerideki bir öğe odaktaysa tuş onundur.
+        // Content first: if an item inside has the focus, the key belongs to it.
         self.content.as_widget_mut().update(
             &mut tree.children[0],
             event,
@@ -297,6 +320,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
                 ..
             }) if state.focused && modifiers.is_empty() && !shell.is_event_captured() => {
                 // Basılı tutulan Enter işi yinelemez.
+                // Holding Enter down does not repeat the action.
                 if *repeat && matches!(key, Named::Enter | Named::Space) {
                     return;
                 }
@@ -357,6 +381,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
             && tree.state.downcast_ref::<State>().ring
         {
             // Kendi katmanında çizilir; yoksa içerideki kaydırma alanının altında kalırdı.
+            // Drawn in its own layer; otherwise it would stay under the scroll area inside.
             renderer.with_layer(visible, |renderer| {
                 let border = Border {
                     color,
@@ -402,6 +427,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
 }
 
 /// İpucunun açılıp kapanacağı anları izler.
+/// Follows the moments when the tooltip opens and closes.
 fn follow_tip<Message>(
     state: &mut State,
     event: &Event,
@@ -439,6 +465,8 @@ fn follow_tip<Message>(
 }
 
 /// Açık ipucu. Öğenin altında durur; sığmazsa üstüne geçer, pencereden taşmaz.
+/// The open tooltip. It sits under the item; if it does not fit it moves above, and it never leaves
+/// the window.
 struct Bubble<'a, 'b, Message> {
     content: &'b mut Element<'a, Message>,
     tree: &'b mut Tree,
@@ -471,6 +499,8 @@ impl<Message> overlay::Overlay<Message, Theme, iced::Renderer> for Bubble<'_, '_
 }
 
 /// İpucunun yeri: altta ortalı, alta sığmazsa üstte, hep pencerenin içinde.
+/// The place of the tooltip: centered below, above if it does not fit below, always inside the
+/// window.
 fn place(owner: Rectangle, tip: Size, window: Size) -> Point {
     let gap = size::GAP;
     let below = owner.y + owner.height + gap;

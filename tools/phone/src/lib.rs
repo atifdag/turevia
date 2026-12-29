@@ -1,8 +1,12 @@
 //! Telefon uygulamasının Rust bölümünü derler; Kotlin ve Swift kodunu, temaları, yazıların adlarını ve yazı
 //! tiplerini üretir.
+//! Builds the Rust part of the phone app; generates the Kotlin and Swift code, the themes, the
+//! names of the texts and the fonts.
 //!
 //! Uygulamanın Rust paketinde küçük bir program bunu çağırır, çünkü temaları ve çeviri dosyalarını
 //! yalnız uygulama bilir:
+//! A small program in the app's Rust package calls this, because only the app knows its themes and
+//! translation files:
 //!
 //! ```no_run
 //! use turevia_phone::Phone;
@@ -25,11 +29,13 @@ use turevia_messages::Words;
 use turevia_theme::{Theme, output};
 
 /// Parçaların Kotlin paketi.
+/// The Kotlin package of the parts.
 const PACKAGE: &str = "io.github.atifdag.turevia";
 
 type Result<T = ()> = std::result::Result<T, String>;
 
 /// Telefon uygulaması: Rust paketi, temaları ve yazıları.
+/// The phone app: its Rust package, themes and texts.
 pub struct Phone {
     package: String,
     themes: Vec<Theme>,
@@ -37,8 +43,10 @@ pub struct Phone {
 }
 
 /// Çeviri dosyasındaki yazıların Kotlin ve Swift'teki karşılığı.
+/// The texts of a translation file as Kotlin and Swift see them.
 struct TextClass {
     /// Kotlin paketi.
+    /// Kotlin package.
     package: String,
     class: String,
     keys: Vec<&'static str>,
@@ -46,6 +54,8 @@ struct TextClass {
 
 impl Phone {
     /// `package` uygulamanın Rust paketinin adıdır. İlk tema, seçim yapılmamışsa kullanılır.
+    /// `package` is the name of the app's Rust package. The first theme is used when no choice was
+    /// made.
     #[must_use]
     pub fn new(package: &str, themes: &[Theme]) -> Self {
         let own = Self {
@@ -58,6 +68,8 @@ impl Phone {
 
     /// Çeviri dosyasındaki yazıları Kotlin'de ve Swift'te `class` adıyla açar; her anahtar bir
     /// alan olur. `package` Kotlin paketidir.
+    /// Opens the texts of a translation file in Kotlin and Swift under the name `class`; every key
+    /// becomes a field. `package` is the Kotlin package.
     #[must_use]
     pub fn texts<T: Texts>(mut self, package: &str, class: &str) -> Self {
         let named = T::ALL[0].1.named();
@@ -71,6 +83,8 @@ impl Phone {
 
     /// Komutu çalıştırır: `android [arm64-v8a] [x86_64]` veya `ios`. Android'de işlemci
     /// verilmezse ikisi de derlenir.
+    /// Runs the command: `android [arm64-v8a] [x86_64]` or `ios`. If no processor is given for
+    /// Android, both are built.
     pub fn run(self) -> ExitCode {
         let asked: Vec<String> = std::env::args().skip(1).collect();
         let done = match asked.split_first() {
@@ -94,6 +108,7 @@ impl Phone {
     }
 
     /// Yazısı okunmayan tema telefona gitmez.
+    /// A theme whose text cannot be read does not go to the phone.
     fn check(&self) -> Result {
         for theme in &self.themes {
             theme.check().map_err(|found| {
@@ -129,6 +144,8 @@ impl Phone {
     }
 
     /// Rust işlevlerinin Kotlin veya Swift karşılıkları. Bilgisayar için derlenen kitaplıktan okunur.
+    /// The Kotlin or Swift versions of the Rust functions. They are read from the library built for
+    /// the computer.
     fn bindings(&self, language: uniffi::TargetLanguage, target: &Path, out: &Path) -> Result {
         run(library(&self.package, "cdylib", target))?;
         let name = self.package.replace('-', "_");
@@ -148,6 +165,7 @@ impl Phone {
     }
 
     /// Temaların hazır yazı tipleri. Uygulamanın kendi yazı tipini uygulama ekler.
+    /// The ready fonts of the themes. The app adds its own font itself.
     fn fonts(&self, folder: &Path) -> Result {
         for family in turevia_fonts::ALL {
             if self.themes.iter().any(|one| one.font == Some(family.name)) {
@@ -176,6 +194,7 @@ fn text_class(package: &str, class: &str, keys: &[&str]) -> String {
         .map(|key| {
             let name = output::camel(key);
             // Kotlin'in ayırdığı sözcükler ters tırnakla ad olur.
+            // Words reserved by Kotlin become names with backquotes.
             let name = match name.as_str() {
                 "class" | "fun" | "interface" | "is" | "null" | "object" | "package" | "this"
                 | "throw" | "typealias" | "typeof" | "val" | "var" | "when" => format!("`{name}`"),
@@ -185,16 +204,18 @@ fn text_class(package: &str, class: &str, keys: &[&str]) -> String {
         })
         .collect();
     format!(
-        "// Bu dosya üretilir, elle değiştirilmez.\npackage {package}\n\n/** Çeviri dosyasındaki yazılar. */\nclass {class}(texts: Map<String, String>) {{\n{fields}}}\n"
+        "// Bu dosya üretilir, elle değiştirilmez.\n// This file is generated and is not edited by hand.\npackage {package}\n\n/**\n * Çeviri dosyasındaki yazılar.\n * Texts of the translation file.\n */\nclass {class}(texts: Map<String, String>) {{\n{fields}}}\n"
     )
 }
 
 /// Yazıların Swift karşılığı.
+/// The texts as Swift sees them.
 fn text_class_swift(class: &str, keys: &[&str]) -> String {
     let (mut fields, mut values) = (String::new(), String::new());
     for key in keys {
         let name = output::camel(key);
         // Swift'in ayırdığı sözcükler ters tırnakla ad olur.
+        // Words reserved by Swift become names with backquotes.
         let name = match name.as_str() {
             "any" | "case" | "catch" | "class" | "default" | "defer" | "deinit" | "extension"
             | "fallthrough" | "func" | "guard" | "import" | "init" | "inout" | "internal"
@@ -208,11 +229,12 @@ fn text_class_swift(class: &str, keys: &[&str]) -> String {
         let _ = writeln!(values, "        {name} = texts[\"{key}\"]!");
     }
     format!(
-        "// Bu dosya üretilir, elle değiştirilmez.\n\n/// Çeviri dosyasındaki yazılar.\npublic struct {class}: Sendable {{\n{fields}\n    public init(_ texts: [String: String]) {{\n{values}    }}\n}}\n"
+        "// Bu dosya üretilir, elle değiştirilmez.\n// This file is generated and is not edited by hand.\n\n/// Çeviri dosyasındaki yazılar.\n/// Texts of the translation file.\npublic struct {class}: Sendable {{\n{fields}\n    public init(_ texts: [String: String]) {{\n{values}    }}\n}}\n"
     )
 }
 
 /// Paketin telefona giden kitaplığını derleyen komut.
+/// The command that builds the package's library that goes to the phone.
 fn library(package: &str, kind: &str, target: &Path) -> Command {
     let mut command = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
     command
@@ -234,6 +256,7 @@ fn run(mut command: Command) -> Result {
 }
 
 /// Cargo'nun çıktı klasörü. Çalışan program onun `debug/examples` klasöründedir.
+/// Cargo's output folder. The running program is in its `debug/examples` folder.
 fn target_folder() -> Result<PathBuf> {
     let program = std::env::current_exe().map_err(|error| error.to_string())?;
     let folder = program.ancestors().nth(3).map(Path::to_owned);
@@ -241,6 +264,8 @@ fn target_folder() -> Result<PathBuf> {
 }
 
 /// Dosyayı yalnız içeriği değişmişse yazar; yoksa Gradle her seferinde baştan derler.
+/// Writes the file only if its content has changed; otherwise Gradle would rebuild from scratch
+/// every time.
 fn write(path: &Path, content: &[u8]) -> Result {
     if std::fs::read(path).is_ok_and(|old| old == content) {
         return Ok(());

@@ -1,7 +1,10 @@
 //! Form alanlarının doğrulama kuralları.
+//! Validation rules for form fields.
 //!
 //! Her kural [`Rule`] arayüzünü uygular: yazarken düzeltir, yazılanı saklanacak değere çevirir ve
 //! kullanıcı alandan çıkınca düzgün biçimde gösterir. Ekranı bilmez.
+//! Every rule implements the [`Rule`] interface: it corrects while typing, turns the text into the
+//! value to store and shows it neatly when the user leaves the field. It does not know the screen.
 //!
 //! ```
 //! use turevia_locale::Locale;

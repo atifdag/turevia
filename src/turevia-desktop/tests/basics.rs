@@ -1,4 +1,5 @@
 //! Parçaların klavye ve ekran okuyucuyla davranışı.
+//! How the parts behave with a keyboard and a screen reader.
 
 use std::time::Instant;
 
@@ -16,6 +17,7 @@ use turevia_theme::{Icon, Theme};
 const WINDOW: Size = Size::new(600.0, 300.0);
 
 /// Ekranı bellekte açar; durum iletiler arasında korunur.
+/// Opens the screen in memory; the state is kept between messages.
 struct Screen {
     renderer: iced::Renderer,
     cache: Option<user_interface::Cache>,

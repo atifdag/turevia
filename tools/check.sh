@@ -1,6 +1,8 @@
 #!/bin/sh
 # Denetimlerin tek kaynağı. Her bilgisayarda aynı betik çalışır.
 # Çıkış değeri: 0 sorun yok, 1 kurala uymayan yer var, 2 yanlış kullanım veya eksik araç.
+# The single source of the checks. The same script runs on every computer. Exit value: 0 no problem,
+# 1 something breaks a rule, 2 wrong use or a missing tool.
 set -u
 cd "$(dirname "$0")/.." || exit 2
 
@@ -15,11 +17,13 @@ missing() {
 }
 
 # `cargo tree` çıktısında Turevia'ya ait olmayan paketleri yazar.
+# Writes the packages in the `cargo tree` output that do not belong to Turevia.
 foreign() {
     grep -vE '^turevia(-[a-z]+)* v[0-9]' | grep -v '^$'
 }
 
 # Kod açıklaması tek başına okunur; belge adı geçen açıklama satırlarını yazar.
+# A code comment is read on its own; writes the comment lines that name a document.
 doc_mentions() {
     names='(\.md|devbook|userbook|CHANGELOG|README|PLAN)([^a-zA-Z]|$)'
     grep -rnE "//.*$names" --include='*.rs' --include='*.kt' --include='*.kts' \
@@ -34,12 +38,48 @@ comments() {
         echo "$mentions" >&2
         exit 1
     fi
+    echo "> iki dilli kod açıklamaları"
+    sources="$(git ls-files '*.rs' '*.kt' '*.kts' '*.swift' '*.css' '*.mjs' '*.py' '*.sh' '*.toml' '*.ftl' '*.pro' '*.properties' '*.xml')"
+    # Dosya adlarında boşluk yoktur; liste bilerek bölünür.
+    # File names have no spaces; the list is split on purpose.
+    # shellcheck disable=SC2086
+    if mentions="$(one_language $sources)"; then
+        echo "Türkçe açıklamanın altında İngilizcesi yok:" >&2
+        echo "$mentions" >&2
+        exit 1
+    fi
     echo "> kanonik belgelerde iş planı göndermesi"
     if mentions="$(grep -rnE 'PLAN|doc/plans|\(plans/|/plans/' README.md CONTRIBUTING.md SECURITY.md doc/devbook doc/userbook)"; then
         echo "Kanonik belge iş planına gönderme yapamaz:" >&2
         echo "$mentions" >&2
         exit 1
     fi
+}
+
+# Türkçe harf geçen bir açıklamanın altında İngilizcesi de bulunur. Bitişik açıklama satırlarının
+# hepsinde Türkçe harf varsa İngilizcesi unutulmuştur.
+# A comment with Turkish letters also has its English below it. If every adjoining comment line has
+# Turkish letters, the English was forgotten.
+one_language() {
+    awk '
+        function close_block() {
+            if (turkish && !other) { print place; found = 1 }
+            turkish = other = 0
+        }
+        FNR == 1 { close_block(); python = FILENAME ~ /\.(py|sh|toml|ftl|pro|properties)$/ }
+        {
+            line = $0
+            comment = python ? line ~ /^[ \t]*#/ : line ~ /^[ \t]*(\/\/|\/\*|\*([ \t\/]|$)|<!--)/
+            gsub(/^[ \t]*(\/\/[\/!]?|\/\*+|\*+\/?|<!--|#)[ \t]*/, "", line)
+            gsub(/Türkiye/, "", line)
+            if (!comment || line == "") { close_block(); next }
+            if (line ~ /ç|ğ|ı|ö|ş|ü|Ç|Ğ|İ|Ö|Ş|Ü/) {
+                if (!turkish) place = FILENAME ":" FNR ": " line
+                turkish = 1
+            } else other = 1
+        }
+        END { close_block(); exit !found }
+    ' "$@"
 }
 
 lint() {
@@ -53,6 +93,8 @@ code_blocks() {
 }
 
 # Üç dilin kitabında aynı sayfalar ve aynı kod bulunur; çevirisi unutulan sayfa burada görünür.
+# The book has the same pages and the same code in all three languages; a page left untranslated
+# shows up here.
 book() {
     echo "> üç dilin kitabı"
     pages="$(ls doc/userbook/tr)"
@@ -101,6 +143,7 @@ features() {
 }
 
 # Örnek uygulamanın iki sayfasını derler ve gerçek tarayıcıda sınar.
+# Builds the two pages of the example app and tests them in a real browser.
 web() {
     command -v trunk >/dev/null || missing "trunk"
     command -v node >/dev/null || missing "node"
@@ -116,6 +159,7 @@ web() {
 }
 
 # Kitaptaki her Kotlin örneğini ayrı dosyaya yazar.
+# Writes every Kotlin example in the book into its own file.
 kotlin_book() {
     rm -f "$1"/*.kt
     mkdir -p "$1" || exit 1
@@ -128,6 +172,7 @@ kotlin_book() {
 }
 
 # Örnek uygulamayı derler, parçaları bağlı telefonda veya sanal telefonda sınar.
+# Builds the example app and tests the parts on a connected phone or an emulator.
 android() {
     for tool in gradle adb; do
         command -v "$tool" >/dev/null || missing "$tool"
@@ -143,6 +188,7 @@ android() {
 }
 
 # Örnek uygulamayı sanal iPhone'da derler ve sınar. Yalnız Mac'te çalışır.
+# Builds and tests the example app on an iPhone simulator. It runs only on a Mac.
 ios() {
     for tool in xcodebuild xcrun; do
         command -v "$tool" >/dev/null || missing "$tool (Mac ve Xcode)"

@@ -2,9 +2,13 @@ use iced::Task;
 use iced::window::{self, Id, Window};
 
 /// Pencerenin arkasındaki bulanıklığı açar; cam kullanılabiliyorsa `true` verir.
+/// Turns on the blur behind the window; gives `true` if glass can be used.
 ///
 /// Pencere saydam açılmış olmalıdır. `false` gelirse ekran opak çizilir: Windows 11'in eski
 /// sürümlerinde, Linux'ta ve kullanıcı saydamlığı kapattığında böyledir.
+/// The window must have been opened transparent. If `false` comes back the screen is drawn opaque:
+/// this is so on older versions of Windows 11, on Linux and when the user has turned transparency
+/// off.
 pub fn glass(window: Id) -> Task<bool> {
     window::run(window, blur)
 }
@@ -35,6 +39,8 @@ fn blur(window: &dyn Window) -> bool {
     };
     // SAFETY: Pencere bu çağrı boyunca açıktır. Adres `kind` değişkenidir, boyu dört bayttır;
     // Windows değeri okur, adresi saklamaz.
+    // SAFETY: The window is open during this call. The address is that of the variable `kind`, its
+    // size is four bytes; Windows reads the value and does not keep the address.
     let result = unsafe {
         DwmSetWindowAttribute(
             handle.hwnd.get() as _,
@@ -47,6 +53,7 @@ fn blur(window: &dyn Window) -> bool {
 }
 
 /// macOS'te bulanıklığı pencerenin `blur` ayarı verir; burada yalnız kullanıcının seçimi okunur.
+/// On macOS the window's `blur` setting gives the blur; only the user's choice is read here.
 #[cfg(target_os = "macos")]
 fn blur(_window: &dyn Window) -> bool {
     let workspace = objc2_app_kit::NSWorkspace::sharedWorkspace();

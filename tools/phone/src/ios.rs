@@ -1,4 +1,5 @@
 //! Rust kitaplığını iPhone için derleme ve Swift paketini hazırlama.
+//! Building the Rust library for the iPhone and preparing the Swift package.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -10,6 +11,8 @@ use crate::{Phone, Result, run, target_folder, text_class_swift, write};
 
 /// Swift parçalarının klasörü. Uygulamanın paketine buradan kopyalanır, çünkü bir Swift paketi
 /// kendi klasörünün dışındaki kaynağı derlemez.
+/// The folder of the Swift parts. They are copied from here into the app's package, because a Swift
+/// package does not compile sources outside its own folder.
 const PARTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../src/ios");
 
 const LIBRARY: &str = "Core.xcframework";
@@ -55,6 +58,8 @@ pub(crate) fn package(phone: &Phone) -> Result<PathBuf> {
 
 /// Swift kodunu pakete, C başlıklarını kitaplığın yanına koyar. Her başlık kendi adını taşıyan
 /// klasördedir; böylece başka bir kitaplığın aynı adlı dosyasıyla çakışmaz.
+/// Puts the Swift code into the package and the C headers next to the library. Every header is in a
+/// folder with its own name, so it does not clash with a file of the same name in another library.
 fn place(file: &Path, made: &Path, headers: &Path) -> Result {
     let name = file.file_name().unwrap_or_default();
     let module = headers.join(file.file_stem().unwrap_or_default());
@@ -68,6 +73,8 @@ fn place(file: &Path, made: &Path, headers: &Path) -> Result {
 }
 
 /// Kitaplığı gerçek iPhone ve bu Mac'teki sanal telefon için derleyip tek dosyada toplar.
+/// Builds the library for a real iPhone and for the simulator on this Mac and gathers them in one
+/// file.
 fn library(package: &str, target: &Path, headers: &Path, out: &Path) -> Result {
     let simulator = if cfg!(target_arch = "aarch64") {
         "aarch64-apple-ios-sim"
@@ -96,6 +103,7 @@ fn library(package: &str, target: &Path, headers: &Path, out: &Path) -> Result {
 }
 
 /// Parçaların çalıştığı en düşük iOS sürümü.
+/// The lowest iOS version the parts run on.
 fn lowest_ios() -> Result<String> {
     let settings = include_str!("../../../src/ios/Package.swift");
     let after = settings.split(".iOS(.v").nth(1).unwrap_or_default();
@@ -107,6 +115,7 @@ fn lowest_ios() -> Result<String> {
 }
 
 /// Simgeler. Rengini ekrandaki yazıdan alır, her boyutta keskin kalır.
+/// Icons. They take their color from the text on the screen and stay sharp at every size.
 fn icons(folder: &Path) -> Result {
     let info = r#""info":{"author":"xcode","version":1}"#;
     write(
@@ -134,6 +143,7 @@ fn copy(from: &Path, to: &Path) -> Result {
     for path in files(from)? {
         let name = path.file_name().unwrap_or_default();
         // Xcode'un ve Swift'in çıktı klasörleri noktayla başlar.
+        // The output folders of Xcode and Swift start with a dot.
         if name.to_string_lossy().starts_with('.') {
             continue;
         }
@@ -157,6 +167,8 @@ fn read(file: &Path) -> Result<Vec<u8>> {
 }
 
 /// Önceki hazırlıktan kalan klasörü kaldırır; adı değişen dosyanın eskisi derlenmesin.
+/// Removes the folder left from the previous preparation, so that the old copy of a renamed file is
+/// not compiled.
 fn clear(folder: &Path) -> Result {
     if !folder.exists() {
         return Ok(());

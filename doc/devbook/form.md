@@ -10,11 +10,21 @@ let mut form = Form::new(Locale::TURKISH, [
     Field::checkbox("news"),
 ]);
 
-form.write("email", "ad@");   // kullanıcı yazdı
-form.leave("email");          // kullanıcı alandan çıktı
-form.error("email");          // görünecek hata: invalid_email
-form.submit();                // değerler veya odaklanacak ilk hatalı alan
-form.finish(saved);           // kayıt bitti: başarılı veya başarısız
+// Kullanıcı yazdı.
+// The user typed.
+form.write("email", "ad@");
+// Kullanıcı alandan çıktı.
+// The user left the field.
+form.leave("email");
+// Görünecek hata: invalid_email.
+// The error to show: invalid_email.
+form.error("email");
+// Değerler veya odaklanacak ilk hatalı alan.
+// The values, or the first wrong field to focus.
+form.submit();
+// Kayıt bitti: başarılı veya başarısız.
+// Saving has finished: successfully or not.
+form.finish(saved);
 ```
 
 Örnek, tasarlanan kullanımı gösterir. Adlar korunur; dönüş türlerinin ayrıntısı geliştirirken belirlenir.

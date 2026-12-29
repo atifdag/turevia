@@ -41,7 +41,9 @@ Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sır
 
 ## Belgeler ve dil
 
-- Kod açıklamaları, README ve `doc/devbook` sade Türkçeyle, Türkçe karakterlerle yazılır. Gereksiz teknik terim kullanılmaz.
+- README ve `doc/devbook` sade Türkçeyle, Türkçe karakterlerle yazılır. Gereksiz teknik terim kullanılmaz.
+- Kod açıklamaları iki dillidir: önce sade Türkçesi, hemen alt satırında İngilizcesi yazılır. Birkaç paragraflık açıklamada her paragrafın ve her liste maddesinin İngilizcesi kendi altındadır. İki dil aynı şeyi söyler; biri değişince öteki de aynı commit'te değişir. Kural testleri, betikleri, ayar ve çeviri dosyalarını ve belgelerdeki kod örneklerini de kapsar.
+- Açıklama anlattığı satırın üstünde durur, sonuna eklenmez. Açıklamanın içindeki kod örneği, `# Panics` gibi başlık ve yalnız dosya adı veya kod içeren satır yinelenmez.
 - Koddaki adlar, dosya ve klasör adları İngilizcedir.
 - Kod açıklaması nedeni ve sınırı anlatır, koddan anlaşılanı yinelemez. Tek başına okunur. Kodda hiçbir belgeye, konuşmaya veya iş planına gönderme bulunmaz; yalnız paket tanımı ile kitap örneklerini derleyen araç belge yolunu işi gereği taşır.
 - Depoya kişiye veya bilgisayara ait bilgi girmez: kullanıcı ve bilgisayar adı, yerel yol, e-posta, telefon, cihaz adı. Örnekler uydurmadır; e-posta örneği `example.com` veya `ornek.com` alan adını kullanır.
@@ -62,6 +64,7 @@ Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır. Windows, macOS ve Linu
 
 - Biçim, derleyici uyarıları, testler ve belge üretimi.
 - Kodda belge göndermesi, kanonik belgede iş planı göndermesi bulunmaması.
+- Türkçe kod açıklamasının altında İngilizcesinin bulunması.
 - Üç dilin kitabında aynı sayfaların ve aynı kod örneklerinin bulunması.
 - Giriş paketinin her özelliğinin tek başına ve birlikte derlenmesi.
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.

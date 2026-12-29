@@ -7,6 +7,7 @@ use crate::tooltip::{Tip, tip_view};
 use crate::{IconView, IconViewProps};
 
 /// Yazılı düğme.
+/// Button with a text.
 ///
 /// ```
 /// use leptos::prelude::*;
@@ -30,27 +31,35 @@ use crate::{IconView, IconViewProps};
 #[component]
 pub fn Button(
     /// Yazısı.
+    /// Its text.
     #[prop(into)]
     label: Signal<String>,
     /// Türü.
+    /// Its kind.
     #[prop(optional)]
     kind: ButtonKind,
     /// Yazının başındaki simge.
+    /// The icon at the start of the text.
     #[prop(optional, into)]
     icon: Option<Icon>,
     /// İş sürüyor mu? Sürerken basış yok sayılır, odak düğmede kalır.
+    /// Is work in progress? While it is, a press is ignored and the focus stays on the button.
     #[prop(optional, into)]
     busy: Signal<bool>,
     /// Basılamaz mı?
+    /// Can it not be pressed?
     #[prop(optional, into)]
     disabled: Signal<bool>,
     /// Basınca içinde bulunduğu formu gönderir.
+    /// Pressing it submits the form it is in.
     #[prop(optional)]
     submit: bool,
     /// Ek açıklama; ipucunda görünür, ekran okuyucuda okunur.
+    /// Extra explanation; shown in the tooltip and read by the screen reader.
     #[prop(optional, into)]
     tip: MaybeProp<String>,
     /// Basılınca yapılacak iş.
+    /// What to do when pressed.
     #[prop(optional, into)]
     on_press: Option<Callback<()>>,
 ) -> impl IntoView {
@@ -80,23 +89,30 @@ pub fn Button(
 }
 
 /// Yalnız simge gösteren düğme. Adı ekran okuyucuda okunur ve ipucunda görünür.
+/// Button that shows only an icon. Its name is read by the screen reader and shown in the tooltip.
 #[component]
 pub fn IconButton(
     /// Simgesi.
+    /// Its icon.
     icon: Icon,
     /// Adı.
+    /// Name.
     #[prop(into)]
     label: Signal<String>,
     /// Türü.
+    /// Its kind.
     #[prop(default = ButtonKind::Quiet)]
     kind: ButtonKind,
     /// İş sürüyor mu? Sürerken basış yok sayılır, odak düğmede kalır.
+    /// Is work in progress? While it is, a press is ignored and the focus stays on the button.
     #[prop(optional, into)]
     busy: Signal<bool>,
     /// Basılamaz mı?
+    /// Can it not be pressed?
     #[prop(optional, into)]
     disabled: Signal<bool>,
     /// Basılınca yapılacak iş.
+    /// What to do when pressed.
     #[prop(into)]
     on_press: Callback<()>,
 ) -> impl IntoView {
@@ -131,6 +147,7 @@ fn press(event: &MouseEvent, busy: Signal<bool>, on_press: Option<Callback<()>>)
 }
 
 /// Simgenin yeri; iş sürerken dönen simge olur.
+/// The place of the icon; while work is in progress it becomes a spinning icon.
 #[component]
 fn Front(icon: Option<Icon>, busy: Signal<bool>) -> impl IntoView {
     move || {

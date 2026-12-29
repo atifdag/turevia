@@ -4,6 +4,7 @@ import Turevia
 @main
 struct GalleryApp: App {
     // Kullanıcı seçene kadar telefonun dili kullanılır.
+    // The phone's language is used until the user chooses one.
     @State private var language: String?
     @State private var theme = TureviaTheme.turevia
     @State private var look = TureviaLook.system

@@ -1,7 +1,10 @@
 //! Turevia arayüzünün görünümü: temalar, renkler, ölçüler ve simgeler.
+//! The look of the Turevia interface: themes, colors, sizes and icons.
 //!
 //! Parçalar renk değeri değil, rengin görevini kullanır. Aynı tanımdan web, Android ve iPhone
 //! karşılıkları üretilir.
+//! Parts use the role of a color, not its value. The web, Android and iPhone versions are generated
+//! from the same definition.
 //!
 //! ```
 //! use turevia_theme::{Color, Theme};

@@ -1,11 +1,17 @@
 """Temaların yazı tiplerini açık lisanslı kaynaklardan üretir.
+Builds the fonts of the themes from openly licensed sources.
 
 Her aile bir Latin ve bir Arapça kaynaktan birleşir. Rakamlar eşit genişliğe getirilir; alt alta
 yazılan tutarlar hizalı durur. Gereken bir harf eksikse dosya yazılmaz. Kaynaklar tek bir
 sürüme sabittir; aynı betik hep aynı dosyaları üretir.
+Each family joins one Latin and one Arabic source. Digits get equal width, so amounts written under
+each other line up. If a needed letter is missing the file is not written. The sources are pinned to
+one version; the same script always builds the same files.
 
 Gerekenler: Python ile fonttools ve brotli paketleri
+Needed:     Python with the fonttools and brotli packages
 Kullanım:   python tools/fonts/build.py <kaynakların indirileceği klasör>
+Usage:      python tools/fonts/build.py <folder to download the sources into>
 """
 
 import sys
@@ -26,21 +32,26 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 GOOGLE = "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/"
 # Noto'nun bu sürümü Apache lisanslıdır; sonrakilerin lisansı Heros ile aynı dosyada birleşemez.
+# This version of Noto has the Apache license; the license of later ones cannot be combined with
+# Heros in one file.
 KUFI = "https://raw.githubusercontent.com/notofonts/noto-fonts/v2015-06-30/unhinted/NotoKufiArabic-"
 HEROS = "https://mirrors.ctan.org/fonts/tex-gyre/opentype/texgyreheros-"
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "src/turevia-fonts/fonts"
 VERSION = "1.000"
 # Dosyaya yazılan sabit saat; üretildiği an dosyayı değiştirmez.
+# The fixed time written into the file; the moment of building does not change the file.
 CLOCK = 3_800_000_000
 EM = 2000
 # Bütün ailelerde aynıdır; tema değişince satırlar kaymaz.
+# It is the same in all families; lines do not shift when the theme changes.
 ASCENT, DESCENT = round(0.96 * EM), round(0.30 * EM)
 
 
 
 class Source(NamedTuple):
-    """Bir kaynağın normal ve vurgulu hâli. Tek dosyada bütün kalınlıklar varsa ikisi aynıdır."""
+    """Bir kaynağın normal ve vurgulu hâli. Tek dosyada bütün kalınlıklar varsa ikisi aynıdır.
+    The regular and emphasized files of a source. Both are the same if one file has all weights."""
 
     regular: str
     strong: str
@@ -52,6 +63,7 @@ def variable(path: str, weight: int = 600) -> Source:
 
 
 # Heros'un yarı kalını yoktur; vurgu, tasarımcısının çizdiği kalınla yazılır.
+# Heros has no semibold; emphasis is written with the bold its designer drew.
 SANS = "Turevia Sans"
 FAMILIES = {
     SANS: (
@@ -121,7 +133,8 @@ def download(folder: Path, url: str) -> Path:
 
 
 def substitutions(font: TTFont, tag: str) -> dict[str, str]:
-    """Bir yazım kuralının bire bir harf değişimleri."""
+    """Bir yazım kuralının bire bir harf değişimleri.
+    The one-to-one letter replacements of a writing rule."""
     found = {}
     if "GSUB" in font:
         table = font["GSUB"].table
@@ -134,7 +147,8 @@ def substitutions(font: TTFont, tag: str) -> dict[str, str]:
 
 
 def load(file: Path, weight: int, codes: list[int], rules: list[str]) -> TTFont:
-    """Kaynağın istenen kalınlıktaki, yalnız verilen karakterleri taşıyan hâli."""
+    """Kaynağın istenen kalınlıktaki, yalnız verilen karakterleri taşıyan hâli.
+    The source at the wanted weight, with only the given characters."""
     font = TTFont(file)
     if "fvar" in font:
         axes = {axis.axisTag: axis.defaultValue for axis in font["fvar"].axes}
@@ -159,7 +173,8 @@ def load(file: Path, weight: int, codes: list[int], rules: list[str]) -> TTFont:
 
 
 def to_truetype(font: TTFont) -> None:
-    """Üçüncü dereceden eğrili çizimleri TTF'in eğrilerine çevirir."""
+    """Üçüncü dereceden eğrili çizimleri TTF'in eğrilerine çevirir.
+    Turns drawings with cubic curves into the curves of TTF."""
     drawings, order = font.getGlyphSet(), font.getGlyphOrder()
     table = newTable("glyf")
     table.glyphOrder, table.glyphs = order, {}
@@ -185,7 +200,8 @@ def to_truetype(font: TTFont) -> None:
 
 
 def add_lira(font: TTFont, bold: bool) -> None:
-    """₺ işaretini rakamların genişliğinde ve yüksekliğinde çizer."""
+    """₺ işaretini rakamların genişliğinde ve yüksekliğinde çizer.
+    Draws the ₺ sign with the width and height of the digits."""
     cmap, order = font.getBestCmap(), font.getGlyphOrder()
     zero = font["glyf"][cmap[ord("0")]]
     width, height = font["hmtx"][cmap[ord("0")]][0], zero.yMax
@@ -196,6 +212,7 @@ def add_lira(font: TTFont, bold: bool) -> None:
 
     pen = TTGlyphPen(None)
     # Dik gövde ve sağa, yukarı kıvrılan alt kol.
+    # The upright stem and the lower arm that curves right and up.
     pen.moveTo((left, height))
     pen.lineTo((left + stem, height))
     pen.lineTo((left + stem, bar))
@@ -212,7 +229,9 @@ def add_lira(font: TTFont, bold: bool) -> None:
         pen.closePath()
     glyph = pen.glyph()
     glyph.coordinates.toInt()
-    glyph.flags[0] |= 0x40  # parçalar üst üste biner
+    # Parçalar üst üste biner.
+    # The parts overlap.
+    glyph.flags[0] |= 0x40
 
     name = "uni20BA"
     font.setGlyphOrder([*order, name])
@@ -226,7 +245,8 @@ def add_lira(font: TTFont, bold: bool) -> None:
 
 
 def level_digits(font: TTFont) -> None:
-    """Genişliği farklı rakamları en genişinin genişliğinde ortalar."""
+    """Genişliği farklı rakamları en genişinin genişliğinde ortalar.
+    Centers digits of different width in the width of the widest."""
     cmap, metrics, glyphs = font.getBestCmap(), font["hmtx"], font["glyf"]
     for digits in DIGITS:
         names = {cmap[ord(digit)] for digit in digits if ord(digit) in cmap}
@@ -254,7 +274,8 @@ def merge(parts: list[TTFont]) -> TTFont:
 
 
 def describe(font: TTFont, name: str, style: str, notice: str) -> None:
-    """Aile adını, kalınlığı, lisansı ve satır yüksekliğini yazar."""
+    """Aile adını, kalınlığı, lisansı ve satır yüksekliğini yazar.
+    Writes the family name, the weight, the license and the line height."""
     regular = style == "Regular"
     license_name = "GUST Font License (LPPL 1.3c) and Apache License 2.0" if name == SANS else "SIL Open Font License 1.1"
     texts = {
@@ -302,7 +323,8 @@ def check(font: TTFont) -> list[str]:
 
 
 def build(folder: Path, name: str, style: str, notice: str) -> list[str]:
-    """Bir ailenin tek kalınlığını yazar; eksiği varsa yazmadan söyler."""
+    """Bir ailenin tek kalınlığını yazar; eksiği varsa yazmadan söyler.
+    Writes one weight of a family; if something is missing it says so and writes nothing."""
     regular = style == "Regular"
     parts, have = [], set()
     for source, codes, rules in zip(
@@ -328,7 +350,8 @@ def build(folder: Path, name: str, style: str, notice: str) -> list[str]:
 
 
 def write_license(folder: Path, name: str) -> str:
-    """Ailenin lisans dosyasını yazar, yazı tipine konacak telif satırını döndürür."""
+    """Ailenin lisans dosyasını yazar, yazı tipine konacak telif satırını döndürür.
+    Writes the license file of the family and returns the copyright line to put into the font."""
 
     def read(url: str) -> str:
         return download(folder, url).read_text(encoding="utf-8").replace("\r\n", "\n")

@@ -45,7 +45,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** Parçaların dokunma, klavye ve ekran okuyucuyla davranışı. */
+/**
+ * Parçaların dokunma, klavye ve ekran okuyucuyla davranışı.
+ * How the parts behave with touch, a keyboard and a screen reader.
+ */
 @OptIn(ExperimentalTestApi::class)
 class BasicsTest {
     @get:Rule
@@ -180,6 +183,7 @@ class BasicsTest {
         }
         val button = screen.onNodeWithText("Bütün değişiklikleri şimdi kaydet")
         // Genişlik tam piksele yuvarlanır.
+        // The width is rounded to whole pixels.
         val edge = 221.dp
         assertTrue(button.getUnclippedBoundsInRoot().right <= edge)
         button.assertHeightIsAtLeast(72.dp)
