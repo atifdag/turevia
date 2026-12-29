@@ -1,3 +1,6 @@
+use std::fmt;
+use std::sync::Arc;
+
 use leptos::leptos_dom::helpers::{TimeoutHandle, set_timeout_with_handle};
 use leptos::prelude::*;
 use leptos::reactive::send_wrapper_ext::SendOption;
@@ -22,7 +25,18 @@ use crate::{Button, IconButton, IconView, text};
 pub struct Notice {
     tone: Tone,
     text: String,
-    action: Option<(String, Callback<()>)>,
+    action: Option<(String, Run)>,
+}
+
+/// Düğmenin işi. Bildirimi açan bölüm ekrandan kalksa da çalışır.
+/// The work of the button. It runs even if the part that opened the notice has left the screen.
+#[derive(Clone)]
+struct Run(Arc<dyn Fn() + Send + Sync>);
+
+impl fmt::Debug for Run {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Run")
+    }
 }
 
 impl Notice {
@@ -59,7 +73,7 @@ impl Notice {
         label: impl Into<String>,
         run: impl Fn() + Send + Sync + 'static,
     ) -> Self {
-        self.action = Some((label.into(), Callback::new(move |()| run())));
+        self.action = Some((label.into(), Run(Arc::new(run))));
         self
     }
 }
@@ -226,7 +240,7 @@ fn one_notice(notice: Notice, notices: Notices, id: u64, close: Callback<u64>) -
                             kind=ButtonKind::Quiet
                             on_press=move || {
                                 close.run(id);
-                                run.run(());
+                                (run.0)();
                             }
                         />
                     }

@@ -23,7 +23,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `turevia-desktop`: Iced ile aynı parçalar; Tab ile gezinme, ekran okuyucu bağı, yazı boyutu ve hareket ayarları, Windows 11 ve macOS'te cam zemin.
 - Android: Jetpack Compose ile aynı parçalar. Kurallar, hazır sözler ve uygulamanın çeviri dosyaları `turevia-mobile` köprüsüyle Rust'tan gelir; `tools/phone` Kotlin kodunu, temaları ve kitaplığı tek komutla hazırlar.
 - Arayüz, uygulama dil vermezse işletim sisteminin veya tarayıcının dilinde açılır; o dil hazır değilse İngilizce kullanılır.
-- `examples/gallery`: örnek uygulamanın web, masaüstü ve Android sürümleri.
+- `examples/gallery`: örnek uygulamanın web, masaüstü ve Android sürümleri. Web sürümünde profil sayfası ile müşteri, aday, fırsat, görüşme ve kampanya ekranları da bulunur.
 - `turevia`: her paketi kendi adındaki özellikle açan giriş paketi.
 - `cargo xtask demo web|desktop|android|ios`: örnek uygulamayı tek komutla derleyip çalıştırır.
 - `cargo xtask book`: üç dildeki kullanım kitabını mdBook ile derler; içindekiler, arama ve sağdan sola Arapça ile tarayıcıda açar.

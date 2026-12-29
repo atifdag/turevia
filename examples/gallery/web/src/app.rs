@@ -12,7 +12,8 @@ use turevia::web::{
 };
 
 use crate::{
-    board, charts, data, documents, frame, loads, office, outside, parts, prices, sample, work,
+    board, charts, crm, data, documents, frame, loads, office, outside, parts, prices, profile,
+    sample, tasks, work,
 };
 
 /// Uygulamanın sayfaları; ilki adres boşken açılır.
@@ -49,6 +50,24 @@ pub enum Page {
     /// Notlar.
     /// Notes.
     Notes,
+    /// Profil.
+    /// The profile.
+    Profile,
+    /// Müşteriler, siparişleri ve özeti.
+    /// The customers, their orders and the summary.
+    Clients,
+    /// Müşteri adayları.
+    /// The leads.
+    Leads,
+    /// Fırsatlar.
+    /// The deals.
+    Deals,
+    /// Müşteri görüşmeleri.
+    /// The meetings with customers.
+    Meetings,
+    /// Kampanyalar.
+    /// The campaigns.
+    Campaigns,
     /// Ayarlar.
     /// Settings.
     Settings,
@@ -70,7 +89,7 @@ pub enum Page {
 }
 
 impl Page {
-    const ALL: [Self; 16] = [
+    const ALL: [Self; 22] = [
         Self::Overview,
         Self::Parts,
         Self::Form,
@@ -81,6 +100,12 @@ impl Page {
         Self::Chat,
         Self::Mail,
         Self::Notes,
+        Self::Profile,
+        Self::Clients,
+        Self::Leads,
+        Self::Deals,
+        Self::Meetings,
+        Self::Campaigns,
         Self::Settings,
         Self::Welcome,
         Self::SignIn,
@@ -101,6 +126,12 @@ impl Page {
             Self::Chat => "chat",
             Self::Mail => "mail",
             Self::Notes => "notes",
+            Self::Profile => "profile",
+            Self::Clients => "clients",
+            Self::Leads => "leads",
+            Self::Deals => "deals",
+            Self::Meetings => "meetings",
+            Self::Campaigns => "campaigns",
             Self::Settings => "settings",
             Self::Welcome => "welcome",
             Self::SignIn => "sign-in",
@@ -129,6 +160,12 @@ impl Page {
             Self::Chat => texts.chat,
             Self::Mail => texts.mail,
             Self::Notes => words.notes,
+            Self::Profile => texts.profile,
+            Self::Clients => texts.customers,
+            Self::Leads => texts.leads,
+            Self::Deals => texts.deals,
+            Self::Meetings => texts.meetings,
+            Self::Campaigns => texts.campaigns,
             Self::Settings => words.settings,
             Self::Welcome => texts.welcome,
             Self::SignIn => words.sign_in,
@@ -232,11 +269,19 @@ pub fn App(
             Page::Chat,
             Page::Mail,
             Page::Notes,
+            Page::Profile,
             Page::Welcome,
             Page::SignIn,
             Page::SignUp,
             Page::Reset,
             Page::Splash,
+        ];
+        let relations = [
+            Page::Clients,
+            Page::Leads,
+            Page::Deals,
+            Page::Meetings,
+            Page::Campaigns,
         ];
         let mut items = places(&[Page::Overview]);
         items.push(NavItem::section(
@@ -245,12 +290,14 @@ pub fn App(
             places(&parts),
         ));
         items.push(NavItem::section("screens", texts.screens, places(&screens)));
+        items.push(NavItem::section("crm", texts.crm, places(&relations)));
         items
     });
     let pinned = Signal::derive(move || places(&[Page::Settings]));
     let icon = |id: String| match id.as_str() {
         "components" => Icon::Columns,
         "screens" => Icon::File,
+        "crm" => Icon::User,
         id => Page::read(id.trim_start_matches('?')).icon(),
     };
     let commands = Signal::derive(move || {
@@ -271,9 +318,12 @@ pub fn App(
     let locale = use_locale();
     let person = Signal::derive(move || {
         let words = Words::of(&locale.get());
+        let texts = GalleryTexts::of(&locale.get());
+        let profile = move || go.run(Page::Profile);
         let settings = move || go.run(Page::Settings);
         let out = move || go.run(Page::SignIn);
         vec![
+            MenuItem::new(texts.profile, profile).icon(Icon::User),
             MenuItem::new(words.settings, settings).icon(Icon::Settings),
             MenuItem::new(words.sign_out, out).separated(),
         ]
@@ -284,7 +334,7 @@ pub fn App(
             <MenuButton
                 label="Ada Brook"
                 items=person
-                face=|| view! { <Avatar name="Ada Brook" /> }
+                face=|| view! { <Avatar name="Ada Brook" picture=tasks::person("Ada Brook").picture.unwrap_or_default() /> }
             />
         }
     };
@@ -338,6 +388,48 @@ pub fn App(
         Page::Chat => view! { <office::Chats /> }.into_any(),
         Page::Mail => view! { <office::Mails /> }.into_any(),
         Page::Notes => view! { <office::Notes /> }.into_any(),
+        Page::Profile => view! { <profile::Profile go /> }.into_any(),
+        Page::Clients => tabbed(
+            "clients",
+            |t| t.customers,
+            vec![
+                (|t| t.customers, view! { <data::Customers /> }.into_any()),
+                (|t| t.order_list, view! { <crm::Orders /> }.into_any()),
+                (|t| t.crm_summary, view! { <crm::Summary /> }.into_any()),
+            ],
+        ),
+        Page::Leads => view! { <crm::Leads /> }.into_any(),
+        Page::Deals => {
+            let board = crm::deal_board();
+            tabbed(
+                "deals",
+                |t| t.deals,
+                vec![
+                    (|t| t.cards, view! { <crm::DealCards board /> }.into_any()),
+                    (|t| t.list, view! { <crm::DealList board /> }.into_any()),
+                    (
+                        |t| t.crm_summary,
+                        view! { <crm::DealSummary board /> }.into_any(),
+                    ),
+                ],
+            )
+        }
+        Page::Meetings => tabbed(
+            "meetings",
+            |t| t.meetings,
+            vec![
+                (|t| t.calendar, view! { <crm::Meetings /> }.into_any()),
+                (|t| t.past, view! { <crm::Past /> }.into_any()),
+            ],
+        ),
+        Page::Campaigns => tabbed(
+            "campaigns",
+            |t| t.campaigns,
+            vec![
+                (|t| t.list, view! { <crm::CampaignList /> }.into_any()),
+                (|t| t.results, view! { <crm::Results /> }.into_any()),
+            ],
+        ),
         Page::Settings => view! { <Settings choices change /> }.into_any(),
         _ => tabbed(
             "overview",

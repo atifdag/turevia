@@ -81,9 +81,11 @@ macro_rules! texts {
             const fn read(file: &'static str, extra: &str) -> Self {
                 const COUNT: usize = [$(stringify!($key)),+].len();
                 let entries = $crate::read_texts::<COUNT>(file, extra);
+                let mut next = 0;
                 Self {
                     $($key: $crate::find_text(
                         &entries,
+                        &mut next,
                         stringify!($key),
                         concat!("çeviri dosyasında `", stringify!($key), "` yazısı yok veya boş"),
                     ),)+
@@ -102,8 +104,9 @@ macro_rules! texts {
                     "dosyada fazla veya yinelenen yazı var",
                 );
                 $crate::check_known(&entries, KEYS);
+                let mut next = 0;
                 Self {
-                    $($key: $crate::text_or(&entries, stringify!($key), self.$key),)+
+                    $($key: $crate::text_or(&entries, &mut next, stringify!($key), self.$key),)+
                 }
             }
 
@@ -121,10 +124,14 @@ macro_rules! texts {
         impl $crate::Texts for $name {
             const ALL: &'static [(&'static str, Self)] = &[$((
                 $id,
-                Self::read(
-                    include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/", $file)),
-                    concat!($file, " dosyasında fazla veya yinelenen yazı var"),
-                ),
+                // Her dil ayrı hesaplanır; derleyici uzun süren tek bir hesabı durdurur.
+                // Every language is computed separately; the compiler stops one long computation.
+                const {
+                    Self::read(
+                        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/", $file)),
+                        concat!($file, " dosyasında fazla veya yinelenen yazı var"),
+                    )
+                },
             )),+];
 
             fn own() -> &'static std::sync::RwLock<&'static [(&'static str, Self)]> {
@@ -167,8 +174,13 @@ pub const fn read_texts<const N: usize>(file: &'static str, extra: &str) -> [Ent
 /// For `texts!`: the text of the key. If it is missing, the build stops with `missing`.
 #[doc(hidden)]
 #[must_use]
-pub const fn find_text(entries: &[Entry], key: &str, missing: &str) -> &'static str {
-    match lookup(entries, key) {
+pub const fn find_text(
+    entries: &[Entry],
+    next: &mut usize,
+    key: &str,
+    missing: &str,
+) -> &'static str {
+    match lookup(entries, next, key) {
         Some(text) if !text.is_empty() => text,
         _ => panic!("{}", missing),
     }
@@ -178,8 +190,13 @@ pub const fn find_text(entries: &[Entry], key: &str, missing: &str) -> &'static 
 /// For `with`: the text of the key, or the old one if the file does not have it.
 #[doc(hidden)]
 #[must_use]
-pub const fn text_or(entries: &[Entry], key: &str, old: &'static str) -> &'static str {
-    match lookup(entries, key) {
+pub const fn text_or(
+    entries: &[Entry],
+    next: &mut usize,
+    key: &str,
+    old: &'static str,
+) -> &'static str {
+    match lookup(entries, next, key) {
         Some(text) if !text.is_empty() => text,
         _ => old,
     }
@@ -202,13 +219,19 @@ pub const fn check_known(entries: &[Entry], keys: &[&str]) {
     }
 }
 
-const fn lookup(entries: &[Entry], key: &str) -> Option<&'static str> {
-    let mut at = 0;
-    while at < entries.len() {
+/// Aramaya son bulunandan sonraki yazıdan başlar: dosya alanların sırasındaysa her yazı ilk bakışta
+/// bulunur.
+/// Starts looking at the text after the one found last: if the file is in the order of the fields,
+/// every text is found at the first look.
+const fn lookup(entries: &[Entry], next: &mut usize, key: &str) -> Option<&'static str> {
+    let mut looked = 0;
+    while looked < entries.len() {
+        let at = (*next + looked) % entries.len();
         if same(entries[at].0, key) {
+            *next = at + 1;
             return Some(entries[at].1);
         }
-        at += 1;
+        looked += 1;
     }
     None
 }
@@ -327,9 +350,19 @@ mod tests {
 
     #[test]
     fn texts_are_read_whatever_the_line_ending() {
-        assert_eq!(find_text(&ENTRIES, "save", ""), "Kaydet");
-        assert_eq!(find_text(&ENTRIES, "rate", ""), "1 = 100");
-        assert_eq!(find_text(&ENTRIES, "last", ""), "Son");
+        assert_eq!(find_text(&ENTRIES, &mut 0, "save", ""), "Kaydet");
+        assert_eq!(find_text(&ENTRIES, &mut 0, "rate", ""), "1 = 100");
+        assert_eq!(find_text(&ENTRIES, &mut 0, "last", ""), "Son");
+    }
+
+    #[test]
+    fn a_text_is_found_whatever_the_order() {
+        let mut next = 0;
+        let mut find = |key| find_text(&ENTRIES, &mut next, key, "");
+        assert_eq!(
+            [find("last"), find("rate"), find("save")],
+            ["Son", "1 = 100", "Kaydet"]
+        );
     }
 
     #[test]
@@ -340,7 +373,7 @@ mod tests {
 
     #[test]
     fn numbers_choose_the_form_of_the_language() {
-        let records = find_text(&ENTRIES, "records", "");
+        let records = find_text(&ENTRIES, &mut 0, "records", "");
         let count = |count| {
             fill(
                 records,
@@ -373,7 +406,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "boş yazı")]
     fn an_empty_text_is_missing() {
-        let _ = find_text(&ENTRIES, "empty", "boş yazı");
+        let _ = find_text(&ENTRIES, &mut 0, "empty", "boş yazı");
     }
 
     #[test]

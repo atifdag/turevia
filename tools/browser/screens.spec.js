@@ -142,6 +142,44 @@ test.describe("işler", () => {
   });
 });
 
+test("profilde takip, beğeni, yorum ve gönderi çalışır", async ({ page }) => {
+  await at(page, "profile");
+  const main = page.getByRole("main");
+  await main.getByRole("button", { name: "Takip et" }).press("Enter");
+  await expect(main.getByRole("button", { name: "Takipten çık" })).toBeFocused();
+  await expect(main.locator("dl", { hasText: "Takipçi" })).toContainText("1.241");
+  const post = main.getByRole("article").first();
+  await post.getByRole("button", { name: "Beğen (12)" }).press("Enter");
+  await expect(post.getByRole("button", { name: "Beğendiniz (13)" })).toBeFocused();
+  await post.getByRole("textbox", { name: "Yorum yazın" }).fill("Ben de varım.");
+  await post.getByRole("button", { name: "Gönder" }).click();
+  await expect(post.getByRole("listitem").last()).toContainText("Ben de varım.");
+  await main.getByRole("textbox", { name: "Bir şey paylaşın" }).fill("Yeni yıl kutlu olsun.");
+  await main.getByRole("button", { name: "Paylaş" }).first().click();
+  await expect(main.getByRole("article")).toHaveCount(3);
+  await expect(main.getByRole("article").first()).toContainText("Yeni yıl kutlu olsun.");
+});
+
+test("adayın durumu değişir ve bildirimden geri alınır", async ({ page }) => {
+  await at(page, "leads");
+  const row = page.getByRole("row", { name: /Bora Tunç/ });
+  await row.getByRole("button", { name: /Müşteri oldu/ }).click();
+  await expect(row).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "Müşteri olan (3)" })).toBeAttached();
+  await page.locator(".tv-notice").getByRole("button", { name: "Geri al" }).click();
+  await expect(row).toHaveCount(1);
+});
+
+test("taşınan fırsat listede ve özette de değişir", async ({ page }) => {
+  await at(page, "deals");
+  await page.getByRole("button", { name: "Yıllık bakım", exact: true }).focus();
+  await page.keyboard.press("ControlOrMeta+ArrowRight");
+  await tab(page, "Liste");
+  await expect(page.getByRole("row", { name: /Yıllık bakım/ })).toContainText("Kazanıldı");
+  await tab(page, "Özet");
+  await expect(page.getByText("₺293.000,00")).toBeVisible();
+});
+
 test.describe("sohbet", () => {
   const row = (page, name) => page.locator(".tv-inbox-row", { hasText: name });
 
