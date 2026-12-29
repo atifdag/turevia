@@ -12,14 +12,17 @@ Aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ort
 
 ## Çözüm seçmek
 
-Seçenekler şu sırayla karşılaştırılır. Alt sıradaki kazanç, üst sıradaki eksiği kapatmaz.
+Önce kullananın göreceği sonuç ve işin hangi koşullarda kabul edileceği yazılır. Sonra bütün seçenekler, eldeki çözüm de dahil, aynı koşullarda ve şu sırayla karşılaştırılır. Üst sıradaki koşulu bozan seçenek elenir; alt sıradaki kazanç onu kurtarmaz.
 
-1. **Doğruluk ve güvenlik:** Beklenen sonucu verir, kişisel bilgiyi ve kullanıcının yazdığını korur.
-2. **Sadelik:** Projenin öteki parçalarına benzer; okuması, sınaması ve değiştirmesi en kolay olandır.
-3. **Hız:** Fark, gerçekçi koşulda ölçülür. Ölçülmemiş hız gerekçe sayılmaz.
-4. **Güncellik:** Bakımı süren ve kararlı yöntem seçilir.
+1. **Doğruluk ve güvenlik:** Beklenen sonucu verdiği sınanarak görülür. Kişisel bilgiyi ve kullanıcının yazdığını korur, her platformda ve üç dilde aynı sonucu verir. Klavyeyle ve ekran okuyucuyla kullanılabilmek ile işin zorunlu süre ve bellek sınırı da bu sıradadır.
+2. **Tutarlılık ve sadelik:** Sözleşmelere uyar ve benzer işin depodaki çözümüne benzer. Kalanlar içinde okuması, sınaması ve değiştirmesi en kolay olan seçilir. Aynı işi yapan iki yol, yalnız geçiş dönemi gibi somut bir gerekçeyle yan yana durur.
+3. **Hız:** Zorunlu sınırın ötesindeki kazançtır. Gerçekçi veriyle ve cihazda, değişiklikten önce ve sonra aynı koşulda ölçülür. Ölçülmemiş hız gerekçe olmaz; ölçümden ölçüme değişen kadar küçük fark üstünlük sayılmaz.
+4. **Güncellik:** Kararlı ve bakımı süren yöntem yeğlenir. Yalnız yeni olduğu için yöntem değiştirilmez; sağlayacağı somut yarar, geçişin ve bakımın yüküyle karşılaştırılır.
 
-Örneğin sayı alanı `12.5` yazısını hızlıca başka bir değere çevirmez; doğru okuyamıyorsa reddeder.
+İki örnek:
+
+- Sayı alanı `12.5` yazısını hızlıca başka bir değere çevirmez; doğru okuyamıyorsa reddeder.
+- Binlerce seçenekli aranan liste yazarken takılmamalıdır. Bütün satırları birden çizen çözüm yavaş, ilk satırlardan sonrasını göstermeyen çözüm eksiktir; ikisi de elenir. Satırlar kaydıkça çizilir; hem hızı hem son seçeneğe ulaşıldığı sınanır.
 
 ## İşi yürütmek
 
