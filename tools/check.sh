@@ -48,6 +48,16 @@ comments() {
         echo "$mentions" >&2
         exit 1
     fi
+    echo "> emoji"
+    # Emojiler baytlarıyla aranır; böylece arama her sistemde ve dilde aynı çalışır.
+    # Emoji are searched by their bytes, so the search works the same on every system and language.
+    emoji="$(printf '\360\237|\342[\230-\236]|\357\270\217')"
+    # shellcheck disable=SC2046
+    if mentions="$(LC_ALL=C grep -InE "$emoji" $(git ls-files -co --exclude-standard))"; then
+        echo "Emoji kullanılmaz:" >&2
+        echo "$mentions" >&2
+        exit 1
+    fi
     echo "> kanonik belgelerde iş planı göndermesi"
     if mentions="$(grep -rnE 'PLAN|doc/plans|\(plans/|/plans/' README.md CONTRIBUTING.md SECURITY.md doc/devbook doc/userbook)"; then
         echo "Kanonik belge iş planına gönderme yapamaz:" >&2
