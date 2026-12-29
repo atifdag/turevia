@@ -33,7 +33,9 @@ On the web, add the text returned by `css` to the style of your page. The first 
 
 `data-look` is `system`, `light` or `dark`. Without it, the system's choice is used. In your own styles, use colours by their role: `var(--tv-surface)`, `var(--tv-text)`, `var(--tv-accent)`.
 
-A photo can also cover the ground of a web page. Add the text of `output::picture` after that of `css`; it works out from the colors of the theme how much to lighten and darken the photo so that text over it can be read. The ready photo of Spring is in `SPRING_PICTURE`; serve it at the address you give:
+The scene of the theme stands at the bottom of the navigation menu. Put your own SVG text in `scene`; give `None` for a plain menu.
+
+A photo can also cover the ground of a web page that has no menu. Add the text of `output::picture` after that of `css`; it works out from the colors of the theme how much to lighten and darken the photo so that text over it can be read. The ready photo of Spring is in `SPRING_PICTURE`; serve it at the address you give:
 
 ```rust
 use turevia::theme::{SPRING_PICTURE, Theme, output};

@@ -249,7 +249,7 @@ fn EmptyBasket() -> impl IntoView {
 | `Loading` | A short wait. It is not seen for work shorter than 0.3 seconds. |
 | `Skeleton` | A list loads for the first time. |
 | `EmptyState` | There is nothing to show. Put the button of what can be done inside. |
-| `Badge` | The state of a record: “Paid”, “Draft”. |
+| `Badge` | The state of a record: “Paid”, “Draft”. Give `active` for a record in use; the badge is filled with the accent color of the theme. |
 | `CountBadge` | The number or dot at the corner of an item. Give its full name with `label`: “3 unread messages”. |
 
 ## Layout

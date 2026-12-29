@@ -33,7 +33,9 @@ Web'de `css` işlevinin verdiği metni sayfanın stiline ekleyin. İlk yazdığ�
 
 `data-look` değeri `system`, `light` veya `dark` olur. Yazılmazsa sistemin seçimi kullanılır. Kendi stilinizde renkleri görev adıyla kullanın: `var(--tv-surface)`, `var(--tv-text)`, `var(--tv-accent)`.
 
-Web sayfasının zeminini fotoğraf da kaplayabilir. `output::picture` metnini `css` metninden sonra ekleyin; fotoğrafın üstündeki yazının okunması için gereken aydınlatma ve karartmayı temanın renklerinden hesaplar. Bahar'ın hazır fotoğrafı `SPRING_PICTURE` içindedir, onu verdiğiniz adreste sunun:
+Gezinme menüsünün altında temanın manzarası durur. `scene` alanına kendi SVG metninizi yazın; `None` verirseniz menünün zemini düz olur.
+
+Menüsü olmayan web sayfasının zeminini fotoğraf da kaplayabilir. `output::picture` metnini `css` metninden sonra ekleyin; fotoğrafın üstündeki yazının okunması için gereken aydınlatma ve karartmayı temanın renklerinden hesaplar. Bahar'ın hazır fotoğrafı `SPRING_PICTURE` içindedir, onu verdiğiniz adreste sunun:
 
 ```rust
 use turevia::theme::{SPRING_PICTURE, Theme, output};

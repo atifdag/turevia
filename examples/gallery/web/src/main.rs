@@ -24,13 +24,14 @@ use gallery_common::Choices;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
 use turevia::fonts;
-use turevia::theme::Theme;
+use turevia::theme::{Theme, output::picture};
 use turevia::web::{ThemeRoot, style};
 
 use crate::app::{App, Page};
 
 const STYLE: &str = "
 :where(.stack) :where(h2, h3) { margin: 0; font-weight: 600; font-size: 1rem; }
+:where(.tv-card) :where(h2, h3) { color: var(--tv-accent); }
 .plain { margin: 0; }
 .target { display: grid; place-items: center; min-block-size: 10rem; border: 1px dashed var(--tv-control); border-radius: var(--tv-panel-radius); }
 .link { padding: .25rem; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
@@ -41,6 +42,112 @@ const STYLE: &str = "
 .stack { display: grid; gap: calc(var(--tv-gap) * 2); }
 .stack { grid-template-columns: minmax(0, 1fr); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-gap); }
+.client-workspace > .tv-tab-set > .tv-tab-panel { padding: 0; }
+.client-workspace > .tv-tab-set > .tv-tab-panel > .stack:has(> .tiles) {
+    padding: calc(var(--tv-gap) * 2);
+}
+.customer-sections .tv-tab-panel {
+    padding: 0;
+    container-type: inline-size;
+}
+.customer-sections .tv-table-bar > .tv-primary {
+    min-block-size: max(var(--tv-button), var(--tv-field-size));
+    padding-inline: calc(var(--tv-gap) * 2.5);
+}
+.customer-sections :is(.tv-filters, .tv-table-bar) > .tv-anchor {
+    padding: 3px;
+    border-radius: var(--tv-control-radius);
+}
+.customer-sections :is(.tv-filters, .tv-table-bar) > .tv-anchor > .tv-button {
+    min-block-size: calc(var(--tv-field-size) - 6px);
+    min-inline-size: calc(var(--tv-field-size) - 6px);
+    border-radius: calc(var(--tv-control-radius) - 3px);
+}
+@media screen and (not (forced-colors: active)) {
+    .customer-sections :is(.tv-filters, .tv-table-bar) > .tv-anchor {
+        background: color-mix(in srgb, var(--tv-accent) 8%, var(--tv-surface));
+    }
+    .customer-sections :is(.tv-filters, .tv-table-bar) > .tv-anchor > .tv-button {
+        --ground: transparent;
+        color: color-mix(in srgb, var(--tv-accent) 72%, var(--tv-text));
+        border-color: transparent;
+    }
+    .customer-sections :is(.tv-filters, .tv-table-bar) > .tv-anchor > .tv-button:is(:hover, :focus-visible, [aria-expanded=true]) {
+        color: var(--tv-accent);
+        background: var(--tv-surface);
+        box-shadow: 0 1px 4px light-dark(rgb(0 0 0 / .13), rgb(0 0 0 / .32));
+    }
+    .customer-sections .tv-table-bar > .tv-primary:enabled {
+        box-shadow: 0 1px 2px rgb(0 0 0 / .12),
+                    0 4px 8px -2px color-mix(in srgb, var(--tv-accent) 32%, transparent);
+    }
+    .customer-sections .tv-table-bar > .tv-primary:active { box-shadow: none; }
+}
+.client-workspace :where(#customers, .customer-table, .client-orders) {
+    gap: 0;
+    min-inline-size: 0;
+}
+.client-workspace :where(#customers, .customer-table, .client-orders) > :is(.tv-filters, .tv-data) {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.client-workspace :where(#customers, .customer-table, .client-orders) > .tv-filters {
+    border-block-end: 1px solid var(--tv-line);
+    gap: var(--tv-gap);
+}
+.client-workspace .tv-filters > .tv-box {
+    flex: 1 1 14rem;
+    max-inline-size: 37.5rem;
+}
+@container (min-width: 52rem) {
+    .customer-sections :is(#customers, .customer-table) {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+    }
+    .customer-sections :is(#customers, .customer-table) > :is(.tv-filters, .tv-data) { display: contents; }
+    .customer-sections .tv-filters > .tv-box {
+        min-inline-size: 0;
+        max-inline-size: none;
+        margin-inline-start: calc(var(--tv-gap) * 2);
+        margin-inline-end: calc(var(--tv-gap) * 1.5);
+        margin-block: calc(var(--tv-gap) * 1.5);
+    }
+    .customer-sections .tv-table-bar {
+        grid-area: 1 / 3;
+        padding-inline-start: 0;
+        gap: 0;
+    }
+    .customer-sections .tv-filters > .tv-anchor {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+    .customer-sections .tv-table-bar > .tv-anchor { border-radius: 0; }
+    .customer-sections .tv-table-bar > .tv-anchor:not(:has(+ .tv-anchor)) {
+        border-start-end-radius: var(--tv-control-radius);
+        border-end-end-radius: var(--tv-control-radius);
+    }
+    .customer-sections .tv-table-bar > .tv-anchor::before {
+        content: '';
+        align-self: center;
+        block-size: 1.25rem;
+        inline-size: 1px;
+        margin-inline: -3px 2px;
+        background: color-mix(in srgb, var(--tv-accent) 22%, transparent);
+    }
+    .customer-sections .tv-table-picked { order: 1; }
+    .customer-sections .tv-table-picked:has(span) { margin-inline-start: var(--tv-gap); }
+    .customer-sections .tv-table-bar > .tv-primary { order: 2; margin-inline-start: calc(var(--tv-gap) * 1.5); }
+    .customer-sections .tv-filter-tags {
+        grid-column: 1 / -1;
+        padding: 0 calc(var(--tv-gap) * 2) var(--tv-gap);
+    }
+    .customer-sections .tv-data > :not(.tv-table-bar) { grid-column: 1 / -1; }
+}
+.client-workspace .tv-table thead tr > * {
+    background: var(--tv-field);
+    color: var(--tv-text);
+}
 .muted { margin: 0; color: var(--tv-muted); }
 .work-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(var(--tv-gap) * 1.5); }
 .work-bar > .tv-muted { margin-inline-end: auto; }
@@ -144,7 +251,8 @@ fn Gallery(first: (Page, Choices)) -> impl IntoView {
     });
 
     view! {
-        <style inner_html=fonts::css(&fonts::ALL, "fonts") + &style(&Theme::ALL) + STYLE></style>
+        <style inner_html=fonts::css(&fonts::ALL, "fonts") + &style(&Theme::ALL)
+            + &picture(&Theme::SPRING, "pictures/spring.webp") + STYLE></style>
         <ThemeRoot
             theme=Signal::derive(move || choices.get().theme)
             look=Signal::derive(move || choices.get().look)

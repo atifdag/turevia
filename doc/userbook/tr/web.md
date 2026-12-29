@@ -249,7 +249,7 @@ fn EmptyBasket() -> impl IntoView {
 | `Loading` | Kısa bekleme. 0,3 saniyeden kısa işte görünmez. |
 | `Skeleton` | Liste ilk kez yükleniyor. |
 | `EmptyState` | Gösterilecek kayıt yok. Yapılabilecek işin düğmesini içine koyun. |
-| `Badge` | Kaydın durumu: “Ödendi”, “Taslak”. |
+| `Badge` | Kaydın durumu: “Ödendi”, “Taslak”. Etkin kayıtta `active` verin; rozet temanın ana rengiyle dolar. |
 | `CountBadge` | Bir öğenin köşesindeki sayı veya nokta. `label` ile tam adını verin: “3 okunmamış ileti”. |
 
 ## Yerleşim

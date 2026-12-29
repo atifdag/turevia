@@ -76,7 +76,7 @@ Beş tür vardır: sade, bilgi, başarı, uyarı ve hata. Tür, renkten başka s
 | İlerleme çizgisi | İşin adını ve yüzdesini yazar. Süresi bilinmiyorsa çizgi hareket eder, yüzde yazmaz. |
 | Dönen simge | Yanında yapılan işin adı yazar. 0,3 saniyeden kısa işte görünmez. |
 | Taslak | Gelecek satırların yerini tutar; ekran okuyucu satırları değil yalnız “Yükleniyor” sözünü okur. |
-| Durum rozeti | Durumu bir iki sözcükle yazar. |
+| Durum rozeti | Durumu bir iki sözcükle yazar. Etkin durum ana renkle dolu, sade durum `selected` zeminlidir; bilgi, başarı, uyarı ve hata kendi rengindedir. |
 | Sayı ve nokta rozeti | Öğenin köşesinde durur. Sayı sıfırken görünmez, 99'dan büyükse “99+” yazar. Ekran okuyucu “3 okunmamış ileti” gibi tam adını okur. |
 | Boş liste açıklaması | Ne olmadığını ve ne yapılabileceğini yazar. |
 
@@ -127,7 +127,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Komut paleti | [Arama kurallarına](shell.md#komut-paleti) uyar. Oklar gezer, Enter çalıştırır, Esc kapatır. Her satırda işin bölümü ve kısayolu yazar. |
 | Menü, ikili düğme, sağ tık menüsü | Tuşları [menü davranışına](shell.md#menü) uyar. Sağ tık menüsü basılan yerde, klavyenin menü tuşuyla öğenin üstünde açılır. İkili düğmenin başı asıl işi yapar, sonundaki ok öteki seçenekleri açar. |
 | Sayfa başlığı | Sayfanın tek büyük başlığıdır; sonunda sayfanın düğmeleri durur. |
-| Sekmeler | Uzun sayfayı bölümlere ayırır. Sekmeler hafif dolu bir şeritte durur; açık sekmenin adı ve altındaki çizgi ana renktedir. Tab bir kez durur, sağ ve sol ok komşu sekmeyi açar, Home ve End başa ve sona gider. Sığmayan sekme alt satıra geçer. Bir sekmenin içindeki ikinci sekme satırı daha incedir. |
+| Sekmeler | Uzun sayfayı bölümlere ayırır. Seçili ana sekmenin zemini temanın ana rengidir. Alt sekmeler hafif renkli bir şeritte durur ve açık sekme içerikle birleşir. Tab bir kez durur, sağ ve sol ok komşu sekmeyi açar, Home ve End başa ve sona gider. Sığmayan sekmeler yatay kaydırılır. |
 | Açılıp kapanan bölüm | Başlığına basınca veya Enter ile açılır. |
 | Panel | [Panel davranışına](shell.md#paneller) uyar. Kenarı sürüklenir; odaktayken oklarla yürür, Enter paneli kapatır. Dar ekranda sayfanın altına iner. |
 | Kişi resmi | Resim yoksa adın baş harflerini yazar. |

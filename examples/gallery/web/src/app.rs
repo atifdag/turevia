@@ -389,15 +389,19 @@ pub fn App(
         Page::Mail => view! { <office::Mails /> }.into_any(),
         Page::Notes => view! { <office::Notes /> }.into_any(),
         Page::Profile => view! { <profile::Profile go /> }.into_any(),
-        Page::Clients => tabbed(
-            "clients",
-            |t| t.customers,
-            vec![
-                (|t| t.customers, view! { <data::Customers /> }.into_any()),
-                (|t| t.order_list, view! { <crm::Orders /> }.into_any()),
-                (|t| t.crm_summary, view! { <crm::Summary /> }.into_any()),
-            ],
-        ),
+        Page::Clients => {
+            let orders = view! { <div class="client-orders"><crm::Orders /></div> }.into_any();
+            let tabs = tabbed(
+                "clients",
+                |t| t.customers,
+                vec![
+                    (|t| t.customers, view! { <data::CustomerTabs /> }.into_any()),
+                    (|t| t.order_list, orders),
+                    (|t| t.crm_summary, view! { <crm::Summary /> }.into_any()),
+                ],
+            );
+            view! { <div class="client-workspace">{tabs}</div> }.into_any()
+        }
         Page::Leads => view! { <crm::Leads /> }.into_any(),
         Page::Deals => {
             let board = crm::deal_board();
@@ -588,7 +592,7 @@ type Name = fn(&GalleryTexts) -> &'static str;
 /// ve seçim, sekme değişince kaybolmaz.
 /// A page whose parts are divided into tabs. The other tabs stay hidden on the page; a half-done
 /// change and a selection are not lost when the tab changes.
-fn tabbed(id: &'static str, label: Name, parts: Vec<(Name, AnyView)>) -> AnyView {
+pub(super) fn tabbed(id: &'static str, label: Name, parts: Vec<(Name, AnyView)>) -> AnyView {
     let locale = use_locale();
     let tab = RwSignal::new(0_usize);
     let (names, parts): (Vec<_>, Vec<_>) = parts.into_iter().unzip();
