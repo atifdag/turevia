@@ -15,6 +15,7 @@ pub struct Row<'a, Message> {
     rtl: bool,
     wrap: bool,
     hug: bool,
+    apart: bool,
     spacing: f32,
 }
 
@@ -25,6 +26,7 @@ impl<'a, Message> Row<'a, Message> {
             rtl,
             wrap: false,
             hug: false,
+            apart: false,
             spacing: size::GAP,
         }
     }
@@ -34,6 +36,14 @@ impl<'a, Message> Row<'a, Message> {
     #[must_use]
     pub fn wrap(mut self) -> Self {
         self.wrap = true;
+        self
+    }
+
+    /// Sığmayan öğe alt satıra geçer; son öğe satırın sonunda durur.
+    /// An item that does not fit moves to the next line; the last item stands at the end of the
+    /// line.
+    pub(crate) fn apart(mut self) -> Self {
+        (self.wrap, self.apart) = (true, true);
         self
     }
 
@@ -78,6 +88,12 @@ impl<'a, Message> Row<'a, Message> {
             x += size.width + self.spacing;
         }
         center(&mut nodes[start..], height);
+        if self.apart && room.is_finite() {
+            if let [_, .., last] = &mut nodes[start..] {
+                last.translate_mut(Vector::new(room - (x - self.spacing), 0.0));
+            }
+            width = room;
+        }
         // Aynalanan satırların ortak kenarı, alanın tamamı kullanılınca belli olur.
         // The shared edge of the mirrored lines is known only when the whole width is used.
         if y > 0.0 && room.is_finite() {

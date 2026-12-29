@@ -260,26 +260,13 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
     /// A field of the form with the box that fits its kind, its explanation and its error.
     pub fn field(&self, name: &'static str, label: impl Into<String>) -> FormField<'a, Message> {
         let kind = self.form.field(name).kind();
-        let error = self.form.error(name).map(|error| {
-            let own = self.explain.as_ref().and_then(|explain| explain(error));
-            let ready = || Messages::of(&self.ui.locale).text(&error, &self.ui.locale);
-            own.or_else(ready)
-                .unwrap_or_else(|| error.code.id().to_owned())
-        });
+        let on_event = Rc::clone(&self.on_event);
+        let explain = self.explain.as_ref();
         FormField {
-            ui: self.ui,
             form: self.form,
-            id: Arc::clone(&self.id),
-            on_event: Rc::clone(&self.on_event),
-            name,
-            naming: Naming::new(label)
-                .error(error)
-                .id(field_id(&self.id, name))
-                .locked(self.form.is_sending()),
-            options: Vec::new(),
-            widget: Widget::default(),
-            unit: None,
-            marked: !matches!(kind, Kind::Slider(_)),
+            own: Shape::new(
+                &self.ui, self.form, &self.id, on_event, explain, name, label,
+            ),
             wide: matches!(kind, Kind::LongText(_) | Kind::Files(..) | Kind::Choices(_)),
         }
     }
@@ -382,8 +369,15 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
 /// Formun bir alanı. [`FormView::field`] ile kurulur.
 /// A field of the form. It is made with [`FormView::field`].
 pub struct FormField<'a, Message> {
-    ui: Ui,
     form: &'a Form,
+    own: Shape<'a, Message>,
+    wide: bool,
+}
+
+/// Alanın, formdan ayrı duran bilgileri; formu yalnız çizerken gerekir.
+/// What a field knows apart from the form; the form is needed only while drawing.
+pub(crate) struct Shape<'a, Message> {
+    ui: Ui,
     id: Arc<str>,
     on_event: OnEvent<'a, Message>,
     name: &'static str,
@@ -392,7 +386,6 @@ pub struct FormField<'a, Message> {
     widget: Widget,
     unit: Option<String>,
     marked: bool,
-    wide: bool,
 }
 
 impl<Message> FormField<'_, Message> {
@@ -400,7 +393,7 @@ impl<Message> FormField<'_, Message> {
     /// The explanation below the box.
     #[must_use]
     pub fn help(mut self, text: impl Into<String>) -> Self {
-        self.naming = self.naming.help(text);
+        self.own.naming = self.own.naming.help(text);
         self
     }
 
@@ -408,7 +401,7 @@ impl<Message> FormField<'_, Message> {
     /// The options of a choice field: the short name and the text on the screen.
     #[must_use]
     pub fn options(mut self, options: Options) -> Self {
-        self.options = options;
+        self.own.options = options;
         self
     }
 
@@ -416,7 +409,7 @@ impl<Message> FormField<'_, Message> {
     /// The part of a choice field; if it is not given it is chosen by the kind.
     #[must_use]
     pub fn widget(mut self, widget: Widget) -> Self {
-        self.widget = widget;
+        self.own.widget = widget;
         self
     }
 
@@ -424,7 +417,7 @@ impl<Message> FormField<'_, Message> {
     /// The unit next to the value, for example `%`.
     #[must_use]
     pub fn unit(mut self, unit: impl Into<String>) -> Self {
-        self.unit = Some(unit.into());
+        self.own.unit = Some(unit.into());
         self
     }
 
@@ -432,7 +425,7 @@ impl<Message> FormField<'_, Message> {
     /// If it is not required, should “optional” be written in its label?
     #[must_use]
     pub fn marked(mut self, marked: bool) -> Self {
-        self.marked = marked;
+        self.own.marked = marked;
         self
     }
 
@@ -447,8 +440,53 @@ impl<Message> FormField<'_, Message> {
 }
 
 impl<'a, Message: Clone + 'a> From<FormField<'a, Message>> for Element<'a, Message> {
-    fn from(own: FormField<'a, Message>) -> Self {
-        let (ui, form, name) = (&own.ui, own.form, own.name);
+    fn from(field: FormField<'a, Message>) -> Self {
+        field.own.draw(field.form)
+    }
+}
+
+impl<'a, Message: Clone + 'a> Shape<'a, Message> {
+    pub(crate) fn new(
+        ui: &Ui,
+        form: &Form,
+        id: &Arc<str>,
+        on_event: OnEvent<'a, Message>,
+        explain: Option<&Explain<'a>>,
+        name: &'static str,
+        label: impl Into<String>,
+    ) -> Self {
+        let error = form.error(name).map(|error| {
+            let own = explain.and_then(|explain| explain(error));
+            let ready = || Messages::of(&ui.locale).text(&error, &ui.locale);
+            own.or_else(ready)
+                .unwrap_or_else(|| error.code.id().to_owned())
+        });
+        Self {
+            ui: *ui,
+            id: Arc::clone(id),
+            on_event,
+            name,
+            naming: Naming::new(label)
+                .error(error)
+                .id(field_id(id, name))
+                .locked(form.is_sending()),
+            options: Vec::new(),
+            widget: Widget::default(),
+            unit: None,
+            marked: !matches!(form.field(name).kind(), Kind::Slider(_)),
+        }
+    }
+
+    /// Zorunlu olup olmadığı yazılmaz.
+    /// Whether it is required is not written.
+    pub(crate) fn unmarked(mut self) -> Self {
+        self.marked = false;
+        self
+    }
+
+    pub(crate) fn draw(self, form: &Form) -> Element<'a, Message> {
+        let own = self;
+        let (ui, name) = (&own.ui, own.name);
         let field = form.field(name);
         let naming = if own.marked {
             own.naming.required(field.is_required())

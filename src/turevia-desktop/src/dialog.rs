@@ -10,6 +10,7 @@ use iced::{
     Border, Color, Element, Event, Length, Point, Rectangle, Shadow, Size, Theme, Vector, mouse,
     touch,
 };
+use turevia_locale::fill;
 use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon, size};
 
@@ -76,6 +77,16 @@ impl<'a, Message: Clone + 'a> Dialog<'a, Message> {
             ui.actions(vec![cancel.into(), action.into()]),
         ]);
         Self::new(ui, title, body.spacing(size::GAP * 2.5), on_close).busy(busy)
+    }
+
+    /// Geri getirilemeyen silmenin sorusu: “Ada Brook silinsin mi?”.
+    /// The question for a deletion that cannot be brought back: “Delete Ada Brook?”.
+    pub fn delete(ui: &Ui, name: &str, on_delete: Message, on_close: Message) -> Self {
+        let words = Words::of(&ui.locale);
+        let title = fill(words.delete_question, &ui.locale, &[("name", name.into())]);
+        let action = Button::new(ui, words.delete).kind(ButtonKind::Danger);
+        let action = action.on_press(on_delete);
+        Self::confirm(ui, title, words.delete_forever, action, on_close)
     }
 
     /// Sütunlu form gibi geniş içerik için.

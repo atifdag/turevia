@@ -216,7 +216,11 @@ impl Item {
             node.set_description(text.as_str());
         }
         if let Some(checked) = facts.checked {
-            node.set_toggled(Toggled::from(checked));
+            node.set_toggled(if facts.mixed {
+                Toggled::Mixed
+            } else {
+                Toggled::from(checked)
+            });
         }
         if let Some(value) = &facts.value {
             node.set_value(value.as_str());
@@ -236,6 +240,9 @@ impl Item {
             node.set_level(level);
             node.set_position_in_set(place);
             node.set_size_of_set(count);
+        }
+        if let Some(sort) = facts.sort {
+            node.set_sort_direction(sort);
         }
         if facts.wrong {
             node.set_invalid(Invalid::True);

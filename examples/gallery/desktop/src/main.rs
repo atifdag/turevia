@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod charts;
+mod customers;
 mod documents;
 mod feedback;
 mod sample;
@@ -17,6 +18,7 @@ use turevia::locale::fill;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, size};
 
+use crate::customers::Customers;
 use crate::documents::Documents;
 use crate::feedback::Feedback;
 use crate::sample::Sample;
@@ -50,6 +52,7 @@ struct App {
     sample: Sample,
     feedback: Feedback,
     documents: Documents,
+    customers: Customers,
 }
 
 #[derive(Debug, Clone)]
@@ -67,6 +70,7 @@ enum Message {
     Sample(sample::Event),
     Feedback(feedback::Event),
     Documents(documents::Event),
+    Customers(customers::Event),
     Closed,
 }
 
@@ -78,6 +82,7 @@ impl App {
             sample: Sample::new(choices.locale),
             feedback: Feedback::default(),
             documents: Documents::new(&choices.locale),
+            customers: Customers::new(&choices.locale),
             choices,
             settings: None,
             system_dark: None,
@@ -122,6 +127,7 @@ impl App {
             Message::Choose(choices) => {
                 self.choices = *choices;
                 self.sample.change_locale(choices.locale);
+                self.customers.change_locale(&choices.locale);
             }
             Message::Sample(event) => return self.sample.update(event).map(Message::Sample),
             Message::Feedback(event) => {
@@ -131,6 +137,10 @@ impl App {
             Message::Documents(event) => {
                 let work = self.documents.update(event, &self.choices.locale);
                 return work.map(Message::Documents);
+            }
+            Message::Customers(event) => {
+                let work = self.customers.update(event, &self.choices.locale);
+                return work.map(Message::Customers);
             }
             Message::Press => self.count += 1,
             Message::Wait => self.busy = !self.busy,
@@ -186,11 +196,13 @@ impl App {
                 self.sample.view(&ui).map(Message::Sample),
                 self.feedback.view(&ui).map(Message::Feedback),
                 charts::view(&ui),
+                self.customers.view(&ui).map(Message::Customers),
                 self.documents.view(&ui).map(Message::Documents),
                 self.people(&ui),
             ])
             .spacing(size::GAP * 2.0);
         let page = ui.scroll(texts.title, container(content).padding(size::GAP * 2.0));
+        let page = self.customers.over(&ui, page, Message::Customers);
         let page = self.feedback.over(&ui, page, Message::Feedback);
         self.reader
             .screen(texts.title, self.scale(), ui.ground(self.glass, page))
@@ -312,6 +324,63 @@ mod tests {
         let _ = shot.matches_image(format!("{folder}/{name}"));
     }
 
+    /// Verilen yere bastıktan sonraki görüntüyü yazar; açılan menülere bakmak içindir.
+    /// Writes the picture after a press at the given place; it is for looking at the menus that
+    /// open.
+    fn draw_pressed<'a, M>(
+        name: &str,
+        ui: &Ui,
+        (width, height): (f32, f32),
+        page: impl Fn() -> Element<'a, M>,
+        place: (f32, f32),
+    ) {
+        use iced::advanced::{clipboard, renderer};
+        use iced::mouse::{Button, Cursor, Event::*};
+        use iced_test::runtime::user_interface::{Cache, UserInterface};
+        for family in fonts::ALL {
+            let system = iced::advanced::graphics::text::font_system();
+            let mut system = system.write().expect("yazı tipleri");
+            system.load_font(family.regular.into());
+            system.load_font(family.semibold.into());
+        }
+        let own = <iced::Renderer as renderer::Headless>::new(
+            iced::Font::DEFAULT,
+            iced::Pixels(size::TEXT),
+            None,
+        );
+        let mut renderer = iced::futures::executor::block_on(own).expect("çizici");
+        let (window, place) = (iced::Size::new(width, height), iced::Point::from(place));
+        let (theme, mut cache) = (ui.iced(), Cache::default());
+        for event in [
+            Event::Mouse(CursorMoved { position: place }),
+            Event::Mouse(ButtonPressed(Button::Left)),
+            Event::Mouse(ButtonReleased(Button::Left)),
+            Event::Window(window::Event::RedrawRequested(std::time::Instant::now())),
+            Event::Window(window::Event::RedrawRequested(std::time::Instant::now())),
+        ] {
+            let mut screen = UserInterface::build(page(), window, cache, &mut renderer);
+            let cursor = Cursor::Available(place);
+            let _ = screen.update(
+                &[event],
+                cursor,
+                &mut renderer,
+                &mut clipboard::Null,
+                &mut Vec::new(),
+            );
+            let style = renderer::Style {
+                text_color: iced::Color::BLACK,
+            };
+            screen.draw(&mut renderer, &theme, &style, cursor);
+            cache = screen.into_cache();
+        }
+        let pixels = iced::Size::new(width as u32, height as u32);
+        let shot = renderer::Headless::screenshot(&mut renderer, pixels, 1.0, iced::Color::WHITE);
+        let mut file = format!("P6 {width} {height} 255\n").into_bytes();
+        file.extend(shot.as_chunks::<4>().0.iter().flat_map(|pixel| &pixel[..3]));
+        let folder = std::env::var("SHOTS").expect("SHOTS klasörü");
+        std::fs::write(format!("{folder}/{name}.ppm"), file).expect("görüntü");
+    }
+
     /// `SHOTS` klasörüne grafikleri yazar; gözle bakmak içindir.
     /// Writes the charts into the `SHOTS` folder, for looking at by eye.
     #[test]
@@ -327,6 +396,61 @@ mod tests {
             let ui = app.ui();
             let page = container(charts::view::<Message>(&ui)).padding(size::GAP * 2.0);
             draw(name, &ui, size, ui.ground(false, page));
+        }
+    }
+
+    /// `SHOTS` klasörüne müşteri tablosunu yazar; gözle bakmak içindir.
+    /// Writes the table of customers into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_customers() {
+        let (tr, ar) = ("lang=tr&look=light", "lang=ar&look=dark");
+        for (name, query, width, shown, press) in [
+            ("table", tr, 1000.0, Some(false), None),
+            ("table-ar", ar, 1000.0, Some(false), None),
+            ("table-narrow", "lang=en&look=light", 420.0, None, None),
+            ("customer", tr, 1000.0, Some(true), None),
+            (
+                "table-columns",
+                tr,
+                1000.0,
+                Some(false),
+                Some((764.0, 172.0)),
+            ),
+            (
+                "table-sort-ar",
+                ar,
+                1000.0,
+                Some(false),
+                Some((194.0, 172.0)),
+            ),
+            (
+                "table-filter",
+                tr,
+                1000.0,
+                Some(false),
+                Some((100.0, 105.0)),
+            ),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            let locale = app.choices.locale;
+            app.customers = match shown {
+                Some(editing) => Customers::shown(&locale, editing),
+                None => Customers::new(&locale),
+            };
+            let ui = app.ui();
+            let page = || {
+                let page = app.customers.view(&ui).map(Message::Customers);
+                let page = container(page).padding(size::GAP * 2.0);
+                let page = page.height(Length::Fill).into();
+                let page = app.customers.over(&ui, page, Message::Customers);
+                ui.ground(false, page)
+            };
+            match press {
+                Some(place) => draw_pressed(name, &ui, (width, 900.0), page, place),
+                None => draw(name, &ui, (width, 900.0), page()),
+            }
         }
     }
 

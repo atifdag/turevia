@@ -1,4 +1,4 @@
-use turevia_locale::Date;
+use turevia_locale::{Date, Direction, Locale};
 
 use crate::{Cell, ColumnKind};
 
@@ -57,5 +57,86 @@ impl Filter {
             }
             _ => false,
         }
+    }
+
+    /// Filtrenin değeri, etikette göründüğü gibi: “İzmir, Konya” veya “≥ 1.000”. `options` seçenek
+    /// sütununun kısa adları ve yazılarıdır. Değeri seçilmemişse `None` verir.
+    /// The value of the filter as seen in its tag: “İzmir, Konya” or “≥ 1.000”. `options` are the
+    /// short names and the texts of a choice column. It gives `None` if no value is chosen.
+    #[must_use]
+    pub fn describe(
+        &self,
+        kind: ColumnKind,
+        options: &[(String, String)],
+        locale: &Locale,
+    ) -> Option<String> {
+        let limits = |first: Option<String>, last: Option<String>| match (first, last) {
+            (Some(first), Some(last)) => Some(format!("{first} – {last}")),
+            (Some(first), None) => Some(format!("≥ {first}")),
+            (None, Some(last)) => Some(format!("≤ {last}")),
+            (None, None) => None,
+        };
+        match self {
+            Self::OneOf(chosen) => {
+                let label = |id: &String| {
+                    let found = options.iter().find(|(one, _)| one == id);
+                    found.map_or(id.as_str(), |(_, label)| label).to_owned()
+                };
+                let names: Vec<_> = chosen.iter().map(label).collect();
+                let comma = match locale.direction {
+                    Direction::RightToLeft => "، ",
+                    Direction::LeftToRight => ", ",
+                };
+                (!names.is_empty()).then(|| names.join(comma))
+            }
+            Self::Between(first, last) => {
+                let write = |value: i64| Cell::from(value).format(kind, locale);
+                limits(first.map(write), last.map(write))
+            }
+            Self::Days(first, last) => {
+                let write = |day| locale.dates.format(day);
+                limits(first.map(write), last.map(write))
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Neyi: filtrenin etikette yazan değeri. Niçin: yanlış yazılan sınır, kullanıcıya listede neden
+    /// bazı kayıtların olmadığını yanlış anlatır. Nasıl: seçenek, sayı ve gün filtreleri tek ve çift
+    /// sınırla yazdırılır.
+    /// What: the value of a filter written in its tag. Why: a limit written wrong misleads the user
+    /// about why some records are not in the list. How: choice, number and day filters are written
+    /// with one limit and with both.
+    #[test]
+    fn a_tag_tells_the_value_of_its_filter() {
+        let options = vec![
+            ("konya".to_owned(), "Konya".to_owned()),
+            ("izmir".to_owned(), "İzmir".to_owned()),
+        ];
+        let tell = |filter: Filter, kind| filter.describe(kind, &options, &Locale::TURKISH);
+        let chosen = |ids: &[&str]| Filter::OneOf(ids.iter().map(|&id| id.to_owned()).collect());
+        assert_eq!(tell(chosen(&[]), ColumnKind::Choice), None);
+        assert_eq!(
+            tell(chosen(&["izmir", "konya"]), ColumnKind::Choice).unwrap(),
+            "İzmir, Konya"
+        );
+        let number = ColumnKind::Number(0);
+        assert_eq!(
+            tell(Filter::Between(Some(1_000), None), number).unwrap(),
+            "≥ 1.000"
+        );
+        assert_eq!(
+            tell(Filter::Between(Some(1), Some(5)), number).unwrap(),
+            "1 – 5"
+        );
+        let day = Date::new(2026, 5, 3);
+        assert_eq!(
+            tell(Filter::Days(None, day), ColumnKind::Date).unwrap(),
+            "≤ 03.05.2026"
+        );
     }
 }

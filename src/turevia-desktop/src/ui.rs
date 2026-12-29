@@ -233,6 +233,9 @@ impl Ui {
         svg(svg::Handle::from_memory(drawing.into_bytes()))
             .width(side)
             .height(side)
+            // Iced rengin saydamlığını simgeye uygulamaz.
+            // Iced does not apply the transparency of the color to the icon.
+            .opacity(color.a)
             .style(move |_, _| svg::Style { color: Some(color) })
             .into()
     }

@@ -164,13 +164,13 @@ fn place(owner: Rectangle, open: Size, window: Size, rtl: bool) -> Point {
     } else {
         owner.y - SPACE - open.height
     };
-    // Dar kutunun penceresi, düğmesinin bulunduğu sona yaslanır.
-    // The window of a narrow box leans on the end, where its button is.
-    let x = if rtl {
-        owner.x
-    } else {
-        owner.x + owner.width - open.width
-    };
+    // Dar kutunun penceresi, düğmesinin bulunduğu sona yaslanır; sığmazsa kutunun başına.
+    // The window of a narrow box leans on the end, where its button is; if it does not fit, on the
+    // start of the box.
+    let (left, right) = (owner.x, owner.x + owner.width - open.width);
+    let (start, end) = if rtl { (right, left) } else { (left, right) };
+    let fits = end >= 0.0 && end + open.width <= window.width;
+    let x = if fits { end } else { start };
     Point::new(x.min(window.width - open.width).max(0.0), y.max(0.0))
 }
 

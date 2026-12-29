@@ -1,0 +1,238 @@
+//! Müşteriler: süzülen, sıralanan ve taşınan tablo ile kaydın düzenlendiği pencere.
+//! Customers: the table that is filtered, sorted and moved, and the window where a record is
+//! edited.
+
+use gallery_common::{
+    GalleryTexts, customer_form, customer_heading, customer_in, customer_options, customer_row,
+    customer_table, customers,
+};
+use iced::{Element, Task};
+use turevia::data::{Cell, Row, Table};
+use turevia::desktop::{Button, Dialog, FilterBar, FormAnswer, FormEvent, FormView, TableView, Ui};
+use turevia::form::{Form, Values, Widget};
+use turevia::locale::Locale;
+use turevia::messages::Words;
+use turevia::theme::{ButtonKind, Icon, Tone};
+
+pub struct Customers {
+    table: Table,
+    rows: Vec<Row>,
+    /// Penceredeki kayıt ve formu; kısa adı olmayan yeni müşteridir.
+    /// The record in the window and its form; the one without a short name is a new customer.
+    editing: Option<(Option<String>, Form)>,
+    leaving: bool,
+    deleting: Option<(String, String)>,
+    count: usize,
+}
+
+#[derive(Debug, Clone)]
+pub enum Event {
+    Table(Box<Table>),
+    Move(String, String),
+    Edit(Option<String>),
+    Form(FormEvent),
+    Leave,
+    Stay,
+    Drop,
+    Ask(String),
+    Keep,
+    Delete,
+}
+
+impl Customers {
+    pub fn new(locale: &Locale) -> Self {
+        Self {
+            table: customer_table(),
+            rows: customers(locale),
+            editing: None,
+            leaving: false,
+            deleting: None,
+            count: 0,
+        }
+    }
+
+    pub fn change_locale(&mut self, locale: &Locale) {
+        let rows = std::mem::take(&mut self.rows).into_iter();
+        self.rows = rows.map(|row| customer_in(row, locale)).collect();
+        if let Some((_, form)) = &mut self.editing {
+            form.change_locale(*locale);
+        }
+    }
+
+    pub fn update(&mut self, event: Event, locale: &Locale) -> Task<Event> {
+        match event {
+            Event::Table(table) => self.table = *table,
+            Event::Move(id, to) => {
+                let place = |id: &str| self.rows.iter().position(|row| row.id == id);
+                if let (Some(from), Some(to)) = (place(&id), place(&to)) {
+                    let row = self.rows.remove(from);
+                    self.rows.insert(to, row);
+                }
+            }
+            Event::Edit(id) => {
+                let row = self.rows.iter().find(|row| Some(&row.id) == id.as_ref());
+                self.editing = Some((id, customer_form(*locale, row)));
+            }
+            Event::Form(event) => {
+                if let Some((_, form)) = &mut self.editing {
+                    let (answer, task) = event.apply(form);
+                    if let Some(FormAnswer::Save(values)) = answer {
+                        self.save(&values, locale);
+                    }
+                    return task;
+                }
+            }
+            Event::Leave => {
+                let changed = self
+                    .editing
+                    .as_ref()
+                    .is_some_and(|(_, form)| form.is_changed());
+                self.leaving = changed;
+                if !changed {
+                    self.editing = None;
+                }
+            }
+            Event::Stay => self.leaving = false,
+            Event::Drop => (self.leaving, self.editing) = (false, None),
+            Event::Ask(id) => {
+                let row = self.rows.iter().find(|row| row.id == id);
+                if let Some(Cell::Text(name)) = row.and_then(|row| row.cells.first()) {
+                    self.deleting = Some((id, name.clone()));
+                }
+            }
+            Event::Keep => self.deleting = None,
+            Event::Delete => {
+                if let Some((id, _)) = self.deleting.take() {
+                    self.rows.retain(|row| row.id != id);
+                }
+            }
+        }
+        Task::none()
+    }
+
+    fn save(&mut self, values: &Values, locale: &Locale) {
+        let Some((id, _)) = self.editing.take() else {
+            return;
+        };
+        let place = self
+            .rows
+            .iter()
+            .position(|row| Some(&row.id) == id.as_ref());
+        if let Some(place) = place {
+            let id = self.rows[place].id.clone();
+            self.rows[place] = customer_row(id, values, locale);
+        } else {
+            self.count += 1;
+            let id = format!("new-{}", self.count);
+            self.rows.insert(0, customer_row(id, values, locale));
+        }
+    }
+
+    pub fn view(&self, ui: &Ui) -> Element<'_, Event> {
+        let (ui, texts) = (*ui, GalleryTexts::of(&ui.locale));
+        let words = Words::of(&ui.locale);
+        let heading = move |id: &str| customer_heading(id, &ui.locale).to_owned();
+        let change = |table| Event::Table(Box::new(table));
+        let filters = FilterBar::new(&ui, &self.table, heading, change)
+            .options(move |id| customer_options(id, &ui.locale));
+        let add = Button::new(&ui, texts.add_customer)
+            .kind(ButtonKind::Primary)
+            .icon(Icon::Add)
+            .on_press(Event::Edit(None));
+        let table = TableView::new(
+            &ui,
+            texts.customers,
+            &self.table,
+            self.rows.as_slice(),
+            heading,
+            change,
+        )
+        .pickable()
+        .draw(move |column, row| match row.cells.last() {
+            Some(Cell::Choice(id, label)) if column == "state" => Some(if id == "active" {
+                ui.active_badge(label.clone())
+            } else {
+                ui.badge(label.clone(), Tone::Plain)
+            }),
+            _ => None,
+        })
+        .action(Icon::Edit, words.edit, |id| {
+            Event::Edit(Some(id.to_owned()))
+        })
+        .action(Icon::Delete, words.delete, |id| Event::Ask(id.to_owned()))
+        .on_open(|id| Event::Edit(Some(id.to_owned())))
+        .on_move(|id, to| Event::Move(id.to_owned(), to.to_owned()))
+        .tool(add);
+        ui.column(vec![filters.into(), table.into()]).into()
+    }
+
+    /// Açık pencereyi sayfanın üstünde gösterir.
+    /// Shows the open window over the page.
+    pub fn over<'a, Message: Clone + 'a>(
+        &'a self,
+        ui: &Ui,
+        page: Element<'a, Message>,
+        send: fn(Event) -> Message,
+    ) -> Element<'a, Message> {
+        let texts = GalleryTexts::of(&ui.locale);
+        let words = Words::of(&ui.locale);
+        let editing = self.editing.as_ref().map(|(id, form)| {
+            let view = FormView::new(ui, form, "customer", move |event| send(Event::Form(event)));
+            let fields = ["name", "city", "orders", "total", "joined", "active"].map(|name| {
+                let label = match name {
+                    "active" => texts.active,
+                    _ => customer_heading(name, &ui.locale),
+                };
+                let field = view.field(name, label);
+                let field = field.options(customer_options(name, &ui.locale));
+                if name == "active" {
+                    field.widget(Widget::Switch)
+                } else {
+                    field
+                }
+            });
+            let cancel = Button::new(ui, words.cancel).kind(ButtonKind::Quiet);
+            let cancel = cancel.on_press(send(Event::Leave));
+            let actions = ui.actions(vec![cancel.into(), view.submit(words.save)]);
+            let title = match id {
+                Some(_) => texts.edit_customer,
+                None => texts.add_customer,
+            };
+            let body = ui.column(vec![view.fields(fields).into(), actions]);
+            Dialog::new(ui, title, body, send(Event::Leave)).wide()
+        });
+        let leaving = self.leaving.then(|| {
+            let drop = Button::new(ui, words.drop_changes).kind(ButtonKind::Danger);
+            let drop = drop.on_press(send(Event::Drop));
+            let (title, text) = (texts.discard_title, texts.discard_text);
+            Dialog::confirm(ui, title, text, drop, send(Event::Stay))
+        });
+        let deleting = self
+            .deleting
+            .as_ref()
+            .map(|(_, name)| Dialog::delete(ui, name, send(Event::Delete), send(Event::Keep)));
+        let page = ui.with_dialog(page, editing.or(deleting));
+        ui.with_dialog(page, leaving)
+    }
+}
+
+#[cfg(test)]
+impl Customers {
+    /// Süzülmüş, sıralanmış ve seçilmiş hâli; `editing` ilk kaydın penceresini açar.
+    /// Its filtered, sorted and chosen state; `editing` opens the window of the first record.
+    pub fn shown(locale: &Locale, editing: bool) -> Self {
+        let mut own = Self::new(locale);
+        own.table.set_size(10);
+        own.table.toggle_choice("city", "konya");
+        own.table.toggle_choice("city", "ankara");
+        own.table.press_heading("orders", false);
+        own.table.press_heading("name", true);
+        for row in own.rows.clone().iter().skip(2).step_by(4).take(6) {
+            own.table.pick(&row.id, false, &[]);
+        }
+        if editing {
+            let _ = own.update(Event::Edit(Some("c1".to_owned())), locale);
+        }
+        own
+    }
+}

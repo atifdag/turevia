@@ -362,6 +362,96 @@ fn sales(ui: &Ui) -> Element<'_, Message> {
 - يتنقل المستخدم بالفأرة أو بمفاتيح الأسهم؛ يحتفظ المخطط بنفسه بالقيمة التي تُقرأ، فلا تنتظر رسالة.
 - يملأ المخطط عرض مكانه. في صندوق معروف الارتفاع استدعِ `fill` فيمتد بطول الصندوق.
 
+## الجدول وشريط التصفية
+
+```rust
+use iced::Element;
+use turevia::data::{Cell, Column, Row, Table};
+use turevia::desktop::{Dialog, FilterBar, TableView, Ui};
+use turevia::locale::Currency;
+use turevia::messages::Words;
+use turevia::theme::Icon;
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+struct Basket {
+    table: Table,
+    rows: Vec<Row>,
+    deleting: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Table(Table),
+    Ask(String),
+    Keep,
+    Delete,
+}
+
+impl Basket {
+    fn new() -> Self {
+        let name = Column::text("name");
+        let price = Column::money("price", Currency::LIRA).filtered();
+        Self {
+            table: Table::new([name, price]),
+            rows: vec![Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])],
+            deleting: None,
+        }
+    }
+
+    fn update(&mut self, message: Message) {
+        match message {
+            Message::Table(table) => self.table = table,
+            Message::Ask(id) => self.deleting = Some(id),
+            Message::Keep => self.deleting = None,
+            Message::Delete => {
+                let id = self.deleting.take();
+                self.rows.retain(|row| Some(&row.id) != id.as_ref());
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let texts = ShopTexts::of(&ui.locale);
+        let heading = move |column: &str| {
+            if column == "price" { texts.price } else { texts.basket }.to_owned()
+        };
+        let delete = Words::of(&ui.locale).delete;
+        let table = TableView::new(
+            ui,
+            texts.basket,
+            &self.table,
+            self.rows.as_slice(),
+            heading,
+            Message::Table,
+        )
+        .pickable()
+        .action(Icon::Delete, delete, |id| Message::Ask(id.to_owned()));
+        let page = ui.column(vec![
+            FilterBar::new(ui, &self.table, heading, Message::Table).into(),
+            table.into(),
+        ]);
+        let dialog = self.deleting.as_deref().map(|name| {
+            Dialog::delete(ui, name, Message::Delete, Message::Keep)
+        });
+        ui.with_dialog(page, dialog)
+    }
+}
+```
+
+- البحث والتصفية والترتيب والصفحات كما في [صفحة البيانات](data.md#الجدول). توجد `Table` في حالة تطبيقك، ويعطي الجدول وشريط التصفية حالتها الجديدة بالرسالة نفسها.
+- لتصفية عمود الخيارات أعطِ `FilterBar` قيمة `options`.
+- يضع `action` زرًا في آخر الصف. يجعل `on_open` اسم الصف زرًا، ويرسل النقر المزدوج على الصف الرسالة نفسها. ويسمح `on_move` بنقل الصفوف؛ لا تُنقل الصفوف والجدول مرتب.
+- يتيح لك `draw` رسم الخلية شارةً، ويضع `tool` زرًا مثل «إضافة» في آخر الشريط العلوي. ويعطي `Table::picked` الصفوف المحددة.
+- إذا كانت السجلات تأتي من الخادم صفحةً صفحة فأعطِ عددها كلها بواسطة `total`، ولتكن الصفوف سجلات الصفحة المفتوحة فقط. اطلب الصفحة الجديدة بواسطة `query`، وأعطِ `busy` أثناء الانتظار.
+- حوّل إعدادات الأعمدة إلى نص بواسطة `Table::layout` واحفظه في إعدادات تطبيقك، ثم أعده بواسطة `set_layout` عند فتح التطبيق.
+- اسأل بواسطة `Dialog::delete` قبل الحذف؛ أعطِ اسم السجل، وتكتب المكتبة الجملة والأزرار.
+
 ## القائمة
 
 إذا كان للسجل عدة إجراءات فاجمعها في قائمة بدل صف من الأزرار.

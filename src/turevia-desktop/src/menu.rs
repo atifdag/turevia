@@ -129,6 +129,7 @@ pub struct MenuButton<Message> {
     icon: Option<Icon>,
     only_icon: bool,
     kind: ButtonKind,
+    told: Option<String>,
     items: Vec<MenuItem<Message>>,
 }
 
@@ -142,6 +143,7 @@ impl<Message> MenuButton<Message> {
             icon: None,
             only_icon: false,
             kind: ButtonKind::default(),
+            told: None,
             items,
         }
     }
@@ -175,6 +177,13 @@ impl<Message> MenuButton<Message> {
     #[must_use]
     pub fn kind(mut self, kind: ButtonKind) -> Self {
         self.kind = kind;
+        self
+    }
+
+    /// Ekran okuyucuda yazısının yerine okunan ad.
+    /// The name read by the screen reader instead of its text.
+    pub(crate) fn told(mut self, name: String) -> Self {
+        self.told = Some(name);
         self
     }
 
@@ -215,6 +224,10 @@ impl<'a, Message: Clone + 'a> MenuButton<Message> {
                     None => button,
                 }
             }
+        };
+        let button = match &self.told {
+            Some(name) => button.told(name.clone()),
+            None => button,
         };
         let button = button
             .kind(self.kind)

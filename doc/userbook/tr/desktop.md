@@ -344,6 +344,96 @@ fn sales(ui: &Ui) -> Element<'_, Message> {
 - Kullanıcı fareyle veya ok tuşlarıyla gezer; hangi değerin okunduğunu grafik kendisi tutar, ileti beklemeyin.
 - Grafik bulunduğu yerin genişliğini kaplar. Yüksekliği belli bir kutuda `fill` çağırın, kutunun boyuna uzar.
 
+## Tablo ve filtre çubuğu
+
+```rust
+use iced::Element;
+use turevia::data::{Cell, Column, Row, Table};
+use turevia::desktop::{Dialog, FilterBar, TableView, Ui};
+use turevia::locale::Currency;
+use turevia::messages::Words;
+use turevia::theme::Icon;
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+struct Basket {
+    table: Table,
+    rows: Vec<Row>,
+    deleting: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Table(Table),
+    Ask(String),
+    Keep,
+    Delete,
+}
+
+impl Basket {
+    fn new() -> Self {
+        let name = Column::text("name");
+        let price = Column::money("price", Currency::LIRA).filtered();
+        Self {
+            table: Table::new([name, price]),
+            rows: vec![Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])],
+            deleting: None,
+        }
+    }
+
+    fn update(&mut self, message: Message) {
+        match message {
+            Message::Table(table) => self.table = table,
+            Message::Ask(id) => self.deleting = Some(id),
+            Message::Keep => self.deleting = None,
+            Message::Delete => {
+                let id = self.deleting.take();
+                self.rows.retain(|row| Some(&row.id) != id.as_ref());
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let texts = ShopTexts::of(&ui.locale);
+        let heading = move |column: &str| {
+            if column == "price" { texts.price } else { texts.basket }.to_owned()
+        };
+        let delete = Words::of(&ui.locale).delete;
+        let table = TableView::new(
+            ui,
+            texts.basket,
+            &self.table,
+            self.rows.as_slice(),
+            heading,
+            Message::Table,
+        )
+        .pickable()
+        .action(Icon::Delete, delete, |id| Message::Ask(id.to_owned()));
+        let page = ui.column(vec![
+            FilterBar::new(ui, &self.table, heading, Message::Table).into(),
+            table.into(),
+        ]);
+        let dialog = self.deleting.as_deref().map(|name| {
+            Dialog::delete(ui, name, Message::Delete, Message::Keep)
+        });
+        ui.with_dialog(page, dialog)
+    }
+}
+```
+
+- Arama, süzme, sıralama ve sayfalar [veri sayfasındaki](data.md#tablo) gibidir. `Table` uygulamanızın durumunda durur; tablo da filtre çubuğu da onun yeni hâlini aynı iletiyle verir.
+- Seçenek sütununun filtresi için `FilterBar` parçasına `options` verin.
+- `action` satırın sonuna düğme koyar. `on_open` satırın adını düğme yapar, satıra çift tıklamak da aynı iletiyi gönderir. `on_move` satırların taşınmasını açar; tablo sıralıyken satır taşınmaz.
+- `draw` bir hücreyi rozet olarak çizmenizi sağlar, `tool` üst şeridin sonuna “Ekle” gibi bir düğme koyar. Seçilenleri `Table::picked` verir.
+- Kayıtlar sunucudan sayfa sayfa geliyorsa `total` ile hepsinin sayısını verin; satırlar yalnız açık sayfanın kayıtları olsun. `query` ile yeni sayfayı isteyin, beklerken `busy` verin.
+- Sütun ayarlarını `Table::layout` ile yazıya çevirip uygulamanızın ayarlarında saklayın, açılışta `set_layout` ile geri verin.
+- Silmeden önce `Dialog::delete` ile sorun; kaydın adını verin, cümleyi ve düğmeleri kütüphane yazar.
+
 ## Menü
 
 Bir kayda ait birkaç iş varsa düğmeleri yan yana dizmek yerine menüde toplayın.

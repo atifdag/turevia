@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use accesskit::Role;
+use accesskit::{Role, SortDirection};
 use iced::advanced::widget::{Id, Operation, Tree, operation, tree};
 use iced::advanced::{Clipboard, Layout, Renderer as _, Shell, Widget, layout, overlay, renderer};
 use iced::keyboard::{self, Key, key::Named};
@@ -31,6 +31,9 @@ pub(crate) struct Facts {
     /// Seçim düğmesi seçili mi?
     /// Is the option button selected?
     pub checked: Option<bool>,
+    /// Yalnız bir bölümü mü seçili?
+    /// Is only some of it selected?
+    pub mixed: bool,
     pub busy: bool,
     pub disabled: bool,
     pub focusable: bool,
@@ -59,6 +62,9 @@ pub(crate) struct Facts {
     /// Ağaçtaki düzeyi, kardeşleri arasındaki yeri ve sayıları.
     /// Its level in the tree, its place among its siblings and their count.
     pub place: Option<[usize; 3]>,
+    /// Sütunun sıralama yönü.
+    /// The direction the column is sorted in.
+    pub sort: Option<SortDirection>,
 }
 
 /// Parçanın, ekranı gezen işe verdiği bilgi ve aldığı yanıt.

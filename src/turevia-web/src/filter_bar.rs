@@ -1,7 +1,6 @@
 use leptos::prelude::*;
 use turevia_data::{Column, ColumnKind, Filter, Table};
 use turevia_form::{Field, Form};
-use turevia_locale::Locale;
 use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon};
 use turevia_validation::{DateRule, MoneyRule, NumberRule};
@@ -145,7 +144,7 @@ fn FilterTag(
         let name = heading.run(id);
         let value = filter.with(|filter| {
             let filter = filter.as_ref()?;
-            describe(filter, column.kind(), &options.get(), &locale.get())
+            filter.describe(column.kind(), &options.get(), &locale.get())
         });
         value.map_or_else(|| name.clone(), |value| format!("{name}: {value}"))
     });
@@ -247,78 +246,4 @@ fn Limits(table: RwSignal<Table>, column: Column, filter: Option<Filter>) -> imp
         </FormView>
     }
     .into_any()
-}
-
-/// Filtrenin değeri, etikette göründüğü gibi.
-/// The value of the filter as seen in the tag.
-fn describe(
-    filter: &Filter,
-    kind: ColumnKind,
-    options: &Options,
-    locale: &Locale,
-) -> Option<String> {
-    let limits = |first: Option<String>, last: Option<String>| match (first, last) {
-        (Some(first), Some(last)) => Some(format!("{first} – {last}")),
-        (Some(first), None) => Some(format!("≥ {first}")),
-        (None, Some(last)) => Some(format!("≤ {last}")),
-        (None, None) => None,
-    };
-    match filter {
-        Filter::OneOf(chosen) => {
-            let mut names = Vec::new();
-            for id in chosen {
-                let found = options.iter().find(|(one, _)| one == id);
-                names.push(found.map_or(id.as_str(), |(_, label)| label));
-            }
-            let comma = if locale.direction == turevia_locale::Direction::RightToLeft {
-                "، "
-            } else {
-                ", "
-            };
-            (!names.is_empty()).then(|| names.join(comma))
-        }
-        Filter::Between(first, last) => {
-            let write = |value: i64| turevia_data::Cell::from(value).format(kind, locale);
-            limits(first.map(write), last.map(write))
-        }
-        Filter::Days(first, last) => {
-            let write = |day| locale.dates.format(day);
-            limits(first.map(write), last.map(write))
-        }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use turevia_locale::Date;
-
-    #[test]
-    fn a_tag_tells_the_value_of_its_filter() {
-        let options = vec![
-            ("konya".to_owned(), "Konya".to_owned()),
-            ("izmir".to_owned(), "İzmir".to_owned()),
-        ];
-        let tell = |filter, kind| describe(&filter, kind, &options, &Locale::TURKISH);
-        let chosen = |ids: &[&str]| Filter::OneOf(ids.iter().map(|&id| id.to_owned()).collect());
-        assert_eq!(tell(chosen(&[]), ColumnKind::Choice), None);
-        assert_eq!(
-            tell(chosen(&["izmir", "konya"]), ColumnKind::Choice).unwrap(),
-            "İzmir, Konya"
-        );
-        let number = ColumnKind::Number(0);
-        assert_eq!(
-            tell(Filter::Between(Some(1_000), None), number).unwrap(),
-            "≥ 1.000"
-        );
-        assert_eq!(
-            tell(Filter::Between(Some(1), Some(5)), number).unwrap(),
-            "1 – 5"
-        );
-        let day = Date::new(2026, 5, 3);
-        assert_eq!(
-            tell(Filter::Days(None, day), ColumnKind::Date).unwrap(),
-            "≤ 03.05.2026"
-        );
-    }
 }

@@ -63,6 +63,13 @@ impl<'a, Message: 'a> Short<'a, Message> {
         self
     }
 
+    /// Yazıyı okuma yönünün sonuna yaslar; sayılar içindir.
+    /// Leans the text on the end of the reading direction; it is for numbers.
+    pub(crate) fn at_end(mut self) -> Self {
+        self.right = !self.right;
+        self
+    }
+
     /// Küçük yazı.
     /// Small text.
     pub(crate) fn small(mut self) -> Self {
@@ -161,6 +168,12 @@ impl<'a, Message: 'a> Widget<Message, Theme, iced::Renderer> for Short<'a, Messa
             state.drawn = Some(whole);
         }
         let own = Size::new(state.whole, self.size * LINE);
+        if limits.max().width.is_infinite() {
+            // Yalnız ölçülüyor; kısalmış hâli yeniden hesaplanmasın diye değişmez.
+            // It is only being measured; the shortened form stays so that it is not worked out
+            // again.
+            return layout::Node::new(own);
+        }
         let own = limits.resolve(Length::Fill, Length::Shrink, own);
         if let Some(key) = &mut state.key
             && key.3 != own.width

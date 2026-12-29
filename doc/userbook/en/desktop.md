@@ -344,6 +344,96 @@ fn sales(ui: &Ui) -> Element<'_, Message> {
 - The user moves with the mouse or the arrow keys; the chart itself keeps which value is being read, so do not expect a message.
 - The chart takes the width of its place. In a box with a known height call `fill` and it grows to the height of the box.
 
+## Table and filter bar
+
+```rust
+use iced::Element;
+use turevia::data::{Cell, Column, Row, Table};
+use turevia::desktop::{Dialog, FilterBar, TableView, Ui};
+use turevia::locale::Currency;
+use turevia::messages::Words;
+use turevia::theme::Icon;
+
+turevia::locale::texts! {
+    pub struct ShopTexts { basket, price, tax, items }
+    "en" = "texts/en.ftl",
+    "tr" = "texts/tr.ftl",
+    "ar" = "texts/ar.ftl",
+}
+
+struct Basket {
+    table: Table,
+    rows: Vec<Row>,
+    deleting: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Table(Table),
+    Ask(String),
+    Keep,
+    Delete,
+}
+
+impl Basket {
+    fn new() -> Self {
+        let name = Column::text("name");
+        let price = Column::money("price", Currency::LIRA).filtered();
+        Self {
+            table: Table::new([name, price]),
+            rows: vec![Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])],
+            deleting: None,
+        }
+    }
+
+    fn update(&mut self, message: Message) {
+        match message {
+            Message::Table(table) => self.table = table,
+            Message::Ask(id) => self.deleting = Some(id),
+            Message::Keep => self.deleting = None,
+            Message::Delete => {
+                let id = self.deleting.take();
+                self.rows.retain(|row| Some(&row.id) != id.as_ref());
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let texts = ShopTexts::of(&ui.locale);
+        let heading = move |column: &str| {
+            if column == "price" { texts.price } else { texts.basket }.to_owned()
+        };
+        let delete = Words::of(&ui.locale).delete;
+        let table = TableView::new(
+            ui,
+            texts.basket,
+            &self.table,
+            self.rows.as_slice(),
+            heading,
+            Message::Table,
+        )
+        .pickable()
+        .action(Icon::Delete, delete, |id| Message::Ask(id.to_owned()));
+        let page = ui.column(vec![
+            FilterBar::new(ui, &self.table, heading, Message::Table).into(),
+            table.into(),
+        ]);
+        let dialog = self.deleting.as_deref().map(|name| {
+            Dialog::delete(ui, name, Message::Delete, Message::Keep)
+        });
+        ui.with_dialog(page, dialog)
+    }
+}
+```
+
+- Searching, filtering, sorting and pages work as on the [data page](data.md#table). `Table` lives in the state of your app; both the table and the filter bar give its new state with the same message.
+- For the filter of an option column, give `options` to `FilterBar`.
+- `action` puts a button at the end of a row. `on_open` turns the name of a row into a button, and double-clicking the row sends the same message. `on_move` lets rows be moved; rows are not moved while the table is sorted.
+- `draw` lets you draw a cell as a badge, and `tool` puts a button such as “Add” at the end of the top bar. `Table::picked` gives the chosen rows.
+- If the records come from a server page by page, give the number of all of them with `total`; the rows must then be only the records of the open page. Ask for the new page with `query`, and give `busy` while waiting.
+- Turn the column settings into text with `Table::layout`, keep it in the settings of your app and give it back with `set_layout` when the app opens.
+- Ask with `Dialog::delete` before deleting; give the name of the record, and the library writes the sentence and the buttons.
+
 ## Menu
 
 If a record has several actions, gather them in a menu instead of lining up buttons.

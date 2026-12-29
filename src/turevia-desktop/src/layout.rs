@@ -74,15 +74,39 @@ impl Ui {
         &self,
         content: impl Into<Element<'a, Message>>,
     ) -> Scrollable<'a, Message> {
+        self.scrolled(content, Direction::Vertical(Scrollbar::default()))
+    }
+
+    /// Yana kayan alan; çubuğu içeriğin altında kendi yerinde durur.
+    /// An area that scrolls sideways; its bar has its own place under the content.
+    pub(crate) fn wide_scroll<'a, Message: 'a>(
+        &self,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Scrollable<'a, Message> {
+        let area = self.scrolled(content, Direction::Horizontal(Scrollbar::new().spacing(0)));
+        if self.rtl() {
+            area.anchor_right()
+        } else {
+            area
+        }
+    }
+
+    fn scrolled<'a, Message: 'a>(
+        &self,
+        content: impl Into<Element<'a, Message>>,
+        direction: Direction,
+    ) -> Scrollable<'a, Message> {
         let (control, muted) = (paint(self.colors().control), paint(self.colors().muted));
         iced::widget::scrollable(content)
-            .direction(Direction::Vertical(Scrollbar::default()))
+            .direction(direction)
             .style(move |theme, status| {
                 let mut style = scrollable::default(theme, status);
                 let held = !matches!(status, scrollable::Status::Active { .. });
                 let color = if held { muted } else { control };
-                style.vertical_rail.scroller.background = color.into();
-                style.vertical_rail.background = None;
+                for rail in [&mut style.vertical_rail, &mut style.horizontal_rail] {
+                    rail.scroller.background = color.into();
+                    rail.background = None;
+                }
                 style
             })
     }

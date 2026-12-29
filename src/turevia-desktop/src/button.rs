@@ -25,6 +25,7 @@ pub struct Button<'a, Message> {
     tail: Option<Icon>,
     expanded: Option<bool>,
     tight: bool,
+    told: Option<String>,
     lifetime: std::marker::PhantomData<&'a ()>,
 }
 
@@ -46,6 +47,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             tail: None,
             expanded: None,
             tight: false,
+            told: None,
             lifetime: std::marker::PhantomData,
         }
     }
@@ -137,6 +139,13 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
+    /// Ekran okuyucuda yazısının yerine okunan ad.
+    /// The name read by the screen reader instead of its text.
+    pub(crate) fn told(mut self, name: String) -> Self {
+        self.told = Some(name);
+        self
+    }
+
     /// Yanlarında az boşluk olan, ince yazılı düğme.
     /// A button with little space at its sides and thin text.
     pub(crate) fn tight(mut self) -> Self {
@@ -216,7 +225,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
                 }
             });
 
-        let mut part = Part::new(Role::Button, own.label.clone(), drawn);
+        let mut part = Part::new(Role::Button, own.told.unwrap_or(own.label), drawn);
         (part.facts.busy, part.facts.disabled) = (own.busy, disabled);
         part.facts.expanded = own.expanded;
         if !disabled {
