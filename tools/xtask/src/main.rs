@@ -1,6 +1,7 @@
 //! Deponun bütün araçları tek komuttan çalışır: `cargo xtask`.
 //! All tools of the repository run from one command: `cargo xtask`.
 
+mod book;
 mod check;
 mod demo;
 mod needs;
@@ -17,6 +18,7 @@ use process::{Outcome, package, run};
 const USAGE: &str = "\
 Kullanım: cargo xtask demo <web|desktop|android|ios> [ek değerler]
           cargo xtask check [bölüm]
+          cargo xtask book [tr|en|ar]
           cargo xtask fonts
           cargo xtask tools
 
@@ -32,6 +34,7 @@ demo   örnek uygulamayı çalıştırır:
 check  denetimleri çalıştırır; bölüm yazılmazsa telefon gerektirmeyenlerin hepsini:
   licenses, comments, lint, test, features, web, android, ios
 
+book   kullanım kitabını üç dilde derler, seçilen dili tarayıcıda açar; seçilmezse Türkçeyi
 fonts  temaların yazı tiplerini kaynaklarından üretir
 tools  bu bilgisayarda hangi bölümün çalışılabileceğini ve eksik araçları gösterir";
 
@@ -39,6 +42,7 @@ tools  bu bilgisayarda hangi bölümün çalışılabileceğini ve eksik araçla
 enum Task<'a> {
     Demo(Demo, &'a [String]),
     Check(Option<Check>),
+    Book(&'a str),
     Fonts,
     Tools,
 }
@@ -54,6 +58,8 @@ fn parse(args: &[String]) -> Option<Task<'_>> {
         }
         ("check", []) => Some(Task::Check(None)),
         ("check", [name]) => Some(Task::Check(Some(Check::named(name)?))),
+        ("book", []) => Some(Task::Book("tr")),
+        ("book", [name]) => book::is_language(name).then_some(Task::Book(name)),
         ("fonts", []) => Some(Task::Fonts),
         ("tools", []) => Some(Task::Tools),
         _ => None,
@@ -80,6 +86,7 @@ fn start(task: Task) -> Outcome {
         Task::Demo(demo, extra) => demo.run(extra),
         Task::Check(Some(check)) => check.run(),
         Task::Check(None) => Check::WITHOUT_PHONE.into_iter().try_for_each(Check::run),
+        Task::Book(language) => book::build(language),
         Task::Fonts => run(&mut package("turevia-font-builder")),
         Task::Tools => {
             needs::show();
@@ -103,6 +110,8 @@ mod tests {
             "demo ios",
             "check",
             "check web",
+            "book",
+            "book ar",
             "fonts",
             "tools",
         ] {
@@ -116,6 +125,7 @@ mod tests {
             "demo android --fast",
             "check all of it",
             "check phone",
+            "book de",
             "fonts now",
         ] {
             assert!(!known(wrong), "{wrong}");

@@ -181,12 +181,22 @@ fn slash_words(line: &str) -> Option<&str> {
     Some(words.trim())
 }
 
-/// Üç dilin kitabında aynı sayfalar ve aynı kod bulunur; çevirisi unutulan sayfa burada görünür.
-/// The book has the same pages and the same code in all three languages; a page left untranslated
-/// shows up here.
+/// Üç dilin kitabında aynı sayfalar ve aynı kod bulunur, içindekiler bütün sayfaları aynı sırayla
+/// verir; çevirisi veya içindekilere yazılması unutulan sayfa burada görünür.
+/// The book has the same pages and the same code in all three languages, and the contents list all
+/// pages in the same order; a page left untranslated or out of the contents shows up here.
 pub fn book() -> Outcome {
     println!("> üç dilin kitabı");
     let turkish = pages("tr")?;
+    let order = contents(&turkish);
+    let mut listed = order.clone();
+    listed.push(CONTENTS);
+    listed.sort_unstable();
+    if !turkish.iter().map(|(name, _)| name).eq(&listed) {
+        return Err(format!(
+            "doc/userbook/tr/{CONTENTS} kitabın bütün sayfalarını bir kez yazmıyor"
+        ));
+    }
     for language in LANGUAGES {
         let book = pages(language)?;
         let names = |pages: &[(String, String)]| -> Vec<String> {
@@ -195,6 +205,11 @@ pub fn book() -> Outcome {
         if names(&book) != names(&turkish) {
             return Err(format!(
                 "doc/userbook/{language} sayfaları Türkçe kitapla aynı değil"
+            ));
+        }
+        if contents(&book) != order {
+            return Err(format!(
+                "doc/userbook/{language}/{CONTENTS} sırası Türkçe kitapla aynı değil"
             ));
         }
         for ((name, text), (_, original)) in book.iter().zip(&turkish) {
@@ -206,6 +221,18 @@ pub fn book() -> Outcome {
         }
     }
     Ok(())
+}
+
+const CONTENTS: &str = "SUMMARY.md";
+
+/// İçindekilerdeki sayfalar, sırasıyla.
+/// The pages in the contents, in order.
+fn contents(book: &[(String, String)]) -> Vec<&str> {
+    let page = book.iter().find(|(name, _)| name == CONTENTS);
+    let links = page.map_or("", |(_, text)| text).split("](").skip(1);
+    links
+        .filter_map(|link| Some(link.split_once(')')?.0))
+        .collect()
 }
 
 const LANGUAGE_TAGS: [&str; 4] = ["rust", "kotlin", "swift", "js"];

@@ -14,6 +14,7 @@ pub fn show() {
         ("desktop", desktop()),
         ("android", android()),
         ("ios", ios()),
+        ("book", programs(&["mdbook"])),
         ("fonts", programs(&["curl"])),
     ] {
         println!("{}", line(section, &missing));

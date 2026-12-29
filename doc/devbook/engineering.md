@@ -55,6 +55,7 @@ Aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ort
 - Her kural, sözleşme ve teknik bilgi tek kanonik belgede yazar; öteki geliştirme belgeleri oraya bağlantı verir. Kodun kendisi kaynaksa (renk değeri, işlev imzası, denetim listesi) belgeye kopyalanmaz.
 - Yeni veya değişen davranışın sözleşmesi, kod yazılmadan önce kendi kanonik belgesine yazılır; kod ve testler ona göre hazırlanır. Belge ile kod aynı işte biter.
 - `doc/userbook` Türkçe, İngilizce ve Arapçadır. Kaynak metin Türkçedir. Bir özellik değiştiğinde üç dil aynı işte güncellenir; kitap güncellenmeden özellik bitmiş sayılmaz.
+- Kitap mdBook ile derlenir: `cargo xtask book` üç dili `target/userbook` klasörüne yazar ve birini açar. Üç dilin ayarı tektir (`doc/userbook/book.toml`). Yeni sayfa her dilin içindekiler sayfasına (`SUMMARY.md`) aynı sırayla eklenir. Sayfalar GitHub'da da okunur; yalnız mdBook'un anladığı yazım kullanılmaz.
 - Kullanana yazılan belge tek başına okunur: kitap, kurulum ve bağlama rehberi, yardım metni. Bir kuralı yineleyebilir, açabilir veya sadeleştirebilir; ayrıntının yerine bağlantı koymaz ve okuyanı geliştirme belgelerine göndermez. Kod ve geliştirme belgeleriyle aynı şeyi söyler.
 - Geliştirme belgeleri gereken bilgiyi kendileri taşır, kullanana yazılan belgeye dayanmaz.
 - README yalnız depo kökünde bulunur; iç klasörlerin giriş sayfası `index.md` adını taşır.
@@ -68,7 +69,7 @@ Depodaki araçlar Rust ile yazılır ve `cargo xtask` ile çalışır; yalnız t
 - Biçim, derleyici uyarıları, testler ve belge üretimi.
 - Kodda belge göndermesi, kanonik belgede iş planı göndermesi bulunmaması.
 - Türkçe kod açıklamasının altında İngilizcesinin bulunması.
-- Üç dilin kitabında aynı sayfaların ve aynı kod örneklerinin bulunması.
+- Üç dilin kitabında aynı sayfaların ve aynı kod örneklerinin bulunması, içindekilerin bütün sayfaları aynı sırayla vermesi.
 - Giriş paketinin her özelliğinin tek başına ve birlikte derlenmesi.
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.
 - Web parçalarının Chrome, Firefox ve WebKit'te baştan sona test edilmesi, sunucuda ve tarayıcıda aynı HTML'i vermesi. Testler Playwright ile yazılır ve `tools/browser` klasöründedir. `PATH` üzerindeki Chrome ve Firefox kullanılır, bulunmayan indirilir. WebKit, Safari'nin sayfayı çizen bölümüdür ve her zaman indirilir, çünkü Safari testlerle yönetilemez.

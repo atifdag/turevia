@@ -1,0 +1,23 @@
+# Üç dilin ortak ayarı. `cargo xtask book` dili, başlığı ve sayfaların klasörünü her dil için verir.
+# The settings shared by the three languages. `cargo xtask book` gives the language, the title and
+# the folder of the pages for each language.
+[book]
+title = "Turevia kullanım kitabı"
+language = "tr"
+src = "tr"
+
+# İçindekilerde adı geçen sayfa yoksa boş sayfa açılmaz, derleme durur.
+# If a page named in the contents is missing, no empty page is made and the build stops.
+[build]
+build-dir = "../../target/userbook/tr"
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/atifdag/turevia"
+edit-url-template = "https://github.com/atifdag/turevia/edit/main/doc/userbook/{path}"
+
+# Örnekler uygulamanın paketleriyle derlenir; sayfadaki çalıştırma düğmesi onları bulamaz.
+# The examples are compiled with the packages of the app; the run button on the page cannot find
+# them.
+[output.html.playground]
+runnable = false

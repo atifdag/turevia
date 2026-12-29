@@ -1,0 +1,23 @@
+# İçindekiler
+
+[Giriş](index.md)
+
+# Temel
+
+- [Dil, sayı ve tarih](locale.md)
+- [Görünüm](appearance.md)
+
+# Platformlar
+
+- [Web parçaları](web.md)
+- [Masaüstü parçaları](desktop.md)
+- [Android parçaları](android.md)
+- [iPhone parçaları](ios.md)
+
+# Konular
+
+- [Doğrulama](validation.md)
+- [Form](form.md)
+- [Veri](data.md)
+- [Uygulama çerçevesi](shell.md)
+- [Hazır ekranlar](screens.md)

@@ -9,7 +9,7 @@ src/ios/                Swift ekran parçaları
 examples/gallery/       örnek uygulama: common, web, desktop, mobile (telefonların Rust bölümü), android, ios
 tools/                  bütün araçları çalıştıran xtask, yazı tiplerini üreten paket, telefon hazırlığı, kitap örneklerini derleyen paket, tarayıcı testleri
 doc/devbook/            geliştirme belgeleri, Türkçe
-doc/userbook/           kullanım kitabı: tr, en, ar
+doc/userbook/           mdBook ile derlenen kullanım kitabı: tr, en, ar
 ```
 
 Depoda tek bir Cargo çalışma alanı ve tek bir `Cargo.lock` bulunur. Bir paketin klasörü, ilk çalışan koduyla birlikte açılır.
