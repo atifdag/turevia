@@ -71,13 +71,15 @@ Denetimlerin tek kaynağı `tools/check.sh` dosyasıdır. Windows, macOS ve Linu
 - Üç dilin kitabında aynı sayfaların ve aynı kod örneklerinin bulunması.
 - Giriş paketinin her özelliğinin tek başına ve birlikte derlenmesi.
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.
-- Web parçalarının Chrome'da test edilmesi, sunucuda ve tarayıcıda aynı HTML'i vermesi.
+- Web parçalarının Chrome, Firefox ve WebKit'te baştan sona test edilmesi, sunucuda ve tarayıcıda aynı HTML'i vermesi. Testler Playwright ile yazılır ve `tools/browser` klasöründedir. `PATH` üzerindeki Chrome ve Firefox kullanılır, bulunmayan indirilir. WebKit, Safari'nin sayfayı çizen bölümüdür ve her zaman indirilir, çünkü Safari testlerle yönetilemez.
 - Masaüstü parçalarının Windows, macOS ve Linux'ta derlenip test edilmesi.
 - Android ve iPhone kitaplıklarının ve örneklerinin derlenmesi, parçaların telefonda veya sanal telefonda test edilmesi. Telefon gerektirdikleri için ayrı komutlardır: `sh tools/check.sh android` ve Mac'te `sh tools/check.sh ios`.
 
 Betik sorun yoksa `0`, kurala uymayan bir yer varsa `1`, gereken bir araç eksikse `2` döndürür. Tamamlanamayan denetim geçmiş sayılmaz.
 
 Araçlar `PATH`, `JAVA_HOME`, `ANDROID_HOME` ve `ANDROID_NDK_HOME` üzerinden bulunur. Hangi sürümün kullanılacağını bilgisayarın ortamı belirler; depoya bilgisayara özgü yol, Rust sürümü veya en düşük Rust sürümü yazılmaz. Denetimler `PATH` üzerindeki `cargo` ile çalışır.
+
+Geliştirme Windows, Ubuntu ve macOS'ta yapılır. Betik, araç ve test üçünde de çalışacak biçimde yazılır: dosya yolu kodla birleştirilir, betik `sh` ile çalışır, satır sonu her sistemde `LF` olur, dosya adları yalnız büyük küçük harfle ayrılmaz. Yalnız bir sistemde çalışabilen iş ötekilerde neyin eksik olduğunu söyleyip durur. `cargo xtask tools`, bilgisayarda hangi bölümün çalışılabileceğini ve eksik araçları gösterir; yeni bir araç gerektiren değişiklik onu bu komuta da ekler.
 
 Doğrulama örnekleri `src/turevia-validation/tests/cases.tsv` dosyasındadır. Rust, tarayıcı, Android ve iPhone testleri aynı dosyayı okur ve aynı sonucu bekler.
 

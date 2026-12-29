@@ -1,5 +1,8 @@
 use leptos::prelude::*;
 
+use crate::choice::mirror_arrows;
+use crate::use_locale;
+
 /// Yan yana duran, biri hep seçili olan seçenekler.
 /// Options side by side, one of which is always selected.
 #[component]
@@ -28,6 +31,7 @@ pub fn Segments<T>(
 where
     T: Clone + PartialEq + Send + Sync + 'static,
 {
+    let locale = use_locale();
     let option = move |index: usize| {
         let checked = move || {
             options.with(|options| {
@@ -60,7 +64,12 @@ where
     // The items are not rebuilt when the texts change; if they were, the keyboard focus would be
     // lost.
     view! {
-        <div class="tv-segments" role="radiogroup" aria-label=move || label.get()>
+        <div
+            class="tv-segments"
+            role="radiogroup"
+            aria-label=move || label.get()
+            on:keydown=move |event| mirror_arrows(&event, locale.get_untracked())
+        >
             <For
                 each=move || 0..options.with(Vec::len)
                 key=|index| *index

@@ -10,6 +10,13 @@ turevia = { git = "https://github.com/atifdag/turevia", features = ["fonts", "we
 
 For a page prepared on the server, use the `ssr` feature on the server and `hydrate` in the browser instead of `csr`. Serve the font files from the address you give to `fonts::css`.
 
+If you build the page with Trunk, write this in `Trunk.toml`. Without it, Safari downloads the program twice:
+
+```toml
+[build]
+pattern_preload = ""
+```
+
 ```rust
 use leptos::prelude::*;
 use turevia::fonts;
@@ -188,3 +195,24 @@ You can also use the boxes without a form: `TextBox`, `Checkbox`, `Radios`, `Che
 | `ScrollArea` | Scrolls content that does not fit inside its own area; screen readers read its `label`. |
 | `Separator` | Separates sections with a line. |
 | `IconView` | Draws an icon on its own. Screen readers skip it, so put text next to it. |
+
+## Testing your app
+
+The components give their role and visible name to screen readers and to tests in the same way. In a browser test, find an element by its role and name, not by its CSS class; classes can change between versions. With Playwright:
+
+```js
+import { expect, test } from "@playwright/test";
+
+test.use({ locale: "en-US" });
+
+test("an empty form is not sent", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Save" }).click();
+  const email = page.getByRole("textbox", { name: "Email" });
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+});
+```
+
+- The interface opens in the language of the browser. In the test, choose the language with `locale` and write the names in that language.
+- The box of a field has the identity `<form id>-<field name>`: `#join-email` in the `join` form.

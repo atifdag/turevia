@@ -1,13 +1,14 @@
-use leptos::ev::MouseEvent;
+use leptos::ev::{KeyboardEvent, MouseEvent};
 use leptos::html::Select as SelectTag;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use turevia_locale::{Direction, Locale};
 use turevia_messages::Words;
 use turevia_theme::Icon;
-use web_sys::HtmlOptionElement;
+use web_sys::{Element, EventTarget, HtmlElement, HtmlOptionElement};
 
 use crate::frame::Naming;
-use crate::{Button, text};
+use crate::{Button, text, use_locale};
 
 /// Seçeneklerin kısa adı ve ekrandaki yazısı.
 /// The short name of each option and its text on the screen.
@@ -19,6 +20,43 @@ pub type Options = Vec<(String, String)>;
 fn keep(event: &MouseEvent, locked: Signal<bool>) {
     if locked.get_untracked() {
         event.prevent_default();
+    }
+}
+
+/// Sağdan sola dilde sol ok sonraki, sağ ok önceki seçeneğe gider. Safari okları kendisi çevirmez.
+/// In a right-to-left language the left arrow goes to the next option and the right arrow to the
+/// previous one. Safari does not turn the arrows around itself.
+pub(crate) fn mirror_arrows(event: &KeyboardEvent, locale: Locale) {
+    let forward = match event.key().as_str() {
+        "ArrowLeft" => true,
+        "ArrowRight" => false,
+        _ => return,
+    };
+    let held = event.ctrl_key() || event.alt_key() || event.meta_key();
+    if locale.direction != Direction::RightToLeft || held {
+        return;
+    }
+    let element = |one: EventTarget| one.dyn_into::<Element>().ok();
+    let (Some(group), Some(target)) = (
+        event.current_target().and_then(element),
+        event.target().and_then(element),
+    ) else {
+        return;
+    };
+    let all = group.get_elements_by_tag_name("input");
+    let count = all.length();
+    let same = |at: &u32| all.item(*at).is_some_and(|one| one == target);
+    let Some(at) = (0..count).find(same) else {
+        return;
+    };
+    let next = (at + if forward { 1 } else { count - 1 }) % count;
+    let next = all
+        .item(next)
+        .and_then(|one| one.dyn_into::<HtmlElement>().ok());
+    if let Some(next) = next {
+        event.prevent_default();
+        let _ = next.focus();
+        next.click();
     }
 }
 
@@ -118,6 +156,7 @@ pub fn Radios(
     locked: Signal<bool>,
 ) -> impl IntoView {
     let naming = Naming::new(label);
+    let locale = use_locale();
     let option = move |index: usize| {
         let checked = move || {
             let id = id_of(options, index);
@@ -145,6 +184,7 @@ pub fn Radios(
         <div
             class="tv-options"
             role="radiogroup"
+            on:keydown=move |event| mirror_arrows(&event, locale.get_untracked())
             id=naming.id()
             aria-label=move || naming.label()
             aria-labelledby=move || naming.labelled_by()

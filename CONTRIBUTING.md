@@ -4,26 +4,44 @@ Büyük bir değişikliğe başlamadan önce bir konu açın; yapılacak işin k
 
 ## Hazırlık
 
-Rust'ın güncel kararlı sürümü ve WebAssembly hedefi gerekir. Windows'ta komutlar Git Bash ile çalıştırılır.
+Depo Windows, Ubuntu ve macOS'ta aynı komutlarla kullanılır. Rust'ın güncel kararlı sürümünü ve WebAssembly hedefini kurun, sonra eksiklere bakın:
 
 ```sh
 rustup target add wasm32-unknown-unknown
-sh tools/check.sh
+cargo xtask tools
 ```
 
-Betik biçimi, testleri, kitaptaki örnekleri, özellikleri ve lisansları denetler. Tek bölümü çalıştırmak için adını yazın: `sh tools/check.sh test`.
+Son komut her bölüm için `hazır` yazar veya eksik aracın adını verir. Yalnız çalışacağınız bölümün araçları yeter.
 
-Android parçalarını değiştirdiyseniz telefonu bağlayın veya sanal telefonu açın ve `sh tools/check.sh android` çalıştırın. Android SDK, NDK, JDK, Gradle ve iki Rust hedefi gerekir:
+| Bölüm | Windows | Ubuntu | macOS | Gerekenler |
+| --- | --- | --- | --- | --- |
+| Kurallar ve web | evet | evet | evet | Node.js, [Trunk](https://trunkrs.dev), Playwright |
+| Masaüstü | evet | evet | evet | Ubuntu'da `build-essential` ve `pkg-config`, macOS'ta Xcode komut satırı araçları |
+| Android | evet | evet | evet | Android SDK ve NDK, JDK, Gradle |
+| iPhone | hayır | hayır | evet | Xcode 16 veya üstü |
+
+- Araçlar `PATH` üzerinden bulunur. `ANDROID_HOME` Android SDK klasörünü gösterir; NDK başka yerdeyse `ANDROID_NDK_HOME` da yazılır.
+- Windows'ta `sh` komutları Git Bash ile çalıştırılır.
+- Masaüstü parçaları bulunduğu sistemde sınanır. Onları değiştirdiyseniz isteğinizde hangi sistemlerde denediğinizi yazın.
+
+Android ve iPhone için Rust hedefleri:
 
 ```sh
 rustup target add aarch64-linux-android x86_64-linux-android
-```
-
-iPhone parçaları Mac'te, Xcode 16 veya üstüyle `sh tools/check.sh ios` çalıştırılarak denetlenir:
-
-```sh
 rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 ```
+
+## Denetimler
+
+```sh
+sh tools/check.sh
+```
+
+Betik biçimi, testleri, kitaptaki örnekleri, özellikleri, lisansları ve web parçalarını denetler. Tek bölümü çalıştırmak için adını yazın: `sh tools/check.sh test`.
+
+- `web`, örnek uygulamayı Chrome, Firefox ve WebKit'te baştan sona dener. Playwright bir kez `npm install --global playwright` ile kurulur. `PATH` üzerindeki Chrome ve Firefox kullanılır; bulunmayan tarayıcı ve WebKit kendiliğinden indirilir. Ubuntu'da WebKit'in sistem paketlerini `sudo playwright install-deps webkit` kurar. Düşen testin kaydı `target/browser-tests` klasöründedir ve `playwright show-trace <dosya>` ile açılır.
+- `android`, bağlı telefonda veya açık sanal telefonda çalışır.
+- `ios` yalnız Mac'te çalışır.
 
 ## Örnek uygulamayı çalıştırmak
 

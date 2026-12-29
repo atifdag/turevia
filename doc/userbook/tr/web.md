@@ -10,6 +10,13 @@ turevia = { git = "https://github.com/atifdag/turevia", features = ["fonts", "we
 
 Sunucuda hazırlanan sayfa için `csr` yerine sunucuda `ssr`, tarayıcıda `hydrate` özelliğini açın. Yazı tipi dosyalarını, `fonts::css` içine yazdığınız adreste sunun.
 
+Sayfayı Trunk ile derliyorsanız `Trunk.toml` dosyasına şunu yazın. Yazılmazsa Safari programı iki kez indirir:
+
+```toml
+[build]
+pattern_preload = ""
+```
+
 ```rust
 use leptos::prelude::*;
 use turevia::fonts;
@@ -188,3 +195,24 @@ Kutuları form olmadan da kullanabilirsiniz: `TextBox`, `Checkbox`, `Radios`, `C
 | `ScrollArea` | Sığmayan içeriği kendi içinde kaydırır; `label` ekran okuyucuda okunur. |
 | `Separator` | Bölümleri çizgiyle ayırır. |
 | `IconView` | Tek başına simge çizer. Ekran okuyucuda okunmadığı için yanında yazı bulunsun. |
+
+## Uygulamanızı sınamak
+
+Parçaların rolü ve görünen adı ekran okuyucuya da testlere de aynı biçimde sunulur. Tarayıcı testinde öğeyi CSS sınıfıyla değil, rolü ve adıyla bulun; sınıflar sürümler arasında değişebilir. Playwright ile:
+
+```js
+import { expect, test } from "@playwright/test";
+
+test.use({ locale: "en-US" });
+
+test("an empty form is not sent", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Save" }).click();
+  const email = page.getByRole("textbox", { name: "Email" });
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+});
+```
+
+- Arayüz tarayıcının dilinde açılır. Testte dili `locale` ile seçin ve adları o dilde yazın.
+- Alanın kutusu `<form kimliği>-<alan adı>` kimliğini taşır: `join` formunda `#join-email`.

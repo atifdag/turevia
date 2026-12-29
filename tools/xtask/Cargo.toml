@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "Örnek uygulamayı tek komutla çalıştıran araç"
+description = "Örnek uygulamayı çalıştıran ve eksik araçları gösteren komutlar"
 publish = false
 version.workspace = true
 edition.workspace = true

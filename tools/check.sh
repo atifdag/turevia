@@ -27,7 +27,7 @@ foreign() {
 doc_mentions() {
     names='(\.md|devbook|userbook|CHANGELOG|README|PLAN)([^a-zA-Z]|$)'
     grep -rnE "//.*$names" --include='*.rs' --include='*.kt' --include='*.kts' \
-        --include='*.swift' --include='*.css' --include='*.mjs' "$@"
+        --include='*.swift' --include='*.css' --include='*.js' --include='*.cjs' --include='*.mjs' "$@"
     grep -rnE "^[[:space:]]*#.*$names" --include='*.sh' --include='*.toml' --include='*.yml' "$@"
 }
 
@@ -39,7 +39,7 @@ comments() {
         exit 1
     fi
     echo "> iki dilli kod açıklamaları"
-    sources="$(git ls-files '*.rs' '*.kt' '*.kts' '*.swift' '*.css' '*.mjs' '*.py' '*.sh' '*.toml' '*.ftl' '*.pro' '*.properties' '*.xml')"
+    sources="$(git ls-files '*.rs' '*.kt' '*.kts' '*.swift' '*.css' '*.js' '*.cjs' '*.mjs' '*.py' '*.sh' '*.toml' '*.ftl' '*.pro' '*.properties' '*.xml')"
     # Dosya adlarında boşluk yoktur; liste bilerek bölünür.
     # File names have no spaces; the list is split on purpose.
     # shellcheck disable=SC2086
@@ -99,7 +99,7 @@ lint() {
 }
 
 code_blocks() {
-    awk '/^```(rust|kotlin|swift)/ { on = 1 } on { print } /^```$/ { on = 0 }' "$1"
+    awk '/^```(rust|kotlin|swift|js)/ { on = 1 } on { print } /^```$/ { on = 0 }' "$1"
 }
 
 # Üç dilin kitabında aynı sayfalar ve aynı kod bulunur; çevirisi unutulan sayfa burada görünür.
@@ -158,6 +158,10 @@ features() {
 web() {
     command -v trunk >/dev/null || missing "trunk"
     command -v node >/dev/null || missing "node"
+    command -v npm >/dev/null || missing "npm"
+    modules="$(npm root --global)"
+    playwright="$modules/playwright/cli.js"
+    [ -f "$playwright" ] || missing "Playwright; şu komutla kurulur: npm install --global playwright"
     pages="$(pwd)/target/gallery"
     for mode in csr hydrate; do
         run cargo clippy -p gallery-web --features "$mode" --target wasm32-unknown-unknown --locked -- -D warnings
@@ -166,7 +170,13 @@ web() {
     run cargo build -p gallery-web --features ssr --locked
     program=target/debug/gallery-web
     [ -f "$program" ] || program="$program.exe"
-    run node tools/browser/gallery.mjs "$pages" "$program"
+    # Bilgisayarda olmayan tarayıcılar indirilir; başka projelerin indirdikleri silinmez.
+    # Browsers missing from the computer are downloaded; those of other projects are not deleted.
+    # shellcheck disable=SC2046
+    run env PLAYWRIGHT_SKIP_BROWSER_GC=1 node "$playwright" install --no-shell \
+        $(node -p 'require("./tools/browser/browsers.cjs").missing.join(" ")')
+    run env PAGES="$pages" SERVER="$(pwd)/$program" NODE_PATH="$modules" \
+        node "$playwright" test --config tools/browser/playwright.config.js
 }
 
 # Kitaptaki her Kotlin örneğini ayrı dosyaya yazar.

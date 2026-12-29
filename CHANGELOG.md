@@ -19,12 +19,14 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `examples/gallery`: örnek uygulamanın web, masaüstü ve Android sürümleri.
 - `turevia`: her paketi kendi adındaki özellikle açan giriş paketi.
 - `cargo xtask demo web|desktop|android|ios`: örnek uygulamayı tek komutla derleyip çalıştırır.
+- `cargo xtask tools`: Windows, Ubuntu ve macOS'ta hangi bölümün çalışılabileceğini ve eksik araçları gösterir.
+- `tools/browser`: örnek uygulamayı Playwright ile Chrome, Firefox ve WebKit'te baştan sona sınar.
 - `tools/check.sh`: biçim, uyarı, test, kitap, özellik, lisans ve belge kurallarının denetimi.
 - Üç dilde kullanım kitabının dil, görünüm, doğrulama, form, web, masaüstü ve Android sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
 
 ### Denenen sistemler
 
 - Doğrulama kuralları ve hata cümleleri: Windows 11 ve Ubuntu 24.04.
-- Web parçaları: Chrome.
+- Web parçaları: Chrome, Firefox ve Safari'nin motoru WebKit.
 - Masaüstü parçaları: Windows 11, gerçek pencerede; Ubuntu 24.04, penceresiz testlerle.
 - Android parçaları: Android 16, sanal telefonda; dokunma ve klavyeyle.

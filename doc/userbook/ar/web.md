@@ -16,7 +16,14 @@ turevia = { git = "https://github.com/atifdag/turevia", features = ["fonts", "we
 
 للصفحة التي يجهّزها الخادم استخدم الميزة `ssr` على الخادم و`hydrate` في المتصفح بدلًا من `csr`. قدّم ملفات الخط من العنوان الذي تكتبه في `fonts::css`.
 
+إذا كنت تبني الصفحة باستخدام Trunk فاكتب هذا في `Trunk.toml`، وإلا نزّل Safari البرنامج مرتين:
+
 </div>
+
+```toml
+[build]
+pattern_preload = ""
+```
 
 ```rust
 use leptos::prelude::*;
@@ -206,5 +213,34 @@ fn Join() -> impl IntoView {
 | `ScrollArea` | يمرّر المحتوى الذي لا يتسع داخل مساحته؛ يقرأ قارئ الشاشة `label`. |
 | `Separator` | يفصل الأقسام بخط. |
 | `IconView` | يرسم أيقونة وحدها. لا يقرؤها قارئ الشاشة، فضع نصًا بجانبها. |
+
+</div>
+
+<div dir="rtl">
+
+## اختبار تطبيقك
+
+تقدّم المكوّنات دورها واسمها الظاهر لقارئ الشاشة وللاختبارات بالطريقة نفسها. في اختبار المتصفح اعثر على العنصر بدوره واسمه لا بصنف CSS، فقد تتغير الأصناف بين الإصدارات. باستخدام Playwright:
+
+</div>
+
+```js
+import { expect, test } from "@playwright/test";
+
+test.use({ locale: "en-US" });
+
+test("an empty form is not sent", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Save" }).click();
+  const email = page.getByRole("textbox", { name: "Email" });
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+});
+```
+
+<div dir="rtl">
+
+- تُفتح الواجهة بلغة المتصفح. اختر اللغة في الاختبار باستخدام `locale` واكتب الأسماء بتلك اللغة.
+- يحمل مربع الحقل المعرّف `<معرّف النموذج>-<اسم الحقل>`، مثل `#join-email` في النموذج `join`.
 
 </div>

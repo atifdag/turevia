@@ -1,5 +1,9 @@
-//! Örnek uygulamayı derleyip çalıştırır: `cargo xtask demo web`.
-//! Builds and runs the example app: `cargo xtask demo web`.
+//! Örnek uygulamayı derleyip çalıştırır (`cargo xtask demo web`) ve bilgisayarda eksik olan
+//! araçları gösterir (`cargo xtask tools`).
+//! Builds and runs the example app (`cargo xtask demo web`) and shows the tools missing from the
+//! computer (`cargo xtask tools`).
+
+mod needs;
 
 use std::env;
 use std::ffi::OsStr;
@@ -10,11 +14,13 @@ use std::time::{Duration, Instant};
 
 const USAGE: &str = "\
 Kullanım: cargo xtask demo <web|desktop|android|ios> [ek değerler]
+          cargo xtask tools
 
   web      sayfayı sunar ve tarayıcıda açar; kaynak değişince sayfa yenilenir
   desktop  masaüstü penceresini açar
   android  bağlı telefona kurup açar; telefon yoksa sanal telefonu başlatır
   ios      sanal iPhone'a kurup açar; Mac ve Xcode gerekir
+  tools    bu bilgisayarda hangi bölümün çalışılabileceğini ve eksik araçları gösterir
 
 Ek değerler web'de Trunk'a, masaüstünde uygulamaya verilir:
   cargo xtask demo web --port 9000";
@@ -54,6 +60,10 @@ fn parse(args: &[String]) -> Option<(Demo, &[String])> {
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
+    if args == ["tools"] {
+        needs::show();
+        return ExitCode::SUCCESS;
+    }
     let Some((demo, extra)) = parse(&args) else {
         eprintln!("{USAGE}");
         return ExitCode::from(2);

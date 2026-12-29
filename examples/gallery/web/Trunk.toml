@@ -4,3 +4,6 @@ locked = true
 # Sayfa bir alt klasörden de sunulabilir.
 # The page can also be served from a subfolder.
 public_url = "./"
+# Trunk'ın yazdığı ön yükleme satırı yüzünden Safari program dosyasını iki kez indirir.
+# Because of the preload line that Trunk writes, Safari downloads the program file twice.
+pattern_preload = ""
