@@ -449,6 +449,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
                         open.row,
                         (HEIGHT - size::BUTTON) / 2.0 - EDGE,
                     ),
+                    ..Wish::NONE
                 };
             }
             Event::Close | Event::Toggle => {
@@ -487,8 +488,8 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
                     }
                 };
                 return Wish {
-                    focus: None,
                     show: self.see(&state.ids.list, open.row, 0.0),
+                    ..Wish::NONE
                 };
             }
             Event::Turn(months) => {

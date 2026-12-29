@@ -50,6 +50,9 @@ pub struct Naming {
     /// Açıklamayı ve hatayı dıştaki çerçeve yazar.
     /// The explanation and the error are written by the frame outside.
     outside: bool,
+    /// Kutu tablo hücresini doldurur; köşeleri düzdür.
+    /// The box fills a table cell; its corners are straight.
+    snug: bool,
     pub(crate) locked: bool,
 }
 
@@ -117,6 +120,13 @@ impl Naming {
     /// them.
     pub(crate) fn told_outside(mut self) -> Self {
         self.outside = true;
+        self
+    }
+
+    /// Kutu tablo hücresini doldurur.
+    /// The box fills a table cell.
+    pub(crate) fn snug(mut self) -> Self {
+        self.snug = true;
         self
     }
 
@@ -361,6 +371,7 @@ pub(crate) struct Casing {
     rtl: bool,
     wrong: bool,
     locked: bool,
+    radius: f32,
     /// Çizilen etiket; çizici ona ekran gösterilene kadar bakar.
     /// The drawn label; the renderer looks at it until the screen is shown.
     drawn: RefCell<Option<Paragraph>>,
@@ -376,6 +387,11 @@ impl Casing {
             rtl: ui.rtl(),
             wrong: naming.is_wrong(),
             locked: naming.locked,
+            radius: if naming.snug {
+                0.0
+            } else {
+                size::CONTROL_RADIUS
+            },
             drawn: RefCell::new(None),
         }
     }
@@ -419,7 +435,7 @@ impl Casing {
             border: Border {
                 color: paint(edge),
                 width: if focused { size::FOCUS } else { 1.0 },
-                radius: size::CONTROL_RADIUS.into(),
+                radius: self.radius.into(),
             },
             ..renderer::Quad::default()
         };

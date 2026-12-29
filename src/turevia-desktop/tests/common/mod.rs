@@ -78,6 +78,7 @@ impl Screen {
         })
     }
 
+    #[allow(dead_code)]
     pub fn key(&mut self, view: Element<'_, u8>, key: Named) -> Vec<u8> {
         let press = iced_test::simulator::press_key(Key::Named(key), None);
         self.send(view, press)

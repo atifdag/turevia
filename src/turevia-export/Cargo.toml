@@ -12,6 +12,7 @@ repository.workspace = true
 [dependencies]
 turevia-data.workspace = true
 turevia-locale.workspace = true
+turevia-messages.workspace = true
 
 [lints]
 workspace = true

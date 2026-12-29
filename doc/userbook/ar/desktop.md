@@ -496,6 +496,106 @@ impl Basket {
 - حوّل إعدادات الأعمدة إلى نص بواسطة `Table::layout` واحفظه في إعدادات تطبيقك، ثم أعده بواسطة `set_layout` عند فتح التطبيق.
 - اسأل بواسطة `Dialog::delete` قبل الحذف؛ أعطِ اسم السجل، وتكتب المكتبة الجملة والأزرار.
 
+## جدول البيانات القابل للتحرير
+
+```rust
+use iced::Element;
+use turevia::data::{Row, Sheet, SheetChanges, SheetColumn, SheetKind};
+use turevia::desktop::{SheetView, Ui};
+use turevia::locale::Currency;
+use turevia::validation::{MoneyRule, TextRule};
+
+struct Prices {
+    sheet: Sheet,
+}
+
+#[derive(Debug, Clone)]
+enum Edited {
+    Sheet(Sheet),
+    Save(SheetChanges),
+}
+
+impl Prices {
+    fn new() -> Self {
+        let price = MoneyRule::new(Currency::LIRA).min(0);
+        let columns = [
+            SheetColumn::new("product", SheetKind::Text(TextRule::new())).required(),
+            SheetColumn::new("price", SheetKind::Money(price)),
+        ];
+        let rows = [Row::new("1", ["Çay".into(), 4_250.into()])];
+        Self {
+            sheet: Sheet::new(columns, rows).growing(),
+        }
+    }
+
+    fn update(&mut self, edited: Edited) {
+        match edited {
+            Edited::Sheet(sheet) => self.sheet = sheet,
+            Edited::Save(changes) => {
+                println!("{} satır", changes.count());
+                let rows = [Row::new("1", ["Çay".into(), 4_500.into()])];
+                self.sheet.set_rows(rows);
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Edited> {
+        let heading = |id: &'static str| match id {
+            "price" => "Fiyat".to_owned(),
+            _ => "Ürün".to_owned(),
+        };
+        let (change, save) = (Edited::Sheet, Edited::Save);
+        SheetView::new(ui, "Fiyatlar", &self.sheet, heading, change, save).into()
+    }
+}
+```
+
+- أنواع الأعمدة و`growing` و`required` و`locked` كما في [صفحة البيانات](data.md#جدول-البيانات-القابل-للتحرير). يبقى `Sheet` في حالة تطبيقك، وتعطي الرسالة حالته الجديدة.
+- تحمل `Edited::Save` الصفوف المضافة والمتغيرة والمحذوفة معًا. بعد الحفظ جدّد السجلات بواسطة `Sheet::set_rows`، وأعطِ `busy(true)` أثناء الحفظ. لا تصل هذه الرسالة ما دامت هناك خلية فيها خطأ، ويُنقل المستخدم إلى تلك الخلية.
+- يُمرَّر الجدول الطويل داخل نفسه وتبقى عناوينه في الأعلى. غيّر ارتفاع المساحة بواسطة `height`.
+- عند إغلاق النافذة اسأل `Sheet::changes` هل توجد صفوف غير محفوظة.
+- يضع `tool` زرًّا خاصًّا بك في الشريط العلوي.
+
+## التصدير
+
+```rust
+use std::io;
+use std::path::PathBuf;
+
+use iced::Element;
+use turevia::data::{Row, Table};
+use turevia::desktop::{Export, MenuButton, TableView, Ui};
+use turevia::export::Report;
+use turevia::locale::Locale;
+
+#[derive(Debug, Clone)]
+enum Stock {
+    Table(Table),
+    Export(Export),
+}
+
+fn stock<'a>(ui: &Ui, table: &Table, rows: &'a [Row]) -> Element<'a, Stock> {
+    TableView::new(ui, "Stok", table, rows, str::to_owned, Stock::Table)
+        .tool(MenuButton::export(ui, Stock::Export))
+        .into()
+}
+
+fn give(
+    export: Export,
+    table: &Table,
+    rows: &[Row],
+    locale: &Locale,
+) -> io::Result<Option<PathBuf>> {
+    let report = Report::of_table("Stok", table, rows, str::to_owned, locale);
+    export.give(&report, locale)
+}
+```
+
+- يُكتب ملف Excel في مجلد التنزيلات الخاص بالمستخدم، ويعطي `give` مكان الملف. أظهر هذا المكان للمستخدم بإشعار. وإن وُجد ملف بالاسم نفسه أُضيف رقم إلى الاسم.
+- لملف PDF يُفتح التقرير في المتصفح وتظهر نافذة الطباعة، ويختار المستخدم هناك «حفظ بتنسيق PDF». ويعطي `give` عندئذ `None`.
+- إن أردت كتابة الملف في مكان آخر فخذ محتواه بواسطة `Report::xlsx` واسمه بواسطة `Report::file_name`.
+- تُفعَّل خاصية `export` على حدة إلى جانب `desktop`. وما يدخل في التقرير مذكور في [صفحة البيانات](data.md#التصدير).
+
 ## القائمة
 
 إذا كان للسجل عدة إجراءات فاجمعها في قائمة بدل صف من الأزرار.

@@ -5,7 +5,9 @@
 mod charts;
 mod customers;
 mod documents;
+mod export;
 mod feedback;
+mod prices;
 mod sample;
 
 use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, overview, themes};
@@ -22,6 +24,7 @@ use turevia::theme::{ButtonKind, Icon, size};
 use crate::customers::Customers;
 use crate::documents::Documents;
 use crate::feedback::Feedback;
+use crate::prices::Prices;
 use crate::sample::Sample;
 
 fn main() -> iced::Result {
@@ -54,6 +57,7 @@ struct App {
     feedback: Feedback,
     documents: Documents,
     customers: Customers,
+    prices: Prices,
     board: Board,
 }
 
@@ -73,6 +77,7 @@ enum Message {
     Feedback(feedback::Event),
     Documents(documents::Event),
     Customers(customers::Event),
+    Prices(prices::Event),
     Board(Board),
     Closed,
 }
@@ -86,6 +91,7 @@ impl App {
             feedback: Feedback::default(),
             documents: Documents::new(&choices.locale),
             customers: Customers::new(&choices.locale),
+            prices: Prices::new(&choices.locale),
             board: overview(),
             choices,
             settings: None,
@@ -132,6 +138,7 @@ impl App {
                 self.choices = *choices;
                 self.sample.change_locale(choices.locale);
                 self.customers.change_locale(&choices.locale);
+                self.prices.change_locale(&choices.locale);
             }
             Message::Sample(event) => return self.sample.update(event).map(Message::Sample),
             Message::Feedback(event) => {
@@ -146,6 +153,7 @@ impl App {
                 let work = self.customers.update(event, &self.choices.locale);
                 return work.map(Message::Customers);
             }
+            Message::Prices(event) => self.prices.update(event, &self.choices.locale),
             Message::Board(board) => self.board = board,
             Message::Press => self.count += 1,
             Message::Wait => self.busy = !self.busy,
@@ -203,6 +211,7 @@ impl App {
                 charts::view(&ui),
                 charts::board(&ui, &self.board).map(Message::Board),
                 self.customers.view(&ui).map(Message::Customers),
+                self.prices.view(&ui).map(Message::Prices),
                 self.documents.view(&ui).map(Message::Documents),
                 self.people(&ui),
             ])
@@ -431,6 +440,42 @@ mod tests {
                 Some(place) => draw_pressed(name, &ui, size, page, place),
                 None => draw(name, &ui, size, page()),
             }
+        }
+    }
+
+    /// `SHOTS` klasörüne fiyat listesini yazar; gözle bakmak içindir.
+    /// Writes the price list into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_prices() {
+        use turevia::data::SheetWork;
+
+        for (name, query, width, open) in [
+            ("prices", "lang=tr&look=light", 1000.0, false),
+            ("prices-open", "lang=en&look=light", 1000.0, true),
+            ("prices-ar", "lang=ar&look=dark", 1000.0, false),
+            ("prices-narrow", "lang=tr&look=light", 420.0, false),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            let ui = app.ui();
+            let mut sheet = gallery_common::price_sheet(&ui.locale);
+            for (place, typed) in [((0, 1), "45"), ((1, 1), "-"), ((2, 2), "20")] {
+                sheet.select(place, &ui.locale);
+                sheet.start(Some(typed), &ui.locale);
+            }
+            sheet.remove(2, &ui.locale);
+            sheet.select((0, 0), &ui.locale);
+            sheet.extend((0, 1), &ui.locale);
+            if open {
+                sheet.select((1, 4), &ui.locale);
+                sheet.work(SheetWork::Start(None), &ui.locale);
+            }
+            let sheet = prices::Event::Sheet(Box::new(sheet));
+            app.prices.update(sheet, &ui.locale);
+            let page = app.prices.view(&ui).map(Message::Prices);
+            let page = container(page).padding(size::GAP * 2.0);
+            draw(name, &ui, (width, 480.0), ui.ground(false, page));
         }
     }
 

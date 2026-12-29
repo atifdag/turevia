@@ -1,0 +1,16 @@
+.tv-print { display: none; }
+@media print {
+    body:has(> .tv-print) { margin: 0; background: #fff; }
+    body:has(> .tv-print) > :not(.tv-print) { display: none; }
+    .tv-print { display: block; color: #000; font-size: 9pt; }
+    .tv-print h1 { margin: 0 0 4mm; font-size: 14pt; }
+    .tv-print table { inline-size: 100%; border-collapse: collapse; }
+    .tv-print :is(th, td) { padding: 1.2mm 2mm; border-block-end: .2mm solid #999; text-align: start; overflow-wrap: anywhere; }
+    .tv-print th { font-weight: 600; border-color: #000; }
+    .tv-print .tv-number { text-align: end; font-variant-numeric: tabular-nums; }
+    .tv-print tr { break-inside: avoid; }
+}
+@page {
+    margin: 14mm 12mm;
+    @bottom-center { content: counter(page) " / " counter(pages); font-size: 8pt; }
+}

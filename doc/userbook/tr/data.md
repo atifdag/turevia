@@ -263,4 +263,4 @@ fn Export(table: RwSignal<Table>, rows: RwSignal<Vec<Row>>) -> impl IntoView {
 - `Report::of_table` seçili satırları, seçim yoksa süzülenlerin hepsini alır. Kayıtlar sunucudan sayfa sayfa geliyorsa hepsini kendiniz getirip `Report::new` ile verin.
 - `Report::of_sheet` hesap tablosunun raporudur.
 - PDF için tarayıcının yazdırma penceresi açılır; kullanıcı orada “PDF olarak kaydet” seçer.
-- `export` özelliği `web` ile birlikte ayrıca açılır. Web olmadan `Report::xlsx` dosyanın içeriğini verir.
+- `export` özelliği `web` ile birlikte ayrıca açılır. Masaüstünde menü ve dosyanın verilmesi [masaüstü sayfasındadır](desktop.md#dışa-aktarma). Başka yerde `Report::xlsx` dosyanın içeriğini, `Report::page` yazdırılacak HTML sayfasını verir.

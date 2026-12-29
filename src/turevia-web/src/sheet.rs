@@ -3,10 +3,10 @@ use leptos::html::Table as TableTag;
 use leptos::prelude::*;
 use leptos::task::{spawn_local, tick};
 use leptos::wasm_bindgen::JsCast;
-use turevia_data::{Cell, Sheet, SheetChanges, SheetKey, SheetKind, SheetPlace};
+use turevia_data::{Cell, Sheet, SheetChanges, SheetHeld, SheetKind, SheetPlace, SheetWork};
 use turevia_form::Keyboard;
-use turevia_locale::{Direction, Locale, fill};
-use turevia_messages::{Messages, Words};
+use turevia_locale::Direction;
+use turevia_messages::{Words, sheet_error, sheet_note};
 use turevia_theme::{ButtonKind, Icon};
 use turevia_validation::Input;
 use web_sys::{Element, Event, EventInit, HtmlInputElement};
@@ -98,7 +98,7 @@ pub fn SheetView(
         if let Some(work) = work_of(&event, sheet, locale.get_untracked().direction) {
             event.prevent_default();
             let locale = locale.get_untracked();
-            act.run(Box::new(move |sheet| work(sheet, &locale)));
+            act.run(Box::new(move |sheet| sheet.work(work, &locale)));
         }
     };
     let closed = move || sheet.with_untracked(|sheet| sheet.open().is_none());
@@ -134,55 +134,25 @@ pub fn SheetView(
         columns.into_iter().map(head).collect_view()
     };
     let error = move || {
-        let locale = locale.get();
-        let own = sheet.with(|sheet| sheet.error(sheet.place()));
-        if let Some(error) = own {
-            return Messages::of(&locale).text(&error, &locale);
-        }
-        // Üzerinde durulan hücre doğruysa ilk hatalı hücre, yeriyle birlikte yazar.
-        // If the current cell is right, the first cell with an error is written with its place.
-        let (row, column, error) = sheet.with(|sheet| {
-            let (row, column) = sheet.first_error()?;
-            let error = sheet.error((row, column))?;
-            Some((row + 1, sheet.columns()[column].id(), error))
-        })?;
-        let text = Messages::of(&locale).text(&error, &locale)?;
-        Some(format!("{}, {row}: {text}", heading.run(column)))
+        let (place, error) = sheet.with(Sheet::shown_error)?;
+        let place = place.map(|(row, column)| {
+            let id = sheet.with(|sheet| sheet.columns()[column].id());
+            (heading.run(id), row + 1)
+        });
+        let place = place
+            .as_ref()
+            .map(|(heading, row)| (heading.as_str(), *row));
+        sheet_error(place, &error, &locale.get())
     };
     let note = move || {
         let locale = locale.get();
-        let words = Words::of(&locale);
-        let count = |text: &str, count: usize| {
-            let count = i64::try_from(count).unwrap_or(i64::MAX);
-            fill(text, &locale, &[("count", count.into())])
-        };
-        let (skipped, pending) = (skipped.get(), pending.get());
         let before = sheet.with(|sheet| sheet.before(sheet.place(), &locale));
-        let before = before.map(|text| {
-            let text = if text.is_empty() { words.empty } else { &text };
-            fill(words.old_value, &locale, &[("value", text.into())])
-        });
-        let parts = [
-            (skipped > 0).then(|| count(words.not_pasted, skipped)),
-            before,
-            (pending > 0).then(|| count(words.changed_rows, pending)),
-        ];
-        parts.into_iter().flatten().collect::<Vec<_>>().join(" · ")
+        sheet_note(skipped.get(), before.as_deref(), pending.get(), &locale)
     };
     let save = move || {
         let locale = locale.get_untracked();
-        act.run(Box::new(move |sheet| {
-            sheet.close(&locale);
-            if let Some(place) = sheet.first_error() {
-                sheet.select(place, &locale);
-            }
-        }));
-        let changes = sheet.with_untracked(|sheet| {
-            let fine = sheet.first_error().is_none();
-            fine.then(|| sheet.changes())
-                .filter(|changes| changes.count() > 0)
-        });
-        if let Some(changes) = changes {
+        act.run(Box::new(|_| ()));
+        if let Some(changes) = sheet.try_update(|sheet| sheet.save(&locale)).flatten() {
             on_save.run(changes);
         }
     };
@@ -331,7 +301,6 @@ fn focus_cell(table: &Element, open: Option<&str>) {
 }
 
 type Act = Callback<Box<dyn FnOnce(&mut Sheet) + Send + Sync>>;
-type Work = Box<dyn FnOnce(&mut Sheet, &Locale) + Send + Sync>;
 
 const fn align(kind: &SheetKind) -> &'static str {
     match kind {
@@ -343,59 +312,25 @@ const fn align(kind: &SheetKind) -> &'static str {
 
 /// Basılan tuşun tabloda yaptığı iş; `None` ise tuş tarayıcıya kalır.
 /// What the pressed key does in the table; if it is `None`, the key is left to the browser.
-fn work_of(event: &KeyboardEvent, sheet: RwSignal<Sheet>, direction: Direction) -> Option<Work> {
-    let (key, shift) = (event.key(), event.shift_key());
-    let command = event.ctrl_key() || event.meta_key();
-    let open = sheet.with_untracked(|sheet| sheet.open().is_some());
-    let go = |key: SheetKey, extend: bool| -> Option<Work> {
-        Some(Box::new(move |sheet: &mut Sheet, locale: &Locale| {
-            sheet.press(key, extend, locale)
-        }))
+fn work_of(
+    event: &KeyboardEvent,
+    sheet: RwSignal<Sheet>,
+    direction: Direction,
+) -> Option<SheetWork> {
+    let key = event.key();
+    // Kutunun yanındaki düğme ve açtığı takvim tuşlarını kendisi kullanır.
+    // The button next to the box and the calendar it opens use their keys themselves.
+    let target = event.target().and_then(|at| at.dyn_into::<Element>().ok());
+    let in_box = target.is_some_and(|at| at.matches("input").unwrap_or_default());
+    let held = SheetHeld {
+        shift: event.shift_key(),
+        command: event.ctrl_key() || event.meta_key(),
+        alt: event.alt_key(),
     };
-    if open {
-        // Kutunun yanındaki düğme ve açtığı takvim tuşlarını kendisi kullanır.
-        // The button next to the box and the calendar it opens use their keys themselves.
-        let target = event.target().and_then(|at| at.dyn_into::<Element>().ok());
-        if key != "Escape" && !target.is_some_and(|at| at.matches("input").unwrap_or_default()) {
-            return None;
-        }
-        return match key.as_str() {
-            "Enter" => go(SheetKey::Down, false),
-            "Tab" if shift => go(SheetKey::Previous, false),
-            "Tab" => go(SheetKey::Next, false),
-            "Escape" => Some(Box::new(|sheet, _| sheet.cancel())),
-            _ => None,
-        };
-    }
-    if command {
-        return match key.to_ascii_lowercase().as_str() {
-            "a" => Some(Box::new(|sheet, locale| sheet.select_all(locale))),
-            "z" if !shift => Some(Box::new(|sheet, _| sheet.undo())),
-            _ => None,
-        };
-    }
-    let rtl = direction == Direction::RightToLeft;
-    let is_switch = sheet.with_untracked(|sheet| {
-        let column = sheet.columns().get(sheet.place().1);
-        column.is_some_and(|column| *column.kind() == SheetKind::Switch)
-    });
-    match key.as_str() {
-        "ArrowUp" => go(SheetKey::Up, shift),
-        "ArrowDown" => go(SheetKey::Down, shift),
-        "ArrowLeft" if rtl => go(SheetKey::Forward, shift),
-        "ArrowRight" if rtl => go(SheetKey::Back, shift),
-        "ArrowLeft" => go(SheetKey::Back, shift),
-        "ArrowRight" => go(SheetKey::Forward, shift),
-        "Home" => go(SheetKey::First, shift),
-        "End" => go(SheetKey::Last, shift),
-        "Enter" | "F2" => Some(Box::new(|sheet, locale| sheet.start(None, locale))),
-        "Delete" | "Backspace" => Some(Box::new(|sheet, _| sheet.clear())),
-        " " if is_switch => Some(Box::new(|sheet, _| sheet.turn())),
-        _ if event.alt_key() || is_switch || key.chars().count() != 1 => None,
-        _ => Some(Box::new(move |sheet, locale| {
-            sheet.start(Some(&key), locale)
-        })),
-    }
+    sheet.with_untracked(|sheet| {
+        let free = sheet.open().is_none() || in_box || key == "Escape";
+        free.then(|| sheet.key(&key, held, direction == Direction::RightToLeft))?
+    })
 }
 
 /// Tablonun bir satırı.

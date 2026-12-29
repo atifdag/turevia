@@ -19,7 +19,7 @@ use crate::frame::LINE;
 use crate::part::{Bubble, DELAY};
 use crate::ui::{Ui, paint};
 
-type Paragraph = <iced::Renderer as iced::advanced::text::Renderer>::Paragraph;
+pub(crate) type Paragraph = <iced::Renderer as iced::advanced::text::Renderer>::Paragraph;
 
 /// Satırın kalan yerini kaplayan tek satırlık yazı.
 /// A text of one line that takes the room left in the row.
@@ -78,38 +78,50 @@ impl<'a, Message: 'a> Short<'a, Message> {
     }
 
     fn write(&self, words: &str) -> Paragraph {
-        Paragraph::with_text(Text {
-            content: words,
-            bounds: Size::new(f32::INFINITY, self.size * LINE),
-            size: Pixels(self.size),
-            line_height: LineHeight::Relative(LINE),
-            font: self.font,
-            align_x: Alignment::Default,
-            align_y: Vertical::Top,
-            shaping: Shaping::Advanced,
-            wrapping: Wrapping::None,
-        })
+        write(words, self.font, self.size)
     }
 
     /// Verilen ene sığan en uzun başlangıç.
     /// The longest beginning that fits into the given width.
     fn cut(&self, room: f32) -> Paragraph {
-        let ends: Vec<usize> = self.words.char_indices().map(|(at, _)| at).collect();
-        let part = |count: usize| {
-            let end = ends.get(count).copied().unwrap_or(self.words.len());
-            self.write(&format!("{}…", self.words[..end].trim_end()))
-        };
-        let (mut fits, mut over) = (0, ends.len());
-        while over - fits > 1 {
-            let middle = usize::midpoint(fits, over);
-            if part(middle).min_width() <= room {
-                fits = middle;
-            } else {
-                over = middle;
-            }
-        }
-        part(fits)
+        cut(&self.words, self.font, self.size, room)
     }
+}
+
+/// Tek satıra yazılmış söz.
+/// Words written on one line.
+pub(crate) fn write(words: &str, font: Font, size: f32) -> Paragraph {
+    Paragraph::with_text(Text {
+        content: words,
+        bounds: Size::new(f32::INFINITY, size * LINE),
+        size: Pixels(size),
+        line_height: LineHeight::Relative(LINE),
+        font,
+        align_x: Alignment::Default,
+        align_y: Vertical::Top,
+        shaping: Shaping::Advanced,
+        wrapping: Wrapping::None,
+    })
+}
+
+/// Sözün, verilen ene üç noktayla sığan en uzun başlangıcı.
+/// The longest beginning of the words that fits into the given width with an ellipsis.
+pub(crate) fn cut(words: &str, font: Font, size: f32, room: f32) -> Paragraph {
+    let ends: Vec<usize> = words.char_indices().map(|(at, _)| at).collect();
+    let part = |count: usize| {
+        let end = ends.get(count).copied().unwrap_or(words.len());
+        write(&format!("{}…", words[..end].trim_end()), font, size)
+    };
+    let (mut fits, mut over) = (0, ends.len());
+    while over - fits > 1 {
+        let middle = usize::midpoint(fits, over);
+        if part(middle).min_width() <= room {
+            fits = middle;
+        } else {
+            over = middle;
+        }
+    }
+    part(fits)
 }
 
 /// Yazılmış satır. Yazı ve yer değişmedikçe yeniden ölçülmez.

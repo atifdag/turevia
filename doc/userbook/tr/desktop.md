@@ -478,6 +478,106 @@ impl Basket {
 - Sütun ayarlarını `Table::layout` ile yazıya çevirip uygulamanızın ayarlarında saklayın, açılışta `set_layout` ile geri verin.
 - Silmeden önce `Dialog::delete` ile sorun; kaydın adını verin, cümleyi ve düğmeleri kütüphane yazar.
 
+## Hesap tablosu
+
+```rust
+use iced::Element;
+use turevia::data::{Row, Sheet, SheetChanges, SheetColumn, SheetKind};
+use turevia::desktop::{SheetView, Ui};
+use turevia::locale::Currency;
+use turevia::validation::{MoneyRule, TextRule};
+
+struct Prices {
+    sheet: Sheet,
+}
+
+#[derive(Debug, Clone)]
+enum Edited {
+    Sheet(Sheet),
+    Save(SheetChanges),
+}
+
+impl Prices {
+    fn new() -> Self {
+        let price = MoneyRule::new(Currency::LIRA).min(0);
+        let columns = [
+            SheetColumn::new("product", SheetKind::Text(TextRule::new())).required(),
+            SheetColumn::new("price", SheetKind::Money(price)),
+        ];
+        let rows = [Row::new("1", ["Çay".into(), 4_250.into()])];
+        Self {
+            sheet: Sheet::new(columns, rows).growing(),
+        }
+    }
+
+    fn update(&mut self, edited: Edited) {
+        match edited {
+            Edited::Sheet(sheet) => self.sheet = sheet,
+            Edited::Save(changes) => {
+                println!("{} satır", changes.count());
+                let rows = [Row::new("1", ["Çay".into(), 4_500.into()])];
+                self.sheet.set_rows(rows);
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Edited> {
+        let heading = |id: &'static str| match id {
+            "price" => "Fiyat".to_owned(),
+            _ => "Ürün".to_owned(),
+        };
+        let (change, save) = (Edited::Sheet, Edited::Save);
+        SheetView::new(ui, "Fiyatlar", &self.sheet, heading, change, save).into()
+    }
+}
+```
+
+- Sütun türleri, `growing`, `required` ve `locked` [veri sayfasındaki](data.md#hesap-tablosu) gibidir. `Sheet` uygulamanızın durumunda durur; ileti yeni hâlini verir.
+- `Edited::Save` eklenen, değişen ve silinen satırları birlikte getirir. Kaydettikten sonra kayıtları `Sheet::set_rows` ile yenileyin; kayıt sürerken `busy(true)` verin. Hatalı hücre varken bu ileti gelmez, kullanıcı o hücreye götürülür.
+- Uzun tablo kendi içinde kayar ve başlıklar üstte kalır. Alanın yüksekliğini `height` ile değiştirin.
+- Pencere kapanırken kaydedilmemiş satır olup olmadığını `Sheet::changes` ile sorun.
+- `tool` üst şeride kendi düğmenizi koyar.
+
+## Dışa aktarma
+
+```rust
+use std::io;
+use std::path::PathBuf;
+
+use iced::Element;
+use turevia::data::{Row, Table};
+use turevia::desktop::{Export, MenuButton, TableView, Ui};
+use turevia::export::Report;
+use turevia::locale::Locale;
+
+#[derive(Debug, Clone)]
+enum Stock {
+    Table(Table),
+    Export(Export),
+}
+
+fn stock<'a>(ui: &Ui, table: &Table, rows: &'a [Row]) -> Element<'a, Stock> {
+    TableView::new(ui, "Stok", table, rows, str::to_owned, Stock::Table)
+        .tool(MenuButton::export(ui, Stock::Export))
+        .into()
+}
+
+fn give(
+    export: Export,
+    table: &Table,
+    rows: &[Row],
+    locale: &Locale,
+) -> io::Result<Option<PathBuf>> {
+    let report = Report::of_table("Stok", table, rows, str::to_owned, locale);
+    export.give(&report, locale)
+}
+```
+
+- Excel dosyası kullanıcının İndirilenler klasörüne yazılır; `give` dosyanın yerini verir. Yerini kullanıcıya bir bildirimle gösterin. Aynı adda dosya varsa ada sayı eklenir.
+- PDF için rapor tarayıcıda açılır ve yazdırma penceresi gelir; kullanıcı orada “PDF olarak kaydet” seçer. `give` bu durumda `None` verir.
+- Dosyayı başka yere yazmak istiyorsanız `Report::xlsx` ile içeriğini, `Report::file_name` ile adını alın.
+- `export` özelliği `desktop` ile birlikte ayrıca açılır. Rapora nelerin girdiği [veri sayfasında](data.md#dışa-aktarma) yazar.
+
 ## Menü
 
 Bir kayda ait birkaç iş varsa düğmeleri yan yana dizmek yerine menüde toplayın.

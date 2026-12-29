@@ -8,11 +8,16 @@ use gallery_common::{
 };
 use iced::{Element, Task};
 use turevia::data::{Cell, Row, Table};
-use turevia::desktop::{Button, Dialog, FilterBar, FormAnswer, FormEvent, FormView, TableView, Ui};
+use turevia::desktop::{
+    Button, Dialog, Export, FilterBar, FormAnswer, FormEvent, FormView, MenuButton, TableView, Ui,
+};
+use turevia::export::Report;
 use turevia::form::{Form, Values, Widget};
 use turevia::locale::Locale;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Tone};
+
+use crate::export::give;
 
 pub struct Customers {
     table: Table,
@@ -23,6 +28,9 @@ pub struct Customers {
     leaving: bool,
     deleting: Option<(String, String)>,
     count: usize,
+    /// Dışa aktarmanın sonucu.
+    /// The result of exporting.
+    given: String,
 }
 
 #[derive(Debug, Clone)]
@@ -37,6 +45,7 @@ pub enum Event {
     Ask(String),
     Keep,
     Delete,
+    Export(Export),
 }
 
 impl Customers {
@@ -48,6 +57,7 @@ impl Customers {
             leaving: false,
             deleting: None,
             count: 0,
+            given: String::new(),
         }
     }
 
@@ -101,6 +111,12 @@ impl Customers {
                 }
             }
             Event::Keep => self.deleting = None,
+            Event::Export(export) => {
+                let heading = |id: &str| customer_heading(id, locale).to_owned();
+                let title = GalleryTexts::of(locale).customers;
+                let report = Report::of_table(title, &self.table, &self.rows, heading, locale);
+                self.given = give(export, &report, locale);
+            }
             Event::Delete => {
                 if let Some((id, _)) = self.deleting.take() {
                     self.rows.retain(|row| row.id != id);
@@ -162,8 +178,13 @@ impl Customers {
         .action(Icon::Delete, words.delete, |id| Event::Ask(id.to_owned()))
         .on_open(|id| Event::Edit(Some(id.to_owned())))
         .on_move(|id, to| Event::Move(id.to_owned(), to.to_owned()))
+        .tool(MenuButton::export(&ui, Event::Export))
         .tool(add);
-        ui.column(vec![filters.into(), table.into()]).into()
+        let mut all = vec![filters.into(), table.into()];
+        if !self.given.is_empty() {
+            all.push(ui.muted(self.given.as_str()).into());
+        }
+        ui.column(all).into()
     }
 
     /// Açık pencereyi sayfanın üstünde gösterir.

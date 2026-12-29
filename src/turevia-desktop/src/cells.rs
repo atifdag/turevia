@@ -131,9 +131,24 @@ fn group<Message>(items: &[&Element<'_, Message>]) -> Tree {
     tree
 }
 
+/// Artan yeri, genişleyebilen sütunlara enleri oranında dağıtır.
+/// Shares the room left over among the columns that can grow, in proportion to their widths.
+pub(crate) fn spread(all: &mut [f32], room: f32, loose: impl Fn(usize) -> bool) {
+    let left = room - all.iter().sum::<f32>();
+    let own = all.iter().enumerate().filter(|(at, _)| loose(*at));
+    let share: f32 = own.map(|(_, width)| width).sum();
+    if left > 0.0 && share > 0.0 {
+        for (at, width) in all.iter_mut().enumerate() {
+            if loose(at) {
+                *width += left * *width / share;
+            }
+        }
+    }
+}
+
 /// Okuma yönüne göre aynalanmış yer.
 /// The place mirrored for the reading direction.
-fn mirrored(rtl: bool, total: f32, x: f32, width: f32) -> f32 {
+pub(crate) fn mirrored(rtl: bool, total: f32, x: f32, width: f32) -> f32 {
     if rtl { total - x - width } else { x }
 }
 
@@ -186,22 +201,10 @@ impl<'a, Message: Clone + 'a> Cells<'a, Message> {
                 Kind::Data { .. } => width.clamp(WIDTH[0], WIDTH[1]),
             });
         }
-        // Artan yer, enini kullanıcının vermediği sütunlara enleri oranında dağılır.
-        // The room left over is shared among the columns the user gave no width to, in proportion
-        // to their widths.
+        // Artan yer, enini kullanıcının vermediği sütunlara kalır.
+        // The room left over goes to the columns the user gave no width to.
         let loose = |at: usize| matches!(self.heads[at].kind, Kind::Data { width: None, .. });
-        let share: f32 = (0..all.len())
-            .filter(|&at| loose(at))
-            .map(|at| all[at])
-            .sum();
-        let left = room - all.iter().sum::<f32>();
-        if left > 0.0 && share > 0.0 {
-            for (at, width) in all.iter_mut().enumerate() {
-                if loose(at) {
-                    *width += left * *width / share;
-                }
-            }
-        }
+        spread(&mut all, room, loose);
         all
     }
 

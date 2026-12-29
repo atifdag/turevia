@@ -4822,6 +4822,7 @@ dependencies = [
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
  "turevia-data",
+ "turevia-export",
  "turevia-form",
  "turevia-locale",
  "turevia-messages",
@@ -4837,6 +4838,7 @@ version = "0.1.0"
 dependencies = [
  "turevia-data",
  "turevia-locale",
+ "turevia-messages",
 ]
 
 [[package]]

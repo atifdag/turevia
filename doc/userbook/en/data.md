@@ -263,4 +263,4 @@ fn Export(table: RwSignal<Table>, rows: RwSignal<Vec<Row>>) -> impl IntoView {
 - `Report::of_table` takes the chosen rows, or all that pass the filters if nothing is chosen. If the records come from the server page by page, get all of them yourself and give them with `Report::new`.
 - `Report::of_sheet` is the report of a sheet.
 - For a PDF the print window of the browser opens; the user chooses “Save as PDF” there.
-- The `export` feature is turned on separately, together with `web`. Without the web, `Report::xlsx` gives the content of the file.
+- The `export` feature is turned on separately, together with `web`. The menu on the desktop and how the file is given are on the [desktop page](desktop.md#exporting). Elsewhere `Report::xlsx` gives the content of the file and `Report::page` the HTML page to print.

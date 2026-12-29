@@ -3,9 +3,9 @@
 
 use std::time::Duration;
 
-use gallery_common::{GalleryTexts, price_heading, price_sheet};
+use gallery_common::{GalleryTexts, kept_prices, price_heading, price_sheet};
 use leptos::prelude::*;
-use turevia::data::{Row, Sheet, SheetChanges};
+use turevia::data::SheetChanges;
 use turevia::export::Report;
 use turevia::web::{ExportMenu, SheetView, text, use_locale};
 
@@ -21,7 +21,7 @@ pub fn Prices() -> impl IntoView {
         set_timeout(
             move || {
                 sheet.update(|sheet| {
-                    let rows = kept(sheet);
+                    let rows = kept_prices(sheet);
                     sheet.set_rows(rows);
                 });
                 busy.set(false);
@@ -49,17 +49,4 @@ pub fn Prices() -> impl IntoView {
             </SheetView>
         </section>
     }
-}
-
-/// Sunucudan geri gelecek kayıtlar: silinenler çıkar, yeniler ad alır.
-/// The records that would come back from the server: the removed ones go and the new ones get a
-/// name.
-fn kept(sheet: &Sheet) -> Vec<Row> {
-    let rows = (0..sheet.len()).filter(|row| !sheet.is_removed(*row) && !sheet.is_blank(*row));
-    rows.enumerate()
-        .map(|(at, row)| {
-            let cells = (0..sheet.columns().len()).map(|column| sheet.value((row, column)).clone());
-            Row::new(format!("product-{at}"), cells)
-        })
-        .collect()
 }

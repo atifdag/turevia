@@ -158,4 +158,5 @@ let chart = Chart::new(ChartKind::Columns, ColumnKind::Money(Currency::LIRA), ["
 - Hesap tablosundan kaydedilmemiş değişiklikler de girer; silinecek satırlar girmez.
 - Excel dosyasında sayı, tutar, tarih ve açma kapama gerçek değerdir. Başlık satırı yerinde durur ve süzülebilir. `=` ile başlayan yazı formül olmaz. Sağdan sola dilde sayfa sağdan başlar.
 - Kâğıt A4'tür; sütunlar dik sayfaya sığmazsa sayfa yan döner, sığmayan yazı alt satıra iner. Başlık satırı her sayfada yinelenir, altta sayfa numarası durur.
-- Web'de PDF, tarayıcının yazdırma penceresinden saklanır.
+- Web'de ve masaüstünde PDF, tarayıcının yazdırma penceresinden saklanır. Sayfayı `Report::paper` bir kez kurar; hiçbir ortam kendi yazdırma düzenini yazmaz.
+- Masaüstünde Excel dosyası İndirilenler klasörüne yazılır ve var olan dosyayı ezmez. Yazdırma sayfası yalnız kullanıcının okuyabildiği geçici bir dosyadır, bir dakika sonra silinir.

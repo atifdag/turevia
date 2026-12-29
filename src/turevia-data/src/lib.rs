@@ -23,6 +23,7 @@ mod clip;
 mod column;
 mod filter;
 mod sheet;
+mod sheet_work;
 mod summary;
 mod table;
 mod tree;
@@ -33,6 +34,7 @@ pub use chart::{Bar, Chart, ChartKind, Entry, MOST_SERIES, Run, Series, Slice, T
 pub use column::{Column, ColumnKind};
 pub use filter::Filter;
 pub use sheet::{Sheet, SheetChanges, SheetColumn, SheetKey, SheetKind, SheetPlace};
+pub use sheet_work::{SheetHeld, SheetWork};
 pub use summary::{Change, trend};
 pub use table::{Order, Query, Table};
 pub use tree::{Below, Tree, TreeItem, TreeKey, TreeRow, hidden_steps, path};

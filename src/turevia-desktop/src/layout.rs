@@ -84,6 +84,27 @@ impl Ui {
         content: impl Into<Element<'a, Message>>,
     ) -> Scrollable<'a, Message> {
         let area = self.scrolled(content, Direction::Horizontal(Scrollbar::new().spacing(0)));
+        self.starting(area)
+    }
+
+    /// Her yöne kayan alan. Yatay çubuk içeriğin üstünde durur; içerik ona altında yer bırakır.
+    /// An area that scrolls in every direction. The sideways bar stands over the content; the
+    /// content leaves room for it at its end.
+    pub(crate) fn free_scroll<'a, Message: 'a>(
+        &self,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Scrollable<'a, Message> {
+        let (vertical, horizontal) = (Scrollbar::default(), Scrollbar::default());
+        let direction = Direction::Both {
+            vertical,
+            horizontal,
+        };
+        self.starting(self.scrolled(content, direction))
+    }
+
+    /// Yana kayan alan okuma yönünün başından açılır.
+    /// An area that scrolls sideways opens at the start of the reading direction.
+    fn starting<'a, Message>(&self, area: Scrollable<'a, Message>) -> Scrollable<'a, Message> {
         if self.rtl() {
             area.anchor_right()
         } else {

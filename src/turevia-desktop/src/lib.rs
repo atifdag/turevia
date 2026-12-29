@@ -14,6 +14,8 @@ mod chart;
 mod choice;
 mod color_box;
 mod dialog;
+#[cfg(feature = "export")]
+mod export;
 mod files;
 mod filter_bar;
 mod focus;
@@ -36,6 +38,8 @@ mod reader;
 mod row;
 mod screen;
 mod segments;
+mod sheet;
+mod sheet_cells;
 mod short;
 mod status;
 mod system;
@@ -71,6 +75,9 @@ pub use reader::{answer, read};
 pub use row::Row;
 pub use screen::Reader;
 pub use segments::Segments;
+pub use sheet::SheetView;
+#[cfg(feature = "export")]
+pub use system::Export;
 pub use system::{Settings, glass, settings, system_locale};
 pub use table::TableView;
 pub use text_box::{PasswordBox, TextBox};

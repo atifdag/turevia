@@ -13,6 +13,7 @@
 //! assert!(report.xlsx(&Locale::TURKISH).starts_with(b"PK"));
 //! ```
 
+mod paper;
 mod report;
 mod xlsx;
 mod zip;

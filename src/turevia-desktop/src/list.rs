@@ -54,6 +54,9 @@ struct List<'a, Message> {
     many: bool,
     on_change: Box<dyn Fn(Vec<String>) -> Message + 'a>,
     on_submit: Option<Message>,
+    /// Verilirse liste bu aramayla açık başlar.
+    /// If it is given, the list starts open with this search.
+    opened: Option<String>,
 }
 
 macro_rules! single {
@@ -78,6 +81,7 @@ macro_rules! single {
                     many: false,
                     on_change: Box::new(move |all| on_select(all.into_iter().next())),
                     on_submit: None,
+                    opened: None,
                 })
             }
 
@@ -94,6 +98,15 @@ macro_rules! single {
 
 single!(Select, false);
 single!(SearchSelect, true);
+
+impl<Message> SearchSelect<'_, Message> {
+    /// Liste, verilen aramayla açık başlar.
+    /// The list starts open with the given search.
+    pub(crate) fn opened(mut self, query: String) -> Self {
+        self.0.opened = Some(query);
+        self
+    }
+}
 
 impl<'a, Message: Clone + 'a> SearchChecks<'a, Message> {
     /// Seçenekleri ve seçili olanlarla kurar; `on_change` seçilenlerin yeni listesini alır.
@@ -115,6 +128,7 @@ impl<'a, Message: Clone + 'a> SearchChecks<'a, Message> {
             many: true,
             on_change: Box::new(on_change),
             on_submit: None,
+            opened: None,
         })
     }
 }
@@ -182,6 +196,22 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
     fn id(&self, state: &State) -> Id {
         let given = self.own.naming.id.as_ref();
         given.unwrap_or(&state.id).clone()
+    }
+
+    fn start(&self) -> State {
+        let mut picker = Picker::default();
+        if let Some(query) = &self.own.opened {
+            picker.open(self.chosen());
+            if !query.is_empty() {
+                picker.search(query.as_str());
+            }
+        }
+        State {
+            id: Id::unique(),
+            list: Id::unique(),
+            picker,
+            rows: ROWS,
+        }
     }
 
     fn is_chosen(&self, index: usize) -> bool {
@@ -539,15 +569,10 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
 impl<'a, Message: Clone + 'a> From<List<'a, Message>> for Element<'a, Message> {
     fn from(own: List<'a, Message>) -> Self {
         let shown = Rc::new(Shown::new(own));
-        let view = Rc::clone(&shown);
+        let (view, first) = (Rc::clone(&shown), Rc::clone(&shown));
         Local::new(
             shown.own.naming.id.clone(),
-            || State {
-                id: Id::unique(),
-                list: Id::unique(),
-                picker: Picker::default(),
-                rows: ROWS,
-            },
+            move || first.start(),
             move |state| view.view(state),
             move |state, event, out| shown.update(state, event, out),
         )

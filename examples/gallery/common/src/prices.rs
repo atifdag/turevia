@@ -63,3 +63,17 @@ pub fn price_heading(column: &str, locale: &Locale) -> &'static str {
         _ => texts.product,
     }
 }
+
+/// Sunucudan geri gelecek kayıtlar: silinenler çıkar, yeniler ad alır.
+/// The records that would come back from the server: the removed ones go and the new ones get a
+/// name.
+#[must_use]
+pub fn kept_prices(sheet: &Sheet) -> Vec<Row> {
+    let rows = (0..sheet.len()).filter(|row| !sheet.is_removed(*row) && !sheet.is_blank(*row));
+    rows.enumerate()
+        .map(|(at, row)| {
+            let cells = (0..sheet.columns().len()).map(|column| sheet.value((row, column)).clone());
+            Row::new(format!("product-{at}"), cells)
+        })
+        .collect()
+}

@@ -19,11 +19,18 @@ export const test = base.extend({
 
 export const pressed = async (page) => Number((await page.locator("#count").textContent()).match(/\d+/)[0]);
 
+// Örnek uygulama tuşlara hazır olunca sayfayı işaretler.
+// The example app marks the page when it is ready for keys.
+const ready = (page) => expect(page.locator("html[data-ready]")).toHaveCount(1, { timeout: 20_000 });
+
 export const open = async (page, address) => {
   await page.goto(address);
-  // Örnek uygulama tuşlara hazır olunca sayfayı işaretler.
-  // The example app marks the page when it is ready for keys.
-  await expect(page.locator("html[data-ready]")).toHaveCount(1, { timeout: 20_000 });
+  await ready(page);
+};
+
+export const reload = async (page) => {
+  await page.reload();
+  await ready(page);
 };
 
 export const focused = (page) => page.locator("*:focus");

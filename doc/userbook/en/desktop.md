@@ -478,6 +478,106 @@ impl Basket {
 - Turn the column settings into text with `Table::layout`, keep it in the settings of your app and give it back with `set_layout` when the app opens.
 - Ask with `Dialog::delete` before deleting; give the name of the record, and the library writes the sentence and the buttons.
 
+## Sheet
+
+```rust
+use iced::Element;
+use turevia::data::{Row, Sheet, SheetChanges, SheetColumn, SheetKind};
+use turevia::desktop::{SheetView, Ui};
+use turevia::locale::Currency;
+use turevia::validation::{MoneyRule, TextRule};
+
+struct Prices {
+    sheet: Sheet,
+}
+
+#[derive(Debug, Clone)]
+enum Edited {
+    Sheet(Sheet),
+    Save(SheetChanges),
+}
+
+impl Prices {
+    fn new() -> Self {
+        let price = MoneyRule::new(Currency::LIRA).min(0);
+        let columns = [
+            SheetColumn::new("product", SheetKind::Text(TextRule::new())).required(),
+            SheetColumn::new("price", SheetKind::Money(price)),
+        ];
+        let rows = [Row::new("1", ["Çay".into(), 4_250.into()])];
+        Self {
+            sheet: Sheet::new(columns, rows).growing(),
+        }
+    }
+
+    fn update(&mut self, edited: Edited) {
+        match edited {
+            Edited::Sheet(sheet) => self.sheet = sheet,
+            Edited::Save(changes) => {
+                println!("{} satır", changes.count());
+                let rows = [Row::new("1", ["Çay".into(), 4_500.into()])];
+                self.sheet.set_rows(rows);
+            }
+        }
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Edited> {
+        let heading = |id: &'static str| match id {
+            "price" => "Fiyat".to_owned(),
+            _ => "Ürün".to_owned(),
+        };
+        let (change, save) = (Edited::Sheet, Edited::Save);
+        SheetView::new(ui, "Fiyatlar", &self.sheet, heading, change, save).into()
+    }
+}
+```
+
+- The kinds of columns, `growing`, `required` and `locked` are as on the [data page](data.md#sheet). The `Sheet` stays in the state of your app; the message gives its new state.
+- `Edited::Save` brings the added, changed and removed rows together. After saving, renew the records with `Sheet::set_rows`; give `busy(true)` while saving. While a cell has an error this message does not come and the user is taken to that cell.
+- A long sheet scrolls inside itself and its headings stay at the top. Change the height of the area with `height`.
+- When the window is closing, ask `Sheet::changes` whether there are unsaved rows.
+- `tool` puts a button of your own in the top bar.
+
+## Exporting
+
+```rust
+use std::io;
+use std::path::PathBuf;
+
+use iced::Element;
+use turevia::data::{Row, Table};
+use turevia::desktop::{Export, MenuButton, TableView, Ui};
+use turevia::export::Report;
+use turevia::locale::Locale;
+
+#[derive(Debug, Clone)]
+enum Stock {
+    Table(Table),
+    Export(Export),
+}
+
+fn stock<'a>(ui: &Ui, table: &Table, rows: &'a [Row]) -> Element<'a, Stock> {
+    TableView::new(ui, "Stok", table, rows, str::to_owned, Stock::Table)
+        .tool(MenuButton::export(ui, Stock::Export))
+        .into()
+}
+
+fn give(
+    export: Export,
+    table: &Table,
+    rows: &[Row],
+    locale: &Locale,
+) -> io::Result<Option<PathBuf>> {
+    let report = Report::of_table("Stok", table, rows, str::to_owned, locale);
+    export.give(&report, locale)
+}
+```
+
+- The Excel file is written into the user's Downloads folder; `give` gives the place of the file. Show that place to the user with a notice. If there is a file with the same name, a number is added to the name.
+- For a PDF the report opens in the browser and the print window comes; the user chooses “Save as PDF” there. In that case `give` gives `None`.
+- If you want to write the file somewhere else, take its content with `Report::xlsx` and its name with `Report::file_name`.
+- The `export` feature is turned on separately, together with `desktop`. What goes into the report is on the [data page](data.md#exporting).
+
 ## Menu
 
 If a record has several actions, gather them in a menu instead of lining up buttons.

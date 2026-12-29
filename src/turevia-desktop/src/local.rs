@@ -4,12 +4,12 @@
 
 use std::cell::RefCell;
 
-use iced::advanced::widget::operation::focusable;
+use iced::advanced::widget::operation::{Outcome, focusable};
 use iced::advanced::widget::{Id, Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer};
 use iced::{Element, Event, Length, Rectangle, Size, Theme, Vector, mouse, window};
 
-use crate::focus::Reveal;
+use crate::focus::{Reveal, show};
 
 type Start<'a, S> = Box<dyn Fn() -> S + 'a>;
 type View<'a, S, E> = Box<dyn Fn(&S) -> Element<'a, E> + 'a>;
@@ -25,25 +25,39 @@ pub(crate) struct Wish {
     /// Kaydırma alanı ve onun içinde görünmesi gereken satırın yeri ile yüksekliği.
     /// The scroll area, and the place and height of the row that must be seen inside it.
     pub show: Option<(Id, f32, f32)>,
+    /// Odağın gittiği yer, içindeki kaydırma alanlarında görünür kılınsın mı?
+    /// Is the place the focus goes to made visible in the scroll areas inside?
+    pub see: bool,
 }
 
 impl Wish {
     pub(crate) const NONE: Self = Self {
         focus: None,
         show: None,
+        see: false,
     };
 
     pub(crate) fn focus(id: Id) -> Self {
         Self {
             focus: Some(id),
-            show: None,
+            ..Self::NONE
+        }
+    }
+
+    /// Odağı verir ve odaklananı görünür kılar.
+    /// Gives the focus and makes what is focused visible.
+    pub(crate) fn seen(id: Id) -> Self {
+        Self {
+            focus: Some(id),
+            see: true,
+            ..Self::NONE
         }
     }
 
     pub(crate) fn show(id: Id, top: f32, height: f32) -> Self {
         Self {
-            focus: None,
             show: Some((id, top, height)),
+            ..Self::NONE
         }
     }
 
@@ -54,6 +68,13 @@ impl Wish {
     fn run(&self, mut operate: impl FnMut(&mut dyn Operation)) {
         if let Some(id) = &self.focus {
             operate(&mut focusable::focus::<()>(id.clone()));
+        }
+        if self.see {
+            let mut find = show();
+            operate(&mut find);
+            if let Outcome::Chain(mut scroll) = find.finish() {
+                operate(scroll.as_mut());
+            }
         }
         if let Some((id, top, height)) = &self.show {
             operate(&mut Reveal {
@@ -129,6 +150,7 @@ fn carry<S, E, M>(
         let wish = update(&mut slot.state, event, &mut out);
         slot.wish.focus = wish.focus.or(slot.wish.focus.take());
         slot.wish.show = wish.show.or(slot.wish.show.take());
+        slot.wish.see |= wish.see;
     }
     for message in out {
         shell.publish(message);

@@ -3,7 +3,7 @@
 
 import { readFileSync } from "node:fs";
 
-import { expect, focused, open, test } from "./page.js";
+import { expect, focused, open, reload, test } from "./page.js";
 
 test.describe("tablo", () => {
   const table = (page) => page.getByRole("table", { name: "Müşteriler" });
@@ -114,7 +114,7 @@ test.describe("tablo", () => {
     await page.keyboard.press("ArrowRight");
     await expect.poll(width).toBeGreaterThan(before + 8);
     const wide = await width();
-    await page.reload();
+    await reload(page);
     await expect(heads).toHaveText(["Ad soyad", "Sipariş", "Tutar", "Durum", "Kayıt tarihi"]);
     expect(Math.abs((await width()) - wide)).toBeLessThan(3);
   });
@@ -267,9 +267,11 @@ test.describe("pano", () => {
     await drag(sales.locator("h3"), width, 0);
     await page.mouse.up();
     await expect.poll(() => box(sales)).toContain("--x:6;--y:1");
+    // Çekilen yol iki sütundan biraz uzundur; en yakın sütuna yuvarlanır.
+    // The pull is a little longer than two columns; it is rounded to the nearest column.
     await drag(sales.locator(".tv-tile-edge.tv-to-end.tv-to-bottom"), -width / 3, 0);
     await page.mouse.up();
-    expect(await box(sales)).toContain("--x:6;--y:1");
+    expect(await box(sales)).toBe("--x:6;--y:1;--wide:5;--tall:7;");
     // Baştaki kenar çekilince karşı kenar yerinde kalır.
     // When the start edge is pulled, the opposite edge stays in place.
     const old = await sales.boundingBox();
@@ -279,7 +281,7 @@ test.describe("pano", () => {
     expect(wider.x).toBeLessThan(old.x - 50);
     expect(Math.abs(wider.x + wider.width - old.x - old.width)).toBeLessThan(2);
     const after = await box(sales);
-    expect(after).not.toContain("--wide:7");
+    expect(after).toBe("--x:4;--y:1;--wide:7;--tall:7;");
     await open(page, "/hydrate/?page=overview&lang=tr");
     await expect.poll(() => box(sales)).toBe(after);
   });

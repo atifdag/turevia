@@ -183,10 +183,20 @@ impl Walk {
     /// end of the tree.
     fn active(&self, focus: usize) -> Option<usize> {
         let current = |index: &usize| self.items[*index].facts.current;
-        let mut own = self.items[focus].children.iter().copied();
-        own.find(current).or_else(|| {
+        self.inner(focus, &current).or_else(|| {
             let open = self.items[focus].facts.expanded == Some(true);
             (0..self.items.len()).rev().filter(|_| open).find(current)
+        })
+    }
+
+    /// İçindekilerden, satırların içindeki hücreler dahil, aranan ilk öğe.
+    /// The first wanted item among what is inside, the cells in the rows included.
+    fn inner(&self, index: usize, wanted: &impl Fn(&usize) -> bool) -> Option<usize> {
+        let mut own = self.items[index].children.iter().copied();
+        own.find_map(|one| {
+            wanted(&one)
+                .then_some(one)
+                .or_else(|| self.inner(one, wanted))
         })
     }
 }

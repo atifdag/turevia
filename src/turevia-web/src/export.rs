@@ -3,7 +3,6 @@ use std::time::Duration;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::prelude::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use turevia_data::ColumnKind;
 use turevia_export::{EXCEL_TYPE, Report};
 use turevia_locale::{Direction, Locale};
 use turevia_messages::Words;
@@ -13,11 +12,6 @@ use web_sys::{
 };
 
 use crate::{PopupButton, text, use_locale};
-
-/// Dik sayfaya yan yana sığan harf sayısı; daha genişi yan sayfaya yazılır.
-/// The number of letters that fit side by side on an upright page; a wider one goes on a sideways
-/// page.
-const UPRIGHT: usize = 95;
 
 /// Kayıtları Excel dosyası olarak indiren veya PDF olarak saklamak üzere yazdıran menü.
 /// A menu that downloads the records as an Excel file or prints them to be kept as a PDF.
@@ -139,45 +133,7 @@ fn print(report: &Report, locale: &Locale) {
 
 fn paper(report: &Report, locale: &Locale) -> Result<Element, JsValue> {
     let page = document();
-    let part = |name: &str, text: &str| -> Result<Element, JsValue> {
-        let own = page.create_element(name)?;
-        own.set_text_content(Some(text));
-        Ok(own)
-    };
-    let line = |name: &str, texts: &[String]| -> Result<Element, JsValue> {
-        let row = part("tr", "")?;
-        for (text, (_, kind)) in texts.iter().zip(report.columns()) {
-            // Açık olan hücrede “Evet” yazar.
-            // A cell that is on says “Yes”.
-            let on = *kind == ColumnKind::Switch && name == "td" && text == "1";
-            let cell = part(name, if on { Words::of(locale).yes } else { text })?;
-            cell.set_attribute("dir", "auto")?;
-            cell.set_class_name(if kind.is_number() {
-                "tv-number"
-            } else {
-                "tv-words"
-            });
-            row.append_child(&cell)?;
-        }
-        Ok(row)
-    };
-    let headings: Vec<String> = report
-        .columns()
-        .iter()
-        .map(|column| column.0.clone())
-        .collect();
-    let mut widths: Vec<usize> = headings.iter().map(|text| text.chars().count()).collect();
-    let (table, head, body) = (part("table", "")?, part("thead", "")?, part("tbody", "")?);
-    head.append_child(&*line("th", &headings)?)?;
-    for texts in report.lines(locale) {
-        for (width, text) in widths.iter_mut().zip(&texts) {
-            *width = text.chars().count().max(*width);
-        }
-        body.append_child(&*line("td", &texts)?)?;
-    }
-    table.append_child(&head)?;
-    table.append_child(&body)?;
-    let paper: HtmlElement = part("div", "")?.unchecked_into();
+    let paper: HtmlElement = page.create_element("div")?.unchecked_into();
     paper.set_class_name("tv-print");
     let rtl = locale.direction == Direction::RightToLeft;
     paper.set_dir(if rtl { "rtl" } else { "ltr" });
@@ -187,10 +143,6 @@ fn paper(report: &Report, locale: &Locale) -> Result<Element, JsValue> {
         let font = style.get_property_value("font-family")?;
         paper.set_attribute("style", &format!("font-family: {font}"))?;
     }
-    let wide = widths.iter().map(|width| width + 2).sum::<usize>() > UPRIGHT;
-    let turn = if wide { "A4 landscape" } else { "A4" };
-    paper.append_child(&*part("style", &format!("@page {{ size: {turn}; }}"))?)?;
-    paper.append_child(&*part("h1", report.title())?)?;
-    paper.append_child(&table)?;
+    paper.set_inner_html(&report.paper(locale));
     Ok(paper.into())
 }

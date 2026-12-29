@@ -95,7 +95,7 @@ impl Report {
             ("xl/workbook.xml", book),
             ("xl/_rels/workbook.xml.rels", links(inside)),
             ("xl/styles.xml", self.styles()),
-            ("xl/worksheets/sheet1.xml", self.page(locale)),
+            ("xl/worksheets/sheet1.xml", self.worksheet(locale)),
         ])
     }
 
@@ -149,7 +149,7 @@ impl Report {
         )
     }
 
-    fn page(&self, locale: &Locale) -> String {
+    fn worksheet(&self, locale: &Locale) -> String {
         let rows = &self.rows[..self.rows.len().min(MOST_ROWS)];
         let turned = if locale.direction == Direction::RightToLeft {
             r#" rightToLeft="1""#
@@ -370,7 +370,7 @@ mod tests {
         let old = Date::new(1899, 5, 1).unwrap();
         let odd = vec!["".into(), "çok".into(), Cell::Empty, old.into()];
         let report = Report::new("Rapor", columns, [row, odd]);
-        let page = report.page(&Locale::TURKISH);
+        let page = report.worksheet(&Locale::TURKISH);
         for part in [
             r#"t="inlineStr"><is><t xml:space="preserve">=1+1 &lt;Çay&gt;</t>"#,
             r#"<c r="B2" s="3"><v>-0.05</v></c>"#,
@@ -387,7 +387,11 @@ mod tests {
         }
         assert!(report.styles().contains("&quot;₺&quot;#,##0.00;"));
         assert!(!page.contains("rightToLeft"));
-        assert!(report.page(&Locale::ARABIC).contains(r#"rightToLeft="1""#));
+        assert!(
+            report
+                .worksheet(&Locale::ARABIC)
+                .contains(r#"rightToLeft="1""#)
+        );
     }
 
     #[test]

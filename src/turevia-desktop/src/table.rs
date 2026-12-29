@@ -595,19 +595,28 @@ impl<'a, Message: Clone + 'a> From<TableView<'a, Message>> for Element<'a, Messa
             parts.push(ui.separator());
         }
         parts.push(pages);
-        let colors = *ui.colors();
-        container(ui.column(parts).spacing(0))
-            .width(Length::Fill)
-            .padding(1)
-            .style(move |_| {
-                container::background(paint(colors.surface)).border(Border {
-                    color: paint(colors.line),
-                    width: 1.0,
-                    radius: size::PANEL_RADIUS.into(),
-                })
-            })
-            .into()
+        framed(&ui, parts)
     }
+}
+
+/// Tablonun kartı: içindekiler üst üste, aralıksız durur.
+/// The card of a table: what is inside stands one under the other without a gap.
+pub(crate) fn framed<'a, Message: 'a>(
+    ui: &Ui,
+    parts: Vec<Element<'a, Message>>,
+) -> Element<'a, Message> {
+    let colors = *ui.colors();
+    container(ui.column(parts).spacing(0))
+        .width(Length::Fill)
+        .padding(1)
+        .style(move |_| {
+            container::background(paint(colors.surface)).border(Border {
+                color: paint(colors.line),
+                width: 1.0,
+                radius: size::PANEL_RADIUS.into(),
+            })
+        })
+        .into()
 }
 
 /// Tablonun yeni hâlini kurup iletiye çevirir.

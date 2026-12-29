@@ -13,6 +13,9 @@
 //! );
 //! ```
 
+mod sheet;
+
+pub use sheet::{sheet_error, sheet_note};
 use turevia_locale::{Date, DateTime, Locale, Texts, Time, Value, Weekday, fill};
 use turevia_validation::{Code, Error, Limit};
 

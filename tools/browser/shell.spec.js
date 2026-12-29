@@ -1,7 +1,7 @@
 // Uygulama çerçevesini ve hazır ekranları gerçek tarayıcılarda sınar.
 // Tests the app frame and the ready screens in real browsers.
 
-import { expect, focused, open, root, test } from "./page.js";
+import { expect, focused, open, reload, root, test } from "./page.js";
 
 const at = (page, name, rest = "lang=tr") => open(page, `/hydrate/?page=${name}&${rest}`);
 
@@ -48,7 +48,7 @@ test.describe("çerçeve", () => {
     await expect(focused(page)).toHaveText("Parçalar");
     await page.keyboard.press("Escape");
     await expect(components).toBeFocused();
-    await page.reload();
+    await reload(page);
     await expect(page.locator(".tv-nav-slim")).toHaveCount(1);
     await page.getByRole("button", { name: "Menü", exact: true }).press("Enter");
     await expect(menu).toBeHidden();
@@ -156,7 +156,7 @@ test.describe("yavaş bağlantı", () => {
     await expect(page.getByText("Müşteri bilgileri getiriliyor")).toBeVisible();
     await expect(page.locator(".tv-details")).toBeVisible({ timeout: 8000 });
     await expect(page.getByText("Son işlemler getiriliyor")).toBeVisible();
-    await expect(page.getByText("Sipariş onaylandı")).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText("siparişi onayladı")).toBeVisible({ timeout: 8000 });
   });
 
   test("bağlantı kopunca rapor yarıda durur, denenince kaldığı yerden sürer", async ({ page }) => {
