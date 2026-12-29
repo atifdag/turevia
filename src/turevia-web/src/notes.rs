@@ -3,6 +3,7 @@
 
 use leptos::prelude::*;
 use turevia_form::Keyboard;
+use turevia_locale::Locale;
 use turevia_messages::Words;
 use turevia_screens::{Note, NoteAct, NoteList};
 use turevia_theme::{ButtonKind, Icon};
@@ -10,8 +11,8 @@ use turevia_validation::Input;
 
 use crate::people::SearchBox;
 use crate::{
-    Actions, Button, Checkbox, Checks, Dialog, EmptyState, FieldFrame, IconButton, Segments,
-    Select, Tag, Tags, TextBox, text, use_locale,
+    Actions, Button, Checkbox, Checks, ConfirmDelete, Dialog, EmptyState, FieldFrame, IconButton,
+    Segments, Select, Tag, Tags, TextBox, text, use_locale,
 };
 
 /// Etiket seçiminde “Bütün etiketler”.
@@ -48,6 +49,7 @@ pub fn NotesView(
     let locale = use_locale();
     let state = RwSignal::new(NoteList::default());
     let editing = RwSignal::new(None::<Note>);
+    let deleting = RwSignal::new(None::<(String, String)>);
     let one = move |note: &Note| {
         let own = StoredValue::new(note.clone());
         let id = move || own.with_value(|note| note.id.clone());
@@ -112,7 +114,7 @@ pub fn NotesView(
                     <IconButton
                         icon=Icon::Delete
                         label=text(|w: &Words| w.delete)
-                        on_press=act(NoteAct::Delete)
+                        on_press=move || deleting.set(Some((id(), named(&own.get_value(), &locale.get_untracked()))))
                     />
                 </div>
             </li>
@@ -222,9 +224,23 @@ pub fn NotesView(
                     }
                 }
             </Dialog>
+            <ConfirmDelete asked=deleting on_delete=move |id| on_act.run(NoteAct::Delete(id)) />
         </div>
     }
     .into_any()
+}
+
+/// Notun silinirken söylenecek adı: başlığı, yoksa ilk satırı.
+/// The name told when the note is deleted: its title, or its first line if there is none.
+fn named(note: &Note, locale: &Locale) -> String {
+    let todo = note.todos.first().map(|todo| todo.0.as_str());
+    let first = [
+        note.title.as_str(),
+        note.text.lines().next().unwrap_or_default(),
+    ];
+    let mut first = first.into_iter().chain(todo);
+    let name = first.find(|one| !one.trim().is_empty());
+    name.unwrap_or(Words::of(locale).note).to_owned()
 }
 
 /// Notun düzenlendiği form. Her satırı bir yapılacaktır.

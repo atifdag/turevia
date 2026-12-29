@@ -72,7 +72,7 @@ Beş tür vardır: sade, bilgi, başarı, uyarı ve hata. Tür, renkten başka s
 | Bildirim | Sağ alt köşede durur, sağdan sola dilde de; dar ekranda ortalanır. En çok beşi görünür, yer kalmayınca en eskisi kapanır, hatalar kapanmaz; yer açılmazsa yenisi sırasını bekler. Düğmesizi 5, düğmelisi 10 saniye durur; fare üstündeyken ve odak içindeyken süre işlemez. Hata, kullanıcı kapatana kadar kalır. En çok bir düğmesi olur. |
 | Uyarı şeridi | Sorun bitene kadar kalır. Çözüm düğmesi varsa sonunda durur. |
 | Pencere | Açıkken arkası kullanılamaz, Tab pencerede kalır. Esc ve çarpı kapatır, dışına basmak kapatmaz. Kapanınca odak açan öğeye döner. İş sürerken kapanmaz. |
-| Onay penceresi | Başlığı işi ve kaydı söyler, düğmesi işin adını taşır; “Evet” ve “Hayır” yazılmaz. Açılınca odak “Vazgeç”tedir. |
+| Onay penceresi | Başlığı işi ve kaydı söyler, düğmesi işin adını taşır; “Evet” ve “Hayır” yazılmaz. Açılınca odak “Vazgeç”tedir. Geri getirilemeyen her silme bu pencereyle sorulur; geri getirilebilen sorulmadan yapılır. |
 | İlerleme çizgisi | İşin adını ve yüzdesini yazar. Süresi bilinmiyorsa çizgi hareket eder, yüzde yazmaz. |
 | Dönen simge | Yanında yapılan işin adı yazar. 0,3 saniyeden kısa işte görünmez. |
 | Taslak | Gelecek satırların yerini tutar; ekran okuyucu satırları değil yalnız “Yükleniyor” sözünü okur. |

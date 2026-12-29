@@ -24,7 +24,7 @@ Her kuralın üç işi vardır:
 
 - Zorunlu olmayan boş alan hata değildir. Yalnız boşluk ve görünmeyen karakter içeren alan boş sayılır.
 - Çok uzun sayı okunamadı sayılmaz, sınır hatası alır.
-- Kullanıcı alana girince sayının binlik işaretleri kalkar, çıkınca geri gelir. Yazarken veya yapıştırırken konan işarete dokunulmaz; `12.5` yazısındaki noktayı atmak sayıyı sessizce `125` yapardı. Sayı alanı harfi ayıklamaz; harfi atılan `1e5` sessizce `15` olurdu. Hata alandan çıkınca görünür.
+- Kullanıcı alana girince sayının binlik işaretleri kalkar, çıkınca geri gelir. Yazarken veya yapıştırırken konan işarete dokunulmaz; `12.5` yazısındaki noktayı atmak sayıyı sessizce `125` yapardı. Sayı ve para kutusunda tuşla basılan harf yazılmaz. Yapıştırılan yazının harfi ayıklanmaz, yazı kalır ve hata alır; harfi atılan `1e5` sessizce `15` olurdu. Hata alandan çıkınca görünür.
 - Tarih ve saat yazarken ayırıcı kendiliğinden konur: `2512` yazan `25.12.` görür. Kullanıcının koyduğu ayırıcı yinelenmez, silinen ayırıcı geri gelmez.
 - Dosyanın yalnız adındaki uzantıya bakılır; içeriğini sunucu denetler.
 - Alana sığmayan yapıştırılmış yazı kesilmez, reddedilir. Kesilen numara veya adres başkasınınki olabilir.

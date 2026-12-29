@@ -12,6 +12,23 @@ pub(crate) fn one_letter_more(before: &str, after: &str) -> bool {
     rest.next().is_some() && rest.eq(before.chars().skip(start))
 }
 
+/// Yazılan tek karakter; seçili bölümün yerine de geçmiş olabilir. Birden çok karakter geldiyse
+/// veya yalnız silindiyse `None`.
+/// The single character that was typed; it may have replaced a selected part. `None` if several
+/// characters came or something was only deleted.
+pub(crate) fn typed(before: &str, after: &str) -> Option<char> {
+    let same = before.chars().zip(after.chars());
+    let start = same.take_while(|(old, new)| old == new).count();
+    let left = |text: &str| text.chars().count() - start;
+    let ends = before.chars().rev().zip(after.chars().rev());
+    let end = ends
+        .take(left(before).min(left(after)))
+        .take_while(|(old, new)| old == new)
+        .count();
+    let letter = after.chars().nth(start);
+    letter.filter(|_| left(after) - end == 1)
+}
+
 /// Yazının sonuna rakam yazılınca, dolan parçanın ayırıcısını koyar. `groups` parçaların en çok
 /// rakam sayısı ve ardından gelen işarettir. Silerken, ortaya yazarken ve yapıştırırken bir şey
 /// yapmaz; kullanıcının ayırıcısını yinelemez.

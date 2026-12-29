@@ -60,7 +60,7 @@ assert_eq!(email("").unwrap_err().code, Code::Required);
 
 ## Correct while typing
 
-When the user enters the field, `focus` removes a number's thousands marks. After each change, `edit` takes the previous and new state of the box and gives the text and cursor position it should have. When the user leaves the field, `tidy` writes a valid value in its usual form and leaves unreadable text alone. While a date or time is typed, its separators appear by themselves. If you do not know the cursor position, use `Input::at_end`.
+When the user enters the field, `focus` removes a number's thousands marks. After each change, `edit` takes the previous and new state of the box and gives the text and cursor position it should have. When the user leaves the field, `tidy` writes a valid value in its usual form and leaves unreadable text alone. While a date or time is typed, its separators appear by themselves; in a number or money box a letter pressed on the keyboard is not written. If you do not know the cursor position, use `Input::at_end`.
 
 ```rust
 use turevia::locale::Locale;

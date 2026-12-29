@@ -670,6 +670,12 @@ turevia_locale::texts! {
         /// Yapılacakların nasıl yazıldığı.
         /// How things to do are written.
         one_per_line,
+        /// Silme penceresinin başlığı.
+        /// The title of the window that asks before deleting.
+        delete_question,
+        /// Silinenin geri gelmeyeceği.
+        /// That what is deleted does not come back.
+        delete_forever,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

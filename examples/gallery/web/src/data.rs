@@ -1,40 +1,37 @@
 //! Veri parçaları: müşterilerin tablosu.
 //! The data parts: the table of customers.
 
-use gallery_common::{GalleryTexts, customer_heading, customer_options, customer_table, customers};
+use gallery_common::{
+    GalleryTexts, customer_form, customer_heading, customer_in, customer_options, customer_row,
+    customer_table, customers,
+};
 use leptos::prelude::*;
 use turevia::data::{Cell, Row};
 use turevia::export::Report;
-use turevia::locale::fill;
+use turevia::form::{Form, Values, Widget};
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Tone};
 use turevia::web::{
-    Badge, Button, ExportMenu, FilterBar, Notice, RowAction, TableView, text, use_locale,
-    use_notices,
+    Actions, Badge, Button, Confirm, ConfirmDelete, Dialog, ExportMenu, FilterBar, FormField,
+    FormView, Notice, RowAction, TableView, text, use_locale, use_notices,
 };
 
-/// Süzülen, sıralanan ve taşınan müşteri tablosu. Ekleme taklittir.
-/// The customer table that is filtered, sorted and moved. Adding is imitated.
+/// Süzülen, sıralanan ve taşınan müşteri tablosu. Kayıtlar pencerede eklenir ve düzenlenir.
+/// The customer table that is filtered, sorted and moved. Records are added and edited in a window.
 #[component]
 pub fn Customers() -> impl IntoView {
     let locale = use_locale();
-    let notices = use_notices();
     let table = RwSignal::new(customer_table());
-    // Kullanıcının sırası ve silinenler; yazılar dile göre her seferinde yeniden alınır.
-    // The user's order and the deleted ones; the texts are taken again for every language.
-    let order = RwSignal::new(
-        customers(&locale.get_untracked())
-            .into_iter()
-            .map(|row| row.id)
-            .collect::<Vec<_>>(),
-    );
+    let all = RwSignal::new(customers(&locale.get_untracked()));
     let rows = Signal::derive(move || {
-        let all = customers(&locale.get());
-        order.with(|order| {
-            let find = |id: &String| all.iter().find(|row| row.id == *id).cloned();
-            order.iter().filter_map(find).collect::<Vec<_>>()
-        })
+        let locale = locale.get();
+        let all = all.get().into_iter();
+        all.map(|row| customer_in(row, &locale)).collect::<Vec<_>>()
     });
+    // Penceredeki kayıt: `Some(None)` yeni müşteridir.
+    // The record in the window: `Some(None)` is a new customer.
+    let editing = RwSignal::new(None::<Option<Row>>);
+    let deleting = RwSignal::new(None::<(String, String)>);
     let heading = move |column| customer_heading(column, &locale.get()).to_owned();
     let actions = Signal::derive(move || {
         let words = Words::of(&locale.get());
@@ -49,31 +46,31 @@ pub fn Customers() -> impl IntoView {
         ]
     });
     let open = move |id: String| {
-        let locale = locale.get_untracked();
-        let rows = rows.get_untracked();
-        let name = rows
-            .iter()
-            .find(|row| row.id == id)
-            .map(|row| row.cells[0].clone());
-        if let Some(Cell::Text(name)) = name {
-            let values = [("name", name.as_str().into())];
-            let text = fill(GalleryTexts::of(&locale).opened, &locale, &values);
-            notices.show(Notice::new(Tone::Info, text));
+        let row = all.with_untracked(|all| all.iter().find(|row| row.id == id).cloned());
+        if row.is_some() {
+            editing.set(Some(row));
         }
     };
     let act = move |(action, id): (&'static str, String)| {
         if action == "delete" {
-            order.update(|order| order.retain(|one| *one != id));
+            let name = all.with_untracked(|all| {
+                let row = all.iter().find(|row| row.id == id)?;
+                match &row.cells[0] {
+                    Cell::Text(name) => Some(name.clone()),
+                    _ => None,
+                }
+            });
+            deleting.set(name.map(|name| (id, name)));
         } else {
             open(id);
         }
     };
     let shift = move |(moved, target): (String, String)| {
-        order.update(|order| {
-            let at = |id: &String| order.iter().position(|one| one == id);
+        all.update(|all| {
+            let at = |id: &String| all.iter().position(|one| one.id == *id);
             if let (Some(from), Some(to)) = (at(&moved), at(&target)) {
-                let one = order.remove(from);
-                order.insert(to, one);
+                let one = all.remove(from);
+                all.insert(to, one);
             }
         });
     };
@@ -123,12 +120,126 @@ pub fn Customers() -> impl IntoView {
                     label=text(|t: &GalleryTexts| t.add_customer)
                     icon=Icon::Add
                     kind=ButtonKind::Primary
-                    on_press=move || {
-                        let locale = locale.get_untracked();
-                        notices.show(Notice::success(GalleryTexts::of(&locale).notice_saved));
-                    }
+                    on_press=move || editing.set(Some(None))
                 />
             </TableView>
+            <CustomerWindow all editing />
+            <ConfirmDelete
+                asked=deleting
+                on_delete=move |id| all.update(|all| all.retain(|one| one.id != id))
+            />
         </section>
+    }
+}
+
+/// Müşterinin eklendiği ve düzenlendiği pencere. Kaydedilmemiş değişiklik varken kapatılırsa
+/// sorulur.
+/// The window where a customer is added and edited. If it is closed while there are unsaved
+/// changes, the user is asked.
+#[component]
+fn CustomerWindow(
+    all: RwSignal<Vec<Row>>,
+    editing: RwSignal<Option<Option<Row>>>,
+) -> impl IntoView {
+    let (locale, notices) = (use_locale(), use_notices());
+    let form = RwSignal::new(customer_form(locale.get_untracked(), None));
+    let asking = RwSignal::new(false);
+    let count = StoredValue::new(0_usize);
+    let close = move || {
+        asking.set(false);
+        editing.set(None);
+    };
+    let leave = move || {
+        if form.with_untracked(Form::is_changed) {
+            asking.set(true);
+        } else {
+            close();
+        }
+    };
+    let save = move |values: Values| {
+        let own = editing.get_untracked().flatten().map(|row| row.id);
+        let locale = locale.get_untracked();
+        all.update(|all| {
+            let place = all
+                .iter()
+                .position(|row| own.as_ref().is_some_and(|id| *id == row.id));
+            if let Some(place) = place {
+                let id = all[place].id.clone();
+                all[place] = customer_row(id, &values, &locale);
+            } else {
+                count.update_value(|count| *count += 1);
+                let id = format!("new-{}", count.get_value());
+                all.insert(0, customer_row(id, &values, &locale));
+            }
+        });
+        form.update(|form| form.finish(true));
+        close();
+        notices.show(Notice::success(GalleryTexts::of(&locale).notice_saved));
+    };
+    let field = move |name: &'static str| {
+        let label = Signal::derive(move || {
+            let locale = locale.get();
+            if name == "active" {
+                GalleryTexts::of(&locale).active
+            } else {
+                customer_heading(name, &locale)
+            }
+            .to_owned()
+        });
+        let options = Signal::derive(move || customer_options(name, &locale.get()));
+        let widget = if name == "active" {
+            Widget::Switch
+        } else {
+            Widget::Auto
+        };
+        view! { <FormField name label options widget /> }
+    };
+    view! {
+        <Dialog
+            open=Signal::derive(move || editing.with(Option::is_some))
+            title=Signal::derive(move || {
+                let texts = GalleryTexts::of(&locale.get());
+                let is_new = !matches!(editing.get(), Some(Some(_)));
+                if is_new { texts.add_customer } else { texts.edit_customer }.to_owned()
+            })
+            wide=true
+            on_close=leave
+        >
+            {move || {
+                editing
+                    .get()
+                    .map(|row| {
+                        form.set(customer_form(locale.get_untracked(), row.as_ref()));
+                        view! {
+                            <FormView id="customer" form on_submit=save>
+                                {["name", "city", "orders", "total", "joined", "active"]
+                                    .map(field)
+                                    .collect_view()}
+                                <Actions>
+                                    <Button
+                                        label=text(|w: &Words| w.cancel)
+                                        kind=ButtonKind::Quiet
+                                        on_press=leave
+                                    />
+                                    <Button
+                                        label=text(|w: &Words| w.save)
+                                        kind=ButtonKind::Primary
+                                        icon=Icon::Save
+                                        submit=true
+                                    />
+                                </Actions>
+                            </FormView>
+                        }
+                    })
+            }}
+        </Dialog>
+        <Confirm
+            open=asking
+            title=text(|t: &GalleryTexts| t.discard_title)
+            text=text(|t: &GalleryTexts| t.discard_text)
+            action=text(|w: &Words| w.drop_changes)
+            on_confirm=close
+            on_close=move || asking.set(false)
+        />
     }
 }

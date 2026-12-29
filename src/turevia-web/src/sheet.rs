@@ -134,9 +134,20 @@ pub fn SheetView(
         columns.into_iter().map(head).collect_view()
     };
     let error = move || {
-        let error = sheet.with(|sheet| sheet.error(sheet.place()))?;
         let locale = locale.get();
-        Messages::of(&locale).text(&error, &locale)
+        let own = sheet.with(|sheet| sheet.error(sheet.place()));
+        if let Some(error) = own {
+            return Messages::of(&locale).text(&error, &locale);
+        }
+        // Üzerinde durulan hücre doğruysa ilk hatalı hücre, yeriyle birlikte yazar.
+        // If the current cell is right, the first cell with an error is written with its place.
+        let (row, column, error) = sheet.with(|sheet| {
+            let (row, column) = sheet.first_error()?;
+            let error = sheet.error((row, column))?;
+            Some((row + 1, sheet.columns()[column].id(), error))
+        })?;
+        let text = Messages::of(&locale).text(&error, &locale)?;
+        Some(format!("{}, {row}: {text}", heading.run(column)))
     };
     let note = move || {
         let locale = locale.get();

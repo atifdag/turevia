@@ -60,7 +60,7 @@ assert_eq!(email("").unwrap_err().code, Code::Required);
 
 ## Yazarken düzeltme
 
-Kullanıcı alana girince `focus` sayının binlik işaretlerini kaldırır. Her değişiklikte `edit`, kutunun önceki ve yeni durumunu alır; kutuda duracak yazıyı ve imlecin yerini verir. Alandan çıkınca `tidy` doğru yazıyı alışılmış biçime getirir; okunamayan yazıya dokunmaz. Tarih ve saat yazarken ayırıcı kendiliğinden konur. İmlecin yerini bilmiyorsanız `Input::at_end` kullanın.
+Kullanıcı alana girince `focus` sayının binlik işaretlerini kaldırır. Her değişiklikte `edit`, kutunun önceki ve yeni durumunu alır; kutuda duracak yazıyı ve imlecin yerini verir. Alandan çıkınca `tidy` doğru yazıyı alışılmış biçime getirir; okunamayan yazıya dokunmaz. Tarih ve saat yazarken ayırıcı kendiliğinden konur; sayı ve para kutusunda tuşla basılan harf yazılmaz. İmlecin yerini bilmiyorsanız `Input::at_end` kullanın.
 
 ```rust
 use turevia::locale::Locale;

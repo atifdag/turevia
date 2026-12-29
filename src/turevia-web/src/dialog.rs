@@ -1,6 +1,7 @@
 use leptos::html::Dialog as DialogTag;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use turevia_locale::fill;
 use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon};
 use web_sys::{Event, HtmlElement};
@@ -185,5 +186,44 @@ pub fn Confirm(
                 <Button label=action kind busy on_press=move || on_confirm.run(()) />
             </Actions>
         </Dialog>
+    }
+}
+
+/// Geri gelmeyecek kayıt silinmeden önce soran pencere.
+/// The window that asks before deleting a record that will not come back.
+#[component]
+pub fn ConfirmDelete(
+    /// Silinecek kaydın kısa adı ve ekranda görünen adı; pencere bununla açılır, kapanınca boşalır.
+    /// The short name of the record to delete and its name on the screen; the window opens with
+    /// this and it is emptied when the window closes.
+    asked: RwSignal<Option<(String, String)>>,
+    /// Onaylanınca kaydın kısa adını alır.
+    /// Takes the short name of the record when it is confirmed.
+    #[prop(into)]
+    on_delete: Callback<String>,
+) -> impl IntoView {
+    let locale = crate::use_locale();
+    let title = Signal::derive(move || {
+        let locale = locale.get();
+        let name = asked.with(|asked| asked.as_ref().map(|asked| asked.1.clone()));
+        let name = name.unwrap_or_default();
+        let values = [("name", name.as_str().into())];
+        fill(Words::of(&locale).delete_question, &locale, &values)
+    });
+    let confirm = move || {
+        if let Some((id, _)) = asked.get_untracked() {
+            asked.set(None);
+            on_delete.run(id);
+        }
+    };
+    view! {
+        <Confirm
+            open=Signal::derive(move || asked.with(Option::is_some))
+            title
+            text=crate::text(|w: &Words| w.delete_forever)
+            action=crate::text(|w: &Words| w.delete)
+            on_confirm=confirm
+            on_close=move || asked.set(None)
+        />
     }
 }

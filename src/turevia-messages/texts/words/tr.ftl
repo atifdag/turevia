@@ -189,3 +189,5 @@ all_labels = Bütün etiketler
 title = Başlık
 todos = Yapılacaklar
 one_per_line = Her satıra bir iş yazın.
+delete_question = { $name } silinsin mi?
+delete_forever = Bu işlem geri alınamaz.

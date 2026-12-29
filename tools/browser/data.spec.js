@@ -10,6 +10,36 @@ test.describe("tablo", () => {
   const names = (page) => table(page).locator("tbody th");
   const heading = (page, name) => table(page).getByRole("columnheader", { name });
 
+  test("kayıt pencerede eklenir ve düzenlenir, yarım kalan iş sorulur", async ({ page }) => {
+    await open(page, "/hydrate/?page=data&lang=tr");
+    const add = page.getByRole("button", { name: "Müşteri ekle" });
+    await add.press("Enter");
+    const adding = page.getByRole("dialog", { name: "Müşteri ekle" });
+    const name = adding.getByLabel("Ad soyad");
+    await expect(name).toBeFocused();
+    await adding.getByRole("button", { name: "Kaydet" }).press("Enter");
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await name.fill("Ayla Tuna");
+    await adding.getByLabel("Şehir").selectOption({ label: "Bursa" });
+    await adding.getByRole("button", { name: "Kaydet" }).press("Enter");
+    await expect(adding).toBeHidden();
+    await expect(names(page).first()).toHaveText("Ayla Tuna");
+    await expect(add).toBeFocused();
+
+    const row = page.locator("#customers tbody tr").first();
+    await row.hover();
+    await page.getByRole("button", { name: "Düzenle: Ayla Tuna" }).click();
+    const editing = page.getByRole("dialog", { name: "Müşteriyi düzenle" });
+    await editing.getByLabel("Ad soyad").fill("Ayla Deniz");
+    await page.keyboard.press("Escape");
+    const asking = page.getByRole("dialog", { name: "Değişiklikler bırakılsın mı?" });
+    await asking.getByRole("button", { name: "Vazgeç" }).press("Enter");
+    await expect(editing.getByLabel("Ad soyad")).toHaveValue("Ayla Deniz");
+    await editing.getByRole("button", { name: "Kaydet" }).press("Enter");
+    await expect(names(page).first()).toHaveText("Ayla Deniz");
+    await expect(row).toContainText("Bursa");
+  });
+
   test("başlık sıralar, Shift ikinci sütunu ekler, sayfa ve satır sayısı değişir", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
     await expect(names(page)).toHaveCount(10);
@@ -100,9 +130,17 @@ test.describe("tablo", () => {
     await expect(first()).toHaveText("Ekin Kaya");
     await first().hover();
     await page.getByRole("button", { name: "Sil: Ekin Kaya" }).click();
+    const asking = page.getByRole("dialog", { name: "Ekin Kaya silinsin mi?" });
+    await expect(asking.getByRole("button", { name: "Vazgeç" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(asking).toBeHidden();
+    await expect(first()).toHaveText("Ekin Kaya");
+    await first().hover();
+    await page.getByRole("button", { name: "Sil: Ekin Kaya" }).click();
+    await asking.getByRole("button", { name: "Sil", exact: true }).click();
     await expect(first()).toHaveText("Defne Aydan");
     await first().getByRole("button").click();
-    await expect(page.locator(".tv-notice")).toContainText("Açılan kayıt: Defne Aydan");
+    await expect(page.getByRole("dialog", { name: "Müşteriyi düzenle" }).getByLabel("Ad soyad")).toHaveValue("Defne Aydan");
   });
 });
 
@@ -285,6 +323,19 @@ test.describe("hesap tablosu", () => {
     await expect(cell(0, 1)).toHaveText("₺99,50");
     await sheet.getByRole("button", { name: "Değişiklikleri bırak" }).press("Enter");
     await expect(cell(0, 1)).toHaveText("₺42,50");
+  });
+
+  test("sayı hücresine harf yazılmaz, hatanın yeri başka hücredeyken de yazar", async ({ page }) => {
+    const { sheet, cell } = await start(page);
+    await cell(0, 1).click();
+    await page.keyboard.press("F2");
+    await page.keyboard.type("fhf");
+    await expect(cell(0, 1).getByRole("textbox")).toHaveValue("42,50");
+    await page.keyboard.type("1,");
+    await page.keyboard.press("Tab");
+    await cell(1, 0).click();
+    await expect(cell(0, 1)).toHaveAttribute("aria-invalid", "true");
+    await expect(sheet.getByRole("status")).toContainText("Fiyat, 1: Sayıyı");
   });
 
   test("boş satır kayıt olur, hatalıyken kaydetmez, düzelince kaydeder", async ({ page }) => {

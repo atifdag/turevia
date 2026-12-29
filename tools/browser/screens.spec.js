@@ -173,6 +173,8 @@ test.describe("e-posta", () => {
     await page.getByRole("radio", { name: "Silinen" }).check();
     await page.locator(".tv-inbox-row").click();
     await page.getByRole("button", { name: "Sil", exact: true }).click();
+    await page.getByRole("dialog", { name: "Yeni yıl teklifi silinsin mi?" })
+      .getByRole("button", { name: "Sil", exact: true }).click();
     await expect(page.getByText("İleti yok")).toBeVisible();
   });
 
@@ -220,6 +222,10 @@ test.describe("notlar", () => {
     await expect(own).toHaveCount(0);
     await page.getByRole("radio", { name: "Arşiv" }).check();
     await expect(titles(page)).toHaveText(["Alışveriş", "Fuar"]);
+    await own.getByRole("button", { name: "Sil", exact: true }).click();
+    await page.getByRole("dialog", { name: "Alışveriş silinsin mi?" })
+      .getByRole("button", { name: "Sil", exact: true }).click();
+    await expect(titles(page)).toHaveText(["Fuar"]);
   });
 
   test("notlar aranır ve etikete daraltılır", async ({ page }) => {

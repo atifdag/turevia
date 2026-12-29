@@ -238,6 +238,7 @@ fn EmptyBasket() -> impl IntoView {
 
 - Bildirimin süresi, sırası ve yeri kendiliğinden ayarlanır. `Notice::error` ile gösterilen hata, kullanıcı kapatana kadar kalır.
 - `Confirm` başlığında işi ve kaydı, `action` düğmesinde işin adını yazın. İş sürerken `busy` verin; pencere kapanmaz ve düğmeye yeniden basılamaz.
+- `ConfirmDelete` geri getirilemeyen kaydı silmeden önce sorar. `asked` değerine kaydın kısa adını ve ekrandaki adını yazınca açılır; yazıları hazırdır.
 - `Dialog` her içeriği öne açılan pencerede gösterir. Kullanıcı kapatmak isteyince `on_close` çağrılır; `open` değerini siz değiştirirsiniz.
 
 | Parça | Ne zaman |

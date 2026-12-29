@@ -227,7 +227,7 @@ fn Prices() -> impl IntoView {
 ```
 
 - `on_save` gives the added, changed and removed rows together. Save all of them at once, then renew the records with `Sheet::set_rows`. Give `busy` while saving.
-- While a cell has an error, `on_save` does not run; the user is taken to that cell.
+- While a cell has an error, `on_save` does not run; the user is taken to that cell. The place and the reason of the error are written under the table.
 - `growing` puts an empty row at the end which becomes a new record when it is written into.
 - A `required` column cannot be left empty, a `locked` one can only be read.
 - Kinds of columns: `Text`, `Number`, `Money`, `Date`, `Time`, `Switch` and `Choice`. The value of a switch cell is `Cell::On` when it is on and `Cell::Empty` when it is off.

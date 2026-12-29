@@ -4,6 +4,7 @@
 use turevia_locale::Locale;
 use turevia_locale::letters::{is_invisible, trim};
 
+use crate::caret::typed;
 use crate::{Code, Error, Input, Limit, Rule};
 
 /// Kesir basamağı ve sınırları belli sayı. Değer tam sayı olarak saklanır.
@@ -105,11 +106,14 @@ impl Rule for NumberRule {
         plain
     }
 
-    /// Kullanıcının yazdığı işaretlere ve harflere dokunmaz; `12.5` yazısındaki noktayı atmak
-    /// sayıyı sessizce `125` yapardı.
-    /// Does not touch the marks and letters the user wrote; removing the dot in `12.5` would
-    /// silently turn the number into `125`.
+    /// Tuşla basılan harf yazılmaz. İşaretlere ve yapıştırılan harflere dokunulmaz; `12.5`
+    /// yazısındaki noktayı atmak sayıyı sessizce `125` yapardı.
+    /// A letter pressed on the keyboard is not written. Marks and pasted letters are not touched;
+    /// removing the dot in `12.5` would silently turn the number into `125`.
     fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
+        if typed(&before.text, &after.text).is_some_and(char::is_alphabetic) {
+            return Input::new(before.text.clone(), after.caret.saturating_sub(1));
+        }
         let text = locale.numbers.clean(&after.text);
         after.corrected(before, text, |letter| !is_invisible(letter))
     }
@@ -245,6 +249,19 @@ mod tests {
             assert_eq!(edit(before, pasted), pasted);
             assert_eq!(RULE.read(TR, pasted), Err(INVALID), "{pasted}");
         }
+    }
+
+    #[test]
+    fn a_typed_letter_is_not_written_but_a_pasted_text_stays() {
+        assert_eq!(edit("42,50", "42,50f"), "42,50");
+        assert_eq!(edit("", "a"), "");
+        assert_eq!(edit("1", "1e5"), "1e5");
+        assert_eq!(edit("42,50", "çok"), "çok");
+        // Seçili yazının üstüne basılan harf de sayıyı silmez.
+        // A letter pressed over a selected text does not delete the number either.
+        assert_eq!(edit("42,50", "4x0"), "42,50");
+        let middle = RULE.edit(TR, &Input::new("125", 1), Input::new("1x25", 2));
+        assert_eq!((middle.text.as_str(), middle.caret), ("125", 1));
     }
 
     #[test]

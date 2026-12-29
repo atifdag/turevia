@@ -227,7 +227,7 @@ fn Prices() -> impl IntoView {
 ```
 
 - `on_save` eklenen, değişen ve silinen satırları birlikte verir. Hepsini tek seferde kaydedin, sonra kayıtları `Sheet::set_rows` ile yenileyin. Kayıt sürerken `busy` verin.
-- Hatalı hücre varken `on_save` çalışmaz; kullanıcı o hücreye götürülür.
+- Hatalı hücre varken `on_save` çalışmaz; kullanıcı o hücreye götürülür. Hatanın yeri ve nedeni tablonun altında yazar.
 - `growing` sona, yazılınca yeni kayıt olan boş bir satır koyar.
 - `required` boş bırakılamayan, `locked` yalnız okunan sütundur.
 - Sütun türleri: `Text`, `Number`, `Money`, `Date`, `Time`, `Switch` ve `Choice`. Açık olan açma kapama hücresinin değeri `Cell::On`, kapalı olanınki `Cell::Empty` olur.

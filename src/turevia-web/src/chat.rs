@@ -16,7 +16,9 @@ use turevia_theme::{ButtonKind, Icon};
 use crate::people::{SearchBox, day_text, short_moment};
 use crate::popup::focus_soon;
 use crate::tasks::use_today;
-use crate::{Avatar, Button, EmptyState, IconButton, IconView, Segments, text, use_locale};
+use crate::{
+    Avatar, Button, ConfirmDelete, EmptyState, IconButton, IconView, Segments, text, use_locale,
+};
 
 /// Başta liste, sonda açık olan. Dar yerde ikisi aynı yerde açılır.
 /// The list at the start and the open one at the end. In a narrow place both open in one spot.
@@ -415,6 +417,7 @@ pub fn MailView(
     let node = NodeRef::<Div>::new();
     let today = use_today(today);
     let state = RwSignal::new(Mailbox::default());
+    let deleting = RwSignal::new(None::<(String, String)>);
     let opened = Memo::new(move |_| state.with(|state| state.open.clone()));
     let show = move |id: String| {
         state.update(|state| state.open = Some(id.clone()));
@@ -539,6 +542,21 @@ pub fn MailView(
             .split('\n')
             .map(|line| view! { <p dir="auto">{line.to_owned()}</p> });
         let lines = lines.collect_view();
+        // Silinenlerden silinen geri gelmez.
+        // What is deleted from the deleted ones does not come back.
+        let forever = (mail.folder == Folder::Trash).then(|| {
+            let subject = mail.subject.trim();
+            let name = if subject.is_empty() {
+                &mail.person
+            } else {
+                subject
+            };
+            (mail.id.clone(), name.to_owned())
+        });
+        let remove = move || match forever.clone() {
+            Some(forever) => deleting.set(Some(forever)),
+            None => on_act.run(MailAct::Delete(id.get_value())),
+        };
         let star = if mail.starred { "true" } else { "false" };
         view! {
             <header class="tv-inbox-top">
@@ -575,7 +593,7 @@ pub fn MailView(
                 <IconButton
                     icon=Icon::Delete
                     label=text(|w: &Words| w.delete)
-                    on_press=act(MailAct::Delete)
+                    on_press=remove
                 />
             </header>
             <div class="tv-mail">
@@ -607,6 +625,7 @@ pub fn MailView(
             />
         </div>
         {sides(is_open, node, list.into_any(), page.into_any())}
+        <ConfirmDelete asked=deleting on_delete=move |id| on_act.run(MailAct::Delete(id)) />
     }
     .into_any()
 }

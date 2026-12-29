@@ -238,6 +238,7 @@ fn EmptyBasket() -> impl IntoView {
 
 - The time, order and place of a notice are set by themselves. An error shown with `Notice::error` stays until the user closes it.
 - Write the action and the record in the title of `Confirm`, and the name of the action in the `action` button. Give `busy` while the work goes on; the window does not close and the button cannot be pressed again.
+- `ConfirmDelete` asks before deleting a record that cannot be brought back. It opens when you write the short name of the record and its name on the screen into `asked`; its texts are ready.
 - `Dialog` shows any content in a window that opens in front. `on_close` is called when the user wants to close it; you change `open` yourself.
 
 | Part | When |

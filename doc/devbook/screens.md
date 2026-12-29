@@ -48,7 +48,7 @@ Kayıtlar günlere bölünür; yeni gün ve gün içindeki yeni kayıt üsttedir
 
 - Klasörler gelen, gönderilen ve silinendir. Klasör değişince açık e-posta kapanır.
 - Arama kişide, konuda ve metinde yapılır; liste okunmamışlara veya yıldızlılara daraltılır, açık olan yine de listede kalır.
-- Okunmamış e-posta sayısı “Gelen”in yanında yazar. Açılan e-posta okunmuş sayılır. Silinen e-posta silinenlere gider, oradan da silinirse bütünüyle kalkar.
+- Okunmamış e-posta sayısı “Gelen”in yanında yazar. Açılan e-posta okunmuş sayılır. Silinen e-posta silinenlere gider, oradan da silinirse onay sorulur ve bütünüyle kalkar.
 - Yazma, yanıtlama ve iletme ekranı uygulamanındır; parça yalnız isteği bildirir.
 
 ## Notlar

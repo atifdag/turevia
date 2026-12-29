@@ -147,6 +147,7 @@ let chart = Chart::new(ChartKind::Columns, ColumnKind::Money(Currency::LIRA), ["
 - Son 50 iş geri alınır. Değişiklikleri bırakmak da geri alınabilir.
 - Silinen kayıt kaydedilene kadar üstü çizili durur ve geri getirilebilir; yeni kayıt hemen gider.
 - Kaydet bütün değişiklikleri birlikte verir. Hatalı hücre varken vermez, o hücreye gidilir.
+- Tablonun altında üzerinde durulan hücrenin hatası yazar. O hücre doğruysa ilk hatalı hücrenin sütunu, satır numarası ve hatası yazar.
 
 ## Dışa aktarma
 

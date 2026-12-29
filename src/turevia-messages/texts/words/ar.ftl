@@ -189,3 +189,5 @@ all_labels = كل التصنيفات
 title = العنوان
 todos = المهام
 one_per_line = اكتب مهمة واحدة في كل سطر.
+delete_question = هل تريد حذف { $name }؟
+delete_forever = لا يمكن التراجع عن هذا الإجراء.

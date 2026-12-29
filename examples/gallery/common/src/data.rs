@@ -2,10 +2,14 @@
 //! The made-up customers of the table.
 
 use turevia_data::{Cell, Column, Row, Table, TreeItem};
+use turevia_form::{Field, Form, Value, Values};
 use turevia_locale::{Currency, Date, Locale};
 use turevia_messages::CalendarWords;
+use turevia_validation::{DateRule, MoneyRule, NumberRule, TextRule};
 
 use crate::GalleryTexts;
+
+const CUSTOMER_COLUMNS: [&str; 6] = ["name", "city", "orders", "total", "joined", "state"];
 
 /// Müşteri tablosunun sütunları.
 /// The columns of the customer table.
@@ -56,6 +60,83 @@ pub fn customer_options(column: &str, locale: &Locale) -> Vec<(String, String)> 
     };
     let owned = |(id, label): &(&str, &str)| ((*id).to_owned(), (*label).to_owned());
     all.iter().map(owned).collect()
+}
+
+/// Müşterinin eklendiği ve düzenlendiği form; `row` verilirse onun değerleriyle açılır.
+/// The form where a customer is added and edited; if `row` is given it opens with its values.
+#[must_use]
+pub fn customer_form(locale: Locale, row: Option<&Row>) -> Form {
+    let mut form = Form::new(
+        locale,
+        [
+            Field::text_with("name", TextRule::new().min(3).max(60)).required(),
+            Field::choice("city").required(),
+            Field::number("orders", NumberRule::new(0).min(0)),
+            Field::money("total", MoneyRule::new(Currency::LIRA).min(0)),
+            Field::date("joined", DateRule::new()),
+            Field::checkbox("active"),
+        ],
+    );
+    let Some(row) = row else {
+        form.set("active", true);
+        return form;
+    };
+    for (name, cell) in CUSTOMER_COLUMNS.into_iter().zip(&row.cells) {
+        match cell {
+            Cell::Choice(id, _) if name == "state" => form.set("active", id == "active"),
+            Cell::Choice(id, _) => form.set(name, Value::Choice(id.clone())),
+            Cell::Text(text) => form.set(name, text.clone()),
+            Cell::Number(number) => form.set(name, *number),
+            Cell::Date(day) => form.set(name, *day),
+            _ => {}
+        }
+    }
+    form
+}
+
+/// Formdan gelen kayıt.
+/// The record that comes from the form.
+#[must_use]
+pub fn customer_row(id: String, values: &Values, locale: &Locale) -> Row {
+    let state = if values.flag("active") {
+        "active"
+    } else {
+        "passive"
+    };
+    let pick = |column: &str, id: &str| {
+        let label = customer_options(column, locale)
+            .into_iter()
+            .find(|option| option.0 == id)
+            .map(|option| option.1);
+        Cell::choice(id, label.unwrap_or_default())
+    };
+    Row::new(
+        id,
+        [
+            values.text("name").map(str::to_owned).into(),
+            values.choice("city").map(|id| pick("city", id)).into(),
+            values.number("orders").into(),
+            values.number("total").into(),
+            values.date("joined").into(),
+            pick("state", state),
+        ],
+    )
+}
+
+/// Seçeneklerin yazısı dile göre yenilenmiş kayıt.
+/// The record whose option texts are renewed for the language.
+#[must_use]
+pub fn customer_in(mut row: Row, locale: &Locale) -> Row {
+    for (name, cell) in CUSTOMER_COLUMNS.into_iter().zip(&mut row.cells) {
+        if let Cell::Choice(id, label) = cell
+            && let Some(option) = customer_options(name, locale)
+                .into_iter()
+                .find(|option| option.0 == *id)
+        {
+            *label = option.1;
+        }
+    }
+    row
 }
 
 /// Altmış müşteri. Seçeneklerin yazısı verilen dildedir.
