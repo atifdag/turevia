@@ -314,6 +314,36 @@ impl Basket {
 | `badge`, `active_badge` | The state of a record: “Paid”, “Draft”. For a record in use `active_badge` is filled with the accent color of the theme. |
 | `count_badge`, `dot_badge` | The number or dot at the corner of an item. Give its full name: “3 unread messages”. |
 
+## Chart and summary card
+
+```rust
+use iced::Element;
+use turevia::data::{Change, Chart, ChartKind, ColumnKind};
+use turevia::desktop::{ChartView, Ui};
+use turevia::locale::Currency;
+
+#[derive(Debug, Clone)]
+enum Message {}
+
+fn sales(ui: &Ui) -> Element<'_, Message> {
+    let money = ColumnKind::Money(Currency::LIRA);
+    let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        .with("İzmir", [18_400_000, 21_500_000])
+        .with("Konya", [Some(9_200_000), None]);
+    let total = Currency::LIRA.format(21_500_000, ui.locale.numbers);
+    let change = Change::between(18_400_000, 21_500_000, "2025");
+    ui.column(vec![
+        ui.summary("2026", &total, change.as_ref(), &[184, 190, 215]),
+        ui.card(ChartView::new(ui, "Satış", chart)),
+    ])
+    .into()
+}
+```
+
+- The kinds of chart and how the values are given are the same as on the [data page](data.md#chart-and-summary-card).
+- The user moves with the mouse or the arrow keys; the chart itself keeps which value is being read, so do not expect a message.
+- The chart takes the width of its place. In a box with a known height call `fill` and it grows to the height of the box.
+
 ## Layout
 
 | `Ui` function | Purpose |

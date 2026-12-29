@@ -332,6 +332,36 @@ impl Basket {
 | `badge` و`active_badge` | حالة السجل: «مدفوع»، «مسودة». يمتلئ `active_badge` للسجل النشط باللون الأساسي للسمة. |
 | `count_badge` و`dot_badge` | الرقم أو النقطة في زاوية العنصر. أعطِ اسمه الكامل: «3 رسائل غير مقروءة». |
 
+## المخطط وبطاقة الملخص
+
+```rust
+use iced::Element;
+use turevia::data::{Change, Chart, ChartKind, ColumnKind};
+use turevia::desktop::{ChartView, Ui};
+use turevia::locale::Currency;
+
+#[derive(Debug, Clone)]
+enum Message {}
+
+fn sales(ui: &Ui) -> Element<'_, Message> {
+    let money = ColumnKind::Money(Currency::LIRA);
+    let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        .with("İzmir", [18_400_000, 21_500_000])
+        .with("Konya", [Some(9_200_000), None]);
+    let total = Currency::LIRA.format(21_500_000, ui.locale.numbers);
+    let change = Change::between(18_400_000, 21_500_000, "2025");
+    ui.column(vec![
+        ui.summary("2026", &total, change.as_ref(), &[184, 190, 215]),
+        ui.card(ChartView::new(ui, "Satış", chart)),
+    ])
+    .into()
+}
+```
+
+- أنواع المخطط وطريقة كتابة القيم كما في [صفحة البيانات](data.md#المخطط-وبطاقة-الملخص).
+- يتنقل المستخدم بالفأرة أو بمفاتيح الأسهم؛ يحتفظ المخطط بنفسه بالقيمة التي تُقرأ، فلا تنتظر رسالة.
+- يملأ المخطط عرض مكانه. في صندوق معروف الارتفاع استدعِ `fill` فيمتد بطول الصندوق.
+
 ## التخطيط
 
 | دالة `Ui` | وظيفتها |

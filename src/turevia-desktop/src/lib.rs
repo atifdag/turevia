@@ -8,6 +8,7 @@
 
 mod button;
 mod calendar;
+mod chart;
 mod choice;
 mod color_box;
 mod dialog;
@@ -40,6 +41,7 @@ mod wrap;
 
 pub use button::Button;
 pub use calendar::{DateBox, DayLimits, Moment};
+pub use chart::ChartView;
 pub use choice::{Checkbox, Checks, Options, Radios};
 pub use color_box::ColorBox;
 pub use dialog::Dialog;

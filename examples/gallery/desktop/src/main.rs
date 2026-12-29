@@ -2,6 +2,7 @@
 //! The desktop version of the example app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod charts;
 mod feedback;
 mod sample;
 
@@ -175,6 +176,7 @@ impl App {
                 ])),
                 self.sample.view(&ui).map(Message::Sample),
                 self.feedback.view(&ui).map(Message::Feedback),
+                charts::view(&ui),
                 self.people(&ui),
             ])
             .spacing(size::GAP * 2.0);
@@ -284,12 +286,45 @@ mod tests {
     use iced_test::Simulator;
     use turevia::theme::{Look, Theme};
 
+    /// Sayfanın görüntüsünü `SHOTS` klasörüne yazar; önceki görüntünün yerini alır.
+    /// Writes the picture of the page into the `SHOTS` folder, in place of the one before.
+    fn draw<M>(name: &str, ui: &Ui, size: (f32, f32), page: Element<'_, M>) {
+        let folder = std::env::var("SHOTS").expect("SHOTS klasörü");
+        let _ = std::fs::remove_file(format!("{folder}/{name}-wgpu.png"));
+        let fonts = fonts::ALL.iter();
+        let fonts = fonts.flat_map(|one| [one.regular, one.semibold]);
+        let settings = iced::Settings {
+            fonts: fonts.map(Into::into).collect(),
+            ..iced::Settings::default()
+        };
+        let mut screen = Simulator::with_size(settings, size, page);
+        let shot = screen.snapshot(&ui.iced()).expect("görüntü");
+        let _ = shot.matches_image(format!("{folder}/{name}"));
+    }
+
+    /// `SHOTS` klasörüne grafikleri yazar; gözle bakmak içindir.
+    /// Writes the charts into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_charts() {
+        for (name, query, size) in [
+            ("charts", "lang=tr&look=light", (900.0, 1300.0)),
+            ("charts-ar", "lang=ar&look=dark", (900.0, 1300.0)),
+            ("charts-narrow", "lang=en&look=light", (400.0, 2700.0)),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            let ui = app.ui();
+            let page = container(charts::view::<Message>(&ui)).padding(size::GAP * 2.0);
+            draw(name, &ui, size, ui.ground(false, page));
+        }
+    }
+
     /// `SHOTS` klasörüne her temanın görüntüsünü yazar; gözle bakmak içindir.
     /// Writes a picture of every theme into the `SHOTS` folder, for looking at by eye.
     #[test]
     #[ignore = "görüntü dosyası yazar"]
     fn draw_every_theme() {
-        let folder = std::env::var("SHOTS").expect("SHOTS klasörü");
         for (theme, query) in Theme::ALL.into_iter().zip([
             "lang=tr&look=light",
             "lang=ar&look=dark",
@@ -301,16 +336,7 @@ mod tests {
             app.choices = Choices::read(query, app.choices.locale);
             app.choices.theme = theme;
             app.busy = app.choices.look == Look::Dark;
-            let fonts = fonts::ALL
-                .iter()
-                .flat_map(|one| [one.regular, one.semibold]);
-            let settings = iced::Settings {
-                fonts: fonts.map(Into::into).collect(),
-                ..iced::Settings::default()
-            };
-            let mut screen = Simulator::with_size(settings, (760.0, 760.0), app.view(Id::unique()));
-            let shot = screen.snapshot(&app.ui().iced()).expect("görüntü");
-            let _ = shot.matches_image(format!("{folder}/{}", theme.id));
+            draw(theme.id, &app.ui(), (760.0, 760.0), app.view(Id::unique()));
         }
     }
 
@@ -319,7 +345,6 @@ mod tests {
     #[test]
     #[ignore = "görüntü dosyası yazar"]
     fn draw_the_feedback() {
-        let folder = std::env::var("SHOTS").expect("SHOTS klasörü");
         for (name, query, open, width) in [
             ("feedback", "lang=tr&look=light", None, 900.0),
             ("feedback-ar", "lang=ar&look=dark", None, 900.0),
@@ -336,17 +361,7 @@ mod tests {
                 .padding(size::GAP * 2.0)
                 .height(Length::Fill);
             let page = app.feedback.over(&ui, page.into(), Message::Feedback);
-            let fonts = fonts::ALL
-                .iter()
-                .flat_map(|one| [one.regular, one.semibold]);
-            let settings = iced::Settings {
-                fonts: fonts.map(Into::into).collect(),
-                ..iced::Settings::default()
-            };
-            let page = ui.ground(false, page);
-            let mut screen = Simulator::with_size(settings, (width, 960.0), page);
-            let shot = screen.snapshot(&ui.iced()).expect("görüntü");
-            let _ = shot.matches_image(format!("{folder}/{name}"));
+            draw(name, &ui, (width, 960.0), ui.ground(false, page));
         }
     }
 
@@ -355,7 +370,6 @@ mod tests {
     #[test]
     #[ignore = "görüntü dosyası yazar"]
     fn draw_the_form() {
-        let folder = std::env::var("SHOTS").expect("SHOTS klasörü");
         for (name, query, step) in [
             ("person", "lang=tr&look=light", 0),
             ("person-ar", "lang=ar&look=dark", 0),
@@ -368,17 +382,7 @@ mod tests {
             app.sample = Sample::at(app.choices.locale, step);
             let ui = app.ui();
             let page = container(app.sample.view(&ui)).padding(size::GAP * 2.0);
-            let fonts = fonts::ALL
-                .iter()
-                .flat_map(|one| [one.regular, one.semibold]);
-            let settings = iced::Settings {
-                fonts: fonts.map(Into::into).collect(),
-                ..iced::Settings::default()
-            };
-            let page = ui.ground(false, page);
-            let mut screen = Simulator::with_size(settings, (900.0, 960.0), page);
-            let shot = screen.snapshot(&ui.iced()).expect("görüntü");
-            let _ = shot.matches_image(format!("{folder}/{name}"));
+            draw(name, &ui, (900.0, 960.0), ui.ground(false, page));
         }
     }
 }

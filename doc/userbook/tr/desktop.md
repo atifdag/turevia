@@ -314,6 +314,36 @@ impl Basket {
 | `badge`, `active_badge` | Kaydın durumu: “Ödendi”, “Taslak”. Etkin kayıtta `active_badge` temanın ana rengiyle dolar. |
 | `count_badge`, `dot_badge` | Bir öğenin köşesindeki sayı veya nokta. Tam adını verin: “3 okunmamış ileti”. |
 
+## Grafik ve özet kartı
+
+```rust
+use iced::Element;
+use turevia::data::{Change, Chart, ChartKind, ColumnKind};
+use turevia::desktop::{ChartView, Ui};
+use turevia::locale::Currency;
+
+#[derive(Debug, Clone)]
+enum Message {}
+
+fn sales(ui: &Ui) -> Element<'_, Message> {
+    let money = ColumnKind::Money(Currency::LIRA);
+    let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        .with("İzmir", [18_400_000, 21_500_000])
+        .with("Konya", [Some(9_200_000), None]);
+    let total = Currency::LIRA.format(21_500_000, ui.locale.numbers);
+    let change = Change::between(18_400_000, 21_500_000, "2025");
+    ui.column(vec![
+        ui.summary("2026", &total, change.as_ref(), &[184, 190, 215]),
+        ui.card(ChartView::new(ui, "Satış", chart)),
+    ])
+    .into()
+}
+```
+
+- Grafiğin türleri ve değerlerin yazımı [veri sayfasındaki](data.md#grafik-ve-özet-kartı) gibidir.
+- Kullanıcı fareyle veya ok tuşlarıyla gezer; hangi değerin okunduğunu grafik kendisi tutar, ileti beklemeyin.
+- Grafik bulunduğu yerin genişliğini kaplar. Yüksekliği belli bir kutuda `fill` çağırın, kutunun boyuna uzar.
+
 ## Yerleşim
 
 | `Ui` işlevi | Görevi |
