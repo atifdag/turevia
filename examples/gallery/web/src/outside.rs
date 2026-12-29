@@ -9,8 +9,8 @@ use leptos::prelude::*;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon};
 use turevia::web::{
-    Button, ButtonLink, ChartView, EntryScreen, ResetForm, SignInForm, SignUpForm, SplashScreen,
-    WelcomeScreen, text, use_locale,
+    Button, ButtonLink, ChartView, EntryScreen, Film, ResetForm, SignInForm, SignUpForm,
+    SplashScreen, WelcomeScreen, text, use_locale,
 };
 
 use crate::app::{Change, ChoiceButtons, Page, logo};
@@ -157,6 +157,7 @@ pub fn Outside(
                     }
                 }
                 sample
+                film=Film { video: "film/waves.mp4".to_owned(), picture: "film/waves.jpg".to_owned() }
             >
                 <section id="features" class="tiles">
                     {[

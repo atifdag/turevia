@@ -191,3 +191,4 @@ todos = To do
 one_per_line = Write one task per line.
 delete_question = Delete { $name }?
 delete_forever = This cannot be undone.
+background_video = Background video

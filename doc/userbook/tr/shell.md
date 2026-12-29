@@ -128,3 +128,4 @@ fn Enter() -> impl IntoView {
 - Form boş ve hatalı alanı kendisi söyler; `on_submit` yalnız alanlar uygun olunca çalışır. Parolayı denetlemek ve oturumu açmak uygulamanızın işidir.
 - Giriş olmazsa nedeni `error` ile verin; e-postanın kayıtlı olup olmadığını belli etmeyen bir cümle yazın.
 - `SignUpForm` kayıt, `ResetForm` parola yenileme, `SplashScreen` açılış, `WelcomeScreen` tanıtım ekranıdır. `SettingsCard`, `SettingRow` ve `AboutCard` ayarlar sayfasını kurar.
+- `WelcomeScreen` ilk ekranın arkasında sessiz bir video döndürebilir: `film=Film { video, picture }`. Dosyaları kendi adresinizden sunun. Sunucunuz `Range` başlığını yanıtlamalıdır, yoksa Safari videoyu oynatmaz. `picture` videonun ilk karesidir; az hareket isteyen kullanıcı yalnız onu görür.

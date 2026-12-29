@@ -128,3 +128,4 @@ fn Enter() -> impl IntoView {
 - The form itself reports empty and wrong fields; `on_submit` runs only when the fields are fine. Checking the password and opening the session is the work of your app.
 - If signing in fails give the reason with `error`; write a sentence that does not reveal whether the email is registered.
 - `SignUpForm` is for signing up, `ResetForm` for resetting the password, `SplashScreen` for starting and `WelcomeScreen` for introducing the product. `SettingsCard`, `SettingRow` and `AboutCard` build the settings page.
+- `WelcomeScreen` can repeat a silent video behind the first screen: `film=Film { video, picture }`. Serve the files from your own address. Your server must answer the `Range` header, otherwise Safari does not play the video. `picture` is the first frame of the video; a user who asked for less motion sees only that.

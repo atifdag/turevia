@@ -676,6 +676,9 @@ turevia_locale::texts! {
         /// Silinenin geri gelmeyeceği.
         /// That what is deleted does not come back.
         delete_forever,
+        /// Tanıtımın arkasındaki videoyu açıp kapatan düğme.
+        /// The switch of the video behind the introduction.
+        background_video,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

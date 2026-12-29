@@ -155,7 +155,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Notlar | [Not davranışına](screens.md#notlar) uyar. Yapılacaklar notun üstünden işaretlenir, bitenin üstü çizilir. Notun başlığına veya metnine basınca düzenleme penceresi açılır; altındaki düğmeler onu düzenler, sabitler, arşivler ve siler. |
 | Kayan kartlar | Parmakla, düğmelerle ve noktalarla gezilir. Yalnız kayan kartta duran önemli bilgi olmaz. |
 | Kişi kartı, kişi resimleri | Kartta resim, ad, kısa bilgi ve düğmeler durur. Yan yana resimlerin sığmayanları “+1” gibi sayılır; ekran okuyucu adlarını okur. |
-| Tanıtım | Üstte bağlantılar, başta büyük başlık ve düğmeler, yanda canlı örnek durur. İlk ekranın zemini her görünümde koyudur. |
+| Tanıtım | Üstte bağlantılar, başta büyük başlık ve düğmeler, yanda canlı örnek durur. İlk ekranın zemini her görünümde koyudur; arkasında sessiz bir video dönebilir. Video bilgi taşımaz ve ekran okuyucu onu atlar. Köşedeki düğme videoyu kapatır; az hareket isteyen kullanıcıda video inmez, ilk karesi durur. |
 | Kayıt | Parola en az on iki karakterdir ve koşullar kabul edilmeden gönderilmez. |
 | Parola yenileme | Gönderince adresin kayıtlı olup olmadığını söylemez. |
 

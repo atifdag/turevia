@@ -4,7 +4,7 @@ use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon, Tone};
 use turevia_validation::TextRule;
 
-use crate::{Alert, Button, FormField, FormView, IconView, Progress, text, use_locale};
+use crate::{Alert, Button, Checkbox, FormField, FormView, IconView, Progress, text, use_locale};
 
 /// Uygulamanın dışındaki sayfaların düzeni: başta logo, ad ve ortada kart, yanda tanıtım yazısı.
 /// Dar ekranda tanıtım yazısı görünmez.
@@ -619,6 +619,52 @@ fn lights() -> String {
     (0..32).map(place).collect()
 }
 
+/// Tanıtımın arkasında dönen sessiz video. Dosyaları uygulama kendi adresinden sunar.
+/// The silent video that repeats behind the introduction. The app serves the files itself.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Film {
+    /// MP4 dosyasının adresi. Sunucu dosyanın parçasını isteyen `Range` başlığını yanıtlar;
+    /// yanıtlamazsa Safari videoyu oynatmaz.
+    /// The address of the MP4 file. The server answers the `Range` header that asks for a part of
+    /// the file; Safari does not play the video otherwise.
+    pub video: String,
+    /// Videonun ilk karesi. Video inene kadar, kapatılınca ve az hareket isteyen kullanıcıda görünür.
+    /// The first frame of the video. It is seen until the video arrives, when it is turned off and
+    /// for a user who asked for less motion.
+    pub picture: String,
+}
+
+/// Video ve altındaki ilk karesi. Az hareket isteyen kullanıcıda video hiç indirilmez.
+/// The video and its first frame below it. The video is not downloaded for a user who asked for
+/// less motion.
+#[component]
+fn FilmView(film: Film, running: Signal<bool>) -> impl IntoView {
+    let video = StoredValue::new(film.video);
+    // Ses kapalı değilse tarayıcı videoyu kendiliğinden başlatmaz.
+    // Unless the sound is off the browser does not start the video on its own.
+    let running = move || {
+        running.get().then(|| {
+            view! {
+                <video
+                    autoplay
+                    muted
+                    prop:muted=true
+                    loop
+                    playsinline
+                    tabindex="-1"
+                    src=video.get_value()
+                ></video>
+            }
+        })
+    };
+    view! {
+        <div class="tv-film" aria-hidden="true">
+            <img src=film.picture alt="" />
+            {running}
+        </div>
+    }
+}
+
 /// Ürünün tanıtım sayfası: üstte bağlantılar, başta büyük başlık ve düğmeler, yanda örnek. İlk
 /// ekranın zemini her görünümde koyudur.
 /// The welcome page of the product: links on top, a large heading and buttons at the start and a
@@ -657,6 +703,10 @@ pub fn WelcomeScreen(
     /// The sample in the card beside them.
     #[prop(optional, into)]
     sample: Option<ViewFn>,
+    /// İlk ekranın arkasında dönen sessiz video. Verilmezse dalga çizgileri durur.
+    /// The silent video that repeats behind the first screen. Without it there are wave lines.
+    #[prop(optional, into)]
+    film: Option<Film>,
     /// İlk ekranın altındaki bölümler.
     /// The parts below the first screen.
     #[prop(optional)]
@@ -664,18 +714,50 @@ pub fn WelcomeScreen(
 ) -> impl IntoView {
     let menu = text(|w: &Words| w.menu);
     let link = |(href, label): (String, String)| view! { <a href=href dir="auto">{label}</a> };
+    let playing = RwSignal::new(true);
+    // Kullanıcının hareket isteği ancak tarayıcıda bilinir; video sayfa açıldıktan sonra konur.
+    // Whether the user wants motion is known only in the browser; the video is put after the page
+    // has opened.
+    let moving = RwSignal::new(false);
+    let has_film = film.is_some();
+    Effect::new(move |_| {
+        let less = window().match_media("(prefers-reduced-motion: reduce)");
+        let less = less.ok().flatten().is_some_and(|less| less.matches());
+        moving.set(has_film && !less);
+    });
+    let switch = move || {
+        moving.get().then(|| {
+            view! {
+                <div class="tv-film-switch">
+                    <Checkbox
+                        label=text(|w: &Words| w.background_video)
+                        checked=playing
+                        on_change=move |on| playing.set(on)
+                        switch=true
+                    />
+                </div>
+            }
+        })
+    };
+    let behind = match film {
+        Some(film) => view! { <FilmView film running=Signal::derive(move || moving.get() && playing.get()) /> }.into_any(),
+        None => view! {
+            <svg
+                class="tv-waves"
+                viewBox="0 0 1440 700"
+                preserveAspectRatio="xMidYMax slice"
+                aria-hidden="true"
+            >
+                <path d=waves() />
+                <path class="tv-lights" d=lights() />
+            </svg>
+        }
+        .into_any(),
+    };
     view! {
         <div class="tv-welcome">
             <div class="tv-welcome-first" data-look="dark">
-                <svg
-                    class="tv-waves"
-                    viewBox="0 0 1440 700"
-                    preserveAspectRatio="xMidYMax slice"
-                    aria-hidden="true"
-                >
-                    <path d=waves() />
-                    <path class="tv-lights" d=lights() />
-                </svg>
+                {behind}
                 <header class="tv-welcome-bar">
                     <span class="tv-brand">
                         {logo.map(|logo| logo.run())} <span dir="auto">{move || name.get()}</span>
@@ -693,6 +775,7 @@ pub fn WelcomeScreen(
                     </div>
                     {sample.map(|sample| view! { <div class="tv-welcome-sample">{sample.run()}</div> })}
                 </main>
+                {switch}
             </div>
             {children.map(|children| view! { <div class="tv-welcome-rest">{children()}</div> })}
         </div>

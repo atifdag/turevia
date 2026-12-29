@@ -12,7 +12,7 @@ import { gzipSync } from "node:zlib";
 
 const { PAGES, SERVER, PORT } = process.env;
 if (!PAGES || !SERVER) throw new Error("PAGES ve SERVER değerlerini verin.");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".woff2": "font/woff2", ".mp4": "video/mp4", ".jpg": "image/jpeg" };
 const draw = promisify(execFile);
 
 // Dosyalar bir kez sıkıştırılır; sayfalar aynı anda açılınca büyük dosya testleri bekletmez.
@@ -23,12 +23,24 @@ const load = (file) => {
   return files.get(file);
 };
 
+// Safari videoyu yalnız istediği parça gelince oynatır.
+// Safari plays a video only when the part it asked for arrives.
+const film = (body, range, answer) => {
+  const headers = { "content-type": "video/mp4", "accept-ranges": "bytes" };
+  const asked = /^bytes=(\d+)-(\d*)$/.exec(range ?? "");
+  if (!asked) return answer.writeHead(200, headers).end(body);
+  const [first, last] = [Number(asked[1]), Math.min(Number(asked[2] || Infinity), body.length - 1)];
+  headers["content-range"] = `bytes ${first}-${last}/${body.length}`;
+  answer.writeHead(206, headers).end(body.subarray(first, last + 1));
+};
+
 // /csr/ yalnız tarayıcıda çizilen, /hydrate/ sunucunun hazırladığı sayfadır.
 // /csr/ is the page drawn only in the browser, /hydrate/ the one prepared by the server.
 createServer(async (request, answer) => {
   const { pathname, search } = new URL(request.url, "http://localhost");
   const file = join(PAGES, normalize(pathname.endsWith("/") ? `${pathname}index.html` : pathname));
   if (!existsSync(file)) return answer.writeHead(404).end();
+  if (extname(file) === ".mp4") return film(readFileSync(file), request.headers.range, answer);
   let body = load(file);
   if (pathname === "/hydrate/") {
     const { headers } = request;

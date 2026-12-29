@@ -244,6 +244,23 @@ test.describe("hazır ekranlar", () => {
     await expect(page.locator("h1")).toHaveText("Özet panosu");
   });
 
+  test("tanıtımın videosu döner, düğmesiyle durur ve az hareket isteyene inmez", async ({ page }) => {
+    const asked = [];
+    page.on("request", (one) => one.url().endsWith(".mp4") && asked.push(one.url()));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await at(page, "welcome");
+    await expect(page.locator(".tv-film img")).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Arka plan videosu" })).toHaveCount(0);
+    expect(asked).toEqual([]);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await at(page, "welcome");
+    const video = page.locator(".tv-film video");
+    const plays = await video.evaluate((one) => one.canPlayType("video/mp4") !== "");
+    if (plays) await expect.poll(() => video.evaluate((one) => one.currentTime)).toBeGreaterThan(0);
+    await page.getByRole("switch", { name: "Arka plan videosu" }).uncheck();
+    await expect(video).toHaveCount(0);
+  });
+
   test("tanıtım sayfası her görünümde koyudur ve kayda götürür", async ({ page }) => {
     await at(page, "welcome", "lang=tr&look=light");
     const ground = page.locator(".tv-welcome-first");
