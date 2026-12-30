@@ -187,14 +187,13 @@ impl Customers {
         ui.column(all).into()
     }
 
-    /// Açık pencereyi sayfanın üstünde gösterir.
-    /// Shows the open window over the page.
-    pub fn over<'a, Message: Clone + 'a>(
+    /// Açık pencere ve onun üstünde açılan soru.
+    /// The open window and the question that opens over it.
+    pub fn dialogs<'a, Message: Clone + 'a>(
         &'a self,
         ui: &Ui,
-        page: Element<'a, Message>,
         send: fn(Event) -> Message,
-    ) -> Element<'a, Message> {
+    ) -> [Option<Dialog<'a, Message>>; 2] {
         let texts = GalleryTexts::of(&ui.locale);
         let words = Words::of(&ui.locale);
         let editing = self.editing.as_ref().map(|(id, form)| {
@@ -232,8 +231,7 @@ impl Customers {
             .deleting
             .as_ref()
             .map(|(_, name)| Dialog::delete(ui, name, send(Event::Delete), send(Event::Keep)));
-        let page = ui.with_dialog(page, editing.or(deleting));
-        ui.with_dialog(page, leaving)
+        [editing.or(deleting), leaving]
     }
 }
 

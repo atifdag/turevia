@@ -7,9 +7,8 @@
 use std::fmt::Write;
 
 use crate::{
-    Bar, ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS, SERIES, SeriesColor,
-    Theme, Tone, size,
-    theme::{BAR_GLOW, BAR_TINT, SCENE_COVER},
+    BAR_GLOW, BAR_TINT, Bar, ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS,
+    SCENE_COVER, SERIES, SeriesColor, Theme, Tone, size,
 };
 
 /// Web'in değişkenleri. Tema `data-theme`, görünüm `data-look` özelliğinden okunur.

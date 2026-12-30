@@ -9,7 +9,7 @@ use iced::advanced::widget::{Id, Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer};
 use iced::{Element, Event, Length, Rectangle, Size, Theme, Vector, mouse, window};
 
-use crate::focus::{Reveal, show};
+use crate::focus::{Enter, Go, Reveal, show};
 
 type Start<'a, S> = Box<dyn Fn() -> S + 'a>;
 type View<'a, S, E> = Box<dyn Fn(&S) -> Element<'a, E> + 'a>;
@@ -28,6 +28,12 @@ pub(crate) struct Wish {
     /// Odağın gittiği yer, içindeki kaydırma alanlarında görünür kılınsın mı?
     /// Is the place the focus goes to made visible in the scroll areas inside?
     pub see: bool,
+    /// Odağın gideceği yerin, içerikteki odaklanabilen öğeler arasındaki sırası.
+    /// The order of the place the focus goes to among the focusable items of the content.
+    pub order: Option<usize>,
+    /// Odak, bu kimlikteki öğenin içindeki ilk durağa gider.
+    /// The focus goes to the first stop inside the item with this identity.
+    pub enter: Option<Id>,
 }
 
 impl Wish {
@@ -35,6 +41,8 @@ impl Wish {
         focus: None,
         show: None,
         see: false,
+        order: None,
+        enter: None,
     };
 
     pub(crate) fn focus(id: Id) -> Self {
@@ -54,6 +62,24 @@ impl Wish {
         }
     }
 
+    /// Odağı, daha önce bulunduğu sıraya geri verir.
+    /// Gives the focus back to the order it was at before.
+    pub(crate) fn back(order: Option<usize>) -> Self {
+        Self {
+            order,
+            ..Self::NONE
+        }
+    }
+
+    /// Odağı öğenin içine sokar.
+    /// Takes the focus into the item.
+    pub(crate) fn enter(id: Id) -> Self {
+        Self {
+            enter: Some(id),
+            ..Self::NONE
+        }
+    }
+
     pub(crate) fn show(id: Id, top: f32, height: f32) -> Self {
         Self {
             show: Some((id, top, height)),
@@ -62,12 +88,22 @@ impl Wish {
     }
 
     fn is_none(&self) -> bool {
-        self.focus.is_none() && self.show.is_none()
+        self.focus.is_none() && self.show.is_none() && self.order.is_none() && self.enter.is_none()
     }
 
     fn run(&self, mut operate: impl FnMut(&mut dyn Operation)) {
         if let Some(id) = &self.focus {
             operate(&mut focusable::focus::<()>(id.clone()));
+        }
+        if let Some(order) = self.order {
+            operate(&mut Go::to(order));
+        }
+        if let Some(id) = &self.enter {
+            let mut enter = Enter::new(id.clone());
+            operate(&mut enter);
+            if let Some(order) = enter.to() {
+                operate(&mut Go::to(order));
+            }
         }
         if self.see {
             let mut find = show();
@@ -83,6 +119,33 @@ impl Wish {
                 height: *height,
             });
         }
+    }
+}
+
+/// Bir kez çizilen içerik. Durumunu kendi tutan parça, uygulamanın verdiği hazır içeriği buradan
+/// alır; ekran her kurulduğunda içerik yeniden verilir.
+/// Content that is drawn once. A part that keeps its own state takes the ready content given by the
+/// app from here; the content is given again each time the screen is built.
+pub(crate) struct Once<T>(RefCell<Option<T>>);
+
+impl<T> Once<T> {
+    pub(crate) fn new(content: T) -> Self {
+        Self(RefCell::new(Some(content)))
+    }
+
+    pub(crate) fn take(&self) -> T {
+        let content = self.0.borrow_mut().take();
+        content.expect("ekran her kurulduğunda bir kez çizilen içerik")
+    }
+}
+
+impl<M> Once<Element<'_, M>> {
+    /// İçeriğin satırda tuttuğu en.
+    /// The width the content takes in a row.
+    pub(crate) fn width(&self) -> Length {
+        let content = self.0.borrow();
+        let size = content.as_ref().map(|content| content.as_widget().size());
+        size.map_or(Length::Shrink, |size| size.width)
     }
 }
 
@@ -126,6 +189,13 @@ impl<'a, S, E, M> Local<'a, S, E, M> {
         }
     }
 
+    /// Satırda bu eni tutar.
+    /// It takes this width in a row.
+    pub(crate) fn width(mut self, width: Length) -> Self {
+        self.width = width;
+        self
+    }
+
     /// Satırda içeriği kadar yer tutar.
     /// It takes as much room in a row as its content.
     pub(crate) fn hug(mut self) -> Self {
@@ -151,6 +221,8 @@ fn carry<S, E, M>(
         slot.wish.focus = wish.focus.or(slot.wish.focus.take());
         slot.wish.show = wish.show.or(slot.wish.show.take());
         slot.wish.see |= wish.see;
+        slot.wish.order = wish.order.or(slot.wish.order.take());
+        slot.wish.enter = wish.enter.or(slot.wish.enter.take());
     }
     for message in out {
         shell.publish(message);
@@ -203,10 +275,13 @@ impl<'a, S: 'static, E: 'a, M> Widget<M, Theme, iced::Renderer> for Local<'a, S,
             tree.children = self.children();
             return;
         }
+        // Pencere boyutlanınca Iced aynı ekranı ikinci kez kurar; içerik o zaman hazırdır.
+        // When the window is resized Iced sets up the same screen a second time; the content is
+        // ready then.
         let slot: &Slot<S> = tree.state.downcast_ref();
-        let content = (self.view)(&slot.state);
-        tree.children[0].diff(&content);
-        *self.content.borrow_mut() = Some(content);
+        let mut content = self.content.borrow_mut();
+        let content = content.get_or_insert_with(|| (self.view)(&slot.state));
+        tree.children[0].diff(&*content);
     }
 
     fn size(&self) -> Size<Length> {

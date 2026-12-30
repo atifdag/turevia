@@ -666,6 +666,209 @@ impl Files {
 - Uzun ağaca `max_height` verin; satırlar ağacın içinde kayar ve klavyenin durduğu satır hep görünür. `icon` klasör ve dosya yerine başka simge verir.
 - Konum yolu sığmayınca ortadaki adımları kendisi menüye alır.
 
+## Uygulama çerçevesi
+
+`AppFrame` üst çubuğu, gezinme menüsünü, komut aramasını ve durum çubuğunu kurar; siz yerleri ve sayfayı verirsiniz.
+
+```rust,no_run
+use iced::Element;
+use iced::window::Id;
+use iced::Task;
+use turevia::desktop::{AppFrame, MenuButton, MenuItem, Ui, WindowWork};
+use turevia::locale::Locale;
+use turevia::messages::Words;
+use turevia::shell::{NavItem, NavWidth};
+use turevia::theme::{Icon, Look, Theme};
+
+struct Shop {
+    ui: Ui,
+    look: Look,
+    page: String,
+    width: NavWidth,
+    window: Id,
+    maximized: bool,
+    glass: bool,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Go(String),
+    Width(NavWidth),
+    Window(WindowWork),
+    Language(Locale),
+    Look(Look),
+    Theme(Theme),
+    SignOut,
+}
+
+impl Shop {
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::Go(page) => self.page = page,
+            Message::Width(width) => self.width = width,
+            Message::Window(work) => return work.run(self.window),
+            Message::Language(locale) => self.ui.locale = locale,
+            Message::Look(look) => self.look = look,
+            Message::Theme(theme) => self.ui.theme = theme,
+            Message::SignOut => {}
+        }
+        Task::none()
+    }
+
+    fn view(&self) -> Element<'_, Message> {
+        let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
+        let items = vec![
+            NavItem::new("home", "Pano"),
+            NavItem::section("records", "Kayıtlar", [
+                NavItem::new("customers", "Müşteriler"),
+                NavItem::new("orders", "Siparişler"),
+            ]),
+        ];
+        let icon = |id: &str| match id {
+            "home" => Icon::Home,
+            "settings" => Icon::Settings,
+            _ => Icon::Folder,
+        };
+        let languages = [(Locale::TURKISH, "Türkçe"), (Locale::ENGLISH, "English")];
+        let themes = vec![(Theme::TUREVIA, "Turevia".to_owned())];
+        let person = vec![MenuItem::new(words.sign_out).on_press(Message::SignOut)];
+        let page = ui.page_header("Pano", None, Vec::new());
+        AppFrame::new(ui, "Dükkân", items, &self.page, icon, Message::Go, page)
+            .pinned(vec![NavItem::new("settings", words.settings)])
+            .tool(ui.language_menu(languages, Message::Language))
+            .tool(ui.look_menu(self.look, Message::Look, themes, Message::Theme))
+            .tool(MenuButton::person(ui, "Ada Brook", person))
+            .status(vec![ui.muted("Bağlı").into()])
+            .nav_width(self.width, Message::Width)
+            .window(self.maximized, Message::Window)
+            .glass(self.glass)
+            .into()
+    }
+}
+```
+
+- Pencereyi `window::open(desktop::window_settings())` ile açın. Başlığı çerçeve çizer: çubuğun boş yerinden taşınır, çift tıklayınca büyür, kenarından boyutlanır. macOS'te pencere düğmelerini sistem çizer.
+- `window` için pencerenin kaplayıp kaplamadığını `window::is_maximized` ile boyutu her değiştiğinde okuyun. Kapatma düğmesi size `WindowWork::Close` gönderir; kaydedilmemiş iş varsa `run` çağırmadan önce sorun. Sistemden gelen kapatma isteğini `window::close_requests` ile dinleyip aynı iletiye bağlayın.
+- Ctrl+B menüyü geniş, ince ve gizli hâle geçirir, Ctrl+K komut aramasını açar; macOS'te Cmd basılır. Dar pencerede menü sayfanın üstünde açılır.
+- Komut aramasına menüdeki yerler kendiliğinden girer; kendi işlerinizi `commands` ile ekleyin.
+- Açtığınız pencereyi `dialog` ile çerçeveye verin; çubuk ve menü de arkasında kalır. Üst üste açılanları sırayla verin.
+- Kendi içinde kayan bir sayfa için `fixed` çağırın.
+
+## Sekmeler, paneller ve öteki menüler
+
+```rust
+use iced::Element;
+use turevia::desktop::{Button, Collapse, ContextMenu, MenuItem, PanelView, SplitButton, Tabs, Ui};
+use turevia::messages::Words;
+use turevia::shell::{Panel, Shortcut};
+
+struct Order {
+    tab: usize,
+    panel: Panel,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Tab(usize),
+    Panel(Panel),
+    Save,
+    Copy,
+}
+
+fn order<'a>(ui: &Ui, order: &Order) -> Element<'a, Message> {
+    let words = Words::of(&ui.locale);
+    let copy = || vec![MenuItem::new(words.copy).on_press(Message::Copy)];
+    let save = Button::new(ui, words.save).on_press(Message::Save);
+    let page = ui.column(vec![
+        SplitButton::new(ui, save, copy()).into(),
+        ContextMenu::new(ui, words.options, copy(), ui.text("A-1042")).into(),
+        Collapse::new(ui, "Adres", ui.text("Konya")).open().into(),
+    ]);
+    let help = ui.text("Teslim: 12 Ocak");
+    let page = PanelView::new(ui, words.details, order.panel, Message::Panel, page, help);
+    let tabs = [(0, "Sipariş".to_owned()), (1, "Geçmiş".to_owned())];
+    let page = Tabs::new(ui, "Sipariş", tabs, &order.tab, Message::Tab, page);
+    ui.with_shortcuts(page, [(Shortcut::command("S"), Message::Save)])
+}
+```
+
+- Sekme içindeki ikinci sekme takımına `inner` verin. Sağ ve sol ok komşu sekmeyi açar.
+- Sağ tık menüsü klavyede menü tuşuyla veya Shift+F10 ile, odaktaki öğenin üstünde açılır.
+- Panelin kenarı sürüklenir; odaktayken oklarla yürür, Enter paneli kapatır, çift tıklama ilk boyutu geri getirir. Alttaki panel için `below` çağırın. Kullanıcının seçimini `Panel::layout` ile saklayabilirsiniz.
+- Kısayollar üstte bir pencere açıkken çalışmaz.
+
+## Giriş, açılış ve ayarlar
+
+```rust
+use iced::{Element, Task};
+use turevia::desktop::{
+    EntryScreen, FormAnswer, FormEvent, SignIn, SignInForm, SplashScreen, Ui,
+};
+use turevia::form::Form;
+
+struct Enter {
+    form: Form,
+    error: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Form(FormEvent),
+    Answer(bool),
+    Forgot,
+    Retry,
+}
+
+impl Enter {
+    fn new(ui: &Ui) -> Self {
+        let form = SignIn::form(ui.locale);
+        Self { form, error: None }
+    }
+
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::Form(event) => {
+                let (answer, work) = event.apply(&mut self.form);
+                if let Some(FormAnswer::Save(values)) = answer {
+                    let typed = SignIn::read(&values);
+                    // typed.email, typed.password, typed.stay
+                    return Task::done(Message::Answer(!typed.password.is_empty()));
+                }
+                return work.map(Message::Form);
+            }
+            Message::Answer(right) => {
+                self.form.finish(right);
+                self.error = (!right).then(|| "E-posta veya parola yanlış.".to_owned());
+            }
+            Message::Forgot | Message::Retry => {}
+        }
+        Task::none()
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let card = SignInForm::new(ui, &self.form, Message::Form)
+            .error(self.error.clone())
+            .forgot(Message::Forgot);
+        EntryScreen::new(ui, "Dükkân", card)
+            .aside("Hoş geldiniz", "Siparişleriniz burada.")
+            .into()
+    }
+}
+
+fn starting<'a>(ui: &Ui, failed: bool) -> Element<'a, Message> {
+    let screen = SplashScreen::new(ui, "Dükkân").progress(Some(40));
+    if failed {
+        screen.failed("Sunucuya ulaşılamadı.", Message::Retry).into()
+    } else {
+        screen.into()
+    }
+}
+```
+
+- Boş ve hatalı alanı form kendisi söyler. Parolayı denetlemek ve oturumu açmak uygulamanızın işidir. Hata için e-postanın kayıtlı olup olmadığını belli etmeyen bir cümle yazın.
+- `other` kurum hesabı gibi başka bir giriş yolu, `sign_up` kayıt düğmesi ekler. `aside` tanıtımı yalnız geniş pencerede görünür.
+- Ayarlar sayfasını `Ui::settings_card` ve `Ui::setting` ile, hakkında bölümünü `Ui::about_card` ile kurun. Ayar seçilir seçilmez uygulanmalıdır.
+
 ## Yerleşim
 
 | `Ui` işlevi | Görevi |
@@ -682,4 +885,4 @@ impl Files {
 
 `settings` yazı boyutunu ve hareketin azaltılıp azaltılmadığını okur. Yazı boyutunu Iced'in `scale_factor` ayarına, hareket bilgisini `Ui` içindeki `still` alanına verin. Ayarları pencere açılınca ve kullanıcı pencereye dönünce okuyun. macOS yazı boyutunu uygulamalara bildirmez.
 
-Cam zemin için pencereyi `transparent: true` ve `blur: true` ile açın, `glass` işlevinden gelen değeri `ground` içine verin. Cam Windows 11 ve macOS'te görünür; Linux'ta ve kullanıcı saydamlığı kapattıysa zemin opaktır.
+Cam zemin için pencereyi `transparent: true` ve `blur: true` ile açın, `glass` işlevinden gelen değeri `ground` içine verin; `window_settings` pencereyi böyle açar, `AppFrame` değeri kendi `glass` işleviyle alır. Cam Windows 11 ve macOS'te görünür; Linux'ta ve kullanıcı saydamlığı kapattıysa zemin opaktır.

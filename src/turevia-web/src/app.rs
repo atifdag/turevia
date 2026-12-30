@@ -2,7 +2,7 @@ use leptos::ev::{KeyboardEvent, MouseEvent, PointerEvent};
 use leptos::html::Div;
 use leptos::prelude::*;
 use turevia_messages::Words;
-use turevia_shell::{Command, NavItem, NavWidth, Navigation, Panel, Shortcut};
+use turevia_shell::{Command, NavItem, NavWidth, Navigation, Panel, Shortcut, initials, places};
 use turevia_theme::Icon;
 use web_sys::Element;
 
@@ -118,7 +118,7 @@ pub fn AppFrame(
     let all = Signal::derive(move || {
         let mut all = Vec::new();
         for list in [items, pinned] {
-            list.with(|list| places(list, "", &mut all));
+            list.with(|list| all.extend(places(list)));
         }
         commands.with(|commands| all.extend(commands.iter().cloned()));
         all
@@ -186,18 +186,6 @@ pub fn AppFrame(
         </div>
     }
     .into_any()
-}
-
-/// Menüdeki yerler, bölümlerinin adıyla.
-/// The places in the menu with the names of their sections.
-fn places(items: &[NavItem], group: &str, all: &mut Vec<Command>) {
-    for item in items {
-        if item.is_section() {
-            places(&item.items, &item.label, all);
-        } else {
-            all.push(Command::new(&item.id, &item.label).group(group));
-        }
-    }
 }
 
 /// Gezinme menüsü: başında araması, sonunda sabit yerleri.
@@ -806,16 +794,8 @@ pub fn Avatar(
     match picture {
         Some(picture) => view! { <img class="tv-avatar" src=picture alt=name /> }.into_any(),
         None => {
-            let mut words = name.split_whitespace();
-            let first = words.next().and_then(|word| word.chars().next());
-            let last = words.next_back().and_then(|word| word.chars().next());
-            let letters = first.into_iter().chain(last).flat_map(char::to_uppercase);
-            view! {
-                <span class="tv-avatar" role="img" aria-label=name>
-                    {letters.collect::<String>()}
-                </span>
-            }
-            .into_any()
+            let letters = initials(&name);
+            view! { <span class="tv-avatar" role="img" aria-label=name>{letters}</span> }.into_any()
         }
     }
 }

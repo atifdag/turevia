@@ -4,6 +4,7 @@
 //! the queue of notices.
 
 mod badge;
+mod initials;
 mod menu;
 mod navigation;
 mod notices;
@@ -12,8 +13,9 @@ mod panel;
 mod shortcut;
 
 pub use badge::badge_text;
+pub use initials::initials;
 pub use menu::{Menu, MenuKey};
-pub use navigation::{NavItem, NavRow, NavWidth, Navigation};
+pub use navigation::{NavItem, NavRow, NavWidth, Navigation, places};
 pub use notices::{NoticeQueue, Shown};
 pub use palette::{Command, Palette};
 pub use panel::Panel;

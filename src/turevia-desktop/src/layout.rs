@@ -7,6 +7,14 @@ use turevia_theme::{GLASS_COVER, size};
 use crate::part::Part;
 use crate::ui::{Ui, paint};
 
+/// Kaydırma çubuğunun eni ve kenara uzaklığı.
+/// The width of the scroll bar and its distance from the edge.
+const THIN: f32 = 6.0;
+
+fn thin() -> Scrollbar {
+    Scrollbar::new().width(THIN).scroller_width(THIN).margin(2)
+}
+
 impl Ui {
     /// İlgili içeriği opak bir zeminde toplar.
     /// Gathers related content on an opaque ground.
@@ -74,7 +82,7 @@ impl Ui {
         &self,
         content: impl Into<Element<'a, Message>>,
     ) -> Scrollable<'a, Message> {
-        self.scrolled(content, Direction::Vertical(Scrollbar::default()))
+        self.scrolled(content, Direction::Vertical(thin()))
     }
 
     /// Yana kayan alan; çubuğu içeriğin altında kendi yerinde durur.
@@ -83,7 +91,7 @@ impl Ui {
         &self,
         content: impl Into<Element<'a, Message>>,
     ) -> Scrollable<'a, Message> {
-        let area = self.scrolled(content, Direction::Horizontal(Scrollbar::new().spacing(0)));
+        let area = self.scrolled(content, Direction::Horizontal(thin().spacing(0)));
         self.starting(area)
     }
 
@@ -94,7 +102,7 @@ impl Ui {
         &self,
         content: impl Into<Element<'a, Message>>,
     ) -> Scrollable<'a, Message> {
-        let (vertical, horizontal) = (Scrollbar::default(), Scrollbar::default());
+        let (vertical, horizontal) = (thin(), thin());
         let direction = Direction::Both {
             vertical,
             horizontal,
@@ -117,15 +125,17 @@ impl Ui {
         content: impl Into<Element<'a, Message>>,
         direction: Direction,
     ) -> Scrollable<'a, Message> {
-        let (control, muted) = (paint(self.colors().control), paint(self.colors().muted));
+        let own = paint(self.theme.scroll(self.dark));
+        let muted = paint(self.colors().muted);
         iced::widget::scrollable(content)
             .direction(direction)
             .style(move |theme, status| {
                 let mut style = scrollable::default(theme, status);
                 let held = !matches!(status, scrollable::Status::Active { .. });
-                let color = if held { muted } else { control };
+                let color = if held { muted } else { own };
                 for rail in [&mut style.vertical_rail, &mut style.horizontal_rail] {
                     rail.scroller.background = color.into();
+                    rail.scroller.border.radius = (THIN / 2.0).into();
                     rail.background = None;
                 }
                 style

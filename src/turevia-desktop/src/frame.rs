@@ -180,7 +180,7 @@ impl Naming {
             return Element::new(Noted {
                 parts: vec![content],
                 inset: 0.0,
-                rtl: false,
+                rtl: ui.rtl(),
                 in_gap: false,
             });
         };
@@ -255,7 +255,14 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Noted<'_, Message> {
         let content = self.parts[0].as_widget_mut();
         let content = content.layout(&mut tree.children[0], renderer, &limits);
         let mut size = Size::new(limits.max().width, content.size().height);
-        let mut nodes = vec![content];
+        // Satırı doldurmayan parça okuma yönünün başında durur.
+        // A part that does not fill the row stands at the start of the reading direction.
+        let start = if self.rtl {
+            size.width - content.size().width
+        } else {
+            0.0
+        };
+        let mut nodes = vec![content.move_to(Point::new(start, 0.0))];
         if let Some(note) = self.parts.get_mut(1) {
             const SPACE: f32 = size::GAP / 2.0;
             let room = limits.shrink(Size::new(self.inset * 2.0, 0.0));

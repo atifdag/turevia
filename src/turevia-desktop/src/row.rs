@@ -16,6 +16,7 @@ pub struct Row<'a, Message> {
     wrap: bool,
     hug: bool,
     apart: bool,
+    tall: bool,
     spacing: f32,
 }
 
@@ -27,6 +28,7 @@ impl<'a, Message> Row<'a, Message> {
             wrap: false,
             hug: false,
             apart: false,
+            tall: false,
             spacing: size::GAP,
         }
     }
@@ -53,6 +55,21 @@ impl<'a, Message> Row<'a, Message> {
     pub(crate) fn hug(mut self) -> Self {
         self.hug = true;
         self
+    }
+
+    /// Verilen yüksekliğin tamamını kaplar; öğeler de o kadar uzar.
+    /// It takes the whole height it is given, and the items grow as tall.
+    pub(crate) fn tall(mut self) -> Self {
+        self.tall = true;
+        self
+    }
+
+    fn height(&self) -> Length {
+        if self.tall {
+            Length::Fill
+        } else {
+            Length::Shrink
+        }
     }
 
     /// Öğelerin arasındaki boşluk.
@@ -156,7 +173,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Row<'_, Message> {
         } else {
             Length::Shrink
         };
-        Size::new(width, Length::Shrink)
+        Size::new(width, self.height())
     }
 
     fn layout(
@@ -176,7 +193,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Row<'_, Message> {
                 renderer,
                 limits,
                 width,
-                Length::Shrink,
+                self.height(),
                 Padding::ZERO,
                 self.spacing,
                 Alignment::Center,

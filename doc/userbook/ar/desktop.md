@@ -684,6 +684,209 @@ impl Files {
 - أعطِ الشجرة الطويلة `max_height`، فتتحرك الصفوف داخلها ويبقى الصف الذي تقف عليه لوحة المفاتيح ظاهرًا. يعطي `icon` رمزًا غير المجلد والملف.
 - إذا لم يتسع المكان لمسار الموقع نقل الخطوات الوسطى إلى قائمة من تلقاء نفسه.
 
+## إطار التطبيق
+
+ينشئ `AppFrame` الشريط العلوي وقائمة التنقل والبحث عن الأوامر وشريط الحالة، وتعطيه أنت الأماكن والصفحة.
+
+```rust,no_run
+use iced::Element;
+use iced::window::Id;
+use iced::Task;
+use turevia::desktop::{AppFrame, MenuButton, MenuItem, Ui, WindowWork};
+use turevia::locale::Locale;
+use turevia::messages::Words;
+use turevia::shell::{NavItem, NavWidth};
+use turevia::theme::{Icon, Look, Theme};
+
+struct Shop {
+    ui: Ui,
+    look: Look,
+    page: String,
+    width: NavWidth,
+    window: Id,
+    maximized: bool,
+    glass: bool,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Go(String),
+    Width(NavWidth),
+    Window(WindowWork),
+    Language(Locale),
+    Look(Look),
+    Theme(Theme),
+    SignOut,
+}
+
+impl Shop {
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::Go(page) => self.page = page,
+            Message::Width(width) => self.width = width,
+            Message::Window(work) => return work.run(self.window),
+            Message::Language(locale) => self.ui.locale = locale,
+            Message::Look(look) => self.look = look,
+            Message::Theme(theme) => self.ui.theme = theme,
+            Message::SignOut => {}
+        }
+        Task::none()
+    }
+
+    fn view(&self) -> Element<'_, Message> {
+        let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
+        let items = vec![
+            NavItem::new("home", "Pano"),
+            NavItem::section("records", "Kayıtlar", [
+                NavItem::new("customers", "Müşteriler"),
+                NavItem::new("orders", "Siparişler"),
+            ]),
+        ];
+        let icon = |id: &str| match id {
+            "home" => Icon::Home,
+            "settings" => Icon::Settings,
+            _ => Icon::Folder,
+        };
+        let languages = [(Locale::TURKISH, "Türkçe"), (Locale::ENGLISH, "English")];
+        let themes = vec![(Theme::TUREVIA, "Turevia".to_owned())];
+        let person = vec![MenuItem::new(words.sign_out).on_press(Message::SignOut)];
+        let page = ui.page_header("Pano", None, Vec::new());
+        AppFrame::new(ui, "Dükkân", items, &self.page, icon, Message::Go, page)
+            .pinned(vec![NavItem::new("settings", words.settings)])
+            .tool(ui.language_menu(languages, Message::Language))
+            .tool(ui.look_menu(self.look, Message::Look, themes, Message::Theme))
+            .tool(MenuButton::person(ui, "Ada Brook", person))
+            .status(vec![ui.muted("Bağlı").into()])
+            .nav_width(self.width, Message::Width)
+            .window(self.maximized, Message::Window)
+            .glass(self.glass)
+            .into()
+    }
+}
+```
+
+- افتح النافذة باستعمال `window::open(desktop::window_settings())`. يرسم الإطار شريط العنوان: تُنقل النافذة من المكان الفارغ في الشريط، وتكبر بالنقر المزدوج، ويتغير حجمها من حوافها. وفي macOS يرسم النظام أزرار النافذة.
+- من أجل `window` اقرأ بواسطة `window::is_maximized` هل تملأ النافذة الشاشة كلما تغيّر حجمها. يرسل إليك زر الإغلاق `WindowWork::Close`؛ فإن كان هناك عمل غير محفوظ فاسأل قبل استدعاء `run`. واستمع إلى طلب الإغلاق القادم من النظام بواسطة `window::close_requests` واربطه بالرسالة نفسها.
+- يجعل Ctrl+B القائمة عريضة ثم ضيقة ثم مخفية، ويفتح Ctrl+K البحث عن الأوامر؛ وفي macOS يُضغط Cmd. وفي النافذة الضيقة تفتح القائمة فوق الصفحة.
+- تدخل أماكن القائمة في البحث عن الأوامر من تلقاء نفسها، وأضف أوامرك باستعمال `commands`.
+- أعطِ النافذة الحوارية التي تفتحها للإطار باستعمال `dialog` كي يبقى الشريط والقائمة خلفها أيضًا. وأعطِ النوافذ التي تفتح بعضها فوق بعض بالترتيب.
+- استدعِ `fixed` لصفحة تتحرك داخل نفسها.
+
+## التبويبات واللوحات والقوائم الأخرى
+
+```rust
+use iced::Element;
+use turevia::desktop::{Button, Collapse, ContextMenu, MenuItem, PanelView, SplitButton, Tabs, Ui};
+use turevia::messages::Words;
+use turevia::shell::{Panel, Shortcut};
+
+struct Order {
+    tab: usize,
+    panel: Panel,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Tab(usize),
+    Panel(Panel),
+    Save,
+    Copy,
+}
+
+fn order<'a>(ui: &Ui, order: &Order) -> Element<'a, Message> {
+    let words = Words::of(&ui.locale);
+    let copy = || vec![MenuItem::new(words.copy).on_press(Message::Copy)];
+    let save = Button::new(ui, words.save).on_press(Message::Save);
+    let page = ui.column(vec![
+        SplitButton::new(ui, save, copy()).into(),
+        ContextMenu::new(ui, words.options, copy(), ui.text("A-1042")).into(),
+        Collapse::new(ui, "Adres", ui.text("Konya")).open().into(),
+    ]);
+    let help = ui.text("Teslim: 12 Ocak");
+    let page = PanelView::new(ui, words.details, order.panel, Message::Panel, page, help);
+    let tabs = [(0, "Sipariş".to_owned()), (1, "Geçmiş".to_owned())];
+    let page = Tabs::new(ui, "Sipariş", tabs, &order.tab, Message::Tab, page);
+    ui.with_shortcuts(page, [(Shortcut::command("S"), Message::Save)])
+}
+```
+
+- أعطِ `inner` لمجموعة تبويبات ثانية داخل تبويب. يفتح السهمان الأيمن والأيسر التبويب المجاور.
+- تفتح قائمة النقر الأيمن من لوحة المفاتيح فوق العنصر الذي عليه التركيز بمفتاح القائمة أو Shift+F10.
+- تُسحب حافة اللوحة، وتتحرك بالأسهم عندما يكون التركيز عليها، ويغلق Enter اللوحة، ويعيد النقر المزدوج حجمها الأول. استدعِ `below` للوحة السفلية. ويمكنك حفظ اختيار المستخدم بواسطة `Panel::layout`.
+- لا تعمل الاختصارات وفوق الصفحة نافذة حوارية مفتوحة.
+
+## الدخول والبدء والإعدادات
+
+```rust
+use iced::{Element, Task};
+use turevia::desktop::{
+    EntryScreen, FormAnswer, FormEvent, SignIn, SignInForm, SplashScreen, Ui,
+};
+use turevia::form::Form;
+
+struct Enter {
+    form: Form,
+    error: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Form(FormEvent),
+    Answer(bool),
+    Forgot,
+    Retry,
+}
+
+impl Enter {
+    fn new(ui: &Ui) -> Self {
+        let form = SignIn::form(ui.locale);
+        Self { form, error: None }
+    }
+
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::Form(event) => {
+                let (answer, work) = event.apply(&mut self.form);
+                if let Some(FormAnswer::Save(values)) = answer {
+                    let typed = SignIn::read(&values);
+                    // typed.email, typed.password, typed.stay
+                    return Task::done(Message::Answer(!typed.password.is_empty()));
+                }
+                return work.map(Message::Form);
+            }
+            Message::Answer(right) => {
+                self.form.finish(right);
+                self.error = (!right).then(|| "E-posta veya parola yanlış.".to_owned());
+            }
+            Message::Forgot | Message::Retry => {}
+        }
+        Task::none()
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let card = SignInForm::new(ui, &self.form, Message::Form)
+            .error(self.error.clone())
+            .forgot(Message::Forgot);
+        EntryScreen::new(ui, "Dükkân", card)
+            .aside("Hoş geldiniz", "Siparişleriniz burada.")
+            .into()
+    }
+}
+
+fn starting<'a>(ui: &Ui, failed: bool) -> Element<'a, Message> {
+    let screen = SplashScreen::new(ui, "Dükkân").progress(Some(40));
+    if failed {
+        screen.failed("Sunucuya ulaşılamadı.", Message::Retry).into()
+    } else {
+        screen.into()
+    }
+}
+```
+
+- يخبر النموذج بنفسه عن الحقل الفارغ أو الخاطئ. أما التحقق من كلمة المرور وفتح الجلسة فمن عمل تطبيقك. اكتب للخطأ جملة لا تكشف هل البريد الإلكتروني مسجّل.
+- يضيف `other` طريقة أخرى للدخول مثل حساب المؤسسة، ويضيف `sign_up` زر التسجيل. ولا يظهر التعريف المعطى مع `aside` إلا في نافذة عريضة.
+- أنشئ صفحة الإعدادات باستعمال `Ui::settings_card` و`Ui::setting`، وقسم «حول» باستعمال `Ui::about_card`. وينبغي أن يُطبَّق الإعداد فور اختياره.
+
 ## التخطيط
 
 | دالة `Ui` | وظيفتها |
@@ -700,6 +903,6 @@ impl Files {
 
 تقرأ `settings` حجم النص وما إذا كانت الحركة مقلّلة. أعطِ حجم النص لإعداد `scale_factor` في Iced، وأعطِ إعداد الحركة للحقل `still` في `Ui`. اقرأ الإعدادات عند فتح النافذة وعند عودة المستخدم إليها. لا يخبر macOS التطبيقات بحجم النص.
 
-للخلفية الزجاجية افتح النافذة مع `transparent: true` و`blur: true`، ومرّر القيمة القادمة من `glass` إلى `ground`. يظهر الزجاج في Windows 11 وmacOS؛ أما في Linux وعندما يوقف المستخدم الشفافية فتكون الخلفية معتمة.
+للخلفية الزجاجية افتح النافذة مع `transparent: true` و`blur: true`، ومرّر القيمة القادمة من `glass` إلى `ground`؛ تفتح `window_settings` النافذة هكذا، ويأخذ `AppFrame` القيمة بدالته `glass`. يظهر الزجاج في Windows 11 وmacOS؛ أما في Linux وعندما يوقف المستخدم الشفافية فتكون الخلفية معتمة.
 
 </div>

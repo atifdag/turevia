@@ -7,23 +7,26 @@ mod customers;
 mod documents;
 mod export;
 mod feedback;
+mod frame;
+mod outside;
+mod pages;
 mod prices;
 mod sample;
 
-use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, overview, themes};
-use iced::widget::{container, space};
+use gallery_common::{Choices, GalleryTexts, overview};
 use iced::window::{self, Id};
-use iced::{Element, Event, Length, Subscription, Task, event, system, theme};
+use iced::{Element, Event, Subscription, Task, event, system, theme};
 use turevia::data::Board;
-use turevia::desktop::{self, Button, Reader, Segments, Settings, Ui};
+use turevia::desktop::{self, Reader, Settings, Ui, WindowWork};
 use turevia::fonts;
-use turevia::locale::fill;
-use turevia::messages::Words;
-use turevia::theme::{ButtonKind, Icon, size};
+use turevia::shell::NavWidth;
 
 use crate::customers::Customers;
 use crate::documents::Documents;
 use crate::feedback::Feedback;
+use crate::frame::Frame;
+use crate::outside::Outside;
+use crate::pages::Page;
 use crate::prices::Prices;
 use crate::sample::Sample;
 
@@ -53,6 +56,15 @@ struct App {
     glass: bool,
     busy: bool,
     count: i64,
+    window: Option<Id>,
+    maximized: bool,
+    width: NavWidth,
+    page: Page,
+    /// Sayfanın açık sekmesi.
+    /// The open tab of the page.
+    tab: usize,
+    frame: Frame,
+    outside: Outside,
     sample: Sample,
     feedback: Feedback,
     documents: Documents,
@@ -79,6 +91,14 @@ enum Message {
     Customers(customers::Event),
     Prices(prices::Event),
     Board(Board),
+    Frame(frame::Event),
+    Outside(outside::Event),
+    Go(Page),
+    Part(usize),
+    Width(NavWidth),
+    Window(WindowWork),
+    Resized(Id),
+    Maximized(bool),
     Closed,
 }
 
@@ -87,6 +107,13 @@ impl App {
         let choices = Choices::read("", desktop::system_locale());
         Self {
             reader: Reader::default(),
+            window: None,
+            maximized: false,
+            width: NavWidth::Wide,
+            page: Page::Overview,
+            tab: 0,
+            frame: Frame::default(),
+            outside: Outside::new(choices.locale),
             sample: Sample::new(choices.locale),
             feedback: Feedback::default(),
             documents: Documents::new(&choices.locale),
@@ -105,14 +132,7 @@ impl App {
     /// Pencere gizli açılır; ekran okuyucuya bağlanınca gösterilir.
     /// The window opens hidden; it is shown once connected to the screen reader.
     fn open() -> (Self, Task<Message>) {
-        let (_, open) = window::open(window::Settings {
-            size: iced::Size::new(760.0, 760.0),
-            min_size: Some(iced::Size::new(360.0, 400.0)),
-            visible: false,
-            transparent: true,
-            blur: true,
-            ..window::Settings::default()
-        });
+        let (_, open) = window::open(desktop::window_settings());
         let system = system::theme().map(Message::System);
         (
             Self::new(),
@@ -123,6 +143,7 @@ impl App {
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Opened(id) => {
+                self.window = Some(id);
                 return self
                     .reader
                     .attach(id)
@@ -139,6 +160,7 @@ impl App {
                 self.sample.change_locale(choices.locale);
                 self.customers.change_locale(&choices.locale);
                 self.prices.change_locale(&choices.locale);
+                self.outside.change_locale(choices.locale);
             }
             Message::Sample(event) => return self.sample.update(event).map(Message::Sample),
             Message::Feedback(event) => {
@@ -155,6 +177,27 @@ impl App {
             }
             Message::Prices(event) => self.prices.update(event, &self.choices.locale),
             Message::Board(board) => self.board = board,
+            Message::Frame(event) => self.frame.update(event),
+            Message::Outside(event) => {
+                let (entered, work) = self.outside.update(event);
+                if entered {
+                    self.page = Page::Overview;
+                }
+                return work.map(Message::Outside);
+            }
+            Message::Go(page) => {
+                (self.page, self.tab) = (page, 0);
+                if page == Page::Splash {
+                    return self.outside.start().map(Message::Outside);
+                }
+            }
+            Message::Part(tab) => self.tab = tab,
+            Message::Width(width) => self.width = width,
+            Message::Window(work) => {
+                return self.window.map_or_else(Task::none, |id| work.run(id));
+            }
+            Message::Resized(id) => return window::is_maximized(id).map(Message::Maximized),
+            Message::Maximized(maximized) => self.maximized = maximized,
             Message::Press => self.count += 1,
             Message::Wait => self.busy = !self.busy,
             Message::Closed => return iced::exit(),
@@ -168,9 +211,11 @@ impl App {
             desktop::tabs().map(Message::Tab),
             self.reader.requests().map(|()| Message::Reader),
             system::theme_changes().map(Message::System),
+            window::close_requests().map(|_| Message::Window(WindowWork::Close)),
             window::close_events().map(|_| Message::Closed),
             event::listen_with(|event, _, id| match event {
                 Event::Window(window::Event::Focused) => Some(Message::Returned(id)),
+                Event::Window(window::Event::Resized(_)) => Some(Message::Resized(id)),
                 _ => None,
             }),
         ])
@@ -196,115 +241,10 @@ impl App {
     }
 
     fn view(&self, _window: Id) -> Element<'_, Message> {
-        let (ui, texts) = (self.ui(), self.texts());
-        let content = ui
-            .column(vec![
-                ui.title(texts.title).into(),
-                self.selectors(&ui),
-                self.buttons(&ui),
-                ui.card(ui.column(vec![
-                    ui.strong_text(texts.icons).into(),
-                    Element::from(ui.row(icons(&ui)).wrap()),
-                ])),
-                self.sample.view(&ui).map(Message::Sample),
-                self.feedback.view(&ui).map(Message::Feedback),
-                charts::view(&ui),
-                charts::board(&ui, &self.board).map(Message::Board),
-                self.customers.view(&ui).map(Message::Customers),
-                self.prices.view(&ui).map(Message::Prices),
-                self.documents.view(&ui).map(Message::Documents),
-                self.people(&ui),
-            ])
-            .spacing(size::GAP * 2.0);
-        let page = ui.scroll(texts.title, container(content).padding(size::GAP * 2.0));
-        let page = self.customers.over(&ui, page, Message::Customers);
-        let page = self.feedback.over(&ui, page, Message::Feedback);
-        self.reader
-            .screen(texts.title, self.scale(), ui.ground(self.glass, page))
+        let ui = self.ui();
+        let page = self.feedback.over(&ui, self.screen(&ui), Message::Feedback);
+        self.reader.screen(self.texts().title, self.scale(), page)
     }
-
-    fn selectors(&self, ui: &Ui) -> Element<'_, Message> {
-        let choices = self.choices;
-        let words = Words::of(&choices.locale);
-        let languages = LANGUAGES.map(|(locale, name)| (locale, name.to_owned()));
-        let (themes, looks) = (themes(&choices.locale), looks(&choices.locale));
-        ui.card(
-            ui.column(vec![
-                Segments::new(ui, words.language, languages, &choices.locale, |locale| {
-                    Message::Choose(Box::new(Choices { locale, ..choices }))
-                })
-                .into(),
-                Segments::new(ui, words.theme, themes, &choices.theme, |theme| {
-                    Message::Choose(Box::new(Choices { theme, ..choices }))
-                })
-                .into(),
-                Segments::new(ui, words.look, looks, &choices.look, |look| {
-                    Message::Choose(Box::new(Choices { look, ..choices }))
-                })
-                .into(),
-            ])
-            .spacing(size::GAP * 2.0),
-        )
-    }
-
-    fn buttons(&self, ui: &Ui) -> Element<'_, Message> {
-        let (texts, words) = (self.texts(), Words::of(&ui.locale));
-        let count = [("count", self.count.into())];
-        let buttons = vec![
-            Button::new(ui, words.save)
-                .kind(ButtonKind::Primary)
-                .icon(Icon::Save)
-                .busy(self.busy)
-                .on_press(Message::Press)
-                .into(),
-            Button::new(ui, words.cancel)
-                .on_press(Message::Press)
-                .into(),
-            Button::new(ui, words.details)
-                .kind(ButtonKind::Quiet)
-                .tip(texts.details_tip)
-                .on_press(Message::Press)
-                .into(),
-            Button::new(ui, words.delete)
-                .kind(ButtonKind::Danger)
-                .icon(Icon::Delete)
-                .on_press(Message::Press)
-                .into(),
-            Button::new(ui, texts.disabled).into(),
-            Button::only_icon(ui, Icon::Refresh, texts.wait)
-                .on_press(Message::Wait)
-                .into(),
-        ];
-        ui.card(ui.column(vec![
-            ui.strong_text(texts.buttons).into(),
-            ui.row(buttons).wrap().into(),
-            ui.muted(fill(texts.pressed, &ui.locale, &count)).into(),
-        ]))
-    }
-
-    fn people(&self, ui: &Ui) -> Element<'_, Message> {
-        let texts = self.texts();
-        let mut lines = vec![ui.strong_text(texts.people).into()];
-        for (name, amount) in PEOPLE {
-            let amount = self.choices.locale.numbers.format(amount, 2);
-            lines.push(
-                ui.row(vec![
-                    ui.text(name).into(),
-                    space().width(Length::Fill).into(),
-                    ui.text(amount).into(),
-                ])
-                .into(),
-            );
-        }
-        lines.push(ui.separator());
-        lines.push(ui.muted(texts.about).into());
-        ui.card(ui.column(lines))
-    }
-}
-
-fn icons<'a>(ui: &Ui) -> Vec<Element<'a, Message>> {
-    let icons = Icon::ALL.iter();
-    icons.map(|icon| ui.icon(*icon, ui.colors().text)).collect()
 }
 
 /// Kullanıcının bilgisayardaki seçimlerini okur.
@@ -320,7 +260,10 @@ fn ask(id: Id) -> Task<Message> {
 mod tests {
     use super::*;
     use crate::feedback::Open;
+    use iced::Length;
+    use iced::widget::container;
     use iced_test::Simulator;
+    use turevia::theme::size;
     use turevia::theme::{Look, Theme};
 
     /// Sayfanın görüntüsünü `SHOTS` klasörüne yazar; önceki görüntünün yerini alır.
@@ -366,7 +309,9 @@ mod tests {
         let mut renderer = iced::futures::executor::block_on(own).expect("çizici");
         let (window, place) = (iced::Size::new(width, height), iced::Point::from(place));
         let (theme, mut cache) = (ui.iced(), Cache::default());
+        let mut shot = Vec::new();
         for event in [
+            Event::Window(window::Event::RedrawRequested(std::time::Instant::now())),
             Event::Mouse(CursorMoved { position: place }),
             Event::Mouse(ButtonPressed(Button::Left)),
             Event::Mouse(ButtonReleased(Button::Left)),
@@ -386,10 +331,16 @@ mod tests {
                 text_color: iced::Color::BLACK,
             };
             screen.draw(&mut renderer, &theme, &style, cursor);
+            // Çizici bazı yazılara bakar, onları tutmaz; görüntü ekran bırakılmadan alınır.
+            // The renderer looks at some texts without keeping them; the picture is taken before
+            // the screen is let go.
+            let (pixels, ground) = (
+                iced::Size::new(width as u32, height as u32),
+                iced::Color::WHITE,
+            );
+            shot = renderer::Headless::screenshot(&mut renderer, pixels, 1.0, ground);
             cache = screen.into_cache();
         }
-        let pixels = iced::Size::new(width as u32, height as u32);
-        let shot = renderer::Headless::screenshot(&mut renderer, pixels, 1.0, iced::Color::WHITE);
         let mut file = format!("P6 {width} {height} 255\n").into_bytes();
         file.extend(shot.as_chunks::<4>().0.iter().flat_map(|pixel| &pixel[..3]));
         let folder = std::env::var("SHOTS").expect("SHOTS klasörü");
@@ -524,8 +475,9 @@ mod tests {
                 let page = app.customers.view(&ui).map(Message::Customers);
                 let page = container(page).padding(size::GAP * 2.0);
                 let page = page.height(Length::Fill).into();
-                let page = app.customers.over(&ui, page, Message::Customers);
-                ui.ground(false, page)
+                let dialogs = app.customers.dialogs(&ui, Message::Customers);
+                let over = |page, dialog| ui.with_dialog(page, dialog);
+                ui.ground(false, dialogs.into_iter().fold(page, over))
             };
             match press {
                 Some(place) => draw_pressed(name, &ui, (width, 900.0), page, place),
@@ -567,8 +519,65 @@ mod tests {
             let mut app = App::new();
             app.choices = Choices::read(query, app.choices.locale);
             app.choices.theme = theme;
+            app.page = Page::Parts;
             app.busy = app.choices.look == Look::Dark;
-            draw(theme.id, &app.ui(), (760.0, 760.0), app.view(Id::unique()));
+            draw(theme.id, &app.ui(), (1200.0, 800.0), app.view(Id::unique()));
+        }
+    }
+
+    /// `SHOTS` klasörüne sayfaları yazar; gözle bakmak içindir.
+    /// Writes the pages into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_pages() {
+        let (tr, ar) = ("lang=tr&look=light", "lang=ar&look=dark&theme=winter");
+        for (name, query, page, tab, size, press) in [
+            ("page-menus", tr, Page::Frame, 0, (1200.0, 800.0), None),
+            ("page-panels", tr, Page::Frame, 1, (1200.0, 800.0), None),
+            ("page-panels-ar", ar, Page::Frame, 1, (1000.0, 700.0), None),
+            (
+                "page-settings",
+                tr,
+                Page::Settings,
+                0,
+                (1200.0, 700.0),
+                None,
+            ),
+            ("page-about", ar, Page::Settings, 1, (1000.0, 700.0), None),
+            ("page-entry", tr, Page::SignIn, 0, (1200.0, 760.0), None),
+            ("page-entry-ar", ar, Page::SignIn, 0, (700.0, 760.0), None),
+            ("page-splash", tr, Page::Splash, 0, (900.0, 600.0), None),
+            ("page-tabs-ar", ar, Page::Parts, 2, (1000.0, 700.0), None),
+            (
+                "page-search",
+                tr,
+                Page::Data,
+                0,
+                (1200.0, 800.0),
+                Some((640.0, 32.0)),
+            ),
+            (
+                "page-drawer",
+                tr,
+                Page::Overview,
+                0,
+                (420.0, 800.0),
+                Some((30.0, 32.0)),
+            ),
+            (
+                "page-look",
+                tr,
+                Page::Parts,
+                1,
+                (1200.0, 800.0),
+                Some((1010.0, 32.0)),
+            ),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            (app.page, app.tab) = (page, tab);
+            let (ui, place) = (app.ui(), press.unwrap_or((4.0, 400.0)));
+            draw_pressed(name, &ui, size, || app.view(Id::unique()), place);
         }
     }
 
@@ -593,6 +602,8 @@ mod tests {
                 .padding(size::GAP * 2.0)
                 .height(Length::Fill);
             let page = app.feedback.over(&ui, page.into(), Message::Feedback);
+            let dialog = app.feedback.dialog(&ui, Message::Feedback);
+            let page = ui.with_dialog(page, dialog);
             draw(name, &ui, (width, 960.0), ui.ground(false, page));
         }
     }

@@ -104,6 +104,21 @@ impl Screen {
         });
     }
 
+    /// Kurulmuş ekranı, yeniden istemeden başka boyutta kurar ve okur.
+    /// Sets up a built screen in another size without asking for it again, and reads it.
+    #[allow(dead_code)]
+    pub fn resized(&mut self, view: Element<'_, u8>, size: Size) -> TreeUpdate {
+        let cache = self.cache.take().expect("önceki durum");
+        let ui = UserInterface::build(view, self.size, cache, &mut self.renderer);
+        self.size = size;
+        let mut ui = ui.relayout(size, &mut self.renderer);
+        let tree = read("Deneme", size, 1.0, |operation| {
+            ui.operate(&self.renderer, operation);
+        });
+        self.cache = Some(ui.into_cache());
+        tree
+    }
+
     pub fn read(&mut self, view: Element<'_, u8>) -> TreeUpdate {
         let size = self.size;
         self.with(view, |ui, renderer| {
@@ -124,6 +139,7 @@ pub fn focused(tree: &TreeUpdate) -> String {
     name.unwrap_or_default().to_owned()
 }
 
+#[allow(dead_code)]
 pub fn find<'t>(tree: &'t TreeUpdate, name: &str) -> &'t (NodeId, Node) {
     let mut nodes = tree.nodes.iter();
     let found = nodes.find(|(_, node)| node.label() == Some(name));

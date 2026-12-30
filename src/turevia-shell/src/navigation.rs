@@ -2,6 +2,8 @@ use std::collections::BTreeSet;
 
 use turevia_locale::search::find;
 
+use crate::Command;
+
 /// Gezinme menüsünün bir satırı: gidilecek yer veya yerleri toplayan bölüm.
 /// A row of the navigation menu: a place to go to or a section that gathers places.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -51,6 +53,31 @@ impl NavItem {
     pub fn holds(&self, id: &str) -> bool {
         self.id == id || self.items.iter().any(|item| item.holds(id))
     }
+}
+
+/// Menüdeki yerler, bölümlerinin adıyla; komut araması bunları kendiliğinden bulur.
+/// The places in the menu with the names of their sections; the command search finds them by itself.
+///
+/// ```
+/// use turevia_shell::{NavItem, places};
+///
+/// let items = [NavItem::section("sales", "Satış", [NavItem::new("/orders", "Siparişler")])];
+/// assert_eq!(places(&items)[0].group, "Satış");
+/// ```
+#[must_use]
+pub fn places(items: &[NavItem]) -> Vec<Command> {
+    fn collect(items: &[NavItem], group: &str, all: &mut Vec<Command>) {
+        for item in items {
+            if item.is_section() {
+                collect(&item.items, &item.label, all);
+            } else {
+                all.push(Command::new(&item.id, &item.label).group(group));
+            }
+        }
+    }
+    let mut all = Vec::new();
+    collect(items, "", &mut all);
+    all
 }
 
 /// Menünün görünen satırı.

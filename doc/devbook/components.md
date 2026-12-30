@@ -130,6 +130,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Sekmeler | Uzun sayfayı bölümlere ayırır. Seçili ana sekmenin zemini temanın ana rengidir. Alt sekmeler hafif renkli bir şeritte durur ve açık sekme içerikle birleşir. Tab bir kez durur, sağ ve sol ok komşu sekmeyi açar, Home ve End başa ve sona gider. Sığmayan sekmeler yatay kaydırılır. |
 | Açılıp kapanan bölüm | Başlığına basınca veya Enter ile açılır. |
 | Panel | [Panel davranışına](shell.md#paneller) uyar. Kenarı sürüklenir; odaktayken oklarla yürür, Enter paneli kapatır. Dar ekranda sayfanın altına iner. |
+| Pencere başlığı | [Pencere davranışına](shell.md#pencere) uyar. |
 | Kişi resmi | Resim yoksa adın baş harflerini yazar. |
 | Ayarlar | Her satırda ayarın adı ve açıklaması başta, seçimi sondadır. Seçim hemen uygulanır, “Kaydet” düğmesi yoktur. |
 | Hakkında | Logoyu, adı, sürümü ve kullanılanların lisanslarını gösterir. |

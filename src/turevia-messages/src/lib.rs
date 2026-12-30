@@ -502,6 +502,15 @@ turevia_locale::texts! {
         /// Panelin sürüklenen kenarı.
         /// The dragged edge of a panel.
         panel_size,
+        /// Pencereyi görev çubuğuna indirme.
+        /// Sending the window to the taskbar.
+        minimize,
+        /// Pencereyi ekranı kaplayacak kadar büyütme.
+        /// Growing the window to cover the screen.
+        maximize,
+        /// Ekranı kaplayan pencereyi eski boyuna döndürme.
+        /// Taking a window that covers the screen back to its old size.
+        restore,
         /// Ayarların genel bölümü.
         /// The general part of the settings.
         general,

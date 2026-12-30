@@ -147,16 +147,26 @@ impl Feedback {
         ui.card(ui.column(parts).spacing(size::GAP * 2.0))
     }
 
-    /// Bildirimleri ve açık pencereyi sayfanın üstünde gösterir.
-    /// Shows the notices and the open window over the page.
+    /// Bildirimleri sayfanın üstünde gösterir.
+    /// Shows the notices over the page.
     pub fn over<'a, Message: Clone + 'a>(
-        &'a self,
+        &self,
         ui: &Ui,
         page: Element<'a, Message>,
         send: fn(Event) -> Message,
     ) -> Element<'a, Message> {
+        ui.with_notices(page, &self.notices, move |event| send(Event::Notice(event)))
+    }
+
+    /// Açık pencere.
+    /// The open window.
+    pub fn dialog<'a, Message: Clone + 'a>(
+        &'a self,
+        ui: &Ui,
+        send: fn(Event) -> Message,
+    ) -> Option<Dialog<'a, Message>> {
         let (texts, words) = (GalleryTexts::of(&ui.locale), Words::of(&ui.locale));
-        let dialog = self.open.map(|open| match open {
+        self.open.map(|open| match open {
             Open::Delete => {
                 let delete = Button::new(ui, words.delete).kind(ButtonKind::Danger);
                 let delete = delete.busy(self.deleting).on_press(send(Event::Delete));
@@ -178,9 +188,7 @@ impl Feedback {
                 ]);
                 Dialog::new(ui, texts.edit_title, body, send(Event::Close))
             }
-        });
-        let page = ui.with_notices(page, &self.notices, move |event| send(Event::Notice(event)));
-        ui.with_dialog(page, dialog)
+        })
     }
 }
 

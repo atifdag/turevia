@@ -18,15 +18,31 @@ use crate::wrap::passes;
 /// The space between the box and the window.
 const SPACE: f32 = size::GAP / 2.0;
 
+/// Pencerenin, kendisini açana göre yeri.
+/// The place of the window by what opened it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Spot {
+    /// Altında, yer yoksa üstünde.
+    /// Under it, or above it if there is no room.
+    Under,
+    /// Altında ve onunla aynı ende.
+    /// Under it and as wide as it.
+    Fit,
+    /// Okuma yönünün sonunda, yanında.
+    /// Beside it, at the end of the reading direction.
+    Beside,
+    /// İçeriğin verilen noktasında.
+    /// At the given point of the content.
+    At(Vector),
+}
+
 /// İçeriğin altında, yer yoksa üstünde açılan pencere. Dışına basınca ve Esc ile kapanır.
 /// The window that opens under the content, or above it if there is no room. It closes with a press
 /// outside and with Esc.
 pub(crate) struct Popup<'a, Message> {
     content: Element<'a, Message>,
     panel: Option<Element<'a, Message>>,
-    /// Pencere kutuyla aynı ende mi?
-    /// Is the window as wide as the box?
-    fit: bool,
+    spot: Spot,
     rtl: bool,
     on_close: Message,
     on_away: Option<Message>,
@@ -64,7 +80,7 @@ impl<'a, Message: Clone + 'a> Popup<'a, Message> {
         Self {
             content: content.into(),
             panel,
-            fit: false,
+            spot: Spot::Under,
             rtl: ui.rtl(),
             on_close,
             on_away: None,
@@ -75,7 +91,21 @@ impl<'a, Message: Clone + 'a> Popup<'a, Message> {
     /// Pencere kutuyla aynı ende açılır.
     /// The window opens as wide as the box.
     pub(crate) fn fit(mut self) -> Self {
-        self.fit = true;
+        self.spot = Spot::Fit;
+        self
+    }
+
+    /// Pencere içeriğin yanında açılır.
+    /// The window opens beside the content.
+    pub(crate) fn beside(mut self) -> Self {
+        self.spot = Spot::Beside;
+        self
+    }
+
+    /// Pencere, içeriğin başından bu kadar uzaktaki noktada açılır.
+    /// The window opens at the point this far from the corner of the content.
+    pub(crate) fn at(mut self, point: Vector) -> Self {
+        self.spot = Spot::At(point);
         self
     }
 
@@ -123,11 +153,15 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Popup<'_, Messag
         let inner = content.overlay(&mut first[0], layout, renderer, viewport, translation);
         let panel = self.panel.as_mut().zip(rest.first_mut());
         let panel = panel.map(|(panel, tree)| {
+            let owner = layout.bounds() + translation;
             overlay::Element::new(Box::new(Open {
                 panel,
                 tree,
-                owner: layout.bounds() + translation,
-                fit: self.fit,
+                owner: match self.spot {
+                    Spot::At(point) => Rectangle::new(owner.position() + point, Size::ZERO),
+                    _ => owner,
+                },
+                spot: self.spot,
                 rtl: self.rtl,
                 on_close: &self.on_close,
                 on_away: self.on_away.as_ref().unwrap_or(&self.on_close),
@@ -147,7 +181,7 @@ struct Open<'a, 'b, Message> {
     panel: &'b mut Element<'a, Message>,
     tree: &'b mut Tree,
     owner: Rectangle,
-    fit: bool,
+    spot: Spot,
     rtl: bool,
     on_close: &'b Message,
     on_away: &'b Message,
@@ -156,7 +190,29 @@ struct Open<'a, 'b, Message> {
 
 /// Pencerenin yeri: altta, alta sığmıyorsa ve üstte daha çok yer varsa üstte.
 /// The place of the window: below, or above if it does not fit below and there is more room above.
-fn place(owner: Rectangle, open: Size, window: Size, rtl: bool) -> Point {
+fn place(owner: Rectangle, open: Size, window: Size, rtl: bool, spot: Spot) -> Point {
+    let inside = |x: f32, y: f32| {
+        Point::new(
+            x.min(window.width - open.width).max(0.0),
+            y.min(window.height - open.height).max(0.0),
+        )
+    };
+    let space = match spot {
+        Spot::Beside => SPACE,
+        Spot::At(_) => 0.0,
+        Spot::Under | Spot::Fit => return under(owner, open, window, rtl),
+    };
+    let right = owner.x + owner.width + space;
+    let left = owner.x - space - open.width;
+    let x = if rtl && left >= 0.0 || right + open.width > window.width {
+        left
+    } else {
+        right
+    };
+    inside(x, owner.y)
+}
+
+fn under(owner: Rectangle, open: Size, window: Size, rtl: bool) -> Point {
     let bottom = owner.y + owner.height;
     let fits = bottom + SPACE + open.height <= window.height;
     let y = if fits || window.height - bottom >= owner.y {
@@ -177,8 +233,14 @@ fn place(owner: Rectangle, open: Size, window: Size, rtl: bool) -> Point {
 impl<Message: Clone> overlay::Overlay<Message, Theme, iced::Renderer> for Open<'_, '_, Message> {
     fn layout(&mut self, renderer: &iced::Renderer, window: Size) -> layout::Node {
         let below = window.height - self.owner.y - self.owner.height;
-        let height = (below.max(self.owner.y) - SPACE * 2.0).max(0.0);
-        let (least, most) = if self.fit {
+        let under = matches!(self.spot, Spot::Under | Spot::Fit);
+        let room = if under {
+            below.max(self.owner.y)
+        } else {
+            window.height
+        };
+        let height = (room - SPACE * 2.0).max(0.0);
+        let (least, most) = if self.spot == Spot::Fit {
             (self.owner.width, self.owner.width)
         } else {
             (0.0, window.width)
@@ -186,7 +248,7 @@ impl<Message: Clone> overlay::Overlay<Message, Theme, iced::Renderer> for Open<'
         let limits = layout::Limits::new(Size::new(least, 0.0), Size::new(most, height));
         let panel = self.panel.as_widget_mut();
         let node = panel.layout(self.tree, renderer, &limits);
-        let place = place(self.owner, node.size(), window, self.rtl);
+        let place = place(self.owner, node.size(), window, self.rtl, self.spot);
         node.move_to(place)
     }
 
@@ -316,11 +378,33 @@ mod tests {
     fn the_window_opens_where_there_is_room() {
         let (window, open) = (Size::new(400.0, 300.0), Size::new(200.0, 150.0));
         let at = |x, y| Rectangle::new(Point::new(x, y), Size::new(120.0, 48.0));
-        let top = place(at(100.0, 10.0), open, window, false);
+        let top = place(at(100.0, 10.0), open, window, false, Spot::Under);
         assert_eq!(top, Point::new(20.0, 62.0));
-        let bottom = place(at(200.0, 240.0), open, window, false);
+        let bottom = place(at(200.0, 240.0), open, window, false, Spot::Under);
         assert_eq!(bottom, Point::new(120.0, 86.0));
-        let edge = place(at(280.0, 10.0), open, window, true);
+        let edge = place(at(280.0, 10.0), open, window, true, Spot::Under);
         assert_eq!(edge, Point::new(200.0, 62.0));
+    }
+
+    /// Basılan yerde ve bir simgenin yanında açılan menü pencerenin dışına taşmamalı. Menü sağ alt
+    /// köşede ve kenardaki simgenin yanında iki yazı yönünde yerleştirilir.
+    /// A menu that opens where it was pressed or beside an icon must not leave the window. The menu
+    /// is placed in the bottom right corner and beside an icon at the edge in both writing
+    /// directions.
+    #[test]
+    fn a_menu_at_a_point_or_beside_an_icon_stays_inside() {
+        let (window, open) = (Size::new(400.0, 300.0), Size::new(200.0, 150.0));
+        let point = |x, y| Rectangle::new(Point::new(x, y), Size::ZERO);
+        let at = Spot::At(Vector::ZERO);
+        let free = place(point(50.0, 40.0), open, window, false, at);
+        assert_eq!(free, Point::new(50.0, 40.0));
+        let corner = place(point(390.0, 290.0), open, window, false, at);
+        assert_eq!(corner, Point::new(190.0, 150.0));
+        let start = Rectangle::new(Point::new(10.0, 20.0), Size::new(40.0, 40.0));
+        let beside = place(start, open, window, false, Spot::Beside);
+        assert_eq!(beside, Point::new(54.0, 20.0));
+        let end = Rectangle::new(Point::new(350.0, 20.0), Size::new(40.0, 40.0));
+        let beside = place(end, open, window, true, Spot::Beside);
+        assert_eq!(beside, Point::new(146.0, 20.0));
     }
 }

@@ -21,13 +21,13 @@ const CONTROL: f64 = 3.0;
 const SCROLL_COVER: f32 = 0.8;
 /// Menüdeki manzaranın örtücülüğü; açık ve koyu görünümde.
 /// How much the scene in the menu covers, in the light and dark looks.
-pub(crate) const SCENE_COVER: [f32; 2] = [0.55, 0.38];
+pub const SCENE_COVER: [f32; 2] = [0.55, 0.38];
 /// Üst çubuktaki ışığın örtücülüğü.
 /// How much the light in the top bar covers.
-pub(crate) const BAR_GLOW: f32 = 0.2;
+pub const BAR_GLOW: f32 = 0.2;
 /// Üst çubukta düğmelerin arkasındaki beyazın payı.
 /// The share of white behind the buttons in the top bar.
-pub(crate) const BAR_TINT: f32 = 0.1;
+pub const BAR_TINT: f32 = 0.1;
 /// Büyük yazı, örneğin sayfanın başlığı.
 /// Large text, such as the page heading.
 const LARGE: f64 = 3.0;
@@ -138,13 +138,13 @@ pub struct Theme {
     /// The scene at the bottom of the navigation menu, as SVG text. If there is none, the ground of
     /// the menu is plain.
     pub scene: Option<&'static str>,
-    /// Web'de sayfanın üst çubuğu.
-    /// The top bar of the page on the web.
+    /// Uygulamanın üst çubuğu.
+    /// The top bar of the app.
     pub bar: Bar,
 }
 
-/// Web'de uygulama, giriş ve tanıtım sayfalarının üst çubuğu. Yazısı iki görünümde de beyazdır.
-/// The top bar of the app, sign-in and welcome pages on the web. Its text is white in both looks.
+/// Uygulama, giriş ve tanıtım sayfalarının üst çubuğu. Yazısı iki görünümde de beyazdır.
+/// The top bar of the app, sign-in and welcome pages. Its text is white in both looks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Bar {
     /// Açık görünümün renkleri.

@@ -1,6 +1,8 @@
 //! Tab ile gezinme ve odağı görünür tutma.
 //! Moving with Tab and keeping the focus visible.
 
+use std::any::Any;
+
 use iced::advanced::widget::operation::scrollable::AbsoluteOffset;
 use iced::advanced::widget::operation::{Focusable, Outcome, Scrollable, focusable};
 use iced::advanced::widget::{Id, Operation, operate};
@@ -284,6 +286,97 @@ impl Operation for Push {
         };
         state.scroll_by(AbsoluteOffset { x, y }, bounds, content);
         self.done = true;
+    }
+}
+
+/// Odağı, verilen kimlikteki öğenin içinde gelen ilk durağa götüren iş; içinde durak yoksa odak
+/// yerinde kalır.
+/// The operation that takes the focus to the first stop inside the item with the given identity; if
+/// there is no stop inside, the focus stays where it is.
+pub(crate) struct Enter {
+    id: Id,
+    /// Sıradaki gezinti bu öğenin içidir.
+    /// The next walk is the inside of this item.
+    found: bool,
+    inside: bool,
+    count: usize,
+    to: Option<usize>,
+}
+
+impl Enter {
+    pub(crate) const fn new(id: Id) -> Self {
+        Self {
+            id,
+            found: false,
+            inside: false,
+            count: 0,
+            to: None,
+        }
+    }
+
+    /// Bulunan sıra.
+    /// The order that was found.
+    pub(crate) const fn to(&self) -> Option<usize> {
+        self.to
+    }
+}
+
+impl Operation for Enter {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        let before = self.inside;
+        self.inside |= std::mem::take(&mut self.found);
+        operate(self);
+        self.inside = before;
+    }
+
+    fn custom(&mut self, id: Option<&Id>, _bounds: Rectangle, _state: &mut dyn Any) {
+        self.found = id == Some(&self.id);
+    }
+
+    fn focusable(&mut self, _id: Option<&Id>, _bounds: Rectangle, _state: &mut dyn Focusable) {
+        if self.inside && self.to.is_none() {
+            self.to = Some(self.count);
+        }
+        self.count += 1;
+    }
+}
+
+/// Odaktaki öğenin sırasını ve penceredeki yerini bulan iş.
+/// The operation that finds the order of the focused item and its place in the window.
+#[derive(Default)]
+pub(crate) struct Where {
+    shift: Vector,
+    next: Option<Vector>,
+    count: usize,
+    pub found: Option<(usize, Rectangle)>,
+}
+
+impl Operation for Where {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        let before = self.shift;
+        if let Some(scrolled) = self.next.take() {
+            self.shift -= scrolled;
+        }
+        operate(self);
+        (self.shift, self.next) = (before, None);
+    }
+
+    fn scrollable(
+        &mut self,
+        _id: Option<&Id>,
+        _bounds: Rectangle,
+        _content: Rectangle,
+        translation: Vector,
+        _state: &mut dyn Scrollable,
+    ) {
+        self.next = Some(translation);
+    }
+
+    fn focusable(&mut self, _id: Option<&Id>, bounds: Rectangle, state: &mut dyn Focusable) {
+        if state.is_focused() {
+            self.found = Some((self.count, bounds + self.shift));
+        }
+        self.count += 1;
     }
 }
 

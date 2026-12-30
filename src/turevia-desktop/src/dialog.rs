@@ -105,6 +105,18 @@ impl<'a, Message: Clone + 'a> Dialog<'a, Message> {
         self
     }
 
+    /// Sayfanın üstüne konan hâli.
+    /// The form that is put over the page.
+    pub(crate) fn opened(self) -> Opened<'a, Message> {
+        Opened {
+            width: if self.wide { 896.0 } else { 480.0 },
+            high: false,
+            on_close: (!self.busy).then(|| self.on_close.clone()),
+            on_away: None,
+            content: self.drawn(),
+        }
+    }
+
     fn drawn(self) -> Element<'a, Message> {
         let (ui, colors) = (self.ui, *self.ui.colors());
         let mut close = Button::only_icon(&ui, Icon::Close, Words::of(&ui.locale).close);
@@ -182,25 +194,53 @@ impl Ui {
         page: impl Into<Element<'a, Message>>,
         dialog: Option<Dialog<'a, Message>>,
     ) -> Element<'a, Message> {
-        let open = dialog.map(|dialog| {
-            let width = if dialog.wide { 896.0 } else { 480.0 };
-            let on_close = (!dialog.busy).then(|| dialog.on_close.clone());
-            (width, on_close, dialog.drawn())
-        });
-        Element::new(Front {
-            page: page.into(),
-            open,
-        })
+        front(page.into(), dialog.map(Dialog::opened))
     }
+}
+
+/// Sayfanın üstünde açılan yüzey.
+/// The surface that opens over the page.
+pub(crate) struct Opened<'a, Message> {
+    pub width: f32,
+    /// Ortada değil, pencerenin üst yanında mı durur?
+    /// Does it stand near the top of the window instead of the middle?
+    pub high: bool,
+    /// Esc'e basılınca gönderilir; iş sürerken yoktur.
+    /// It is sent when Esc is pressed; there is none while work is in progress.
+    pub on_close: Option<Message>,
+    /// Dışına basılınca gönderilir.
+    /// It is sent when outside is pressed.
+    pub on_away: Option<Message>,
+    pub content: Element<'a, Message>,
+}
+
+impl<'a, Message: 'a> Opened<'a, Message> {
+    pub(crate) fn map<Other: 'a>(self, change: fn(Message) -> Other) -> Opened<'a, Other> {
+        Opened {
+            width: self.width,
+            high: self.high,
+            on_close: self.on_close.map(change),
+            on_away: self.on_away.map(change),
+            content: self.content.map(change),
+        }
+    }
+}
+
+/// Yüzey varsa onu sayfanın üstünde açar; açıkken sayfa kullanılamaz, kapanınca odak yerine döner.
+/// Opens the surface over the page if there is one; the page cannot be used while it is open, and
+/// the focus returns to its place when it closes.
+pub(crate) fn front<'a, Message: Clone + 'a>(
+    page: Element<'a, Message>,
+    open: Option<Opened<'a, Message>>,
+) -> Element<'a, Message> {
+    Element::new(Front { page, open })
 }
 
 /// Sayfa ve üstünde açılan pencere.
 /// The page and the window open over it.
 struct Front<'a, Message> {
     page: Element<'a, Message>,
-    /// Pencerenin genişliği, kapatma iletisi ve içeriği.
-    /// The width of the window, its closing message and its content.
-    open: Option<(f32, Option<Message>, Element<'a, Message>)>,
+    open: Option<Opened<'a, Message>>,
 }
 
 #[derive(Default)]
@@ -225,13 +265,13 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Front<'_, Messag
 
     fn children(&self) -> Vec<Tree> {
         let mut all = vec![Tree::new(&self.page)];
-        all.extend(self.open.as_ref().map(|open| Tree::new(&open.2)));
+        all.extend(self.open.as_ref().map(|open| Tree::new(&open.content)));
         all
     }
 
     fn diff(&self, tree: &mut Tree) {
         let mut all = vec![&self.page];
-        all.extend(self.open.as_ref().map(|open| &open.2));
+        all.extend(self.open.as_ref().map(|open| &open.content));
         tree.diff_children(&all);
     }
 
@@ -332,7 +372,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Front<'_, Messag
     ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
         let (first, rest) = tree.children.split_at_mut(1);
         let page = self.page.as_widget_mut();
-        let Some((width, on_close, panel)) = &mut self.open else {
+        let Some(open) = &mut self.open else {
             return page.overlay(&mut first[0], layout, renderer, viewport, translation);
         };
         let state: &mut State = tree.state.downcast_mut();
@@ -342,10 +382,12 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Front<'_, Messag
             state.before = away.was;
         }
         Some(overlay::Element::new(Box::new(Open {
-            panel,
             tree: &mut rest[0],
-            width: *width,
-            on_close: on_close.as_ref(),
+            panel: &mut open.content,
+            width: open.width,
+            high: open.high,
+            on_close: open.on_close.as_ref(),
+            on_away: open.on_away.as_ref(),
             entered: &mut state.entered,
         })))
     }
@@ -355,9 +397,9 @@ struct Open<'a, 'b, Message> {
     panel: &'b mut Element<'a, Message>,
     tree: &'b mut Tree,
     width: f32,
-    /// İş sürerken yoktur.
-    /// There is none while work is in progress.
+    high: bool,
     on_close: Option<&'b Message>,
+    on_away: Option<&'b Message>,
     entered: &'b mut bool,
 }
 
@@ -371,10 +413,14 @@ impl<Message> Open<'_, '_, Message> {
         let panel = self.panel.as_widget_mut();
         let mut all = Go::away();
         panel.operate(self.tree, layout, renderer, &mut all);
-        let first = usize::from(all.count > 1);
+        let first = usize::from(all.count > 1 && !self.high);
         panel.operate(self.tree, layout, renderer, &mut Go::to(first));
     }
 }
+
+/// Üst yanda duran yüzeyin üstünde kalan pay.
+/// The share left above a surface that stands near the top.
+const HIGH: f32 = 0.12;
 
 /// Pencerenin çevresinde kalan en az boşluk.
 /// The least space left around the window.
@@ -393,7 +439,11 @@ impl<Message: Clone> overlay::Overlay<Message, Theme, iced::Renderer> for Open<'
         let node = panel.layout(self.tree, renderer, &limits);
         let place = Point::new(
             (window.width - node.size().width) / 2.0,
-            (window.height - node.size().height) / 2.0,
+            if self.high {
+                (window.height * HIGH).min(window.height - node.size().height)
+            } else {
+                (window.height - node.size().height) / 2.0
+            },
         );
         layout::Node::with_children(window, vec![node.move_to(place)])
     }
@@ -450,8 +500,18 @@ impl<Message: Clone> overlay::Overlay<Message, Theme, iced::Renderer> for Open<'
             &layout.bounds(),
         );
         match event {
-            Event::Mouse(mouse::Event::ButtonPressed(_) | mouse::Event::WheelScrolled { .. })
-            | Event::Touch(touch::Event::FingerPressed { .. }) => shell.capture_event(),
+            Event::Mouse(mouse::Event::WheelScrolled { .. }) => shell.capture_event(),
+            Event::Mouse(mouse::Event::ButtonPressed(_))
+            | Event::Touch(touch::Event::FingerPressed { .. }) => {
+                // Dışındaki basış pencerenin taşınıp boyutlanması içindir; sayfaya geçmez.
+                // A press outside is for moving and resizing the window; it does not reach the page.
+                if cursor.is_over(inner(layout).bounds()) {
+                    shell.capture_event();
+                } else if let Some(message) = self.on_away {
+                    shell.publish(message.clone());
+                    shell.capture_event();
+                }
+            }
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: Key::Named(Named::Escape),
                 ..
@@ -472,6 +532,11 @@ impl<Message: Clone> overlay::Overlay<Message, Theme, iced::Renderer> for Open<'
         renderer: &iced::Renderer,
     ) -> mouse::Interaction {
         let (panel, seen) = (self.panel.as_widget(), layout.bounds());
+        // Dışında kalan fareyi pencerenin kenarları görmelidir.
+        // The edges of the window must see a mouse that is outside.
+        if !cursor.is_over(inner(layout).bounds()) {
+            return mouse::Interaction::None;
+        }
         let own = panel.mouse_interaction(self.tree, inner(layout), cursor, &seen, renderer);
         own.max(mouse::Interaction::Idle)
     }

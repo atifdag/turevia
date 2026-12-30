@@ -9,6 +9,10 @@ use crate::motion::{Motion, Shape};
 use crate::part::Part;
 use crate::ui::{Ui, paint};
 
+/// Bulunulan yerin zeminindeki ana rengin payı.
+/// The share of the accent color in the ground of the current place.
+pub(crate) const LIT: f32 = 0.16;
+
 /// Düğme. `on_press` verilmezse pasiftir.
 /// Button. It is disabled if `on_press` is not given.
 pub struct Button<'a, Message> {
@@ -26,7 +30,10 @@ pub struct Button<'a, Message> {
     expanded: Option<bool>,
     tight: bool,
     told: Option<String>,
-    lifetime: std::marker::PhantomData<&'a ()>,
+    corners: iced::border::Radius,
+    lit: bool,
+    wide: bool,
+    face: Option<Element<'a, Message>>,
 }
 
 impl<'a, Message: Clone + 'a> Button<'a, Message> {
@@ -48,7 +55,10 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             expanded: None,
             tight: false,
             told: None,
-            lifetime: std::marker::PhantomData,
+            corners: size::CONTROL_RADIUS.into(),
+            lit: false,
+            wide: false,
+            face: None,
         }
     }
 
@@ -113,8 +123,46 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
+    pub(crate) fn map<Other: Clone + 'a>(
+        self,
+        change: impl Fn(Message) -> Other + 'a,
+    ) -> Button<'a, Other> {
+        Button {
+            ui: self.ui,
+            label: self.label,
+            kind: self.kind,
+            icon: self.icon,
+            only_icon: self.only_icon,
+            busy: self.busy,
+            tip: self.tip,
+            on_press: self.on_press.map(&change),
+            id: self.id,
+            ink: self.ink,
+            tail: self.tail,
+            expanded: self.expanded,
+            tight: self.tight,
+            told: self.told,
+            corners: self.corners,
+            lit: self.lit,
+            wide: self.wide,
+            face: self.face.map(|face| face.map(change)),
+        }
+    }
+
     pub(crate) const fn is_busy(&self) -> bool {
         self.busy
+    }
+
+    pub(crate) const fn is_disabled(&self) -> bool {
+        self.on_press.is_none()
+    }
+
+    pub(crate) const fn look(&self) -> ButtonKind {
+        self.kind
+    }
+
+    pub(crate) fn name(&self) -> &str {
+        &self.label
     }
 
     /// Dolu renkli zeminin üstünde durur; yazısı, simgesi ve odak çerçevesi verilen renktedir.
@@ -146,6 +194,35 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
+    /// Köşelerinin yuvarlaklığı.
+    /// How round its corners are.
+    pub(crate) fn corners(mut self, corners: impl Into<iced::border::Radius>) -> Self {
+        self.corners = corners.into();
+        self
+    }
+
+    /// Seçili duran düğme: bulunulan yer.
+    /// A button that stands chosen: the current place.
+    pub(crate) fn lit(mut self, lit: bool) -> Self {
+        self.lit = lit;
+        self
+    }
+
+    /// Yazının ve simgenin yerine duran çizim; düğme onun boyundadır.
+    /// The drawing that stands in place of the text and the icon; the button is as large as it.
+    pub(crate) fn face(mut self, face: Element<'a, Message>) -> Self {
+        self.face = Some(face);
+        self
+    }
+
+    /// Verilen yerin bütün enini kaplar.
+    /// It takes the whole width of the place it is given.
+    #[must_use]
+    pub fn wide(mut self) -> Self {
+        self.wide = true;
+        self
+    }
+
     /// Yanlarında az boşluk olan, ince yazılı düğme.
     /// A button with little space at its sides and thin text.
     pub(crate) fn tight(mut self) -> Self {
@@ -164,7 +241,12 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
             ground: None,
             border: None,
         });
-        let tones = own_ink.unwrap_or_else(|| own.kind.colors(ui.colors()));
+        let mut tones = own_ink.unwrap_or_else(|| own.kind.colors(ui.colors()));
+        if own.lit {
+            let colors = ui.colors();
+            tones.ground = Some(colors.surface.mix(colors.accent, LIT));
+            tones.text = colors.text.mix(colors.accent, 0.68);
+        }
         let ink = own.ink.unwrap_or(ui.colors().text);
         let color = paint(tones.text).scale_alpha(fade);
 
@@ -191,15 +273,24 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
         let content = container(ui.row(items))
             .center_y(Length::Shrink)
             .padding([(size::BUTTON - size::ICON) / 2.0 - 1.0, side]);
-        let content = if own.only_icon {
+        let content = if let Some(face) = own.face {
+            container(face)
+        } else if own.only_icon {
             content.center_x(size::BUTTON)
         } else {
             content
         };
 
+        let (content, width) = if own.wide {
+            (content.center_x(Length::Fill), Length::Fill)
+        } else {
+            (content, Length::Shrink)
+        };
+
         let press = own.on_press.clone().filter(|_| !own.busy);
         let drawn = button(content)
             .padding(0)
+            .width(width)
             .on_press_maybe(press.clone())
             .style(move |_, status| {
                 let share = match status {
@@ -219,7 +310,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
                             paint(border).scale_alpha(fade)
                         }),
                         width: 1.0,
-                        radius: size::CONTROL_RADIUS.into(),
+                        radius: own.corners,
                     },
                     ..button::Style::default()
                 }
@@ -228,6 +319,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
         let mut part = Part::new(Role::Button, own.told.unwrap_or(own.label), drawn);
         (part.facts.busy, part.facts.disabled) = (own.busy, disabled);
         part.facts.expanded = own.expanded;
+        part.facts.selected = own.lit.then_some(true);
         if !disabled {
             let message = press.clone();
             part = part.keys(&ui, move |key| {

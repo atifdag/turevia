@@ -666,6 +666,209 @@ impl Files {
 - Give a long tree a `max_height`; the rows scroll inside the tree and the row the keyboard is on is always seen. `icon` gives an icon other than the folder and the file.
 - When the path bar does not fit, it moves the steps in the middle into a menu by itself.
 
+## The application frame
+
+`AppFrame` sets up the top bar, the navigation menu, the command search and the status bar; you give the places and the page.
+
+```rust,no_run
+use iced::Element;
+use iced::window::Id;
+use iced::Task;
+use turevia::desktop::{AppFrame, MenuButton, MenuItem, Ui, WindowWork};
+use turevia::locale::Locale;
+use turevia::messages::Words;
+use turevia::shell::{NavItem, NavWidth};
+use turevia::theme::{Icon, Look, Theme};
+
+struct Shop {
+    ui: Ui,
+    look: Look,
+    page: String,
+    width: NavWidth,
+    window: Id,
+    maximized: bool,
+    glass: bool,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Go(String),
+    Width(NavWidth),
+    Window(WindowWork),
+    Language(Locale),
+    Look(Look),
+    Theme(Theme),
+    SignOut,
+}
+
+impl Shop {
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::Go(page) => self.page = page,
+            Message::Width(width) => self.width = width,
+            Message::Window(work) => return work.run(self.window),
+            Message::Language(locale) => self.ui.locale = locale,
+            Message::Look(look) => self.look = look,
+            Message::Theme(theme) => self.ui.theme = theme,
+            Message::SignOut => {}
+        }
+        Task::none()
+    }
+
+    fn view(&self) -> Element<'_, Message> {
+        let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
+        let items = vec![
+            NavItem::new("home", "Pano"),
+            NavItem::section("records", "Kayıtlar", [
+                NavItem::new("customers", "Müşteriler"),
+                NavItem::new("orders", "Siparişler"),
+            ]),
+        ];
+        let icon = |id: &str| match id {
+            "home" => Icon::Home,
+            "settings" => Icon::Settings,
+            _ => Icon::Folder,
+        };
+        let languages = [(Locale::TURKISH, "Türkçe"), (Locale::ENGLISH, "English")];
+        let themes = vec![(Theme::TUREVIA, "Turevia".to_owned())];
+        let person = vec![MenuItem::new(words.sign_out).on_press(Message::SignOut)];
+        let page = ui.page_header("Pano", None, Vec::new());
+        AppFrame::new(ui, "Dükkân", items, &self.page, icon, Message::Go, page)
+            .pinned(vec![NavItem::new("settings", words.settings)])
+            .tool(ui.language_menu(languages, Message::Language))
+            .tool(ui.look_menu(self.look, Message::Look, themes, Message::Theme))
+            .tool(MenuButton::person(ui, "Ada Brook", person))
+            .status(vec![ui.muted("Bağlı").into()])
+            .nav_width(self.width, Message::Width)
+            .window(self.maximized, Message::Window)
+            .glass(self.glass)
+            .into()
+    }
+}
+```
+
+- Open the window with `window::open(desktop::window_settings())`. The frame draws the title bar: the window is moved by the empty part of the bar, grows with a double click and is resized by its edges. On macOS the system draws the window buttons.
+- For `window`, read whether the window covers the screen with `window::is_maximized` each time its size changes. The close button sends you `WindowWork::Close`; if there is unsaved work, ask before calling `run`. Listen to the close request of the system with `window::close_requests` and tie it to the same message.
+- Ctrl+B turns the menu wide, thin and hidden, and Ctrl+K opens the command search; on macOS Cmd is pressed. In a narrow window the menu opens over the page.
+- The places in the menu enter the command search by themselves; add your own actions with `commands`.
+- Give the dialog you open to the frame with `dialog`, so that the bar and the menu stay behind it too. Give those that open over one another in order.
+- Call `fixed` for a page that scrolls inside itself.
+
+## Tabs, panels and the other menus
+
+```rust
+use iced::Element;
+use turevia::desktop::{Button, Collapse, ContextMenu, MenuItem, PanelView, SplitButton, Tabs, Ui};
+use turevia::messages::Words;
+use turevia::shell::{Panel, Shortcut};
+
+struct Order {
+    tab: usize,
+    panel: Panel,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Tab(usize),
+    Panel(Panel),
+    Save,
+    Copy,
+}
+
+fn order<'a>(ui: &Ui, order: &Order) -> Element<'a, Message> {
+    let words = Words::of(&ui.locale);
+    let copy = || vec![MenuItem::new(words.copy).on_press(Message::Copy)];
+    let save = Button::new(ui, words.save).on_press(Message::Save);
+    let page = ui.column(vec![
+        SplitButton::new(ui, save, copy()).into(),
+        ContextMenu::new(ui, words.options, copy(), ui.text("A-1042")).into(),
+        Collapse::new(ui, "Adres", ui.text("Konya")).open().into(),
+    ]);
+    let help = ui.text("Teslim: 12 Ocak");
+    let page = PanelView::new(ui, words.details, order.panel, Message::Panel, page, help);
+    let tabs = [(0, "Sipariş".to_owned()), (1, "Geçmiş".to_owned())];
+    let page = Tabs::new(ui, "Sipariş", tabs, &order.tab, Message::Tab, page);
+    ui.with_shortcuts(page, [(Shortcut::command("S"), Message::Save)])
+}
+```
+
+- Give `inner` to a second set of tabs inside a tab. The right and left arrows open the neighboring tab.
+- With the keyboard the right-click menu opens over the focused item with the menu key or Shift+F10.
+- The edge of the panel is dragged; while it has the focus it moves with the arrows, Enter closes the panel and a double click brings back the first size. Call `below` for a panel at the bottom. You can store the choice of the user with `Panel::layout`.
+- The shortcuts do not work while a dialog is open over the page.
+
+## Signing in, starting and settings
+
+```rust
+use iced::{Element, Task};
+use turevia::desktop::{
+    EntryScreen, FormAnswer, FormEvent, SignIn, SignInForm, SplashScreen, Ui,
+};
+use turevia::form::Form;
+
+struct Enter {
+    form: Form,
+    error: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+enum Message {
+    Form(FormEvent),
+    Answer(bool),
+    Forgot,
+    Retry,
+}
+
+impl Enter {
+    fn new(ui: &Ui) -> Self {
+        let form = SignIn::form(ui.locale);
+        Self { form, error: None }
+    }
+
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::Form(event) => {
+                let (answer, work) = event.apply(&mut self.form);
+                if let Some(FormAnswer::Save(values)) = answer {
+                    let typed = SignIn::read(&values);
+                    // typed.email, typed.password, typed.stay
+                    return Task::done(Message::Answer(!typed.password.is_empty()));
+                }
+                return work.map(Message::Form);
+            }
+            Message::Answer(right) => {
+                self.form.finish(right);
+                self.error = (!right).then(|| "E-posta veya parola yanlış.".to_owned());
+            }
+            Message::Forgot | Message::Retry => {}
+        }
+        Task::none()
+    }
+
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let card = SignInForm::new(ui, &self.form, Message::Form)
+            .error(self.error.clone())
+            .forgot(Message::Forgot);
+        EntryScreen::new(ui, "Dükkân", card)
+            .aside("Hoş geldiniz", "Siparişleriniz burada.")
+            .into()
+    }
+}
+
+fn starting<'a>(ui: &Ui, failed: bool) -> Element<'a, Message> {
+    let screen = SplashScreen::new(ui, "Dükkân").progress(Some(40));
+    if failed {
+        screen.failed("Sunucuya ulaşılamadı.", Message::Retry).into()
+    } else {
+        screen.into()
+    }
+}
+```
+
+- The form itself tells about an empty or wrong field. Checking the password and opening the session are the work of your app. For the error, write a sentence that does not reveal whether the email is known.
+- `other` adds another way to sign in, such as a company account, and `sign_up` adds a sign-up button. The introduction given with `aside` is seen only in a wide window.
+- Set up the settings page with `Ui::settings_card` and `Ui::setting`, and the about part with `Ui::about_card`. A setting should be applied as soon as it is chosen.
+
 ## Layout
 
 | `Ui` function | Purpose |
@@ -682,4 +885,4 @@ impl Files {
 
 `settings` reads the text size and whether motion is reduced. Give the text size to Iced's `scale_factor`, and the motion setting to the `still` field of `Ui`. Read the settings when the window opens and when the user returns to it. macOS does not tell applications the text size.
 
-For a glass background, open the window with `transparent: true` and `blur: true`, and pass the value from `glass` to `ground`. Glass appears on Windows 11 and macOS; on Linux, and when the user has turned transparency off, the background is opaque.
+For a glass background, open the window with `transparent: true` and `blur: true`, and pass the value from `glass` to `ground`; `window_settings` opens the window this way and `AppFrame` takes the value with its own `glass`. Glass appears on Windows 11 and macOS; on Linux, and when the user has turned transparency off, the background is opaque.

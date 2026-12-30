@@ -344,6 +344,10 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
     /// The submit button. If it is not on the last step, it goes to the next one; `label` is
     /// written on the last step.
     pub fn submit(&self, label: impl Into<String>) -> Element<'a, Message> {
+        self.submit_button(label).into()
+    }
+
+    pub(crate) fn submit_button(&self, label: impl Into<String>) -> Button<'a, Message> {
         let label = if self.form.is_last_step() {
             label.into()
         } else {
@@ -353,7 +357,6 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
             .kind(ButtonKind::Primary)
             .busy(self.form.is_sending())
             .on_press(self.message(What::Submit))
-            .into()
     }
 
     /// Önceki adıma dönen düğme; ilk adımda görünmez.

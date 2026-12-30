@@ -7,7 +7,7 @@ use turevia_theme::Icon;
 use crate::system::Export;
 use crate::{MenuButton, MenuItem, Ui};
 
-impl<Message> MenuButton<Message> {
+impl<Message: Clone> MenuButton<Message> {
     /// Excel ve PDF seçeneklerini açan “Dışa aktar” düğmesi. Seçileni ileti getirir, uygulama
     /// raporu kurup [`Export::give`] ile verir.
     /// The “Export” button that opens the Excel and PDF options. The message brings the chosen one;

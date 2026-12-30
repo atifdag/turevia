@@ -158,6 +158,9 @@ icons! {
     /// E-posta.
     /// Email.
     Mail "mail" "M4.5 6h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 7l8 6 8-6",
+    /// Pencereyi büyütme.
+    /// Growing the window.
+    Maximize "maximize" "M6.5 5.5h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1z",
     /// Menü.
     /// Menu.
     Menu "menu" "M4.5 7h15M4.5 12h15M4.5 17h15",
@@ -185,6 +188,9 @@ icons! {
     /// Yanıtlama.
     /// Replying.
     Reply "reply" "M10 6l-5.5 5.5L10 17M4.5 11.5H13a6.5 6.5 0 0 1 6.5 6.5",
+    /// Büyüyen pencereyi eski boyuna döndürme.
+    /// Taking a window that has grown back to its old size.
+    Restore "restore" "M6 8.5h8.5a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1zM8.5 8.5V6a1 1 0 0 1 1-1H18a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1h-2.5",
     /// Kaydetme.
     /// Saving.
     Save "save" "M5.5 4.5h10.6l3.4 3.4v10.6a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM8 4.5V9h6.5V4.5M8 19.5V14h8v5.5",

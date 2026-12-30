@@ -547,3 +547,19 @@ fn enter_opens_a_line_in_a_long_text() {
     let told = app.node(Role::MultilineTextInput, "not");
     assert_eq!(told.value(), Some("yeni"));
 }
+
+/// Neyi: onay kutusunun satırdaki yerini. Niçin: kutu satırı doldurmaz; Arapçada solda kalırsa
+/// üstündeki alanlarla hizası bozulur. Nasıl: aynı form iki dilde kurulur, kutunun okunan yeri
+/// satırın hangi ucuna yakın diye bakılır.
+/// What: the place of a checkbox in its row. Why: the box does not fill the row; if it stayed on
+/// the left in Arabic, it would be out of line with the fields above it. How: the same form is set
+/// up in two languages and the read place of the box is checked for the end of the row it is near.
+#[test]
+fn a_checkbox_stands_at_the_start_of_the_reading_direction() {
+    for (locale, at_left) in [(Locale::TURKISH, true), (Locale::ARABIC, false)] {
+        let mut app = App::with_locale(locale, [Field::checkbox("news")]);
+        let place = app.node(Role::CheckBox, "news").bounds().expect("yer");
+        let (left, right) = (place.x0, f64::from(WINDOW.width) - place.x1);
+        assert_eq!(left < right, at_left, "{}: {place:?}", locale.id);
+    }
+}

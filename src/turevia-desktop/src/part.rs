@@ -92,6 +92,9 @@ pub struct Part<'a, Message> {
     on_press: Option<Message>,
     on_hover: Option<Message>,
     ring: Option<(iced::Color, f32)>,
+    /// Çerçeve parçanın içinde mi çizilir?
+    /// Is the ring drawn inside the part?
+    within: bool,
     tip: Option<Element<'a, Message>>,
     scrolls: bool,
 }
@@ -118,6 +121,7 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
             on_press: None,
             on_hover: None,
             ring: None,
+            within: false,
             tip: None,
             scrolls: false,
         }
@@ -155,6 +159,14 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
     pub(crate) fn ring(mut self, color: turevia_theme::Color) -> Self {
         self.ring = self.ring.map(|(_, radius)| (paint(color), radius));
         self
+    }
+
+    /// Odak çerçevesi verilen renktedir ve parçanın içinde durur; kenarı kesilen yerler içindir.
+    /// The focus ring has the given color and stands inside the part; it is for places whose edge
+    /// is cut.
+    pub(crate) fn ring_within(mut self, color: turevia_theme::Color) -> Self {
+        self.within = true;
+        self.ring(color)
     }
 
     /// Odak çerçevesi çizilmez; üstünde durulan satırın kendi çerçevesi vardır.
@@ -480,7 +492,12 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
         let Some((color, radius)) = self.ring else {
             return;
         };
-        let bounds = layout.bounds().expand(size::FOCUS * 2.0);
+        let out = if self.within {
+            -size::FOCUS
+        } else {
+            size::FOCUS * 2.0
+        };
+        let bounds = layout.bounds().expand(out);
         if let Some(visible) = bounds.intersection(viewport)
             && tree.state.downcast_ref::<State>().ring
         {
@@ -490,7 +507,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
                 let border = Border {
                     color,
                     width: size::FOCUS,
-                    radius: (radius + size::FOCUS * 2.0).into(),
+                    radius: (radius + out).into(),
                 };
                 let ring = renderer::Quad {
                     bounds,

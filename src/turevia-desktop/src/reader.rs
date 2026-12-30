@@ -248,8 +248,12 @@ impl Item {
         }
         if let Some([level, place, count]) = facts.place {
             node.set_level(level);
-            node.set_position_in_set(place);
-            node.set_size_of_set(count);
+            // Başlığın yalnız düzeyi vardır.
+            // A heading has only a level.
+            if count > 0 {
+                node.set_position_in_set(place);
+                node.set_size_of_set(count);
+            }
         }
         if let Some(sort) = facts.sort {
             node.set_sort_direction(sort);

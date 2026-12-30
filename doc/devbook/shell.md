@@ -60,6 +60,13 @@ let rows = navigation.rows(&items);
 - Panelin ilk, en küçük ve en büyük boyutu vardır. Kenarı bu sınırlar içinde yürür; en küçük boyutun yarısından aza çekilince panel kapanır ve sonraki açılışta son boyutunu alır.
 - Kenara çift tıklamak ilk boyutu geri getirir. `layout` boyutu ve açık olduğunu tek satır yazıya çevirir, `set_layout` geri okur.
 
+## Pencere
+
+- Bilgisayarda pencerenin başlığı çerçevenin üst çubuğudur; ayrı bir başlık çizilmez. macOS'te pencere düğmelerini ve kenarı sistem çizer, öteki sistemlerde çerçeve.
+- Çubuğun boş yerinden pencere taşınır, çift tıklayınca ekranı kaplar veya eski boyuna döner. Kenar ve köşeden boyutlanır; ekranı kaplayan pencerenin kenarı tutulmaz.
+- Sayfanın üstünde bir pencere açıkken de uygulama taşınır ve boyutlanır.
+- Kapatma düğmesi uygulamaya sorar; kaydedilmemiş iş varsa kararı uygulama verir.
+
 ## Bildirimlerin sırası
 
 `NoticeQueue` görünen ve bekleyen bildirimleri tutar. Sayısı, süresi ve kapanma kuralı [bildirim parçasındadır](components.md#geri-bildirim).
