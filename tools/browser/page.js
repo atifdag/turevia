@@ -33,6 +33,9 @@ export const reload = async (page) => {
   await ready(page);
 };
 
+// Mac'te Safari Tab ile yalnız yazı kutularına gider; her öğeye Option ile birlikte gidilir.
+// On a Mac, Safari goes only to text boxes with Tab; with Option it goes to every item.
+export const tab = (browserName) => (browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab");
 export const focused = (page) => page.locator("*:focus");
 export const root = (page) => page.locator(".tv-root");
 // Üst çubuktaki dil menüsünden seçer.

@@ -68,7 +68,7 @@ pub fn comments() -> Outcome {
     let code = || {
         texts
             .iter()
-            .filter(|text| text.is_under(&["src/", "tools/", "examples/"]))
+            .filter(|text| text.is_under(&["src/", "tools/"]))
     };
     report(
         "Kod açıklaması belgeye gönderme yapamaz",

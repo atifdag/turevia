@@ -715,7 +715,7 @@ fn TableRow(shared: Shared, row: Row) -> impl IntoView {
             // Yeri değişen öğe odağını kaybeder.
             // An item whose place changes loses its focus.
             request_animation_frame(move || {
-                if let Some(handle) = handle.get_untracked() {
+                if let Some(handle) = handle.try_get_untracked().flatten() {
                     let _ = handle.focus();
                 }
             });

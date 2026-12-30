@@ -242,8 +242,10 @@ test.describe("onay akışı", () => {
     await page.keyboard.press("Enter");
     await panel(page).getByRole("button", { name: "Aşağı taşı" }).press("Enter");
     await expect.poll(order).toBe("sales finance head");
+    await expect(step(page, "finance")).toBeFocused();
     await step(page, "head").dragTo(step(page, "sales"), { targetPosition: { x: 40, y: 4 } });
     await expect.poll(order).toBe("head sales finance");
+    await expect(step(page, "head")).toBeFocused();
     await step(page, "sales").press("Enter");
     await panel(page).getByRole("button", { name: "Sil", exact: true }).press("Enter");
     await expect.poll(order).toBe("head finance");

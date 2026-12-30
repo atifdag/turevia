@@ -398,7 +398,7 @@ fn choose(choices: Choices) -> Message {
 }
 
 fn about<'a>(ui: &Ui) -> Element<'a, Message> {
-    let license = include_str!("../../../../LICENSE-MIT").to_owned();
+    let license = include_str!("../../../../../LICENSE-MIT").to_owned();
     ui.about_card(
         GalleryTexts::of(&ui.locale).title,
         env!("CARGO_PKG_VERSION"),

@@ -12,12 +12,12 @@ struct Documents: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TureviaSize.gap) {
             TureviaPath(tree)
-            TureviaTreeView(texts.documents, tree: tree) { _ in
+            TureviaTreeView(texts.documents, tree: tree, onLoad: { _ in
                 Task {
                     try? await Task.sleep(for: .milliseconds(800))
                     loaded = true
                 }
-            }
+            })
             TureviaDetails([(texts.fileName, tree.lines.first(where: \.chosen)?.label ?? "")])
         }
         .onChange(of: turevia.language, initial: true) { fill() }

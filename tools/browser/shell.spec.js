@@ -131,7 +131,7 @@ test.describe("çerçeve", () => {
     await button.press("ArrowDown");
     await expect(focused(page)).toHaveText("Aç");
     await page.keyboard.press("ArrowUp");
-    await expect(focused(page)).toHaveText("SilDelete");
+    await expect(focused(page)).toHaveText(process.platform === "darwin" ? "Sil⌦" : "SilDelete");
     await page.keyboard.press("ArrowUp");
     await expect(focused(page)).toHaveText(/^Kopyala/);
     await page.keyboard.press("Escape");

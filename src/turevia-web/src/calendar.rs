@@ -8,7 +8,7 @@ use turevia_messages::{CalendarWords, Words};
 use turevia_theme::{ButtonKind, Icon};
 use web_sys::HtmlElement;
 
-use crate::popup::Popup;
+use crate::popup::{Popup, focus_first};
 use crate::search_list::left;
 use crate::{Button, IconButton, text, use_locale};
 
@@ -268,7 +268,10 @@ pub fn TimeList(
         };
         event.prevent_default();
         row.set(next);
-        show(true);
+        // Odak çizimi beklemez; hemen ardından basılan Enter yeni saati seçer.
+        // The focus does not wait for the drawing; an Enter pressed right after chooses the new time.
+        let place = format!("button:nth-child({})", next + 1);
+        focus_first(node.get_untracked().as_deref(), &place);
     };
     view! {
         <div

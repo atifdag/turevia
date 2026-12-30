@@ -9,7 +9,7 @@ src = "tr"
 # İçindekilerde adı geçen sayfa yoksa boş sayfa açılmaz, derleme durur.
 # If a page named in the contents is missing, no empty page is made and the build stops.
 [build]
-build-dir = "../../target/userbook/tr"
+build-dir = "../../src/target/userbook/tr"
 create-missing = false
 
 [output.html]

@@ -34,6 +34,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
@@ -106,22 +107,27 @@ class BasicsTest {
 
     /**
      * Neyi: Tab tuşunun kapalı düğmeyi atlaması, simgeli düğmenin adı ve boyu. Niçin: adsız düğme
-     * ekran okuyucuda anlaşılmaz, küçük düğmeye parmakla basılamaz. Nasıl: üç düğmeli satırda Tab'a
-     * basılır, odaktaki düğmenin adı ve ölçüsü okunur.
+     * ekran okuyucuda anlaşılmaz, küçük düğmeye parmakla basılamaz. Nasıl: dört düğmeli satırda
+     * odak ilk düğmeye verilip Tab'a basılır, odaktaki düğmenin adı ve ölçüsü okunur.
      * What: Tab skips a disabled button, and an icon button has a name and a size. Why: a button
      * without a name means nothing to a screen reader and a small one cannot be pressed by finger.
-     * How: Tab is pressed in a row of three buttons and the name and size of the one in focus are
-     * read.
+     * How: in a row of four buttons the first one gets the focus and Tab is pressed; the name and
+     * size of the one in focus are read.
      */
     @Test
     fun aDisabledButtonIsSkippedAndAnIconButtonHasAName() {
         show {
             Row {
+                TureviaButton("Ekle") {}
                 TureviaButton("Pasif", enabled = false) {}
                 TureviaIconButton(TureviaIcon.Delete, "Sil") {}
                 TureviaButton("Ayrıntılar", tip = "Son değişiklikler") {}
             }
         }
+        // Android pencereyi açınca ilk düğmeye kendisi de odak verebilir; başlangıç bu yüzden bellidir.
+        // Android may give the focus to the first button itself when the window opens, so the start
+        // is fixed.
+        screen.onNodeWithText("Ekle").requestFocus().assertIsFocused()
         key(KeyEvent.KEYCODE_TAB)
         screen.onNodeWithText("Pasif").assertIsNotEnabled()
         screen.onNodeWithContentDescription("Sil").assertIsFocused()

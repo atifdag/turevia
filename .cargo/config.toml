@@ -1,2 +1,4 @@
+# Çalışma alanı `src` klasöründedir; komut deponun kökünden çalıştırılır.
+# The workspace is in the `src` folder; the command is run from the root of the repository.
 [alias]
-xtask = "run --quiet --package xtask --locked --"
+xtask = "run --quiet --manifest-path src/Cargo.toml --package xtask --locked --"

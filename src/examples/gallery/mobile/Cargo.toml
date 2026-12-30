@@ -14,7 +14,7 @@ turevia-screens.workspace = true
 uniffi = { workspace = true, features = ["macro-scaffolding"] }
 
 [dev-dependencies]
-turevia-phone = { path = "../../../tools/phone" }
+turevia-phone = { path = "../../../../tools/phone" }
 turevia-theme.workspace = true
 
 [lints]

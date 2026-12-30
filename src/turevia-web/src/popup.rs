@@ -105,12 +105,7 @@ pub fn PopupButton(
     let (node, window) = (NodeRef::<Span>::new(), NodeRef::<Div>::new());
     Effect::new(move |_| {
         if open.get() {
-            request_animation_frame(move || {
-                focus_first(
-                    window.get_untracked().as_deref(),
-                    "input, select, button:enabled",
-                );
-            });
+            focus_soon(window, "input, select, button:enabled");
         }
     });
     let press = move || open.update(|open| *open = !*open);

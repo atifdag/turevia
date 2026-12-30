@@ -9,7 +9,7 @@ repository.workspace = true
 [dependencies]
 gallery-common = { path = "../common" }
 iced = { workspace = true, features = ["thread-pool"] }
-turevia = { path = "../../../src/turevia", features = ["desktop", "export", "fonts", "gpu"] }
+turevia = { path = "../../../turevia", features = ["desktop", "export", "fonts", "gpu"] }
 
 [dev-dependencies]
 iced_test.workspace = true

@@ -16,7 +16,10 @@ require(generated.resolve("kotlin").isDirectory) {
 
 android {
     namespace = "io.github.atifdag.turevia"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+    buildToolsVersion = "37.0.0"
     defaultConfig {
         minSdk = 30
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

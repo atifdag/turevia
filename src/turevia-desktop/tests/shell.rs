@@ -272,8 +272,14 @@ fn the_window_is_held_by_its_bar_and_edges() {
     assert_eq!(app.click(left, bar), [Told::Work("kapla")]);
     let tool = app.middle(Role::Button, "Araç");
     assert_eq!(app.click(left, tool), [Told::Did("araç")]);
-    let corner = Point::new(1199.0, 599.0);
-    assert_eq!(app.click(left, corner), [Told::Work("boyutla")]);
+    // macOS'te kenarları sistem tutar; uygulama oraya basılınca bir şey yapmaz.
+    // On macOS the system holds the edges; the app does nothing when they are pressed.
+    let corner = app.click(left, Point::new(1199.0, 599.0));
+    if cfg!(target_os = "macos") {
+        assert_eq!(corner, []);
+    } else {
+        assert_eq!(corner, [Told::Work("boyutla")]);
+    }
     assert_eq!(app.click(left, Point::new(700.0, 400.0)), []);
     // Soru açıkken de pencere taşınır, arkadaki düğmeye basılamaz.
     // The window is moved while a question is open too, and a button behind cannot be pressed.

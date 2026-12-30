@@ -1327,7 +1327,7 @@ button.tv-event { cursor: pointer; }
 
 .tv-carousel { display: grid; gap: var(--tv-gap); min-inline-size: 0; }
 .tv-slides { display: flex; gap: calc(var(--tv-gap) * 2); overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; border-radius: var(--tv-panel-radius); }
-.tv-slide { flex: 0 0 calc((100% - (var(--tv-beside) - 1) * var(--tv-gap) * 2) / var(--tv-beside)); min-inline-size: 0; scroll-snap-align: start; }
+.tv-slide { flex: 0 0 calc((100% - (var(--beside) - 1) * var(--tv-gap) * 2) / var(--beside)); min-inline-size: 0; scroll-snap-align: start; }
 .tv-slides-foot[hidden] { display: none; }
 .tv-slides-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
 .tv-dot { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }

@@ -8,7 +8,7 @@ use turevia_messages::Words;
 use turevia_theme::Icon;
 
 use crate::measure::Probe;
-use crate::popup::focus_first;
+use crate::popup::focus_soon;
 use crate::{Button, IconView, Loading, PopupButton, text, use_locale};
 
 /// Ağacın çizilen satırı.
@@ -114,9 +114,7 @@ pub fn TreeView(
         };
         event.prevent_default();
         change(&id, &|tree, items| tree.press(key, items));
-        request_animation_frame(move || {
-            focus_first(node.get_untracked().as_deref(), "[tabindex='0']");
-        });
+        focus_soon(node, "[tabindex='0']");
     };
     let row = move |line: Line| {
         let Line {

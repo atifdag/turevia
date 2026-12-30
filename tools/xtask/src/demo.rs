@@ -52,15 +52,17 @@ fn web(extra: &[String]) -> Outcome {
     let mut trunk = command(tool("trunk")?);
     trunk
         .args(["--skip-version-check", "--config"])
-        .arg("examples/gallery/web/Trunk.toml")
+        .arg("src/examples/gallery/web/Trunk.toml")
         .args(["serve", "--features", "csr", "--open", "--dist"])
-        .arg(root().join("target/gallery/demo"))
+        .arg(root().join("src/target/gallery/demo"))
         // Yalnız örnek uygulama değil, kütüphane değişince de sayfa yenilenir.
         // The page is refreshed when the library changes too, not only the example app.
         .arg("--watch")
         .arg(root().join("src"))
-        .arg("--watch")
-        .arg(root().join("examples/gallery"))
+        // Derlemenin kendi çıktısı yeni bir derleme başlatmaz.
+        // The output of the build itself does not start another build.
+        .arg("--ignore")
+        .arg(root().join("src/target"))
         .args(extra);
     run(&mut trunk)
 }
@@ -77,10 +79,10 @@ fn android() -> Outcome {
 
     run(package("gallery-mobile").args(["--example", "phone", "--", "android"]))?;
     run(command(gradle)
-        .current_dir(root().join("examples/gallery/android"))
+        .current_dir(root().join("src/examples/gallery/android"))
         .env("ANDROID_SERIAL", &phone)
         .args(["--console=plain", "--quiet", "--project-cache-dir"])
-        .arg(root().join("target/android/cache"))
+        .arg(root().join("src/target/android/cache"))
         .arg("installDebug"))?;
     let activity = format!("{APP}/.GalleryActivity");
     run(command(adb).args(["-s", &phone, "shell", "am", "start", "-n", &activity]))
@@ -145,12 +147,12 @@ fn ios() -> Outcome {
     run(package("gallery-mobile").args(["--example", "phone", "--", "ios"]))?;
     run(command(xcodebuild)
         .args(["build", "-quiet", "-scheme", "Gallery"])
-        .args(["-project", "examples/gallery/ios/Gallery.xcodeproj"])
-        .args(["-derivedDataPath", "target/ios", "-destination"])
+        .args(["-project", "src/examples/gallery/ios/Gallery.xcodeproj"])
+        .args(["-derivedDataPath", "src/target/ios", "-destination"])
         .arg(format!("id={phone}")))?;
     run(command(&xcrun).args(["simctl", "bootstatus", phone, "-b"]))?;
     run(command("open").args(["-a", "Simulator"]))?;
-    let app = "target/ios/Build/Products/Debug-iphonesimulator/Gallery.app";
+    let app = "src/target/ios/Build/Products/Debug-iphonesimulator/Gallery.app";
     run(command(&xcrun).args(["simctl", "install", phone, app]))?;
     run(command(&xcrun).args(["simctl", "launch", phone, APP]))
 }

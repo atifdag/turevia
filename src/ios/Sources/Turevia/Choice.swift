@@ -116,28 +116,36 @@ private struct Choices<Content: View>: View {
     }
 }
 
-/// İşaretlenen satır. Bütün satır tek düğmedir.
-/// A row that is ticked. The whole row is one button.
+/// İşaretlenen satır. Bütün satır tek düğmedir; `wide` onu listenin enine yayar, boş yerine de
+/// basılır.
+/// A row that is ticked. The whole row is one button; `wide` spreads it over the width of the list,
+/// and its empty part can be pressed too.
 struct Tick: View {
     private let text: String
     private let on: Bool
+    private let wide: Bool
     private let act: () -> Void
 
-    init(_ text: String, on: Bool, act: @escaping () -> Void) {
+    init(_ text: String, on: Bool, wide: Bool = false, act: @escaping () -> Void) {
         self.text = text
         self.on = on
+        self.wide = wide
         self.act = act
     }
 
     var body: some View {
-        Toggle(text, isOn: Binding(get: { on }, set: { _ in act() })).toggleStyle(TickStyle())
+        Toggle(text, isOn: Binding(get: { on }, set: { _ in act() })).toggleStyle(TickStyle(wide: wide))
     }
 }
 
 private struct TickStyle: ToggleStyle {
+    var wide = false
+
     func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
             Line(mark: .square, state: configuration.isOn ? .on : .off) { configuration.label }
+                .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }

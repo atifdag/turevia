@@ -3,7 +3,7 @@ import { chrome } from "./browsers.cjs";
 const port = 4319;
 
 export default {
-  outputDir: "../../target/browser-tests",
+  outputDir: "../../src/target/browser-tests",
   fullyParallel: true,
   // Sayfaların hepsi birden açılsaydı bilgisayar yetişemez, testler yavaşlıktan düşerdi.
   // If all pages opened at once the computer could not keep up and tests would fail from slowness.

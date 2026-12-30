@@ -131,6 +131,23 @@ class ShellTest {
     }
 
     /**
+     * Neyi: uzun menünün bulunulan yere kayarak açılması. Niçin: seçili satır aşağıda kalırsa
+     * kullanıcı nerede olduğunu göremez. Nasıl: otuz yerli bölümün sonundaki yerde menü iki kez açılır.
+     * What: a long menu opens scrolled to the current place. Why: if the chosen row stays below, the
+     * user cannot see where they are. How: the menu is opened twice at the last of thirty places.
+     */
+    @Test
+    fun aLongMenuOpensAtTheCurrentPlace() {
+        current = "place30"
+        show { App(listOf(home, NavItem("many", "Yerler", (1..30).map { NavItem("place$it", "Yer $it") }))) }
+        repeat(2) {
+            screen.onNodeWithContentDescription("Menü").performClick()
+            screen.onNodeWithText("Yer 30").assertIsDisplayed()
+            key(KeyEvent.KEYCODE_BACK)
+        }
+    }
+
+    /**
      * Neyi: geniş ekranda menünün hep durması ve araması. Niçin: tablette menüyü her seferinde açmak
      * gerekmez. Nasıl: ekran küçük yoğunlukla genişletilir, kapalı bölümdeki yer aranır.
      * What: the menu always stands on a wide screen, and its search. Why: on a tablet the menu need

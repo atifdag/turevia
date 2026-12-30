@@ -343,7 +343,7 @@ pub fn fill_documents(tree: &PhoneTree, language: &Language, loaded: bool) {
 #[must_use]
 #[uniffi::export]
 pub fn license_text() -> String {
-    include_str!("../../../../LICENSE-MIT").to_owned()
+    include_str!("../../../../../LICENSE-MIT").to_owned()
 }
 
 fn choice(id: &str, name: &str) -> Choice {

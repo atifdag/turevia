@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 rootProject.name = "gallery"
 
 include(":turevia")
-project(":turevia").projectDir = file("../../../src/android")
+project(":turevia").projectDir = file("../../../android")

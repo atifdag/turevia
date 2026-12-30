@@ -8,10 +8,19 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 - Gezinme menüsünde başka sayfaya geçince yalnız o sayfanın bölümü açık kalır, ötekiler kapanır; seçili satır görünen alanın dışında kalırsa menü ona kayar. Web, masaüstü, Android ve iPhone'da aynıdır. Bölümü elle açmak ötekileri kapatmaz.
 - `Navigation::show` artık öteki bölümleri kapatır. Bölümlerin açık kalmasını isteyen uygulama `show` yerine `toggle` kullanır.
+- Deponun `Cargo.toml` ve `Cargo.lock` dosyaları ile `examples` klasörü `src` altına alındı; bütün derleme çıktıları `src/target` klasörüne yazılır. Depoda `cargo` komutları `src` içinde, `cargo xtask` kökte çalıştırılır. Turevia'yı kullanan uygulamalarda bir şey değişmez.
+- Android kitaplığı Android SDK 37.2 ve derleme araçları 37.0.0 ile derlenir. İkisi de Android SDK klasöründe kurulu olmalıdır; en düşük Android sürümü değişmedi.
 
 ### Düzeltilenler
 
 - Web'de sohbetin en sonundayken iletiler art arda gelince yazışma bazen sona kaymıyor, yeni ileti görünmüyordu. Artık yalnız kullanıcı yukarı kaydırınca okuduğu yerde kalır.
+- Web'de saat listesinde ok tuşunun hemen ardından Enter'a basınca bir önceki saat seçilebiliyordu.
+- Web'de açılan küçük pencere, menü, ağaç veya sütun düzeni hemen kapanınca sayfa hata verebiliyordu.
+- Android ve iPhone'da menü yeniden açılınca, aşağıda kalan seçili satır görünmüyordu. Menü artık her açılışta seçili satıra kayar.
+- iPhone'da uygulamanın dili Türkçe veya İngilizceyken tarih penceresi açılınca uygulama kapanabiliyordu.
+- iPhone'da işaretlenen liste satırlarının boş yerine dokunmak satırı seçmiyordu.
+- iPhone'da bildirimler ekran okuyucuya düz yazı olarak tanıtılmıyordu.
+- Masaüstünde ekran okuyucuyla basılan düğmenin açtığı menü veya bölüm, başka bir işlem yapılana kadar görünmüyordu.
 
 ## 0.1.0
 

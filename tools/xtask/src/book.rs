@@ -21,7 +21,10 @@ pub fn is_language(name: &str) -> bool {
 /// so the language links on the page work.
 pub fn build(shown: &str) -> Outcome {
     let program = tool("mdbook")?;
-    let (book, out) = (root().join("doc/userbook"), root().join("target/userbook"));
+    let (book, out) = (
+        root().join("doc/userbook"),
+        root().join("src/target/userbook"),
+    );
     // Açılacak dil en sona kalır; sayfasındaki bağlantılar o anda hazırdır.
     // The language to open comes last; the links on its page are ready by then.
     let mut books = BOOKS;

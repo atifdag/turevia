@@ -1,5 +1,6 @@
 [package]
 name = "turevia-book"
+workspace = "../../src"
 description = "Kitaptaki örnekleri test olarak derler"
 publish = false
 version.workspace = true

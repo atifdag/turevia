@@ -50,10 +50,10 @@ fn without_own_paths(build: &mut Command) -> &mut Command {
 /// Builds the page that is drawn only in the browser. The output is just files; it needs no server
 /// program.
 fn web() -> Outcome {
-    let folder = root().join("target/gallery/site");
+    let folder = root().join("src/target/gallery/site");
     run(without_own_paths(&mut command(tool("trunk")?))
         .args(["--skip-version-check", "--config"])
-        .args(["examples/gallery/web/Trunk.toml", "build"])
+        .args(["src/examples/gallery/web/Trunk.toml", "build"])
         .args(["--cargo-profile", "dist", "--features", "csr", "--dist"])
         .arg(&folder))?;
     println!("{}", folder.display());
@@ -69,10 +69,10 @@ fn desktop() -> Outcome {
     run(without_own_paths(&mut build).arg(PROGRAM))?;
     let name = format!("{PROGRAM}{}", consts::EXE_SUFFIX);
     let system = format!("{}-{}", consts::OS, consts::ARCH);
-    let folder = root().join("target/gallery/desktop").join(system);
+    let folder = root().join("src/target/gallery/desktop").join(system);
     let output = folder.join(&name);
     let size = fs::create_dir_all(&folder)
-        .and_then(|()| fs::copy(root().join("target/dist").join(&name), &output))
+        .and_then(|()| fs::copy(root().join("src/target/dist").join(&name), &output))
         .map_err(|error| format!("Yazılamadı ({error}): {}", output.display()))?;
     println!("{} ({} MB)", output.display(), size.div_ceil(1 << 20));
     Ok(())

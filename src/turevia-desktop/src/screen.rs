@@ -1,5 +1,5 @@
 use std::hash::{Hash, Hasher};
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use accesskit::{ActionRequest, TreeUpdate};
@@ -38,6 +38,9 @@ pub(crate) struct Shared {
     /// The screen scale, as `f32` bits; 0 means it is not known.
     scale: AtomicU32,
     requests: Mutex<Vec<ActionRequest>>,
+    /// İsteğin ardından ekranın yeniden kurulacağı çizim sayısı.
+    /// The number of drawings after a request for which the screen is built again.
+    settling: AtomicU8,
     wake: Mutex<Option<UnboundedSender<()>>>,
     /// Sisteme en son verilen ekran; değişmeyen ekran yeniden verilmez.
     /// The last screen given to the system; a screen that has not changed is not given again.
@@ -241,6 +244,20 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
                 // A surface open above sees the request in the next drawing.
                 shell.request_redraw();
             }
+            // Iced, çizim sırasında kendi durumunu değiştiren parçayı yeniden kurmaz; açılan menü
+            // görünmez. Uygulamaya giden haber ekranı yeniden kurdurur: biri bu çizimden, biri
+            // üstteki yüzeyin çiziminden sonra.
+            // Iced does not rebuild a part that changes its own state while drawing; a menu that
+            // opens is not seen. The news sent to the app has the screen built again: once after
+            // this drawing and once after that of the surface above.
+            if !requests.is_empty() {
+                reader.0.settling.store(2, Ordering::Relaxed);
+            }
+            let left = reader.0.settling.load(Ordering::Relaxed);
+            if left > 0 {
+                reader.0.settling.store(left - 1, Ordering::Relaxed);
+                reader.0.wake();
+            }
         }
         self.content.as_widget_mut().update(
             tree, event, layout, cursor, renderer, clipboard, shell, viewport,
@@ -367,5 +384,35 @@ mod tests {
         });
         assert_eq!(draw(&reader), [7]);
         assert!(draw(&reader).is_empty());
+    }
+
+    /// Neyi: basıştan sonra ekranın yeniden kurdurulması. Niçin: Iced çizim sırasında açılan
+    /// menüyü kendisi göstermez, ekran okuyucu kullanan menünün açıldığını bilemez. Nasıl: bir
+    /// basış istenir, ardından gelen çizimlerin uygulamaya kaç haber yolladığı sayılır.
+    /// What: the screen is built again after a press. Why: Iced does not show a menu opened while
+    /// drawing by itself, and those who use a screen reader cannot know that it opened. How: a
+    /// press is asked for, then the news the following drawings send to the app is counted.
+    #[test]
+    fn the_screen_is_built_again_after_a_press() {
+        let reader = Reader::default();
+        reader.0.listen(true);
+        draw(&reader);
+        let screen = lock(&reader.0.last).clone().expect("ekran");
+        let (sender, mut news) = unbounded();
+        *lock(&reader.0.wake) = Some(sender);
+        draw(&reader);
+        assert!(news.try_recv().is_err());
+
+        reader.0.ask(ActionRequest {
+            action: Action::Click,
+            target_tree: TreeId::ROOT,
+            target_node: screen.nodes[1].0,
+            data: None,
+        });
+        assert!(news.try_recv().is_ok());
+        for heard in [true, true, false] {
+            draw(&reader);
+            assert_eq!(news.try_recv().is_ok(), heard);
+        }
     }
 }

@@ -68,7 +68,7 @@ fn run() -> Result {
         .ancestors()
         .nth(2)
         .expect("araç deponun iki klasör altındadır");
-    let sources = root.join("target/fonts");
+    let sources = root.join("src/target/fonts");
     let out = root.join("src/turevia-fonts/fonts");
     fs::create_dir_all(&sources)?;
 
