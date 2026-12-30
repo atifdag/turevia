@@ -15,6 +15,7 @@ iced = { version = "0.14.0", default-features = false }
 iced_test = "0.14.0"
 js-sys = "0.3.108"
 leptos = "0.8.23"
+resvg = { version = "0.45.1", default-features = false }
 uniffi = { version = "0.33.0", default-features = false }
 web-sys = "0.3.108"
 turevia-data = { path = "src/turevia-data", version = "0.1.0" }

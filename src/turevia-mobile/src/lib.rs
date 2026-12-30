@@ -8,6 +8,7 @@
 
 mod chart;
 mod form;
+mod navigation;
 mod notice;
 mod report;
 mod sheet;
@@ -27,6 +28,7 @@ pub use form::{
     Day, FieldKeyboard, FieldKind, FieldState, FieldValue, ListedFile, Moment, PhoneForm, Pressed,
     Sending, Typed, add_chosen, ready_colors, search_options, shift_chosen,
 };
+pub use navigation::{NavItem, NavLine, PhoneNavigation, fits_bar, initials, sign_in_form};
 pub use notice::{NoticeOrder, badge_text, notice_seconds};
 pub use report::PhoneReport;
 pub use sheet::{PhoneSheet, SheetCell, SheetPressed, SheetRecord, SheetSpot, SheetState};

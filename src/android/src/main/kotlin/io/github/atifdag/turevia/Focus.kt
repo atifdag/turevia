@@ -105,7 +105,7 @@ internal fun Tip(text: String?, source: InteractionSource, content: @Composable 
                 if (close) state.dismiss()
                 close
             }
-            .onHold { scope.launch { state.show() } },
+            .onHold { _ -> scope.launch { state.show() } },
         focusable = false,
         // Material fareyle beklemeden açar.
         // Material opens it for the mouse without waiting.
@@ -118,7 +118,7 @@ internal fun Tip(text: String?, source: InteractionSource, content: @Composable 
  * Parmak basılı tutulunca çalışır; parmak kalkınca düğmeye basılmış sayılmaz.
  * Runs when a finger is held down; lifting the finger does not count as pressing the button.
  */
-private fun Modifier.onHold(act: () -> Unit) = pointerInput(Unit) {
+internal fun Modifier.onHold(act: (Offset) -> Unit) = pointerInput(Unit) {
     awaitEachGesture {
         val first = PointerEventPass.Initial
         val down = awaitFirstDown(requireUnconsumed = false, pass = first)
@@ -126,7 +126,7 @@ private fun Modifier.onHold(act: () -> Unit) = pointerInput(Unit) {
         try {
             withTimeout(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation(first) }
         } catch (_: PointerEventTimeoutCancellationException) {
-            act()
+            act(down.position)
             do {
                 val event = awaitPointerEvent(first)
                 event.changes.forEach { it.consume() }

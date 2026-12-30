@@ -196,6 +196,10 @@ public enum TureviaWidget {
 ///   The short names and texts of the options.
 /// - `wide`: bütün satırı kaplasın mı? Verilmezse türü belirler.
 ///   Should it take the whole row? If not given, its kind decides.
+/// - `marked`: zorunlu olmayan alanın adında “isteğe bağlı” yazsın mı? Yeterince açık bir onay
+///   kutusunda gereksizdir.
+///   Should the name of a field that is not required say “optional”? It is not needed on a checkbox
+///   that is clear enough.
 /// - `autofill`: telefonda kayıtlı bilgiden neyin önerileceği.
 ///   What is suggested from the information stored on the phone.
 public struct TureviaField: View {
@@ -207,6 +211,7 @@ public struct TureviaField: View {
     private let options: [(value: String, name: String)]
     private let widget: TureviaWidget
     private let wide: Bool?
+    private let marked: Bool
     private let autofill: UITextContentType?
 
     public init(
@@ -217,6 +222,7 @@ public struct TureviaField: View {
         options: [(value: String, name: String)] = [],
         widget: TureviaWidget = .auto,
         wide: Bool? = nil,
+        marked: Bool = true,
         autofill: UITextContentType? = nil
     ) {
         self.name = name
@@ -226,6 +232,7 @@ public struct TureviaField: View {
         self.options = options
         self.widget = widget
         self.wide = wide
+        self.marked = marked
         self.autofill = autofill
     }
 
@@ -233,7 +240,7 @@ public struct TureviaField: View {
         let shown = inside(around)
         let form = shown.form
         let state = form.read { $0.field(name: name) }
-        let required = state.required || state.kind.isSlider
+        let required = state.required || !marked || state.kind.isSlider
         let naming = TureviaNaming(label, help: help, error: state.error, required: required)
         part(shown, state, naming)
             .disabled(form.isSending)
@@ -459,9 +466,13 @@ public struct TureviaSubmit: View {
     @Environment(\.turevia) private var turevia
     @Environment(\.shown) private var around
     private let label: String
+    private let wide: Bool
 
-    public init(_ label: String) {
+    /// `wide` verilirse düğme formun enini doldurur.
+    /// The button fills the width of the form if `wide` is given.
+    public init(_ label: String, wide: Bool = false) {
         self.label = label
+        self.wide = wide
     }
 
     public var body: some View {
@@ -471,6 +482,7 @@ public struct TureviaSubmit: View {
             last ? label : turevia.words.next,
             kind: .primary,
             busy: shown.form.isSending,
+            wide: wide,
             action: shown.submit
         )
     }

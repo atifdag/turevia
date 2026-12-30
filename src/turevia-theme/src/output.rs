@@ -189,7 +189,7 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     for (name, _) in Theme::TUREVIA.light.named() {
         let _ = writeln!(out, "    val {}: Color,", camel(name));
     }
-    out.push_str(")\n\nenum class TureviaTheme(val id: String, val font: String?, val light: TureviaColors, val dark: TureviaColors) {\n");
+    out.push_str(")\n\nenum class TureviaTheme(\n    val id: String,\n    val font: String?,\n    val light: TureviaColors,\n    val dark: TureviaColors,\n    internal val lightBar: List<Pair<Float, Color>>,\n    internal val darkBar: List<Pair<Float, Color>>,\n    internal val hasScene: Boolean,\n) {\n");
     for theme in themes {
         checked(theme);
         let font = theme
@@ -212,7 +212,13 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
             }
             out.push_str("        ),\n");
         }
-        out.push_str("    ),\n");
+        for dark in [false, true] {
+            let stops = stops(theme, dark, |at, tone| {
+                format!("{at}f to Color(0xFF{tone})")
+            });
+            let _ = writeln!(out, "        listOf({stops}),");
+        }
+        let _ = writeln!(out, "        {},\n    ),", theme.scene.is_some());
     }
     out.push_str("}\n\nobject TureviaSize {\n");
     for (name, value) in size::ALL {
@@ -220,7 +226,8 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     }
     let _ = writeln!(
         out,
-        "}}\n\ninternal const val HOVER = {HOVER}f\ninternal const val PRESS = {PRESS}f"
+        "}}\n\ninternal const val HOVER = {HOVER}f\ninternal const val PRESS = {PRESS}f\ninternal const val BAR_TINT = {BAR_TINT}f\ninternal const val SCENE_LIGHT = {}f\ninternal const val SCENE_DARK = {}f",
+        SCENE_COVER[0], SCENE_COVER[1]
     );
     for (name, dark) in [("seriesLight", false), ("seriesDark", true)] {
         let colors = series(dark, |tone| format!("Color(0xFF{tone})"));
@@ -328,6 +335,16 @@ pub fn swift(themes: &[Theme]) -> String {
         );
     }
 
+    for (name, dark) in [("lightBar", false), ("darkBar", true)] {
+        let bars = themes.iter().map(|theme| {
+            let write = |at, tone| format!(".init(color: tone(0x{tone}), location: {at})");
+            (theme.id, format!("[{}]", stops(theme, dark, write)))
+        });
+        swift_switch(&mut out, &format!("var {name}: [Gradient.Stop]"), bars);
+    }
+    let scenes = themes.iter();
+    let scenes = scenes.map(|theme| (theme.id, theme.scene.is_some().to_string()));
+    swift_switch(&mut out, "var hasScene: Bool", scenes);
     out.push_str("}\n\npublic enum TureviaSize {\n");
     for (name, value) in size::ALL {
         let _ = writeln!(
@@ -336,7 +353,11 @@ pub fn swift(themes: &[Theme]) -> String {
             camel(name)
         );
     }
-    let _ = writeln!(out, "}}\n\nlet pressShare: Double = {PRESS}");
+    let _ = writeln!(
+        out,
+        "}}\n\nlet pressShare: Double = {PRESS}\nlet barTint: Double = {BAR_TINT}\nlet sceneLight: Double = {}\nlet sceneDark: Double = {}",
+        SCENE_COVER[0], SCENE_COVER[1]
+    );
     for (name, dark) in [("seriesLight", false), ("seriesDark", true)] {
         let colors = series(dark, |tone| format!("tone(0x{tone})"));
         let _ = writeln!(out, "let {name}: [Color] = [{colors}]");
@@ -392,6 +413,16 @@ pub fn swift(themes: &[Theme]) -> String {
         turning.join(", ")
     );
     out
+}
+
+/// Üst çubuğun renkleri ve yerleri, araları virgüllü.
+/// The colors of the top bar and their places, separated by commas.
+fn stops(theme: &Theme, dark: bool, write: impl Fn(f32, String) -> String) -> String {
+    let stops = theme.bar.stops(dark).into_iter();
+    let stop = |(at, Color { red, green, blue }): (f32, Color)| {
+        write(at, format!("{red:02X}{green:02X}{blue:02X}"))
+    };
+    stops.map(stop).collect::<Vec<_>>().join(", ")
 }
 
 /// Grafik serilerinin renkleri, araları virgüllü.

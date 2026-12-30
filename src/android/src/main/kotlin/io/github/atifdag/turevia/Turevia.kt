@@ -20,8 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,6 +56,27 @@ private val LocalSeries = staticCompositionLocalOf<List<Color>> { error(OUTSIDE)
 private val LocalLanguage = staticCompositionLocalOf<Language> { error(OUTSIDE) }
 private val LocalWords = staticCompositionLocalOf<Words> { error(OUTSIDE) }
 private val LocalNotices = staticCompositionLocalOf<TureviaNotices> { error(OUTSIDE) }
+internal val LocalDress = staticCompositionLocalOf<Dress> { error(OUTSIDE) }
+
+/**
+ * Üst çubuk gibi koyu zeminde duran düğmelerin rengi; yoksa temanın rengi kullanılır.
+ * The color of the buttons on a dark ground such as the top bar; if there is none, the color of the
+ * theme is used.
+ */
+internal val LocalInk = compositionLocalOf<Color?> { null }
+
+/**
+ * Kökün seçtiği tema ve görünüm.
+ * The theme and the look the root has chosen.
+ */
+@Stable
+internal class Dress(val theme: TureviaTheme, val dark: Boolean) {
+    /**
+     * Ekranın üstünde duran koyu çubukların sayısı; varsa telefonun simgeleri beyaz olur.
+     * The number of dark bars at the top of the screen; if there is one, the phone's icons are white.
+     */
+    var bars by mutableIntStateOf(0)
+}
 
 /**
  * Ekranın o anda kullandığı renkler, dil ve hazır sözler.
@@ -117,7 +143,9 @@ fun Turevia(
     val font = remember(theme, assets) { fontOf(theme, assets) }
     val text = remember(font, chosen) { textStyle(font, chosen) }
 
-    BarIcons(dark)
+    val dress = remember(theme, dark) { Dress(theme, dark) }
+
+    BarIcons(dress)
     InLanguage(chosen) {
         CompositionLocalProvider(
             LocalColors provides colors,
@@ -125,6 +153,7 @@ fun Turevia(
             LocalLanguage provides chosen,
             LocalWords provides words,
             LocalNotices provides notices,
+            LocalDress provides dress,
             LocalContentColor provides colors.text,
         ) {
             MaterialTheme(materialColors(colors, dark), shapes = shapes, typography = typography(text)) {
@@ -163,6 +192,7 @@ internal fun InLanguage(language: Language, content: @Composable () -> Unit) {
         // Yazı olağan boyutun altına inmez.
         // Text never gets smaller than its normal size.
         LocalDensity provides if (density.fontScale < 1f) Density(density.density, 1f) else density,
+        LocalInk provides null,
         content = content,
     )
 }
@@ -172,13 +202,14 @@ internal fun InLanguage(language: Language, content: @Composable () -> Unit) {
  * Icons such as the clock and the battery stay readable in the look the app has chosen too.
  */
 @Composable
-private fun BarIcons(dark: Boolean) {
+private fun BarIcons(dress: Dress) {
     val window = LocalActivity.current?.window ?: return
     val view = LocalView.current
+    val under = dress.bars > 0
     SideEffect {
         WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = !dark
-            isAppearanceLightNavigationBars = !dark
+            isAppearanceLightStatusBars = !dress.dark && !under
+            isAppearanceLightNavigationBars = !dress.dark
         }
     }
 }

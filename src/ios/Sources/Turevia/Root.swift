@@ -17,11 +17,15 @@ public struct TureviaScreen {
     /// Biten işi ve hatayı ekranın altında gösterir.
     /// Shows finished work and errors at the bottom of the screen.
     public let notices: TureviaNotices
+    /// Koyu görünümde mi?
+    /// Is it in the dark look?
+    let dark: Bool
 
     init(theme: TureviaTheme, dark: Bool, language: Language?, notices: TureviaNotices) {
         let chosen = language ?? phoneLanguage()
         self.theme = theme
         self.notices = notices
+        self.dark = dark
         self.language = chosen
         colors = dark ? theme.dark : theme.light
         series = dark ? seriesDark : seriesLight

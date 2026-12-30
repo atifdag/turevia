@@ -44,6 +44,7 @@ pub(crate) fn package(phone: &Phone) -> Result<PathBuf> {
     }
     let resources = sources.join("Resources");
     phone.fonts(&resources.join("fonts"))?;
+    phone.scenes(&resources.join("scenes"))?;
     icons(&resources.join("Icons.xcassets"))?;
 
     if !cfg!(target_os = "macos") {

@@ -19,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
@@ -76,7 +77,7 @@ fun TureviaIconButton(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Press(
+internal fun Press(
     description: String?,
     tip: String?,
     modifier: Modifier,
@@ -85,6 +86,7 @@ private fun Press(
     enabled: Boolean,
     side: Dp,
     onClick: () -> Unit,
+    shape: Shape = RoundedCornerShape(TureviaSize.controlRadius),
     content: @Composable () -> Unit,
 ) {
     val colors = Turevia.colors
@@ -98,8 +100,9 @@ private fun Press(
         hovered -> HOVER
         else -> 0f
     }
-    val ground = kind.ground?.invoke(colors)?.mix(colors.text, share) ?: colors.text.copy(alpha = share)
-    val text = kind.text(colors)
+    val bare = if (kind == TureviaButtonKind.Quiet) LocalInk.current else null
+    val ground = kind.ground?.invoke(colors)?.mix(colors.text, share) ?: (bare ?: colors.text).copy(alpha = share)
+    val text = bare ?: kind.text(colors)
     val border = kind.border?.invoke(colors)
     val fade = if (enabled) 1f else 0.5f
 
@@ -112,7 +115,7 @@ private fun Press(
                 onClick = { if (!busy) onClick() },
                 modifier = modifier
                     .sizeIn(minWidth = TureviaSize.touch, minHeight = TureviaSize.touch)
-                    .focusRing(keyboardFocus(source), TureviaSize.controlRadius)
+                    .focusRing(keyboardFocus(source), TureviaSize.controlRadius, color = bare ?: colors.accent)
                     .semantics {
                         if (description != null) contentDescription = description
                         if (busy) {
@@ -121,7 +124,7 @@ private fun Press(
                         }
                     },
                 enabled = enabled,
-                shape = RoundedCornerShape(TureviaSize.controlRadius),
+                shape = shape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = ground,
                     contentColor = text,

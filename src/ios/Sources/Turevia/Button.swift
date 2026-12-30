@@ -8,12 +8,15 @@ import SwiftUI
 ///   waiting.
 /// - `tip`: basılı tutunca görünen ve ekran okuyucuda okunan ek açıklama.
 ///   Extra explanation shown on a long press and read by the screen reader.
+/// - `wide`: düğme bulunduğu yerin enini doldursun mu?
+///   Should the button fill the width of its place?
 public struct TureviaButton: View {
     private let label: String
     private let kind: TureviaButtonKind
     private let icon: TureviaIcon?
     private let busy: Bool
     private let tip: String?
+    private let wide: Bool
     private let action: () -> Void
 
     public init(
@@ -22,6 +25,7 @@ public struct TureviaButton: View {
         icon: TureviaIcon? = nil,
         busy: Bool = false,
         tip: String? = nil,
+        wide: Bool = false,
         action: @escaping () -> Void
     ) {
         self.label = label
@@ -29,14 +33,15 @@ public struct TureviaButton: View {
         self.icon = icon
         self.busy = busy
         self.tip = tip
+        self.wide = wide
         self.action = action
     }
 
     public var body: some View {
-        Press(kind: kind, busy: busy, tip: tip, side: TureviaSize.gap * 2, action: action) {
+        ButtonPress(kind: kind, busy: busy, tip: tip, side: TureviaSize.gap * 2, wide: wide, action: action) {
             HStack(spacing: TureviaSize.gap) {
                 if busy || icon != nil {
-                    Mark(icon: icon, busy: busy)
+                    ButtonMark(icon: icon, busy: busy)
                 }
                 Text(label).multilineTextAlignment(.center)
             }
@@ -70,8 +75,8 @@ public struct TureviaIconButton: View {
     }
 
     public var body: some View {
-        Press(kind: kind, busy: busy, tip: label, side: 0, action: action) {
-            Mark(icon: icon, busy: busy)
+        ButtonPress(kind: kind, busy: busy, tip: label, side: 0, action: action) {
+            ButtonMark(icon: icon, busy: busy)
         }
         .accessibilityLabel(label)
     }
@@ -79,7 +84,7 @@ public struct TureviaIconButton: View {
 
 /// Düğmenin simgesi; beklerken yerine dönen simge gelir.
 /// The icon of the button; while waiting, the spinning icon takes its place.
-private struct Mark: View {
+struct ButtonMark: View {
     let icon: TureviaIcon?
     let busy: Bool
 
@@ -92,7 +97,9 @@ private struct Mark: View {
     }
 }
 
-private struct Press<Label: View>: View {
+/// Düğmenin basılan bölümü; yazıyı ve simgeyi `label` çizer.
+/// The part of the button that is pressed; `label` draws the text and the icon.
+struct ButtonPress<Label: View>: View {
     @Environment(\.turevia) private var turevia
     @State private var tipIsOpen = false
     /// Parmak ipucunu açacak kadar basılı kaldı mı?
@@ -103,6 +110,8 @@ private struct Press<Label: View>: View {
     let busy: Bool
     let tip: String?
     let side: CGFloat
+    var part = ButtonPart.whole
+    var wide = false
     let action: () -> Void
     @ViewBuilder let label: Label
 
@@ -114,7 +123,7 @@ private struct Press<Label: View>: View {
         } label: {
             label
         }
-        .buttonStyle(PressStyle(kind: kind, side: side) { held = false })
+        .buttonStyle(PressStyle(kind: kind, side: side, part: part, wide: wide) { held = false })
         .simultaneousGesture(
             LongPressGesture().onEnded { _ in
                 guard tip != nil else { return }
@@ -145,41 +154,76 @@ private struct TipText: View {
 private struct PressStyle: ButtonStyle {
     let kind: TureviaButtonKind
     let side: CGFloat
+    let part: ButtonPart
+    let wide: Bool
     /// Parmak düğmeye değince çalışır.
     /// Runs when a finger touches the button.
     let onTouch: () -> Void
 
     func makeBody(configuration: Configuration) -> some View {
-        Face(kind: kind, side: side, pressed: configuration.isPressed, label: configuration.label)
+        let pressed = configuration.isPressed
+        ButtonFace(kind: kind, side: side, part: part, wide: wide, pressed: pressed) { configuration.label }
             .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed { onTouch() }
             }
     }
 }
 
-private struct Face<Label: View>: View {
+/// Düğmenin tamamı veya ikili düğmenin bir yarısı.
+/// The whole of a button or one half of a split button.
+enum ButtonPart {
+    case whole, start, end
+
+    var corners: RectangleCornerRadii {
+        let round = TureviaSize.controlRadius
+        let (start, end) = (self == .end ? 0 : round, self == .start ? 0 : round)
+        return RectangleCornerRadii(topLeading: start, bottomLeading: start, bottomTrailing: end, topTrailing: end)
+    }
+}
+
+/// Düğmenin görünüşü. Menü açan düğmeler de bununla çizilir.
+/// The look of a button. The buttons that open a menu are drawn with it too.
+struct ButtonFace<Label: View>: View {
     @Environment(\.turevia) private var turevia
+    @Environment(\.ink) private var ink
     @Environment(\.isEnabled) private var enabled
 
     let kind: TureviaButtonKind
     let side: CGFloat
-    let pressed: Bool
-    let label: Label
+    var part = ButtonPart.whole
+    var wide = false
+    var pressed = false
+    @ViewBuilder let label: Label
 
     var body: some View {
         let colors = turevia.colors
-        let shape = RoundedRectangle(cornerRadius: TureviaSize.controlRadius)
+        let shape = UnevenRoundedRectangle(cornerRadii: part.corners)
+        let text = (kind == .quiet ? ink : nil) ?? kind.text(colors)
         label
             .font(turevia.font(strong: true))
-            .foregroundStyle(kind.text(colors))
-            .tint(kind.text(colors))
+            .foregroundStyle(text)
+            .tint(text)
             .padding(.horizontal, side)
             .padding(.vertical, TureviaSize.gap)
-            .frame(minWidth: TureviaSize.touch, minHeight: TureviaSize.touch)
-            .background(colors.text.opacity(pressed ? pressShare : 0), in: shape)
+            .frame(minWidth: TureviaSize.touch, maxWidth: wide ? .infinity : nil, minHeight: TureviaSize.touch)
+            .background((ink ?? colors.text).opacity(pressed ? pressShare : 0), in: shape)
             .background(kind.ground(colors) ?? .clear, in: shape)
             .overlay(shape.strokeBorder(kind.border(colors) ?? .clear))
             .contentShape(shape)
             .opacity(enabled ? 1 : 0.5)
+    }
+}
+
+private struct InkKey: EnvironmentKey {
+    static let defaultValue: Color? = nil
+}
+
+extension EnvironmentValues {
+    /// Üst çubuk gibi, temanın yazı rengiyle okunmayan bir zemindeki sade düğmelerin rengi.
+    /// The color of quiet buttons on a ground where the text color of the theme cannot be read, such as
+    /// the top bar.
+    var ink: Color? {
+        get { self[InkKey.self] }
+        set { self[InkKey.self] = newValue }
     }
 }

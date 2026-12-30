@@ -2,21 +2,11 @@ import XCTest
 
 /// Müşteri listesi ve filtre çubuğu, çalışan örnek uygulamada.
 /// The list of customers and the filter bar, in the running example app.
-final class TableTests: XCTestCase {
-    private let app = XCUIApplication()
-
+final class TableTests: GalleryCase {
     override func setUp() {
-        continueAfterFailure = false
-        app.launchArguments = ["-AppleLanguages", "(tr)"]
-        app.launch()
-    }
-
-    /// Öğe basılacak yere gelene kadar ekranı kaydırır.
-    /// Scrolls the screen until the element comes to where it can be pressed.
-    private func reach(_ element: XCUIElement) -> XCUIElement {
-        for _ in 0..<40 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(element.exists, element.description)
-        return element
+        super.setUp()
+        open()
+        go("Veri")
     }
 
     /// Neyi: filtre eklenince penceresinin açılması ve etiketinin seçileni yazması. Niçin: penceresi

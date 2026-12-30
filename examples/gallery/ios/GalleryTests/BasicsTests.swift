@@ -2,23 +2,13 @@ import XCTest
 
 /// Parçaların dokunma ve ekran okuyucuyla davranışı, çalışan örnek uygulamada.
 /// How the parts behave with touch and a screen reader, in the running example app.
-final class BasicsTests: XCTestCase {
-    private let app = XCUIApplication()
-
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
-    private func open(_ language: String, _ more: String...) {
-        app.launchArguments = ["-AppleLanguages", "(\(language))"] + more
-        app.launch()
-    }
-
+final class BasicsTests: GalleryCase {
     private func text(_ text: String) -> XCUIElement { app.staticTexts[text] }
     private func button(_ name: String) -> XCUIElement { app.buttons[name] }
 
     func testAWaitingButtonIgnoresPresses() {
         open("tr")
+        go("Parçalar")
         button("Kaydet").tap()
         XCTAssertTrue(text("Basılma sayısı: 1").exists)
 
@@ -36,6 +26,7 @@ final class BasicsTests: XCTestCase {
 
     func testHoldingOpensTheTipAndDoesNotPress() {
         open("tr")
+        go("Parçalar")
         button("Ayrıntılar").press(forDuration: 1)
         XCTAssertTrue(text("Son değişiklikleri gösterir").waitForExistence(timeout: 3))
         // Açık ipucu arkasındaki ekranı ekran okuyucudan gizler; önce kapatılır.
@@ -46,26 +37,27 @@ final class BasicsTests: XCTestCase {
 
     func testTheLanguageOfThePhoneIsUsedUnlessTheUserChooses() {
         open("de")
-        XCTAssertTrue(button("Save").exists)
+        go("Settings", in: nil, menu: "Menu")
+        XCTAssertTrue(app.otherElements["Language"].exists)
 
         button("Türkçe").tap()
-        XCTAssertTrue(button("Kaydet").exists)
+        XCTAssertTrue(app.otherElements["Dil"].waitForExistence(timeout: 5))
         XCTAssertTrue(button("Türkçe").isSelected)
-        XCTAssertTrue(app.otherElements["Dil"].exists)
         XCTAssertLessThan(button("Türkçe").frame.minX, button("English").frame.minX)
     }
 
     func testArabicStartsFromTheRight() {
         open("ar")
-        XCTAssertTrue(button("حفظ").exists)
+        XCTAssertGreaterThan(button("القائمة").frame.minX, button("Ada Brook").frame.minX)
+        go("الإعدادات", in: nil, menu: "القائمة")
         XCTAssertGreaterThan(button("Türkçe").frame.minX, button("English").frame.minX)
-        XCTAssertGreaterThan(button("حفظ").frame.minX, button("إلغاء").frame.minX)
     }
 
     func testLargeTextWrapsInsteadOfBeingCut() throws {
         open(
             "tr", "-UIPreferredContentSizeCategoryName",
             "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge")
+        go("Ayarlar", in: nil)
         for name in ["Turevia", "Bahar", "Yaz", "Güz", "Kış"] {
             let place = button(name).frame
             XCTAssertGreaterThanOrEqual(place.minX, 0, name)
@@ -76,6 +68,7 @@ final class BasicsTests: XCTestCase {
 
     func testEveryThemeIsDrawnAndPassesTheAudit() throws {
         open("tr")
+        go("Ayarlar", in: nil)
         for theme in ["Turevia", "Bahar", "Yaz", "Güz", "Kış"] {
             for look in ["Açık", "Koyu"] {
                 button(theme).tap()

@@ -4897,6 +4897,7 @@ dependencies = [
 name = "turevia-phone"
 version = "0.1.0"
 dependencies = [
+ "resvg",
  "turevia-fonts",
  "turevia-locale",
  "turevia-messages",

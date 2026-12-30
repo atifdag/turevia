@@ -620,6 +620,161 @@ fun Report(texts: ShopTexts) {
 - For a PDF the print window of the phone opens; the user chooses “Save as PDF” there.
 - If the records come from the server page by page, get all of them in Rust, give them with `Report::new` and return them with `PhoneReport::new`. For this turn on the `export` feature of the `turevia` dependency.
 
+## App frame
+
+`TureviaApp` builds the top bar and the navigation; you give the places and the page.
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.NavItem
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaApp
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaMenuItem
+import io.github.atifdag.turevia.TureviaPageHeader
+import io.github.atifdag.turevia.TureviaPersonMenu
+
+@Composable
+fun Shop(texts: ShopTexts, signOut: () -> Unit) {
+    val words = Turevia.words
+    var page by rememberSaveable { mutableStateOf("basket") }
+    TureviaApp(
+        "Shop",
+        items = listOf(
+            NavItem("basket", texts.basket),
+            NavItem("stock", texts.items, listOf(NavItem("report", words.details))),
+        ),
+        current = page,
+        icon = { if (it == "settings") TureviaIcon.Settings else TureviaIcon.Folder },
+        onGo = { page = it },
+        pinned = listOf(NavItem("settings", words.settings)),
+        tools = {
+            TureviaPersonMenu(
+                "Ada Brook",
+                listOf(TureviaMenuItem(words.signOut, onPress = signOut)),
+            )
+        },
+    ) {
+        when (page) {
+            "settings" -> Settings()
+            else -> TureviaPageHeader(texts.basket)
+        }
+    }
+}
+```
+
+- Between two and five places without sections stand in the bar at the bottom of the screen. If there is a section, or there are more places, the button in the top bar opens a menu. Pinned places are counted too. On a wide screen such as a tablet the menu is always seen at the start.
+- The back gesture closes the open menu first, then returns to the first place, and from there leaves the app.
+- When the place changes, the scroll position of the previous page and what is kept with `rememberSaveable` stay.
+- If you give `logo`, your drawing of 32 units stands in place of the name; the screen reader still reads the name.
+- Give `fixed` for a page that scrolls inside itself.
+
+## Tabs and menus
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaCollapse
+import io.github.atifdag.turevia.TureviaContextMenu
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaMenuItem
+import io.github.atifdag.turevia.TureviaSplitButton
+import io.github.atifdag.turevia.TureviaTabs
+
+@Composable
+fun Order(texts: ShopTexts, save: () -> Unit, copy: () -> Unit) {
+    val words = Turevia.words
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val more = listOf(TureviaMenuItem(words.copy, TureviaIcon.Copy, onPress = copy))
+    TureviaTabs(texts.basket, listOf(0 to texts.items, 1 to words.details), tab, { tab = it }) {
+        TureviaSplitButton(words.save, more, onClick = save)
+        TureviaContextMenu(more) { Text("A-1042") }
+        TureviaCollapse(texts.tax) { Text("%20") }
+    }
+}
+```
+
+- Give `inner` to a second set of tabs inside a tab.
+- `TureviaContextMenu` opens on a long press, on a right click with a mouse, or with the menu key of the keyboard. The screen reader offers the same actions as the item's own actions. Let the action be reached with a visible button too.
+- `TureviaMenuButton` opens a menu from a button with a text, `TureviaIconMenu` from one with an icon.
+
+## Sign-in, start and settings
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.TureviaEntryScreen
+import io.github.atifdag.turevia.TureviaSignIn
+import io.github.atifdag.turevia.TureviaSplash
+import io.github.atifdag.turevia.rememberTureviaForm
+import io.github.atifdag.turevia.signInForm
+
+@Composable
+fun Enter(error: String?, signIn: (email: String, password: String) -> Unit) {
+    val form = rememberTureviaForm(::signInForm)
+    TureviaEntryScreen("Shop") {
+        TureviaSignIn(
+            form,
+            onSignIn = {
+                form.read { signIn(field("email").text, field("password").text) }
+            },
+            error = error,
+        )
+    }
+}
+
+@Composable
+fun Starting(error: String?, retry: () -> Unit) {
+    TureviaSplash("Shop", error = error, onRetry = retry)
+}
+```
+
+- `onSignIn` does not run while a field is empty. Call `form.finish` when the server answers; the button waits until then. The password manager of the phone fills the boxes.
+- In the error, write a sentence that does not reveal whether the address is known. Give `others` for other ways to sign in, `onForgot` for a forgotten password and `onSignUp` for signing up.
+- `TureviaSplash` shows the progress while there is no error, and the reason with a “Try again” button if there is one.
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaAbout
+import io.github.atifdag.turevia.TureviaLanguageMenu
+import io.github.atifdag.turevia.TureviaSetting
+import io.github.atifdag.turevia.TureviaSettingsCard
+
+@Composable
+fun Settings() {
+    val languages = listOf("tr" to "Türkçe", "en" to "English")
+    TureviaSettingsCard(
+        {
+            TureviaSetting(Turevia.words.language) {
+                TureviaLanguageMenu(languages, short = false) { saveLanguage(it) }
+            }
+        },
+    )
+    TureviaAbout("Shop", copyright = "© 2026 Example", licenses = listOf("Turevia, MIT" to "…"))
+}
+```
+
+- Let a setting apply as soon as it is chosen; do not add a Save button. `saveLanguage` is your own function: it keeps the choice and gives it to the `Turevia` function.
+- `TureviaLookMenu` gathers the look and the theme in one menu.
+- `TureviaAbout` reads the version from the app installed on the phone; you give the full text of the licenses.
+
 ## Layout
 
 | Component | Purpose |

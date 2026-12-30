@@ -20,7 +20,6 @@ struct Customers: View {
 
     var body: some View {
         let words = turevia.words
-        Heading(texts.customers)
         TureviaFilterBar(table)
         TureviaTableView(
             texts.customers,

@@ -1,0 +1,42 @@
+import XCTest
+
+/// Örnek uygulamayı açan ve içinde gezinen testlerin ortak bölümü.
+/// What the tests that open the example app and move around in it have in common.
+class GalleryCase: XCTestCase {
+    let app = XCUIApplication()
+
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    func open(_ language: String = "tr", _ more: String...) {
+        app.launchArguments = ["-AppleLanguages", "(\(language))"] + more
+        app.launch()
+    }
+
+    /// Menüden bir sayfaya, istenirse sayfanın bir sekmesine geçer.
+    /// Goes to a page from the menu and, if asked, to a tab of the page.
+    func go(_ place: String, in section: String? = "Bileşenler", tab: String? = nil, menu: String = "Menü") {
+        // Geniş ekranda menü zaten açıktır.
+        // On a wide screen the menu is already open.
+        if app.buttons[menu].exists { app.buttons[menu].tap() }
+        if let section, !app.buttons[place].exists { app.buttons[section].tap() }
+        XCTAssertTrue(app.buttons[place].waitForExistence(timeout: 5), place)
+        app.buttons[place].tap()
+        if let tab { app.buttons[tab].tap() }
+    }
+
+    /// Öğe basılacak yere gelene kadar ekranı kaydırır.
+    /// Scrolls the screen until the element comes to where it can be pressed.
+    func reach(_ element: XCUIElement) -> XCUIElement {
+        for _ in 0..<24 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(element.exists, element.description)
+        return element
+    }
+
+    func type(_ text: String, into label: String, secret: Bool = false) {
+        let box = reach((secret ? app.secureTextFields : app.textFields)[label])
+        box.tap()
+        box.typeText(text)
+    }
+}

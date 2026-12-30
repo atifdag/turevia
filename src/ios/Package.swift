@@ -13,7 +13,7 @@ let package = Package(
         .target(
             name: "Turevia",
             dependencies: ["Core"],
-            resources: [.copy("Resources/fonts"), .process("Resources/Icons.xcassets")]
+            resources: [.copy("Resources/fonts"), .copy("Resources/scenes"), .process("Resources/Icons.xcassets")]
         ),
         .binaryTarget(name: "Core", path: "Core.xcframework"),
     ]

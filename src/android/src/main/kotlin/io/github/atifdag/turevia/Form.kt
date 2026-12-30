@@ -212,6 +212,10 @@ enum class TureviaWidget {
  * The short names and texts of the options.
  * @param wide bütün satırı kaplasın mı? Verilmezse türü belirler.
  * Should it take the whole row? If not given, its kind decides.
+ * @param marked zorunlu olmayan alanın adında “isteğe bağlı” yazsın mı? Yeterince açık bir onay
+ * kutusunda gereksizdir.
+ * Should the name of a field that is not required say “optional”? It is not needed on a checkbox that
+ * is clear enough.
  * @param autofill telefonda kayıtlı bilgiden neyin önerileceği.
  * What is suggested from the information stored on the phone.
  */
@@ -225,13 +229,15 @@ fun TureviaField(
     options: List<Pair<String, String>> = emptyList(),
     widget: TureviaWidget = TureviaWidget.Auto,
     wide: Boolean? = null,
+    marked: Boolean = true,
     autofill: ContentType? = null,
 ) {
     val shown = LocalForm.current
     val form = shown.form
     val state by remember(form, name) { derivedStateOf { form.read { field(name) } } }
     val kind = state.kind
-    val naming = TureviaNaming(label, help, state.error, state.required || kind is FieldKind.Slider, form.isSending)
+    val plain = state.required || !marked || kind is FieldKind.Slider
+    val naming = TureviaNaming(label, help, state.error, plain, form.isSending)
 
     val focus = remember { FocusRequester() }
     val place = remember { BringIntoViewRequester() }

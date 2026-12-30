@@ -122,7 +122,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 
 | Parça | Davranışı |
 | --- | --- |
-| Çerçeve | Üstte menü düğmesi, logo, ad ve uygulamanın düğmeleri; başta gezinme menüsü; altta durum çubuğu durur. Klavyeyle ilk durak, menüyü atlayan “İçeriğe geç” bağlantısıdır. |
+| Çerçeve | Üstte menü düğmesi, logo, ad ve uygulamanın düğmeleri; başta gezinme menüsü; altta durum çubuğu durur. Klavyeyle ilk durak, menüyü atlayan “İçeriğe geç” bağlantısıdır. Telefonda durum çubuğu ve bu bağlantı yoktur; menünün yeri [telefon düzenine](shell.md#telefon) uyar. |
 | Gezinme menüsü | [Gezinme davranışına](shell.md#gezinme) uyar. Üstünde arama kutusu, altında Ayarlar gibi sabit yerler durur. Bulunulan yer zemini ve kalın yazısıyla ayrılır. |
 | Komut paleti | [Arama kurallarına](shell.md#komut-paleti) uyar. Oklar gezer, Enter çalıştırır, Esc kapatır. Her satırda işin bölümü ve kısayolu yazar. |
 | Menü, ikili düğme, sağ tık menüsü | Tuşları [menü davranışına](shell.md#menü) uyar. Sağ tık menüsü basılan yerde, klavyenin menü tuşuyla öğenin üstünde açılır. İkili düğmenin başı asıl işi yapar, sonundaki ok öteki seçenekleri açar. |

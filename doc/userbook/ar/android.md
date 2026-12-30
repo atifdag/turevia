@@ -694,6 +694,161 @@ fun Report(texts: ShopTexts) {
 - لملف PDF تُفتح نافذة الطباعة في الهاتف، ويختار المستخدم منها «حفظ بتنسيق PDF».
 - إذا كانت السجلات تأتي من الخادم صفحة بعد صفحة فاجلبها كلها في Rust وأعطها بواسطة `Report::new` وأعدها بواسطة `PhoneReport::new`. ولهذا فعّل خاصية `export` في اعتمادية `turevia`.
 
+## إطار التطبيق
+
+ينشئ `TureviaApp` الشريط العلوي والتنقل، وتعطيه أنت الأماكن والصفحة.
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.NavItem
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaApp
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaMenuItem
+import io.github.atifdag.turevia.TureviaPageHeader
+import io.github.atifdag.turevia.TureviaPersonMenu
+
+@Composable
+fun Shop(texts: ShopTexts, signOut: () -> Unit) {
+    val words = Turevia.words
+    var page by rememberSaveable { mutableStateOf("basket") }
+    TureviaApp(
+        "Shop",
+        items = listOf(
+            NavItem("basket", texts.basket),
+            NavItem("stock", texts.items, listOf(NavItem("report", words.details))),
+        ),
+        current = page,
+        icon = { if (it == "settings") TureviaIcon.Settings else TureviaIcon.Folder },
+        onGo = { page = it },
+        pinned = listOf(NavItem("settings", words.settings)),
+        tools = {
+            TureviaPersonMenu(
+                "Ada Brook",
+                listOf(TureviaMenuItem(words.signOut, onPress = signOut)),
+            )
+        },
+    ) {
+        when (page) {
+            "settings" -> Settings()
+            else -> TureviaPageHeader(texts.basket)
+        }
+    }
+}
+```
+
+- إذا كان عدد الأماكن من اثنين إلى خمسة بلا أقسام فإنها تظهر في الشريط أسفل الشاشة. وإذا وُجد قسم أو زاد العدد فتح الزر في الشريط العلوي القائمة. وتُحسب الأماكن المثبتة أيضًا. وعلى الشاشة العريضة مثل الجهاز اللوحي تظهر القائمة دائمًا في البداية.
+- إيماءة الرجوع تغلق القائمة المفتوحة أولًا، ثم تعود إلى المكان الأول، ومنه تخرج من التطبيق.
+- عند تغيير المكان يبقى موضع التمرير في الصفحة السابقة وكل ما حُفظ باستخدام `rememberSaveable`.
+- إذا أعطيت `logo` ظهر رسمك بقياس 32 وحدة مكان الاسم، ويظل قارئ الشاشة يقرأ الاسم.
+- أعطِ `fixed` للصفحة التي تتحرك داخل نفسها.
+
+## علامات التبويب والقوائم
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaCollapse
+import io.github.atifdag.turevia.TureviaContextMenu
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaMenuItem
+import io.github.atifdag.turevia.TureviaSplitButton
+import io.github.atifdag.turevia.TureviaTabs
+
+@Composable
+fun Order(texts: ShopTexts, save: () -> Unit, copy: () -> Unit) {
+    val words = Turevia.words
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val more = listOf(TureviaMenuItem(words.copy, TureviaIcon.Copy, onPress = copy))
+    TureviaTabs(texts.basket, listOf(0 to texts.items, 1 to words.details), tab, { tab = it }) {
+        TureviaSplitButton(words.save, more, onClick = save)
+        TureviaContextMenu(more) { Text("A-1042") }
+        TureviaCollapse(texts.tax) { Text("%20") }
+    }
+}
+```
+
+- أعطِ `inner` لمجموعة علامات التبويب الثانية داخل علامة تبويب.
+- تُفتح `TureviaContextMenu` بالضغط المطوّل أو بالنقر الأيمن بالفأرة أو بمفتاح القائمة في لوحة المفاتيح. ويعرض قارئ الشاشة الأعمال نفسها كأعمال العنصر. واجعل الوصول إلى العمل ممكنًا بزر ظاهر أيضًا.
+- يفتح `TureviaMenuButton` القائمة من زر مكتوب، ويفتحها `TureviaIconMenu` من زر برمز.
+
+## تسجيل الدخول والبدء والإعدادات
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.TureviaEntryScreen
+import io.github.atifdag.turevia.TureviaSignIn
+import io.github.atifdag.turevia.TureviaSplash
+import io.github.atifdag.turevia.rememberTureviaForm
+import io.github.atifdag.turevia.signInForm
+
+@Composable
+fun Enter(error: String?, signIn: (email: String, password: String) -> Unit) {
+    val form = rememberTureviaForm(::signInForm)
+    TureviaEntryScreen("Shop") {
+        TureviaSignIn(
+            form,
+            onSignIn = {
+                form.read { signIn(field("email").text, field("password").text) }
+            },
+            error = error,
+        )
+    }
+}
+
+@Composable
+fun Starting(error: String?, retry: () -> Unit) {
+    TureviaSplash("Shop", error = error, onRetry = retry)
+}
+```
+
+- لا يعمل `onSignIn` ما دام أحد الحقول فارغًا. استدعِ `form.finish` عندما يجيب الخادم، ويظل الزر منتظرًا حتى ذلك الحين. ويملأ مدير كلمات المرور في الهاتف المربعات.
+- اكتب في الخطأ جملة لا تكشف هل العنوان مسجل أم لا. أعطِ `others` لطرق الدخول الأخرى، و`onForgot` لكلمة المرور المنسية، و`onSignUp` للتسجيل.
+- يعرض `TureviaSplash` التقدم ما دام لا يوجد خطأ، ويعرض السبب وزر «إعادة المحاولة» عند وجوده.
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaAbout
+import io.github.atifdag.turevia.TureviaLanguageMenu
+import io.github.atifdag.turevia.TureviaSetting
+import io.github.atifdag.turevia.TureviaSettingsCard
+
+@Composable
+fun Settings() {
+    val languages = listOf("tr" to "Türkçe", "en" to "English")
+    TureviaSettingsCard(
+        {
+            TureviaSetting(Turevia.words.language) {
+                TureviaLanguageMenu(languages, short = false) { saveLanguage(it) }
+            }
+        },
+    )
+    TureviaAbout("Shop", copyright = "© 2026 Example", licenses = listOf("Turevia, MIT" to "…"))
+}
+```
+
+- ليُطبَّق الإعداد فور اختياره، ولا تضف زر حفظ. والدالة `saveLanguage` دالتك أنت: تحفظ الاختيار وتعطيه للدالة `Turevia`.
+- يجمع `TureviaLookMenu` المظهر والسمة في قائمة واحدة.
+- يقرأ `TureviaAbout` الإصدار من التطبيق المثبت على الهاتف، وتعطيه أنت النص الكامل للتراخيص.
+
 ## التخطيط
 
 | المكوّن | وظيفته |

@@ -336,6 +336,14 @@ pub fn fill_documents(tree: &PhoneTree, language: &Language, loaded: bool) {
     tree.fill(documents(&language.locale(), loaded));
 }
 
+/// Turevia'nın lisansı.
+/// The license of Turevia.
+#[must_use]
+#[uniffi::export]
+pub fn license_text() -> String {
+    include_str!("../../../../LICENSE-MIT").to_owned()
+}
+
 fn choice(id: &str, name: &str) -> Choice {
     Choice {
         id: id.to_owned(),

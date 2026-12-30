@@ -2,21 +2,11 @@ import XCTest
 
 /// Bildirimlerin ve pencerelerin davranışı, çalışan örnek uygulamada.
 /// How the notices and the windows behave, in the running example app.
-final class FeedbackTests: XCTestCase {
-    private let app = XCUIApplication()
-
+final class FeedbackTests: GalleryCase {
     override func setUp() {
-        continueAfterFailure = false
-        app.launchArguments = ["-AppleLanguages", "(tr)"]
-        app.launch()
-    }
-
-    /// Öğe basılacak yere gelene kadar ekranı kaydırır.
-    /// Scrolls the screen until the element comes to where it can be pressed.
-    private func reach(_ element: XCUIElement) -> XCUIElement {
-        for _ in 0..<12 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(element.exists, element.description)
-        return element
+        super.setUp()
+        open()
+        go("Parçalar", tab: "Geri bildirim")
     }
 
     /// Neyi: hatanın kalması, biten işin çekilmesi. Niçin: okunmamış hata kaybolursa kullanıcı işin
@@ -43,7 +33,7 @@ final class FeedbackTests: XCTestCase {
     /// away. How: it is cancelled first, then deleted and brought back with the button of the notice.
     func testDeletingAsksAndCanBeUndone() {
         let title = app.staticTexts["Ada Brook silinsin mi?"]
-        let delete = reach(app.buttons.matching(identifier: "Sil").element(boundBy: 1))
+        let delete = reach(app.buttons["Sil"].firstMatch)
         delete.tap()
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         app.buttons["Vazgeç"].firstMatch.tap()

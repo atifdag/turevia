@@ -541,6 +541,142 @@ struct Report: View {
 - For a PDF the print window of the phone opens; the user saves or sends the PDF there with the share button.
 - If the records come from the server page by page, get all of them in Rust, give them with `Report::new` and return them with `PhoneReport::new`. For this turn on the `export` feature of the `turevia` dependency.
 
+## App frame
+
+`TureviaApp` builds the top bar and the navigation; you give the places and the pages.
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Shop: View {
+    @Environment(\.turevia) private var turevia
+    @State private var page = "basket"
+    let texts: ShopTexts
+    let signOut: () -> Void
+
+    var body: some View {
+        let words = turevia.words
+        TureviaApp(
+            "Shop",
+            items: [
+                NavItem(id: "basket", label: texts.basket),
+                NavItem(
+                    id: "stock", label: texts.items,
+                    items: [NavItem(id: "report", label: words.details)]),
+            ],
+            current: $page,
+            pinned: [NavItem(id: "settings", label: words.settings)],
+            icon: { $0 == "settings" ? .settings : .folder }
+        ) { place in
+            switch place {
+            case "settings": Settings()
+            default: TureviaPageHeader(texts.basket)
+            }
+        } tools: {
+            TureviaPersonMenu("Ada Brook", items: [TureviaMenuItem(words.signOut, action: signOut)])
+        }
+    }
+}
+```
+
+- Between two and five places without sections stand in the bar at the bottom of the screen. If there is a section, or there are more places, the button in the top bar opens a menu. Pinned places are counted too. On a wide screen such as an iPad the menu is always seen at the start.
+- The opened menu closes when the user presses outside it, swipes it towards its edge or makes the back gesture of the screen reader.
+- When the place changes, the previous page and what was written in it are kept.
+- If you give `logo`, your drawing of 32 units stands in place of the name; the screen reader still reads the name.
+- Give `fixed` for pages that scroll inside themselves.
+
+## Tabs and menus
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Order: View {
+    @Environment(\.turevia) private var turevia
+    @State private var tab = 0
+    let texts: ShopTexts
+    let save: () -> Void
+    let copy: () -> Void
+
+    var body: some View {
+        let words = turevia.words
+        let more = [TureviaMenuItem(words.copy, icon: .copy, action: copy)]
+        let tabs = [(value: 0, name: texts.items), (value: 1, name: words.details)]
+        TureviaTabs(texts.basket, tabs: tabs, selection: $tab) {
+            TureviaSplitButton(words.save, items: more, action: save)
+            TureviaContextMenu(more) { Text("A-1042") }
+            TureviaCollapse(texts.tax) { Text("%20") }
+        }
+    }
+}
+```
+
+- Give `inner` to a second set of tabs inside a tab.
+- The phone itself draws the menus.
+- `TureviaContextMenu` opens on a long press or on a right click with a mouse. The screen reader offers the same actions as the item's own actions. Let the action be reached with a visible button too.
+- `TureviaMenuButton` opens a menu from a button with a text, `TureviaIconMenu` from one with an icon.
+
+## Sign-in, start and settings
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Enter: View {
+    @State private var form = TureviaForm { signInForm(language: $0) }
+    let error: String?
+    let signIn: (_ email: String, _ password: String) -> Void
+
+    var body: some View {
+        TureviaEntryScreen("Shop") {
+            TureviaSignIn(form, error: error, onSignIn: {
+                let (email, password) = form.read {
+                    ($0.field(name: "email").text, $0.field(name: "password").text)
+                }
+                signIn(email, password)
+            })
+        }
+    }
+}
+
+struct Starting: View {
+    let error: String?
+    let retry: () -> Void
+
+    var body: some View {
+        TureviaSplash("Shop", error: error, onRetry: retry)
+    }
+}
+```
+
+- `onSignIn` does not run while a field is empty. Call `form.finish` when the server answers; the button waits until then. The password manager of the phone fills the boxes.
+- In the error, write a sentence that does not reveal whether the address is known. Give `others` for other ways to sign in, `onForgot` for a forgotten password and `onSignUp` for signing up.
+- `TureviaSplash` shows the progress while there is no error, and the reason with a “Try again” button if there is one.
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Settings: View {
+    @Environment(\.turevia) private var turevia
+
+    var body: some View {
+        let languages = [(value: "tr", name: "Türkçe"), (value: "en", name: "English")]
+        TureviaSettingsCard {
+            TureviaSetting(turevia.words.language) {
+                TureviaLanguageMenu(languages, short: false) { saveLanguage($0) }
+            }
+        }
+        TureviaAbout("Shop", copyright: "© 2026 Example", licenses: [(title: "Turevia, MIT", text: "…")])
+    }
+}
+```
+
+- Let a setting apply as soon as it is chosen; do not add a Save button. `saveLanguage` is your own function: it keeps the choice and gives it to `TureviaRoot`.
+- `TureviaLookMenu` gathers the look and the theme in one menu.
+- `TureviaAbout` reads the version from the app installed on the phone; you give the full text of the licenses.
+
 ## Layout
 
 | Component | Purpose |

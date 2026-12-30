@@ -4,7 +4,7 @@
 use iced::widget::{container, space, svg};
 use iced::{Border, Element, Length, Padding, gradient};
 use turevia_messages::Words;
-use turevia_theme::{BAR_GLOW, BAR_TINT, Color, Icon, size};
+use turevia_theme::{BAR_TINT, Color, Icon, size};
 
 use crate::app_layout::BAR;
 use crate::ui::{Ui, paint};
@@ -151,13 +151,11 @@ impl<'a, Message: Clone + 'a> Bar<'a, Message> {
                 ..Padding::ZERO
             })
             .style(move |_| {
-                let own = if look { bar.dark } else { bar.light };
-                let lit = own.start.mix(own.middle, 0.5).mix(bar.glow, BAR_GLOW);
-                let ground = gradient::Linear::new(iced::Degrees(106.0))
-                    .add_stop(0.0, paint(own.start))
-                    .add_stop(0.28, paint(lit))
-                    .add_stop(0.58, paint(own.middle))
-                    .add_stop(1.0, paint(own.end));
+                let ground = gradient::Linear::new(iced::Degrees(106.0));
+                let stops = bar.stops(look).into_iter();
+                let ground = stops.fold(ground, |ground, (at, color)| {
+                    ground.add_stop(at, paint(color))
+                });
                 container::Style {
                     text_color: Some(iced::Color::WHITE),
                     background: Some(ground.into()),

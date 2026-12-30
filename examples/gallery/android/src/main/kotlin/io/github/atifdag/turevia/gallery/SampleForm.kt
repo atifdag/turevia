@@ -49,7 +49,6 @@ internal fun SampleForm(texts: GalleryTexts) = TureviaCard {
         }
     }
 
-    Heading(texts.form)
     TureviaFormView(
         form,
         onFiles = { files -> for ((id) in files) imitate(id, Sending.Failed) },

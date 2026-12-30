@@ -541,6 +541,142 @@ struct Report: View {
 - PDF için telefonun yazdırma penceresi açılır; kullanıcı orada paylaş düğmesiyle PDF'i kaydeder veya gönderir.
 - Kayıtlar sunucudan sayfa sayfa geliyorsa hepsini Rust'ta getirip `Report::new` ile verin ve `PhoneReport::new` ile döndürün. Bunun için `turevia` bağımlılığında `export` özelliğini açın.
 
+## Uygulama çerçevesi
+
+`TureviaApp` üst çubuğu ve gezinmeyi kurar; siz yerleri ve sayfaları verirsiniz.
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Shop: View {
+    @Environment(\.turevia) private var turevia
+    @State private var page = "basket"
+    let texts: ShopTexts
+    let signOut: () -> Void
+
+    var body: some View {
+        let words = turevia.words
+        TureviaApp(
+            "Shop",
+            items: [
+                NavItem(id: "basket", label: texts.basket),
+                NavItem(
+                    id: "stock", label: texts.items,
+                    items: [NavItem(id: "report", label: words.details)]),
+            ],
+            current: $page,
+            pinned: [NavItem(id: "settings", label: words.settings)],
+            icon: { $0 == "settings" ? .settings : .folder }
+        ) { place in
+            switch place {
+            case "settings": Settings()
+            default: TureviaPageHeader(texts.basket)
+            }
+        } tools: {
+            TureviaPersonMenu("Ada Brook", items: [TureviaMenuItem(words.signOut, action: signOut)])
+        }
+    }
+}
+```
+
+- Bölümsüz iki ile beş yer ekranın altındaki çubukta durur. Bölüm varsa veya yer daha çoksa üst çubuktaki düğme menüyü açar. Sabit yerler de sayılır. iPad gibi geniş ekranda menü başta hep görünür.
+- Açılan menü, dışına basınca, kenarına doğru kaydırınca veya ekran okuyucunun geri hareketiyle kapanır.
+- Yer değişince önceki sayfa ve içinde yazılanlar korunur.
+- `logo` verirseniz adın yerine 32 birimlik çiziminiz durur; ekran okuyucu yine adı okur.
+- Kendi içinde kayan sayfalar için `fixed` verin.
+
+## Sekmeler ve menüler
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Order: View {
+    @Environment(\.turevia) private var turevia
+    @State private var tab = 0
+    let texts: ShopTexts
+    let save: () -> Void
+    let copy: () -> Void
+
+    var body: some View {
+        let words = turevia.words
+        let more = [TureviaMenuItem(words.copy, icon: .copy, action: copy)]
+        let tabs = [(value: 0, name: texts.items), (value: 1, name: words.details)]
+        TureviaTabs(texts.basket, tabs: tabs, selection: $tab) {
+            TureviaSplitButton(words.save, items: more, action: save)
+            TureviaContextMenu(more) { Text("A-1042") }
+            TureviaCollapse(texts.tax) { Text("%20") }
+        }
+    }
+}
+```
+
+- Sekme içindeki ikinci sekme takımına `inner` verin.
+- Menüleri telefonun kendisi çizer.
+- `TureviaContextMenu` basılı tutunca veya fareyle sağ tıklayınca açılır. Ekran okuyucu aynı işleri öğenin kendi işleri olarak sunar. Oradaki işe görünen bir düğmeyle de ulaşılsın.
+- `TureviaMenuButton` yazılı, `TureviaIconMenu` simgeli düğmeden menü açar.
+
+## Giriş, açılış ve ayarlar
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Enter: View {
+    @State private var form = TureviaForm { signInForm(language: $0) }
+    let error: String?
+    let signIn: (_ email: String, _ password: String) -> Void
+
+    var body: some View {
+        TureviaEntryScreen("Shop") {
+            TureviaSignIn(form, error: error, onSignIn: {
+                let (email, password) = form.read {
+                    ($0.field(name: "email").text, $0.field(name: "password").text)
+                }
+                signIn(email, password)
+            })
+        }
+    }
+}
+
+struct Starting: View {
+    let error: String?
+    let retry: () -> Void
+
+    var body: some View {
+        TureviaSplash("Shop", error: error, onRetry: retry)
+    }
+}
+```
+
+- Boş alan varken `onSignIn` çalışmaz. Sunucu yanıt verince `form.finish` çağırın; o ana kadar düğme bekler. Kutuları telefonun parola yöneticisi doldurur.
+- Hatada adresin kayıtlı olup olmadığını belli etmeyen bir cümle yazın. Başka giriş yolları için `others`, unutulan parola için `onForgot`, kayıt için `onSignUp` verin.
+- `TureviaSplash` hata yokken ilerlemeyi, hata varken nedeni ve “Yeniden dene” düğmesini gösterir.
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Settings: View {
+    @Environment(\.turevia) private var turevia
+
+    var body: some View {
+        let languages = [(value: "tr", name: "Türkçe"), (value: "en", name: "English")]
+        TureviaSettingsCard {
+            TureviaSetting(turevia.words.language) {
+                TureviaLanguageMenu(languages, short: false) { saveLanguage($0) }
+            }
+        }
+        TureviaAbout("Shop", copyright: "© 2026 Example", licenses: [(title: "Turevia, MIT", text: "…")])
+    }
+}
+```
+
+- Ayar seçilir seçilmez uygulansın; ayrıca Kaydet düğmesi koymayın. `saveLanguage` sizin işlevinizdir: seçimi saklar ve `TureviaRoot` parçasına verir.
+- `TureviaLookMenu` görünüm ve temayı tek menüde toplar.
+- `TureviaAbout` sürümü telefondaki kurulu uygulamadan okur; lisansların tam metnini siz verirsiniz.
+
 ## Yerleşim
 
 | Parça | Görevi |

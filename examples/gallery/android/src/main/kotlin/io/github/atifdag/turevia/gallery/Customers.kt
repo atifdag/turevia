@@ -37,7 +37,6 @@ internal fun Customers(texts: GalleryTexts) {
     // The short name of a new customer is empty.
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
-    Heading(texts.customers)
     TureviaFilterBar(table)
     TureviaTableView(
         texts.customers,

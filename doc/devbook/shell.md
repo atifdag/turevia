@@ -67,6 +67,15 @@ let rows = navigation.rows(&items);
 - Sayfanın üstünde bir pencere açıkken de uygulama taşınır ve boyutlanır.
 - Kapatma düğmesi uygulamaya sorar; kaydedilmemiş iş varsa kararı uygulama verir.
 
+## Telefon
+
+- İki ile beş arası yer, bölüm yoksa, ekranın altındaki çubukta durur ve menü düğmesi çıkmaz. Daha çok yer veya bölüm varsa menü, üst çubuktaki düğmeyle yandan açılır. Ayarlar gibi sabit yerler de sayılır.
+- Eni 840 birimi bulan ekranda menü başta hep durur; alt çubuk ve menü düğmesi çıkmaz.
+- Android'in geri hareketi önce açık menüyü kapatır, sonra ilk yere döner, oradan uygulamadan çıkar.
+- Açılan menü odağı alır, arama kutusu almaz; klavye kendiliğinden açılmaz. Menü dışına basınca ve kenarına doğru kaydırınca da kapanır.
+- Yer değişince önceki sayfanın kaydırılan yeri ve içinde yazılanlar korunur.
+- Sağ tık menüsü basılı tutunca açılır; ekran okuyucu aynı işleri öğenin kendi işleri olarak sunar.
+
 ## Bildirimlerin sırası
 
 `NoticeQueue` görünen ve bekleyen bildirimleri tutar. Sayısı, süresi ve kapanma kuralı [bildirim parçasındadır](components.md#geri-bildirim).

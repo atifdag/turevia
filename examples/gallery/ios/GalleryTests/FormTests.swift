@@ -2,27 +2,11 @@ import XCTest
 
 /// Formun dokunma ve klavyeyle davranışı, çalışan örnek uygulamada.
 /// How the form behaves with touch and a keyboard, in the running example app.
-final class FormTests: XCTestCase {
-    private let app = XCUIApplication()
-
+final class FormTests: GalleryCase {
     override func setUp() {
-        continueAfterFailure = false
-        app.launchArguments = ["-AppleLanguages", "(tr)"]
-        app.launch()
-    }
-
-    /// Öğe basılacak yere gelene kadar ekranı kaydırır.
-    /// Scrolls the screen until the element comes to where it can be pressed.
-    private func reach(_ element: XCUIElement) -> XCUIElement {
-        for _ in 0..<12 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(element.exists, element.description)
-        return element
-    }
-
-    private func type(_ text: String, into label: String, secret: Bool = false) {
-        let box = reach((secret ? app.secureTextFields : app.textFields)[label])
-        box.tap()
-        box.typeText(text)
+        super.setUp()
+        open()
+        go("Form")
     }
 
     private func next() { reach(app.buttons["İleri"]).tap() }
@@ -82,7 +66,7 @@ final class FormTests: XCTestCase {
         app.buttons["Tamam"].tap()
         let meeting = app.textFields.matching(NSPredicate(format: "label BEGINSWITH 'Görüşme'")).firstMatch
         XCTAssertFalse((meeting.value as? String ?? "").isEmpty)
-        for _ in 0..<12 where !app.buttons["English"].isHittable { app.swipeDown(velocity: .fast) }
+        app.buttons["Dil: Türkçe"].tap()
         app.buttons["English"].tap()
         XCTAssertTrue(reach(app.buttons["Back"]).exists)
     }

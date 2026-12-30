@@ -611,6 +611,142 @@ struct Report: View {
 - لملف PDF تُفتح نافذة الطباعة في الهاتف، ويحفظ المستخدم ملف PDF أو يرسله منها بزر المشاركة.
 - إذا كانت السجلات تأتي من الخادم صفحة بعد صفحة فاجلبها كلها في Rust وأعطها بواسطة `Report::new` وأعدها بواسطة `PhoneReport::new`. ولهذا فعّل خاصية `export` في اعتمادية `turevia`.
 
+## إطار التطبيق
+
+ينشئ `TureviaApp` الشريط العلوي والتنقل، وتعطيه أنت الأماكن والصفحات.
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Shop: View {
+    @Environment(\.turevia) private var turevia
+    @State private var page = "basket"
+    let texts: ShopTexts
+    let signOut: () -> Void
+
+    var body: some View {
+        let words = turevia.words
+        TureviaApp(
+            "Shop",
+            items: [
+                NavItem(id: "basket", label: texts.basket),
+                NavItem(
+                    id: "stock", label: texts.items,
+                    items: [NavItem(id: "report", label: words.details)]),
+            ],
+            current: $page,
+            pinned: [NavItem(id: "settings", label: words.settings)],
+            icon: { $0 == "settings" ? .settings : .folder }
+        ) { place in
+            switch place {
+            case "settings": Settings()
+            default: TureviaPageHeader(texts.basket)
+            }
+        } tools: {
+            TureviaPersonMenu("Ada Brook", items: [TureviaMenuItem(words.signOut, action: signOut)])
+        }
+    }
+}
+```
+
+- إذا كان عدد الأماكن من اثنين إلى خمسة بلا أقسام فإنها تظهر في الشريط أسفل الشاشة. وإذا وُجد قسم أو زاد العدد فتح الزر في الشريط العلوي القائمة. وتُحسب الأماكن المثبتة أيضًا. وعلى الشاشة العريضة مثل iPad تظهر القائمة دائمًا في البداية.
+- تُغلق القائمة المفتوحة بالضغط خارجها، أو بسحبها نحو حافتها، أو بإيماءة الرجوع في قارئ الشاشة.
+- عند تغيير المكان تبقى الصفحة السابقة وما كُتب فيها.
+- إذا أعطيت `logo` ظهر رسمك بقياس 32 وحدة مكان الاسم، ويظل قارئ الشاشة يقرأ الاسم.
+- أعطِ `fixed` للصفحات التي تتحرك داخل نفسها.
+
+## علامات التبويب والقوائم
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Order: View {
+    @Environment(\.turevia) private var turevia
+    @State private var tab = 0
+    let texts: ShopTexts
+    let save: () -> Void
+    let copy: () -> Void
+
+    var body: some View {
+        let words = turevia.words
+        let more = [TureviaMenuItem(words.copy, icon: .copy, action: copy)]
+        let tabs = [(value: 0, name: texts.items), (value: 1, name: words.details)]
+        TureviaTabs(texts.basket, tabs: tabs, selection: $tab) {
+            TureviaSplitButton(words.save, items: more, action: save)
+            TureviaContextMenu(more) { Text("A-1042") }
+            TureviaCollapse(texts.tax) { Text("%20") }
+        }
+    }
+}
+```
+
+- أعطِ `inner` لمجموعة علامات التبويب الثانية داخل علامة تبويب.
+- الهاتف نفسه هو الذي يرسم القوائم.
+- تُفتح `TureviaContextMenu` بالضغط المطوّل أو بالنقر الأيمن بالفأرة. ويعرض قارئ الشاشة الأعمال نفسها كأعمال العنصر. واجعل الوصول إلى العمل ممكنًا بزر ظاهر أيضًا.
+- يفتح `TureviaMenuButton` القائمة من زر مكتوب، ويفتحها `TureviaIconMenu` من زر برمز.
+
+## تسجيل الدخول والبدء والإعدادات
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Enter: View {
+    @State private var form = TureviaForm { signInForm(language: $0) }
+    let error: String?
+    let signIn: (_ email: String, _ password: String) -> Void
+
+    var body: some View {
+        TureviaEntryScreen("Shop") {
+            TureviaSignIn(form, error: error, onSignIn: {
+                let (email, password) = form.read {
+                    ($0.field(name: "email").text, $0.field(name: "password").text)
+                }
+                signIn(email, password)
+            })
+        }
+    }
+}
+
+struct Starting: View {
+    let error: String?
+    let retry: () -> Void
+
+    var body: some View {
+        TureviaSplash("Shop", error: error, onRetry: retry)
+    }
+}
+```
+
+- لا يعمل `onSignIn` ما دام أحد الحقول فارغًا. استدعِ `form.finish` عندما يجيب الخادم، ويظل الزر منتظرًا حتى ذلك الحين. ويملأ مدير كلمات المرور في الهاتف المربعات.
+- اكتب في الخطأ جملة لا تكشف هل العنوان مسجل أم لا. أعطِ `others` لطرق الدخول الأخرى، و`onForgot` لكلمة المرور المنسية، و`onSignUp` للتسجيل.
+- يعرض `TureviaSplash` التقدم ما دام لا يوجد خطأ، ويعرض السبب وزر «إعادة المحاولة» عند وجوده.
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Settings: View {
+    @Environment(\.turevia) private var turevia
+
+    var body: some View {
+        let languages = [(value: "tr", name: "Türkçe"), (value: "en", name: "English")]
+        TureviaSettingsCard {
+            TureviaSetting(turevia.words.language) {
+                TureviaLanguageMenu(languages, short: false) { saveLanguage($0) }
+            }
+        }
+        TureviaAbout("Shop", copyright: "© 2026 Example", licenses: [(title: "Turevia, MIT", text: "…")])
+    }
+}
+```
+
+- ليُطبَّق الإعداد فور اختياره، ولا تضف زر حفظ. والدالة `saveLanguage` دالتك أنت: تحفظ الاختيار وتعطيه إلى `TureviaRoot`.
+- يجمع `TureviaLookMenu` المظهر والسمة في قائمة واحدة.
+- يقرأ `TureviaAbout` الإصدار من التطبيق المثبت على الهاتف، وتعطيه أنت النص الكامل للتراخيص.
+
 ## التخطيط
 
 | المكوّن | وظيفته |

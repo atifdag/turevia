@@ -620,6 +620,161 @@ fun Report(texts: ShopTexts) {
 - PDF için telefonun yazdırma penceresi açılır; kullanıcı orada “PDF olarak kaydet” seçer.
 - Kayıtlar sunucudan sayfa sayfa geliyorsa hepsini Rust'ta getirip `Report::new` ile verin ve `PhoneReport::new` ile döndürün. Bunun için `turevia` bağımlılığında `export` özelliğini açın.
 
+## Uygulama çerçevesi
+
+`TureviaApp` üst çubuğu ve gezinmeyi kurar; siz yerleri ve sayfayı verirsiniz.
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.NavItem
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaApp
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaMenuItem
+import io.github.atifdag.turevia.TureviaPageHeader
+import io.github.atifdag.turevia.TureviaPersonMenu
+
+@Composable
+fun Shop(texts: ShopTexts, signOut: () -> Unit) {
+    val words = Turevia.words
+    var page by rememberSaveable { mutableStateOf("basket") }
+    TureviaApp(
+        "Shop",
+        items = listOf(
+            NavItem("basket", texts.basket),
+            NavItem("stock", texts.items, listOf(NavItem("report", words.details))),
+        ),
+        current = page,
+        icon = { if (it == "settings") TureviaIcon.Settings else TureviaIcon.Folder },
+        onGo = { page = it },
+        pinned = listOf(NavItem("settings", words.settings)),
+        tools = {
+            TureviaPersonMenu(
+                "Ada Brook",
+                listOf(TureviaMenuItem(words.signOut, onPress = signOut)),
+            )
+        },
+    ) {
+        when (page) {
+            "settings" -> Settings()
+            else -> TureviaPageHeader(texts.basket)
+        }
+    }
+}
+```
+
+- Bölümsüz iki ile beş yer ekranın altındaki çubukta durur. Bölüm varsa veya yer daha çoksa üst çubuktaki düğme menüyü açar. Sabit yerler de sayılır. Tablet gibi geniş ekranda menü başta hep görünür.
+- Geri hareketi önce açık menüyü kapatır, sonra ilk yere döner, oradan uygulamadan çıkar.
+- Yer değişince önceki sayfanın kaydırılan yeri ve `rememberSaveable` ile tutulanlar korunur.
+- `logo` verirseniz adın yerine 32 birimlik çiziminiz durur; ekran okuyucu yine adı okur.
+- Kendi içinde kayan bir sayfa için `fixed` verin.
+
+## Sekmeler ve menüler
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaCollapse
+import io.github.atifdag.turevia.TureviaContextMenu
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaMenuItem
+import io.github.atifdag.turevia.TureviaSplitButton
+import io.github.atifdag.turevia.TureviaTabs
+
+@Composable
+fun Order(texts: ShopTexts, save: () -> Unit, copy: () -> Unit) {
+    val words = Turevia.words
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val more = listOf(TureviaMenuItem(words.copy, TureviaIcon.Copy, onPress = copy))
+    TureviaTabs(texts.basket, listOf(0 to texts.items, 1 to words.details), tab, { tab = it }) {
+        TureviaSplitButton(words.save, more, onClick = save)
+        TureviaContextMenu(more) { Text("A-1042") }
+        TureviaCollapse(texts.tax) { Text("%20") }
+    }
+}
+```
+
+- Sekme içindeki ikinci sekme takımına `inner` verin.
+- `TureviaContextMenu` basılı tutunca, fareyle sağ tıklayınca veya klavyenin menü tuşuyla açılır. Ekran okuyucu aynı işleri öğenin kendi işleri olarak sunar. Oradaki işe görünen bir düğmeyle de ulaşılsın.
+- `TureviaMenuButton` yazılı, `TureviaIconMenu` simgeli düğmeden menü açar.
+
+## Giriş, açılış ve ayarlar
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.TureviaEntryScreen
+import io.github.atifdag.turevia.TureviaSignIn
+import io.github.atifdag.turevia.TureviaSplash
+import io.github.atifdag.turevia.rememberTureviaForm
+import io.github.atifdag.turevia.signInForm
+
+@Composable
+fun Enter(error: String?, signIn: (email: String, password: String) -> Unit) {
+    val form = rememberTureviaForm(::signInForm)
+    TureviaEntryScreen("Shop") {
+        TureviaSignIn(
+            form,
+            onSignIn = {
+                form.read { signIn(field("email").text, field("password").text) }
+            },
+            error = error,
+        )
+    }
+}
+
+@Composable
+fun Starting(error: String?, retry: () -> Unit) {
+    TureviaSplash("Shop", error = error, onRetry = retry)
+}
+```
+
+- Boş alan varken `onSignIn` çalışmaz. Sunucu yanıt verince `form.finish` çağırın; o ana kadar düğme bekler. Kutuları telefonun parola yöneticisi doldurur.
+- Hatada adresin kayıtlı olup olmadığını belli etmeyen bir cümle yazın. Başka giriş yolları için `others`, unutulan parola için `onForgot`, kayıt için `onSignUp` verin.
+- `TureviaSplash` hata yokken ilerlemeyi, hata varken nedeni ve “Yeniden dene” düğmesini gösterir.
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaAbout
+import io.github.atifdag.turevia.TureviaLanguageMenu
+import io.github.atifdag.turevia.TureviaSetting
+import io.github.atifdag.turevia.TureviaSettingsCard
+
+@Composable
+fun Settings() {
+    val languages = listOf("tr" to "Türkçe", "en" to "English")
+    TureviaSettingsCard(
+        {
+            TureviaSetting(Turevia.words.language) {
+                TureviaLanguageMenu(languages, short = false) { saveLanguage(it) }
+            }
+        },
+    )
+    TureviaAbout("Shop", copyright = "© 2026 Example", licenses = listOf("Turevia, MIT" to "…"))
+}
+```
+
+- Ayar seçilir seçilmez uygulansın; ayrıca Kaydet düğmesi koymayın. `saveLanguage` sizin işlevinizdir: seçimi saklar ve `Turevia` işlevine verir.
+- `TureviaLookMenu` görünüm ve temayı tek menüde toplar.
+- `TureviaAbout` sürümü telefondaki kurulu uygulamadan okur; lisansların tam metnini siz verirsiniz.
+
 ## Yerleşim
 
 | Parça | Görevi |

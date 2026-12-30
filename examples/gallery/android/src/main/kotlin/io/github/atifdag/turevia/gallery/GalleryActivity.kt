@@ -5,22 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,18 +22,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import io.github.atifdag.turevia.NavItem
 import io.github.atifdag.turevia.TextValue
 import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaApp
 import io.github.atifdag.turevia.TureviaButton
 import io.github.atifdag.turevia.TureviaButtonKind
-import io.github.atifdag.turevia.TureviaCard
 import io.github.atifdag.turevia.TureviaIcon
 import io.github.atifdag.turevia.TureviaIconButton
 import io.github.atifdag.turevia.TureviaLook
-import io.github.atifdag.turevia.TureviaScroll
-import io.github.atifdag.turevia.TureviaSegments
+import io.github.atifdag.turevia.TureviaMenuItem
+import io.github.atifdag.turevia.TureviaPageHeader
+import io.github.atifdag.turevia.TureviaPersonMenu
 import io.github.atifdag.turevia.TureviaSeparator
 import io.github.atifdag.turevia.TureviaSize
+import io.github.atifdag.turevia.TureviaTabs
 import io.github.atifdag.turevia.TureviaTheme
 import io.github.atifdag.turevia.chooseLanguage
 import io.github.atifdag.turevia.fillText
@@ -53,6 +49,18 @@ class GalleryActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Kullanıcının seçtikleri ve bulunduğu sayfa.
+ * What the user has chosen and the page they are on.
+ */
+internal class Choices(
+    val theme: TureviaTheme,
+    val look: TureviaLook,
+    val onLanguage: (String) -> Unit,
+    val onTheme: (TureviaTheme) -> Unit,
+    val onLook: (TureviaLook) -> Unit,
+)
+
 @Composable
 private fun Gallery() {
     // Kullanıcı seçene kadar telefonun dili kullanılır.
@@ -60,44 +68,104 @@ private fun Gallery() {
     var language by rememberSaveable { mutableStateOf<String?>(null) }
     var theme by rememberSaveable { mutableStateOf(TureviaTheme.Turevia) }
     var look by rememberSaveable { mutableStateOf(TureviaLook.System) }
+    var page by rememberSaveable { mutableStateOf("overview") }
+    val choices = Choices(theme, look, { language = it }, { theme = it }, { look = it })
 
     Turevia(theme, look, language?.let { chooseLanguage(it) }) {
         val texts = galleryTexts()
-        TureviaScroll(
-            texts.title,
-            Modifier
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-                .imePadding()
-                .padding(horizontal = TureviaSize.gap * 2),
-            spacing = TureviaSize.gap * 2,
-        ) {
-            Heading(texts.title, large = true)
-            val now = Turevia.language
-            val words = Turevia.words
-            TureviaCard(spacing = TureviaSize.gap * 2) {
-                TureviaSegments(words.language, languageChoices().named(), now.id) { language = it }
-                TureviaSegments(words.theme, themeChoices(now).named(), theme.id) { id ->
-                    theme = TureviaTheme.entries.first { it.id == id }
-                }
-                TureviaSegments(words.look, lookChoices(now).named(), look.id) { id ->
-                    look = TureviaLook.entries.first { it.id == id }
-                }
-            }
-            Buttons(texts)
-            TureviaCard {
-                Heading(texts.icons)
-                Wrap { for (icon in TureviaIcon.entries) TureviaIcon(icon) }
-            }
-            SampleForm(texts)
-            Feedback(texts)
-            Charts()
-            Customers(texts)
-            Prices(texts)
-            Documents(texts)
-            People(texts)
-            Spacer(Modifier.navigationBarsPadding())
+        when (page) {
+            "sign-in" -> SignIn(texts, choices) { page = "overview" }
+            "splash" -> Splash(texts) { page = "overview" }
+            else -> Framed(texts, choices, page) { page = it }
         }
     }
+}
+
+@Composable
+private fun Framed(texts: GalleryTexts, choices: Choices, page: String, go: (String) -> Unit) {
+    val words = Turevia.words
+    val items = listOf(
+        NavItem("overview", texts.board),
+        NavItem(
+            "components",
+            texts.components,
+            listOf(
+                NavItem("parts", texts.parts),
+                NavItem("form", texts.form),
+                NavItem("data", texts.data),
+                NavItem("frame", texts.frame),
+            ),
+        ),
+        NavItem(
+            "screens",
+            texts.screens,
+            listOf(NavItem("sign-in", words.signIn), NavItem("splash", texts.splash)),
+        ),
+    )
+    val settings = NavItem("settings", words.settings)
+    val icon = { id: String ->
+        when (id) {
+            "components" -> TureviaIcon.Columns
+            "screens" -> TureviaIcon.File
+            "settings" -> TureviaIcon.Settings
+            else -> TureviaIcon.Home
+        }
+    }
+    TureviaApp(
+        texts.title,
+        items,
+        page,
+        icon,
+        go,
+        pinned = listOf(settings),
+        logo = { Logo() },
+        tools = {
+            ChoiceMenus(choices)
+            TureviaPersonMenu(
+                "Ada Brook",
+                listOf(
+                    TureviaMenuItem(words.settings, TureviaIcon.Settings) { go("settings") },
+                    TureviaMenuItem(words.signOut, separated = true) { go("sign-in") },
+                ),
+            )
+        },
+    ) {
+        val names = (items.flatMap { listOf(it) + it.items } + settings).associate { it.id to it.label }
+        TureviaPageHeader(names.getValue(page))
+        when (page) {
+            "parts" -> Tabbed(texts.parts, texts.buttons, texts.feedback, texts.icons, texts.people) { tab ->
+                when (tab) {
+                    0 -> Buttons(texts)
+                    1 -> Feedback(texts)
+                    2 -> Wrap { for (one in TureviaIcon.entries) TureviaIcon(one) }
+                    else -> People(texts)
+                }
+            }
+            "form" -> SampleForm(texts)
+            "data" -> Tabbed(texts.data, texts.customers, texts.prices, texts.documents) { tab ->
+                when (tab) {
+                    0 -> Customers(texts)
+                    1 -> Prices(texts)
+                    else -> Documents(texts)
+                }
+            }
+            "frame" -> Menus(texts)
+            "settings" -> Tabbed(words.settings, words.general, words.about) { tab ->
+                if (tab == 0) Settings(texts, choices) else About(texts)
+            }
+            else -> Charts()
+        }
+    }
+}
+
+/**
+ * Sayfayı bölümlere ayırır; açık sekme, sayfadan çıkıp dönünce de aynıdır.
+ * Divides the page into sections; the open tab stays the same after leaving the page and coming back.
+ */
+@Composable
+private fun Tabbed(label: String, vararg names: String, content: @Composable (Int) -> Unit) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    TureviaTabs(label, names.mapIndexed { at, name -> at to name }, tab, { tab = it }) { content(tab) }
 }
 
 @Composable
@@ -106,8 +174,7 @@ private fun Buttons(texts: GalleryTexts) {
     var busy by remember { mutableStateOf(false) }
     var count by rememberSaveable { mutableStateOf(0L) }
     val press = { count++; Unit }
-    TureviaCard {
-        Heading(texts.buttons)
+    Column(verticalArrangement = Arrangement.spacedBy(TureviaSize.gap)) {
         Wrap {
             TureviaButton(
                 words.save,
@@ -138,8 +205,7 @@ private fun Buttons(texts: GalleryTexts) {
 }
 
 @Composable
-private fun People(texts: GalleryTexts) = TureviaCard {
-    Heading(texts.people)
+private fun People(texts: GalleryTexts) = Column(verticalArrangement = Arrangement.spacedBy(TureviaSize.gap)) {
     for (person in people(Turevia.language)) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             Text(person.name, Modifier.weight(1f))

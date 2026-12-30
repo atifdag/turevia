@@ -137,6 +137,7 @@ impl Phone {
             )?;
         }
         self.fonts(&out.join("assets").join("fonts"))?;
+        self.scenes(&out.join("assets").join("scenes"))?;
         for abi in abis {
             android::library(&self.package, abi, &target, &out.join("jniLibs"))?;
         }
@@ -164,6 +165,21 @@ impl Phone {
         .map_err(|error| format!("telefonun kodu üretilemedi: {error:#}"))
     }
 
+    /// Menünün altında duran manzaralar, telefonun okuduğu resim biçiminde.
+    /// The scenes at the bottom of the menu, in the picture format that phones read.
+    fn scenes(&self, folder: &Path) -> Result {
+        // Swift paketi, içi boş olsa da klasörü bekler.
+        // The Swift package expects the folder even if it is empty.
+        std::fs::create_dir_all(folder)
+            .map_err(|error| format!("{} açılamadı: {error}", folder.display()))?;
+        for theme in &self.themes {
+            let Some(scene) = theme.scene else { continue };
+            let picture = picture(scene).map_err(|error| format!("{}: {error}", theme.id))?;
+            write(&folder.join(format!("{}.png", theme.id)), &picture)?;
+        }
+        Ok(())
+    }
+
     /// Temaların hazır yazı tipleri. Uygulamanın kendi yazı tipini uygulama ekler.
     /// The ready fonts of the themes. The app adds its own font itself.
     fn fonts(&self, folder: &Path) -> Result {
@@ -181,6 +197,22 @@ impl Phone {
         }
         Ok(())
     }
+}
+
+/// Çizimi, en keskin telefon ekranına yetecek boyda resme çevirir.
+/// Turns the drawing into a picture large enough for the sharpest phone screen.
+fn picture(svg: &str) -> Result<Vec<u8>> {
+    const SCALE: f32 = 3.0;
+    let tree = resvg::usvg::Tree::from_str(svg, &resvg::usvg::Options::default())
+        .map_err(|error| format!("çizim okunamadı: {error}"))?;
+    let size = tree.size().to_int_size().scale_by(SCALE);
+    let size = size.ok_or("çizimin boyu yok")?;
+    let mut picture = resvg::tiny_skia::Pixmap::new(size.width(), size.height())
+        .ok_or("çizimin boyu telefona sığmıyor")?;
+    let scale = resvg::tiny_skia::Transform::from_scale(SCALE, SCALE);
+    resvg::render(&tree, scale, &mut picture.as_mut());
+    let failed = |error| format!("resim yazılamadı: {error}");
+    picture.encode_png().map_err(failed)
 }
 
 fn source(folder: &Path, package: &str, name: &str) -> PathBuf {

@@ -2,21 +2,10 @@ import XCTest
 
 /// Grafiğin ve özet kartının okunması, çalışan örnek uygulamada.
 /// How the chart and the summary card are read, in the running example app.
-final class ChartTests: XCTestCase {
-    private let app = XCUIApplication()
-
+final class ChartTests: GalleryCase {
     override func setUp() {
-        continueAfterFailure = false
-        app.launchArguments = ["-AppleLanguages", "(tr)"]
-        app.launch()
-    }
-
-    /// Öğe basılacak yere gelene kadar ekranı kaydırır.
-    /// Scrolls the screen until the element comes to where it can be pressed.
-    private func reach(_ element: XCUIElement) -> XCUIElement {
-        for _ in 0..<24 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(element.exists, element.description)
-        return element
+        super.setUp()
+        open()
     }
 
     /// Neyi: dokunulan yerin değerlerinin okunması. Niçin: çizim ile dokunma yeri kayarsa yanlış

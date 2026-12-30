@@ -29,7 +29,6 @@ internal fun Prices(texts: GalleryTexts) {
             notices.show(texts.noticeSaved)
         }
     }
-    Heading(texts.prices)
     TureviaSheetView(
         texts.prices,
         sheet,

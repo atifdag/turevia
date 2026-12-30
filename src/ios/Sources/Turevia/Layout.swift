@@ -15,13 +15,18 @@ public struct TureviaSymbol: View {
     }
 
     public var body: some View {
-        Image(icon.rawValue, bundle: .module)
-            .renderingMode(.template)
+        Self.image(icon)
             .resizable()
             .frame(width: size, height: size)
             .flipsForRightToLeftLayoutDirection(icon.turns)
             .accessibilityLabel(label ?? "")
             .accessibilityHidden(label == nil)
+    }
+
+    /// Simgenin resmi; telefonun kendi menüleri yalnız resim gösterir.
+    /// The picture of the icon; the phone's own menus show only pictures.
+    static func image(_ icon: TureviaIcon) -> Image {
+        Image(icon.rawValue, bundle: .module).renderingMode(.template)
     }
 }
 

@@ -176,6 +176,23 @@ pub struct BarColors {
     pub end: Color,
 }
 
+impl Bar {
+    /// Çubuktaki renklerin yerleri: 0 çubuğun başı, 1 sonu. Hafif ışık adın yanına düşer.
+    /// The places of the colors in the bar: 0 is the start of the bar, 1 the end. The faint light
+    /// falls beside the name.
+    #[must_use]
+    pub fn stops(&self, dark: bool) -> [(f32, Color); 4] {
+        let own = if dark { self.dark } else { self.light };
+        let lit = own.start.mix(own.middle, 0.5).mix(self.glow, BAR_GLOW);
+        [
+            (0.0, own.start),
+            (0.28, lit),
+            (0.58, own.middle),
+            (1.0, own.end),
+        ]
+    }
+}
+
 impl Theme {
     /// Kaydırma çubuğunun rengi: ana renge çalan zemin.
     /// The color of the scroll bar: a ground close to the accent color.

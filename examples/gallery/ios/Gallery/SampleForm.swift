@@ -11,7 +11,6 @@ struct SampleForm: View {
 
     var body: some View {
         TureviaCard {
-            Heading(texts.form)
             TureviaFormView(
                 form,
                 onFiles: { files in files.forEach { imitate($0.id, .failed) } },

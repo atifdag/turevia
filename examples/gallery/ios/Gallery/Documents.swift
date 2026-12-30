@@ -10,8 +10,7 @@ struct Documents: View {
     let texts: GalleryTexts
 
     var body: some View {
-        TureviaCard {
-            Heading(texts.documents)
+        VStack(alignment: .leading, spacing: TureviaSize.gap) {
             TureviaPath(tree)
             TureviaTreeView(texts.documents, tree: tree) { _ in
                 Task {

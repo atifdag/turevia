@@ -10,7 +10,6 @@ struct Prices: View {
     let texts: GalleryTexts
 
     var body: some View {
-        Heading(texts.prices)
         TureviaSheetView(texts.prices, sheet: sheet, busy: saving) {
             save()
         } tools: {

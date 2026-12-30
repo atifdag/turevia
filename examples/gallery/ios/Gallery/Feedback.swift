@@ -11,8 +11,7 @@ struct Feedback: View {
     var body: some View {
         let words = turevia.words
         let notices = turevia.notices
-        TureviaCard(spacing: TureviaSize.gap * 2) {
-            Heading(texts.feedback)
+        VStack(alignment: .leading, spacing: TureviaSize.gap * 2) {
             TureviaAlert(texts.offline) {
                 TureviaButton(words.retry) { notices.show(texts.noticeLater, tone: .info) }
             }

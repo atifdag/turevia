@@ -1,6 +1,8 @@
 package io.github.atifdag.turevia.gallery
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,7 +17,6 @@ import io.github.atifdag.turevia.TureviaAlert
 import io.github.atifdag.turevia.TureviaBadge
 import io.github.atifdag.turevia.TureviaButton
 import io.github.atifdag.turevia.TureviaButtonKind
-import io.github.atifdag.turevia.TureviaCard
 import io.github.atifdag.turevia.TureviaConfirm
 import io.github.atifdag.turevia.TureviaCountBadge
 import io.github.atifdag.turevia.TureviaDialog
@@ -36,10 +37,9 @@ import kotlinx.coroutines.delay
  * Notices, windows, badges and the waiting parts. Deleting is imitated.
  */
 @Composable
-internal fun Feedback(texts: GalleryTexts) = TureviaCard(spacing = TureviaSize.gap * 2) {
+internal fun Feedback(texts: GalleryTexts) = Column(verticalArrangement = Arrangement.spacedBy(TureviaSize.gap * 2)) {
     val (words, notices) = Turevia.words to Turevia.notices
     var unread by rememberSaveable { mutableStateOf(3) }
-    Heading(texts.feedback)
     TureviaAlert(texts.offline) {
         TureviaButton(words.retry) { notices.show(texts.noticeLater, TureviaTone.Info) }
     }
