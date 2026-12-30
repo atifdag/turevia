@@ -25,6 +25,12 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Masaüstünde ipucu olan bir düğmeye ekran okuyucuyla basınca açılan pencere hemen kapanabiliyor veya uygulama çökebiliyordu.
 - macOS'te VoiceOver dolu tabloyu, takvimi ve hesap tablosunu boş sanıyor, içine girmiyordu. Artık satır satır gezilir; hücrede sütunun adı da okunur.
 - macOS'te VoiceOver bölümün, menünün ve listenin açık olup olmadığını, menüde açık sayfayı, sütunun sıralama yönünü ve alanın hatalı olduğunu okumuyor, başlığa “Heading” diyordu.
+- Masaüstünde pencere büyüyünce veya yazı ölçeği küçülünce üst çubuk dar düzende kalıyor, düğmeler ilk tıklamada yanlış yerde oluyordu.
+- Masaüstünde dil ve görünüm menüsünde ok tuşlarıyla gezerken ekran okuyucu gelinen satırı değil hep işaretli satırı okuyordu.
+- Masaüstünde odak kapalı bir seçim kutusundayken Esc pencereyi kapatmıyordu.
+- Masaüstünde ekranı işlemci çizerken gölgeler üst üste biniyor, menüde gezdikçe ekran kararıyordu. İşlemciyle çizimde artık gölge yoktur.
+- Linux'ta Orca metin kutusundaki yazıyı, seçim kutusunda ve hesap tablosunda değeri okumuyordu. Yazı harf harf gezilir, imlecin yeri ve seçili harfler de okunur.
+- Linux'ta Orca açılan bölümün kapalı olduğunu, menüde açık sayfayı, sütunun sıralama yönünü ve alanın hatalı olduğunu okumuyordu. Tabloda satıra girince satırın bilgileri de okunur.
 
 ## 0.1.0
 

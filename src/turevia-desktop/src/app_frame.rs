@@ -19,6 +19,7 @@ use crate::local::{Local, Once, Wish};
 use crate::nav::{Nav, Step, neighbor, reveal, row_id};
 use crate::palette::{Finder, Seek};
 use crate::part::Part;
+use crate::shade::shade;
 use crate::ui::{Ui, paint};
 use crate::watch::Watch;
 use crate::window::{Grips, OnWork, SYSTEM_FRAME, WindowWork};
@@ -395,7 +396,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         let cover = if self.glass && !drawer { 0.85 } else { 1.0 };
         let ground = colors.surface.mix(colors.accent, 0.04);
         let ground = paint(ground).scale_alpha(cover);
-        let shade = if ui.dark { 0.3 } else { 0.12 };
+        let alpha = if ui.dark { 0.3 } else { 0.12 };
         let side = if ui.rtl() { -4.0 } else { 4.0 };
         let edge = container(space().width(1).height(Length::Fill));
         let edge = edge.style(move |_| container::background(paint(colors.line)));
@@ -406,11 +407,11 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
             .height(Length::Fill)
             .clip(true)
             .style(move |_| {
-                container::background(ground).shadow(iced::Shadow {
-                    color: iced::Color::BLACK.scale_alpha(shade),
-                    offset: iced::Vector::new(side, 0.0),
-                    blur_radius: 10.0,
-                })
+                container::background(ground).shadow(shade(
+                    alpha,
+                    iced::Vector::new(side, 0.0),
+                    10.0,
+                ))
             })
             .into()
     }

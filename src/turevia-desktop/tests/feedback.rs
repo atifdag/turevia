@@ -10,8 +10,8 @@ use common::{Screen, find, focused, ui};
 use iced::keyboard::key::Named;
 use iced::{Element, Event, Point, mouse, window};
 use turevia_desktop::{
-    Button, Carousel, Dialog, Notice, NoticeEvent, NoticeLook, NoticePlace, NoticeStyle, Notices,
-    Role, Ui,
+    Button, Carousel, Dialog, Naming, Notice, NoticeEvent, NoticeLook, NoticePlace, NoticeStyle,
+    Notices, Role, Select, Ui,
 };
 use turevia_locale::Locale;
 use turevia_theme::{ButtonKind, Tone};
@@ -75,6 +75,30 @@ fn a_window_keeps_the_focus_inside_and_gives_it_back() {
     assert_eq!(screen.key(asking(true, false), Named::Escape), [4]);
     screen.send(asking(false, false), draw(Instant::now()));
     assert_eq!(focused(&screen.read(asking(false, false))), "Aç");
+}
+
+/// Neyi: seçim kutusundayken Esc'in pencereyi kapatması. Niçin: kapalı liste tuşu kendine alıyordu
+/// ve pencere kapanmıyordu. Nasıl: penceredeki kutuda önce liste kapalıyken, sonra açıkken Esc'e
+/// basılır; açık listede yalnız liste kapanır.
+/// What: Esc closes the window while on a select box. Why: a closed list kept the key to itself and
+/// the window did not close. How: in a box inside the window Esc is pressed first with the list
+/// closed and then open; with an open list only the list closes.
+#[test]
+fn escape_on_a_closed_list_closes_the_window() {
+    let editing = || {
+        let ui = ui(Locale::TURKISH);
+        let cities = [("06", "Ankara"), ("16", "Bursa")];
+        let cities = cities.map(|(id, name)| (id.to_owned(), name.to_owned()));
+        let city = Select::new(&ui, &Naming::new("Şehir"), cities.into(), Some("06"), |_| 5);
+        ui.with_dialog(page(&ui), Some(Dialog::new(&ui, "Kaydı düzenle", city, 4)))
+    };
+    let mut screen = Screen::new();
+    screen.send(editing(), draw(Instant::now()));
+    assert_eq!(focused(&screen.read(editing())), "Şehir");
+    assert_eq!(screen.key(editing(), Named::Escape), [4]);
+    screen.key(editing(), Named::ArrowDown);
+    assert!(screen.key(editing(), Named::Escape).is_empty());
+    assert_eq!(screen.key(editing(), Named::Escape), [4]);
 }
 
 /// Neyi: iş sürerken pencerenin kapanmaması. Niçin: silme sürerken kapanan pencere, işin durduğunu

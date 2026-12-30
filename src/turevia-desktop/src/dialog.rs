@@ -7,8 +7,7 @@ use iced::advanced::{Clipboard, Layout, Renderer as _, Shell, Widget, layout, ov
 use iced::keyboard::{self, Key, key::Named};
 use iced::widget::{Column, container};
 use iced::{
-    Border, Color, Element, Event, Length, Point, Rectangle, Shadow, Size, Theme, Vector, mouse,
-    touch,
+    Border, Color, Element, Event, Length, Point, Rectangle, Size, Theme, Vector, mouse, touch,
 };
 use turevia_locale::fill;
 use turevia_messages::Words;
@@ -17,6 +16,7 @@ use turevia_theme::{ButtonKind, Icon, size};
 use crate::Button;
 use crate::focus::Go;
 use crate::part::Part;
+use crate::shade::shade;
 use crate::ui::{Ui, paint};
 use crate::wrap::passes;
 
@@ -154,11 +154,7 @@ impl<'a, Message: Clone + 'a> Dialog<'a, Message> {
                 width: 1.0,
                 radius: size::PANEL_RADIUS.into(),
             },
-            shadow: Shadow {
-                color: Color::from_rgba(0.0, 0.0, 0.0, 0.3),
-                offset: Vector::new(0.0, 16.0),
-                blur_radius: 48.0,
-            },
+            shadow: shade(0.3, Vector::new(0.0, 16.0), 48.0),
             ..container::Style::default()
         });
         let mut part = Part::new(Role::Dialog, self.title, panel);

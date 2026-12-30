@@ -17,6 +17,7 @@ use turevia_theme::size;
 
 use crate::board::Event as Act;
 use crate::part::{Facts, Talk};
+use crate::shade::shade;
 use crate::ui::{Ui, paint};
 
 /// Kutuların arası.
@@ -364,11 +365,7 @@ impl<'a, Message: Clone + 'a> Tiles<'a, Message> {
                 radius: size::PANEL_RADIUS.into(),
             },
             shadow: if moved {
-                Shadow {
-                    color: Color::from_rgba(0.0, 0.0, 0.0, 0.25),
-                    offset: Vector::new(0.0, 20.0),
-                    blur_radius: 40.0,
-                }
+                shade(0.25, Vector::new(0.0, 20.0), 40.0)
             } else {
                 Shadow::default()
             },

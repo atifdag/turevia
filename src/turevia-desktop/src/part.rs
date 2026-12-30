@@ -45,6 +45,9 @@ pub(crate) struct Facts {
     /// Kutudaki yazı veya listede seçili olan.
     /// The text in the box, or what is chosen in the list.
     pub value: Option<String>,
+    /// Kutudaki imleç, karakter sayısıyla: seçimin başı ve imlecin yeri.
+    /// The caret in the box, in characters: the start of the selection and the place of the caret.
+    pub caret: Option<[usize; 2]>,
     pub wrong: bool,
     pub required: bool,
     /// Açılan listesi veya takvimi açık mı?

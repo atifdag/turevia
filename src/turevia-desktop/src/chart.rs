@@ -11,9 +11,7 @@ use iced::advanced::{Clipboard, Layout, Renderer as _, Shell, Widget, layout, re
 use iced::border::Radius;
 use iced::keyboard::key::Named;
 use iced::widget::{Space, container, svg};
-use iced::{
-    Border, Color, Element, Event, Length, Point, Rectangle, Shadow, Size, Theme, Vector, mouse,
-};
+use iced::{Border, Color, Element, Event, Length, Point, Rectangle, Size, Theme, Vector, mouse};
 use turevia_data::{Bar, Change, Chart, ChartKind, Entry, trend};
 use turevia_messages::Words;
 use turevia_theme::{HOVER, Icon, SERIES, size};
@@ -21,6 +19,7 @@ use turevia_theme::{HOVER, Icon, SERIES, size};
 use crate::button::Button;
 use crate::local::{Local, Wish};
 use crate::part::Part;
+use crate::shade::shade;
 use crate::status::percent;
 use crate::ui::{Ui, paint};
 use crate::{Role, Row};
@@ -783,11 +782,7 @@ fn tip<'a>(ui: &Ui, chart: &Chart, at: usize) -> Element<'a, Act> {
             width: 1.0,
             radius: size::CONTROL_RADIUS.into(),
         },
-        shadow: Shadow {
-            color: Color::from_rgba(0.0, 0.0, 0.0, 0.16),
-            offset: Vector::new(0.0, 4.0),
-            blur_radius: 16.0,
-        },
+        shadow: shade(0.16, Vector::new(0.0, 4.0), 16.0),
         ..container::Style::default()
     })
     .into()

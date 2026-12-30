@@ -14,6 +14,7 @@ use iced::advanced::widget::{Id, Operation};
 use iced::{Rectangle, Size, Vector};
 
 use crate::part::{Facts, Talk};
+use crate::typed::runs;
 
 const WINDOW: u64 = 1;
 
@@ -32,8 +33,27 @@ pub fn read(
 ) -> TreeUpdate {
     let mut walk = Walk::new(size, None);
     operate(&mut walk);
-    walk.finish(title, scale, false)
+    walk.finish(title, scale, Link::Whole)
 }
+
+/// İşletim sistemine giden bağın iletemediği bilgilerin nereye yazılacağı.
+/// Where the information that the link to the operating system cannot pass on is written.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Link {
+    /// Her bilgi kendi alanıyla iletilir.
+    /// Everything is passed on in its own field.
+    Whole,
+    MacOs,
+    Linux,
+}
+
+const HERE: Link = if cfg!(target_os = "macos") {
+    Link::MacOs
+} else if cfg!(target_os = "linux") {
+    Link::Linux
+} else {
+    Link::Whole
+};
 
 /// Ekranı bu işletim sisteminin iletebileceği biçimde okur.
 /// Reads the screen in the form this operating system can pass on.
@@ -45,7 +65,7 @@ pub(crate) fn read_here(
 ) -> TreeUpdate {
     let mut walk = Walk::new(size, None);
     operate(&mut walk);
-    walk.finish(title, scale, cfg!(target_os = "macos"))
+    walk.finish(title, scale, HERE)
 }
 
 /// Ekran okuyucunun isteğini ekrana iletir. Basma isteği, ekran bir sonraki olayı alınca
@@ -151,23 +171,31 @@ impl Walk {
         self.wish == Some((self.items[index].id, action))
     }
 
-    fn finish(mut self, title: &str, scale: f32, in_words: bool) -> TreeUpdate {
+    fn finish(mut self, title: &str, scale: f32, link: Link) -> TreeUpdate {
         title.clone_into(&mut self.items[0].facts.name);
-        // Odaktaki grubun yerine seçili öğesi okunur.
-        // Instead of the focused group, its selected item is read.
-        let mut focus = self.items[self.focus].children.iter().copied();
-        let focus = focus
-            .find(|&index| self.items[index].facts.checked == Some(true))
-            .unwrap_or(self.focus);
-        let active = self.active(focus);
-        if in_words {
-            self.open_tables();
+        // Odaktaki grubun yerine seçili öğesi okunur. Üstünde durulan satır varsa, işaretli olan
+        // değil o okunur.
+        // Instead of the focused group, its selected item is read. If there is a row the keyboard
+        // is on, that one is read and not the one with the mark.
+        let mut focus = self.focus;
+        let mut active = self.active(focus);
+        if active.is_none() {
+            let mut own = self.items[focus].children.iter().copied();
+            if let Some(chosen) = own.find(|&one| self.items[one].facts.checked == Some(true)) {
+                focus = chosen;
+                active = self.active(focus);
+            }
+        }
+        if link != Link::Whole {
+            self.open_tables(link);
         }
         let mut nodes = Vec::new();
         for (index, item) in self.items.iter().enumerate() {
             let mut node = item.node();
-            if in_words {
-                item.put_in_words(&mut node);
+            match link {
+                Link::Whole => {}
+                Link::MacOs => item.put_in_words(&mut node),
+                Link::Linux => item.describe(&mut node),
             }
             if index == 0 {
                 node.set_transform(Affine::scale(scale.into()));
@@ -183,7 +211,17 @@ impl Walk {
                     .map(|&child| NodeId(self.items[child].id))
                     .collect::<Vec<_>>(),
             );
+            let typed = item.facts.value.as_deref().filter(|_| item.is_typed());
+            let runs = typed.filter(|_| link == Link::Linux).map(|text| {
+                let id = |at| {
+                    let mut hasher = DefaultHasher::new();
+                    (item.id, Role::TextRun as u8, at).hash(&mut hasher);
+                    NodeId(hasher.finish())
+                };
+                runs(&mut node, text, item.facts.caret, id)
+            });
             nodes.push((NodeId(item.id), node));
+            nodes.extend(runs.into_iter().flatten());
         }
         let mut tree = TreeInfo::new(NodeId(WINDOW));
         tree.toolkit_name = Some("Turevia".into());
@@ -204,11 +242,42 @@ impl Walk {
     /// an empty one and does not enter it. So the table is turned into named groups of rows: the
     /// name of a row is the texts in it, the name of the column stands before the text of a cell,
     /// and a cell that can be pressed becomes a button.
-    fn open_tables(&mut self) {
+    ///
+    /// Linux'a giden bağda tablo gezilemez, yalnız odaktaki öğe okunur; satır grubu odak satıra
+    /// girince satırı okutur. Takvim ve hesap tablosu olduğu gibi kalır, çünkü odak zaten
+    /// hücrededir.
+    /// The link to Linux has no way to walk a table, and only the focused item is read; the group
+    /// of a row has the row read when the focus enters it. The calendar and the sheet stay as they
+    /// are, because the focus is already on the cell.
+    fn open_tables(&mut self, link: Link) {
+        let mut kept = vec![false; self.items.len()];
         for index in 0..self.items.len() {
+            let grid = self.items[index].facts.role == Role::Grid;
+            if link == Link::Linux && (kept[index] || grid) {
+                for &child in &self.items[index].children {
+                    kept[child] = true;
+                }
+                continue;
+            }
             let children = self.items[index].children.clone();
             let role = self.items[index].facts.role;
             match role {
+                Role::Row if link == Link::Linux => {
+                    // Orca, açıklaması olan grubun yalnız açıklamasını okur; adı olanın içindeki
+                    // uzun yazıları da ekler.
+                    // Orca reads only the description of a group that has one; to a group with a
+                    // name it also adds the long texts inside.
+                    let mut texts = Vec::new();
+                    self.texts(index, &mut texts);
+                    let row = &mut self.items[index].facts;
+                    (row.role, row.name) = (Role::Group, String::new());
+                    row.description = Some(texts.join(", "));
+                }
+                // Adı olduğu gibi kalır: sütunun adı hücrenin yazısına eklenirse Orca satırı okurken
+                // o hücreyi bir daha okur.
+                // The names stay as they are: if the name of the column is added to the text of the
+                // cell, Orca reads that cell once more while reading the row.
+                Role::Table | Role::Cell | Role::RowHeader if link == Link::Linux => {}
                 Role::Table | Role::Grid => self.items[index].facts.role = Role::Group,
                 Role::Row => {
                     let mut texts = Vec::new();
@@ -218,7 +287,9 @@ impl Walk {
                 }
                 Role::ColumnHeader => {
                     let head = &mut self.items[index].facts;
-                    head.role = Role::Group;
+                    if link == Link::MacOs {
+                        head.role = Role::Group;
+                    }
                     if !head.state.is_empty() {
                         head.name = format!("{}, {}", head.name, head.state);
                         head.state.clear();
@@ -332,6 +403,43 @@ impl Item {
             node.set_description(format!("{}{gap}{text}", facts.state));
         } else {
             node.set_value(facts.state.as_str());
+        }
+    }
+
+    fn is_typed(&self) -> bool {
+        matches!(
+            self.facts.role,
+            Role::TextInput | Role::MultilineTextInput | Role::EditableComboBox
+        )
+    }
+
+    /// `accesskit_unix` seçili değeri ve durumların çoğunu Linux'a iletmez. İkisi de açıklamanın
+    /// başına yazılır; Orca açıklamayı addan sonra okur.
+    /// `accesskit_unix` does not pass the chosen value and most of the states to Linux. Both are
+    /// written at the start of the description, which Orca reads after the name.
+    fn describe(&self, node: &mut Node) {
+        let facts = &self.facts;
+        if facts.role == Role::Link && !facts.state.is_empty() {
+            node.set_label(format!("{}, {}", facts.name, facts.state));
+            return;
+        }
+        // Yazı kutusunun yazısı ve ayarın sayısı kendi alanlarıyla iletilir.
+        // The text of a text box and the number of a slider are passed on in their own fields.
+        // Aranan listenin kutusunda Orca yazıyı okumaz; liste kapalıyken seçili olan söylenir.
+        // Orca does not read the text in the box of a searched list; what is chosen is told while
+        // the list is closed.
+        let closed = facts.role == Role::EditableComboBox && facts.expanded == Some(false);
+        let shown = (!self.is_typed() || closed) && facts.range.is_none();
+        let value = facts.value.as_deref().filter(|_| shown);
+        let words = [
+            value,
+            Some(facts.state.as_str()),
+            facts.description.as_deref(),
+        ];
+        let words = words.into_iter().flatten().filter(|text| !text.is_empty());
+        let words = words.collect::<Vec<_>>();
+        if !words.is_empty() {
+            node.set_description(words.join(": "));
         }
     }
 
@@ -523,7 +631,7 @@ mod tests {
     use super::*;
     use crate::Ui;
 
-    fn node(role: Role, set: impl FnOnce(&mut Facts), in_words: bool) -> Node {
+    fn node(role: Role, set: impl FnOnce(&mut Facts), link: Link) -> Node {
         let mut ui = Ui::new(turevia_theme::Theme::TUREVIA, false);
         ui.locale = Locale::TURKISH;
         let mut facts = Facts {
@@ -536,7 +644,7 @@ mod tests {
         let size = Size::new(100.0, 100.0);
         let mut walk = Walk::new(size, None);
         walk.add(facts, Rectangle::with_size(size), Vec::new());
-        walk.finish("Deneme", 1.0, in_words).nodes.remove(1).1
+        walk.finish("Deneme", 1.0, link).nodes.remove(1).1
     }
 
     /// Neyi: açık, seçili, sıralı ve hatalı olmanın sözle de söylenmesi. Niçin: macOS'e giden bağ bu
@@ -550,18 +658,27 @@ mod tests {
     #[test]
     fn states_are_put_in_words_where_the_system_cannot_pass_them_on() {
         let closed = |facts: &mut Facts| facts.expanded = Some(false);
-        assert_eq!(node(Role::Button, closed, true).value(), Some("Kapalı"));
-        let plain = node(Role::Button, closed, false);
+        assert_eq!(
+            node(Role::Button, closed, Link::MacOs).value(),
+            Some("Kapalı")
+        );
+        let plain = node(Role::Button, closed, Link::Whole);
         assert_eq!((plain.value(), plain.is_expanded()), (None, Some(false)));
 
         let here = |facts: &mut Facts| facts.selected = Some(true);
-        assert_eq!(node(Role::Link, here, true).label(), Some("Ad, Seçili"));
-        assert_eq!(node(Role::Button, here, true).value(), Some("Seçili"));
-        assert_eq!(node(Role::ListBoxOption, here, true).value(), None);
+        assert_eq!(
+            node(Role::Link, here, Link::MacOs).label(),
+            Some("Ad, Seçili")
+        );
+        assert_eq!(
+            node(Role::Button, here, Link::MacOs).value(),
+            Some("Seçili")
+        );
+        assert_eq!(node(Role::ListBoxOption, here, Link::MacOs).value(), None);
 
         let down = |facts: &mut Facts| facts.sort = Some(SortDirection::Descending);
         assert_eq!(
-            node(Role::ColumnHeader, down, true).label(),
+            node(Role::ColumnHeader, down, Link::MacOs).label(),
             Some("Ad, Azalan")
         );
 
@@ -570,15 +687,101 @@ mod tests {
             facts.value = Some("ada@".to_owned());
             facts.description = Some("E-posta eksik.".to_owned());
         };
-        let field = node(Role::TextInput, wrong, true);
+        let field = node(Role::TextInput, wrong, Link::MacOs);
         assert_eq!(field.value(), Some("ada@"));
         assert_eq!(field.description(), Some("Hata: E-posta eksik."));
 
         let first = |facts: &mut Facts| facts.place = Some([1, 0, 0]);
-        let heading = node(Role::Heading, first, true);
+        let heading = node(Role::Heading, first, Link::MacOs);
         assert_eq!(heading.role(), Role::DocSubtitle);
         assert_eq!(heading.numeric_value(), Some(1.0));
-        assert_eq!(node(Role::Heading, first, false).role(), Role::Heading);
+        assert_eq!(
+            node(Role::Heading, first, Link::Whole).role(),
+            Role::Heading
+        );
+    }
+
+    /// Neyi: Linux'ta seçili değerin ve durumun açıklamada da bulunması. Niçin: Linux'a giden bağ
+    /// ikisini de iletmez; Orca hesap tablosunun hücresinde yalnız sütunun adını okuyordu. Nasıl:
+    /// değeri olan hücre, kapalı seçim kutusu, seçili bağlantı ve hatalı yazı kutusu okunur.
+    /// What: on Linux the chosen value and the state are also in the description. Why: the link to
+    /// Linux passes neither on, and in a cell of the sheet Orca read only the name of the column.
+    /// How: a cell with a value, a closed select box, a chosen link and a wrong text box are read.
+    #[test]
+    fn values_and_states_are_described_on_linux() {
+        let cell = |facts: &mut Facts| facts.value = Some("14".to_owned());
+        let told = node(Role::GridCell, cell, Link::Linux);
+        assert_eq!(told.description(), Some("14"));
+
+        let select = |facts: &mut Facts| {
+            facts.value = Some("Ankara".to_owned());
+            facts.expanded = Some(false);
+        };
+        let told = node(Role::ComboBox, select, Link::Linux);
+        assert_eq!(told.description(), Some("Ankara: Kapalı"));
+
+        let told = node(Role::EditableComboBox, select, Link::Linux);
+        assert_eq!(told.description(), Some("Ankara: Kapalı"));
+
+        let here = |facts: &mut Facts| facts.selected = Some(true);
+        let told = node(Role::Link, here, Link::Linux);
+        assert_eq!(told.label(), Some("Ad, Seçili"));
+
+        let wrong = |facts: &mut Facts| {
+            facts.wrong = true;
+            facts.value = Some("ada@".to_owned());
+            facts.description = Some("E-posta eksik.".to_owned());
+        };
+        let told = node(Role::TextInput, wrong, Link::Linux);
+        assert_eq!(told.value(), Some("ada@"));
+        assert_eq!(told.children().len(), 1);
+        assert_eq!(told.description(), Some("Hata: E-posta eksik."));
+    }
+
+    /// Neyi: işaretli satırı olan menüde okunan satır. Niçin: hep işaretli satır okunursa ok
+    /// tuşlarıyla gezen kullanıcı hangi satırda olduğunu duymaz. Nasıl: biri işaretli, ötekinin
+    /// üstünde durulan iki satırlı menü ile yalnız işaretli seçeneği olan grup okunur.
+    /// What: the row read in a menu that has a row with a mark. Why: if the one with the mark is
+    /// always read, a user who walks with the arrow keys does not hear which row they are on. How:
+    /// a menu of two rows, one with the mark and the keyboard on the other, and a group with only a
+    /// chosen option are read.
+    #[test]
+    fn the_row_the_keyboard_is_on_is_read_before_the_marked_one() {
+        let size = Size::new(100.0, 100.0);
+        let read = |role, option, current| {
+            let mut walk = Walk::new(size, None);
+            let mut put = |inside: &[usize], facts| {
+                walk.inside = vec![0];
+                walk.inside.extend(inside);
+                walk.add(facts, Rectangle::with_size(size), Vec::new())
+            };
+            let group = put(
+                &[],
+                Facts {
+                    role,
+                    ..Facts::default()
+                },
+            );
+            for (name, checked) in [("Türkçe", true), ("English", false)] {
+                let facts = Facts {
+                    role: option,
+                    name: name.to_owned(),
+                    checked: Some(checked),
+                    current: current && !checked,
+                    ..Facts::default()
+                };
+                put(&[group], facts);
+            }
+            walk.focus = group;
+            let screen = walk.finish("Deneme", 1.0, Link::Whole);
+            let node = |id| screen.nodes.iter().find(|(one, _)| *one == id);
+            let (_, focus) = node(screen.focus).expect("odak");
+            let read = focus.active_descendant().and_then(node);
+            let read = read.map_or(focus, |(_, node)| node);
+            read.label().unwrap_or_default().to_owned()
+        };
+        assert_eq!(read(Role::Menu, Role::MenuItemRadio, true), "English");
+        assert_eq!(read(Role::RadioGroup, Role::RadioButton, false), "Türkçe");
     }
 
     /// Neyi: tablonun VoiceOver için satır gruplarına çevrilmesi. Niçin: macOS'e giden bağ satırları
@@ -591,7 +794,7 @@ mod tests {
     #[test]
     fn a_table_is_opened_for_the_system_that_does_not_take_its_rows() {
         let size = Size::new(100.0, 100.0);
-        let read = |in_words| {
+        let read = |link| {
             let mut walk = Walk::new(size, None);
             let mut put = |inside: &[usize], role, name: &str, text: &str| {
                 walk.inside = vec![0];
@@ -611,9 +814,9 @@ mod tests {
             put(&[city], Role::Label, "", "Bursa");
             let day = put(&[table], Role::GridCell, "5 Ocak", "");
             put(&[day], Role::Label, "", "5");
-            walk.finish("Deneme", 1.0, in_words).nodes
+            walk.finish("Deneme", 1.0, link).nodes
         };
-        let nodes = read(true);
+        let nodes = read(Link::MacOs);
         let role = |at: usize| nodes[at].1.role();
         assert_eq!(
             (role(1), nodes[1].1.label()),
@@ -630,9 +833,14 @@ mod tests {
         assert_eq!(nodes[6].1.value(), Some("Şehir: Bursa"));
         assert_eq!((role(7), role(8)), (Role::Button, Role::GenericContainer));
 
-        let plain = read(false);
+        let plain = read(Link::Whole);
         assert_eq!(plain[1].1.role(), Role::Table);
         assert_eq!(plain[4].1.value(), Some("Ada"));
         assert_eq!(plain[7].1.role(), Role::GridCell);
+
+        let linux = read(Link::Linux);
+        assert_eq!(linux[1].1.role(), Role::Table);
+        assert_eq!(linux[2].1.description(), Some("Ada, Bursa"));
+        assert_eq!(linux[6].1.value(), Some("Bursa"));
     }
 }

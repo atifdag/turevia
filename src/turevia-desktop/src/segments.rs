@@ -1,10 +1,11 @@
 use accesskit::Role;
 use iced::keyboard::key::Named;
 use iced::widget::{button, container, text};
-use iced::{Border, Color, Element, Shadow, Vector};
+use iced::{Border, Element, Vector};
 use turevia_theme::{HOVER, size};
 
 use crate::part::Part;
+use crate::shade::shade;
 use crate::ui::{Ui, paint};
 
 /// Şeridin kenarı ile seçenek arasındaki boşluk.
@@ -77,11 +78,6 @@ impl<'a, Message: Clone + 'a> From<Segments<'a, Message>> for Element<'a, Messag
             } else {
                 (strip, colors.muted)
             };
-            let shadow = Shadow {
-                color: Color::from_rgba(0.0, 0.0, 0.0, if checked { 0.2 } else { 0.0 }),
-                offset: Vector::new(0.0, 1.0),
-                blur_radius: 3.0,
-            };
             let words = text(label.clone()).size(size::TEXT).font(ui.font());
             let drawn = button(words)
                 .padding([
@@ -102,7 +98,7 @@ impl<'a, Message: Clone + 'a> From<Segments<'a, Message>> for Element<'a, Messag
                             width: if checked { 1.0 } else { 0.0 },
                             radius: (size::CONTROL_RADIUS - EDGE).into(),
                         },
-                        shadow,
+                        shadow: shade(if checked { 0.2 } else { 0.0 }, Vector::new(0.0, 1.0), 3.0),
                         ..button::Style::default()
                     }
                 });

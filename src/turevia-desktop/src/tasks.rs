@@ -7,7 +7,7 @@ use accesskit::Role;
 use iced::advanced::widget::Id;
 use iced::keyboard::key::Named;
 use iced::widget::{button, container, responsive};
-use iced::{Border, Color, Element, Length, Shadow, Vector};
+use iced::{Border, Element, Length, Vector};
 use turevia_locale::fill;
 use turevia_messages::Words;
 use turevia_screens::{Priority, TaskBoard, TaskCard, TaskColumn, TaskStep};
@@ -16,6 +16,7 @@ use turevia_theme::{Icon, size};
 use crate::carry::{Carry, Lane, Place};
 use crate::local::{Local, Wish};
 use crate::part::Part;
+use crate::shade::shade;
 use crate::ui::{Ui, paint};
 use crate::{Button, MenuButton, MenuItem};
 
@@ -198,11 +199,7 @@ impl<'a, Message: Clone + 'a> TaskBoardView<'a, Message> {
                     width: 1.0,
                     radius: size::CONTROL_RADIUS.into(),
                 },
-                shadow: Shadow {
-                    color: Color::from_rgba(0.0, 0.0, 0.0, 0.12),
-                    offset: Vector::new(0.0, 1.0),
-                    blur_radius: 2.0,
-                },
+                shadow: shade(0.12, Vector::new(0.0, 1.0), 2.0),
                 ..container::background(paint(colors.surface))
             });
         let part = Part::new(Role::ListItem, card.title, drawn);

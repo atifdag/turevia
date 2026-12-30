@@ -5,11 +5,10 @@ use iced::advanced::widget::{Operation, Tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer};
 use iced::keyboard::{self, Key, key::Named};
 use iced::widget::container;
-use iced::{
-    Border, Color, Element, Event, Point, Rectangle, Shadow, Size, Theme, Vector, mouse, touch,
-};
+use iced::{Border, Element, Event, Point, Rectangle, Size, Theme, Vector, mouse, touch};
 use turevia_theme::size;
 
+use crate::shade::shade;
 use crate::ui::{Ui, paint};
 use crate::watch::Inside;
 use crate::wrap::passes;
@@ -68,11 +67,7 @@ impl<'a, Message: Clone + 'a> Popup<'a, Message> {
                         width: 1.0,
                         radius: size::CONTROL_RADIUS.into(),
                     },
-                    shadow: Shadow {
-                        color: Color::from_rgba(0.0, 0.0, 0.0, 0.18),
-                        offset: Vector::new(0.0, 8.0),
-                        blur_radius: 24.0,
-                    },
+                    shadow: shade(0.18, Vector::new(0.0, 8.0), 24.0),
                     ..container::Style::default()
                 })
                 .into()

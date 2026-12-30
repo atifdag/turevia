@@ -8,8 +8,7 @@ use iced::advanced::widget::{Id, Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget};
 use iced::widget::{container, keyed};
 use iced::{
-    Alignment, Color, Element, Event, Length, Point, Rectangle, Shadow, Size, Theme, Vector, mouse,
-    window,
+    Alignment, Element, Event, Length, Point, Rectangle, Size, Theme, Vector, mouse, window,
 };
 use turevia_messages::Words;
 use turevia_shell::{NoticeLook, NoticePlace, NoticeQueue, NoticeStyle, Shown};
@@ -20,6 +19,7 @@ use crate::app_layout::BAR;
 use crate::focus::Go;
 use crate::over::Over;
 use crate::part::Part;
+use crate::shade::shade;
 use crate::timed::Timed;
 use crate::ui::{Ui, paint};
 use crate::wrap::passes;
@@ -274,11 +274,7 @@ fn one_notice<'a, Message: Clone + 'a, T>(
             .padding([size::GAP / 2.0, size::GAP * 1.5])
             .center_y(Length::Shrink)
             .style(move |_| container::Style {
-                shadow: Shadow {
-                    color: Color::from_rgba(0.0, 0.0, 0.0, 0.18),
-                    offset: Vector::new(0.0, 8.0),
-                    blur_radius: 24.0,
-                },
+                shadow: shade(0.18, Vector::new(0.0, 8.0), 24.0),
                 ..container::background(ground).border(
                     iced::border::rounded(size::CONTROL_RADIUS)
                         .color(line)

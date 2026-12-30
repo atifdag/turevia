@@ -8,9 +8,10 @@ use std::collections::HashMap;
 use iced::advanced::widget::{Id, Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Renderer as _, Shell, Widget, renderer};
 use iced::keyboard::{self, Key, key::Named};
-use iced::{Border, Color, Element, Event, Point, Rectangle, Shadow, Theme, Vector, mouse};
+use iced::{Border, Color, Element, Event, Point, Rectangle, Theme, Vector, mouse};
 use turevia_theme::size;
 
+use crate::shade::shade;
 use crate::ui::{Ui, paint};
 use crate::wrap::passes;
 
@@ -351,11 +352,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Carry<'_, Message> {
                 let shadow = renderer::Quad {
                     bounds: own,
                     border: iced::border::rounded(radius),
-                    shadow: Shadow {
-                        color: Color::from_rgba(0.0, 0.0, 0.0, 0.25),
-                        offset: Vector::new(0.0, 8.0),
-                        blur_radius: 24.0,
-                    },
+                    shadow: shade(0.25, Vector::new(0.0, 8.0), 24.0),
                     ..renderer::Quad::default()
                 };
                 renderer.fill_quad(shadow, Color::TRANSPARENT);

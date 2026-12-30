@@ -233,7 +233,7 @@ fn update(form: &mut Form, event: FormEvent) -> Task<FormEvent> {
 
 You can also use the boxes without a form: `TextBox`, `PasswordBox`, `LongText`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `DateBox`, `Range`, `ColorBox` and `FilePicker`. Give the label, the explanation and the error with `Naming`.
 
-The screen reader reads the name, the value and the error of a text box; it does not read the place of the caret or the selected letters.
+The screen reader reads the name, the value and the error of a text box; it reads the place of the caret and the selected letters only on Linux.
 
 ## Feedback
 
@@ -938,7 +938,7 @@ impl Office {
 
 The `gpu` feature lets the graphics card draw the screen. The program carries only the drivers of the system it is built on: Vulkan and DirectX 12 on Windows, Metal on macOS, Vulkan and OpenGL on Linux. If the card cannot be used, the processor draws. Turn off Iced's own defaults; if they stay on, drivers that are not used go into the program too. If you do not choose `gpu`, turn on Iced's `wgpu` or `tiny-skia` feature yourself.
 
-If the computer has two cards, the stronger one is chosen. To save the battery, start the program with the environment variable `WGPU_POWER_PREF=low`; to try drawing with the processor, start it with `ICED_BACKEND=tiny-skia`.
+If the computer has two cards, the stronger one is chosen. To save the battery, start the program with the environment variable `WGPU_POWER_PREF=low`; to try drawing with the processor, start it with `ICED_BACKEND=tiny-skia`. The parts have no shadows when the processor draws.
 
 Build the program you hand out on each system itself. For a fast and small result, add this profile to the `Cargo.toml` of your application and run `cargo build --profile dist`; the program is in the `target/dist` folder.
 

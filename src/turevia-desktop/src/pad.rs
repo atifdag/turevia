@@ -17,6 +17,7 @@ use turevia_theme::Colors;
 
 use crate::part::{Facts, Talk};
 use crate::short::write;
+use crate::typed::caret;
 use crate::ui::paint;
 
 /// Yazının ve satırın boyu, alanın kenar boşluğu.
@@ -289,6 +290,7 @@ impl<Message: Clone + 'static> Widget<Message, Theme, iced::Renderer> for Pad<Me
                 role: Role::MultilineTextInput,
                 name: self.label.clone(),
                 value: Some(self.told.clone()),
+                caret: Some(caret(&self.told, text.cursor())),
                 read_only: self.read_only,
                 focusable: true,
                 ..Facts::default()

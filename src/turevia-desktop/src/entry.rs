@@ -16,6 +16,7 @@ use crate::app_layout::Areas;
 use crate::bar::{Bar, Tool, nothing};
 use crate::local::{Local, Once, Wish};
 use crate::part::Part;
+use crate::shade::shade;
 use crate::ui::{Ui, paint};
 use crate::window::{Grips, OnWork, SYSTEM_FRAME, WindowWork};
 use crate::{Button, Collapse, FormEvent, FormView};
@@ -375,11 +376,7 @@ impl<'a, Message: Clone + 'a> From<SignInForm<'a, Message>> for Element<'a, Mess
                     width: 1.0,
                     radius: size::PANEL_RADIUS.into(),
                 })
-                .shadow(iced::Shadow {
-                    color: iced::Color::BLACK.scale_alpha(0.2),
-                    offset: iced::Vector::new(0.0, 2.0),
-                    blur_radius: 10.0,
-                })
+                .shadow(shade(0.2, iced::Vector::new(0.0, 2.0), 10.0))
         });
         let mut all = vec![card.into()];
         if let Some(message) = own.sign_up {

@@ -233,7 +233,7 @@ Seçim alanının görünüşünü [`widget`](form.md#seçimler-ve-dosyalar) bel
 
 Kutuları form olmadan da kullanabilirsiniz: `TextBox`, `PasswordBox`, `LongText`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `DateBox`, `Range`, `ColorBox` ve `FilePicker`. Etiketi, açıklamayı ve hatayı `Naming` ile verin.
 
-Ekran okuyucu metin kutusunun adını, değerini ve hatasını okur; imlecin yerini ve seçili harfleri okumaz.
+Ekran okuyucu metin kutusunun adını, değerini ve hatasını okur; imlecin yerini ve seçili harfleri yalnız Linux'ta okur.
 
 ## Geri bildirim
 
@@ -938,7 +938,7 @@ impl Office {
 
 `gpu` özelliği ekranı ekran kartına çizdirir. Program yalnız derlendiği sistemin sürücülerini taşır: Windows'ta Vulkan ve DirectX 12, macOS'te Metal, Linux'ta Vulkan ve OpenGL. Kart kullanılamazsa işlemci çizer. Iced'in kendi varsayılanlarını kapatın; açık kalırsa programa kullanılmayan sürücüler de girer. `gpu` seçilmezse Iced'in `wgpu` veya `tiny-skia` özelliğini kendiniz açın.
 
-Bilgisayarda iki kart varsa güçlü olan seçilir. Pili korumak için programı `WGPU_POWER_PREF=low` ortam değişkeniyle, işlemciyle çizimi denemek için `ICED_BACKEND=tiny-skia` ile başlatın.
+Bilgisayarda iki kart varsa güçlü olan seçilir. Pili korumak için programı `WGPU_POWER_PREF=low` ortam değişkeniyle, işlemciyle çizimi denemek için `ICED_BACKEND=tiny-skia` ile başlatın. İşlemciyle çizimde parçaların gölgesi olmaz.
 
 Dağıtacağınız programı her sistemin kendisinde derleyin. Hızlı ve küçük bir çıktı için uygulamanızın `Cargo.toml` dosyasına bu profili ekleyin ve `cargo build --profile dist` komutunu çalıştırın; program `target/dist` klasöründedir.
 

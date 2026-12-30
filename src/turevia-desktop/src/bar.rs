@@ -7,6 +7,7 @@ use turevia_messages::Words;
 use turevia_theme::{BAR_TINT, Color, Icon, size};
 
 use crate::app_layout::BAR;
+use crate::shade::shade;
 use crate::ui::{Ui, paint};
 use crate::window::{SYSTEM_FRAME, WindowWork};
 use crate::{Button, MenuButton};
@@ -159,11 +160,7 @@ impl<'a, Message: Clone + 'a> Bar<'a, Message> {
                 container::Style {
                     text_color: Some(iced::Color::WHITE),
                     background: Some(ground.into()),
-                    shadow: iced::Shadow {
-                        color: iced::Color::BLACK.scale_alpha(0.2),
-                        offset: iced::Vector::new(0.0, 2.0),
-                        blur_radius: 10.0,
-                    },
+                    shadow: shade(0.2, iced::Vector::new(0.0, 2.0), 10.0),
                     ..container::Style::default()
                 }
             })
