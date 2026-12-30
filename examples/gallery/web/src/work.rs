@@ -2,39 +2,13 @@
 //! The work page: the task board, the calendar and the timeline. Today is fixed so that the
 //! examples always look the same.
 
-use gallery_common::GalleryTexts;
+use gallery_common::{GalleryTexts, TODAY, event_color, events, moments, team};
 use leptos::prelude::*;
-use turevia::locale::{Currency, Date, DateTime, Locale, Time};
-use turevia::screens::Event;
-use turevia::theme::{Icon, Tone};
 use turevia::web::{
-    AgendaView, Card, Moment, Notice, PeopleFilter, Segments, Tabs, Timeline, text, use_locale,
-    use_notices,
+    AgendaView, Card, Notice, PeopleFilter, Segments, Tabs, Timeline, text, use_locale, use_notices,
 };
 
-use crate::tasks::{Tasks, person, team};
-
-/// Örneklerin bugünü.
-/// Today in the examples.
-pub const TODAY: Date = day(25);
-
-/// Ayın verilen günü.
-/// The given day of the month.
-pub const fn day(day: u8) -> Date {
-    match Date::new(2026, 12, day) {
-        Some(day) => day,
-        None => panic!("geçerli gün"),
-    }
-}
-
-/// Ayın verilen günü ve saati.
-/// The given day of the month and the hour.
-pub const fn at(on: u8, hour: u8, minute: u8) -> DateTime {
-    match Time::new(hour, minute) {
-        Some(time) => DateTime::new(day(on), time),
-        None => panic!("geçerli saat"),
-    }
-}
+use crate::tasks::Tasks;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Part {
@@ -77,33 +51,8 @@ pub fn Work() -> impl IntoView {
 #[component]
 fn Calendar() -> impl IntoView {
     let locale = use_locale();
-    let events = Signal::derive(move || {
-        let texts = GalleryTexts::of(&locale.get());
-        let meeting = |id: &str, on, hour| {
-            Event::at(
-                id,
-                texts.event_meeting,
-                at(on, hour, 0),
-                at(on, hour + 1, 0),
-            )
-        };
-        vec![
-            Event::days("fair", texts.event_fair, day(10), day(15)),
-            Event::days("leave", texts.event_leave, day(24), day(25)),
-            meeting("first", 1, 10),
-            meeting("second", 8, 10),
-            meeting("third", 25, 10),
-            Event::at("visit", texts.event_visit, at(25, 13, 0), at(25, 14, 30)),
-            Event::at("call", texts.event_call, at(25, 15, 0), at(25, 15, 30)),
-            Event::at("offer", texts.task_offer, at(25, 16, 0), at(25, 17, 0)),
-        ]
-    });
-    let color = |id: String| match id.as_str() {
-        "fair" => 2,
-        "leave" => 3,
-        "visit" | "call" => 1,
-        _ => 0,
-    };
+    let events = Signal::derive(move || events(GalleryTexts::of(&locale.get())));
+    let color = |id: String| event_color(&id);
     view! { <AgendaView events day=TODAY today=TODAY color /> }
 }
 
@@ -186,54 +135,4 @@ pub fn Stream() -> impl IntoView {
         </div>
     }
     .into_any()
-}
-
-/// Akışın kayıtları; `older` eski olanları da ekler.
-/// The records of the timeline; `older` adds the old ones too.
-fn moments(locale: &Locale, older: bool) -> Vec<Moment> {
-    let texts = GalleryTexts::of(locale);
-    let money = |amount| Currency::LIRA.format(amount, locale.numbers);
-    let mut all = vec![
-        Moment::new(Icon::Check, texts.did_approve, at(25, 14, 20))
-            .tone(Tone::Success)
-            .person(person("Grace Field"))
-            .record("order", "SIP-2026-118"),
-        Moment::new(Icon::Comment, texts.did_comment, at(25, 11, 45))
-            .tone(Tone::Info)
-            .person(person("Omar Salim"))
-            .record("contract", texts.task_contract)
-            .comment(texts.comment_fine),
-        Moment::new(Icon::Attach, texts.did_attach, at(25, 9, 5))
-            .person(person("Ada Brook"))
-            .record("file", "teklif-2026.pdf"),
-        Moment::new(Icon::Warning, texts.did_fail, at(25, 3, 0))
-            .tone(Tone::Danger)
-            .record("backup", texts.task_backup),
-        Moment::new(Icon::Edit, texts.did_change, at(24, 16, 40))
-            .tone(Tone::Warning)
-            .person(person("Deniz Kaya"))
-            .record("offer", texts.task_offer)
-            .change(texts.state, texts.column_todo, texts.column_doing)
-            .change(texts.total, money(1_250_000), money(1_425_000)),
-        Moment::new(Icon::Comment, texts.did_comment, at(24, 16, 10))
-            .tone(Tone::Info)
-            .person(person("Ada Brook"))
-            .record("offer", texts.task_offer)
-            .comment(texts.comment_ready),
-    ];
-    if older {
-        all.push(
-            Moment::new(Icon::Edit, texts.did_change, at(21, 11, 0))
-                .tone(Tone::Warning)
-                .person(person("Lina Noor"))
-                .record("site", texts.task_site)
-                .change(texts.owner, "Ada Brook", "Lina Noor"),
-        );
-        all.push(
-            Moment::new(Icon::User, texts.did_join, at(18, 10, 30))
-                .tone(Tone::Success)
-                .person(person("Lina Noor")),
-        );
-    }
-    all
 }

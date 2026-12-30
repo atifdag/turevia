@@ -3,6 +3,7 @@
 
 use turevia_locale::search::find;
 use turevia_locale::{Date, DateTime};
+use turevia_messages::Words;
 
 /// İletinin gidişi.
 /// The delivery of a message.
@@ -21,6 +22,20 @@ pub enum Delivery {
     /// Gönderilemedi.
     /// Could not be sent.
     Failed,
+}
+
+impl Delivery {
+    /// Kullanıcının gördüğü adı.
+    /// The name the user sees.
+    #[must_use]
+    pub const fn name(self, words: &Words) -> &'static str {
+        match self {
+            Self::Sending => words.sending,
+            Self::Sent => words.sent,
+            Self::Read => words.read,
+            Self::Failed => words.not_sent,
+        }
+    }
 }
 
 /// Bir ileti.

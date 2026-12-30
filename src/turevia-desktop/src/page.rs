@@ -60,9 +60,20 @@ impl Ui {
     /// Kişinin adının baş harfleri, yuvarlak bir zeminde.
     /// The initials of a person's name on a round ground.
     pub(crate) fn face<'a, Message: 'a>(&self, name: &str) -> Element<'a, Message> {
+        self.disc(initials(name), 1.0)
+    }
+
+    /// Yuvarlak içinde birkaç harf veya sayı ve onun görünürlüğü.
+    /// A few letters or a number in a circle, and how visible it is.
+    pub(crate) fn disc<'a, Message: 'a>(
+        &self,
+        words: String,
+        strength: f32,
+    ) -> Element<'a, Message> {
         let colors = self.colors();
-        let (ground, ink) = (paint(colors.selected), paint(colors.text));
-        let letters = self.text(initials(name)).size(size::SMALL_TEXT);
+        let [ground, ink] =
+            [colors.selected, colors.text].map(|one| paint(one).scale_alpha(strength));
+        let letters = self.text(words).size(size::SMALL_TEXT);
         let face = container(letters.font(self.strong()).color(ink)).center(FACE);
         let face = face.style(move |_| {
             container::background(ground).border(iced::border::rounded(FACE / 2.0))

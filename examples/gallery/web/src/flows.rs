@@ -3,27 +3,21 @@
 //! Document flows: adding a document and starting a flow, the running flows, approval and rejection.
 //! The records are kept only on the page.
 
-use gallery_common::GalleryTexts;
+use gallery_common::{GalleryTexts, ME, TODAY, at, person, ready_flow, team};
 use leptos::prelude::*;
 use turevia::data::{Cell, Column, Row, Table};
 use turevia::form::{Field, FileState, Form, Values};
 use turevia::locale::{DateTime, Locale, Time, fill};
 use turevia::messages::Words;
-use turevia::screens::{Flow, FlowStep, StepKind};
+use turevia::screens::{Flow, Moment};
 use turevia::theme::{ButtonKind, Icon, Tone};
 use turevia::validation::{CountRule, FileRule, TextRule};
 use turevia::web::{
-    Actions, Alert, Badge, Button, Card, Dialog, FlowEditor, FormField, FormView, Moment, Notice,
-    Segments, TableView, Timeline, text, use_locale, use_notices,
+    Actions, Alert, Badge, Button, Card, Dialog, FlowEditor, FormField, FormView, Notice, Segments,
+    TableView, Timeline, text, use_locale, use_notices,
 };
 
 use crate::app::Page;
-use crate::tasks::{person, team};
-use crate::work::{TODAY, at};
-
-/// Uygulamayı kullanan kişi.
-/// The person using the app.
-const ME: &str = "Ada Brook";
 
 type Say = fn(&GalleryTexts) -> &'static str;
 
@@ -91,42 +85,6 @@ impl Store {
     }
 }
 
-fn step(id: &str, kind: StepKind, people: &[&str], days: u32) -> FlowStep {
-    FlowStep {
-        days,
-        ..FlowStep::new(id, kind, people.iter().copied())
-    }
-}
-
-/// Hazır akışlar.
-/// The ready flows.
-fn ready(kind: &str) -> Flow {
-    use StepKind::{Approve, Inform, Review, Sign};
-    match kind {
-        "contract" => Flow::new([
-            step("legal", Review, &["Deniz Kaya"], 5),
-            FlowStep {
-                everyone: true,
-                back: Some("legal".to_owned()),
-                ..step("sign", Sign, &[ME, "Grace Field"], 3)
-            },
-            step("tell", Inform, &["Lina Noor"], 0),
-        ]),
-        "invoice" => Flow::new([
-            step("check", Approve, &["Omar Salim", "Lina Noor"], 2),
-            step("tell", Inform, &[ME], 0),
-        ]),
-        _ => Flow::new([
-            step("sales", Approve, &[ME], 1),
-            step("finance", Review, &["Omar Salim", "Lina Noor"], 2),
-            FlowStep {
-                back: Some("finance".to_owned()),
-                ..step("head", Sign, &["Grace Field"], 3)
-            },
-        ]),
-    }
-}
-
 fn sample_papers() -> Vec<Paper> {
     let past = |act, who: &str, at| Past {
         act,
@@ -138,7 +96,7 @@ fn sample_papers() -> Vec<Paper> {
         id: "care".to_owned(),
         name: Name::Ready(|t| t.paper_care),
         author: "Lina Noor",
-        flow: ready("contract"),
+        flow: ready_flow("contract"),
         past: vec![
             past(Act::Pass, "Deniz Kaya", at(24, 16, 20)),
             past(Act::Start, "Lina Noor", at(23, 10, 0)),
@@ -150,7 +108,7 @@ fn sample_papers() -> Vec<Paper> {
         id: "move".to_owned(),
         name: Name::Ready(|t| t.paper_move),
         author: ME,
-        flow: ready("offer"),
+        flow: ready_flow("offer"),
         past: vec![
             past(Act::Pass, ME, at(25, 9, 30)),
             past(Act::Start, ME, at(25, 9, 10)),
@@ -162,7 +120,7 @@ fn sample_papers() -> Vec<Paper> {
         id: "bill".to_owned(),
         name: Name::Ready(|t| t.paper_bill),
         author: "Omar Salim",
-        flow: ready("invoice"),
+        flow: ready_flow("invoice"),
         past: vec![
             past(Act::Pass, "Lina Noor", at(22, 11, 5)),
             past(Act::Start, "Omar Salim", at(21, 14, 40)),
@@ -176,7 +134,7 @@ fn sample_papers() -> Vec<Paper> {
         id: "lesson".to_owned(),
         name: Name::Ready(|t| t.paper_lesson),
         author: ME,
-        flow: ready("offer"),
+        flow: ready_flow("offer"),
         past: vec![returned, past(Act::Start, ME, at(24, 9, 0))],
     };
     vec![care, relocation, lesson, bill]
@@ -511,7 +469,7 @@ pub fn NewFlow(store: Store, go: Callback<Page>) -> impl IntoView {
     let form = RwSignal::new(paper_form(locale.get_untracked()));
     let named = RwSignal::new(None::<String>);
     let kind = RwSignal::new("offer");
-    let flow = RwSignal::new(ready("offer"));
+    let flow = RwSignal::new(ready_flow("offer"));
     let missing = RwSignal::new(false);
     let kinds = Signal::derive(move || {
         let texts = GalleryTexts::of(&locale.get());
@@ -607,7 +565,7 @@ pub fn NewFlow(store: Store, go: Callback<Page>) -> impl IntoView {
                     selected=kind
                     on_select=move |chosen| {
                         kind.set(chosen);
-                        flow.set(ready(chosen));
+                        flow.set(ready_flow(chosen));
                         missing.set(false);
                     }
                 />

@@ -6,7 +6,7 @@ use std::cell::RefCell;
 
 use iced::advanced::widget::operation::{Outcome, focusable};
 use iced::advanced::widget::{Id, Operation, Tree, tree};
-use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer};
+use iced::advanced::{Clipboard, Layout, Shell, Widget, clipboard, layout, overlay, renderer};
 use iced::{Element, Event, Length, Rectangle, Size, Theme, Vector, mouse, window};
 
 use crate::focus::{Enter, Go, Reveal, show};
@@ -24,7 +24,7 @@ pub(crate) struct Wish {
     pub focus: Option<Id>,
     /// Kaydırma alanı ve onun içinde görünmesi gereken satırın yeri ile yüksekliği.
     /// The scroll area, and the place and height of the row that must be seen inside it.
-    pub show: Option<(Id, f32, f32)>,
+    pub show: Option<(Id, Rectangle)>,
     /// Odağın gittiği yer, içindeki kaydırma alanlarında görünür kılınsın mı?
     /// Is the place the focus goes to made visible in the scroll areas inside?
     pub see: bool,
@@ -34,6 +34,9 @@ pub(crate) struct Wish {
     /// Odak, bu kimlikteki öğenin içindeki ilk durağa gider.
     /// The focus goes to the first stop inside the item with this identity.
     pub enter: Option<Id>,
+    /// Panoya kopyalanacak yazı.
+    /// The text to copy to the clipboard.
+    pub copy: Option<String>,
 }
 
 impl Wish {
@@ -43,6 +46,7 @@ impl Wish {
         see: false,
         order: None,
         enter: None,
+        copy: None,
     };
 
     pub(crate) fn focus(id: Id) -> Self {
@@ -81,14 +85,33 @@ impl Wish {
     }
 
     pub(crate) fn show(id: Id, top: f32, height: f32) -> Self {
+        let place = Rectangle {
+            y: top,
+            height,
+            ..Rectangle::default()
+        };
+        Self::reveal(id, place)
+    }
+
+    /// Kayan alanın içindeki bu yeri görünür kılar.
+    /// Makes this place inside the scrolling area visible.
+    pub(crate) fn reveal(id: Id, place: Rectangle) -> Self {
         Self {
-            show: Some((id, top, height)),
+            show: Some((id, place)),
+            ..Self::NONE
+        }
+    }
+
+    pub(crate) fn copy(text: String) -> Self {
+        Self {
+            copy: Some(text),
             ..Self::NONE
         }
     }
 
     fn is_none(&self) -> bool {
-        self.focus.is_none() && self.show.is_none() && self.order.is_none() && self.enter.is_none()
+        let walks = self.focus.is_some() || self.order.is_some() || self.enter.is_some();
+        !walks && self.show.is_none() && self.copy.is_none()
     }
 
     fn run(&self, mut operate: impl FnMut(&mut dyn Operation)) {
@@ -112,11 +135,10 @@ impl Wish {
                 operate(scroll.as_mut());
             }
         }
-        if let Some((id, top, height)) = &self.show {
+        if let Some((id, place)) = &self.show {
             operate(&mut Reveal {
                 id: id.clone(),
-                top: *top,
-                height: *height,
+                place: *place,
             });
         }
     }
@@ -223,6 +245,7 @@ fn carry<S, E, M>(
         slot.wish.see |= wish.see;
         slot.wish.order = wish.order.or(slot.wish.order.take());
         slot.wish.enter = wish.enter.or(slot.wish.enter.take());
+        slot.wish.copy = wish.copy.or(slot.wish.copy.take());
     }
     for message in out {
         shell.publish(message);
@@ -326,7 +349,10 @@ impl<'a, S: 'static, E: 'a, M> Widget<M, Theme, iced::Renderer> for Local<'a, S,
         let content = self.content.get_mut().as_mut().expect("kurulmuş içerik");
         let content = content.as_widget_mut();
         if draws(event) && !slot.wish.is_none() {
-            let wish = std::mem::take(&mut slot.wish);
+            let mut wish = std::mem::take(&mut slot.wish);
+            if let Some(text) = wish.copy.take() {
+                clipboard.write(clipboard::Kind::Standard, text);
+            }
             wish.run(|operation| {
                 content.operate(&mut tree.children[0], layout, renderer, operation);
             });

@@ -10,7 +10,7 @@ use turevia::messages::Words;
 use turevia::shell::{Command, NavItem};
 use turevia::theme::{ButtonKind, Icon, Look, Tone, size};
 
-use crate::{App, Message, charts, feedback};
+use crate::{App, Message, charts, feedback, screens};
 
 /// Uygulamanın sayfası.
 /// A page of the app.
@@ -21,18 +21,30 @@ pub enum Page {
     Form,
     Data,
     Frame,
+    Work,
+    Flow,
+    Chat,
+    Mail,
+    Notes,
+    Tools,
     SignIn,
     Splash,
     Settings,
 }
 
 impl Page {
-    const ALL: [Self; 8] = [
+    const ALL: [Self; 14] = [
         Self::Overview,
         Self::Parts,
         Self::Form,
         Self::Data,
         Self::Frame,
+        Self::Work,
+        Self::Flow,
+        Self::Chat,
+        Self::Mail,
+        Self::Notes,
+        Self::Tools,
         Self::SignIn,
         Self::Splash,
         Self::Settings,
@@ -45,6 +57,12 @@ impl Page {
             Self::Form => "form",
             Self::Data => "data",
             Self::Frame => "frame",
+            Self::Work => "work",
+            Self::Flow => "flow",
+            Self::Chat => "chat",
+            Self::Mail => "mail",
+            Self::Notes => "notes",
+            Self::Tools => "tools",
             Self::SignIn => "sign-in",
             Self::Splash => "splash",
             Self::Settings => "settings",
@@ -63,6 +81,12 @@ impl Page {
             Self::Form => texts.form,
             Self::Data => texts.data,
             Self::Frame => texts.frame,
+            Self::Work => texts.work,
+            Self::Flow => texts.flows,
+            Self::Chat => texts.chat,
+            Self::Mail => texts.mail,
+            Self::Notes => words.notes,
+            Self::Tools => texts.tools,
             Self::SignIn => words.sign_in,
             Self::Splash => texts.splash,
             Self::Settings => words.settings,
@@ -128,7 +152,16 @@ impl App {
         let mut items = places(&[Page::Overview]);
         let parts = places(&[Page::Parts, Page::Form, Page::Data, Page::Frame]);
         items.push(NavItem::section("components", texts.components, parts));
-        let screens = places(&[Page::SignIn, Page::Splash]);
+        let screens = places(&[
+            Page::Work,
+            Page::Flow,
+            Page::Chat,
+            Page::Mail,
+            Page::Notes,
+            Page::Tools,
+            Page::SignIn,
+            Page::Splash,
+        ]);
         items.push(NavItem::section("screens", texts.screens, screens));
         let commands = looks(&ui.locale).into_iter();
         let commands = commands.map(|(look, name)| Command::new(look.id(), name).group(words.look));
@@ -197,12 +230,19 @@ impl App {
         match self.page {
             Page::Form => self.sample.view(ui).map(Message::Sample),
             Page::Parts => {
-                let names = [texts.buttons, texts.feedback, texts.icons, texts.people];
+                let names = [
+                    texts.buttons,
+                    texts.feedback,
+                    texts.icons,
+                    texts.people,
+                    texts.cards_slide,
+                ];
                 self.tabbed(ui, texts.parts, &names, |tab| match tab {
                     0 => self.buttons(ui),
                     1 => self.feedback.view(ui).map(Message::Feedback),
                     2 => ui.card(ui.row(icons(ui)).wrap()),
-                    _ => self.people(ui),
+                    3 => self.people(ui),
+                    _ => screens::slides(ui),
                 })
             }
             Page::Data => {
@@ -218,6 +258,32 @@ impl App {
                 self.tabbed(ui, texts.frame, &names, |tab| match tab {
                     0 => self.frame.menus(ui).map(Message::Frame),
                     _ => self.frame.panels(ui).map(Message::Frame),
+                })
+            }
+            Page::Work => {
+                let names = [texts.cards, texts.calendar, texts.stream];
+                let page = |tab| match tab {
+                    0 => self.screens.board(ui),
+                    1 => self.screens.calendar(ui),
+                    _ => self.screens.stream(ui),
+                };
+                self.tabbed(ui, texts.work, &names, |tab| {
+                    page(tab).map(Message::Screens)
+                })
+            }
+            Page::Flow => self.screens.approval(ui).map(Message::Screens),
+            Page::Chat => self.screens.chat(ui).map(Message::Screens),
+            Page::Mail => self.screens.mail(ui).map(Message::Screens),
+            Page::Notes => self.screens.notes(ui).map(Message::Screens),
+            Page::Tools => {
+                let names = [texts.code, texts.console, texts.server_log];
+                let page = |tab| match tab {
+                    0 => self.screens.code(ui),
+                    1 => self.screens.console(ui),
+                    _ => self.screens.log(ui),
+                };
+                self.tabbed(ui, texts.tools, &names, |tab| {
+                    page(tab).map(Message::Screens)
                 })
             }
             Page::Settings => {

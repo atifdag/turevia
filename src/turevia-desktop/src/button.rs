@@ -28,6 +28,7 @@ pub struct Button<'a, Message> {
     ink: Option<Color>,
     tail: Option<Icon>,
     expanded: Option<bool>,
+    pressed: Option<bool>,
     tight: bool,
     told: Option<String>,
     corners: iced::border::Radius,
@@ -53,6 +54,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             ink: None,
             tail: None,
             expanded: None,
+            pressed: None,
             tight: false,
             told: None,
             corners: size::CONTROL_RADIUS.into(),
@@ -140,6 +142,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             ink: self.ink,
             tail: self.tail,
             expanded: self.expanded,
+            pressed: self.pressed,
             tight: self.tight,
             told: self.told,
             corners: self.corners,
@@ -184,6 +187,13 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     /// For a button that opens a menu, whether the menu is open.
     pub(crate) fn expanded(mut self, open: bool) -> Self {
         self.expanded = Some(open);
+        self
+    }
+
+    /// Açık kalan düğme basılı görünür, örneğin yıldızlı e-postanın yıldızı.
+    /// A button that stays on looks pressed, for example the star of a starred email.
+    pub(crate) fn pressed(mut self, on: bool) -> Self {
+        self.pressed = Some(on);
         self
     }
 
@@ -246,6 +256,9 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
             let colors = ui.colors();
             tones.ground = Some(colors.surface.mix(colors.accent, LIT));
             tones.text = colors.text.mix(colors.accent, 0.68);
+        }
+        if own.pressed == Some(true) {
+            tones.text = ui.colors().accent;
         }
         let ink = own.ink.unwrap_or(ui.colors().text);
         let color = paint(tones.text).scale_alpha(fade);
@@ -320,6 +333,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
         (part.facts.busy, part.facts.disabled) = (own.busy, disabled);
         part.facts.expanded = own.expanded;
         part.facts.selected = own.lit.then_some(true);
+        part.facts.checked = own.pressed;
         if !disabled {
             let message = press.clone();
             part = part.keys(&ui, move |key| {

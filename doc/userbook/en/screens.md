@@ -6,7 +6,7 @@ The `screens` feature holds the behavior of the task board, the calendar, the ti
 
 ```rust
 use turevia::locale::{Date, Weekday};
-use turevia::screens::{Agenda, Event, NoteAct, Note, NoteList, TaskBoard, TaskStep};
+use turevia::screens::{Agenda, Event, Note, NoteAct, NoteList, TaskBoard, TaskCard, TaskStep};
 
 let mut board = TaskBoard::new([("todo", vec!["offer", "contract"]), ("done", vec![])]);
 board.step("offer", TaskStep::Forward);
@@ -29,6 +29,7 @@ assert_eq!(pinned[0].title, "Kâğıt");
 
 - `TaskBoard` holds the places of the cards. `step` and `move_to` return `true` if something changed.
 - `Agenda::weeks` gives the weeks of the month, the strips of events that last several days and the number of events that do not fit.
+- `CodeLines` divides code into the parts to be colored; `Console` and `Log` keep their lines and remove the old ones. The parts that draw them are on the [desktop](desktop.md#ready-screens).
 - `MailAct` and `NoteAct` say what the user did. `apply` applies it to the list in memory; if your records are on a server, you send the request.
 
 ## Screens on the web
@@ -36,8 +37,8 @@ assert_eq!(pinned[0].title, "Kâğıt");
 ```rust
 use leptos::prelude::*;
 use turevia::messages::Words;
-use turevia::screens::{Mail, MailAct, Note, NoteAct, TaskBoard};
-use turevia::web::{MailView, NotesView, TaskBoardView, TaskCard, text, use_locale};
+use turevia::screens::{Mail, MailAct, Note, NoteAct, TaskBoard, TaskCard};
+use turevia::web::{MailView, NotesView, TaskBoardView, text, use_locale};
 
 #[component]
 fn Office() -> impl IntoView {

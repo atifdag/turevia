@@ -4,24 +4,21 @@
 //! page.
 
 use gallery_common::{
-    DEALS, GalleryTexts, LEADS, Records, STAGES, campaign_chart, campaigns, deal_name, deal_row,
-    lead_row, order_chart, orders, record_heading, record_options, stage_chart,
+    DEALS, GalleryTexts, LEADS, Records, STAGES, TODAY, at, campaign_chart, campaigns, day,
+    deal_name, deal_row, lead_row, order_chart, orders, person, record_heading, record_options,
+    stage_chart,
 };
 use leptos::prelude::*;
 use turevia::data::{Cell, Row};
 use turevia::export::Report;
 use turevia::locale::{Currency, Locale, fill};
 use turevia::messages::Words;
-use turevia::screens::{Event, TaskBoard};
+use turevia::screens::{Event, Moment, Tag, TaskBoard, TaskCard};
 use turevia::theme::{Icon, Tone};
 use turevia::web::{
-    AgendaView, Badge, Card, ChartView, ExportMenu, FilterBar, Moment, Notice, People, RowAction,
-    Segments, SummaryCard, TableView, Tag, TaskBoardView, TaskCard, Timeline, text, use_locale,
-    use_notices,
+    AgendaView, Badge, Card, ChartView, ExportMenu, FilterBar, Notice, People, RowAction, Segments,
+    SummaryCard, TableView, TaskBoardView, Timeline, text, use_locale, use_notices,
 };
-
-use crate::tasks::person;
-use crate::work::{TODAY, at, day};
 
 type Name = fn(&GalleryTexts) -> &'static str;
 

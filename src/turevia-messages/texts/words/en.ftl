@@ -242,3 +242,5 @@ day_count = { $count ->
 flow_back = If rejected
 flow_author = Goes back to the author
 flow_back_to = If rejected: { $name }
+write_command = Type a command
+level_debug = Debug

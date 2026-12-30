@@ -3,19 +3,18 @@
 //! The profile page: the cover and the person, the details, the skills and the posts. Follows,
 //! likes, comments and posts are kept only on this page.
 
-use gallery_common::GalleryTexts;
+use gallery_common::{GalleryTexts, TODAY, at, person};
 use leptos::prelude::*;
 use turevia::locale::{Date, DateTime, Locale, Time, fill};
 use turevia::messages::Words;
+use turevia::screens::Tag;
 use turevia::theme::{ButtonKind, Icon};
 use turevia::validation::Input;
 use turevia::web::{
-    Avatar, Button, Card, Notice, PersonCard, Tag, Tags, TextBox, text, use_locale, use_notices,
+    Avatar, Button, Card, Notice, PersonCard, Tags, TextBox, text, use_locale, use_notices,
 };
 
 use crate::app::Page;
-use crate::tasks::person;
-use crate::work::{TODAY, at};
 
 const OWNER: &str = "Ada Brook";
 

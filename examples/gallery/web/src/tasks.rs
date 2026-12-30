@@ -2,235 +2,22 @@
 //! The task board: cards filtered by owner and text, the list of the same tasks and the window that
 //! edits them.
 
-use gallery_common::GalleryTexts;
+use gallery_common::{
+    GalleryTexts, TEAM, TODAY, Task, at, column_title, first_board, person, tasks, team,
+};
 use leptos::prelude::*;
 use turevia::data::{Cell, Column, Row, Table};
 use turevia::form::{Field, Form, Value, Values, Widget};
-use turevia::locale::{Date, DateTime, Locale, Time, fill};
+use turevia::locale::{DateTime, Locale, Time, fill};
 use turevia::messages::Words;
-use turevia::screens::{Priority, TaskBoard};
+use turevia::screens::{Moment, Priority, TaskBoard};
 use turevia::theme::{ButtonKind, Icon, Tone};
 use turevia::validation::{DateRule, Input, TextRule};
 use turevia::web::{
-    Actions, Badge, Button, Checkbox, ConfirmDelete, Dialog, FormField, FormView, Moment, Notice,
-    People, PeopleFilter, Person, SearchBox, Segments, TableView, Tag, TaskBoardView, TaskCard,
-    TextBox, Timeline, text, use_locale, use_notices,
+    Actions, Badge, Button, Checkbox, ConfirmDelete, Dialog, FormField, FormView, Notice, People,
+    PeopleFilter, SearchBox, Segments, TableView, TaskBoardView, TextBox, Timeline, text,
+    use_locale, use_notices,
 };
-
-use crate::work::{TODAY, at, day};
-
-/// Örneklerin kişileri ve resimleri.
-/// The people of the examples and their pictures.
-const TEAM: [(&str, &str); 5] = [
-    ("Ada Brook", "people/ada.svg"),
-    ("Omar Salim", "people/omar.svg"),
-    ("Deniz Kaya", "people/deniz.svg"),
-    ("Grace Field", "people/grace.svg"),
-    ("Lina Noor", "people/lina.svg"),
-];
-
-/// Ekipteki kişi, resmiyle.
-/// A person of the team with the picture.
-pub fn person(name: &str) -> Person {
-    TEAM.iter().find(|one| one.0 == name).map_or_else(
-        || name.into(),
-        |(name, face)| Person::pictured(*name, *face),
-    )
-}
-
-/// Ekipteki herkes.
-/// Everyone in the team.
-pub fn team() -> Vec<Person> {
-    TEAM.iter()
-        .map(|(name, face)| Person::pictured(*name, *face))
-        .collect()
-}
-
-#[derive(Debug, Clone, PartialEq)]
-struct Task {
-    id: String,
-    /// Kullanıcının yazdığı başlık; yoksa kısa adın dildeki karşılığı.
-    /// The title the user typed; if there is none, the text of the short name in the language.
-    title: Option<String>,
-    number: u32,
-    priority: Priority,
-    tags: Vec<&'static str>,
-    people: Vec<String>,
-    due: Option<Date>,
-    /// Adımlar ve bitip bitmedikleri.
-    /// The steps and whether they are done.
-    steps: Vec<(&'static str, bool)>,
-    comments: Vec<(String, String, DateTime)>,
-}
-
-impl Task {
-    fn title(&self, texts: &GalleryTexts) -> String {
-        if let Some(title) = &self.title {
-            return title.clone();
-        }
-        let title = match self.id.as_str() {
-            "offer" => texts.task_offer,
-            "contract" => texts.task_contract,
-            "prices" => texts.task_prices,
-            "server" => texts.task_server,
-            "report" => texts.task_report,
-            "site" => texts.task_site,
-            "invoice" => texts.task_invoice,
-            "training" => texts.task_training,
-            _ => texts.task_backup,
-        };
-        title.to_owned()
-    }
-
-    fn code(&self) -> String {
-        format!("TRV-{}", self.number)
-    }
-
-    fn card(&self, texts: &GalleryTexts) -> TaskCard {
-        let tag = |id: &&'static str| match *id {
-            "sales" => Tag::new(*id, texts.label_sales, 0),
-            "legal" => Tag::new(*id, texts.legal, 4),
-            "design" => Tag::new(*id, texts.label_design, 3),
-            "finance" => Tag::new(*id, texts.label_finance, 1),
-            _ => Tag::new(*id, texts.computing, 2),
-        };
-        let count = |count: usize| u32::try_from(count).unwrap_or(u32::MAX);
-        let done = self.steps.iter().filter(|step| step.1).count();
-        TaskCard {
-            title: self.title(texts),
-            tags: self.tags.iter().map(tag).collect(),
-            due: self.due,
-            people: self.people.iter().map(|name| person(name)).collect(),
-            code: Some(self.code()),
-            priority: Some(self.priority),
-            steps: (!self.steps.is_empty()).then(|| (count(done), count(self.steps.len()))),
-            comments: count(self.comments.len()),
-        }
-    }
-}
-
-fn tasks() -> Vec<Task> {
-    const STEPS: [&str; 4] = ["draft", "ask", "check", "share"];
-    let task = |id: &str, number, priority, tags: &[&'static str], people: &[&str], due| Task {
-        id: id.to_owned(),
-        title: None,
-        number,
-        priority,
-        tags: tags.to_vec(),
-        people: people.iter().map(|&name| name.to_owned()).collect(),
-        due: Some(day(due)),
-        steps: Vec::new(),
-        comments: Vec::new(),
-    };
-    let with = |task: Task, done: usize, comments: &[(&str, &str, DateTime)]| Task {
-        steps: STEPS
-            .iter()
-            .enumerate()
-            .map(|(at, step)| (*step, at < done))
-            .collect(),
-        comments: comments
-            .iter()
-            .map(|(who, text, at)| ((*who).to_owned(), (*text).to_owned(), *at))
-            .collect(),
-        ..task
-    };
-    let ready = ("Ada Brook", "ready", at(24, 16, 10));
-    let fine = ("Omar Salim", "fine", at(25, 9, 40));
-    let (low, normal) = (Priority::Low, Priority::Normal);
-    let (high, urgent) = (Priority::High, Priority::Urgent);
-    vec![
-        with(
-            task("offer", 104, high, &["sales"], &["Ada Brook"], 28),
-            1,
-            &[ready, fine],
-        ),
-        with(
-            task(
-                "contract",
-                106,
-                normal,
-                &["legal", "sales"],
-                &["Omar Salim", "Deniz Kaya"],
-                30,
-            ),
-            0,
-            &[ready],
-        ),
-        task("prices", 109, low, &["finance"], &["Lina Noor"], 31),
-        with(
-            task(
-                "server",
-                98,
-                urgent,
-                &["it"],
-                &["Deniz Kaya", "Ada Brook", "Omar Salim", "Grace Field"],
-                26,
-            ),
-            2,
-            &[ready, fine, ready],
-        ),
-        with(
-            task("report", 101, normal, &["finance"], &["Grace Field"], 29),
-            3,
-            &[],
-        ),
-        with(
-            task(
-                "site",
-                95,
-                high,
-                &["design"],
-                &["Lina Noor", "Ada Brook"],
-                27,
-            ),
-            3,
-            &[ready, fine],
-        ),
-        task(
-            "invoice",
-            97,
-            normal,
-            &["finance", "legal"],
-            &["Omar Salim"],
-            28,
-        ),
-        with(
-            task("training", 88, low, &[], &["Grace Field"], 22),
-            4,
-            &[fine],
-        ),
-        task("backup", 90, normal, &["it"], &["Deniz Kaya"], 21),
-    ]
-}
-
-/// Panonun açılıştaki hâli.
-/// The board as it opens.
-fn first_board() -> TaskBoard {
-    TaskBoard::new([
-        ("todo", vec!["offer", "contract", "prices"]),
-        ("doing", vec!["server", "report"]),
-        ("review", vec!["site", "invoice"]),
-        ("done", vec!["training", "backup"]),
-    ])
-}
-
-fn column_title(id: &str, texts: &GalleryTexts) -> &'static str {
-    match id {
-        "todo" => texts.column_todo,
-        "doing" => texts.column_doing,
-        "review" => texts.column_review,
-        _ => texts.column_done,
-    }
-}
-
-fn priority_title(priority: Priority, words: &Words) -> &'static str {
-    match priority {
-        Priority::Low => words.priority_low,
-        Priority::Normal => words.priority_normal,
-        Priority::High => words.priority_high,
-        Priority::Urgent => words.priority_urgent,
-    }
-}
 
 /// Bir alanın seçenekleri.
 /// The options of a field.
@@ -243,7 +30,7 @@ fn options(field: &str, locale: &Locale) -> Vec<(String, String)> {
             .map(|id| owned(id, column_title(id, texts)))
             .to_vec(),
         "priority" => Priority::ALL
-            .map(|one| owned(one.id(), priority_title(one, words)))
+            .map(|one| owned(one.id(), one.name(words)))
             .to_vec(),
         _ => TEAM.map(|(name, _)| owned(name, name)).to_vec(),
     }
@@ -374,7 +161,7 @@ fn row(task: &Task, board: &TaskBoard, locale: &Locale) -> Row {
     let texts = GalleryTexts::of(locale);
     let column = board.place(&task.id).map(|place| place.0);
     let column = column.map_or("todo", |at| board.columns()[at].id.as_str());
-    let priority = priority_title(task.priority, Words::of(locale));
+    let priority = task.priority.name(Words::of(locale));
     Row::new(
         task.id.clone(),
         [

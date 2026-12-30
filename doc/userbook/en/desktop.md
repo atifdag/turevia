@@ -869,6 +869,58 @@ fn starting<'a>(ui: &Ui, failed: bool) -> Element<'a, Message> {
 - `other` adds another way to sign in, such as a company account, and `sign_up` adds a sign-up button. The introduction given with `aside` is seen only in a wide window.
 - Set up the settings page with `Ui::settings_card` and `Ui::setting`, and the about part with `Ui::about_card`. A setting should be applied as soon as it is chosen.
 
+## Ready screens
+
+The task board, the calendar, the timeline, the approval flow, chat, email, notes and sliding cards work with the [shared behavior](screens.md) of the `screens` feature. Your app stores the records; the parts tell what the user did. The code editor, the console and the log are on the desktop only.
+
+```rust
+use iced::Element;
+use turevia::desktop::{ChatView, CodeEditor, ConsoleView, LogView, TaskBoardView, Ui};
+use turevia::screens::{Chat, Console, Language, Log, TaskBoard, TaskCard};
+
+#[derive(Debug, Clone)]
+enum Message {
+    Board(TaskBoard),
+    Read(String),
+    Send(String, String),
+    Retry(String, String),
+    Code(String),
+    Run(String),
+}
+
+struct Office {
+    board: TaskBoard,
+    chats: Vec<Chat>,
+    code: String,
+    console: Console,
+    log: Log,
+}
+
+impl Office {
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let title = |column: &str| column.to_owned();
+        let card = |id: &str| TaskCard { title: id.to_owned(), ..TaskCard::default() };
+        ui.column(vec![
+            TaskBoardView::new(ui, "İşler", &self.board, title, card, Message::Board).into(),
+            ChatView::new(ui, &self.chats, Message::Read, Message::Send, Message::Retry).into(),
+            CodeEditor::new(ui, "Sorgu", Language::Sql, &*self.code, Message::Code).into(),
+            ConsoleView::new(ui, "Sunucu", &self.console, Message::Run).into(),
+            LogView::new(ui, "Günlük", &self.log).height(240.0).into(),
+        ])
+        .into()
+    }
+}
+```
+
+- `TaskBoardView` gives the changed board. A card is dragged, moved with Ctrl or Cmd and the arrows, or sent to another column from its menu. `filter` shows only the cards that meet a condition; `on_open` and `on_add` tell the pressed card and the wish to add one.
+- `AgendaView` shows the events of the month and `Timeline` what has happened. If `today` is not given, both use the day of the computer.
+- `FlowEditor` gives the changed flow. Use `locked(true)` only to show it.
+- `ChatView`, `MailView` and `NotesView` tell the same things as on the web. In a chat Enter sends and Shift+Enter goes to a new line.
+- `PeopleFilter` lets the user choose people. `ui.people`, `ui.person` and `ui.tags` draw people and labels; on the desktop initials are written instead of a person's picture.
+- `CodeEditor` does the line numbers, the colors, undo (Ctrl+Z) and search (Ctrl+F) itself. Tab is not typed into the code; it moves the focus on. SQL, JSON and Rust are colored; give `Language::Plain` for other languages.
+- `ConsoleView` gives the typed command. Add the command with `Console::run` and write its output with `Console::write`. Give `running(true)` while a command is running. The up and down arrows bring back old commands.
+- `Log::new(1000)` keeps at most a thousand lines and removes the old ones. Only the lines that are seen are drawn, so a long log does not slow the screen. If the user is at the end the list moves with each new line; if they are higher up it stays in place.
+
 ## Layout
 
 | `Ui` function | Purpose |

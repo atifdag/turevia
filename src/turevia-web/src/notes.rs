@@ -3,16 +3,15 @@
 
 use leptos::prelude::*;
 use turevia_form::Keyboard;
-use turevia_locale::Locale;
 use turevia_messages::Words;
-use turevia_screens::{Note, NoteAct, NoteList};
+use turevia_screens::{Note, NoteAct, NoteList, Tag};
 use turevia_theme::{ButtonKind, Icon};
 use turevia_validation::Input;
 
 use crate::people::SearchBox;
 use crate::{
     Actions, Button, Checkbox, Checks, ConfirmDelete, Dialog, EmptyState, FieldFrame, IconButton,
-    Segments, Select, Tag, Tags, TextBox, text, use_locale,
+    Segments, Select, Tags, TextBox, text, use_locale,
 };
 
 /// Etiket seçiminde “Bütün etiketler”.
@@ -114,7 +113,7 @@ pub fn NotesView(
                     <IconButton
                         icon=Icon::Delete
                         label=text(|w: &Words| w.delete)
-                        on_press=move || deleting.set(Some((id(), named(&own.get_value(), &locale.get_untracked()))))
+                        on_press=move || deleting.set(Some((id(), own.with_value(|note| note.name(Words::of(&locale.get_untracked())).to_owned()))))
                     />
                 </div>
             </li>
@@ -230,19 +229,6 @@ pub fn NotesView(
     .into_any()
 }
 
-/// Notun silinirken söylenecek adı: başlığı, yoksa ilk satırı.
-/// The name told when the note is deleted: its title, or its first line if there is none.
-fn named(note: &Note, locale: &Locale) -> String {
-    let todo = note.todos.first().map(|todo| todo.0.as_str());
-    let first = [
-        note.title.as_str(),
-        note.text.lines().next().unwrap_or_default(),
-    ];
-    let mut first = first.into_iter().chain(todo);
-    let name = first.find(|one| !one.trim().is_empty());
-    name.unwrap_or(Words::of(locale).note).to_owned()
-}
-
 /// Notun düzenlendiği form. Her satırı bir yapılacaktır.
 /// The form where a note is edited. Every line of the list is a thing to do.
 #[component]
@@ -253,12 +239,7 @@ fn NoteForm(
     tags: Signal<Vec<Tag>>,
     on_act: Callback<NoteAct>,
 ) -> impl IntoView {
-    let lines = note
-        .todos
-        .iter()
-        .map(|todo| todo.0.as_str())
-        .collect::<Vec<_>>()
-        .join("\n");
+    let lines = note.todo_lines();
     let (title, body) = (
         RwSignal::new(note.title.clone()),
         RwSignal::new(note.text.clone()),
@@ -279,16 +260,12 @@ fn NoteForm(
     });
     let save = move || {
         let mut note = own.get_value();
-        note.title = title.get_untracked().trim().to_owned();
-        note.text = body.get_untracked().trim().to_owned();
+        note.write(
+            &title.get_untracked(),
+            &body.get_untracked(),
+            &todos.get_untracked(),
+        );
         note.labels = labels.get_untracked();
-        let before = std::mem::take(&mut note.todos);
-        // Yazısı değişmeyen yapılacağın işareti korunur.
-        // The tick of a thing to do whose text did not change is kept.
-        let done = |text: &str| before.iter().any(|todo| todo.0 == text && todo.1);
-        let lines = todos.get_untracked();
-        let lines = lines.lines().map(str::trim).filter(|line| !line.is_empty());
-        note.todos = lines.map(|line| (line.to_owned(), done(line))).collect();
         editing.set(None);
         on_act.run(NoteAct::Save(note));
     };

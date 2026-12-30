@@ -4,14 +4,9 @@
 
 mod common;
 
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time::Instant;
-
-use accesskit::{Node, TreeUpdate};
-use common::{Screen, focused, ui};
-use iced::keyboard::{self, Key, Modifiers, key::Named};
-use iced::{Element, Event, Point, Size, mouse, window};
+use common::app::{App, Draw};
+use iced::keyboard::{Key, Modifiers, key::Named};
+use iced::{Element, Point, mouse};
 use turevia_desktop::{
     AppFrame, Button, Collapse, ContextMenu, Dialog, MenuButton, MenuItem, PanelView, Role, SignIn,
     SplitButton, Tabs, Ui, WindowWork,
@@ -41,159 +36,21 @@ struct Shown {
     asks: bool,
 }
 
-type Draw = fn(&Ui, &Shown) -> Element<'static, Told>;
-
-struct App {
-    screen: Screen,
-    locale: Locale,
-    shown: Shown,
-    draw: Draw,
-    told: Rc<RefCell<Vec<Told>>>,
-}
-
-impl App {
-    fn new(width: f32, draw: Draw) -> Self {
-        let mut screen = Screen::new();
-        screen.size = Size::new(width, 600.0);
-        let mut app = Self {
-            screen,
-            locale: Locale::TURKISH,
-            shown: Shown {
-                current: "home".to_owned(),
-                width: NavWidth::Wide,
-                panel: Panel::new(300, 200, 500),
-                tab: 0,
-                asks: false,
-            },
-            draw,
-            told: Rc::default(),
-        };
-        app.settle();
-        app
-    }
-
-    fn view(&self) -> Element<'static, u8> {
-        self.told.borrow_mut().clear();
-        let told = Rc::clone(&self.told);
-        (self.draw)(&ui(self.locale), &self.shown).map(move |one| {
-            told.borrow_mut().push(one);
-            u8::try_from(told.borrow().len() - 1).expect("ileti sayısı")
-        })
-    }
-
-    fn after(&mut self, messages: &[u8]) -> Vec<Told> {
-        let all = self.told.borrow().clone();
-        let told = messages.iter().map(|at| all[usize::from(*at)].clone());
-        let told: Vec<_> = told.collect();
-        for one in &told {
-            match one {
-                Told::Go(id) => self.shown.current.clone_from(id),
-                Told::Width(width) => self.shown.width = *width,
-                Told::Panel(panel) => self.shown.panel = *panel,
-                Told::Tab(tab) => self.shown.tab = *tab,
-                _ => {}
-            }
-        }
-        told
-    }
-
-    fn send(&mut self, event: Event) -> Vec<Told> {
-        let messages = self.screen.send(self.view(), event);
-        let told = self.after(&messages);
-        self.settle();
-        told
-    }
-
-    /// Bekleyen odak ve yerleşim işleri iki çizimde biter.
-    /// The waiting focus and layout work ends in two drawings.
-    fn settle(&mut self) {
-        for _ in 0..3 {
-            let event = Event::Window(window::Event::RedrawRequested(Instant::now()));
-            let messages = self.screen.send(self.view(), event);
-            self.after(&messages);
-        }
-    }
-
-    fn key(&mut self, key: Named) -> Vec<Told> {
-        self.press(Key::Named(key), Modifiers::empty(), None)
-    }
-
-    /// Ctrl veya Cmd ile bir harf.
-    /// A letter with Ctrl or Cmd.
-    fn command(&mut self, letter: &str) -> Vec<Told> {
-        self.press(Key::Character(letter.into()), Modifiers::COMMAND, None)
-    }
-
-    fn write(&mut self, words: &str) {
-        for letter in words.chars() {
-            let letter = letter.to_string();
-            let key = Key::Character(letter.as_str().into());
-            self.press(key, Modifiers::empty(), Some(&letter));
-        }
-    }
-
-    fn press(&mut self, key: Key, modifiers: Modifiers, text: Option<&str>) -> Vec<Told> {
-        self.send(Event::Keyboard(keyboard::Event::KeyPressed {
-            key: key.clone(),
-            modified_key: key,
-            physical_key: keyboard::key::Physical::Unidentified(
-                keyboard::key::NativeCode::Unidentified,
-            ),
-            location: keyboard::Location::Standard,
-            modifiers,
-            text: text.map(Into::into),
-            repeat: false,
-        }))
-    }
-
-    fn at(&mut self, event: mouse::Event, place: Point) -> Vec<Told> {
-        let messages = self.screen.at(self.view(), Event::Mouse(event), place);
-        self.after(&messages)
-    }
-
-    fn click(&mut self, button: mouse::Button, place: Point) -> Vec<Told> {
-        self.at(mouse::Event::CursorMoved { position: place }, place);
-        let mut told = self.at(mouse::Event::ButtonPressed(button), place);
-        told.extend(self.at(mouse::Event::ButtonReleased(button), place));
-        self.settle();
-        told
-    }
-
-    fn read(&mut self) -> TreeUpdate {
-        self.screen.read(self.view())
-    }
-
-    fn focus(&mut self) -> String {
-        focused(&self.read())
-    }
-
-    /// Adı verilen öğeye Tab ile gider.
-    /// Goes to the item with the given name with Tab.
-    fn go(&mut self, name: &str) {
-        for _ in 0..30 {
-            if self.focus() == name {
-                return;
-            }
-            self.screen.tab(self.view());
-            self.settle();
-        }
-        panic!("{name} odağı almadı");
-    }
-
-    /// Adı ve türü verilen öğe.
-    /// The item with the given name and role.
-    fn node(&mut self, role: Role, name: &str) -> Option<Node> {
-        let tree = self.read();
-        let mut nodes = tree.nodes.into_iter().map(|(_, node)| node);
-        nodes.find(|node| node.role() == role && node.label() == Some(name))
-    }
-
-    fn middle(&mut self, role: Role, name: &str) -> Point {
-        let place = self.node(role, name).and_then(|node| node.bounds());
-        let place = place.unwrap_or_else(|| panic!("{name} bulunamadı"));
-        let middle = |from: f64, to: f64| f64::midpoint(from, to) as f32;
-        Point::new(middle(place.x0, place.x1), middle(place.y0, place.y1))
-    }
+fn open(width: f32, draw: Draw<Shown, Told>) -> App<Shown, Told> {
+    let shown = Shown {
+        current: "home".to_owned(),
+        width: NavWidth::Wide,
+        panel: Panel::new(300, 200, 500),
+        tab: 0,
+        asks: false,
+    };
+    App::new((width, 600.0), shown, draw, |shown, told| match told {
+        Told::Go(id) => shown.current.clone_from(id),
+        Told::Width(width) => shown.width = *width,
+        Told::Panel(panel) => shown.panel = *panel,
+        Told::Tab(tab) => shown.tab = *tab,
+        _ => {}
+    })
 }
 
 fn frame(ui: &Ui, shown: &Shown) -> Element<'static, Told> {
@@ -239,7 +96,7 @@ fn frame(ui: &Ui, shown: &Shown) -> Element<'static, Told> {
 /// is selected.
 #[test]
 fn the_menu_is_walked_with_the_arrows() {
-    let mut app = App::new(1200.0, frame);
+    let mut app = open(1200.0, frame);
     app.go("Pano");
     app.key(Named::ArrowDown);
     assert_eq!(app.focus(), "Satış");
@@ -260,7 +117,7 @@ fn the_menu_is_walked_with_the_arrows() {
 /// found row.
 #[test]
 fn searching_the_menu_opens_the_section() {
-    let mut app = App::new(1200.0, frame);
+    let mut app = open(1200.0, frame);
     app.go("Menüde ara");
     app.write("sip");
     assert!(app.node(Role::Link, "Pano").is_none());
@@ -277,12 +134,11 @@ fn searching_the_menu_opens_the_section() {
 /// the next Tab is on the button in the page.
 #[test]
 fn the_first_stop_skips_the_menu() {
-    let mut app = App::new(1200.0, frame);
-    app.screen.tab(app.view());
-    app.settle();
+    let mut app = open(1200.0, frame);
+    app.tab();
     assert_eq!(app.focus(), "İçeriğe geç");
     app.key(Named::Enter);
-    app.screen.tab(app.view());
+    app.tab();
     assert_eq!(app.focus(), "Sayfadaki");
 }
 
@@ -295,7 +151,7 @@ fn the_first_stop_skips_the_menu() {
 /// be in its place after Esc.
 #[test]
 fn the_search_runs_actions_and_goes_to_places() {
-    let mut app = App::new(1200.0, frame);
+    let mut app = open(1200.0, frame);
     app.go("Sayfadaki");
     app.command("k");
     app.write("yeni");
@@ -322,7 +178,7 @@ fn the_search_runs_actions_and_goes_to_places() {
 /// come back after two more presses.
 #[test]
 fn the_slim_menu_still_reaches_every_place() {
-    let mut app = App::new(1200.0, frame);
+    let mut app = open(1200.0, frame);
     assert_eq!(app.command("b"), [Told::Width(NavWidth::Slim)]);
     app.go("Satış");
     app.key(Named::Enter);
@@ -342,7 +198,7 @@ fn the_slim_menu_still_reaches_every_place() {
 /// to.
 #[test]
 fn the_menu_covers_a_narrow_page() {
-    let mut app = App::new(500.0, frame);
+    let mut app = open(500.0, frame);
     assert!(app.node(Role::Navigation, "Menü").is_none());
     app.go("Menü");
     app.key(Named::Enter);
@@ -368,7 +224,7 @@ fn the_menu_covers_a_narrow_page() {
 /// window and the page are pressed.
 #[test]
 fn the_window_is_held_by_its_bar_and_edges() {
-    let mut app = App::new(1200.0, frame);
+    let mut app = open(1200.0, frame);
     let left = mouse::Button::Left;
     let bar = Point::new(160.0, 50.0);
     assert_eq!(app.click(left, bar), [Told::Work("taşı")]);
@@ -399,7 +255,7 @@ fn tabs_follow_the_reading_direction() {
         let all = names.into_iter().enumerate();
         Tabs::new(ui, "Kayıt", all, &shown.tab, Told::Tab, inside).into()
     }
-    let mut app = App::new(600.0, tabs);
+    let mut app = open(600.0, tabs);
     app.go("Genel");
     app.key(Named::ArrowRight);
     assert_eq!((app.shown.tab, app.focus()), (1, "Notlar".to_owned()));
@@ -432,7 +288,7 @@ fn the_context_menu_opens_with_mouse_and_keyboard() {
         ];
         ContextMenu::new(ui, "Dosya", items, content).into()
     }
-    let mut app = App::new(600.0, file);
+    let mut app = open(600.0, file);
     app.click(mouse::Button::Right, Point::new(300.0, 20.0));
     assert_eq!(app.focus(), "Dosya");
     app.key(Named::ArrowDown);
@@ -457,7 +313,7 @@ fn a_split_button_has_two_actions() {
         let others = vec![MenuItem::new("Kaydet ve kapat").on_press(Told::Did("kapat"))];
         SplitButton::new(ui, main, others).into()
     }
-    let mut app = App::new(600.0, save);
+    let mut app = open(600.0, save);
     app.go("Kaydet");
     assert_eq!(app.key(Named::Enter), [Told::Did("kaydet")]);
     app.go("Daha fazla");
@@ -479,7 +335,7 @@ fn the_edge_of_a_panel_is_moved() {
         let inside = ui.text("Ayrıntı");
         PanelView::new(ui, "Ayrıntılar", shown.panel, Told::Panel, page, inside).into()
     }
-    let mut app = App::new(1000.0, panel);
+    let mut app = open(1000.0, panel);
     app.go("Panel boyutu");
     app.key(Named::ArrowLeft);
     assert_eq!(app.shown.panel.size(), 316);
@@ -497,8 +353,7 @@ fn the_edge_of_a_panel_is_moved() {
     assert!(app.node(Role::Region, "Ayrıntılar").is_none());
 
     app.shown.panel.toggle();
-    app.screen.size.width = 500.0;
-    app.settle();
+    app.resize((500.0, 600.0));
     let below = app.middle(Role::Region, "Ayrıntılar");
     let page = app.middle(Role::Button, "Sayfa");
     assert!(below.y > page.y);
@@ -523,7 +378,7 @@ fn a_closed_section_is_not_reached() {
         ])
         .into()
     }
-    let mut app = App::new(600.0, page);
+    let mut app = open(600.0, page);
     assert!(app.node(Role::Button, "İçerideki").is_none());
     app.go("Ayrıntılar");
     app.key(Named::Space);
@@ -558,8 +413,7 @@ fn the_password_is_not_in_debug_output() {
 /// the frame is set up, the same screen is given a new size and the page must still be read.
 #[test]
 fn the_screen_stays_while_the_window_is_resized() {
-    let mut app = App::new(1200.0, frame);
-    let view = app.view();
-    let page = app.screen.resized(view, Size::new(500.0, 600.0));
+    let mut app = open(1200.0, frame);
+    let page = app.relayout((500.0, 600.0));
     assert!(page.nodes.iter().any(|(_, node)| node.role() == Role::Main));
 }

@@ -130,7 +130,8 @@ struct Settings: View {
 }
 
 /// Giriş ekranı. Sunucunun yanıtı taklittir; “yanlış” parolası girişi durdurur.
-/// The sign-in screen. The answer of the server is imitated; the password “yanlış” stops the sign-in.
+/// The sign-in screen. The answer of the server is imitated; the Turkish word for “wrong” as the
+/// password stops the sign-in.
 struct SignIn: View {
     @State private var form = TureviaForm { signInForm(language: $0) }
     @State private var wrong = false

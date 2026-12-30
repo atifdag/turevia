@@ -9,7 +9,7 @@ use turevia_messages::{CalendarWords, Words};
 use turevia_screens::{Agenda, DayName, Event, Week};
 use turevia_theme::{ButtonKind, Icon};
 
-use crate::people::{day_text, tint};
+use crate::people::tint;
 use crate::popup::focus_soon;
 use crate::status::number;
 use crate::tasks::use_today;
@@ -89,16 +89,7 @@ pub fn AgendaView(
     let item = move |event: &Event| {
         let locale = locale.get();
         let id = StoredValue::new(event.id.clone());
-        let when = match event.times {
-            Some((start, end)) => {
-                format!(
-                    "{} - {}",
-                    locale.times.format(start),
-                    locale.times.format(end)
-                )
-            }
-            None => Words::of(&locale).all_day.to_owned(),
-        };
+        let when = event.when(&locale);
         let inside = view! {
             <strong dir="auto">{event.title.clone()}</strong>
             <small>{when}</small>
@@ -147,7 +138,7 @@ pub fn AgendaView(
             let locale = locale.get();
             let count = events.with(|events| Agenda::on(events, day).len());
             let words = Words::of(&locale);
-            let name = day_text(DayName::On(day), &locale);
+            let name = DayName::On(day).text(&locale);
             let events = fill(words.event_count, &locale, &[("count", number(count))]);
             let mut class = "tv-agenda-day".to_owned();
             if !now.holds(day) {
@@ -224,7 +215,7 @@ pub fn AgendaView(
         let locale = locale.get();
         shown
             .get()
-            .map(|day| day_text(DayName::On(day), &locale))
+            .map(|day| DayName::On(day).text(&locale))
             .unwrap_or_default()
     });
     view! {
@@ -265,7 +256,7 @@ pub fn AgendaView(
                 {weeks}
             </div>
             <div class="tv-agenda-list">
-                <h3>{move || day_text(DayName::On(agenda.get().day()), &locale.get())}</h3>
+                <h3>{move || DayName::On(agenda.get().day()).text(&locale.get())}</h3>
                 {move || list(agenda.get().day())}
             </div>
             <Dialog

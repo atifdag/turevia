@@ -11,6 +11,7 @@ turevia-data.workspace = true
 turevia-form.workspace = true
 turevia-locale.workspace = true
 turevia-messages.workspace = true
+turevia-screens.workspace = true
 turevia-theme.workspace = true
 turevia-validation.workspace = true
 

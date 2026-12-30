@@ -7,7 +7,7 @@ use accesskit::Role;
 use iced::advanced::widget::Id;
 use iced::keyboard::key::Named;
 use iced::widget::{Column, button, container, space, text};
-use iced::{Border, Element, Length};
+use iced::{Border, Element, Length, Rectangle};
 use turevia_form::{Calendar as Days, Key, time_row, times};
 use turevia_locale::{Date, Time};
 use turevia_messages::{CalendarWords, Words};
@@ -414,14 +414,15 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
 
     /// Saat listesinde klavyenin durduğu satırı görünür kılar.
     /// Makes the row the keyboard is on in the list of times visible.
-    fn see(&self, list: &Id, row: usize, around: f32) -> Option<(Id, f32, f32)> {
+    fn see(&self, list: &Id, row: usize, around: f32) -> Option<(Id, Rectangle)> {
         self.own.time?;
         let top = EDGE + row as f32 * size::BUTTON;
-        Some((
-            list.clone(),
-            (top - around).max(0.0),
-            size::BUTTON + around * 2.0,
-        ))
+        let place = Rectangle {
+            y: (top - around).max(0.0),
+            height: size::BUTTON + around * 2.0,
+            ..Rectangle::default()
+        };
+        Some((list.clone(), place))
     }
 
     fn update(&self, state: &mut State, event: Event, out: &mut Vec<Message>) -> Wish {

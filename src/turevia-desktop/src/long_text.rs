@@ -2,6 +2,7 @@ use accesskit::Role;
 use iced::advanced::text::highlighter::PlainText;
 use iced::advanced::widget::{Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, renderer};
+use iced::keyboard::{self, Key, key::Named};
 use iced::widget::text::LineHeight;
 use iced::widget::text_editor::{self, Action, Content, TextEditor};
 use iced::{Border, Element, Event, Font, Length, Padding, Rectangle, Size, Theme, mouse};
@@ -27,6 +28,9 @@ pub struct LongText<'a, Message> {
     naming: Naming,
     value: String,
     on_edit: OnEdit<'a, Message>,
+    lines: f32,
+    placeholder: String,
+    on_submit: Option<Message>,
 }
 
 impl<'a, Message> LongText<'a, Message> {
@@ -43,7 +47,31 @@ impl<'a, Message> LongText<'a, Message> {
             naming: naming.clone(),
             value: value.into(),
             on_edit: Box::new(on_edit),
+            lines: LINES,
+            placeholder: String::new(),
+            on_submit: None,
         }
+    }
+
+    /// Bu kadar satırlık yer kaplar.
+    /// Takes the room of this many lines.
+    pub(crate) fn lines(mut self, lines: f32) -> Self {
+        self.lines = lines;
+        self
+    }
+
+    /// Kutu boşken görünen yazı.
+    /// The text seen while the box is empty.
+    pub(crate) fn placeholder(mut self, text: impl Into<String>) -> Self {
+        self.placeholder = text.into();
+        self
+    }
+
+    /// Enter'a basılınca gönderilecek ileti; Shift+Enter alt satıra geçer.
+    /// The message to send when Enter is pressed; Shift+Enter goes to a new line.
+    pub(crate) fn on_submit(mut self, message: Message) -> Self {
+        self.on_submit = Some(message);
+        self
     }
 }
 
@@ -62,6 +90,9 @@ impl<'a, Message: Clone + 'a> From<LongText<'a, Message>> for Element<'a, Messag
             facts,
             value: own.value,
             on_edit: own.on_edit,
+            lines: own.lines,
+            placeholder: own.placeholder,
+            on_submit: own.on_submit,
         };
         own.naming.noted(&own.ui, true, Element::new(lines))
     }
@@ -75,6 +106,9 @@ struct Lines<'a, Message> {
     facts: Facts,
     value: String,
     on_edit: OnEdit<'a, Message>,
+    lines: f32,
+    placeholder: String,
+    on_submit: Option<Message>,
 }
 
 struct State {
@@ -87,15 +121,16 @@ struct State {
 impl<Message> Lines<'_, Message> {
     fn height(&self) -> f32 {
         let above = self.casing.above(size::FIELD);
-        above + LINES * size::TEXT * LINE + size::GAP
+        above + self.lines * size::TEXT * LINE + size::GAP
     }
 
     /// Iced'in kutusu yazıyı ödünç alır; bu yüzden her çağrıda yeniden kurulur.
     /// The box of Iced borrows the text, so it is built again at every call.
-    fn editor<'e>(&self, content: &'e Content) -> Editor<'e> {
+    fn editor<'e>(&'e self, content: &'e Content) -> Editor<'e> {
         let colors = self.colors;
         let mut editor = TextEditor::new(content)
             .on_action(|action| action)
+            .placeholder(self.placeholder.as_str())
             .font(self.font)
             .size(size::TEXT)
             .line_height(LineHeight::Relative(LINE))
@@ -120,6 +155,16 @@ impl<Message> Lines<'_, Message> {
     }
 }
 
+/// Shift'siz Enter mi?
+/// Is it Enter without Shift?
+fn sends(event: &Event) -> bool {
+    matches!(event, Event::Keyboard(keyboard::Event::KeyPressed {
+        key: Key::Named(Named::Enter),
+        modifiers,
+        ..
+    }) if modifiers.is_empty())
+}
+
 fn widget<'w, 'e>(editor: &'w Editor<'e>) -> &'w dyn Widget<Action, Theme, iced::Renderer> {
     editor
 }
@@ -130,7 +175,7 @@ fn widget_mut<'w, 'e>(
     editor
 }
 
-impl<Message> Widget<Message, Theme, iced::Renderer> for Lines<'_, Message> {
+impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Lines<'_, Message> {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }
@@ -207,6 +252,14 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Lines<'_, Message> {
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
+        if let (Some(message), true) = (&self.on_submit, sends(event)) {
+            let inner: &text_editor::State<PlainText> = tree.children[0].state.downcast_ref();
+            if inner.is_focused() {
+                shell.publish(message.clone());
+                shell.capture_event();
+                return;
+            }
+        }
         let state: &mut State = tree.state.downcast_mut();
         let mut actions = Vec::new();
         let mut own = Shell::new(&mut actions);
@@ -233,6 +286,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Lines<'_, Message> {
         if actions.is_empty() {
             return;
         }
+        let mut told = false;
         for action in actions {
             let edits = action.is_edit();
             if !(edits && self.casing.is_locked()) {
@@ -243,10 +297,17 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Lines<'_, Message> {
                 if text != state.given {
                     state.given.clone_from(&text);
                     shell.publish((self.on_edit)(Input::at_end(text)));
+                    told = true;
                 }
             }
         }
-        shell.invalidate_layout();
+        // Yazı uygulamaya gittiyse ekran zaten yeniden kurulur. Eldeki ekran bir daha
+        // yerleştirilseydi eski yazıyı geri koyar, imleç başa dönerdi.
+        // If the text went to the app the screen is built again anyway. Laying out the present one
+        // once more would put the old text back and take the caret to the start.
+        if !told {
+            shell.invalidate_layout();
+        }
         shell.request_redraw();
     }
 

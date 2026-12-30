@@ -111,9 +111,20 @@ impl Ui {
         height: f32,
         message: Option<Message>,
     ) -> Element<'a, Message> {
+        self.written_option(mark, self.text(label.to_owned()).into(), height, message)
+    }
+
+    /// Yazısını çağıranın çizdiği seçenek.
+    /// An option whose text is drawn by the caller.
+    fn written_option<'a, Message: Clone + 'a>(
+        &self,
+        mark: Element<'a, Message>,
+        words: Element<'a, Message>,
+        height: f32,
+        message: Option<Message>,
+    ) -> Element<'a, Message> {
         let ink = self.colors().text;
-        let words = self.text(label.to_owned());
-        let content = container(self.row(vec![mark, words.into()])).center_y(height);
+        let content = container(self.row(vec![mark, words])).center_y(height);
         button(content)
             .padding(0)
             .on_press_maybe(message)
@@ -132,6 +143,7 @@ pub struct Checkbox<Message> {
     naming: Naming,
     checked: bool,
     switch: bool,
+    crossed: bool,
     message: Message,
 }
 
@@ -149,6 +161,7 @@ impl<Message: Clone> Checkbox<Message> {
             naming: naming.clone(),
             checked,
             switch: false,
+            crossed: false,
             message: on_change(!checked),
         }
     }
@@ -158,6 +171,13 @@ impl<Message: Clone> Checkbox<Message> {
     #[must_use]
     pub fn switch(mut self) -> Self {
         self.switch = true;
+        self
+    }
+
+    /// Biten iş gibi, işaretlenince yazısının üstü çizilir.
+    /// Like a finished task, its text is struck through when it is ticked.
+    pub(crate) fn crossed(mut self) -> Self {
+        self.crossed = true;
         self
     }
 }
@@ -172,7 +192,17 @@ impl<'a, Message: Clone + 'a> From<Checkbox<Message>> for Element<'a, Message> {
         };
         let mark = ui.mark(mark, own.checked, naming.is_wrong());
         let message = (!naming.locked).then_some(own.message);
-        let drawn = ui.option(mark, naming.name(), size::FIELD, message.clone());
+        let drawn = if own.crossed && own.checked {
+            let words = ui.crossed(naming.name());
+            ui.written_option(mark, words, size::BUTTON, message.clone())
+        } else {
+            let height = if own.crossed {
+                size::BUTTON
+            } else {
+                size::FIELD
+            };
+            ui.option(mark, naming.name(), height, message.clone())
+        };
         let part = tick(&ui, naming, role, own.checked, drawn, message);
         naming.noted(&ui, false, part)
     }

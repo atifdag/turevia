@@ -73,3 +73,31 @@ Belge, noktalardan sırayla geçer. Noktanın türü onay, imza, inceleme veya b
 ## Kayan kartlar
 
 İlk ve son kartta durur, başa dönmez. Kendiliğinden ilerlemez.
+
+## Kod düzenleyicisi
+
+- SQL, JSON ve Rust'ta sözcükler, metinler, sayılar ve açıklamalar renklenir. Birkaç satır süren metin ve açıklama her satırında aynı renktedir. Öteki diller düz yazıdır.
+- Art arda yazılan veya silinen harfler tek adımda geri alınır; boşluk, satır sonu ve imlecin yer değiştirmesi yeni adım başlatır. En çok 200 adım saklanır.
+- Yeni satır, üstündeki satırın girintisiyle başlar. Tab girinti koymaz, odağı ilerletir; düzenleyicide klavyeyle takılıp kalınmaz.
+- Arama büyük-küçük harf ve aksan ayırmaz; seçili tek satırlık yazı aranacak söz olur. Sondan başa döner.
+- Kod, sağdan sola dilde de soldan sağa yazılır.
+
+| Tuş | İşi |
+| --- | --- |
+| Ctrl veya Cmd + Z | Geri alır |
+| Ctrl veya Cmd + Shift + Z, Ctrl + Y | Yeniden yapar |
+| Ctrl veya Cmd + F | Aramayı açar |
+| Aramada Enter, F3 ve Shift + F3 | Sonraki ve önceki sonuç |
+| Aramada Esc | Aramayı kapatır, odak koda döner |
+
+## Konsol
+
+- Uygulama komutu çalıştırır ve çıktısını yazar; komut, çıktı ve hata renkleriyle ayrılır, komutun başında “›” durur. Çıktı seçilir ve kopyalanır, değiştirilmez.
+- Yukarı ve aşağı ok önceki komutları gezer; yarım kalan komut en sonda durur. Üst üste yinelenen komut bir kez saklanır. En çok 200 komut ve 5000 satır saklanır, eskiler silinir.
+- Komut sürerken yenisi yazılmaz. Boş komut çalışmaz.
+
+## Günlük listesi
+
+- Satırda zaman, düzey ve ileti vardır. Düzey ayrıntı, bilgi, uyarı veya hatadır; adıyla ve rengiyle belli olur. Birkaç satırlık iletinin zamanı ve düzeyi yalnız ilk satırında yazar.
+- Saklanan satır sayısını uygulama verir; aşan eskiler silinir.
+- Kullanıcı en sondaysa yeni satır görünür. Yukarı kaydırdıysa, eskiler silinse de okuduğu satır yerinde kalır.

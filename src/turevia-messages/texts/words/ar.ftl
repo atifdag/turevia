@@ -244,3 +244,5 @@ day_count = { $count ->
 flow_back = عند الرفض
 flow_author = يعود إلى المُعِد
 flow_back_to = عند الرفض: { $name }
+write_command = اكتب أمرًا
+level_debug = تفاصيل

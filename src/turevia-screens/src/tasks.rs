@@ -1,6 +1,12 @@
 //! Kartları sütunlar arasında taşınan iş panosu.
 //! The task board whose cards move between columns.
 
+use turevia_locale::Date;
+use turevia_messages::Words;
+use turevia_theme::Tone;
+
+use crate::{Person, Tag};
+
 /// Panonun sütunu.
 /// A column of the board.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -47,6 +53,60 @@ impl Priority {
             Self::Urgent => "urgent",
         }
     }
+
+    /// Kullanıcının gördüğü adı.
+    /// The name the user sees.
+    #[must_use]
+    pub const fn name(self, words: &Words) -> &'static str {
+        match self {
+            Self::Low => words.priority_low,
+            Self::Normal => words.priority_normal,
+            Self::High => words.priority_high,
+            Self::Urgent => words.priority_urgent,
+        }
+    }
+
+    /// Noktasının rengi.
+    /// The color of its dot.
+    #[must_use]
+    pub const fn tone(self) -> Tone {
+        match self {
+            Self::Low => Tone::Success,
+            Self::Normal => Tone::Info,
+            Self::High => Tone::Warning,
+            Self::Urgent => Tone::Danger,
+        }
+    }
+}
+
+/// İş kartında yazanlar.
+/// What is written on a task card.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct TaskCard {
+    /// Başlığı.
+    /// Its title.
+    pub title: String,
+    /// Etiketleri.
+    /// Its labels.
+    pub tags: Vec<Tag>,
+    /// Bitiş günü.
+    /// The day it is due.
+    pub due: Option<Date>,
+    /// Üstlenen kişiler.
+    /// The people who took it on.
+    pub people: Vec<Person>,
+    /// Kullanıcının gördüğü numarası, örneğin `İŞ-104`.
+    /// The number the user sees, for example `TASK-104`.
+    pub code: Option<String>,
+    /// Önceliği.
+    /// Its priority.
+    pub priority: Option<Priority>,
+    /// İşin adımlarından bitenlerin ve hepsinin sayısı.
+    /// The number of the finished steps of the task and of all of them.
+    pub steps: Option<(u32, u32)>,
+    /// Yorumların sayısı.
+    /// The number of comments.
+    pub comments: u32,
 }
 
 /// Kartın klavyeyle bir adımı.
@@ -215,6 +275,31 @@ impl TaskBoard {
             return false;
         };
         self.move_to(card, &id, row)
+    }
+
+    /// Okun gösterdiği komşu kart.
+    /// The neighbor card the arrow points to.
+    #[must_use]
+    pub fn neighbor(&self, card: &str, step: TaskStep) -> Option<&str> {
+        let (column, row) = self.place(card)?;
+        let columns = &self.columns;
+        let (column, row) = match step {
+            TaskStep::Up => (column, row.checked_sub(1)?),
+            TaskStep::Down => (column, row + 1),
+            // Boş sütunlar atlanır.
+            // Empty columns are skipped.
+            TaskStep::Back => {
+                let next = (0..column)
+                    .rev()
+                    .find(|at| !columns[*at].cards.is_empty())?;
+                (next, row.min(columns[next].cards.len() - 1))
+            }
+            TaskStep::Forward => {
+                let next = (column + 1..columns.len()).find(|at| !columns[*at].cards.is_empty())?;
+                (next, row.min(columns[next].cards.len() - 1))
+            }
+        };
+        columns[column].cards.get(row).map(String::as_str)
     }
 }
 

@@ -1,6 +1,9 @@
 //! Parçaların testlerinde ekranı bellekte açan yardımcı.
 //! The helper that opens the screen in memory in the tests of the parts.
 
+#[allow(dead_code)]
+pub mod app;
+
 use accesskit::{Node, NodeId, TreeUpdate};
 use iced::advanced::clipboard;
 use iced::advanced::renderer::Headless;

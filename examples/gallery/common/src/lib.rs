@@ -6,13 +6,17 @@ mod charts;
 mod crm;
 mod data;
 mod form;
+mod office;
 mod prices;
+mod work;
 
 pub use charts::*;
 pub use crm::*;
 pub use data::*;
 pub use form::*;
+pub use office::*;
 pub use prices::*;
+pub use work::*;
 
 use turevia_locale::Locale;
 use turevia_messages::Words;
@@ -448,6 +452,17 @@ turevia_locale::texts! {
         did_pass,
         did_return,
         paper_past,
+        tools,
+        code,
+        console,
+        console_help,
+        console_unknown,
+        server_log,
+        add_line,
+        log_start,
+        log_read,
+        log_slow,
+        log_failed,
     }
     "tr" = "texts/tr.ftl",
     "en" = "texts/en.ftl",

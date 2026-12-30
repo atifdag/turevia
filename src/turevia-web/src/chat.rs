@@ -9,11 +9,11 @@ use turevia_locale::Date;
 use turevia_messages::Words;
 use turevia_screens::{
     Chat, ChatGroup, ChatList, ChatMessage, DayName, Delivery, Folder, Mail, MailAct, MailShow,
-    Mailbox,
+    Mailbox, short_moment,
 };
 use turevia_theme::{ButtonKind, Icon};
 
-use crate::people::{SearchBox, day_text, short_moment};
+use crate::people::SearchBox;
 use crate::popup::focus_soon;
 use crate::tasks::use_today;
 use crate::{
@@ -256,16 +256,9 @@ fn Talk(
     let message = move |message: &ChatMessage| {
         let id = StoredValue::new(message.id.clone());
         let time = locale.get().times.format(message.at.time);
-        let state = message.from.is_none().then(|| {
-            let words = Words::of(&locale.get());
-            match message.delivery {
-                Delivery::Sending => words.sending,
-                Delivery::Sent => words.sent,
-                Delivery::Read => words.read,
-                Delivery::Failed => words.not_sent,
-            }
-        });
-        let failed = message.from.is_none() && message.delivery == Delivery::Failed;
+        let own = message.from.is_none();
+        let state = own.then(|| message.delivery.name(Words::of(&locale.get())));
+        let failed = own && message.delivery == Delivery::Failed;
         view! {
             <li class:tv-failed=failed>
                 <p class="tv-bubble" dir="auto">
@@ -293,7 +286,7 @@ fn Talk(
             let day = today
                 .get()
                 .map_or(DayName::On(day), |today| DayName::of(day, today));
-            view! { <h3 class="tv-talk-day">{day_text(day, &locale)}</h3> }
+            view! { <h3 class="tv-talk-day">{day.text(&locale)}</h3> }
         });
         let class = if group.from.is_some() {
             "tv-talk-group"
@@ -479,16 +472,7 @@ pub fn MailView(
     };
     let folders = Signal::derive(move || {
         let words = Words::of(&locale.get());
-        let is_new = |mail: &&Mail| mail.unread && mail.folder == Folder::Inbox;
-        let inbox = match mails.with(|mails| mails.iter().filter(is_new).count()) {
-            0 => words.inbox.to_owned(),
-            count => format!("{} ({count})", words.inbox),
-        };
-        vec![
-            (Folder::Inbox, inbox),
-            (Folder::Sent, words.sent_mail.to_owned()),
-            (Folder::Trash, words.trash.to_owned()),
-        ]
+        mails.with(|mails| Mailbox::folders(mails, words).to_vec())
     });
     let shows = Signal::derive(move || {
         let words = Words::of(&locale.get());
@@ -526,6 +510,8 @@ pub fn MailView(
             return view! { <EmptyState title /> }.into_any();
         };
         let id = StoredValue::new(mail.id.clone());
+        let forever =
+            (mail.folder == Folder::Trash).then(|| (mail.id.clone(), mail.name().to_owned()));
         let act = move |make: fn(String) -> MailAct| move || on_act.run(make(id.get_value()));
         let files = mail.files.into_iter().map(|file| {
             view! {
@@ -544,15 +530,6 @@ pub fn MailView(
         let lines = lines.collect_view();
         // Silinenlerden silinen geri gelmez.
         // What is deleted from the deleted ones does not come back.
-        let forever = (mail.folder == Folder::Trash).then(|| {
-            let subject = mail.subject.trim();
-            let name = if subject.is_empty() {
-                &mail.person
-            } else {
-                subject
-            };
-            (mail.id.clone(), name.to_owned())
-        });
         let remove = move || match forever.clone() {
             Some(forever) => deleting.set(Some(forever)),
             None => on_act.run(MailAct::Delete(id.get_value())),
@@ -616,11 +593,7 @@ pub fn MailView(
                     options=folders
                     selected=Signal::derive(move || state.with(|state| state.folder))
                     on_select=move |folder| state.update(|state| state.go(folder))
-                    icon=|folder| match folder {
-                        Folder::Inbox => Icon::Mail,
-                        Folder::Sent => Icon::Send,
-                        Folder::Trash => Icon::Delete,
-                    }
+                    icon=Folder::icon
                 />
             <Button
                 label=text(|w: &Words| w.write_mail)

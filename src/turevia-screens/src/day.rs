@@ -1,7 +1,8 @@
 //! Kayıtların günlere bölünmesi.
 //! Dividing records into days.
 
-use turevia_locale::Date;
+use turevia_locale::{Date, DateTime, Locale};
+use turevia_messages::{CalendarWords, Words};
 
 /// Günün başlıkta yazan adı.
 /// The name of a day written in a heading.
@@ -28,6 +29,43 @@ impl DayName {
             1 => Self::Yesterday,
             _ => Self::On(day),
         }
+    }
+
+    /// Kullanıcının gördüğü adı, örneğin “Dün” veya “6 Haziran 2026”.
+    /// The name the user sees, for example “Yesterday” or “6 June 2026”.
+    #[must_use]
+    pub fn text(self, locale: &Locale) -> String {
+        let words = Words::of(locale);
+        match self {
+            Self::Today => words.today.to_owned(),
+            Self::Yesterday => words.yesterday.to_owned(),
+            Self::On(day) => {
+                format!("{} {}", day.day(), CalendarWords::of(locale).month(day))
+            }
+        }
+    }
+}
+
+/// Listede yazan zaman: bugünse saat, dünse “Dün”, daha eskiyse tarih.
+/// The time written in a list: the hour if today, “Yesterday” if so, otherwise the date.
+///
+/// ```
+/// use turevia_locale::{DateTime, Locale};
+/// use turevia_screens::short_moment;
+///
+/// let at: DateTime = "2026-05-06T14:30".parse()?;
+/// let day = |days| at.date.add_days(days);
+/// assert_eq!(short_moment(at, day(0), &Locale::TURKISH), "14:30");
+/// assert_eq!(short_moment(at, day(1), &Locale::TURKISH), "Dün");
+/// assert_eq!(short_moment(at, day(2), &Locale::TURKISH), "06.05.2026");
+/// # Ok::<(), turevia_locale::ParseTimeError>(())
+/// ```
+#[must_use]
+pub fn short_moment(at: DateTime, today: Option<Date>, locale: &Locale) -> String {
+    match today.map(|today| DayName::of(at.date, today)) {
+        Some(DayName::Today) => locale.times.format(at.time),
+        Some(DayName::Yesterday) => Words::of(locale).yesterday.to_owned(),
+        _ => locale.dates.format(at.date),
     }
 }
 

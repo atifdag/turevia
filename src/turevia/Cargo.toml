@@ -12,7 +12,7 @@ repository.workspace = true
 [features]
 default = []
 data = ["form", "dep:turevia-data"]
-desktop = ["data", "form", "messages", "shell", "theme", "dep:turevia-desktop"]
+desktop = ["data", "form", "messages", "screens", "shell", "theme", "dep:turevia-desktop"]
 export = ["data", "dep:turevia-export", "turevia-desktop?/export", "turevia-web?/export"]
 fonts = ["dep:turevia-fonts"]
 form = ["validation", "dep:turevia-form"]

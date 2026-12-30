@@ -136,6 +136,20 @@ impl Ui {
         self.strong_text(words).size(size::TITLE)
     }
 
+    /// Üstü çizili, soluk yazı. Çizgi ayrı çizilir: Iced onu Arapça yazıda başka yere koyar.
+    /// Muted text that is struck through. The line is drawn apart: Iced puts it elsewhere in Arabic
+    /// text.
+    pub(crate) fn crossed<'a, Message: 'a>(&self, words: &str) -> Element<'a, Message> {
+        let color = paint(self.colors().muted);
+        let line = container("").width(Length::Fill).height(1);
+        let line = line.style(move |_| container::background(color));
+        iced::widget::stack![
+            self.muted(words.to_owned()),
+            container(line).center_y(Length::Fill)
+        ]
+        .into()
+    }
+
     /// Yazıyı verilen genişlikte, okuma yönünün başına yaslar.
     /// Leans the text on the start of the reading direction within the given width.
     ///

@@ -30,6 +30,7 @@ pub enum Open {
 #[derive(Debug, Clone)]
 pub enum Event {
     Show(Tone),
+    Say(String),
     Notice(NoticeEvent),
     Open(Open),
     Close,
@@ -65,6 +66,9 @@ impl Feedback {
                     Tone::Danger => texts.notice_failed,
                 };
                 self.notices.show(Notice::new(tone, text));
+            }
+            Event::Say(text) => {
+                self.notices.show(Notice::success(text));
             }
             Event::Notice(event) => {
                 if let Some(event) = self.notices.update(event) {

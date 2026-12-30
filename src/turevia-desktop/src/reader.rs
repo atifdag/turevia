@@ -270,6 +270,9 @@ impl Item {
         if facts.disabled || facts.busy {
             node.set_disabled();
         }
+        if facts.read_only {
+            node.set_read_only();
+        }
         if facts.focusable {
             node.add_action(Action::Focus);
         }

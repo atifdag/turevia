@@ -1,7 +1,8 @@
 //! Olayların bir ayda gösterilmesi.
 //! Showing events in a month.
 
-use turevia_locale::{Date, DateTime, Time, Weekday};
+use turevia_locale::{Date, DateTime, Locale, Time, Weekday};
+use turevia_messages::Words;
 
 /// Takvimdeki bir olay.
 /// An event in the calendar.
@@ -57,6 +58,17 @@ impl Event {
     #[must_use]
     pub fn is_on(&self, day: Date) -> bool {
         self.first <= day && day <= self.last
+    }
+
+    /// Ne zaman olduğu: saatleri veya “Tüm gün”.
+    /// When it is: its times or “All day”.
+    #[must_use]
+    pub fn when(&self, locale: &Locale) -> String {
+        let time = |time| locale.times.format(time);
+        match self.times {
+            Some((start, end)) => format!("{} - {}", time(start), time(end)),
+            None => Words::of(locale).all_day.to_owned(),
+        }
     }
 }
 

@@ -3,6 +3,8 @@
 
 use turevia_locale::DateTime;
 use turevia_locale::search::find;
+use turevia_messages::Words;
+use turevia_theme::Icon;
 
 /// E-postanın durduğu klasör.
 /// The folder an email is in.
@@ -18,6 +20,19 @@ pub enum Folder {
     /// Silinenler.
     /// Deleted.
     Trash,
+}
+
+impl Folder {
+    /// Simgesi.
+    /// Its icon.
+    #[must_use]
+    pub const fn icon(self) -> Icon {
+        match self {
+            Self::Inbox => Icon::Mail,
+            Self::Sent => Icon::Send,
+            Self::Trash => Icon::Delete,
+        }
+    }
 }
 
 /// Bir e-posta.
@@ -51,6 +66,18 @@ pub struct Mail {
     /// Ekli dosyaların adları.
     /// The names of the attached files.
     pub files: Vec<String>,
+}
+
+impl Mail {
+    /// Silinirken söylenecek adı: konusu, yoksa kişisi.
+    /// The name told when it is deleted: its subject, or its person if there is none.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        match self.subject.trim() {
+            "" => &self.person,
+            subject => subject,
+        }
+    }
 }
 
 /// Listede gösterilenler.
@@ -88,6 +115,22 @@ pub struct Mailbox {
 }
 
 impl Mailbox {
+    /// Klasörler ve adları. “Gelen”in yanında okunmamışların sayısı yazar.
+    /// The folders and their names. The number of unread ones is written beside “Inbox”.
+    #[must_use]
+    pub fn folders(mails: &[Mail], words: &Words) -> [(Folder, String); 3] {
+        let is_new = |mail: &&Mail| mail.unread && mail.folder == Folder::Inbox;
+        let inbox = match mails.iter().filter(is_new).count() {
+            0 => words.inbox.to_owned(),
+            count => format!("{} ({count})", words.inbox),
+        };
+        [
+            (Folder::Inbox, inbox),
+            (Folder::Sent, words.sent_mail.to_owned()),
+            (Folder::Trash, words.trash.to_owned()),
+        ]
+    }
+
     /// Klasörü açar; açık e-posta ve süzgeç kapanır.
     /// Opens the folder; the open email and the filter are closed.
     pub fn go(&mut self, folder: Folder) {

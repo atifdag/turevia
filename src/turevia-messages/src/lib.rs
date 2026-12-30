@@ -823,6 +823,12 @@ turevia_locale::texts! {
         /// Dönülecek nokta.
         /// The step to go back to.
         flow_back_to,
+        /// Konsolun komut kutusu.
+        /// The command box of a console.
+        write_command,
+        /// Günlükte yalnız geliştiriciyi ilgilendiren satırın düzeyi.
+        /// The level of a log line that concerns only the developer.
+        level_debug,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

@@ -887,6 +887,58 @@ fn starting<'a>(ui: &Ui, failed: bool) -> Element<'a, Message> {
 - يضيف `other` طريقة أخرى للدخول مثل حساب المؤسسة، ويضيف `sign_up` زر التسجيل. ولا يظهر التعريف المعطى مع `aside` إلا في نافذة عريضة.
 - أنشئ صفحة الإعدادات باستعمال `Ui::settings_card` و`Ui::setting`، وقسم «حول» باستعمال `Ui::about_card`. وينبغي أن يُطبَّق الإعداد فور اختياره.
 
+## الشاشات الجاهزة
+
+تعمل لوحة المهام والتقويم والنشاط ومسار الاعتماد والمحادثة والبريد والملاحظات والبطاقات المتحركة بـ[السلوك المشترك](screens.md) في ميزة `screens`. يحفظ تطبيقك السجلات، وتخبرك العناصر بما فعله المستخدم. محرر الشيفرة ووحدة التحكم وقائمة السجل متاحة على سطح المكتب فقط.
+
+```rust
+use iced::Element;
+use turevia::desktop::{ChatView, CodeEditor, ConsoleView, LogView, TaskBoardView, Ui};
+use turevia::screens::{Chat, Console, Language, Log, TaskBoard, TaskCard};
+
+#[derive(Debug, Clone)]
+enum Message {
+    Board(TaskBoard),
+    Read(String),
+    Send(String, String),
+    Retry(String, String),
+    Code(String),
+    Run(String),
+}
+
+struct Office {
+    board: TaskBoard,
+    chats: Vec<Chat>,
+    code: String,
+    console: Console,
+    log: Log,
+}
+
+impl Office {
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let title = |column: &str| column.to_owned();
+        let card = |id: &str| TaskCard { title: id.to_owned(), ..TaskCard::default() };
+        ui.column(vec![
+            TaskBoardView::new(ui, "İşler", &self.board, title, card, Message::Board).into(),
+            ChatView::new(ui, &self.chats, Message::Read, Message::Send, Message::Retry).into(),
+            CodeEditor::new(ui, "Sorgu", Language::Sql, &*self.code, Message::Code).into(),
+            ConsoleView::new(ui, "Sunucu", &self.console, Message::Run).into(),
+            LogView::new(ui, "Günlük", &self.log).height(240.0).into(),
+        ])
+        .into()
+    }
+}
+```
+
+- يعطي `TaskBoardView` اللوحة بعد تغييرها. تُسحب البطاقة، أو تُنقل بالأسهم مع Ctrl أو Cmd، أو تُرسل إلى عمود آخر من قائمتها. يعرض `filter` البطاقات التي تحقق الشرط فقط، ويخبر `on_open` و`on_add` بالبطاقة المضغوطة وبطلب الإضافة.
+- يعرض `AgendaView` أحداث الشهر، ويعرض `Timeline` ما حدث. إذا لم تعطِ `today` فكلاهما يستعمل يوم الحاسوب.
+- يعطي `FlowEditor` المسار بعد تغييره. استعمل `locked(true)` للعرض فقط.
+- تخبر `ChatView` و`MailView` و`NotesView` بالأمور نفسها كما في الويب. في المحادثة يرسل Enter، وينتقل Shift+Enter إلى سطر جديد.
+- يتيح `PeopleFilter` اختيار الأشخاص. ترسم `ui.people` و`ui.person` و`ui.tags` الأشخاص والتصنيفات؛ وعلى سطح المكتب تُكتب الأحرف الأولى بدل صورة الشخص.
+- يتولى `CodeEditor` بنفسه أرقام الأسطر والألوان والتراجع (Ctrl+Z) والبحث (Ctrl+F). لا يُكتب Tab في الشيفرة، بل ينقل التركيز. تُلوَّن SQL وJSON وRust؛ وللغات الأخرى أعطِ `Language::Plain`.
+- يعطي `ConsoleView` الأمر المكتوب. أضف الأمر بـ`Console::run` واكتب ناتجه بـ`Console::write`. أعطِ `running(true)` ما دام الأمر يعمل. يعيد السهمان الأعلى والأسفل الأوامر السابقة.
+- يحتفظ `Log::new(1000)` بألف سطر على الأكثر ويحذف القديم. لا تُرسم إلا الأسطر الظاهرة، فلا يبطئ السجل الطويل الشاشة. إذا كان المستخدم في النهاية تحركت القائمة مع كل سطر جديد، وإذا كان أعلى بقيت مكانها.
+
 ## التخطيط
 
 | دالة `Ui` | وظيفتها |

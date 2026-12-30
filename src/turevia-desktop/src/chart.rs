@@ -103,7 +103,7 @@ impl<'a, Message: 'a> From<ChartView> for Element<'a, Message> {
     }
 }
 
-fn series(color: usize, dark: bool) -> turevia_theme::Color {
+pub(crate) fn series(color: usize, dark: bool) -> turevia_theme::Color {
     let pair = SERIES[color];
     if dark { pair.dark } else { pair.light }
 }

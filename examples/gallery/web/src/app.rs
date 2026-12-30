@@ -13,7 +13,7 @@ use turevia::web::{
 
 use crate::{
     board, charts, crm, data, documents, flows, frame, loads, office, outside, parts, prices,
-    profile, sample, tasks, work,
+    profile, sample, work,
 };
 
 /// Uygulamanın sayfaları; ilki adres boşken açılır.
@@ -348,7 +348,7 @@ pub fn App(
             <MenuButton
                 label="Ada Brook"
                 items=person
-                face=|| view! { <Avatar name="Ada Brook" picture=tasks::person("Ada Brook").picture.unwrap_or_default() /> }
+                face=|| view! { <Avatar name="Ada Brook" picture=gallery_common::person("Ada Brook").picture.unwrap_or_default() /> }
             />
         }
     };

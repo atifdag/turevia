@@ -869,6 +869,58 @@ fn starting<'a>(ui: &Ui, failed: bool) -> Element<'a, Message> {
 - `other` kurum hesabı gibi başka bir giriş yolu, `sign_up` kayıt düğmesi ekler. `aside` tanıtımı yalnız geniş pencerede görünür.
 - Ayarlar sayfasını `Ui::settings_card` ve `Ui::setting` ile, hakkında bölümünü `Ui::about_card` ile kurun. Ayar seçilir seçilmez uygulanmalıdır.
 
+## Hazır ekranlar
+
+İş panosu, takvim, akış, onay akışı, sohbet, e-posta, notlar ve kayan kartlar, `screens` özelliğindeki [ortak davranışla](screens.md) çalışır. Kayıtları uygulamanız saklar; parçalar kullanıcının ne yaptığını bildirir. Kod düzenleyicisi, konsol ve günlük listesi yalnız masaüstündedir.
+
+```rust
+use iced::Element;
+use turevia::desktop::{ChatView, CodeEditor, ConsoleView, LogView, TaskBoardView, Ui};
+use turevia::screens::{Chat, Console, Language, Log, TaskBoard, TaskCard};
+
+#[derive(Debug, Clone)]
+enum Message {
+    Board(TaskBoard),
+    Read(String),
+    Send(String, String),
+    Retry(String, String),
+    Code(String),
+    Run(String),
+}
+
+struct Office {
+    board: TaskBoard,
+    chats: Vec<Chat>,
+    code: String,
+    console: Console,
+    log: Log,
+}
+
+impl Office {
+    fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let title = |column: &str| column.to_owned();
+        let card = |id: &str| TaskCard { title: id.to_owned(), ..TaskCard::default() };
+        ui.column(vec![
+            TaskBoardView::new(ui, "İşler", &self.board, title, card, Message::Board).into(),
+            ChatView::new(ui, &self.chats, Message::Read, Message::Send, Message::Retry).into(),
+            CodeEditor::new(ui, "Sorgu", Language::Sql, &*self.code, Message::Code).into(),
+            ConsoleView::new(ui, "Sunucu", &self.console, Message::Run).into(),
+            LogView::new(ui, "Günlük", &self.log).height(240.0).into(),
+        ])
+        .into()
+    }
+}
+```
+
+- `TaskBoardView` değişen panoyu verir. Kart sürüklenir, Ctrl veya Cmd ile oklarla taşınır, menüsünden başka sütuna gönderilir. `filter` yalnız koşula uyan kartları gösterir; `on_open` ve `on_add` basılan kartı ve ekleme isteğini bildirir.
+- `AgendaView` ayın olaylarını, `Timeline` olan biteni gösterir. İkisinde de `today` verilmezse bilgisayarın günü kullanılır.
+- `FlowEditor` değişen akışı verir. Yalnız göstermek için `locked(true)` kullanın.
+- `ChatView`, `MailView` ve `NotesView` web'dekilerle aynı işleri bildirir. Sohbette Enter gönderir, Shift+Enter alt satıra geçer.
+- `PeopleFilter` kişilerden seçtirir. `ui.people`, `ui.person` ve `ui.tags` kişileri ve etiketleri çizer; masaüstünde kişi resmi yerine baş harfler yazar.
+- `CodeEditor` satır numarasını, renkleri, geri almayı (Ctrl+Z) ve aramayı (Ctrl+F) kendisi yapar. Tab koda yazılmaz, odağı ilerletir. SQL, JSON ve Rust renklenir; başka diller için `Language::Plain` verin.
+- `ConsoleView` yazılan komutu verir. Komutu `Console::run` ile ekleyin, çıktısını `Console::write` ile yazın. Komut sürerken `running(true)` verin. Yukarı ve aşağı ok eski komutları getirir.
+- `Log::new(1000)` en çok bin satır tutar, eskileri siler. Yalnız görünen satırlar çizildiği için uzun günlük ekranı yavaşlatmaz. Kullanıcı sondaysa liste yeni satırla kayar, yukarıdaysa yerinde kalır.
+
 ## Yerleşim
 
 | `Ui` işlevi | Görevi |

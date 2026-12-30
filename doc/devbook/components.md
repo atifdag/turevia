@@ -156,6 +156,8 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Yazışmanın iletileri | Kullanıcının yazdıkları sonda, başkalarınınki baştadır. Kullanıcı en sondaysa yeni ileti görünür; yukarı kaydırdıysa okuduğu yer değişmez. Her iletinin kopyalama düğmesi vardır. |
 | Notlar | [Not davranışına](screens.md#notlar) uyar. Yapılacaklar notun üstünden işaretlenir, bitenin üstü çizilir. Notun başlığına veya metnine basınca düzenleme penceresi açılır; altındaki düğmeler onu düzenler, sabitler, arşivler ve siler. |
 | Kayan kartlar | Parmakla, düğmelerle ve noktalarla gezilir. Yalnız kayan kartta duran önemli bilgi olmaz. |
+| Kod düzenleyicisi | [Kod davranışına](screens.md#kod-düzenleyicisi) uyar. Satır numaraları başta durur. Sığmayan satır bölünmez, alan yana kayar ve imleç hep görünür. |
+| Konsol, günlük listesi | [Konsol](screens.md#konsol) ve [günlük](screens.md#günlük-listesi) davranışına uyar. Eş genişlikli yazıyla, soldan sağa yazılır. |
 | Kişi kartı, kişi resimleri | Kartta resim, ad, kısa bilgi ve düğmeler durur. Yan yana resimlerin sığmayanları “+1” gibi sayılır; ekran okuyucu adlarını okur. |
 | Kişi süzmesi | Basılan resim seçilir, yeniden basılınca bırakılır; birkaç kişi birlikte seçilebilir. Seçim varken ötekiler soluklaşır. Hiçbiri seçili değilse liste süzülmez. |
 | Tanıtım | Üstte bağlantılar, başta büyük başlık ve düğmeler, yanda canlı örnek durur. İlk ekranın zemini her görünümde koyudur; arkasında sessiz bir video dönebilir. Video bilgi taşımaz ve ekran okuyucu onu atlar. Köşedeki düğme videoyu kapatır; az hareket isteyen kullanıcıda video inmez, ilk karesi durur. |

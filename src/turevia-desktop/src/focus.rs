@@ -384,8 +384,7 @@ impl Operation for Where {
 /// The operation that makes a row visible in a list that scrolls.
 pub(crate) struct Reveal {
     pub id: Id,
-    pub top: f32,
-    pub height: f32,
+    pub place: Rectangle,
 }
 
 impl Operation for Reveal {
@@ -402,8 +401,10 @@ impl Operation for Reveal {
         state: &mut dyn Scrollable,
     ) {
         if id == Some(&self.id) {
-            let y = missing(self.top, self.height, translation.y, bounds.height);
-            state.scroll_by(AbsoluteOffset { x: 0.0, y }, bounds, content);
+            let place = self.place;
+            let x = missing(place.x, place.width, translation.x, bounds.width);
+            let y = missing(place.y, place.height, translation.y, bounds.height);
+            state.scroll_by(AbsoluteOffset { x, y }, bounds, content);
         }
     }
 }

@@ -1,3 +1,9 @@
+//! Onay akışı.
+//! The approval flow.
+
+use turevia_messages::Words;
+use turevia_theme::{Icon, Tone};
+
 /// Noktada ne yapıldığı.
 /// What is done at the step.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -31,6 +37,30 @@ impl StepKind {
             Self::Sign => "sign",
             Self::Review => "review",
             Self::Inform => "inform",
+        }
+    }
+
+    /// Kullanıcının gördüğü adı.
+    /// The name the user sees.
+    #[must_use]
+    pub const fn name(self, words: &Words) -> &'static str {
+        match self {
+            Self::Approve => words.step_approve,
+            Self::Sign => words.step_sign,
+            Self::Review => words.step_review,
+            Self::Inform => words.step_inform,
+        }
+    }
+
+    /// Simgesi.
+    /// Its icon.
+    #[must_use]
+    pub const fn icon(self) -> Icon {
+        match self {
+            Self::Approve => Icon::Check,
+            Self::Sign => Icon::Edit,
+            Self::Review => Icon::Search,
+            Self::Inform => Icon::Mail,
         }
     }
 }
@@ -77,6 +107,16 @@ impl FlowStep {
             ..Self::default()
         }
     }
+
+    /// Görünen adı: kullanıcının yazdığı, yazmadıysa türünün adı.
+    /// Its seen name: what the user wrote, or the name of its kind.
+    #[must_use]
+    pub fn name(&self, words: &Words) -> &str {
+        match self.title.trim() {
+            "" => self.kind.name(words),
+            own => own,
+        }
+    }
 }
 
 /// Noktanın, belgenin bulunduğu yere göre durumu.
@@ -92,6 +132,30 @@ pub enum FlowPlace {
     /// Sırası gelmedi.
     /// Its turn has not come.
     Waiting,
+}
+
+impl FlowPlace {
+    /// Kullanıcının gördüğü adı.
+    /// The name the user sees.
+    #[must_use]
+    pub const fn name(self, words: &Words) -> &'static str {
+        match self {
+            Self::Done => words.flow_done,
+            Self::Current => words.flow_current,
+            Self::Waiting => words.flow_waiting,
+        }
+    }
+
+    /// Rengi.
+    /// Its color.
+    #[must_use]
+    pub const fn tone(self) -> Tone {
+        match self {
+            Self::Done => Tone::Success,
+            Self::Current => Tone::Info,
+            Self::Waiting => Tone::Plain,
+        }
+    }
 }
 
 /// Belgenin sırayla geçtiği noktalar ve bulunduğu yer.

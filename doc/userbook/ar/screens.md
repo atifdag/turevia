@@ -6,7 +6,7 @@
 
 ```rust
 use turevia::locale::{Date, Weekday};
-use turevia::screens::{Agenda, Event, NoteAct, Note, NoteList, TaskBoard, TaskStep};
+use turevia::screens::{Agenda, Event, Note, NoteAct, NoteList, TaskBoard, TaskCard, TaskStep};
 
 let mut board = TaskBoard::new([("todo", vec!["offer", "contract"]), ("done", vec![])]);
 board.step("offer", TaskStep::Forward);
@@ -29,6 +29,7 @@ assert_eq!(pinned[0].title, "Kâğıt");
 
 - يحفظ `TaskBoard` أماكن البطاقات. تعيد `step` و `move_to` القيمة `true` إذا تغيّر شيء.
 - تعطي `Agenda::weeks` أسابيع الشهر وأشرطة الأحداث التي تمتد عدة أيام وعدد الأحداث التي لم تتسع.
+- يقسم `CodeLines` الشيفرة إلى الأجزاء التي تُلوَّن؛ ويحفظ `Console` و`Log` أسطرهما ويحذفان القديم. العناصر التي ترسمها على [سطح المكتب](desktop.md#الشاشات-الجاهزة).
 - يخبرك `MailAct` و `NoteAct` بما فعله المستخدم. تطبّقه `apply` على القائمة في الذاكرة، وإذا كانت سجلاتك على خادم فأنت من يرسل الطلب.
 
 ## الشاشات على الويب
@@ -36,8 +37,8 @@ assert_eq!(pinned[0].title, "Kâğıt");
 ```rust
 use leptos::prelude::*;
 use turevia::messages::Words;
-use turevia::screens::{Mail, MailAct, Note, NoteAct, TaskBoard};
-use turevia::web::{MailView, NotesView, TaskBoardView, TaskCard, text, use_locale};
+use turevia::screens::{Mail, MailAct, Note, NoteAct, TaskBoard, TaskCard};
+use turevia::web::{MailView, NotesView, TaskBoardView, text, use_locale};
 
 #[component]
 fn Office() -> impl IntoView {

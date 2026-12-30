@@ -110,6 +110,46 @@ impl Ui {
         self.starting(self.scrolled(content, direction))
     }
 
+    /// Her yöne kayan ve hep soldan başlayan alan; kod ve çıktı içindir.
+    /// An area that scrolls in every direction and always starts from the left; for code and
+    /// output.
+    pub(crate) fn code_scroll<'a, Message: 'a>(
+        &self,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Scrollable<'a, Message> {
+        let (vertical, horizontal) = (thin(), thin());
+        let direction = Direction::Both {
+            vertical,
+            horizontal,
+        };
+        self.scrolled(content, direction)
+            .width(Length::Fill)
+            .height(Length::Fill)
+    }
+
+    /// Kodun, konsolun ve günlüğün çerçevesi.
+    /// The frame of code, console and log.
+    pub(crate) fn code_frame<'a, Message: 'a>(
+        &self,
+        content: impl Into<Element<'a, Message>>,
+        height: f32,
+    ) -> Element<'a, Message> {
+        let colors = *self.colors();
+        container(content)
+            .padding(1)
+            .width(Length::Fill)
+            .height(height)
+            .clip(true)
+            .style(move |_| {
+                container::background(paint(colors.surface)).border(Border {
+                    color: paint(colors.line),
+                    width: 1.0,
+                    radius: size::CONTROL_RADIUS.into(),
+                })
+            })
+            .into()
+    }
+
     /// Yana kayan alan okuma yönünün başından açılır.
     /// An area that scrolls sideways opens at the start of the reading direction.
     fn starting<'a, Message>(&self, area: Scrollable<'a, Message>) -> Scrollable<'a, Message> {

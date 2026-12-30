@@ -17,6 +17,9 @@ pub struct Row<'a, Message> {
     hug: bool,
     apart: bool,
     tall: bool,
+    /// Öğeler ortalanmaz, üstten hizalanır.
+    /// The items are aligned to the top instead of the middle.
+    top: bool,
     spacing: f32,
 }
 
@@ -29,6 +32,7 @@ impl<'a, Message> Row<'a, Message> {
             hug: false,
             apart: false,
             tall: false,
+            top: false,
             spacing: size::GAP,
         }
     }
@@ -64,6 +68,13 @@ impl<'a, Message> Row<'a, Message> {
         self
     }
 
+    /// Öğeleri üstten hizalar.
+    /// Aligns the items to the top.
+    pub(crate) fn top(mut self) -> Self {
+        self.top = true;
+        self
+    }
+
     fn height(&self) -> Length {
         if self.tall {
             Length::Fill
@@ -94,7 +105,9 @@ impl<'a, Message> Row<'a, Message> {
             let node = item.as_widget_mut().layout(tree, renderer, &loose);
             let size = node.size();
             if x > 0.0 && x + size.width > room {
-                center(&mut nodes[start..], height);
+                if !self.top {
+                    center(&mut nodes[start..], height);
+                }
                 start = nodes.len();
                 y += height + self.spacing;
                 (x, height) = (0.0, 0.0);
@@ -104,7 +117,9 @@ impl<'a, Message> Row<'a, Message> {
             height = height.max(size.height);
             x += size.width + self.spacing;
         }
-        center(&mut nodes[start..], height);
+        if !self.top {
+            center(&mut nodes[start..], height);
+        }
         if self.apart && room.is_finite() {
             if let [_, .., last] = &mut nodes[start..] {
                 last.translate_mut(Vector::new(room - (x - self.spacing), 0.0));
@@ -140,7 +155,9 @@ impl<'a, Message> Row<'a, Message> {
             x += node.size().width + self.spacing;
             height = height.max(node.size().height);
         }
-        center(&mut nodes, height);
+        if !self.top {
+            center(&mut nodes, height);
+        }
         layout::Node::with_children(Size::new((x - self.spacing).max(0.0), height), nodes)
     }
 }
@@ -196,7 +213,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Row<'_, Message> {
                 self.height(),
                 Padding::ZERO,
                 self.spacing,
-                Alignment::Center,
+                if self.top {
+                    Alignment::Start
+                } else {
+                    Alignment::Center
+                },
                 &mut self.items,
                 &mut tree.children,
             )

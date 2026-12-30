@@ -7,66 +7,21 @@ use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use turevia_locale::fill;
 use turevia_messages::Words;
-use turevia_screens::{Flow, FlowPlace, FlowStep, StepKind};
+use turevia_screens::{Flow, FlowPlace, FlowStep, Person, StepKind};
 use turevia_theme::{ButtonKind, Icon, Tone};
 use turevia_validation::Input;
 use web_sys::{Element, ScrollIntoViewOptions, ScrollLogicalPosition};
 
 use crate::popup::focus_soon;
 use crate::{
-    Badge, Button, Details, IconButton, IconView, People, PeopleFilter, Person, Segments, Select,
-    TextBox, text, use_locale,
+    Badge, Button, Details, IconButton, IconView, People, PeopleFilter, Segments, Select, TextBox,
+    text, use_locale,
 };
 
 /// Dönüş yeri listesinde hazırlayanın kısa adı; noktaların kısa adıyla karışmaz.
 /// The short name of the author in the list of places to go back to; it does not clash with the
 /// short names of the steps.
 const AUTHOR: &str = "-";
-
-const fn kind_icon(kind: StepKind) -> Icon {
-    match kind {
-        StepKind::Approve => Icon::Check,
-        StepKind::Sign => Icon::Edit,
-        StepKind::Review => Icon::Search,
-        StepKind::Inform => Icon::Mail,
-    }
-}
-
-const fn kind_name(kind: StepKind, words: &Words) -> &'static str {
-    match kind {
-        StepKind::Approve => words.step_approve,
-        StepKind::Sign => words.step_sign,
-        StepKind::Review => words.step_review,
-        StepKind::Inform => words.step_inform,
-    }
-}
-
-const fn place_name(place: FlowPlace, words: &Words) -> &'static str {
-    match place {
-        FlowPlace::Done => words.flow_done,
-        FlowPlace::Current => words.flow_current,
-        FlowPlace::Waiting => words.flow_waiting,
-    }
-}
-
-const fn place_tone(place: FlowPlace) -> Tone {
-    match place {
-        FlowPlace::Done => Tone::Success,
-        FlowPlace::Current => Tone::Info,
-        FlowPlace::Waiting => Tone::Plain,
-    }
-}
-
-/// Noktanın görünen adı: kullanıcının yazdığı, yazmadıysa türünün adı.
-/// The seen name of the step: what the user wrote, or the name of its kind.
-fn step_name(step: &FlowStep, words: &Words) -> String {
-    let own = step.title.trim();
-    if own.is_empty() {
-        kind_name(step.kind, words).to_owned()
-    } else {
-        own.to_owned()
-    }
-}
 
 /// Belgenin geçtiği noktalar ve seçilen noktanın ayarları. Değişiklik hemen `flow` değerine işlenir.
 /// The steps a document goes through and the settings of the chosen step. A change is applied to
@@ -383,14 +338,14 @@ fn StepFace(id: String, flow: RwSignal<Flow>, people: Signal<Vec<Person>>) -> im
         let locale = locale.get();
         let words = Words::of(&locale);
         own.get().map(|(step, back, place)| {
-            let tone = place.map_or(Tone::Plain, place_tone);
+            let tone = place.map_or(Tone::Plain, FlowPlace::tone);
             let icon = if place == Some(FlowPlace::Done) {
                 Icon::Success
             } else {
-                kind_icon(step.kind)
+                step.kind.icon()
             };
             let own_kind = (!step.title.trim().is_empty())
-                .then(|| view! { <small>{kind_name(step.kind, words)}</small> });
+                .then(|| view! { <small>{step.kind.name(words)}</small> });
             let names = if step.people.is_empty() {
                 view! { <small class="tv-flow-fault">{words.flow_no_people}</small> }.into_any()
             } else {
@@ -401,12 +356,8 @@ fn StepFace(id: String, flow: RwSignal<Flow>, people: Signal<Vec<Person>>) -> im
                 view! { <small>{fill(words.day_count, &locale, &count)}</small> }
             });
             let back = back.map(|back| {
-                let name = step_name(&back, words);
-                let back = fill(
-                    words.flow_back_to,
-                    &locale,
-                    &[("name", name.as_str().into())],
-                );
+                let name = back.name(words);
+                let back = fill(words.flow_back_to, &locale, &[("name", name.into())]);
                 view! { <small>{back}</small> }
             });
             let faces = people.with(|people| {
@@ -414,14 +365,14 @@ fn StepFace(id: String, flow: RwSignal<Flow>, people: Signal<Vec<Person>>) -> im
                 known.cloned().collect::<Vec<_>>()
             });
             let state = place.map(|place| {
-                view! { <Badge label=place_name(place, words) tone=place_tone(place) /> }
+                view! { <Badge label=place.name(words) tone=place.tone() /> }
             });
             view! {
                 <span class=format!("tv-flow-mark tv-tone-{}", tone.id())>
                     <IconView icon />
                 </span>
                 <span class="tv-flow-text">
-                    <strong dir="auto">{step_name(&step, words)}</strong>
+                    <strong dir="auto">{step.name(words)}</strong>
                     {own_kind}
                     {names}
                     {days}
@@ -447,8 +398,8 @@ fn StepFacts(id: String, flow: RwSignal<Flow>, locked: Signal<bool>) -> impl Int
                 return Vec::new();
             };
             let mut rows = vec![
-                (words.flow_name, step_name(step, words)),
-                (words.flow_kind, kind_name(step.kind, words).to_owned()),
+                (words.flow_name, step.name(words).to_owned()),
+                (words.flow_kind, step.kind.name(words).to_owned()),
                 (words.flow_people, step.people.join(", ")),
             ];
             if step.days > 0 {
@@ -492,7 +443,7 @@ fn StepForm(
     let kinds = Signal::derive(move || {
         let words = Words::of(&locale.get());
         StepKind::ALL
-            .map(|kind| (kind.id().to_owned(), kind_name(kind, words).to_owned()))
+            .map(|kind| (kind.id().to_owned(), kind.name(words).to_owned()))
             .to_vec()
     });
     let pick = move |chosen: Option<String>| {
@@ -516,7 +467,7 @@ fn StepForm(
             let waits = before
                 .into_iter()
                 .filter(|one| one.kind != StepKind::Inform);
-            let named = waits.map(|one| (one.id.clone(), step_name(&one, words)));
+            let named = waits.map(|one| (one.id.clone(), one.name(words).to_owned()));
             named.collect::<Vec<_>>()
         });
         std::iter::once(author).chain(before).collect::<Vec<_>>()

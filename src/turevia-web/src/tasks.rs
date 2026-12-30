@@ -5,47 +5,15 @@ use leptos::ev::{DragEvent, KeyboardEvent};
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use turevia_locale::{Date, DateTime, Direction, fill};
+use turevia_locale::{Date, Direction, fill};
 use turevia_messages::Words;
-use turevia_screens::{Priority, TaskBoard, TaskStep, by_day};
-use turevia_theme::{Icon, Tone};
+use turevia_screens::{Change, DayName, Moment, Priority, TaskBoard, TaskCard, TaskStep, by_day};
+use turevia_theme::Icon;
 use web_sys::Element;
 
-use crate::people::day_text;
+use crate::people::face;
 use crate::popup::focus_soon;
-use crate::{
-    Button, IconButton, IconView, MenuButton, MenuItem, People, Person, Tag, Tags, text, use_locale,
-};
-
-/// İş kartında yazanlar.
-/// What is written on a task card.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct TaskCard {
-    /// Başlığı.
-    /// Its title.
-    pub title: String,
-    /// Etiketleri.
-    /// Its labels.
-    pub tags: Vec<Tag>,
-    /// Bitiş günü.
-    /// The day it is due.
-    pub due: Option<Date>,
-    /// Üstlenen kişiler.
-    /// The people who took it on.
-    pub people: Vec<Person>,
-    /// Kullanıcının gördüğü numarası, örneğin `İŞ-104`.
-    /// The number the user sees, for example `TASK-104`.
-    pub code: Option<String>,
-    /// Önceliği.
-    /// Its priority.
-    pub priority: Option<Priority>,
-    /// İşin adımlarından bitenlerin ve hepsinin sayısı.
-    /// The number of the finished steps of the task and of all of them.
-    pub steps: Option<(u32, u32)>,
-    /// Yorumların sayısı.
-    /// The number of comments.
-    pub comments: u32,
-}
+use crate::{Button, IconButton, IconView, MenuButton, MenuItem, People, Tags, text, use_locale};
 
 /// İş panosu. Kart sürüklenir; odaktayken oklarla gezilir, Ctrl veya Cmd ile birlikte oklarla
 /// taşınır. Kartın menüsü onu başka sütuna taşır.
@@ -269,7 +237,8 @@ where
             step(to);
             return;
         }
-        let next = board.with_untracked(|board| neighbor(board, &id.get_value(), to));
+        let next = board
+            .with_untracked(|board| board.neighbor(&id.get_value(), to).map(ToOwned::to_owned));
         if let Some(next) = next {
             focus_soon(node, format!("[data-card='{next}'] .tv-task-title"));
         }
@@ -410,176 +379,20 @@ where
     .into_any()
 }
 
-/// Önceliğin rengi.
-/// The color of a priority.
-fn priority_tone(priority: Priority) -> Tone {
-    match priority {
-        Priority::Low => Tone::Success,
-        Priority::Normal => Tone::Info,
-        Priority::High => Tone::Warning,
-        Priority::Urgent => Tone::Danger,
-    }
-}
-
 /// Önceliğin renkli noktası; adı ekran okuyucuda ve fareyle üstünde durunca okunur.
 /// The colored dot of a priority; its name is read by the screen reader and when the mouse rests
 /// on it.
 #[component]
 fn PriorityMark(priority: Priority) -> impl IntoView {
-    let label = text(match priority {
-        Priority::Low => |w: &Words| w.priority_low,
-        Priority::Normal => |w: &Words| w.priority_normal,
-        Priority::High => |w: &Words| w.priority_high,
-        Priority::Urgent => |w: &Words| w.priority_urgent,
-    });
+    let locale = use_locale();
+    let label = Signal::derive(move || priority.name(Words::of(&locale.get())).to_owned());
     view! {
         <span
-            class=format!("tv-priority tv-tone-{}", priority_tone(priority).id())
+            class=format!("tv-priority tv-tone-{}", priority.tone().id())
             role="img"
             aria-label=move || label.get()
             title=move || label.get()
         ></span>
-    }
-}
-
-/// Okun gösterdiği komşu kart.
-/// The neighbor card the arrow points to.
-fn neighbor(board: &TaskBoard, card: &str, step: TaskStep) -> Option<String> {
-    let (column, row) = board.place(card)?;
-    let columns = board.columns();
-    let (column, row) = match step {
-        TaskStep::Up => (column, row.checked_sub(1)?),
-        TaskStep::Down => (column, row + 1),
-        // Boş sütunlar atlanır.
-        // Empty columns are skipped.
-        TaskStep::Back => {
-            let next = (0..column)
-                .rev()
-                .find(|at| !columns[*at].cards.is_empty())?;
-            (next, row.min(columns[next].cards.len() - 1))
-        }
-        TaskStep::Forward => {
-            let next = (column + 1..columns.len()).find(|at| !columns[*at].cards.is_empty())?;
-            (next, row.min(columns[next].cards.len() - 1))
-        }
-    };
-    columns[column].cards.get(row).cloned()
-}
-
-/// Kayıtta değişen bir değer.
-/// A value that changed in a record.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Change {
-    /// Neyin değiştiği.
-    /// What changed.
-    pub label: String,
-    /// Eski değer. Boşsa yalnız yenisi yazar.
-    /// The old value. If it is empty only the new one is written.
-    pub before: String,
-    /// Yeni değer.
-    /// The new value.
-    pub after: String,
-}
-
-/// Akıştaki bir kayıt.
-/// A record in the timeline.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Moment {
-    /// Simgesi.
-    /// Its icon.
-    pub icon: Icon,
-    /// Simgenin rengi.
-    /// The color of the icon.
-    pub tone: Tone,
-    /// Ne olduğu.
-    /// What happened.
-    pub title: String,
-    /// Olduğu an.
-    /// The moment it happened.
-    pub at: DateTime,
-    /// Yapan kişi; resmi ve adı yazar.
-    /// The person who did it; the picture and the name are shown.
-    pub person: Option<Person>,
-    /// İlgili kaydın kısa adı ve başlığı. Akışın `on_open` işlevi varsa düğme olur.
-    /// The short name and the title of the related record. It is a button if the timeline has
-    /// `on_open`.
-    pub record: Option<(String, String)>,
-    /// Kişinin yazdığı yorum.
-    /// The comment the person wrote.
-    pub comment: Option<String>,
-    /// Değişen değerler.
-    /// The values that changed.
-    pub changes: Vec<Change>,
-}
-
-impl Moment {
-    /// Kaydı kurar.
-    /// Builds the record.
-    pub fn new(icon: Icon, title: impl Into<String>, at: DateTime) -> Self {
-        Self {
-            icon,
-            tone: Tone::Plain,
-            title: title.into(),
-            at,
-            person: None,
-            record: None,
-            comment: None,
-            changes: Vec::new(),
-        }
-    }
-
-    /// Simgenin rengini verir.
-    /// Gives the color of the icon.
-    #[must_use]
-    pub fn tone(self, tone: Tone) -> Self {
-        Self { tone, ..self }
-    }
-
-    /// Yapan kişiyi verir.
-    /// Gives the person who did it.
-    #[must_use]
-    pub fn person(self, person: impl Into<Person>) -> Self {
-        Self {
-            person: Some(person.into()),
-            ..self
-        }
-    }
-
-    /// İlgili kaydın kısa adını ve başlığını verir.
-    /// Gives the short name and the title of the related record.
-    #[must_use]
-    pub fn record(self, id: impl Into<String>, title: impl Into<String>) -> Self {
-        Self {
-            record: Some((id.into(), title.into())),
-            ..self
-        }
-    }
-
-    /// Kişinin yorumunu verir.
-    /// Gives the comment of the person.
-    #[must_use]
-    pub fn comment(self, comment: impl Into<String>) -> Self {
-        Self {
-            comment: Some(comment.into()),
-            ..self
-        }
-    }
-
-    /// Değişen bir değer ekler.
-    /// Adds a value that changed.
-    #[must_use]
-    pub fn change(
-        mut self,
-        label: impl Into<String>,
-        before: impl Into<String>,
-        after: impl Into<String>,
-    ) -> Self {
-        self.changes.push(Change {
-            label: label.into(),
-            before: before.into(),
-            after: after.into(),
-        });
-        self
     }
 }
 
@@ -625,10 +438,10 @@ pub fn Timeline(
             // Bugün bilinene kadar her günün tarihi yazar.
             // Until today is known every day shows its date.
             let today = today.get().unwrap_or(FAR);
-            let day = |(day, own): (_, Vec<&Moment>)| {
+            let day = |(day, own): (DayName, Vec<&Moment>)| {
                 view! {
                     <section>
-                        <h3>{day_text(day, &locale)}</h3>
+                        <h3>{day.text(&locale)}</h3>
                         <ol>{own.into_iter().map(one).collect_view()}</ol>
                     </section>
                 }
@@ -662,7 +475,7 @@ fn moment_view(moment: &Moment, on_open: Option<Callback<String>>) -> AnyView {
             <IconView icon=moment.icon />
         </span>
     };
-    let face = moment.person.as_ref().map(Person::face);
+    let face = moment.person.as_ref().map(face);
     let name = moment.person.as_ref().map(|person| {
         view! {
             <strong dir="auto">{person.name.clone()}</strong>

@@ -239,3 +239,5 @@ day_count = { $count } gün
 flow_back = Reddedilirse
 flow_author = Hazırlayana döner
 flow_back_to = Reddedilirse { $name }
+write_command = Komut yazın
+level_debug = Ayrıntı

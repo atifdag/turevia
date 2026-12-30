@@ -12,6 +12,7 @@ mod outside;
 mod pages;
 mod prices;
 mod sample;
+mod screens;
 
 use gallery_common::{Choices, GalleryTexts, overview};
 use iced::window::{self, Id};
@@ -29,6 +30,7 @@ use crate::outside::Outside;
 use crate::pages::Page;
 use crate::prices::Prices;
 use crate::sample::Sample;
+use crate::screens::Screens;
 
 fn main() -> iced::Result {
     let mut app = iced::daemon(App::open, App::update, App::view)
@@ -71,6 +73,7 @@ struct App {
     customers: Customers,
     prices: Prices,
     board: Board,
+    screens: Screens,
 }
 
 #[derive(Debug, Clone)]
@@ -91,6 +94,7 @@ enum Message {
     Customers(customers::Event),
     Prices(prices::Event),
     Board(Board),
+    Screens(screens::Event),
     Frame(frame::Event),
     Outside(outside::Event),
     Go(Page),
@@ -120,6 +124,7 @@ impl App {
             customers: Customers::new(&choices.locale),
             prices: Prices::new(&choices.locale),
             board: overview(),
+            screens: Screens::new(&choices.locale),
             choices,
             settings: None,
             system_dark: None,
@@ -161,6 +166,7 @@ impl App {
                 self.customers.change_locale(&choices.locale);
                 self.prices.change_locale(&choices.locale);
                 self.outside.change_locale(choices.locale);
+                self.screens = Screens::new(&choices.locale);
             }
             Message::Sample(event) => return self.sample.update(event).map(Message::Sample),
             Message::Feedback(event) => {
@@ -177,6 +183,14 @@ impl App {
             }
             Message::Prices(event) => self.prices.update(event, &self.choices.locale),
             Message::Board(board) => self.board = board,
+            Message::Screens(event) => {
+                let (work, said) = self.screens.update(event, &self.choices.locale);
+                let said = said.map_or_else(Task::none, |text| {
+                    self.feedback
+                        .update(feedback::Event::Say(text), &self.choices.locale)
+                });
+                return Task::batch([work.map(Message::Screens), said.map(Message::Feedback)]);
+            }
             Message::Frame(event) => self.frame.update(event),
             Message::Outside(event) => {
                 let (entered, work) = self.outside.update(event);
@@ -578,6 +592,40 @@ mod tests {
             (app.page, app.tab) = (page, tab);
             let (ui, place) = (app.ui(), press.unwrap_or((4.0, 400.0)));
             draw_pressed(name, &ui, size, || app.view(Id::unique()), place);
+        }
+    }
+
+    /// `SHOTS` klasörüne hazır ekranları yazar; gözle bakmak içindir.
+    /// Writes the ready screens into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_screens() {
+        let (wide, narrow) = ((1280.0, 860.0), (460.0, 860.0));
+        let (tr, ar) = ("lang=tr&look=light", "lang=ar&look=dark&theme=winter");
+        for (name, page, tab, row) in [
+            ("work", Page::Work, 0, None),
+            ("agenda", Page::Work, 1, None),
+            ("stream", Page::Work, 2, None),
+            ("flow", Page::Flow, 0, Some((560.0, 330.0))),
+            ("chat", Page::Chat, 0, Some((400.0, 260.0))),
+            ("mail", Page::Mail, 0, Some((400.0, 320.0))),
+            ("notes", Page::Notes, 0, None),
+            ("code", Page::Tools, 0, None),
+            ("console", Page::Tools, 1, None),
+            ("log", Page::Tools, 2, None),
+            ("slides", Page::Parts, 4, None),
+        ] {
+            for (kind, query, size) in [("", tr, wide), ("-ar", ar, wide), ("-narrow", tr, narrow)]
+            {
+                let mut app = App::new();
+                app.choices = Choices::read(query, app.choices.locale);
+                app.screens = Screens::new(&app.choices.locale);
+                (app.page, app.tab) = (page, tab);
+                let row = row.filter(|_| kind.is_empty());
+                let (ui, place) = (app.ui(), row.unwrap_or((4.0, 400.0)));
+                let view = || app.view(Id::unique());
+                draw_pressed(&format!("screen-{name}{kind}"), &ui, size, view, place);
+            }
         }
     }
 

@@ -36,6 +36,9 @@ pub(crate) struct Facts {
     pub mixed: bool,
     pub busy: bool,
     pub disabled: bool,
+    /// Okunur ama değiştirilemez mi?
+    /// Can it be read but not changed?
+    pub read_only: bool,
     pub focusable: bool,
     pub pressable: bool,
     /// Kutudaki yazı veya listede seçili olan.
@@ -87,6 +90,7 @@ pub struct Part<'a, Message> {
     pub(crate) facts: Facts,
     id: Option<Id>,
     on_key: Option<OnKey<'a, Message>>,
+    on_command: Option<OnKey<'a, Message>>,
     on_letter: Option<OnLetter<'a, Message>>,
     on_ring: Option<OnRing<'a, Message>>,
     on_press: Option<Message>,
@@ -116,6 +120,7 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
             },
             id: None,
             on_key: None,
+            on_command: None,
             on_letter: None,
             on_ring: None,
             on_press: None,
@@ -136,6 +141,13 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
         self.ring = Some((paint(ui.colors().accent), size::CONTROL_RADIUS));
         self.facts.focusable = true;
         self.on_key = Some(Box::new(on_key));
+        self
+    }
+
+    /// Ctrl veya Cmd ile birlikte basılan tuşların işi; örneğin oklar kartı taşır.
+    /// What a key pressed together with Ctrl or Cmd does; for example the arrows move a card.
+    pub(crate) fn commands(mut self, on_command: impl Fn(Named) -> Option<Message> + 'a) -> Self {
+        self.on_command = Some(Box::new(on_command));
         self
     }
 
@@ -416,6 +428,17 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
                 }
                 state.focused = cursor.is_over(layout.bounds()) && cursor.is_over(*viewport);
                 state.ring = false;
+            }
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: Key::Named(key),
+                modifiers,
+                ..
+            }) if state.focused && modifiers.command() && self.on_command.is_some() => {
+                let on_command = self.on_command.as_ref();
+                if let Some(message) = on_command.and_then(|on_command| on_command(*key)) {
+                    shell.publish(message);
+                    shell.capture_event();
+                }
             }
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: Key::Named(key),

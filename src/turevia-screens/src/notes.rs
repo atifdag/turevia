@@ -2,6 +2,7 @@
 //! Notes.
 
 use turevia_locale::search::find;
+use turevia_messages::Words;
 
 /// Bir not.
 /// A note.
@@ -28,6 +29,41 @@ pub struct Note {
     /// Arşivde mi?
     /// Is it in the archive?
     pub archived: bool,
+}
+
+impl Note {
+    /// Silinirken söylenecek adı: başlığı, yoksa ilk satırı.
+    /// The name told when it is deleted: its title, or its first line if there is none.
+    #[must_use]
+    pub fn name(&self, words: &Words) -> &str {
+        let todo = self.todos.first().map(|todo| todo.0.as_str());
+        let first = [
+            self.title.as_str(),
+            self.text.lines().next().unwrap_or_default(),
+        ];
+        let mut first = first.into_iter().chain(todo);
+        let name = first.find(|one| !one.trim().is_empty());
+        name.unwrap_or(words.note)
+    }
+
+    /// Yapılacaklar, her satırda biri.
+    /// The things to do, one per line.
+    #[must_use]
+    pub fn todo_lines(&self) -> String {
+        let lines: Vec<_> = self.todos.iter().map(|todo| todo.0.as_str()).collect();
+        lines.join("\n")
+    }
+
+    /// Formda yazılanları işler. Yazısı değişmeyen yapılacağın işareti kalır.
+    /// Takes what was written in the form. A thing to do whose text did not change keeps its tick.
+    pub fn write(&mut self, title: &str, text: &str, todos: &str) {
+        title.trim().clone_into(&mut self.title);
+        text.trim().clone_into(&mut self.text);
+        let before = std::mem::take(&mut self.todos);
+        let done = |text: &str| before.iter().any(|todo| todo.0 == text && todo.1);
+        let lines = todos.lines().map(str::trim).filter(|line| !line.is_empty());
+        self.todos = lines.map(|line| (line.to_owned(), done(line))).collect();
+    }
 }
 
 /// Kullanıcının nota yaptığı.
@@ -175,5 +211,24 @@ mod tests {
         assert_eq!(list.found(&notes).1.len(), 1);
         list.label = Some("work".to_owned());
         assert!(list.found(&notes).1.is_empty());
+    }
+
+    /// Formda satırı silinen, eklenen ve değişmeyen yapılacakları sınar; kullanıcı notu düzenleyince
+    /// biten işin işareti kaybolmasın diye. Silinirken söylenen ad da boş kalmaz.
+    /// Tests things to do that were removed, added and left as they were in the form, so that the
+    /// tick of a finished one is not lost when the user edits the note. The name told when deleting
+    /// is never empty either.
+    #[test]
+    fn written_note_keeps_the_ticks_and_always_has_a_name() {
+        let mut own = note("1");
+        own.todos = vec![("Süt".to_owned(), true), ("Un".to_owned(), true)];
+        own.write("  ", "", "Süt\n\n Şeker ");
+        let todos = [("Süt".to_owned(), true), ("Şeker".to_owned(), false)];
+        assert_eq!(own.todos, todos);
+        assert_eq!(own.todo_lines(), "Süt\nŞeker");
+        let words = Words::of(&turevia_locale::Locale::TURKISH);
+        assert_eq!(own.name(words), "Süt");
+        own.write("", "", "");
+        assert_eq!(own.name(words), words.note);
     }
 }

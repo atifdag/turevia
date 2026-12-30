@@ -6,7 +6,7 @@
 
 ```rust
 use turevia::locale::{Date, Weekday};
-use turevia::screens::{Agenda, Event, NoteAct, Note, NoteList, TaskBoard, TaskStep};
+use turevia::screens::{Agenda, Event, Note, NoteAct, NoteList, TaskBoard, TaskCard, TaskStep};
 
 let mut board = TaskBoard::new([("todo", vec!["offer", "contract"]), ("done", vec![])]);
 board.step("offer", TaskStep::Forward);
@@ -29,6 +29,7 @@ assert_eq!(pinned[0].title, "Kâğıt");
 
 - `TaskBoard` kartların yerini tutar. `step` ve `move_to` bir şey değiştiyse `true` döner.
 - `Agenda::weeks` ayın haftalarını, birkaç gün süren olayların çizgilerini ve sığmayan olay sayısını verir.
+- `CodeLines` kodu renklendirilecek bölümlere ayırır; `Console` ve `Log` satırlarını saklar ve eskilerini siler. Çizen parçaları [masaüstündedir](desktop.md#hazır-ekranlar).
 - `MailAct` ve `NoteAct` kullanıcının ne yaptığını söyler. `apply` bunu bellekteki listeye uygular; kayıtlarınız sunucudaysa isteği siz gönderirsiniz.
 
 ## Web'de ekranlar
@@ -36,8 +37,8 @@ assert_eq!(pinned[0].title, "Kâğıt");
 ```rust
 use leptos::prelude::*;
 use turevia::messages::Words;
-use turevia::screens::{Mail, MailAct, Note, NoteAct, TaskBoard};
-use turevia::web::{MailView, NotesView, TaskBoardView, TaskCard, text, use_locale};
+use turevia::screens::{Mail, MailAct, Note, NoteAct, TaskBoard, TaskCard};
+use turevia::web::{MailView, NotesView, TaskBoardView, text, use_locale};
 
 #[component]
 fn Office() -> impl IntoView {
