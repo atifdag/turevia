@@ -20,6 +20,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - iPhone'da uygulamanın dili Türkçe veya İngilizceyken tarih penceresi açılınca uygulama kapanabiliyordu.
 - iPhone'da işaretlenen liste satırlarının boş yerine dokunmak satırı seçmiyordu.
 - iPhone'da bildirimler ekran okuyucuya düz yazı olarak tanıtılmıyordu.
+- Android'de kayıt listesinin ve hesap tablosunun adı bütün tabloyu kaplıyor, ekran okuyucu ekrandan uzun bir alanda duruyordu. Ad artık tablonun üstündeki düğme sırasında başlık olarak okunur.
 - Masaüstünde ekran okuyucuyla basılan düğmenin açtığı menü veya bölüm, başka bir işlem yapılana kadar görünmüyordu.
 - Masaüstünde ipucu olan bir düğmeye ekran okuyucuyla basınca açılan pencere hemen kapanabiliyor veya uygulama çökebiliyordu.
 - macOS'te VoiceOver dolu tabloyu, takvimi ve hesap tablosunu boş sanıyor, içine girmiyordu. Artık satır satır gezilir; hücrede sütunun adı da okunur.

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -148,5 +149,23 @@ class TableTest {
         press("${second.title} seçenekleri")
         screen.onAllNodesWithText("Arşivle").onFirst().performClick()
         screen.runOnIdle { assertEquals(listOf("Arşivle ${second.id}"), done) }
+    }
+
+    /**
+     * Neyi: tablonun adının yalnız düğme sırasında durması. Niçin: ad tablonun tamamında olunca
+     * TalkBack ekrandan uzun bir alanda durur ve tabloya başlıktan geçilemez. Nasıl: adın bir başlık
+     * olduğuna ve yüksekliğinin iki dokunma boyunu geçmediğine bakılır.
+     * What: the name of the table stands only on the row of buttons. Why: if the name
+     * were on the whole table, TalkBack would stop on an area taller than the screen and the table
+     * could not be reached by its heading. How: the name is seen to be a heading and not taller than
+     * two touch sizes.
+     */
+    @Test
+    fun theNameOfTheTableDoesNotCoverItsRecords() {
+        show()
+        val name = screen.onNodeWithContentDescription("Müşteriler")
+        name.assert(isHeading())
+        val height = name.fetchSemanticsNode().size.height
+        assertTrue(height in 1..with(screen.density) { (TureviaSize.touch * 2).roundToPx() })
     }
 }

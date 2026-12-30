@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -119,18 +118,20 @@ fun TureviaSheetView(
         row = spot.row
         column = spot.column
     }
-    Column(modifier.panel().semantics { contentDescription = label }) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = TureviaSize.gap),
-            Arrangement.End,
-            Alignment.CenterVertically,
-        ) {
-            state.fresh?.let { fresh ->
-                TureviaButton(words.newRecord, kind = TureviaButtonKind.Quiet, icon = TureviaIcon.Add, enabled = !busy) {
-                    open(fresh)
+    Column(modifier.panel()) {
+        Named(label) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = TureviaSize.gap),
+                Arrangement.End,
+                Alignment.CenterVertically,
+            ) {
+                state.fresh?.let { fresh ->
+                    TureviaButton(words.newRecord, kind = TureviaButtonKind.Quiet, icon = TureviaIcon.Add, enabled = !busy) {
+                        open(fresh)
+                    }
                 }
+                tools()
             }
-            tools()
         }
         for (record in state.records) {
             TureviaSeparator()

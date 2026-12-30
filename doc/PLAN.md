@@ -7,7 +7,7 @@ Bu liste yalnız açık işleri tutar. Biten iş aynı commit'te buradan silinir
 Sürüm altı grubun hepsi bitince yayımlanır.
 
 - [ ] [Temel](devbook/components.md#temel): Windows ve Linux masaüstü ile Android parçalarının ekran okuyucuyla denenmesi
-- [ ] Android'de TalkBack: tablolu sayfada sekmeler, arama ve düğme sırası atlanıp satırlara geçilebiliyor. Olası neden, ekrandan uzun tablonun bütünüyle adlandırılması (`Table.kt`); TalkBack orada durunca sayfa kayıyor. Neden doğrulanıp düzeltilmeli, kayıt penceresi kapanınca odağın açan düğmeye döndüğü de denenmeli. Menü ve pencere içi sıra denendi, doğru
+- [ ] Android'de TalkBack harici klavyeyle kullanılırken (Meta + sağ ok) tablolu sayfada sekmeler, arama ve düğme sırası atlanabiliyor; nedeni bilinmiyor. Olası neden, TalkBack'in klavye odağını izlemesi ve sayfanın kaydırma alanının (`TureviaScroll`) odak alması. Parmakla gezinme, menü ve kayıt penceresinin açılıp kapanması denendi, doğru
 - [ ] Masaüstü çerçevesinin ekran kartlı bir Ubuntu bilgisayarında denenmesi
 - [ ] Yayın hazırlığı: README'deki ve kullanım kılavuzundaki kurulum satırlarının crates.io sürümünü göstermesi. crates.io yayını proje sahibinin ayrı onayıyla ve hesabıyla yapılır.
 
