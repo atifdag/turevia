@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turevia</title>
+<link rel="icon" href="data:,">
+<!-- Uzun işlev adları açık yazılınca dosya üç kat büyür ve tarayıcıda bazen yüklenmez.
+     When the long function names are written out, the file is three times as big and sometimes does
+     not load in the browser. -->
+
+<script type="module">
+import init, * as bindings from './gallery-web-5012c45f70ed9beb.js';
+
+const wasm = await init({ module_or_path: './gallery-web-b5e42e59cbaf9461_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+
+
+
+
+<style>body { margin: 0; }</style>
+</head>
+<body></body>
+</html>
