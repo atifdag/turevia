@@ -39,7 +39,7 @@ cargo xtask check
 
 Bu komut biçimi, testleri, kitaptaki örnekleri, özellikleri, lisansları ve web parçalarını denetler. Tek bölümü çalıştırmak için adını yazın: `cargo xtask check test`.
 
-- `web`, örnek uygulamayı Chrome, Firefox ve WebKit'te baştan sona dener. Playwright bir kez `npm install --global playwright` ile kurulur. `PATH` üzerindeki Chrome ve Firefox kullanılır; bulunmayan tarayıcı ve WebKit kendiliğinden indirilir. Ubuntu'da WebKit'in sistem paketlerini `sudo playwright install-deps webkit` kurar. Düşen testin kaydı `target/browser-tests` klasöründedir ve `playwright show-trace <dosya>` ile açılır.
+- `web`, örnek uygulamayı Chrome, Firefox ve WebKit'te baştan sona dener. Playwright bir kez `npm install --global playwright` ile kurulur. `PATH` üzerindeki Chrome kullanılır, yoksa indirilir; Firefox ve WebKit her zaman Playwright'ın indirdiğidir. Ubuntu'da WebKit'in sistem paketlerini `sudo playwright install-deps webkit` kurar. Düşen testin kaydı `target/browser-tests` klasöründedir ve `playwright show-trace <dosya>` ile açılır.
 - `android`, bağlı telefonda veya açık sanal telefonda çalışır.
 - `ios` yalnız Mac'te çalışır.
 

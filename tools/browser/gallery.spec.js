@@ -648,7 +648,6 @@ test.describe("dar ekranda", () => {
 
 test.describe("dokunmatik ekranda", () => {
   test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, contextOptions: { reducedMotion: "reduce" } });
-  test.skip(({ channel }) => channel === "moz-firefox", "bilgisayardaki Firefox dokunmayı taklit edemez");
   // Yazının içindeki bağlantı, klavyeyle gelinen geçiş bağlantısı ve parmakla da hücresinden basılan
   // hesap tablosu düğmesi ölçülmez.
   // The link inside a text, the skip link reached by keyboard and the sheet switch that is pressed

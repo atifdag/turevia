@@ -1,4 +1,4 @@
-import { chrome, firefox } from "./browsers.cjs";
+import { chrome } from "./browsers.cjs";
 
 const port = 4319;
 
@@ -13,16 +13,7 @@ export default {
   use: { baseURL: `http://127.0.0.1:${port}`, trace: "retain-on-failure" },
   projects: [
     { name: "chrome", use: { browserName: "chromium", launchOptions: { executablePath: chrome } } },
-    {
-      name: "firefox",
-      use: {
-        browserName: "firefox",
-        // Bilgisayarda kurulu Firefox bu adla yönetilir.
-        // The Firefox installed on the computer is controlled under this name.
-        channel: firefox && "moz-firefox",
-        launchOptions: { executablePath: firefox },
-      },
-    },
+    { name: "firefox", use: { browserName: "firefox" } },
     { name: "webkit", use: { browserName: "webkit" } },
   ],
   webServer: {
