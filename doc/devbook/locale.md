@@ -40,3 +40,6 @@ Ekranda görünen veya ekran okuyucuda okunan yazılar kodda değil, dil başın
 - Seçili dilin dosyası yoksa İngilizce dosya, o da yoksa ilk yazılan dosya kullanılır.
 - Uygulama hazır yazıyı değiştirebilir ve onlara yeni dil ekleyebilir. Dosyasına yalnız değiştirdiği satırları yazar; kalanı temel aldığı dilden gelir. Hazır yazılarda bulunmayan anahtar derlemeyi durdurur. Değişiklik, kütüphanenin parçaları dahil o yazının kullanıldığı her yerde geçerlidir.
 - Telefonda yazılar aynı dosyalardan, UniFFI üzerinden gelir; Kotlin ve Swift için ayrı çeviri dosyası tutulmaz.
+- Depoda çeviri dosyası iki yerde durur: kütüphanenin hazır yazıları `turevia-messages/texts` klasöründe, örnek uygulamanın yazıları `examples/gallery/common/texts` klasöründe. Kitaptaki örnekler ayrı çeviri dosyası tutmaz, örnek uygulamanın yazı takımını kullanır. Tek ayrıcalık, hazır yazının değiştirilmesini gösteren ders dosyalarıdır (`tools/book/texts`).
+- Aynı söz iki kez çevrilmez: bu iki yerde, bütün dillerde aynı yazılan iki anahtar hatadır. Örnek uygulama hazır sözü kendi dosyasına yazmaz, `Words` içinden alır. Yazısı aynı, anlamı ayrı olan söz denetime adıyla yazılır.
+- Uygulamaya da aynısı önerilir: yazılar tek takımda durur, masaüstü, web ve telefon bölümleri onu paylaşır; hazır söz yeniden çevrilmez.

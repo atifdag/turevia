@@ -157,7 +157,7 @@ impl Feedback {
         ];
         let unread = [("count", i64::from(self.unread).into())];
         let unread = fill(texts.unread, &ui.locale, &unread);
-        let messages = button(texts.messages, Event::Unread(0));
+        let messages = button(words.messages, Event::Unread(0));
         let windows = vec![
             button(texts.edit_title, Event::Open(Open::Edit))
                 .icon(Icon::Edit)
@@ -189,7 +189,7 @@ impl Feedback {
             ui.skeleton(2),
             ui.empty(
                 Some(Icon::File),
-                texts.no_messages,
+                words.no_messages,
                 texts.no_messages_help,
                 Some(refresh.into()),
             ),
@@ -224,7 +224,7 @@ impl Feedback {
                 Dialog::confirm(ui, title, text, delete, send(Event::Close))
             }
             Open::Edit => {
-                let naming = Naming::new(texts.name);
+                let naming = Naming::new(words.full_name);
                 let edit = move |input| send(Event::Name(input));
                 let name = TextBox::new(ui, &naming, self.name.clone(), edit);
                 let cancel = Button::new(ui, words.cancel).kind(ButtonKind::Quiet);

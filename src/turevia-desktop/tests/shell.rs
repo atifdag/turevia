@@ -9,7 +9,7 @@ use iced::keyboard::{Key, Modifiers, key::Named};
 use iced::{Element, Point, mouse};
 use turevia_desktop::{
     AppFrame, Button, Collapse, ContextMenu, Dialog, MenuButton, MenuItem, PanelView, Role, SignIn,
-    SplitButton, Tabs, Ui, WindowWork,
+    SignInForm, SplitButton, Tabs, Ui, WindowWork,
 };
 use turevia_locale::Locale;
 use turevia_shell::{Command, NavItem, NavWidth, Panel};
@@ -430,6 +430,74 @@ fn a_closed_section_is_not_reached() {
     app.go("Ada Brook");
     app.key(Named::Enter);
     assert_eq!(app.key(Named::Enter), [Told::Did("çıkış")]);
+}
+
+/// Neyi: adın yanındaki seçim menüsünün klavyeyle çalışması ve yeri daralınca simgeye inmesi.
+/// Niçin: menü dar yerde aramanın üstüne taşarsa çubuk okunmaz; simgeye inince basılamaz olursa
+/// kullanıcı kurum değiştiremez. Nasıl: geniş pencerede menü Enter ile açılıp satırı seçilir; pencere
+/// daraltılır, düğmenin daraldığı ölçülür ve yine çalıştığına bakılır.
+/// What: the choice menu beside the name works with the keyboard and shrinks to its icon when its
+/// room gets small. Why: if the menu spills over the search in a small room the bar cannot be read;
+/// if it cannot be pressed once it is an icon the user cannot change the organization. How: in a
+/// wide window the menu is opened with Enter and its row is chosen; the window is made narrower,
+/// the button is measured to have shrunk and is seen to still work.
+#[test]
+fn the_switcher_works_and_shrinks_to_its_icon() {
+    fn branches(ui: &Ui, shown: &Shown) -> Element<'static, Told> {
+        let rows = vec![MenuItem::new("Kuzey Şube").on_press(Told::Did("kuzey"))];
+        let menu = MenuButton::new(ui, "Merkez Şube", rows).icon(Icon::Home);
+        let page = Button::new(ui, "Sayfadaki").on_press(Told::Did("sayfa"));
+        let items = vec![NavItem::new("home", "Pano")];
+        let tool = |name| Button::new(ui, name).on_press(Told::Did("araç"));
+        let current = shown.current.clone();
+        AppFrame::new(ui, "Deneme", items, current, |_| Icon::Home, Told::Go, page)
+            .switcher(menu)
+            .tool(tool("Birinci uzun araç"))
+            .tool(tool("İkinci uzun araç"))
+            .tool(tool("Üçüncü uzun araç"))
+            .into()
+    }
+    let width = |app: &mut App<Shown, Told>| {
+        let menu = app.node(Role::Button, "Merkez Şube").expect("menü");
+        let place = menu.bounds().expect("yer");
+        place.x1 - place.x0
+    };
+    let mut app = open(1400.0, branches);
+    let wide = width(&mut app);
+    app.go("Merkez Şube");
+    app.key(Named::Enter);
+    assert_eq!(app.key(Named::Enter), [Told::Did("kuzey")]);
+    app.resize((960.0, 600.0));
+    assert!(width(&mut app) < wide / 2.0);
+    app.go("Merkez Şube");
+    app.key(Named::Enter);
+    assert_eq!(app.key(Named::Enter), [Told::Did("kuzey")]);
+}
+
+/// Neyi: giriş kartında alanın altındaki hata yazısının yeri. Niçin: alanlar arasındaki boşluk hata
+/// satırından dar kalırsa yazı alttaki kutunun altında kalır ve okunmaz. Nasıl: boş form gönderilir,
+/// e-posta hatasının alt kenarı parola kutusunun üst kenarıyla karşılaştırılır.
+/// What: the place of the error text under a field in the sign-in card. Why: if the space between
+/// the fields is narrower than the error line, the text ends up under the box below and cannot be
+/// read. How: an empty form is submitted and the bottom edge of the email error is compared with
+/// the top edge of the password box.
+#[test]
+fn an_error_in_the_sign_in_card_does_not_touch_the_next_field() {
+    fn card(ui: &Ui, _: &Shown) -> Element<'static, Told> {
+        let form = Box::leak(Box::new(SignIn::form(ui.locale)));
+        form.submit();
+        SignInForm::new(ui, form, |_| Told::Did("form")).into()
+    }
+    let mut app = open(600.0, card);
+    let tree = app.read();
+    let edges = |role| {
+        let mut nodes = tree.nodes.iter().map(|(_, node)| node);
+        let place = nodes
+            .find(|node| node.role() == role)
+            .and_then(|node| node.bounds());
+        place.unwrap_or_else(|| panic!("{role:?} bulunamadı"))
+    };
+    assert!(edges(Role::Status).y1 <= edges(Role::PasswordInput).y0);
 }
 
 /// Neyi: giriş bilgisinin hata ayıklama çıktısı. Niçin: parola günlüğe yazılırsa sızar. Nasıl:

@@ -2,7 +2,7 @@ use accesskit::Role;
 use iced::widget::scrollable::{self, Direction, Scrollable, Scrollbar};
 use iced::widget::{container, space};
 use iced::{Border, Element, Length};
-use turevia_theme::{GLASS_COVER, size};
+use turevia_theme::size;
 
 use crate::part::Part;
 use crate::ui::{Ui, paint};
@@ -47,14 +47,22 @@ impl Ui {
     }
 
     /// Pencerenin zemini. `glass` doğruysa arkası bulanık görünür; değeri [`crate::glass`] verir.
+    /// Cam, temanın `glass_cover` değeri kadar örter: ana yazı her görüntünün önünde okunur. Zeminde
+    /// duran öteki yazılar [`on_glass`](Self::on_glass) ile yazılır.
     /// The ground of the window. If `glass` is true, what is behind looks blurred; [`crate::glass`]
-    /// gives the value.
+    /// gives the value. The glass covers as much as the `glass_cover` of the theme: the main text is
+    /// readable in front of any picture. The other texts that stand on the ground are written with
+    /// [`on_glass`](Self::on_glass).
     pub fn ground<'a, Message: 'a>(
         &self,
         glass: bool,
         content: impl Into<Element<'a, Message>>,
     ) -> Element<'a, Message> {
-        let cover = if glass { GLASS_COVER } else { 1.0 };
+        let cover = if glass {
+            self.theme.glass_cover(self.dark)
+        } else {
+            1.0
+        };
         let color = paint(self.colors().background).scale_alpha(cover);
         container(content)
             .width(Length::Fill)

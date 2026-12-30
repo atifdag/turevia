@@ -197,7 +197,7 @@ pub fn Feedback() -> impl IntoView {
                         })
                     >
                         <Button
-                            label=text(|t: &GalleryTexts| t.messages)
+                            label=text(|t: &Words| t.messages)
                             on_press=move || unread.set(0)
                         />
                     </CountBadge>
@@ -211,7 +211,7 @@ pub fn Feedback() -> impl IntoView {
                 </div>
                 <EmptyState
                     icon=Icon::File
-                    title=text(|t: &GalleryTexts| t.no_messages)
+                    title=text(|t: &Words| t.no_messages)
                     text=text(|t: &GalleryTexts| t.no_messages_help)
                 >
                     <Button
@@ -234,7 +234,7 @@ pub fn Feedback() -> impl IntoView {
                     title=text(|t: &GalleryTexts| t.edit_title)
                     on_close=move || editing.set(false)
                 >
-                    <FieldFrame id="edit-name" label=text(|t: &GalleryTexts| t.name)>
+                    <FieldFrame id="edit-name" label=text(|t: &Words| t.full_name)>
                         <TextBox
                             value=name
                             on_edit=move |input: Input| {

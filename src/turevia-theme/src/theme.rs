@@ -5,9 +5,11 @@ use std::fmt;
 
 use crate::Color;
 
-/// Pencere zeminindeki camın örtücülüğü. Bu değerde yazı, arkadaki görüntü ne olursa olsun okunur.
-/// How much the glass on the window ground covers. At this value text can be read whatever the
-/// picture behind is.
+/// Web'de sayfanın üstünde duran cam çubuğun örtücülüğü. Bu değerde yazı, arkadaki görüntü ne olursa
+/// olsun okunur. Masaüstünde pencerenin camı [`Theme::glass_cover`] kadar örter.
+/// How much the glass bar that stays over the page covers on the web. At this value text can be
+/// read whatever the picture behind is. On the desktop the glass of the window covers as much as
+/// [`Theme::glass_cover`].
 pub const GLASS_COVER: f32 = 0.8;
 
 /// Koyu görünümde zemindeki küçük çizimlere katılan ana rengin payı.
@@ -194,6 +196,27 @@ impl Bar {
 }
 
 impl Theme {
+    /// Masaüstünde pencere zeminindeki camın örtücülüğü: ana yazının, camın arkasındaki görüntü
+    /// simsiyah da bembeyaz da olsa okunduğu en düşük değer. Temanın kendi renklerinden bulunur;
+    /// uygulamanın yazdığı tema da kendi değerini alır. Yüzde adımlarıyla, opaktan saydama doğru
+    /// aranır; yazı zemininde zaten okunmuyorsa cam opak kalır.
+    /// How much the glass on the window ground covers on the desktop: the lowest value at which the
+    /// main text can be read whether the picture behind the glass is pure black or pure white. It
+    /// is found from the theme's own colors; a theme written by the app gets its own value too. It
+    /// is searched in steps of one percent, from opaque toward clear; if the text cannot be read on
+    /// its ground anyway, the glass stays opaque.
+    #[must_use]
+    pub fn glass_cover(&self, dark: bool) -> f32 {
+        let colors = self.colors(dark);
+        let reads = |percent: &u8| {
+            let ground = |behind: Color| behind.mix(colors.background, f32::from(*percent) / 100.0);
+            let behind = [Color::BLACK, Color::WHITE];
+            (behind.into_iter()).all(|one| colors.text.contrast(ground(one)) >= TEXT)
+        };
+        let lowest = (0..100).rev().take_while(reads).last();
+        f32::from(lowest.unwrap_or(100)) / 100.0
+    }
+
     /// Kaydırma çubuğunun rengi: ana renge çalan zemin.
     /// The color of the scroll bar: a ground close to the accent color.
     #[must_use]
@@ -495,6 +518,35 @@ mod tests {
         assert!(Look::Dark.is_dark(Some(false)));
         assert_eq!(Look::from_id("dark"), Some(Look::Dark));
         assert_eq!(Look::from_id("blue"), None);
+    }
+
+    /// Cam, temanın izin verdiği kadar saydam olmalı: daha saydamı yazıyı okunmaz kılar, daha
+    /// örtücüsü camı gizler. Uygulamanın kendi teması da kendi değerini almalı. Her hazır temada ve
+    /// renkleri değiştirilmiş bir temada, bulunan örtücülükte yazının simsiyah ve bembeyaz görüntü
+    /// önünde okunduğuna, bir adım altında okunmadığına bakılır.
+    /// The glass must be as clear as the theme allows: clearer makes the text unreadable, more
+    /// covering hides the glass. The app's own theme must get its own value too. In every ready
+    /// theme and in a theme with changed colors, the text is seen to be readable at the found cover
+    /// in front of pure black and pure white, and not to be one step below it.
+    #[test]
+    fn glass_is_as_clear_as_the_text_allows() {
+        let mut own = Theme::TUREVIA;
+        own.id = "own";
+        (own.light.text, own.light.background) = (Color::BLACK, Color::WHITE);
+        for theme in Theme::ALL.into_iter().chain([own]) {
+            for dark in [false, true] {
+                let c = theme.colors(dark);
+                let worst = |cover: f32| {
+                    let behind = [Color::BLACK, Color::WHITE].into_iter();
+                    let ratios = behind.map(|one| c.text.contrast(one.mix(c.background, cover)));
+                    ratios.fold(f64::MAX, f64::min)
+                };
+                let cover = theme.glass_cover(dark);
+                assert!(worst(cover) >= TEXT, "{} {dark} {cover}", theme.id);
+                assert!(worst(cover - 0.01) < TEXT, "{} {dark} {cover}", theme.id);
+            }
+        }
+        assert!(own.glass_cover(false) < Theme::TUREVIA.glass_cover(false));
     }
 
     /// Menünün yazıları manzaranın üstüne gelebilir; hiçbir temada okunmaz olmamalı. Her manzaranın

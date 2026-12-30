@@ -38,13 +38,13 @@ assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 
 ## Yazılar ve çeviriler
 
-“Kaydet”, “Vazgeç” ve “Bugün” gibi ortak sözler `Words` içinde üç dilde hazırdır. Kendi yazılarınız için her dile bir dosya ekleyin. Bir dilde unuttuğunuz yazı derlemeyi durdurur.
+“Kaydet”, “Vazgeç” ve “Bugün” gibi ortak sözler `Words` içinde üç dilde hazırdır. Kendi yazılarınız için her dile bir dosya ekleyin ve yazı takımını uygulamanızın ortak paketinde bir kez tanımlayın. Bir dilde unuttuğunuz yazı derlemeyi durdurur.
 
 ```text
 # texts/en.ftl
 basket = Basket
 price = Price
-tax = Tax included
+tax_included = Tax included
 items = { $count ->
     [0] Your basket is empty
     [one] { $count } item
@@ -52,16 +52,22 @@ items = { $count ->
 }
 ```
 
-```rust
-use turevia::locale::{Locale, fill};
-use turevia::messages::Words;
-
+```rust,ignore
+// src/lib.rs
 turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
+    pub struct ShopTexts { basket, price, tax_included, items }
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
 }
+```
+
+Masaüstü, web ve telefon bölümleri aynı takımı kullanır; bu kitaptaki örnekler onu uygulamanın `shop` paketinden alır:
+
+```rust
+use shop::ShopTexts;
+use turevia::locale::{Locale, fill};
+use turevia::messages::Words;
 
 let locale = Locale::ENGLISH;
 assert_eq!(Words::of(&locale).save, "Save");
@@ -72,6 +78,9 @@ assert_eq!(fill(texts.items, &locale, &[("count", 3.into())]), "3 items");
 ```
 
 `fill`, `{ $count }` yerine değeri koyar ve sayıya uyan biçimi seçer. Dosyalar Fluent biçimindedir; çeviri araçları onları açar. Yalnız `{ $ad }` ve sayıya göre seçim kullanılır.
+
+- Bir yazı tek dosyada durur. Aynı sözü ikinci bir takıma yazmayın; çevirileri zamanla ayrışır.
+- `Words` içinde hazır olan sözü kendi dosyanıza yeniden yazmayın. Hazır sözü başka türlü söylemek istiyorsanız aşağıdaki gibi değiştirin.
 
 ## Hazır yazıyı değiştirmek ve dil eklemek
 

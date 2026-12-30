@@ -124,9 +124,9 @@ impl Task {
     /// Its card on the board.
     pub fn card(&self, texts: &GalleryTexts) -> TaskCard {
         let tag = |id: &&'static str| match *id {
-            "sales" => Tag::new(*id, texts.label_sales, 0),
+            "sales" => Tag::new(*id, texts.team_sales, 0),
             "legal" => Tag::new(*id, texts.legal, 4),
-            "design" => Tag::new(*id, texts.label_design, 3),
+            "design" => Tag::new(*id, texts.team_design, 3),
             "finance" => Tag::new(*id, texts.label_finance, 1),
             _ => Tag::new(*id, texts.computing, 2),
         };

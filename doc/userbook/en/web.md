@@ -48,7 +48,7 @@ fn App() -> impl IntoView {
 
 Every component lives inside `ThemeRoot`, which sets the theme, the look, the language and the writing direction. Changing them does not reload the page. Without `locale`, the browser's language is used, or English if that language is not ready. If you prepare the page on the server, choose the language from the `Accept-Language` header with `Locale::choose` and pass it to `ThemeRoot`; in the browser, `browser_locale()` gives the same language.
 
-`text` gives a text in the language of the interface and changes with it. `Words` holds the ready words. Put your own texts in translation files rather than writing a label in one language in the code.
+`text` gives a text in the language of the interface and changes with it. `Words` holds the ready words. Put your own texts in translation files rather than writing a label in one language in the code. `ShopTexts` in the examples is the text set of the application; it is declared once, as shown in [Language, numbers and dates](locale.md#texts-and-translations).
 
 ## Buttons
 
@@ -68,16 +68,10 @@ Every component lives inside `ThemeRoot`, which sets the theme, the look, the la
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::messages::Words;
 use turevia::theme::{Icon, Look};
 use turevia::web::{IconButton, Segments, Tooltip, text, use_locale};
-
-turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
-    "en" = "texts/en.ftl",
-    "tr" = "texts/tr.ftl",
-    "ar" = "texts/ar.ftl",
-}
 
 #[component]
 fn Tools() -> impl IntoView {
@@ -97,7 +91,7 @@ fn Tools() -> impl IntoView {
             on_select=move |value| look.set(value)
         />
         <IconButton icon=Icon::Delete label=text(|w: &Words| w.delete) on_press=|| () />
-        <Tooltip id="price-tip" text=text(|t: &ShopTexts| t.tax)>
+        <Tooltip id="price-tip" text=text(|t: &ShopTexts| t.tax_included)>
             <a href="/price" aria-describedby="price-tip">{text(|t: &ShopTexts| t.price)}</a>
         </Tooltip>
     }
@@ -115,18 +109,12 @@ fn Tools() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::form::{Field, Form, Values, Widget};
 use turevia::locale::Locale;
 use turevia::messages::Words;
 use turevia::theme::ButtonKind;
 use turevia::web::{Actions, Button, FormField, FormView, text};
-
-turevia::locale::texts! {
-    pub struct JoinTexts { email, birthday, city, ankara, izmir }
-    "en" = "texts/join/en.ftl",
-    "tr" = "texts/join/tr.ftl",
-    "ar" = "texts/join/ar.ftl",
-}
 
 #[component]
 fn Join() -> impl IntoView {
@@ -135,8 +123,8 @@ fn Join() -> impl IntoView {
         Field::date("birthday", Default::default()),
         Field::choice("city").required(),
     ]));
-    let ankara = text(|t: &JoinTexts| t.ankara);
-    let izmir = text(|t: &JoinTexts| t.izmir);
+    let ankara = text(|t: &ShopTexts| t.ankara);
+    let izmir = text(|t: &ShopTexts| t.izmir);
     let cities = Signal::derive(move || {
         vec![("ankara".to_owned(), ankara.get()), ("izmir".to_owned(), izmir.get())]
     });
@@ -145,11 +133,11 @@ fn Join() -> impl IntoView {
             let _email = values.text("email");
             form.update(|form| form.finish(true));
         }>
-            <FormField name="email" label=text(|t: &JoinTexts| t.email) />
-            <FormField name="birthday" label=text(|t: &JoinTexts| t.birthday) />
+            <FormField name="email" label=text(|w: &Words| w.email) />
+            <FormField name="birthday" label=text(|t: &ShopTexts| t.birthday) />
             <FormField
                 name="city"
-                label=text(|t: &JoinTexts| t.city)
+                label=text(|t: &ShopTexts| t.city)
                 options=cities
                 widget=Widget::Search
             />
@@ -189,16 +177,10 @@ Show finished work with a notice, an action with heavy results with a confirm wi
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::messages::Words;
 use turevia::theme::Icon;
 use turevia::web::{Button, Confirm, Notice, text, use_locale, use_notices};
-
-turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
-    "en" = "texts/en.ftl",
-    "tr" = "texts/tr.ftl",
-    "ar" = "texts/ar.ftl",
-}
 
 #[component]
 fn EmptyBasket() -> impl IntoView {
@@ -220,7 +202,7 @@ fn EmptyBasket() -> impl IntoView {
         <Confirm
             open=asking
             title=text(|t: &ShopTexts| t.basket)
-            text=text(|t: &ShopTexts| t.tax)
+            text=text(|t: &ShopTexts| t.tax_included)
             action=text(|w: &Words| w.delete)
             on_confirm=empty
             on_close=move || asking.set(false)

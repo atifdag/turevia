@@ -4,6 +4,7 @@
 
 use gallery_common::{GalleryTexts, TODAY, event_color, events, moments, team};
 use leptos::prelude::*;
+use turevia::messages::Words;
 use turevia::web::{
     AgendaView, Card, Notice, PeopleFilter, Segments, Tabs, Timeline, text, use_locale, use_notices,
 };
@@ -76,7 +77,7 @@ pub fn Stream() -> impl IntoView {
     let kinds = Signal::derive(move || {
         let texts = GalleryTexts::of(&locale.get());
         vec![
-            (Shown::All, texts.stream_all.to_owned()),
+            (Shown::All, Words::of(&locale.get()).all.to_owned()),
             (Shown::Comments, texts.comments.to_owned()),
             (Shown::Changes, texts.stream_changes.to_owned()),
         ]

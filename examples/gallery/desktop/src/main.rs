@@ -53,6 +53,9 @@ fn main() -> iced::Result {
 struct App {
     reader: Reader,
     choices: Choices,
+    /// Seçili kurumun sırası.
+    /// The place of the chosen organization.
+    org: usize,
     settings: Option<Settings>,
     system_dark: Option<bool>,
     glass: bool,
@@ -80,6 +83,8 @@ struct App {
 enum Message {
     Opened(Id),
     Returned(Id),
+    Left(Id),
+    Org(usize),
     Read(Settings),
     Glass(bool),
     System(theme::Mode),
@@ -125,6 +130,7 @@ impl App {
             prices: Prices::new(&choices.locale),
             board: overview(),
             screens: Screens::new(&choices.locale),
+            org: 0,
             choices,
             settings: None,
             system_dark: None,
@@ -156,6 +162,10 @@ impl App {
                     .chain(window::set_mode(id, window::Mode::Windowed));
             }
             Message::Returned(id) => return ask(id),
+            // Arkada kalan pencerenin camı tazelenmezse düz renge döner.
+            // If the glass of a window left behind is not refreshed it turns into a flat color.
+            Message::Left(id) => return desktop::glass(id).map(Message::Glass),
+            Message::Org(at) => self.org = at,
             Message::Read(settings) => self.settings = Some(settings),
             Message::Glass(glass) => self.glass = glass,
             Message::System(mode) => self.system_dark = Some(mode == theme::Mode::Dark),
@@ -229,6 +239,7 @@ impl App {
             window::close_events().map(|_| Message::Closed),
             event::listen_with(|event, _, id| match event {
                 Event::Window(window::Event::Focused) => Some(Message::Returned(id)),
+                Event::Window(window::Event::Unfocused) => Some(Message::Left(id)),
                 Event::Window(window::Event::Resized(_)) => Some(Message::Resized(id)),
                 _ => None,
             }),
@@ -536,6 +547,30 @@ mod tests {
             app.page = Page::Parts;
             app.busy = app.choices.look == Look::Dark;
             draw(theme.id, &app.ui(), (1200.0, 800.0), app.view(Id::unique()));
+        }
+    }
+
+    /// `SHOTS` klasörüne üst çubuktaki kurum menüsünü yazar: açık, dar yerde ve sağdan sola; gözle
+    /// bakmak içindir.
+    /// Writes the organization menu of the top bar into the `SHOTS` folder: open, in a small room
+    /// and right to left; for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_organizations() {
+        for (name, query, width, press) in [
+            (
+                "org-menu",
+                "lang=tr&look=light",
+                1200.0,
+                Some((330.0, 32.0)),
+            ),
+            ("org-tight", "lang=tr&look=light", 1000.0, None),
+            ("org-ar", "lang=ar&look=dark", 1200.0, None),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            let (ui, place) = (app.ui(), press.unwrap_or((4.0, 400.0)));
+            draw_pressed(name, &ui, (width, 800.0), || app.view(Id::unique()), place);
         }
     }
 

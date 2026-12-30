@@ -25,7 +25,7 @@ struct Feedback: View {
             TureviaWrap {
                 EditName(texts: texts)
                 DeletePerson(texts: texts)
-                TureviaButton(texts.messages) { unread = 0 }.tureviaCount(unread, label: unreadText)
+                TureviaButton(words.messages) { unread = 0 }.tureviaCount(unread, label: unreadText)
             }
             TureviaWrap {
                 TureviaBadge(texts.paid, tone: .success)
@@ -38,7 +38,7 @@ struct Feedback: View {
             TureviaProgress(texts.connecting)
             TureviaLoading()
             TureviaSkeleton(rows: 2)
-            TureviaEmpty(texts.noMessages, text: texts.noMessagesHelp, icon: .file) {
+            TureviaEmpty(words.noMessages, text: texts.noMessagesHelp, icon: .file) {
                 TureviaButton(words.refresh, icon: .refresh) { unread = 120 }
             }
         }
@@ -117,7 +117,7 @@ private struct EditName: View {
         let words = turevia.words
         TureviaButton(texts.editTitle, icon: .edit) { open = true }
             .tureviaDialog(texts.editTitle, isPresented: $open) {
-                TureviaTextBox(TureviaNaming(texts.name), text: $name)
+                TureviaTextBox(TureviaNaming(words.fullName), text: $name)
             } actions: {
                 TureviaButton(words.cancel, kind: .quiet) { open = false }
                 TureviaButton(words.save, kind: .primary, icon: .save) {

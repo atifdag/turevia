@@ -4,6 +4,7 @@
 
 use turevia_data::{Cell, Chart, ChartKind, Column, ColumnKind, Row, Table};
 use turevia_locale::{Currency, Date, Locale};
+use turevia_messages::Words;
 
 use crate::GalleryTexts;
 
@@ -84,7 +85,7 @@ pub fn record_heading(column: &str, locale: &Locale) -> &'static str {
         "channel" => texts.channel,
         "sent" => texts.sent,
         "opened" => texts.open_rate,
-        _ => texts.name,
+        _ => Words::of(locale).full_name,
     }
 }
 
@@ -112,7 +113,7 @@ pub fn record_options(column: &str, locale: &Locale) -> Vec<(String, String)> {
             ("won", texts.stage_won),
         ],
         "delivery" => &[("road", texts.on_road), ("done", texts.delivered)],
-        "channel" => &[("email", texts.email), ("sms", texts.sms)],
+        "channel" => &[("email", Words::of(locale).email), ("sms", texts.sms)],
         "phase" => &[
             ("planned", texts.planned),
             ("running", texts.column_doing),

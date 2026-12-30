@@ -122,6 +122,7 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
             logo: self.logo.take().map(|logo| logo.map(Event::Own)),
             narrow,
             lead: None,
+            switcher: None,
             middle: None,
             tools: tools.map(|tool| tool.map(Event::Own)).collect(),
             window: self.window.as_ref().map(|(covers, _)| *covers),
@@ -338,8 +339,14 @@ impl<'a, Message: Clone + 'a> From<SignInForm<'a, Message>> for Element<'a, Mess
         let gap = size::GAP * 2.0;
         let mut parts = vec![heading(&ui, words.sign_in, Some(words.sign_in_detail))];
         parts.extend(own.error.map(|error| ui.alert(Tone::Danger, &error, None)));
-        parts.push(view.field("email", words.email).into());
-        parts.push(view.field("password", words.password).into());
+        // Alanlar öteki formlardaki aralıkla dizilir: tek satırlık hata aradaki boşluğa sığar.
+        // The fields are laid out with the spacing of the other forms: an error of one line fits
+        // in the space between them.
+        let fields = [
+            view.field("email", words.email),
+            view.field("password", words.password),
+        ];
+        parts.push(view.fields(fields).most(1).into());
         let stay = view.field("stay", words.stay_signed_in).marked(false);
         let mut row = vec![container(stay).width(Length::Shrink).into()];
         if let Some(message) = own.forgot {

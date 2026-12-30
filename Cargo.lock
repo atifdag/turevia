@@ -4911,6 +4911,7 @@ dependencies = [
 name = "turevia-book"
 version = "0.2.0"
 dependencies = [
+ "gallery-common",
  "iced",
  "leptos",
  "turevia",

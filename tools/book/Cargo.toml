@@ -6,6 +6,14 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+# Kitaptaki uygulamanın adı `shop`'tur; örnekler yazıları `shop::ShopTexts` diye alır.
+# The app in the book is called `shop`; the examples take the texts as `shop::ShopTexts`.
+[lib]
+name = "shop"
+
+[dependencies]
+gallery-common = { path = "../../examples/gallery/common" }
+
 [dev-dependencies]
 iced = { workspace = true, features = ["thread-pool", "tiny-skia", "wayland", "x11"] }
 leptos.workspace = true

@@ -2,23 +2,27 @@
 
 The `data` feature holds the search, filters, sorting, pages, selection and column settings of a table. It draws no screen; the records stay with you.
 
+`ShopTexts` in the examples is the text set of the application; it is declared once, as shown in [Language, numbers and dates](locale.md#texts-and-translations).
+
 ## Table
 
 ```rust
+use shop::ShopTexts;
 use turevia::data::{Cell, Column, Filter, Row, Table};
 use turevia::locale::Locale;
 
+let locale = Locale::TURKISH;
+let texts = ShopTexts::of(&locale);
 let rows = [
-    Row::new("1", [Cell::from("Çınar"), Cell::choice("izmir", "İzmir"), Cell::from(12)]),
-    Row::new("2", [Cell::from("Cem"), Cell::choice("konya", "Konya"), Cell::from(40)]),
-    Row::new("3", [Cell::from("Ada"), Cell::choice("izmir", "İzmir"), Cell::Empty]),
+    Row::new("1", [Cell::from("Çınar"), Cell::choice("izmir", texts.izmir), Cell::from(12)]),
+    Row::new("2", [Cell::from("Cem"), Cell::choice("ankara", texts.ankara), Cell::from(40)]),
+    Row::new("3", [Cell::from("Ada"), Cell::choice("izmir", texts.izmir), Cell::Empty]),
 ];
 let mut table = Table::new([
     Column::text("name"),
     Column::choice("city").filtered(),
     Column::number("orders", 0).filtered(),
 ]);
-let locale = Locale::TURKISH;
 
 table.press_heading("name", false);
 assert_eq!(table.found(&rows, &locale), [2, 1, 0]);
@@ -41,18 +45,12 @@ assert_eq!((query.sort[0].0, query.skip, query.size), ("name", 0, 25));
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::data::{Cell, Column, Row, Table};
 use turevia::locale::Currency;
 use turevia::messages::Words;
 use turevia::theme::Icon;
 use turevia::web::{FilterBar, RowAction, TableView, text, use_locale};
-
-turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
-    "en" = "texts/en.ftl",
-    "tr" = "texts/tr.ftl",
-    "ar" = "texts/ar.ftl",
-}
 
 #[component]
 fn Basket() -> impl IntoView {
@@ -61,7 +59,7 @@ fn Basket() -> impl IntoView {
         Column::text("name"),
         Column::money("price", Currency::LIRA).filtered(),
     ]));
-    let rows = RwSignal::new(vec![Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])]);
+    let rows = RwSignal::new(vec![Row::new("A-100", [Cell::from("A-100"), Cell::from(4_550)])]);
     let heading = move |column| {
         let texts = ShopTexts::of(&locale.get());
         if column == "price" { texts.price } else { texts.basket }.to_owned()
@@ -100,17 +98,19 @@ fn Basket() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::data::{Change, Chart, ChartKind, ColumnKind};
 use turevia::locale::Currency;
-use turevia::web::{ChartView, SummaryCard, use_locale};
+use turevia::web::{ChartView, SummaryCard, text, use_locale};
 
 #[component]
 fn Sales() -> impl IntoView {
     let locale = use_locale();
+    let texts = ShopTexts::of(&locale.get_untracked());
     let money = ColumnKind::Money(Currency::LIRA);
     let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
-        .with("İzmir", [18_400_000, 21_500_000])
-        .with("Konya", [Some(9_200_000), None]);
+        .with(texts.izmir, [18_400_000, 21_500_000])
+        .with(texts.ankara, [Some(9_200_000), None]);
     let total = move || Currency::LIRA.format(21_500_000, locale.get().numbers);
     view! {
         <SummaryCard
@@ -119,7 +119,7 @@ fn Sales() -> impl IntoView {
             change=Change::between(18_400_000, 21_500_000, "2025")
             values=vec![184, 190, 215]
         />
-        <ChartView label="Satış" chart />
+        <ChartView label=text(|t: &ShopTexts| t.sales) chart />
     }
 }
 ```
@@ -134,14 +134,18 @@ fn Sales() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::data::{Tree, TreeItem, path};
-use turevia::web::{PathBar, TreeView};
+use turevia::messages::Words;
+use turevia::web::{PathBar, TreeView, text, use_locale};
 
 #[component]
 fn Files() -> impl IntoView {
+    let locale = use_locale().get_untracked();
+    let (texts, words) = (ShopTexts::of(&locale), Words::of(&locale));
     let items = RwSignal::new(vec![
-        TreeItem::branch("archive", "Arşiv", [TreeItem::leaf("tea", "çay.pdf")]),
-        TreeItem::later("backup", "Yedek"),
+        TreeItem::branch("archive", words.archive, [TreeItem::leaf("2026", "2026.pdf")]),
+        TreeItem::later("backup", texts.backups),
     ]);
     let tree = RwSignal::new(Tree::opened(["archive"]));
     let steps = Signal::derive(move || {
@@ -155,11 +159,11 @@ fn Files() -> impl IntoView {
         items.with_untracked(|items| tree.update(|tree| tree.choose(&id, items)));
     };
     let load = move |_: String| {
-        items.update(|items| items[1] = TreeItem::branch("backup", "Yedek", []));
+        items.update(|items| items[1] = TreeItem::branch("backup", texts.backups, []));
     };
     view! {
         <PathBar steps on_go=go />
-        <TreeView label="Dosyalar" items tree on_load=load />
+        <TreeView label=text(|t: &ShopTexts| t.documents) items tree on_load=load />
     }
 }
 ```
@@ -172,8 +176,9 @@ fn Files() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::data::{Board, Tile};
-use turevia::web::BoardView;
+use turevia::web::{BoardView, text, use_locale};
 
 #[component]
 fn Overview() -> impl IntoView {
@@ -182,13 +187,18 @@ fn Overview() -> impl IntoView {
         Tile::new("orders", 8, 0, 4, 6),
         Tile::new("stock", 0, 6, 12, 4).hidden(),
     ]));
-    let title = |id: String| match id.as_str() {
-        "sales" => "Satışlar".to_owned(),
-        "orders" => "Siparişler".to_owned(),
-        _ => "Stok".to_owned(),
+    let locale = use_locale();
+    let title = move |id: String| {
+        let texts = ShopTexts::of(&locale.get());
+        match id.as_str() {
+            "sales" => texts.sales.to_owned(),
+            "orders" => texts.order_list.to_owned(),
+            _ => texts.stock.to_owned(),
+        }
     };
-    let draw = |id: String| view! { <p>{id}</p> }.into_any();
-    view! { <BoardView label="Özet" board title draw remember="overview" /> }
+    let draw = move |id: String| view! { <p>{move || title(id.clone())}</p> }.into_any();
+    let label = text(|t: &ShopTexts| t.board);
+    view! { <BoardView label board title draw remember="overview" /> }
 }
 ```
 
@@ -202,29 +212,31 @@ fn Overview() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::data::{Row, Sheet, SheetChanges, SheetColumn, SheetKind};
 use turevia::locale::Currency;
 use turevia::validation::{MoneyRule, TextRule};
-use turevia::web::SheetView;
+use turevia::web::{SheetView, text, use_locale};
 
 #[component]
 fn Prices() -> impl IntoView {
+    let locale = use_locale();
     let price = MoneyRule::new(Currency::LIRA).min(0);
     let columns = [
         SheetColumn::new("product", SheetKind::Text(TextRule::new())).required(),
         SheetColumn::new("price", SheetKind::Money(price)),
     ];
-    let rows = [Row::new("1", ["Çay".into(), 4_250.into()])];
+    let rows = [Row::new("1", ["A-100".into(), 4_250.into()])];
     let sheet = RwSignal::new(Sheet::new(columns, rows).growing());
-    let heading = |id: &'static str| match id {
-        "price" => "Fiyat".to_owned(),
-        _ => "Ürün".to_owned(),
+    let heading = move |id: &'static str| {
+        let texts = ShopTexts::of(&locale.get());
+        if id == "price" { texts.price } else { texts.basket }.to_owned()
     };
     let save = move |changes: SheetChanges| {
-        leptos::logging::log!("{} satır", changes.count());
-        sheet.update(|sheet| sheet.set_rows([Row::new("1", ["Çay".into(), 4_500.into()])]));
+        leptos::logging::log!("{}", changes.count());
+        sheet.update(|sheet| sheet.set_rows([Row::new("1", ["A-100".into(), 4_500.into()])]));
     };
-    view! { <SheetView label="Fiyatlar" sheet heading on_save=save /> }
+    view! { <SheetView label=text(|t: &ShopTexts| t.basket) sheet heading on_save=save /> }
 }
 ```
 
@@ -239,6 +251,7 @@ fn Prices() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::data::{Row, Table};
 use turevia::export::Report;
 use turevia::web::{ExportMenu, use_locale};
@@ -248,10 +261,13 @@ fn Export(table: RwSignal<Table>, rows: RwSignal<Vec<Row>>) -> impl IntoView {
     let locale = use_locale();
     let report = move |()| {
         let locale = locale.get_untracked();
-        let heading = |id: &'static str| id.to_owned();
+        let texts = ShopTexts::of(&locale);
+        let heading = move |id: &'static str| {
+            if id == "price" { texts.price } else { texts.basket }.to_owned()
+        };
         table.with_untracked(|table| {
             rows.with_untracked(|rows| {
-                Report::of_table("Müşteriler", table, rows, heading, &locale)
+                Report::of_table(texts.basket, table, rows, heading, &locale)
             })
         })
     };

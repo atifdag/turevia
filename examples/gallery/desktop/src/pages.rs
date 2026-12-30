@@ -12,6 +12,10 @@ use turevia::theme::{ButtonKind, Icon, Look, Tone, size};
 
 use crate::{App, Message, charts, feedback, screens};
 
+/// Uygulamayı kullanan kurumlar. Adlar uydurmadır.
+/// The organizations that use the app. The names are made up.
+const ORGS: [&str; 3] = ["Brook Holding", "Kıyı Lojistik", "Çınar Tekstil"];
+
 /// Uygulamanın sayfası.
 /// A page of the app.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -178,16 +182,23 @@ impl App {
                 .separated()
                 .on_press(Message::Go(Page::SignIn)),
         ];
+        // Sayfa başlığı ve durum çubuğu doğrudan pencerenin zeminindedir; cam üstünde ana yazı
+        // rengiyle yazılır.
+        // The page heading and the status bar are straight on the ground of the window; on glass
+        // they are written in the main text color.
+        let over = ui.on_glass(self.glass);
         let refresh = Button::new(ui, words.refresh).kind(ButtonKind::Quiet);
         let refresh = refresh.on_press(Message::Feedback(feedback::Event::Show(Tone::Success)));
         let status = vec![
-            ui.muted(texts.status_product).size(size::SMALL_TEXT).into(),
+            over.muted(texts.status_product)
+                .size(size::SMALL_TEXT)
+                .into(),
             refresh.into(),
             ui.badge(texts.connected, Tone::Success),
         ];
         let title = self.page.label(texts, words);
         let page = ui.column(vec![
-            ui.page_header(title, None, Vec::new()),
+            over.page_header(title, None, Vec::new()),
             self.inside(ui),
         ]);
         let [language, look] = self.choice_menus(ui);
@@ -199,6 +210,7 @@ impl App {
             .logo(logo(ui, 32.0))
             .pinned(places(&[Page::Settings]))
             .commands(commands.collect(), run)
+            .switcher(self.org_menu(ui))
             .tool(language)
             .tool(look)
             .tool(MenuButton::person(ui, "Ada Brook", person))
@@ -223,6 +235,17 @@ impl App {
             ui.language_menu(LANGUAGES, language),
             ui.look_menu(choices.look, look, themes(&ui.locale), theme),
         ]
+    }
+
+    /// Üst çubukta adın yanında duran kurum menüsü.
+    /// The organization menu beside the name in the top bar.
+    fn org_menu(&self, ui: &Ui) -> MenuButton<Message> {
+        let rows = ORGS.iter().enumerate().map(|(at, name)| {
+            let row = MenuItem::new(*name).checked(at == self.org);
+            row.on_press(Message::Org(at))
+        });
+        let menu = MenuButton::new(ui, ORGS[self.org], rows.collect());
+        menu.icon(Icon::Building).kind(ButtonKind::Quiet)
     }
 
     fn inside(&self, ui: &Ui) -> Element<'_, Message> {
@@ -314,7 +337,10 @@ impl App {
     ) -> Element<'a, Message> {
         let names = names.iter().map(|&name| name.to_owned()).enumerate();
         let inside = inside(self.tab);
-        Tabs::new(ui, label, names, &self.tab, Message::Part, inside).into()
+        // Sekme adları da pencerenin zeminindedir.
+        // The names of the tabs are on the ground of the window too.
+        let over = ui.on_glass(self.glass);
+        Tabs::new(&over, label, names, &self.tab, Message::Part, inside).into()
     }
 
     fn settings(&self, ui: &Ui) -> Element<'_, Message> {

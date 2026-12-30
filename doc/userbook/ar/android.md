@@ -57,7 +57,7 @@ use turevia_mobile::{Language, texts};
 uniffi::setup_scaffolding!();
 
 turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
+    pub struct ShopTexts { basket, price, tax_included, items }
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
@@ -240,7 +240,7 @@ fun Tools(look: TureviaLook, onLook: (TureviaLook) -> Unit, onDelete: () -> Unit
 
 ## النموذج
 
-يحدد [النموذج](form.md) الحقول والقواعد في Rust، ويرسم Kotlin الشاشة. أضف الميزة `form` إلى اعتمادية `turevia`، وأضف النصوص `email` و`birthday` و`city` و`ankara` و`izmir` إلى ملف الترجمة. اكتب في قسم Rust دالة تبني النموذج:
+يحدد [النموذج](form.md) الحقول والقواعد في Rust، ويرسم Kotlin الشاشة. أضف الميزة `form` إلى اعتمادية `turevia`، وأضف النصوص `birthday` و`city` و`ankara` و`izmir` إلى ملف الترجمة؛ أما تسمية البريد الإلكتروني فتأتي من الكلمات الجاهزة. اكتب في قسم Rust دالة تبني النموذج:
 
 </div>
 
@@ -286,7 +286,7 @@ fun Join(texts: ShopTexts, onSave: (Map<String, FieldValue>, (Boolean) -> Unit) 
     val cities = listOf("ankara" to texts.ankara, "izmir" to texts.izmir)
     TureviaFormView(form, onSave = { onSave(form.core.values(), form::finish) }) {
         TureviaFields {
-            TureviaField("email", texts.email)
+            TureviaField("email", Turevia.words.email)
             TureviaField("birthday", texts.birthday)
             TureviaField("city", texts.city, options = cities, widget = TureviaWidget.Search)
         }
@@ -343,7 +343,7 @@ fun EmptyBasket(texts: ShopTexts, empty: () -> Unit, restore: () -> Unit) {
     if (asking) {
         TureviaConfirm(
             title = texts.basket,
-            text = texts.tax,
+            text = texts.taxIncluded,
             action = words.delete,
             onConfirm = {
                 asking = false
@@ -390,11 +390,13 @@ use turevia_mobile::PhoneChart;
 
 #[uniffi::export]
 pub fn sales_chart(language: &Language) -> PhoneChart {
+    let locale = language.locale();
+    let texts = ShopTexts::of(&locale);
     let money = ColumnKind::Money(Currency::LIRA);
     let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
-        .with("İzmir", [18_400_000, 21_500_000])
-        .with("Ankara", [14_200_000, 16_900_000]);
-    PhoneChart::new(&chart, &language.locale())
+        .with(texts.izmir, [18_400_000, 21_500_000])
+        .with(texts.ankara, [14_200_000, 16_900_000]);
+    PhoneChart::new(&chart, &locale)
 }
 ```
 
@@ -459,7 +461,7 @@ pub fn basket_table(language: &Language) -> Arc<PhoneTable> {
         let texts = ShopTexts::of(locale);
         if column == "price" { texts.price } else { texts.basket }
     });
-    table.fill(vec![Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])]);
+    table.fill(vec![Row::new("A-100", [Cell::from("A-100"), Cell::from(4_550)])]);
     Arc::new(table)
 }
 
@@ -614,7 +616,7 @@ pub fn stock_sheet(language: &Language) -> Arc<PhoneSheet> {
         SheetColumn::new("name", SheetKind::Text(TextRule::new())).required(),
         SheetColumn::new("price", SheetKind::Money(price)),
     ];
-    let rows = [Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])];
+    let rows = [Row::new("A-100", [Cell::from("A-100"), Cell::from(4_550)])];
     let sheet = Sheet::new(columns, rows).growing();
     let heading = |column: &str, locale: &_| {
         let texts = ShopTexts::of(locale);
@@ -627,8 +629,8 @@ pub fn stock_sheet(language: &Language) -> Arc<PhoneSheet> {
 pub fn keep_stock(sheet: &PhoneSheet) {
     sheet.with(|sheet| {
         let changes = sheet.changes();
-        println!("{} satır", changes.count());
-        sheet.set_rows([Row::new("tea", [Cell::from("Çay"), Cell::from(5_000)])]);
+        println!("{}", changes.count());
+        sheet.set_rows([Row::new("A-100", [Cell::from("A-100"), Cell::from(5_000)])]);
     });
 }
 ```
@@ -720,7 +722,7 @@ fun Shop(texts: ShopTexts, signOut: () -> Unit) {
     val words = Turevia.words
     var page by rememberSaveable { mutableStateOf("basket") }
     TureviaApp(
-        "Shop",
+        texts.title,
         items = listOf(
             NavItem("basket", texts.basket),
             NavItem("stock", texts.items, listOf(NavItem("report", words.details))),
@@ -737,7 +739,7 @@ fun Shop(texts: ShopTexts, signOut: () -> Unit) {
         },
     ) {
         when (page) {
-            "settings" -> Settings()
+            "settings" -> Settings(texts)
             else -> TureviaPageHeader(texts.basket)
         }
     }
@@ -777,7 +779,7 @@ fun Order(texts: ShopTexts, save: () -> Unit, copy: () -> Unit) {
     TureviaTabs(texts.basket, listOf(0 to texts.items, 1 to words.details), tab, { tab = it }) {
         TureviaSplitButton(words.save, more, onClick = save)
         TureviaContextMenu(more) { Text("A-1042") }
-        TureviaCollapse(texts.tax) { Text("%20") }
+        TureviaCollapse(texts.taxIncluded) { Text("%20") }
     }
 }
 ```
@@ -799,9 +801,9 @@ import io.github.atifdag.turevia.rememberTureviaForm
 import io.github.atifdag.turevia.signInForm
 
 @Composable
-fun Enter(error: String?, signIn: (email: String, password: String) -> Unit) {
+fun Enter(texts: ShopTexts, error: String?, signIn: (email: String, password: String) -> Unit) {
     val form = rememberTureviaForm(::signInForm)
-    TureviaEntryScreen("Shop") {
+    TureviaEntryScreen(texts.title) {
         TureviaSignIn(
             form,
             onSignIn = {
@@ -813,8 +815,8 @@ fun Enter(error: String?, signIn: (email: String, password: String) -> Unit) {
 }
 
 @Composable
-fun Starting(error: String?, retry: () -> Unit) {
-    TureviaSplash("Shop", error = error, onRetry = retry)
+fun Starting(texts: ShopTexts, error: String?, retry: () -> Unit) {
+    TureviaSplash(texts.title, error = error, onRetry = retry)
 }
 ```
 
@@ -833,7 +835,7 @@ import io.github.atifdag.turevia.TureviaSetting
 import io.github.atifdag.turevia.TureviaSettingsCard
 
 @Composable
-fun Settings() {
+fun Settings(texts: ShopTexts) {
     val languages = listOf("tr" to "Türkçe", "en" to "English")
     TureviaSettingsCard(
         {
@@ -842,7 +844,7 @@ fun Settings() {
             }
         },
     )
-    TureviaAbout("Shop", copyright = "© 2026 Example", licenses = listOf("Turevia, MIT" to "…"))
+    TureviaAbout(texts.title, copyright = "© 2026 Example", licenses = listOf("Turevia, MIT" to "…"))
 }
 ```
 
@@ -865,11 +867,12 @@ use turevia::screens::{Chat, ChatMessage, Delivery, TaskBoard, TaskCard};
 use turevia_mobile::{PhoneBoard, PhoneChats};
 
 #[uniffi::export]
-pub fn job_board(_language: &Language) -> Arc<PhoneBoard> {
+pub fn job_board(language: &Language) -> Arc<PhoneBoard> {
+    let texts = ShopTexts::of(&language.locale());
     let board = TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]);
-    let titles = [("todo", "Yapılacak"), ("done", "Bitti")];
+    let titles = [("todo", texts.column_todo), ("done", texts.column_done)];
     let titles = titles.map(|(id, title)| (id.to_owned(), title.to_owned()));
-    let card = TaskCard { title: "Teklif".to_owned(), ..TaskCard::default() };
+    let card = TaskCard { title: texts.task_offer.to_owned(), ..TaskCard::default() };
     Arc::new(PhoneBoard::new(board, titles, [("offer".to_owned(), card)]))
 }
 

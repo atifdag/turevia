@@ -4,7 +4,7 @@
 use turevia_data::{Cell, Column, Row, Table, TreeItem};
 use turevia_form::{Field, Form, Value, Values};
 use turevia_locale::{Currency, Date, Locale};
-use turevia_messages::CalendarWords;
+use turevia_messages::{CalendarWords, Words};
 use turevia_validation::{DateRule, MoneyRule, NumberRule, TextRule};
 
 use crate::GalleryTexts;
@@ -37,7 +37,7 @@ pub fn customer_heading(column: &str, locale: &Locale) -> &'static str {
         "total" => texts.total,
         "joined" => texts.joined,
         "state" => texts.state,
-        _ => texts.name,
+        _ => Words::of(locale).full_name,
     }
 }
 
@@ -200,5 +200,8 @@ pub fn documents(locale: &Locale, loaded: bool) -> Vec<TreeItem> {
     } else {
         TreeItem::later("backups", texts.backups)
     };
-    vec![TreeItem::branch("archive", texts.archive, archive), backups]
+    vec![
+        TreeItem::branch("archive", Words::of(locale).archive, archive),
+        backups,
+    ]
 }

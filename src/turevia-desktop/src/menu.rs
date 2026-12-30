@@ -145,6 +145,7 @@ pub(crate) enum Step {
 
 /// Açılan menünün satırları.
 /// The rows of a menu that opens.
+#[derive(Clone)]
 pub(crate) struct Rows<Message> {
     ui: Ui,
     label: String,
@@ -301,6 +302,7 @@ fn swatch<'a, Message: 'a>(color: Color) -> Element<'a, Message> {
 /// düğmeye döndürür.
 /// A button that opens a menu under it when pressed. It is walked through with the arrows, Home,
 /// End and letters; Esc and choosing return the focus to the button.
+#[derive(Clone)]
 pub struct MenuButton<Message> {
     rows: Rows<Message>,
     icon: Option<Icon>,

@@ -2,30 +2,37 @@
 
 The `shell` feature keeps the state of the navigation menu, menus, command search, shortcuts and panels. It draws no screen.
 
+`ShopTexts` in the examples is the text set of the application; it is declared once, as shown in [Language, numbers and dates](locale.md#texts-and-translations).
+
 ## Behavior
 
 ```rust
+use shop::ShopTexts;
+use turevia::locale::Locale;
+use turevia::messages::Words;
 use turevia::shell::{Menu, MenuKey, NavItem, Navigation, Palette, Command, Panel, Shortcut};
 
+let locale = Locale::TURKISH;
+let (texts, words) = (ShopTexts::of(&locale), Words::of(&locale));
 let items = [
-    NavItem::new("/", "Pano"),
-    NavItem::section("records", "Kayıtlar", [
-        NavItem::new("/customers", "Müşteriler"),
-        NavItem::new("/orders", "Siparişler"),
+    NavItem::new("/", texts.board_view),
+    NavItem::section("sales", texts.sales, [
+        NavItem::new("/customers", texts.customers),
+        NavItem::new("/orders", texts.order_list),
     ]),
 ];
 let mut navigation = Navigation::at(&items, "/orders");
 assert_eq!(navigation.rows(&items).len(), 4);
 navigation.search("MÜŞ");
 let labels: Vec<_> = navigation.rows(&items).iter().map(|row| row.item.label.as_str()).collect();
-assert_eq!(labels, ["Kayıtlar", "Müşteriler"]);
+assert_eq!(labels, [texts.sales, texts.customers]);
 
-let rows = [("Kopyala", true), ("Taşı", false), ("Sil", true)];
+let rows = [(words.copy, true), (words.edit, false), (words.delete, true)];
 let mut menu = Menu::new(&rows);
 menu.press(MenuKey::Down, &rows);
 assert_eq!(menu.at(), 2);
 
-let commands = [Command::new("/orders", "Siparişler"), Command::new("dark", "Koyu").group("Görünüm")];
+let commands = [Command::new("/orders", texts.order_list), Command::new("dark", words.dark).group(words.look)];
 let mut palette = Palette::default();
 palette.search("gör koyu");
 assert_eq!(palette.found(&commands)[0].id, "dark");
@@ -48,17 +55,11 @@ assert_eq!(Shortcut::command("k").label(true), "⌘K");
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::messages::Words;
 use turevia::shell::{NavItem, Shortcut};
 use turevia::theme::Icon;
 use turevia::web::{AppFrame, MenuButton, MenuItem, PageHeader, text, use_locale};
-
-turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
-    "en" = "texts/en.ftl",
-    "tr" = "texts/tr.ftl",
-    "ar" = "texts/ar.ftl",
-}
 
 #[component]
 fn Shop() -> impl IntoView {
@@ -101,14 +102,8 @@ fn Shop() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::web::{EntryScreen, SignIn, SignInForm, text};
-
-turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
-    "en" = "texts/en.ftl",
-    "tr" = "texts/tr.ftl",
-    "ar" = "texts/ar.ftl",
-}
 
 #[component]
 fn Enter() -> impl IntoView {

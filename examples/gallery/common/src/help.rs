@@ -3,6 +3,7 @@
 
 use turevia_form::{Field, Form};
 use turevia_locale::{Locale, search};
+use turevia_messages::Words;
 use turevia_validation::TextRule;
 
 use crate::GalleryTexts;
@@ -73,8 +74,8 @@ pub fn contact_form(locale: Locale) -> Form {
 pub fn contact_label(name: &str, locale: &Locale) -> &'static str {
     let texts = GalleryTexts::of(locale);
     match name {
-        "name" => texts.name,
-        "email" => texts.email,
+        "name" => Words::of(locale).full_name,
+        "email" => Words::of(locale).email,
         "topic" => texts.topic,
         "message" => texts.message,
         _ => texts.agree,

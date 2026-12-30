@@ -80,7 +80,7 @@ internal fun Feedback(texts: GalleryTexts) = Column(verticalArrangement = Arrang
         EditName(texts)
         DeletePerson(texts)
         val label = fillText(texts.unread, Turevia.language, mapOf("count" to TextValue.Number(unread.toLong())))
-        TureviaCountBadge(unread, label) { TureviaButton(texts.messages) { unread = 0 } }
+        TureviaCountBadge(unread, label) { TureviaButton(words.messages) { unread = 0 } }
     }
     Wrap {
         TureviaBadge(texts.paid, tone = TureviaTone.Success)
@@ -93,7 +93,7 @@ internal fun Feedback(texts: GalleryTexts) = Column(verticalArrangement = Arrang
     TureviaProgress(texts.connecting)
     TureviaLoading()
     TureviaSkeleton(2)
-    TureviaEmpty(texts.noMessages, text = texts.noMessagesHelp, icon = TureviaIcon.File) {
+    TureviaEmpty(words.noMessages, text = texts.noMessagesHelp, icon = TureviaIcon.File) {
         TureviaButton(words.refresh, icon = TureviaIcon.Refresh) { unread = 120 }
     }
 }
@@ -111,7 +111,7 @@ private fun EditName(texts: GalleryTexts) = Box {
                 open = false
                 notices.show(texts.noticeSaved)
             }
-        }) { TureviaTextBox(TureviaNaming(texts.name), name, { name = it }) }
+        }) { TureviaTextBox(TureviaNaming(words.fullName), name, { name = it }) }
     }
 }
 

@@ -58,7 +58,7 @@ fn App() -> impl IntoView {
 
 توضع كل المكوّنات داخل `ThemeRoot`، وهو يحدد السمة والمظهر واللغة واتجاه الكتابة. تغييرها لا يعيد تحميل الصفحة. إذا لم تكتب `locale` تُستخدم لغة المتصفح، أو الإنجليزية إن لم تكن تلك اللغة جاهزة. إذا كنت تجهّز الصفحة على الخادم فاختر اللغة من ترويسة `Accept-Language` بواسطة `Locale::choose` ومرّرها إلى `ThemeRoot`؛ وفي المتصفح تعطي `browser_locale()` اللغة نفسها.
 
-تعطي `text` النص بلغة الواجهة ويتغير بتغيّرها. تضم `Words` الكلمات الجاهزة. ضع نصوصك في ملفات الترجمة ولا تكتب التسمية بلغة واحدة في الشيفرة.
+تعطي `text` النص بلغة الواجهة ويتغير بتغيّرها. تضم `Words` الكلمات الجاهزة. ضع نصوصك في ملفات الترجمة ولا تكتب التسمية بلغة واحدة في الشيفرة. `ShopTexts` في الأمثلة هي مجموعة نصوص التطبيق؛ تُعرَّف مرة واحدة كما في صفحة [اللغة والأرقام والتواريخ](locale.md#النصوص-والترجمات).
 
 ## الأزرار
 
@@ -80,16 +80,10 @@ fn App() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::messages::Words;
 use turevia::theme::{Icon, Look};
 use turevia::web::{IconButton, Segments, Tooltip, text, use_locale};
-
-turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
-    "en" = "texts/en.ftl",
-    "tr" = "texts/tr.ftl",
-    "ar" = "texts/ar.ftl",
-}
 
 #[component]
 fn Tools() -> impl IntoView {
@@ -109,7 +103,7 @@ fn Tools() -> impl IntoView {
             on_select=move |value| look.set(value)
         />
         <IconButton icon=Icon::Delete label=text(|w: &Words| w.delete) on_press=|| () />
-        <Tooltip id="price-tip" text=text(|t: &ShopTexts| t.tax)>
+        <Tooltip id="price-tip" text=text(|t: &ShopTexts| t.tax_included)>
             <a href="/price" aria-describedby="price-tip">{text(|t: &ShopTexts| t.price)}</a>
         </Tooltip>
     }
@@ -131,18 +125,12 @@ fn Tools() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::form::{Field, Form, Values, Widget};
 use turevia::locale::Locale;
 use turevia::messages::Words;
 use turevia::theme::ButtonKind;
 use turevia::web::{Actions, Button, FormField, FormView, text};
-
-turevia::locale::texts! {
-    pub struct JoinTexts { email, birthday, city, ankara, izmir }
-    "en" = "texts/join/en.ftl",
-    "tr" = "texts/join/tr.ftl",
-    "ar" = "texts/join/ar.ftl",
-}
 
 #[component]
 fn Join() -> impl IntoView {
@@ -151,8 +139,8 @@ fn Join() -> impl IntoView {
         Field::date("birthday", Default::default()),
         Field::choice("city").required(),
     ]));
-    let ankara = text(|t: &JoinTexts| t.ankara);
-    let izmir = text(|t: &JoinTexts| t.izmir);
+    let ankara = text(|t: &ShopTexts| t.ankara);
+    let izmir = text(|t: &ShopTexts| t.izmir);
     let cities = Signal::derive(move || {
         vec![("ankara".to_owned(), ankara.get()), ("izmir".to_owned(), izmir.get())]
     });
@@ -161,11 +149,11 @@ fn Join() -> impl IntoView {
             let _email = values.text("email");
             form.update(|form| form.finish(true));
         }>
-            <FormField name="email" label=text(|t: &JoinTexts| t.email) />
-            <FormField name="birthday" label=text(|t: &JoinTexts| t.birthday) />
+            <FormField name="email" label=text(|w: &Words| w.email) />
+            <FormField name="birthday" label=text(|t: &ShopTexts| t.birthday) />
             <FormField
                 name="city"
-                label=text(|t: &JoinTexts| t.city)
+                label=text(|t: &ShopTexts| t.city)
                 options=cities
                 widget=Widget::Search
             />
@@ -209,16 +197,10 @@ fn Join() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
+use shop::ShopTexts;
 use turevia::messages::Words;
 use turevia::theme::Icon;
 use turevia::web::{Button, Confirm, Notice, text, use_locale, use_notices};
-
-turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
-    "en" = "texts/en.ftl",
-    "tr" = "texts/tr.ftl",
-    "ar" = "texts/ar.ftl",
-}
 
 #[component]
 fn EmptyBasket() -> impl IntoView {
@@ -240,7 +222,7 @@ fn EmptyBasket() -> impl IntoView {
         <Confirm
             open=asking
             title=text(|t: &ShopTexts| t.basket)
-            text=text(|t: &ShopTexts| t.tax)
+            text=text(|t: &ShopTexts| t.tax_included)
             action=text(|w: &Words| w.delete)
             on_confirm=empty
             on_close=move || asking.set(false)

@@ -16,6 +16,7 @@ use crate::bar::{Bar, ROUND, Tool, nothing};
 use crate::button::Button;
 use crate::dialog::{Dialog, front};
 use crate::local::{Local, Once, Wish};
+use crate::menu::MenuButton;
 use crate::nav::{Nav, Step, neighbor, reveal, row_id};
 use crate::palette::{Finder, Seek};
 use crate::part::Part;
@@ -66,6 +67,7 @@ pub struct AppFrame<'a, Message> {
     on_go: OnGo<'a, Message>,
     commands: Vec<Command>,
     on_command: Option<OnGo<'a, Message>>,
+    switcher: Once<Option<MenuButton<Message>>>,
     tools: Once<Vec<Tool<'a, Message>>>,
     status: Once<Vec<Element<'a, Message>>>,
     width: NavWidth,
@@ -102,6 +104,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
             on_go: Box::new(on_go),
             commands: Vec::new(),
             on_command: None,
+            switcher: Once::new(None),
             tools: Once::new(Vec::new()),
             status: Once::new(Vec::new()),
             width: NavWidth::Wide,
@@ -155,6 +158,19 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
             tools: Once::new(tools),
             ..self
         }
+    }
+
+    /// Adın yanında, aramanın önünde duran seçim menüsü: kurum, şube veya çalışma alanı gibi,
+    /// uygulamanın hangi kayıtlarla çalıştığını seçtirir. Yeri yetmezse menünün yalnız simgesi kalır;
+    /// adı ipucunda ve ekran okuyucuda okunur. Simgesi olmayan menü daralmaz.
+    /// The choice menu beside the name, before the search: it lets the user choose which records
+    /// the app works with, such as an organization, a branch or a workspace. If its room is too
+    /// small only the icon of the menu is left; its name is read in the tooltip and by the screen
+    /// reader. A menu without an icon does not shrink.
+    #[must_use]
+    pub fn switcher(mut self, menu: MenuButton<Message>) -> Self {
+        self.switcher = Once::new(Some(menu));
+        self
     }
 
     /// Durum çubuğunun içi; son öğe çubuğun sonunda durur.
@@ -296,14 +312,16 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
             logo: self.logo.take().map(|logo| logo.map(Event::Own)),
             narrow: state.narrow,
             lead: Some(menu.id(state.menu.clone()).into()),
+            switcher: self.switcher.take().map(|menu| menu.map(Event::Own)),
             middle: Some(self.finder(state.narrow)),
             tools: tools.map(|tool| tool.map(Event::Own)).collect(),
             window: self.window.as_ref().map(|(covers, _)| *covers),
         };
 
         let navigation = self.synced(state);
+        let clear = self.glass && !drawer;
         let nav = Nav {
-            ui: *ui,
+            ui: ui.on_glass(clear),
             items: &self.items,
             pinned: &self.pinned,
             current: &self.current,
@@ -392,7 +410,11 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
     /// The ground of the menu and its edge toward the page.
     fn side(&self, nav: Element<'a, Event<Message>>, drawer: bool) -> Element<'a, Event<Message>> {
         let (ui, colors) = (&self.ui, *self.ui.colors());
-        let cover = if self.glass && !drawer { 0.85 } else { 1.0 };
+        // Cam üstünde menünün kendi zemini yoktur, pencerenin camı görünür. Sayfanın üstünde açılan
+        // menü opaktır.
+        // On glass the menu has no ground of its own and the glass of the window is seen. The menu
+        // that opens over the page is opaque.
+        let cover = if self.glass && !drawer { 0.0 } else { 1.0 };
         let ground = colors.surface.mix(colors.accent, 0.04);
         let ground = paint(ground).scale_alpha(cover);
         let shade = if ui.dark { 0.3 } else { 0.12 };
@@ -443,12 +465,15 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         if items.is_empty() {
             return nothing();
         }
-        let colors = *ui.colors();
+        // Cam üstünde durum çubuğu da pencerenin camında durur.
+        // On glass the status bar stands on the glass of the window too.
+        let cover = if self.glass { 0.0 } else { 1.0 };
+        let ground = paint(ui.colors().background).scale_alpha(cover);
         let items = items.into_iter().map(|item| item.map(Event::Own));
         let row = ui.row(items.collect()).apart().spacing(size::GAP * 2.0);
         let row = container(row).width(Length::Fill).center_y(Length::Shrink);
         let row = row.padding(Padding::from([size::GAP, size::GAP * 2.0]));
-        let row = row.style(move |_| container::background(paint(colors.background)));
+        let row = row.style(move |_| container::background(ground));
         let foot = ui.column(vec![ui.separator(), row.into()]).spacing(0);
         Part::new(Role::ContentInfo, String::new(), foot).into()
     }

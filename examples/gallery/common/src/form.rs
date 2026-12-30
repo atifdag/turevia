@@ -3,7 +3,7 @@
 
 use turevia_form::{Field, Form, Slider, Value, Values};
 use turevia_locale::{Currency, Date, Locale, Weekday};
-use turevia_messages::CalendarWords;
+use turevia_messages::{CalendarWords, Words};
 use turevia_validation::{
     Code, CountRule, DateRule, DateTimeRule, Error, FileRule, MoneyRule, NumberRule, TextRule,
     TimeRule,
@@ -87,11 +87,11 @@ pub fn explain(error: Error, locale: &Locale) -> Option<String> {
 pub fn field_label(name: &str, locale: &Locale) -> &'static str {
     let texts = GalleryTexts::of(locale);
     match name {
-        "name" => texts.name,
-        "email" => texts.email,
+        "name" => Words::of(locale).full_name,
+        "email" => Words::of(locale).email,
         "phone" => texts.phone,
         "identity" => texts.identity,
-        "password" => texts.password,
+        "password" => Words::of(locale).password,
         "again" => texts.password_again,
         "birthday" => texts.birthday,
         "city" => texts.city,
@@ -105,8 +105,8 @@ pub fn field_label(name: &str, locale: &Locale) -> &'static str {
         "languages" => texts.languages,
         "teams" => texts.teams,
         "color" => texts.color,
-        "note" => texts.note,
-        "papers" => texts.papers,
+        "note" => Words::of(locale).note,
+        "papers" => texts.documents,
         "news" => texts.news,
         "terms" => texts.terms,
         _ => "",
@@ -154,11 +154,11 @@ pub fn field_options(name: &str, locale: &Locale) -> Vec<(String, String)> {
     let texts = GalleryTexts::of(locale);
     let pairs: Vec<(&str, &str)> = match name {
         "city" => CITIES.map(|city| (city, city)).to_vec(),
-        "contact" => vec![("email", texts.email), ("phone", texts.phone)],
+        "contact" => vec![("email", Words::of(locale).email), ("phone", texts.phone)],
         "languages" => LANGUAGES.map(|(one, name)| (one.id, name)).to_vec(),
         "teams" => vec![
             ("design", texts.team_design),
-            ("support", texts.team_support),
+            ("support", texts.support),
             ("sales", texts.team_sales),
             ("software", texts.team_software),
         ],

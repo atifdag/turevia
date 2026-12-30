@@ -2,6 +2,7 @@
 //! The writing rules: comments in two languages, mentions of documents, emoji and the book in
 //! three languages.
 
+use std::collections::BTreeMap;
 use std::fs;
 
 use crate::process::{Outcome, command, read, root};
@@ -13,6 +14,21 @@ const SLASH: [&str; 8] = ["rs", "kt", "kts", "swift", "css", "js", "cjs", "mjs"]
 const DOCUMENTS: [&str; 6] = [".md", "devbook", "userbook", "CHANGELOG", "README", "PLAN"];
 const PLANS: [&str; 4] = ["PLAN", "doc/plans", "(plans/", "/plans/"];
 const LANGUAGES: [&str; 2] = ["en", "ar"];
+
+/// Çeviri dosyalarının durduğu yerler: hazır sözler, örnek uygulamanın yazıları ve hazır sözün
+/// değiştirilmesini gösteren ders dosyaları.
+/// The places of the translation files: the ready words, the texts of the example app and the
+/// lesson files that show how a ready word is changed.
+const TEXT_HOMES: [&str; 3] = [
+    "src/turevia-messages/texts/",
+    "examples/gallery/common/texts/",
+    "tools/book/texts/words.",
+];
+
+/// Yazısı aynı, anlamı ayrı sözler: örnek uygulamanın sayfa adı ile akış ekranının bölüm başlığı.
+/// Words with the same text and another meaning: a page name of the example app and the section
+/// heading of the flow screen.
+const OTHER_MEANING: [[&str; 2]; 1] = [["people", "flow_people"]];
 
 /// Depodaki bir yazı dosyası.
 /// A text file of the repository.
@@ -87,6 +103,16 @@ pub fn comments() -> Outcome {
             .iter()
             .flat_map(|text| text.lines(|line| line.contains(is_emoji))),
     )?;
+    let files = || texts.iter().filter(|text| text.ending() == "ftl");
+    report(
+        "Çeviri dosyası yalnız hazır sözlerin ve örnek uygulamanın paketinde durur",
+        files()
+            .filter(|text| !text.is_under(&TEXT_HOMES))
+            .map(|text| text.path.clone()),
+    )?;
+    let sets = files().filter(|text| text.is_under(&TEXT_HOMES[..2]));
+    let sets = sets.map(|text| (text.path.as_str(), text.text.as_str()));
+    report("Aynı söz iki kez çevrilmez", repeated(sets).into_iter())?;
     let books = [
         "README.md",
         "CONTRIBUTING.md",
@@ -99,6 +125,54 @@ pub fn comments() -> Outcome {
         "Kanonik belge iş planına gönderme yapamaz",
         books.flat_map(|text| text.lines(|line| PLANS.iter().any(|plan| line.contains(plan)))),
     )
+}
+
+/// Bütün dillerde aynı yazılan sözler. Dosyanın yolu `takım/dil.ftl` biçimindedir.
+/// The words written the same in every language. The path of a file has the form
+/// `set/language.ftl`.
+fn repeated<'a>(files: impl Iterator<Item = (&'a str, &'a str)>) -> Vec<String> {
+    let mut words: BTreeMap<(&str, &str), BTreeMap<&str, String>> = BTreeMap::new();
+    for (path, text) in files {
+        let (set, language) = path.rsplit_once('/').unwrap_or(("", path));
+        for (key, value) in entries(text) {
+            words.entry((set, key)).or_default().insert(language, value);
+        }
+    }
+    let mut same: BTreeMap<&BTreeMap<&str, String>, Vec<(&str, &str)>> = BTreeMap::new();
+    for (name, texts) in &words {
+        same.entry(texts).or_default().push(*name);
+    }
+    let other = |names: &[(&str, &str)]| {
+        let allowed = |pair: &[&str; 2]| names.iter().all(|(_, key)| pair.contains(key));
+        OTHER_MEANING.iter().any(allowed)
+    };
+    let named = |names: Vec<(&str, &str)>| {
+        let names: Vec<String> = names
+            .iter()
+            .map(|(set, key)| format!("{set}: {key}"))
+            .collect();
+        names.join(", ")
+    };
+    let twice = same.into_values().filter(|names| names.len() > 1);
+    twice.filter(|names| !other(names)).map(named).collect()
+}
+
+/// Çeviri dosyasındaki sözler: anahtar ve yazı. Alt satırlara yayılan yazı tek parça okunur.
+/// The words of a translation file: the key and the text. A text that runs over several lines is
+/// read as one piece.
+fn entries(text: &str) -> Vec<(&str, String)> {
+    let mut entries: Vec<(&str, String)> = Vec::new();
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        if line.starts_with(' ') {
+            if let Some((_, value)) = entries.last_mut() {
+                value.push('\n');
+                value.push_str(line.trim());
+            }
+        } else if let Some((key, value)) = line.split_once('=') {
+            entries.push((key.trim(), value.trim().to_owned()));
+        }
+    }
+    entries
 }
 
 /// Kod açıklaması tek başına okunur; belge adı geçmez.
@@ -291,6 +365,57 @@ mod tests {
         assert_eq!(forgotten("xml", "<!-- Köşe -->"), [1]);
         assert!(forgotten("rs", "// Türkiye\nlet köşe = 1;").is_empty());
         assert!(forgotten("md", "# Köşe").is_empty());
+    }
+
+    /// Neyi: iki kez çevrilmiş sözün bulunması. Niçin: aynı söz iki dosyada durursa çevirileri
+    /// zamanla ayrışır. Nasıl: bütün dillerde aynı yazılan, bir dilde ayrılan ve anlamı ayrı sayılan
+    /// sözler verilir.
+    /// What: a word translated twice is found. Why: when the same word stands in two files, its
+    /// translations drift apart over time. How: words written the same in every language, words
+    /// that differ in one language and words counted as another meaning are given.
+    #[test]
+    fn a_word_translated_twice_is_found() {
+        let rows = [
+            "{ $n ->\n   *[other] { $n } satır\n}",
+            "{ $n ->\n   *[other] { $n } rows\n}",
+        ];
+        let ready = [
+            format!(
+                "# Sözler\nsave = Kaydet\nflow_people = Kişiler\ncount = {}",
+                rows[0]
+            ),
+            format!(
+                "# Words\nsave = Save\nflow_people = People\ncount = {}",
+                rows[1]
+            ),
+        ];
+        let app = [
+            format!(
+                "keep = Kaydet\nopen = Aç\npeople = Kişiler\nrows = {}",
+                rows[0]
+            ),
+            format!(
+                "keep = Save\nopen = Open\npeople = People\nrows = {}",
+                rows[1]
+            ),
+        ];
+        let files = [
+            ("ready/tr.ftl", ready[0].as_str()),
+            ("ready/en.ftl", ready[1].as_str()),
+            ("app/tr.ftl", app[0].as_str()),
+            ("app/en.ftl", app[1].as_str()),
+        ];
+        assert_eq!(
+            repeated(files.into_iter()),
+            ["app: keep, ready: save", "app: rows, ready: count"]
+        );
+        let apart = [
+            ("ready/tr.ftl", "save = Kaydet"),
+            ("ready/en.ftl", "save = Save"),
+            ("app/tr.ftl", "keep = Kaydet"),
+            ("app/en.ftl", "keep = Keep"),
+        ];
+        assert!(repeated(apart.into_iter()).is_empty());
     }
 
     /// Neyi: açıklamada anılan belgenin bulunması. Niçin: belge taşınınca koddaki gönderme sessizce

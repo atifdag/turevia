@@ -4,14 +4,29 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 ## 0.2.0
 
+### Eklenenler
+
+- `Theme::glass_cover`: masaüstünde camın örtücülüğünü temanın kendi renklerinden bulur. Uygulamanın yazdığı tema da kendi değerini alır.
+- `Ui::on_glass`: doğrudan camın üstünde duran yazılar için görünüm; ikincil yazı orada ana yazının rengini alır.
+- `Icon::Building`: kurum simgesi; web, masaüstü, Android ve iPhone'da.
+- Masaüstünde `AppFrame::switcher`: üst çubukta adın yanında, aramanın önünde duran seçim menüsü; kurum, şube veya çalışma alanı seçtirir. Yeri yetmezse yalnız simgesi kalır.
+- Masaüstü örnek uygulamasına kurum menüsü eklendi.
+- Kitaptaki örneklerde ekranda görünen sabit etiketler kaldırıldı; örnekler yazıyı seçili dilden, örnek uygulamanın yazı takımından alıyor.
+
 ### Değişenler
 
+- Masaüstünde cam belirginleşti. Pencere zemini artık sabit yüzde 80 değil, temanın izin verdiği kadar örter: ana yazının her görüntünün önünde okunduğu en düşük değer, hazır temalarda yüzde 58 ile 62 arası. Gezinme menüsü ve durum çubuğu pencerenin camında durur. Doğrudan zeminde duran ikincil yazılarınızı `Ui::on_glass` ile yazın.
+- Windows'ta arkada kalan pencere camını korur. Bunun için `glass` işlevini pencereden ayrılınca da çağırın.
+- `gpu` özelliği Iced'in `web-colors` özelliğini açar: ekran kartı yarı saydam renkleri web'deki ve işlemcinin çizdiği gibi karıştırır. Yarı saydam renklerin ve yazının tonu biraz değişir.
+- Masaüstünde üst çubuktaki tema çizimi, yarısı sığmıyorsa görünmez.
 - Gezinme menüsünde başka sayfaya geçince yalnız o sayfanın bölümü açık kalır, ötekiler kapanır; seçili satır görünen alanın dışında kalırsa menü ona kayar. Web, masaüstü, Android ve iPhone'da aynıdır. Bölümü elle açmak ötekileri kapatmaz.
 - `Navigation::show` artık öteki bölümleri kapatır. Bölümlerin açık kalmasını isteyen uygulama `show` yerine `toggle` kullanır.
+- Çeviri dosyaları iki yerde toplandı: hazır sözler `turevia-messages` içinde, örnek uygulamanın ve kitaptaki örneklerin yazıları tek takımda. Kitabın kendi çeviri dosyaları silindi. Örnek uygulamada hazır sözü veya birbirini yineleyen yazılar silindi; hazır söz `Words` içinden alınıyor. Denetim, başka yerdeki çeviri dosyasını ve iki kez çevrilen sözü bulur.
 
 ### Düzeltilenler
 
 - Web'de sohbetin en sonundayken iletiler art arda gelince yazışma bazen sona kaymıyor, yeni ileti görünmüyordu. Artık yalnız kullanıcı yukarı kaydırınca okuduğu yerde kalır.
+- Masaüstünde giriş kartında alanın altındaki hata yazısı alttaki kutunun altında kalıyordu. Alanlar artık öteki formlardaki aralıkla diziliyor, tek satırlık hata aradaki boşluğa sığıyor.
 
 ## 0.1.0
 

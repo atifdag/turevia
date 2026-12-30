@@ -155,7 +155,7 @@ pub fn sample_notes(texts: &GalleryTexts) -> Vec<Note> {
 /// The labels of the notes.
 pub fn note_tags(texts: &GalleryTexts) -> Vec<Tag> {
     vec![
-        Tag::new("sales", texts.label_sales, 0),
+        Tag::new("sales", texts.team_sales, 0),
         Tag::new("legal", texts.legal, 4),
         Tag::new("it", texts.computing, 2),
     ]

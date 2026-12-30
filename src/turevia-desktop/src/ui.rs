@@ -65,6 +65,33 @@ impl Ui {
         )
     }
 
+    /// Camın üstünde duran yazıların görünümü: ikincil yazı ana yazının rengini alır. Camın
+    /// örtücülüğü yalnız ana yazının okunmasını güvenceye alır; sayfa başlığı, sekme adları ve
+    /// durum çubuğu gibi doğrudan zeminde duranlar bu görünümle yazılır, kartın içindekiler
+    /// değişmez. `glass` yanlışsa görünüm aynı kalır; değeri [`glass`](crate::glass) verir.
+    /// The look of the texts that stand on the glass: secondary text takes the color of the main
+    /// text. The cover of the glass only makes sure that the main text can be read; what stands
+    /// straight on the ground, such as the page heading, the names of tabs and the status bar, is
+    /// written with this look, and what is inside a card does not change. If `glass` is false the
+    /// look stays the same; [`glass`](crate::glass) gives the value.
+    ///
+    /// ```
+    /// use turevia_desktop::Ui;
+    /// use turevia_theme::Theme;
+    ///
+    /// let ui = Ui::new(Theme::TUREVIA, false);
+    /// assert_eq!(ui.on_glass(true).colors().muted, ui.colors().text);
+    /// assert_eq!(ui.on_glass(false), ui);
+    /// ```
+    #[must_use]
+    pub fn on_glass(mut self, glass: bool) -> Self {
+        if glass {
+            self.theme.light.muted = self.theme.light.text;
+            self.theme.dark.muted = self.theme.dark.text;
+        }
+        self
+    }
+
     /// Temanın yazı tipi. Dosyasını uygulama yükler.
     /// The font of the theme. The app loads its file.
     #[must_use]

@@ -75,7 +75,7 @@ fn directory(kind: Directory, all: RwSignal<Vec<Row>>) -> AnyView {
             "active" => t.active,
             "passive" => t.passive,
             "address" => t.customer_address,
-            "email" => t.email,
+            "email" => Words::of(&locale).email,
             _ => customer_heading(column, &locale),
         }
         .to_owned()

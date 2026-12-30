@@ -48,7 +48,7 @@ assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 
 ## النصوص والترجمات
 
-الكلمات الشائعة مثل «حفظ» و«إلغاء» و«اليوم» جاهزة بثلاث لغات في `Words`. لنصوصك الخاصة أضف ملفًا لكل لغة. النص الذي تنساه في إحدى اللغات يوقف البناء.
+الكلمات الشائعة مثل «حفظ» و«إلغاء» و«اليوم» جاهزة بثلاث لغات في `Words`. لنصوصك الخاصة أضف ملفًا لكل لغة وعرّف مجموعة النصوص مرة واحدة في الحزمة المشتركة لتطبيقك. النص الذي تنساه في إحدى اللغات يوقف البناء.
 
 </div>
 
@@ -56,7 +56,7 @@ assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 # texts/en.ftl
 basket = Basket
 price = Price
-tax = Tax included
+tax_included = Tax included
 items = { $count ->
     [0] Your basket is empty
     [one] { $count } item
@@ -64,16 +64,22 @@ items = { $count ->
 }
 ```
 
-```rust
-use turevia::locale::{Locale, fill};
-use turevia::messages::Words;
-
+```rust,ignore
+// src/lib.rs
 turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
+    pub struct ShopTexts { basket, price, tax_included, items }
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
 }
+```
+
+تستعمل أجزاء سطح المكتب والويب والهاتف المجموعة نفسها؛ والأمثلة في هذا الكتاب تأخذها من حزمة `shop` الخاصة بالتطبيق:
+
+```rust
+use shop::ShopTexts;
+use turevia::locale::{Locale, fill};
+use turevia::messages::Words;
 
 let locale = Locale::ENGLISH;
 assert_eq!(Words::of(&locale).save, "Save");
@@ -86,6 +92,9 @@ assert_eq!(fill(texts.items, &locale, &[("count", 3.into())]), "3 items");
 <div dir="rtl">
 
 تضع `fill` القيمة مكان `{ $count }` وتختار الصيغة المناسبة للعدد. الملفات بصيغة Fluent التي تفتحها أدوات الترجمة. لا يُدعم منها إلا `{ $name }` والاختيار حسب العدد.
+
+- يوضع النص في ملف واحد. لا تكتب الكلمة نفسها في مجموعة ثانية؛ فالترجمات تتباعد مع الوقت.
+- لا تُعد كتابة كلمة جاهزة في `Words` في ملفك. إن أردت قول الكلمة الجاهزة بصيغة أخرى فغيّرها كما في الأسفل.
 
 ## تغيير النصوص الجاهزة وإضافة لغة
 

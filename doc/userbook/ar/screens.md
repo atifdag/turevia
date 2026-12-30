@@ -2,29 +2,34 @@
 
 تحفظ الميزة `screens` سلوك لوحة المهام والتقويم والنشاط والمحادثة والبريد والملاحظات والبطاقات المتحركة. لا ترسم شيئًا، وتطبيقك هو من يحفظ السجلات.
 
+`ShopTexts` في الأمثلة هي مجموعة نصوص التطبيق؛ تُعرَّف مرة واحدة كما في صفحة [اللغة والأرقام والتواريخ](locale.md#النصوص-والترجمات).
+
 ## السلوك
 
 ```rust
-use turevia::locale::{Date, Weekday};
+use shop::ShopTexts;
+use turevia::locale::{Date, Locale, Weekday};
 use turevia::screens::{Agenda, Event, Note, NoteAct, NoteList, TaskBoard, TaskCard, TaskStep};
+
+let texts = ShopTexts::of(&Locale::TURKISH);
 
 let mut board = TaskBoard::new([("todo", vec!["offer", "contract"]), ("done", vec![])]);
 board.step("offer", TaskStep::Forward);
 assert_eq!(board.place("offer"), Some((1, 0)));
 
 let day = |day| Date::new(2026, 12, day).unwrap();
-let events = [Event::days("fair", "Fuar", day(10), day(15))];
+let events = [Event::days("fair", texts.event_fair, day(10), day(15))];
 let agenda = Agenda::new(day(10), Weekday::Monday);
 let weeks = agenda.weeks(&events, 3);
 assert_eq!(weeks[1].strips.len(), 1);
 assert_eq!(Agenda::on(&events, day(12)).len(), 1);
 
 let mut notes = Vec::new();
-let note = Note { id: "1".to_owned(), title: "Kâğıt".to_owned(), ..Note::default() };
+let note = Note { id: "1".to_owned(), title: texts.note_week.to_owned(), ..Note::default() };
 NoteAct::Save(note).apply(&mut notes);
 NoteAct::Pin("1".to_owned()).apply(&mut notes);
 let (pinned, _) = NoteList::default().found(&notes);
-assert_eq!(pinned[0].title, "Kâğıt");
+assert_eq!(pinned[0].title, texts.note_week);
 ```
 
 - يحفظ `TaskBoard` أماكن البطاقات. تعيد `step` و `move_to` القيمة `true` إذا تغيّر شيء.

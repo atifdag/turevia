@@ -60,7 +60,7 @@ Aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ort
 - Geliştirme belgeleri gereken bilgiyi kendileri taşır, kullanana yazılan belgeye dayanmaz.
 - README yalnız depo kökünde bulunur; iç klasörlerin giriş sayfası `index.md` adını taşır.
 - README'nin başında İngilizce ve Arapça kitabın bağlantısı bulunur.
-- Kitaptaki Rust ve Kotlin örnekleri testlerle birlikte derlenir. Uygulamanın kendi paketini kuran örnek `ignore` ile yazılır; aynı kod örnek uygulamada derlenir. Örnekte ekranda görünen veya ekran okuyucuda okunan her yazı seçili dilden alınır; tek dilde sabit etiket yazılmaz.
+- Kitaptaki Rust ve Kotlin örnekleri testlerle birlikte derlenir. Uygulamanın kendi paketini kuran örnek `ignore` ile yazılır; aynı kod örnek uygulamada derlenir. Örnekte ekranda görünen veya ekran okuyucuda okunan her yazı seçili dilden alınır; tek dilde sabit etiket yazılmaz. Örnekler yazıyı örnek uygulamanın yazı takımından alır; kitap için ayrı çeviri dosyası tutulmaz.
 
 ## Denetimler
 
@@ -69,6 +69,7 @@ Depodaki araçlar Rust ile yazılır ve `cargo xtask` ile çalışır; yalnız t
 - Biçim, derleyici uyarıları, testler ve belge üretimi.
 - Kodda belge göndermesi, kanonik belgede iş planı göndermesi bulunmaması.
 - Türkçe kod açıklamasının altında İngilizcesinin bulunması.
+- Çeviri dosyalarının yalnız hazır yazıların ve örnek uygulamanın paketinde durması, aynı sözün iki kez çevrilmemesi.
 - Üç dilin kitabında aynı sayfaların ve aynı kod örneklerinin bulunması, içindekilerin bütün sayfaları aynı sırayla vermesi.
 - Giriş paketinin her özelliğinin tek başına ve birlikte derlenmesi.
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.

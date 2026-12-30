@@ -9,6 +9,13 @@ use iced::window::{self, Id, Window};
 /// The window must have been opened transparent. If `false` comes back the screen is drawn opaque:
 /// this is so on older versions of Windows 11, on Windows without Vulkan, on Linux and when the user
 /// has turned transparency off.
+///
+/// Pencere açılınca, kullanıcı pencereye dönünce ve başka pencereye geçince çağrılır: kullanıcı
+/// saydamlık ayarını o arada değiştirmiş olabilir, Windows da arkada kalan pencerenin camını her
+/// seferinde düz renge çevirir.
+/// It is called when the window opens, when the user returns to the window and when they go to
+/// another window: the user may have changed the transparency setting meanwhile, and Windows turns
+/// the glass of a window left behind into a flat color every time.
 pub fn glass(window: Id) -> Task<bool> {
     window::run(window, blur)
 }
@@ -20,6 +27,7 @@ fn blur(window: &dyn Window) -> bool {
     use windows_sys::Win32::Graphics::Dwm::{
         DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE, DwmSetWindowAttribute,
     };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{DefWindowProcW, WM_NCACTIVATE};
     use windows_sys::core::w;
 
     if !draws_transparent() {
@@ -40,19 +48,36 @@ fn blur(window: &dyn Window) -> bool {
     } else {
         DWMSBT_NONE
     };
+    let hwnd = handle.hwnd.get() as _;
     // SAFETY: Pencere bu çağrı boyunca açıktır. Adres `kind` değişkenidir, boyu dört bayttır;
     // Windows değeri okur, adresi saklamaz.
     // SAFETY: The window is open during this call. The address is that of the variable `kind`, its
     // size is four bytes; Windows reads the value and does not keep the address.
     let result = unsafe {
         DwmSetWindowAttribute(
-            handle.hwnd.get() as _,
+            hwnd,
             DWMWA_SYSTEMBACKDROP_TYPE as u32,
             (&raw const kind).cast(),
             4,
         )
     };
-    allowed && result >= 0
+    let glass = allowed && result >= 0;
+    if glass {
+        // Başka pencereye geçilince Windows camı düz renge çevirir. Çerçeveyi etkin göstermek bunu
+        // önler; klavye odağı ve pencerelerin sırası değişmez.
+        // When another window is gone to, Windows turns the glass into a flat color. Showing the
+        // frame as active prevents this; the keyboard focus and the order of the windows do not
+        // change.
+        //
+        // SAFETY: Pencere bu çağrı boyunca açıktır, ileti yalnız sayı taşır. -1, çerçeveyi yeniden
+        // çizdirmez.
+        // SAFETY: The window is open during this call and the message carries only numbers. -1 keeps
+        // the frame from being drawn again.
+        unsafe {
+            DefWindowProcW(hwnd, WM_NCACTIVATE, 1, -1);
+        }
+    }
+    glass
 }
 
 /// Pencereyi yalnız Vulkan saydam çizer. DirectX 12 ve işlemci saydamlığı yok sayar; cam açık kalırsa

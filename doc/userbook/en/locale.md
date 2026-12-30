@@ -38,13 +38,13 @@ assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 
 ## Texts and translations
 
-Common words such as “Save”, “Cancel” and “Today” are ready in three languages in `Words`. For your own texts, add one file per language. A text you forget in one language stops the build.
+Common words such as “Save”, “Cancel” and “Today” are ready in three languages in `Words`. For your own texts, add one file per language and declare the text set once, in the shared package of your application. A text you forget in one language stops the build.
 
 ```text
 # texts/en.ftl
 basket = Basket
 price = Price
-tax = Tax included
+tax_included = Tax included
 items = { $count ->
     [0] Your basket is empty
     [one] { $count } item
@@ -52,16 +52,22 @@ items = { $count ->
 }
 ```
 
-```rust
-use turevia::locale::{Locale, fill};
-use turevia::messages::Words;
-
+```rust,ignore
+// src/lib.rs
 turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
+    pub struct ShopTexts { basket, price, tax_included, items }
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
 }
+```
+
+The desktop, web and phone parts use the same set; the examples in this book take it from the `shop` package of the application:
+
+```rust
+use shop::ShopTexts;
+use turevia::locale::{Locale, fill};
+use turevia::messages::Words;
 
 let locale = Locale::ENGLISH;
 assert_eq!(Words::of(&locale).save, "Save");
@@ -72,6 +78,9 @@ assert_eq!(fill(texts.items, &locale, &[("count", 3.into())]), "3 items");
 ```
 
 `fill` puts the value in place of `{ $count }` and picks the form that fits the number. The files are in Fluent format, which translation tools can open. Only `{ $name }` and choosing by number are supported.
+
+- A text lives in one file. Do not write the same word into a second set; the translations drift apart over time.
+- Do not write a word that is ready in `Words` into your own file again. To say a ready word differently, change it as shown below.
 
 ## Changing ready texts and adding a language
 

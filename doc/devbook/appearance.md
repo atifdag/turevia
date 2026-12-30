@@ -42,9 +42,16 @@ Grafik serilerinin sekiz rengi bütün temalarda aynıdır ve sırası değişme
 
 Cam pencere zemininde, çerçevesinde ve web'deki gezinme menüsünde kullanılır. Saydamlık azaltıldığında veya cam desteği olmadığında zemin opak çizilir.
 
+Masaüstünde camın örtücülüğü sabit değildir, temanın renklerinden bulunur: ana yazının, camın arkasındaki görüntü simsiyah da bembeyaz da olsa 4,5'e 1 karşıtlıkla okunduğu en düşük değerdir. Uygulamanın yazdığı tema da kendi değerini alır; değeri `Theme::glass_cover` verir.
+
+- Pencerenin zemini camdır. Gezinme menüsünün ve durum çubuğunun kendi zemini yoktur, pencerenin camında dururlar. Üst çubuk, kartlar, açılan menüler, pencereler ve dar pencerede sayfanın üstüne açılan gezinme menüsü opaktır.
+- Örtücülük yalnız ana yazı rengini güvenceye alır. Doğrudan camın üstünde duran yazıda ikincil yazı rengi kullanılmaz, yerine ana yazı rengi geçer: çerçeve bunu menüde kendisi yapar, uygulama sayfa başlığı, sekme adları ve durum çubuğu için `Ui::on_glass` kullanır. Okunacak içerik kartta durur.
+- Ekran kartı yarı saydam renkleri web'deki ve işlemcinin çizdiği gibi karıştırır; ekrandaki cam, hesaplanan renkle aynıdır.
+- Windows arkada kalan pencerenin camını düz renge çevirir. `glass` işlevi pencereden ayrılınca da çağrılır ve camı korur.
+
 ## Üst çubuk
 
-Web'de uygulama, giriş ve tanıtım çubukları aynı tema renklerini taşır. Renkleri ve çizimi temanın `bar` alanındadır; hazır temadan türetilen tema onlarla başlar, istediğini değiştirir. Yazısı ve simgeleri iki görünümde de beyazdır; ışığın ve düğme zemininin altında en az 4,5'e 1 karşıtlık verir, `check` bunu da denetler. Geniş ekranda uygulama adının yanında temaya ait çizim görünür. Turevia'da dalgalar, Bahar'da kiraz dalı, Yaz'da güneş ve deniz, Güz'de yapraklar, Kış'ta kar kristalleri kullanılır. Uygulama çubuğunda komut araması dar ekranda simgeye dönüşür.
+Web'de uygulama, giriş ve tanıtım çubukları aynı tema renklerini taşır. Renkleri ve çizimi temanın `bar` alanındadır; hazır temadan türetilen tema onlarla başlar, istediğini değiştirir. Yazısı ve simgeleri iki görünümde de beyazdır; ışığın ve düğme zemininin altında en az 4,5'e 1 karşıtlık verir, `check` bunu da denetler. Geniş ekranda uygulama adının yanında temaya ait çizim görünür; masaüstünde çizimin yarısı sığmıyorsa çizim görünmez, kesik çizim gösterilmez. Turevia'da dalgalar, Bahar'da kiraz dalı, Yaz'da güneş ve deniz, Güz'de yapraklar, Kış'ta kar kristalleri kullanılır. Uygulama çubuğunda komut araması dar ekranda simgeye dönüşür.
 
 ## Gölge
 

@@ -279,10 +279,10 @@ fn Facts() -> impl IntoView {
                 |t| t.company,
                 text(|t: &GalleryTexts| t.profile_company_name).into_any(),
             )}
-            {fact(
-                |t| t.email,
-                view! { <a href="mailto:ada@example.com">"ada@example.com"</a> }.into_any(),
-            )}
+            <div>
+                <dt>{text(|t: &Words| t.email)}</dt>
+                <dd dir="auto"><a href="mailto:ada@example.com">"ada@example.com"</a></dd>
+            </div>
             {fact(|t| t.city, text(|t: &GalleryTexts| t.izmir).into_any())}
             {fact(|t| t.profile_zone, text(|t: &GalleryTexts| t.profile_zone_name).into_any())}
         </dl>

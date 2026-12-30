@@ -71,6 +71,9 @@ icons! {
     /// Eklenen dosya.
     /// An attached file.
     Attach "attach" "M19 11.5l-7.3 7.3a4.6 4.6 0 0 1-6.5-6.5l7.6-7.6a3.1 3.1 0 0 1 4.4 4.4l-7.5 7.5a1.6 1.6 0 0 1-2.2-2.2l6.7-6.8",
+    /// Kurum.
+    /// Organization.
+    Building "building" "M5.5 20V5.5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1V20M14.5 10h3a1 1 0 0 1 1 1v9M3.5 20h17M8.5 8.5h3M8.5 12h3M8.5 15.5h3",
     /// Takvim.
     /// Calendar.
     Calendar "calendar" "M5.5 6h13a1 1 0 0 1 1 1v11.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4.5 10.5h15M8.5 3.8V8M15.5 3.8V8",

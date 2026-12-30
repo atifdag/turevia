@@ -11,17 +11,11 @@ turevia = { git = "https://github.com/atifdag/turevia", features = ["desktop", "
 ```rust,no_run
 use iced::window::{self, Id};
 use iced::{Element, Subscription, Task};
+use shop::ShopTexts;
 use turevia::desktop::{self, Button, Reader, Ui};
 use turevia::fonts;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Theme};
-
-turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
-    "en" = "texts/en.ftl",
-    "tr" = "texts/tr.ftl",
-    "ar" = "texts/ar.ftl",
-}
 
 #[derive(Default)]
 struct App {
@@ -99,8 +93,9 @@ impl App {
 ```
 
 - `Ui` temayı, koyu veya açık görünümü ve dili taşır; her parça onu alır. Dil, işletim sisteminin dilidir; o dil hazır değilse İngilizce kullanılır. Başka dil için `locale` alanını değiştirin.
-- `Words` hazır sözleri arayüzün dilinde verir. Kendi yazılarınızı çeviri dosyasına koyun, etiketi koda tek dilde yazmayın.
+- `Words` hazır sözleri arayüzün dilinde verir. Kendi yazılarınızı çeviri dosyasına koyun, etiketi koda tek dilde yazmayın. Örneklerdeki `ShopTexts` uygulamanın yazı takımıdır; [Dil, sayı ve tarih](locale.md#yazılar-ve-çeviriler) sayfasındaki gibi bir kez tanımlanır.
 - Yazı tipini uygulama yükler. Kendi yazı tipinizi yüklüyorsanız temanın `font` alanına adını yazın.
+- Hazır temalar yalnız varsayılandır. Kendi temanızı da `Ui::new` çağrısına verin; kullanıcı seçebilsin diye `look_menu` işlevine verdiğiniz listeye adıyla ekleyin. Temanın nasıl yazılacağı [Görünüm](appearance.md#temalar) sayfasındadır.
 
 ## Klavye ve ekran okuyucu
 
@@ -158,17 +153,11 @@ fn tools<'a>(ui: &Ui, look: Look) -> Element<'a, Message> {
 
 ```rust
 use iced::{Element, Task};
+use shop::ShopTexts;
 use turevia::desktop::{FormAnswer, FormEvent, FormView, Ui, add_files};
 use turevia::form::{Field, Form, Widget};
 use turevia::locale::Locale;
 use turevia::messages::Words;
-
-turevia::locale::texts! {
-    pub struct JoinTexts { email, birthday, city, ankara, izmir }
-    "en" = "texts/join/en.ftl",
-    "tr" = "texts/join/tr.ftl",
-    "ar" = "texts/join/ar.ftl",
-}
 
 fn join(locale: Locale) -> Form {
     Form::new(locale, [
@@ -179,13 +168,13 @@ fn join(locale: Locale) -> Form {
 }
 
 fn view<'a>(ui: &Ui, form: &'a Form) -> Element<'a, FormEvent> {
-    let texts = JoinTexts::of(&ui.locale);
+    let texts = ShopTexts::of(&ui.locale);
     let cities = [("ankara", texts.ankara), ("izmir", texts.izmir)];
     let cities = cities.map(|(id, name)| (id.to_owned(), name.to_owned()));
     let view = FormView::new(ui, form, "join", |event| event);
     ui.column(vec![
         view.fields([
-            view.field("email", texts.email),
+            view.field("email", Words::of(&ui.locale).email),
             view.field("birthday", texts.birthday),
             view.field("city", texts.city)
                 .options(cities.to_vec())
@@ -241,16 +230,10 @@ Biten işi bildirimle, sonucu ağır işi onay penceresiyle, süren sorunu uyar�
 
 ```rust
 use iced::Element;
+use shop::ShopTexts;
 use turevia::desktop::{Button, Dialog, Notice, NoticeEvent, Notices, Ui};
 use turevia::messages::Words;
 use turevia::theme::ButtonKind;
-
-turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
-    "en" = "texts/en.ftl",
-    "tr" = "texts/tr.ftl",
-    "ar" = "texts/ar.ftl",
-}
 
 #[derive(Default)]
 struct Basket {
@@ -291,7 +274,7 @@ impl Basket {
         let dialog = self.asking.then(|| {
             let delete = Button::new(ui, words.delete).kind(ButtonKind::Danger);
             let delete = delete.on_press(Message::Empty);
-            Dialog::confirm(ui, texts.basket, texts.tax, delete, Message::Ask(false))
+            Dialog::confirm(ui, texts.basket, texts.tax_included, delete, Message::Ask(false))
         });
         let page = ui.with_notices(page, &self.notices, Message::Notice);
         ui.with_dialog(page, dialog)
@@ -319,6 +302,7 @@ impl Basket {
 
 ```rust
 use iced::Element;
+use shop::ShopTexts;
 use turevia::data::{Change, Chart, ChartKind, ColumnKind};
 use turevia::desktop::{ChartView, Ui};
 use turevia::locale::Currency;
@@ -327,15 +311,16 @@ use turevia::locale::Currency;
 enum Message {}
 
 fn sales(ui: &Ui) -> Element<'_, Message> {
+    let texts = ShopTexts::of(&ui.locale);
     let money = ColumnKind::Money(Currency::LIRA);
     let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
-        .with("İzmir", [18_400_000, 21_500_000])
-        .with("Konya", [Some(9_200_000), None]);
+        .with(texts.izmir, [18_400_000, 21_500_000])
+        .with(texts.ankara, [Some(9_200_000), None]);
     let total = Currency::LIRA.format(21_500_000, ui.locale.numbers);
     let change = Change::between(18_400_000, 21_500_000, "2025");
     ui.column(vec![
         ui.summary("2026", &total, change.as_ref(), &[184, 190, 215]),
-        ui.card(ChartView::new(ui, "Satış", chart)),
+        ui.card(ChartView::new(ui, texts.sales, chart)),
     ])
     .into()
 }
@@ -349,6 +334,7 @@ fn sales(ui: &Ui) -> Element<'_, Message> {
 
 ```rust
 use iced::Element;
+use shop::ShopTexts;
 use turevia::data::{Board, Tile};
 use turevia::desktop::{BoardView, Ui};
 
@@ -372,14 +358,15 @@ impl Overview {
     }
 
     fn view(&self, ui: &Ui) -> Element<'_, Board> {
-        let title = |id: &str| match id {
-            "sales" => "Satışlar".to_owned(),
-            "orders" => "Siparişler".to_owned(),
-            _ => "Stok".to_owned(),
+        let texts = ShopTexts::of(&ui.locale);
+        let title = move |id: &str| match id {
+            "sales" => texts.sales.to_owned(),
+            "orders" => texts.order_list.to_owned(),
+            _ => texts.stock.to_owned(),
         };
         let own = *ui;
-        let draw = move |id: &str| own.text(id.to_owned()).into();
-        BoardView::new(ui, "Özet", &self.board, title, draw, |board| board).into()
+        let draw = move |id: &str| own.text(title(id)).into();
+        BoardView::new(ui, texts.board, &self.board, title, draw, |board| board).into()
     }
 }
 ```
@@ -393,18 +380,12 @@ impl Overview {
 
 ```rust
 use iced::Element;
+use shop::ShopTexts;
 use turevia::data::{Cell, Column, Row, Table};
 use turevia::desktop::{Dialog, FilterBar, TableView, Ui};
 use turevia::locale::Currency;
 use turevia::messages::Words;
 use turevia::theme::Icon;
-
-turevia::locale::texts! {
-    pub struct ShopTexts { basket, price, tax, items }
-    "en" = "texts/en.ftl",
-    "tr" = "texts/tr.ftl",
-    "ar" = "texts/ar.ftl",
-}
 
 struct Basket {
     table: Table,
@@ -426,7 +407,7 @@ impl Basket {
         let price = Column::money("price", Currency::LIRA).filtered();
         Self {
             table: Table::new([name, price]),
-            rows: vec![Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])],
+            rows: vec![Row::new("A-100", [Cell::from("A-100"), Cell::from(4_550)])],
             deleting: None,
         }
     }
@@ -483,6 +464,7 @@ impl Basket {
 
 ```rust
 use iced::Element;
+use shop::ShopTexts;
 use turevia::data::{Row, Sheet, SheetChanges, SheetColumn, SheetKind};
 use turevia::desktop::{SheetView, Ui};
 use turevia::locale::Currency;
@@ -505,7 +487,7 @@ impl Prices {
             SheetColumn::new("product", SheetKind::Text(TextRule::new())).required(),
             SheetColumn::new("price", SheetKind::Money(price)),
         ];
-        let rows = [Row::new("1", ["Çay".into(), 4_250.into()])];
+        let rows = [Row::new("1", ["A-100".into(), 4_250.into()])];
         Self {
             sheet: Sheet::new(columns, rows).growing(),
         }
@@ -515,20 +497,20 @@ impl Prices {
         match edited {
             Edited::Sheet(sheet) => self.sheet = sheet,
             Edited::Save(changes) => {
-                println!("{} satır", changes.count());
-                let rows = [Row::new("1", ["Çay".into(), 4_500.into()])];
+                println!("{}", changes.count());
+                let rows = [Row::new("1", ["A-100".into(), 4_500.into()])];
                 self.sheet.set_rows(rows);
             }
         }
     }
 
     fn view(&self, ui: &Ui) -> Element<'_, Edited> {
-        let heading = |id: &'static str| match id {
-            "price" => "Fiyat".to_owned(),
-            _ => "Ürün".to_owned(),
+        let texts = ShopTexts::of(&ui.locale);
+        let heading = move |id: &'static str| {
+            if id == "price" { texts.price } else { texts.basket }.to_owned()
         };
         let (change, save) = (Edited::Sheet, Edited::Save);
-        SheetView::new(ui, "Fiyatlar", &self.sheet, heading, change, save).into()
+        SheetView::new(ui, texts.basket, &self.sheet, heading, change, save).into()
     }
 }
 ```
@@ -542,6 +524,7 @@ impl Prices {
 ## Dışa aktarma
 
 ```rust
+use shop::ShopTexts;
 use std::io;
 use std::path::PathBuf;
 
@@ -557,8 +540,14 @@ enum Stock {
     Export(Export),
 }
 
+fn heading(locale: &Locale) -> impl Fn(&str) -> String + 'static {
+    let texts = ShopTexts::of(locale);
+    move |column| if column == "price" { texts.price } else { texts.basket }.to_owned()
+}
+
 fn stock<'a>(ui: &Ui, table: &Table, rows: &'a [Row]) -> Element<'a, Stock> {
-    TableView::new(ui, "Stok", table, rows, str::to_owned, Stock::Table)
+    let title = ShopTexts::of(&ui.locale).basket;
+    TableView::new(ui, title, table, rows, heading(&ui.locale), Stock::Table)
         .tool(MenuButton::export(ui, Stock::Export))
         .into()
 }
@@ -569,7 +558,8 @@ fn give(
     rows: &[Row],
     locale: &Locale,
 ) -> io::Result<Option<PathBuf>> {
-    let report = Report::of_table("Stok", table, rows, str::to_owned, locale);
+    let title = ShopTexts::of(locale).basket;
+    let report = Report::of_table(title, table, rows, heading(locale), locale);
     export.give(&report, locale)
 }
 ```
@@ -618,6 +608,7 @@ fn actions<'a>(ui: &Ui, name: &str) -> Element<'a, Message> {
 
 ```rust
 use iced::Element;
+use shop::ShopTexts;
 use turevia::data::{Tree, TreeItem, path};
 use turevia::desktop::{TreeView, Ui};
 
@@ -639,9 +630,8 @@ impl Files {
             Message::Tree(tree) => self.tree = tree,
             Message::Go(id) => self.tree.choose(&id, &self.items),
             Message::Load(id) => {
-                let loaded = TreeItem::branch(id.as_str(), "Yedek", []);
                 let found = self.items.iter_mut().find(|item| item.id == id);
-                found.map(|item| *item = loaded);
+                found.map(|item| *item = TreeItem::branch(id.as_str(), item.label.clone(), []));
             }
         }
     }
@@ -650,7 +640,8 @@ impl Files {
         let found = self.tree.chosen().and_then(|id| path(&self.items, id));
         let step = |item: &&TreeItem| (item.id.clone(), item.label.clone());
         let steps = found.iter().flatten().map(step).collect();
-        let tree = TreeView::new(ui, "Dosyalar", self.items.clone(), &self.tree, Message::Tree)
+        let files = ShopTexts::of(&ui.locale).documents;
+        let tree = TreeView::new(ui, files, self.items.clone(), &self.tree, Message::Tree)
             .on_load(|id| Message::Load(id.to_owned()))
             .max_height(320.0);
         ui.column(vec![
@@ -675,6 +666,7 @@ impl Files {
 use iced::Element;
 use iced::window::Id;
 use iced::Task;
+use shop::ShopTexts;
 use turevia::desktop::{AppFrame, MenuButton, MenuItem, Ui, WindowWork};
 use turevia::locale::Locale;
 use turevia::messages::Words;
@@ -718,11 +710,12 @@ impl Shop {
 
     fn view(&self) -> Element<'_, Message> {
         let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
+        let texts = ShopTexts::of(&ui.locale);
         let items = vec![
-            NavItem::new("home", "Pano"),
-            NavItem::section("records", "Kayıtlar", [
-                NavItem::new("customers", "Müşteriler"),
-                NavItem::new("orders", "Siparişler"),
+            NavItem::new("home", texts.board_view),
+            NavItem::section("sales", texts.sales, [
+                NavItem::new("customers", texts.customers),
+                NavItem::new("orders", texts.order_list),
             ]),
         ];
         let icon = |id: &str| match id {
@@ -733,13 +726,13 @@ impl Shop {
         let languages = [(Locale::TURKISH, "Türkçe"), (Locale::ENGLISH, "English")];
         let themes = vec![(Theme::TUREVIA, "Turevia".to_owned())];
         let person = vec![MenuItem::new(words.sign_out).on_press(Message::SignOut)];
-        let page = ui.page_header("Pano", None, Vec::new());
-        AppFrame::new(ui, "Dükkân", items, &self.page, icon, Message::Go, page)
+        let page = ui.page_header(texts.board_view, None, Vec::new());
+        AppFrame::new(ui, texts.title, items, &self.page, icon, Message::Go, page)
             .pinned(vec![NavItem::new("settings", words.settings)])
             .tool(ui.language_menu(languages, Message::Language))
             .tool(ui.look_menu(self.look, Message::Look, themes, Message::Theme))
             .tool(MenuButton::person(ui, "Ada Brook", person))
-            .status(vec![ui.muted("Bağlı").into()])
+            .status(vec![ui.on_glass(self.glass).muted(texts.connected).into()])
             .nav_width(self.width, Message::Width)
             .window(self.maximized, Message::Window)
             .glass(self.glass)
@@ -754,11 +747,13 @@ impl Shop {
 - Komut aramasına menüdeki yerler kendiliğinden girer; kendi işlerinizi `commands` ile ekleyin.
 - Açtığınız pencereyi `dialog` ile çerçeveye verin; çubuk ve menü de arkasında kalır. Üst üste açılanları sırayla verin.
 - Kendi içinde kayan bir sayfa için `fixed` çağırın.
+- Kurum, şube veya çalışma alanı gibi bir seçimi `switcher` ile adın yanına koyun: simgesi olan bir `MenuButton` verin. Yer daralınca yalnız simgesi kalır.
 
 ## Sekmeler, paneller ve öteki menüler
 
 ```rust
 use iced::Element;
+use shop::ShopTexts;
 use turevia::desktop::{Button, Collapse, ContextMenu, MenuItem, PanelView, SplitButton, Tabs, Ui};
 use turevia::messages::Words;
 use turevia::shell::{Panel, Shortcut};
@@ -766,6 +761,7 @@ use turevia::shell::{Panel, Shortcut};
 struct Order {
     tab: usize,
     panel: Panel,
+    address: String,
 }
 
 #[derive(Debug, Clone)]
@@ -777,18 +773,18 @@ enum Message {
 }
 
 fn order<'a>(ui: &Ui, order: &Order) -> Element<'a, Message> {
-    let words = Words::of(&ui.locale);
+    let (texts, words) = (ShopTexts::of(&ui.locale), Words::of(&ui.locale));
     let copy = || vec![MenuItem::new(words.copy).on_press(Message::Copy)];
     let save = Button::new(ui, words.save).on_press(Message::Save);
     let page = ui.column(vec![
         SplitButton::new(ui, save, copy()).into(),
         ContextMenu::new(ui, words.options, copy(), ui.text("A-1042")).into(),
-        Collapse::new(ui, "Adres", ui.text("Konya")).open().into(),
+        Collapse::new(ui, texts.customer_address, ui.text(order.address.clone())).open().into(),
     ]);
-    let help = ui.text("Teslim: 12 Ocak");
+    let help = ui.text(texts.delivered);
     let page = PanelView::new(ui, words.details, order.panel, Message::Panel, page, help);
-    let tabs = [(0, "Sipariş".to_owned()), (1, "Geçmiş".to_owned())];
-    let page = Tabs::new(ui, "Sipariş", tabs, &order.tab, Message::Tab, page);
+    let tabs = [(0, texts.orders.to_owned()), (1, texts.past.to_owned())];
+    let page = Tabs::new(ui, texts.orders, tabs, &order.tab, Message::Tab, page);
     ui.with_shortcuts(page, [(Shortcut::command("S"), Message::Save)])
 }
 ```
@@ -802,6 +798,7 @@ fn order<'a>(ui: &Ui, order: &Order) -> Element<'a, Message> {
 
 ```rust
 use iced::{Element, Task};
+use shop::ShopTexts;
 use turevia::desktop::{
     EntryScreen, FormAnswer, FormEvent, SignIn, SignInForm, SplashScreen, Ui,
 };
@@ -809,7 +806,7 @@ use turevia::form::Form;
 
 struct Enter {
     form: Form,
-    error: Option<String>,
+    wrong: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -823,7 +820,7 @@ enum Message {
 impl Enter {
     fn new(ui: &Ui) -> Self {
         let form = SignIn::form(ui.locale);
-        Self { form, error: None }
+        Self { form, wrong: false }
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
@@ -839,7 +836,7 @@ impl Enter {
             }
             Message::Answer(right) => {
                 self.form.finish(right);
-                self.error = (!right).then(|| "E-posta veya parola yanlış.".to_owned());
+                self.wrong = !right;
             }
             Message::Forgot | Message::Retry => {}
         }
@@ -847,19 +844,21 @@ impl Enter {
     }
 
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        let texts = ShopTexts::of(&ui.locale);
         let card = SignInForm::new(ui, &self.form, Message::Form)
-            .error(self.error.clone())
+            .error(self.wrong.then(|| texts.sign_in_failed.to_owned()))
             .forgot(Message::Forgot);
-        EntryScreen::new(ui, "Dükkân", card)
-            .aside("Hoş geldiniz", "Siparişleriniz burada.")
+        EntryScreen::new(ui, texts.title, card)
+            .aside(texts.slogan, texts.slogan_detail)
             .into()
     }
 }
 
 fn starting<'a>(ui: &Ui, failed: bool) -> Element<'a, Message> {
-    let screen = SplashScreen::new(ui, "Dükkân").progress(Some(40));
+    let texts = ShopTexts::of(&ui.locale);
+    let screen = SplashScreen::new(ui, texts.title).progress(Some(40));
     if failed {
-        screen.failed("Sunucuya ulaşılamadı.", Message::Retry).into()
+        screen.failed(texts.splash_failed, Message::Retry).into()
     } else {
         screen.into()
     }
@@ -875,6 +874,9 @@ fn starting<'a>(ui: &Ui, failed: bool) -> Element<'a, Message> {
 İş panosu, takvim, akış, onay akışı, sohbet, e-posta, notlar ve kayan kartlar, `screens` özelliğindeki [ortak davranışla](screens.md) çalışır. Kayıtları uygulamanız saklar; parçalar kullanıcının ne yaptığını bildirir. Kod düzenleyicisi, konsol ve günlük listesi yalnız masaüstündedir.
 
 ```rust
+use shop::ShopTexts;
+use std::collections::HashMap;
+
 use iced::Element;
 use turevia::desktop::{ChatView, CodeEditor, ConsoleView, LogView, TaskBoardView, Ui};
 use turevia::screens::{Chat, Console, Language, Log, TaskBoard, TaskCard};
@@ -891,6 +893,7 @@ enum Message {
 
 struct Office {
     board: TaskBoard,
+    cards: HashMap<String, TaskCard>,
     chats: Vec<Chat>,
     code: String,
     console: Console,
@@ -899,14 +902,17 @@ struct Office {
 
 impl Office {
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
-        let title = |column: &str| column.to_owned();
-        let card = |id: &str| TaskCard { title: id.to_owned(), ..TaskCard::default() };
+        let texts = ShopTexts::of(&ui.locale);
+        let title = move |column: &str| {
+            if column == "done" { texts.column_done } else { texts.column_todo }.to_owned()
+        };
+        let card = |id: &str| self.cards.get(id).cloned().unwrap_or_default();
         ui.column(vec![
-            TaskBoardView::new(ui, "İşler", &self.board, title, card, Message::Board).into(),
+            TaskBoardView::new(ui, texts.work, &self.board, title, card, Message::Board).into(),
             ChatView::new(ui, &self.chats, Message::Read, Message::Send, Message::Retry).into(),
-            CodeEditor::new(ui, "Sorgu", Language::Sql, &*self.code, Message::Code).into(),
-            ConsoleView::new(ui, "Sunucu", &self.console, Message::Run).into(),
-            LogView::new(ui, "Günlük", &self.log).height(240.0).into(),
+            CodeEditor::new(ui, texts.code, Language::Sql, &*self.code, Message::Code).into(),
+            ConsoleView::new(ui, texts.console, &self.console, Message::Run).into(),
+            LogView::new(ui, texts.server_log, &self.log).height(240.0).into(),
         ])
         .into()
     }
@@ -953,4 +959,6 @@ strip = true
 
 `settings` yazı boyutunu ve hareketin azaltılıp azaltılmadığını okur. Yazı boyutunu Iced'in `scale_factor` ayarına, hareket bilgisini `Ui` içindeki `still` alanına verin. Ayarları pencere açılınca ve kullanıcı pencereye dönünce okuyun. macOS yazı boyutunu uygulamalara bildirmez.
 
-Cam zemin için pencereyi `transparent: true` ve `blur: true` ile açın, `glass` işlevinden gelen değeri `ground` içine verin; `window_settings` pencereyi Windows'ta ve macOS'te böyle açar, `AppFrame` değeri kendi `glass` işleviyle alır. Cam Windows 11 ve macOS'te görünür; Linux'ta, Vulkan olmayan Windows'ta ve kullanıcı saydamlığı kapattıysa zemin opaktır. Linux'ta pencereyi saydam açmayın; ekran kartı kullanılamadığında X11 altında görünmez.
+Cam zemin için pencereyi `transparent: true` ve `blur: true` ile açın, `glass` işlevinden gelen değeri `ground` içine verin; `window_settings` pencereyi Windows'ta ve macOS'te böyle açar, `AppFrame` değeri kendi `glass` işleviyle alır. `glass` işlevini pencere açılınca, kullanıcı pencereye dönünce ve başka pencereye geçince çağırın; Windows arkada kalan pencerenin camını her seferinde düz renge çevirir. Cam Windows 11 ve macOS'te görünür; Linux'ta, Vulkan olmayan Windows'ta ve kullanıcı saydamlığı kapattıysa zemin opaktır. Linux'ta pencereyi saydam açmayın; ekran kartı kullanılamadığında X11 altında görünmez.
+
+Camın ne kadar örteceğini tema belirler: ana yazı, arkadaki görüntü ne olursa olsun okunacak kadar. Kendi temanız da kendi değerini alır; değeri `Theme::glass_cover` verir. Menü ve durum çubuğu pencerenin camında durur, kartlar opaktır. Cam yalnız ana yazı rengini güvenceye alır: sayfa başlığı, sekme adları ve durum çubuğu gibi doğrudan zeminde duran yazıları `ui.on_glass(glass)` ile yazın; ikincil yazı orada ana yazının rengini alır. Okunacak içeriği karta koyun.

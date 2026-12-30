@@ -22,7 +22,7 @@ import io.github.atifdag.turevia.gallery.sampleForm
 class ShopTexts(texts: Map<String, String>) {
     val basket: String = texts.getValue("basket")
     val price: String = texts.getValue("price")
-    val tax: String = texts.getValue("tax")
+    val taxIncluded: String = texts.getValue("tax_included")
     val items: String = texts.getValue("items")
     val email: String = texts.getValue("email")
     val birthday: String = texts.getValue("birthday")
@@ -30,6 +30,7 @@ class ShopTexts(texts: Map<String, String>) {
     val ankara: String = texts.getValue("ankara")
     val izmir: String = texts.getValue("izmir")
     val lastYear: String = texts.getValue("last_year")
+    val title: String = texts.getValue("title")
 }
 
 fun shopTexts(language: Language): Map<String, String> =
