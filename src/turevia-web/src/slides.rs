@@ -207,7 +207,7 @@ pub fn Carousel(
         <section
             class="tv-carousel"
             aria-label=move || label.get()
-            style:--tv-beside=move || fits.get().to_string()
+            style=move || format!("--tv-beside:{}", fits.get())
             on:pointerenter=move |_| over.set(true)
             on:pointerleave=move |_| over.set(false)
             on:focusin=move |event| entered(&event)
