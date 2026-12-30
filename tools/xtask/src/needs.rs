@@ -102,6 +102,12 @@ pub fn targets(names: &[&str]) -> Vec<String> {
 mod tests {
     use super::*;
 
+    /// Neyi: eksik programın ve Rust hedefinin adının yazılması. Niçin: yalnız “eksik” denirse
+    /// geliştirici neyi kuracağını bilmez. Nasıl: olmayan bir program ve hedef sorulur, yazılan
+    /// satıra bakılır.
+    /// What: a missing program and a missing Rust target are named. Why: if only “missing” is said,
+    /// the developer does not know what to install. How: a program and a target that do not exist
+    /// are asked for and the written line is read.
     #[test]
     fn a_missing_program_and_target_are_named() {
         assert!(programs(&["cargo"]).is_empty());

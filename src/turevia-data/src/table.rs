@@ -612,6 +612,12 @@ mod tests {
         assert_eq!(found.join(" "), ids);
     }
 
+    /// Neyi: başlığa basınca sıralamanın değişmesi, dönmesi ve kalkması; boş hücrelerin hep sonda
+    /// kalması. Niçin: boşlar başa gelirse kullanıcı aradığı en küçük değeri göremez. Nasıl: tek ve
+    /// birlikte iki sütunla sıralanır, her adımda satır sırası okunur.
+    /// What: pressing a heading sorts, turns and lets go, and empty cells always stay last. Why: if
+    /// the empty ones came first, the user would not see the smallest value looked for. How: rows
+    /// are sorted by one column and by two together, and their order is read at every step.
     #[test]
     fn a_heading_sorts_turns_and_lets_go_and_empty_cells_stay_last() {
         let mut table = table();
@@ -634,6 +640,12 @@ mod tests {
         check(&table, "4 3 2 1");
     }
 
+    /// Neyi: aramanın ve süzgeçlerin birlikte çalışması. Niçin: biri ötekini ezerse listede
+    /// aranmayan kayıtlar görünür. Nasıl: yazı, seçim, sayı aralığı ve gün eklenip kaldırılır; her
+    /// adımda kalan satırlar okunur.
+    /// What: the search and the filters work together. Why: if one replaced the other, records that
+    /// were not looked for would be listed. How: text, choices, a number range and a day are added
+    /// and removed, and the remaining rows are read at every step.
     #[test]
     fn search_and_filters_work_together() {
         let mut table = table();
@@ -658,6 +670,12 @@ mod tests {
         check(&table, "1 2 3 4");
     }
 
+    /// Neyi: sayfa boyu veya sıralama değişince ilk sayfaya dönülmesi, kayıt azalınca son sayfanın
+    /// açılması. Niçin: yoksa kullanıcı boş bir sayfada kalır. Nasıl: olmayan sayfa istenir, boy ve
+    /// sıralama değiştirilir.
+    /// What: a new page size or order returns to the first page, and fewer records show the last
+    /// page. Why: otherwise the user is left on an empty page. How: a page that does not exist is
+    /// asked for, then the size and the order are changed.
     #[test]
     fn a_change_returns_to_the_first_page_and_fewer_records_show_the_last_page() {
         let mut table = table().with_sizes([2, 3]);
@@ -672,6 +690,12 @@ mod tests {
         assert_eq!(table.range(4), 0..3);
     }
 
+    /// Neyi: satırların tek tek, aralık olarak ve sayfaca seçilmesi. Niçin: toplu silme bu seçime
+    /// göre çalışır; fazladan seçilen satır da silinir. Nasıl: üç yol art arda denenir, seçilenler
+    /// ve sayfa kutusunun durumu okunur.
+    /// What: rows are chosen one by one, as a range and as a page. Why: deleting together works on
+    /// this choice, and a row chosen by mistake is deleted too. How: the three ways are tried one
+    /// after another; the chosen rows and the state of the page box are read.
     #[test]
     fn rows_are_chosen_one_by_one_as_a_range_and_as_a_page() {
         let mut table = table();
@@ -689,6 +713,12 @@ mod tests {
         assert_eq!(table.is_page_picked(&[]), Some(false));
     }
 
+    /// Neyi: sütun ayarlarının saklanıp geri okunması. Niçin: uygulamanın yeni sürümünde sütun
+    /// eklenir veya kalkar; eski ayar tabloyu bozmamalıdır. Nasıl: ayar başka tabloda okunur, sonra
+    /// eski ve bozuk ayarlar verilir.
+    /// What: column settings are kept and read back. Why: a new version of the application adds or
+    /// removes columns, and an old setting must not break the table. How: the setting is read in
+    /// another table, then old and broken settings are given.
     #[test]
     fn column_settings_are_kept_and_survive_a_new_version() {
         let mut table = table();

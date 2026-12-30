@@ -278,6 +278,10 @@ fn ios() -> Outcome {
 mod tests {
     use super::*;
 
+    /// Neyi: başkasının paketinin bizimkilerden ayrılması. Niçin: lisans denetimi yalnız dışarıdan
+    /// gelenlere bakar. Nasıl: ikisi bizim olan üç paketli liste okutulur.
+    /// What: packages of others are told apart from ours. Why: the license check looks only at what
+    /// comes from outside. How: a list of three packages, two of them ours, is read.
     #[test]
     fn packages_of_others_are_told_apart() {
         let tree = "turevia v0.1.0 (src)\nturevia-form v0.1.0 (src)\n\nserde v1.0.0\n";

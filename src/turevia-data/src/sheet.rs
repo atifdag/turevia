@@ -827,6 +827,12 @@ mod tests {
         .growing()
     }
 
+    /// Neyi: hücrede yazmaya başlayınca eskisinin yerine geçmesi, vazgeçince geri gelmesi. Niçin:
+    /// vazgeçilen yazı değişiklik sayılırsa yanlış değer kaydedilir. Nasıl: bir hücrede vazgeçilir,
+    /// sonra değer yazılıp geri alınır.
+    /// What: typing in a cell replaces the old value and giving up brings it back. Why: if text
+    /// that was given up counted as a change, a wrong value would be saved. How: one edit is given
+    /// up, then a value is written and undone.
     #[test]
     fn typing_replaces_and_escape_restores() {
         let mut sheet = sheet();
@@ -850,6 +856,12 @@ mod tests {
         assert!(!sheet.can_undo());
     }
 
+    /// Neyi: sondaki boş satırın yazınca kayda dönüşmesi. Niçin: boşaltılan yeni satır kalırsa
+    /// eksik bir kayıt eklenir. Nasıl: yeni satır doldurulur, boşaltılır, yeniden doldurulur ve
+    /// silinir; değişikliklere bakılır.
+    /// What: the empty last row becomes a record when written in. Why: if an emptied new row
+    /// stayed, an incomplete record would be added. How: the new row is filled, emptied, filled
+    /// again and removed, and the changes are read.
     #[test]
     fn the_last_row_becomes_a_record() {
         let mut sheet = sheet();
@@ -874,6 +886,12 @@ mod tests {
         assert!(sheet.is_removed(0));
     }
 
+    /// Neyi: Excel'den kopyalanan hücrelerin yapıştırılması ve tek adımda geri alınması. Niçin: on
+    /// hücrelik yapıştırmayı geri almak on basış istememelidir. Nasıl: fazla sütunlu, okunamayan
+    /// değerli iki satır yapıştırılır, kopyalanır ve geri alınır.
+    /// What: cells copied from Excel are pasted and undone in one step. Why: undoing ten pasted
+    /// cells must not take ten presses. How: two rows with too many columns and a value that cannot
+    /// be read are pasted, copied and undone.
     #[test]
     fn cells_are_pasted_and_copied_as_one_action() {
         let mut sheet = sheet();
@@ -896,6 +914,12 @@ mod tests {
         assert_eq!((sheet.len(), sheet.can_undo()), (3, false));
     }
 
+    /// Neyi: seçilen hücrelerin boşaltılması, kilitli olanların kalması. Niçin: kilit yalnız
+    /// yazmayı engelleyip silmeyi bırakırsa değer kaybolur. Nasıl: biri kilitli sütunda olan
+    /// hücreler birlikte seçilip boşaltılır.
+    /// What: a selection is emptied and locked cells stay. Why: if the lock stopped only typing and
+    /// not deleting, the value would be lost. How: cells, some of them in a locked column, are
+    /// selected together and emptied.
     #[test]
     fn a_selection_is_emptied_and_locked_cells_stay() {
         let mut sheet = sheet();

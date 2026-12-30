@@ -99,6 +99,10 @@ fn start(task: Task) -> Outcome {
 mod tests {
     use super::*;
 
+    /// Neyi: yalnız bilinen komutların çalışması. Niçin: yanlış yazılan komut sessizce başka bir iş
+    /// yaparsa denetim yapılmış sanılır. Nasıl: doğru ve yanlış komut satırları ayrı ayrı okutulur.
+    /// What: only known commands are run. Why: if a mistyped command silently did something else, a
+    /// check would be taken as done. How: right and wrong command lines are read separately.
     #[test]
     fn only_known_tasks_are_run() {
         let known = |line: &str| {

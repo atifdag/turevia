@@ -271,6 +271,11 @@ mod tests {
             .collect()
     }
 
+    /// Neyi: İngilizcesi yazılmamış açıklamanın bulunması. Niçin: iki dil kuralı gözle denetlenirse
+    /// unutulur. Nasıl: her dosya türünün açıklama biçimi, eşli ve eşsiz örneklerle verilir.
+    /// What: a comment without its English is found. Why: a rule about two languages is forgotten
+    /// if it is checked by eye. How: the comment form of every file kind is given with and without
+    /// its pair.
     #[test]
     fn a_comment_without_its_english_is_found() {
         assert!(forgotten("rs", "// Önce açılır.\n// Opened first.\nlet a = 1;").is_empty());
@@ -288,6 +293,11 @@ mod tests {
         assert!(forgotten("md", "# Köşe").is_empty());
     }
 
+    /// Neyi: açıklamada anılan belgenin bulunması. Niçin: belge taşınınca koddaki gönderme sessizce
+    /// eskir. Nasıl: belge adı olan ve yalnız benzeyen satırlar verilir.
+    /// What: a document named in a comment is found. Why: when the document moves, the mention in
+    /// the code grows old silently. How: lines with a document name and lines that only look like
+    /// one are given.
     #[test]
     fn a_document_named_in_a_comment_is_found() {
         // İşaret burada birleşir; yoksa kural bu dosyanın kendisinde yanlış bulurdu.
@@ -299,12 +309,24 @@ mod tests {
         assert!(!mentions_document("rs", &comment("PLANET, a.mdx")));
     }
 
+    /// Neyi: emojinin ok, para işareti ve harflerden ayrılması. Niçin: kural geniş tutulursa
+    /// kullanılması gereken işaretleri de yasaklar. Nasıl: üç emoji ve izin verilen işaretler ayrı
+    /// ayrı denenir.
+    /// What: emoji are told from arrows, money signs and letters. Why: a rule that is too wide
+    /// would also forbid signs that are needed. How: three emoji and the allowed signs are tried
+    /// separately.
     #[test]
     fn emoji_are_told_from_arrows_and_letters() {
         assert!("\u{1F600}\u{2705}\u{2600}".chars().all(is_emoji));
         assert!(!"→ ₺ ş ع · —".contains(is_emoji));
     }
 
+    /// Neyi: belgedeki kod örneklerinin dile göre ayrılması. Niçin: düz yazı kod sanılırsa denetim
+    /// boşuna hata verir, kod atlanırsa hata gizlenir. Nasıl: üç dilde örnek taşıyan bir sayfadan
+    /// ikisi istenir.
+    /// What: code examples of a document are picked by language. Why: if plain text is taken for
+    /// code the check fails for nothing, and if code is skipped a fault stays hidden. How: two
+    /// languages are asked for from a page that holds three.
     #[test]
     fn code_examples_are_picked_by_language() {
         let page =

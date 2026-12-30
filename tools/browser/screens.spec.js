@@ -9,6 +9,12 @@ const tab = (page, name) => page.getByRole("tab", { name }).click();
 test.describe("işler", () => {
   const column = (page, name) => page.getByRole("region", { name }).locator(".tv-task-title");
 
+  // Neyi: iş kartının klavyeyle taşınması. Niçin: kart başka sütunda yeniden çizilir; odak onunla
+  // gitmezse ikinci adım atılamaz. Nasıl: kart iki kez taşınır, her seferinde odağına ve sırasına
+  // bakılır.
+  // What: a card is moved by keyboard. Why: the card is drawn again in another column, and if the
+  // focus did not follow, a second step could not be made. How: the card is moved twice and its
+  // focus and order are looked at each time.
   test("kart klavyeyle gezilir ve taşınır, odak kartta kalır", async ({ page }) => {
     await at(page, "work");
     const offer = page.getByRole("button", { name: "Teklifi gönder", exact: true });
@@ -28,6 +34,12 @@ test.describe("işler", () => {
     await expect(edit.getByRole("textbox", { name: "İş", exact: true })).toHaveValue("Teklifi gönder");
   });
 
+  // Neyi: kartın sürüklenerek ve menüsünden taşınması. Niçin: ikisi ayrı yoldan aynı kurala varır;
+  // kart bırakılan yerin bir yanına düşmemelidir. Nasıl: bir kart öteki kartın üst kenarına
+  // bırakılır, biri menüden taşınır.
+  // What: a card is moved by dragging and from its menu. Why: the two reach the same rule in
+  // separate ways, and a card must not land one place off. How: a card is dropped on the upper edge
+  // of another one, and one is moved from its menu.
   test("kart fareyle ve menüsüyle taşınır", async ({ page }) => {
     await at(page, "work");
     const card = (id) => page.locator(`[data-card=${id}]`);
@@ -38,6 +50,11 @@ test.describe("işler", () => {
     await expect(column(page, "Yapılacak")).toHaveText(["Eğitimi hazırla", "Sözleşmeyi gözden geçir", "Fiyat listesini yenile"]);
   });
 
+  // Neyi: Arapçada sağ okun önceki sütuna gitmesi. Niçin: sütunlar sağdan başlar; ok ekrandaki yönü
+  // izlemelidir. Nasıl: ikinci sütundaki karttan sağ okla gidilir.
+  // What: in Arabic the right arrow goes to the previous column. Why: the columns start from the
+  // right and the arrow must follow the direction on the screen. How: the right arrow is pressed on
+  // a card of the second column.
   test("sağdan sola dilde sağ ok önceki sütuna gider", async ({ page }) => {
     await at(page, "work", "lang=ar");
     await page.locator("[data-card=server] .tv-task-title").focus();
@@ -45,6 +62,12 @@ test.describe("işler", () => {
     await expect(focused(page)).toHaveText("إرسال العرض");
   });
 
+  // Neyi: olay takviminin klavyeyle gezilmesi. Niçin: güne sığmayan olaylar yalnız sayıyla yazılır;
+  // hepsine açılan listeden ulaşılır. Nasıl: ay sınırı oklarla geçilir, bugüne dönülür ve günün
+  // listesi açılır.
+  // What: the event calendar is walked by keyboard. Why: events that do not fit in a day are
+  // written only as a number, and the list that opens is the way to all of them. How: the end of
+  // the month is crossed with the arrows, today is found again and the list of the day is opened.
   test("takvim klavyeyle gezilir, gün bütün olaylarını açar", async ({ page }) => {
     await at(page, "work");
     await tab(page, "Takvim");
@@ -69,6 +92,13 @@ test.describe("işler", () => {
     await expect(today).toBeFocused();
   });
 
+  // Neyi: günler süren olayın tek çizgi olması. Niçin: her güne ayrı yazılırsa ayrı olaylar
+  // sanılır; hafta sonunda ise çizgi bölünmelidir. Nasıl: çizginin iki ucu günlerin yeriyle
+  // karşılaştırılır, haftayı aşan olayın parçaları sayılır.
+  // What: an event of several days is one line. Why: written on every day it would look like
+  // separate events, but at the end of a week the line must be split. How: both ends of the line
+  // are compared with the places of the days, and the parts of an event longer than a week are
+  // counted.
   test("birkaç gün süren olay günlerinin üstünde tek çizgidir", async ({ page }) => {
     await at(page, "work");
     await tab(page, "Takvim");
@@ -81,6 +111,13 @@ test.describe("işler", () => {
     await expect(page.locator(".tv-strip", { hasText: "Fuar" })).toHaveCount(2);
   });
 
+  // Neyi: panonun kişiye ve yazıya göre süzülmesi. Niçin: süzülmüş panoda taşınan kart, görünmeyen
+  // kartların sırasını bozmamalıdır. Nasıl: bir kişi seçilir, kart taşınır, süzme kaldırılıp sıra
+  // okunur; sonra aranır ve listeye geçilir.
+  // What: the board is filtered by person and by text. Why: a card moved on a filtered board must
+  // not break the order of the cards that are not seen. How: a person is chosen and a card is
+  // moved, the filter is taken away and the order is read; then a search is made and the list is
+  // opened.
   test("pano kişi resmiyle ve aramayla süzülür, taşınan kart gizlilerin sırasını bozmaz", async ({ page }) => {
     await at(page, "work");
     const omar = page.getByRole("group", { name: "Sorumluya göre süz" }).getByRole("button", { name: "Omar Salim" });
@@ -102,6 +139,10 @@ test.describe("işler", () => {
     await expect(page.locator("tbody tr")).toHaveCount(1);
   });
 
+  // Neyi: işin eklenmesi, yorum yazılması ve silinmesi. Niçin: üçü aynı kaydı ayrı pencerelerden
+  // değiştirir. Nasıl: yeni iş eklenir, açılıp yorum yazılır ve onaylanarak silinir.
+  // What: a job is added, commented on and deleted. Why: the three change the same record from
+  // separate windows. How: a new job is added, opened for a comment and deleted after the question.
   test("iş eklenir, düzenlenir ve silinir", async ({ page }) => {
     await at(page, "work");
     await page.getByRole("button", { name: "İş ekle" }).last().click();
@@ -119,6 +160,12 @@ test.describe("işler", () => {
     await expect(own).toHaveCount(0);
   });
 
+  // Neyi: eski kayıtların düğmeyle gelmesi ve akışın süzülmesi. Niçin: gelecek kayıt kalmayınca
+  // duran düğme kullanıcıyı boşuna bastırır. Nasıl: düğmeye basılır, sayı arttıktan sonra düğmenin
+  // kalktığına bakılır ve yorumlar seçilir.
+  // What: older records come with a button and the stream is filtered. Why: a button that stays
+  // when nothing is left makes the user press for nothing. How: the button is pressed, it must go
+  // once the count grows, and the comments are chosen.
   test("akış türe göre süzülür, eski kayıtlar düğmeyle gelir", async ({ page }) => {
     await at(page, "work");
     await tab(page, "Akış");
@@ -132,6 +179,12 @@ test.describe("işler", () => {
     await expect(records.locator("blockquote")).toHaveCount(await records.count());
   });
 
+  // Neyi: akışın günlere bölünmesi. Niçin: yakın günler sözle, eskiler tarihle yazılmazsa kullanıcı
+  // neyin ne zaman olduğunu hesaplamak zorunda kalır. Nasıl: başlıklar eski kayıtlar gelmeden önce
+  // ve sonra, saatler de sırayla okunur.
+  // What: the stream is split into days. Why: without words for near days and dates for old ones
+  // the user would have to work out when things happened. How: the headings are read before and
+  // after the older records come, and the times are read in order.
   test("akış günlere bölünür, yeni üsttedir", async ({ page }) => {
     await at(page, "work");
     await tab(page, "Akış");
@@ -221,6 +274,12 @@ test.describe("onay akışı", () => {
   });
 });
 
+// Neyi: profildeki takip, beğeni, yorum ve gönderi. Niçin: düğmenin yazısı değişince odak ve sayı
+// da doğru kalmalıdır. Nasıl: her biri klavyeyle yapılır; düğmenin yeni adı, sayısı ve odağı
+// okunur.
+// What: following, liking, commenting and posting on a profile. Why: when the text of a button
+// changes, its focus and its number must stay right. How: each is done by keyboard and the new
+// name, number and focus of the button are read.
 test("profilde takip, beğeni, yorum ve gönderi çalışır", async ({ page }) => {
   await at(page, "profile");
   const main = page.getByRole("main");
@@ -239,6 +298,12 @@ test("profilde takip, beğeni, yorum ve gönderi çalışır", async ({ page }) 
   await expect(main.getByRole("article").first()).toContainText("Yeni yıl kutlu olsun.");
 });
 
+// Neyi: adayın durumunun değişmesi ve geri alınması. Niçin: satır listeden kalkınca yanlış basan
+// kullanıcının tek yolu bildirimdir. Nasıl: aday müşteri yapılır, sayaca bakılır ve bildirimden
+// geri alınır.
+// What: the state of a lead changes and is undone. Why: once the row leaves the list, the notice is
+// the only way back from a mistaken press. How: a lead is made a customer, the counter is read and
+// the notice is used to undo.
 test("adayın durumu değişir ve bildirimden geri alınır", async ({ page }) => {
   await at(page, "leads");
   const row = page.getByRole("row", { name: /Bora Tunç/ });
@@ -249,6 +314,12 @@ test("adayın durumu değişir ve bildirimden geri alınır", async ({ page }) =
   await expect(row).toHaveCount(1);
 });
 
+// Neyi: panoda taşınan fırsatın öteki sekmelerde de değişmesi. Niçin: her sekme kendi verisini
+// tutarsa toplamlar birbirini yalanlar. Nasıl: fırsat klavyeyle taşınır, listedeki durumu ve
+// özetteki tutar okunur.
+// What: a deal moved on the board changes on the other tabs too. Why: if every tab kept its own
+// data, the totals would contradict each other. How: a deal is moved by keyboard, and its state in
+// the list and the amount in the summary are read.
 test("taşınan fırsat listede ve özette de değişir", async ({ page }) => {
   await at(page, "deals");
   await page.getByRole("button", { name: "Yıllık bakım", exact: true }).focus();
@@ -262,6 +333,12 @@ test("taşınan fırsat listede ve özette de değişir", async ({ page }) => {
 test.describe("sohbet", () => {
   const row = (page, name) => page.locator(".tv-inbox-row", { hasText: name });
 
+  // Neyi: iletinin yazılması ve gönderilemezse yerinde kalması. Niçin: bağlantı koptu diye
+  // kullanıcının yazdığı kaybolmamalıdır. Nasıl: iki satırlı ileti yazılır, gönderilemediği
+  // görülür, yeniden denenir; boş ileti de sınanır.
+  // What: a message is written and stays when it cannot be sent. Why: what the user wrote must not
+  // be lost because the connection broke. How: a message of two lines is written, fails and is
+  // tried again; an empty message is tried too.
   test("gönderilemeyen ileti yerinde kalır ve yeniden denenir", async ({ page }) => {
     await at(page, "chat");
     await expect(page.getByText("Yazışmak için bir sohbet seçin.")).toBeVisible();
@@ -286,6 +363,12 @@ test.describe("sohbet", () => {
     await expect(page.getByRole("button", { name: "Gönder", exact: true })).toBeDisabled();
   });
 
+  // Neyi: yarım yazının sohbetine bağlı kalması ve listenin süzülmesi. Niçin: yazı başka sohbete
+  // taşınırsa yanlış kişiye gider. Nasıl: yazı yarım bırakılıp başka sohbete geçilir ve dönülür;
+  // sonra aranır ve okunmamışlar seçilir.
+  // What: unfinished text stays with its chat and the list is filtered. Why: if the text moved to
+  // another chat, it would go to the wrong person. How: a text is left unfinished, another chat is
+  // opened and left; then a search is made and the unread ones are chosen.
   test("yarım kalan yazı durur, liste aranır ve daraltılır", async ({ page }) => {
     await at(page, "chat");
     await row(page, "Deniz Kaya").click();
@@ -304,6 +387,11 @@ test.describe("sohbet", () => {
     await expect(page.locator(".tv-inbox-name")).toHaveText(["Grace Field", "Deniz Kaya"]);
   });
 
+  // Neyi: yeni ileti gelince yazışmanın kayması. Niçin: eskileri okuyan kullanıcı her iletide sona
+  // atılmamalıdır. Nasıl: sondayken ve yukarıdayken ileti gönderilir, kayma yeri okunur.
+  // What: how the talk scrolls when a message comes. Why: a user reading older messages must not be
+  // thrown to the end by every new one. How: messages are sent while at the end and while at the
+  // top, and the scroll place is read.
   test("en sondayken yeni ileti görünür, yukarıdayken okunan yer değişmez", async ({ page }) => {
     await at(page, "chat");
     await row(page, "Grace Field").click();
@@ -328,6 +416,12 @@ test.describe("sohbet", () => {
 test.describe("e-posta", () => {
   const subjects = (page) => page.locator(".tv-inbox-subject");
 
+  // Neyi: e-postanın okunması, yıldızlanması ve iki adımda silinmesi. Niçin: ilk silme geri
+  // alınabilir, ikincisi alınamaz; yalnız ikincisi sormalıdır. Nasıl: e-posta açılır, sayaca
+  // bakılır, silinir ve silinenlerden onaylanarak kaldırılır.
+  // What: an email is read, starred and deleted in two steps. Why: the first delete can be taken
+  // back and the second cannot, so only the second must ask. How: an email is opened, the counter
+  // is read, it is deleted and then removed from the deleted ones after the question.
   test("açılan okunur, silinen silinenlere gider ve oradan kalkar", async ({ page }) => {
     await at(page, "mail");
     await expect(page.locator(".tv-mail-tools")).toContainText("Gelen (1)");
@@ -349,6 +443,12 @@ test.describe("e-posta", () => {
     await expect(page.getByText("İleti yok")).toBeVisible();
   });
 
+  // Neyi: dar ekranda e-postanın listenin yerinde açılması. Niçin: geri dönünce odak listede
+  // kalmazsa kullanıcı nerede olduğunu yeniden arar. Nasıl: telefon genişliğinde e-posta açılır,
+  // geri dönülür ve odağa bakılır.
+  // What: on a narrow screen an email opens in place of the list. Why: if the focus did not return
+  // to the list, the user would have to find the place again. How: at phone width an email is
+  // opened, the user goes back and the focus is looked at.
   test("dar ekranda ileti listenin yerinde açılır, ok geri döner", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await at(page, "mail");
@@ -363,6 +463,12 @@ test.describe("e-posta", () => {
 test.describe("notlar", () => {
   const titles = (page) => page.locator(".tv-memo h4");
 
+  // Neyi: notun bütün işleri. Niçin: yapılacaklar düzenlenirken işaretler silinirse kullanıcı neyi
+  // bitirdiğini unutur. Nasıl: not eklenir, bir satırı işaretlenip listesi değiştirilir,
+  // sabitlenir, arşivlenir ve onaylanarak silinir.
+  // What: everything done with a note. Why: if the marks were lost while the list is edited, the
+  // user would forget what is finished. How: a note is added, one line is marked and the list is
+  // changed, and the note is pinned, archived and deleted after the question.
   test("not eklenir, işaretlenir, sabitlenir ve arşivlenir", async ({ page }) => {
     await at(page, "notes");
     await expect(titles(page)).toHaveText(["Bu hafta", "Sunucuyu taşı", "Haftalık toplantı"]);
@@ -399,6 +505,12 @@ test.describe("notlar", () => {
     await expect(titles(page)).toHaveText(["Fuar"]);
   });
 
+  // Neyi: notların aranması ve etikete göre süzülmesi. Niçin: boş kalan ekran nedenini söylemezse
+  // notlar silinmiş sanılır. Nasıl: etiket seçilir, büyük harfle aranır, sonra sonuçsuz bir söz
+  // yazılır.
+  // What: notes are searched and filtered by label. Why: if an empty screen did not say why, the
+  // notes would be thought deleted. How: a label is chosen, a search in capitals is made, then a
+  // word without results is written.
   test("notlar aranır ve etikete daraltılır", async ({ page }) => {
     await at(page, "notes");
     const labels = page.getByLabel("Etiketler");
@@ -414,6 +526,12 @@ test.describe("notlar", () => {
 });
 
 for (const lang of ["tr", "ar"]) {
+  // Neyi: kayan kartların iki yönde gezilmesi. Niçin: sağdan sola dilde kaydırma eksiye gider;
+  // hesap yanlışsa düğmeler ters çalışır. Nasıl: sonraki, nokta ve önceki düğmelerine basılır,
+  // görünen kart ve uçta kapanan düğme okunur.
+  // What: sliding cards are walked in both directions. Why: in a right to left language the scroll
+  // goes negative, and with a wrong sum the buttons work backwards. How: the next button, a dot and
+  // the previous button are pressed; the card seen and the button closed at the end are read.
   test(`kayan kartlar düğmeyle ve noktayla gezilir, sonda durur: ${lang}`, async ({ page }) => {
     await at(page, "parts", `lang=${lang}`);
     await page.locator("#parts-3").click();

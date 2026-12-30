@@ -32,6 +32,13 @@ const fillPerson = async (page) => {
 };
 
 test.describe("form", () => {
+  // Neyi: hatanın kutudan çıkınca görünmesi ve gönderince ilk hatalıya gidilmesi. Niçin: uzun
+  // formda kullanıcı eksiği kendisi aramamalıdır; ekran okuyucu da nedeni okumalıdır. Nasıl: yarım
+  // e-posta yazılır, düzeltilir, sonra boş alanla ilerlenir.
+  // What: an error shows on leaving the box, and submitting goes to the first wrong one. Why: in a
+  // long form the user must not search for what is missing, and a screen reader must read the
+  // reason. How: half an email address is written and corrected, then the step is left with an
+  // empty field.
   test("hata alandan çıkınca görünür, düzelince kalkar, gönderme ilk hatalıya gider", async ({ page }) => {
     await open(page, "/hydrate/?page=form&lang=tr");
     await type(page, "email", "ada@");
@@ -49,6 +56,12 @@ test.describe("form", () => {
     await expect(box(page, "days")).toBeHidden();
   });
 
+  // Neyi: yazarken yazımın düzeltilmesi ve imlecin yerinde kalması. Niçin: ortadaki rakamı düzelten
+  // kullanıcının imleci sona atlarsa numara bozulur. Nasıl: telefonun ortasından bir rakam
+  // değiştirilir, sonra dil değiştirilip tarihe bakılır.
+  // What: text is corrected while typing and the caret stays in place. Why: if the caret jumped to
+  // the end while a middle digit is corrected, the number would be spoiled. How: a digit in the
+  // middle of a phone number is changed, then the language is changed and the date is read.
   test("yazarken düzeltilir, imleç yerinde kalır, dil değişince yazım çevrilir", async ({ page }) => {
     await open(page, "/hydrate/?page=form&lang=tr");
     await type(page, "phone", "03125000000");
@@ -66,6 +79,12 @@ test.describe("form", () => {
     await expect(box(page, "birthday")).toHaveValue("12/25/1990");
   });
 
+  // Neyi: takvimin klavyeyle kullanılması. Niçin: kapanınca odak kutuya dönmezse klavye kullanan
+  // formdaki yerini kaybeder. Nasıl: gün ve ay ileri gidilir, gün seçilir; sonra takvim Esc ile
+  // kapatılır.
+  // What: the calendar is used by keyboard. Why: if the focus did not return to the box, a keyboard
+  // user would lose the place in the form. How: a day and a month are walked forward and a day is
+  // chosen; then the calendar is closed with Escape.
   test("takvim klavyeyle gezilir, gün kutuya yazılır ve odak kutuya döner", async ({ page }) => {
     await open(page, "/hydrate/?page=form&lang=tr");
     await type(page, "birthday", "25121990");
@@ -86,6 +105,12 @@ test.describe("form", () => {
     await expect(opener).toBeFocused();
   });
 
+  // Neyi: yazdıkça daralan liste. Niçin: Türkçede “IS” hem Isparta'yı hem İstanbul'u bulmalıdır;
+  // vazgeçilen arama da eski seçimi silmemelidir. Nasıl: aranır, okla seçilir, sonra sonuçsuz arama
+  // Esc ile bırakılır.
+  // What: a list that narrows while typing. Why: “IS” must find cities that start with either kind
+  // of capital I, and a search that is given up must not clear the old choice. How: a search is
+  // made and a row is chosen by arrow, then a search without results is left with Escape.
   test("aranan liste daralır, seçer ve kapanır", async ({ page }) => {
     await open(page, "/hydrate/?page=form&lang=tr");
     const city = box(page, "city");
@@ -104,6 +129,12 @@ test.describe("form", () => {
     await expect(city).toHaveValue("İstanbul");
   });
 
+  // Neyi: etiketin dolu kutuda yukarı çıkması ve hatanın alttaki alanı kaydırmaması. Niçin: alan
+  // kayarsa kullanıcı basmak üzere olduğu yeri ıskalar. Nasıl: hata çıkmadan önce ve sonra yerler
+  // ölçülür.
+  // What: the label moves up in a filled box and an error does not move the field below. Why: if a
+  // field moved, the user would miss the place about to be pressed. How: places are measured before
+  // and after an error appears.
   test("etiket kutu boşken içindedir, dolunca yukarı çıkar; hata satırı alttakini kaydırmaz", async ({ page }) => {
     await open(page, "/hydrate/?page=form&lang=tr");
     const label = page.locator("#job-email-label");
@@ -122,6 +153,12 @@ test.describe("form", () => {
     expect(await place(box(page, "password"))).toBeCloseTo(below, 0);
   });
 
+  // Neyi: takvim ile saat listesinin birlikte açılması. Niçin: pencereden taşan liste seçilemez;
+  // gün değişince de yazılmış saat kaybolmamalıdır. Nasıl: açılan yer ölçülür, gün ve saat seçilir,
+  // sonra temizlenir.
+  // What: the calendar and the list of times open together. Why: a list that leaves the window
+  // cannot be used, and a time already written must stay when the day changes. How: the opened part
+  // is measured, a day and a time are chosen, then both are cleared.
   test("saat listesi ve takvim birlikte açılır, sayfanın dışına taşmaz", async ({ page }) => {
     await open(page, "/hydrate/?page=form&lang=tr");
     await fillPerson(page);
@@ -149,6 +186,12 @@ test.describe("form", () => {
     await expect(moment).toHaveValue("");
   });
 
+  // Neyi: seçilenlerin iki liste arasında taşınması. Niçin: aynı işi klavye, çift tıklama ve
+  // sürükleme ayrı kodlarla yapar; biri bozulunca ötekiler çalışmayı sürdürür. Nasıl: her yolla bir
+  // takım taşınır, sıra değiştirilir ve aranır.
+  // What: items are moved between two lists. Why: the keyboard, a double click and dragging do the
+  // same work in separate code, and one can break while the others go on. How: a team is moved in
+  // each way, the order is changed and a search is made.
   test("iki liste arasında klavye, çift tıklama ve sürüklemeyle taşınır, sırası değişir", async ({ page }) => {
     await open(page, "/hydrate/?page=form&lang=tr");
     await fillPerson(page);
@@ -171,6 +214,12 @@ test.describe("form", () => {
     await expect(to.getByRole("option")).toHaveText(["Yazılım"]);
   });
 
+  // Neyi: birkaç seçim yapılan liste. Niçin: her seçimde kapanan liste yeniden açtırır;
+  // temizleyince kaybolan odak da kullanıcıyı başa atar. Nasıl: hepsi seçilir, liste kapatılır ve
+  // seçilenler temizlenir.
+  // What: a list that takes several choices. Why: a list that closed at every choice would have to
+  // be opened again, and a focus lost on clearing would send the user back to the top. How: all are
+  // chosen, the list is closed and the choices are cleared.
   test("birkaç seçimde liste açık kalır, seçilenler kutunun altında durur ve temizlenir", async ({ page }) => {
     await open(page, "/hydrate/?page=form&lang=tr");
     await fillPerson(page);
@@ -185,6 +234,12 @@ test.describe("form", () => {
     await expect(box(page, "languages")).toBeFocused();
   });
 
+  // Neyi: formun baştan sona doldurulması. Niçin: parçalar tek tek çalışırken adımlar arasında
+  // değer kaybolabilir; parola da özete yazılmamalıdır. Nasıl: üç adım doldurulur, gönderilir ve
+  // özetin satırları okunur.
+  // What: the form is filled from start to end. Why: parts may work alone while a value is lost
+  // between steps, and the password must not be written in the summary. How: three steps are filled
+  // and sent and the rows of the summary are read.
   test("üç adım gezilir, gönderilir, özet görünür", async ({ page }) => {
     await open(page, "/hydrate/?page=form&lang=tr");
     await fillPerson(page);
@@ -219,6 +274,12 @@ test.describe("form", () => {
     expect(JSON.stringify(rows)).not.toContain("gizli");
   });
 
+  // Neyi: dosya alanı. Niçin: alınmayan dosyanın nedeni yazmazsa kullanıcı yüklendiğini sanır.
+  // Nasıl: uygun ve uygun olmayan dosya birlikte seçilir, yarıda kalan yeniden denenir, kaldırılır
+  // ve bir dosya sürüklenip bırakılır.
+  // What: the file field. Why: if the reason of a refused file were not written, the user would
+  // think it was uploaded. How: a right and a wrong file are chosen together, a failed one is tried
+  // again and removed, and a file is dropped.
   test("dosya seçilir, uygun olmayan açıklanır, yeniden denenir, kaldırılır", async ({ page }) => {
     await open(page, "/hydrate/?page=form&lang=tr");
     await fillPerson(page);
@@ -253,6 +314,11 @@ test.describe("geri bildirim", () => {
   };
   const shown = (page) => page.locator(".tv-notice");
 
+  // Neyi: silme onayı ve geri alma. Niçin: iş sürerken pencere kapanırsa kullanıcı sonucu göremez.
+  // Nasıl: önce Esc ile vazgeçilir, sonra silinirken Esc'ye basılır ve bildirimden geri alınır.
+  // What: the question before deleting, and undoing it. Why: if the window closed while the work
+  // goes on, the user would not see the result. How: it is first given up with Escape, then Escape
+  // is pressed while deleting, and the notice is used to undo.
   test("onay sorulur, iş sürerken kapanmaz, sonucu geri alınabilir", async ({ page }) => {
     await show(page);
     const window = page.getByRole("dialog", { name: "Ada Brook silinsin mi?" });
@@ -269,6 +335,12 @@ test.describe("geri bildirim", () => {
     await expect(shown(page)).toHaveText(/Başarılı: Ada Brook geri getirildi/);
   });
 
+  // Neyi: pencerenin odağı alması ve geri vermesi. Niçin: odak arkada kalırsa klavye kullanan
+  // görmediği düğmelere basar. Nasıl: pencere klavyeyle açılır ve kapatılır, iki uçta odağa
+  // bakılır.
+  // What: a window takes the focus and gives it back. Why: if the focus stayed behind, a keyboard
+  // user would press buttons that are not seen. How: the window is opened and closed by keyboard
+  // and the focus is looked at on both ends.
   test("pencere odağı ilk alana koyar, içinde tutar ve kapanınca geri verir", async ({ page }) => {
     await show(page);
     const opener = feedback(page).getByRole("button", { name: "Kişiyi düzenle" });
@@ -281,6 +353,12 @@ test.describe("geri bildirim", () => {
     await expect(opener).toBeFocused();
   });
 
+  // Neyi: bildirimlerin süresi. Niçin: okunurken kaybolan bildirim okunmamış sayılır; hata ise
+  // kullanıcı kapatana kadar durmalıdır. Nasıl: fare bildirimin üstünde bekletilir, sonra çekilir
+  // ve kalanlara bakılır.
+  // What: how long notices stay. Why: a notice that goes away while being read is as good as
+  // unread, and an error must stay until the user closes it. How: the mouse waits over a notice,
+  // then leaves, and the remaining ones are looked at.
   test("bildirim süresi dolunca gider, üstündeyken bekler, hata kalır", async ({ page }) => {
     // Süre gerçekten beklenir: testin yapay saati, sayfanın kapatamayacağı kadar büyük süre
     // numaraları verir.
@@ -300,6 +378,11 @@ test.describe("geri bildirim", () => {
     await expect(shown(page)).toHaveCount(0);
   });
 
+  // Neyi: sayı rozeti. Niçin: ekran okuyucu yalnız “3” derse neyin sayıldığı anlaşılmaz. Nasıl:
+  // sayı üçken, sıfırken ve yüzü geçince rozete ve okunan cümleye bakılır.
+  // What: the count badge. Why: if a screen reader said only “3”, nobody would know what is
+  // counted. How: the badge and the sentence that is read are looked at for three, for zero and for
+  // more than a hundred.
   test("sayı sıfırken görünmez, çoksa kısalır, tam adı okunur", async ({ page }) => {
     await show(page);
     const count = page.locator(".tv-count-badge");
@@ -312,6 +395,10 @@ test.describe("geri bildirim", () => {
   });
 });
 
+// Neyi: program dosyasının bir kez indirilmesi. Niçin: önden indirme yanlış yazılırsa büyük dosya
+// iki kez iner ve sayfa geç açılır. Nasıl: sayfanın istekleri sayılır.
+// What: the program file is downloaded once. Why: if the early download is written wrongly, the
+// large file comes twice and the page opens late. How: the requests of the page are counted.
 test("program dosyası bir kez indirilir", async ({ page }) => {
   const asked = [];
   page.on("request", (one) => one.url().endsWith(".wasm") && asked.push(one.url()));
@@ -344,6 +431,11 @@ for (const name of PAGES) test(`iki yolda aynı sayfa çıkar: ${name}`, async (
 });
 
 for (const [theme, font] of [["turevia", "Turevia Sans"], ["autumn", "Turevia Serif"]]) {
+  // Neyi: temanın kendi yazı tipiyle çizilmesi. Niçin: yazı tipi bulunmazsa tarayıcı başka biriyle
+  // çizer ve kimse fark etmez. Nasıl: istenen ile gerçekten yüklenen yazı tipi karşılaştırılır.
+  // What: a theme is drawn with its own font. Why: if the font is not found, the browser draws with
+  // another one and nobody notices. How: the font that is asked for and the one really loaded are
+  // compared.
   test(`${theme} teması ${font} ile çizilir`, async ({ page }) => {
     await open(page, `/hydrate/?page=parts&lang=tr&theme=${theme}`);
     const [asked, loaded] = await root(page).evaluate(async (one) => {
@@ -357,6 +449,11 @@ for (const [theme, font] of [["turevia", "Turevia Sans"], ["autumn", "Turevia Se
 
 test.describe("betik kapalıyken", () => {
   test.use({ javaScriptEnabled: false });
+  // Neyi: betik çalışmadan da dilin ve koyu görünümün yerinde olması. Niçin: sonradan gelirse sayfa
+  // açılırken bir an beyaz parlar. Nasıl: sayfa betiksiz açılır; yönü, zemini ve yazısı okunur.
+  // What: the language and the dark look are in place even without a script. Why: if they came
+  // later, the page would flash white while opening. How: the page is opened without scripts and
+  // its direction, ground and text are read.
   test("sayfa seçilen dilde ve koyu görünür", async ({ page }) => {
     await page.goto("/hydrate/?page=parts&lang=ar&theme=spring&look=dark");
     await expect(root(page)).toHaveCSS("direction", "rtl");
@@ -365,6 +462,12 @@ test.describe("betik kapalıyken", () => {
   });
 });
 
+// Neyi: düğmenin klavyeyle çalışması ve beklerken odağı tutması. Niçin: tarayıcı kapalı düğmeden
+// odağı alır; bekleyen düğme bu yüzden başka yolla kapatılır. Nasıl: basışlar beklemeden önce ve
+// beklerken sayılır, odak çizgisine bakılır.
+// What: a button works by keyboard and keeps the focus while waiting. Why: the browser takes the
+// focus from a disabled button, so a waiting one is closed in another way. How: presses are counted
+// before and during the wait and the focus line is looked at.
 test("düğme klavyeyle bir kez çalışır, beklerken odağı bırakmaz", async ({ page }) => {
   await open(page, "/hydrate/?page=parts&lang=tr");
   const button = page.locator(".tv-primary").first();
@@ -386,6 +489,12 @@ test("düğme klavyeyle bir kez çalışır, beklerken odağı bırakmaz", async
   await expect(button).toHaveAccessibleName("Kaydet");
 });
 
+// Neyi: tek seçimli düğmelerin oklarla gezilmesi. Niçin: Arapçada tarayıcı okları kendisi çevirmez;
+// çevrilmezse seçim ters yöne gider. Nasıl: tema, dil ve form seçenekleri iki yönde oklarla
+// gezilir.
+// What: single choice buttons are walked with the arrows. Why: in Arabic the browser does not turn
+// the arrows by itself, and without turning the choice goes the wrong way. How: themes, languages
+// and form choices are walked with the arrows in both directions.
 test("ok tuşları seçer, sağdan sola dilde yer değiştirir", async ({ page }) => {
   const chosen = page.locator("input[name=theme]:checked");
   const label = page.locator(".tv-segment", { has: chosen });
@@ -424,6 +533,12 @@ for (const [locale, used] of [["tr-TR", "tr"], ["ar-EG", "ar"], ["de-DE", "en"]]
     // The WebKit of the tests adds the computer's language to the language header, so the
     // requested language is sent separately.
     test.use({ locale, extraHTTPHeaders: { "test-language": locale } });
+    // Neyi: sayfanın tarayıcının dilinde açılması. Niçin: dili sunucu ve tarayıcı ayrı ayrı seçer;
+    // ikisi ayrılırsa yazılar açılırken değişir. Nasıl: aynı tarayıcı diliyle iki açılış biçimi
+    // denenir.
+    // What: the page opens in the language of the browser. Why: the server and the browser choose
+    // the language separately, and if they differ the texts change while opening. How: both ways of
+    // opening are tried with the same browser language.
     test(`sayfa ${used} dilinde açılır`, async ({ page }) => {
       for (const way of ["csr", "hydrate"]) {
         await open(page, `/${way}/`);
@@ -433,6 +548,11 @@ for (const [locale, used] of [["tr-TR", "tr"], ["ar-EG", "ar"], ["de-DE", "en"]]
   });
 }
 
+// Neyi: dil değişince odağın yerinde kalması. Niçin: sayfa baştan çizilirse klavye kullanan her
+// denemede başa döner. Nasıl: dil okla değiştirilir, başlık, odak ve adres okunur.
+// What: the focus stays when the language changes. Why: if the page were drawn from scratch, a
+// keyboard user would go back to the top at every try. How: the language is changed by arrow and
+// the heading, the focus and the address are read.
 test("dil değişince odak yerinde kalır", async ({ page }) => {
   await open(page, "/hydrate/?page=settings&lang=tr");
   await page.locator("input[name=language]:checked").focus();
@@ -445,6 +565,12 @@ test("dil değişince odak yerinde kalır", async ({ page }) => {
 test.describe("dar ekranda", () => {
   test.use({ viewport: { width: 360, height: 700 } });
 
+  // Neyi: ipucunun açılması, kapanması ve yeri. Niçin: dar ekranda taşan ipucu okunmaz; kapanmayan
+  // ipucu da alttakini örter. Nasıl: ipucu odakla ve fareyle açılır, yeri ölçülür, Esc ile ve
+  // basınca kapanır.
+  // What: a tooltip opens, closes and finds its place. Why: on a narrow screen one that goes
+  // outside cannot be read, and one that does not close covers what is below. How: it is opened by
+  // focus and by mouse, measured, and closed by Escape and by a press.
   test("ipucu odakla açılır, Esc ile kapanır, pencereden taşmaz", async ({ page }) => {
     await open(page, "/hydrate/?page=parts&lang=tr");
     const tip = page.locator(".tv-tooltip:popover-open");
@@ -466,6 +592,12 @@ test.describe("dar ekranda", () => {
   });
 
   for (const [lang, name] of ["tr", "ar"].flatMap((lang) => PAGES.map((name) => [lang, name]))) {
+    // Neyi: iki kat büyük yazıda sayfanın yana kaymaması. Niçin: az gören kullanıcı yazıyı
+    // büyütünce her satır için sağa sola kaymak zorunda kalmamalıdır. Nasıl: bütün sayfalar ve
+    // sekmeler dar ekranda ölçülür, yazısı kesilen parçalar adıyla bildirilir.
+    // What: the page does not scroll sideways with text twice as large. Why: a user with low vision
+    // who enlarges the text must not move left and right for every line. How: every page and tab is
+    // measured on a narrow screen and parts whose text is cut are named.
     test(`iki kat yazıda sayfa yana kaymaz: ${name} ${lang}`, async ({ page }) => {
       await open(page, `/hydrate/?page=${name}&lang=${lang}&theme=autumn`);
       // Sayfanın her sekmesine ayrı bakılır.
@@ -502,6 +634,12 @@ test.describe("dokunmatik ekranda", () => {
   // The link inside a text, the skip link reached by keyboard and the sheet switch that is pressed
   // through its cell are not measured.
   for (const name of PAGES) {
+    // Neyi: basılan her parçanın parmağa yetecek boyda olması. Niçin: küçük düğmede kullanıcı
+    // yanındakine basar. Nasıl: bütün sayfalardaki görünen düğme ve kutular ölçülür, küçük olanlar
+    // adıyla bildirilir.
+    // What: every part that is pressed is large enough for a finger. Why: with a small button the
+    // user presses the one next to it. How: the visible buttons and boxes of every page are
+    // measured and the small ones are named.
     test(`dokunma alanı 48 birim yüksektir: ${name}`, async ({ page }) => {
       await open(page, `/hydrate/?page=${name}&lang=tr`);
       const count = await page.locator(`[role=tab][id^="${name}-"]`).count();
@@ -519,6 +657,10 @@ test.describe("dokunmatik ekranda", () => {
     });
   }
 
+  // Neyi: hareket azaltılınca bekleme simgesinin durması. Niçin: dönen simge bazı kullanıcıların
+  // başını döndürür. Nasıl: sistem ayarı açılmış sayılıp bekleyen düğmenin hareketi okunur.
+  // What: the waiting icon stands still when motion is reduced. Why: a turning icon makes some
+  // users dizzy. How: the system setting is taken as on and the motion of a waiting button is read.
   test("azaltılmış harekette simge dönmez", async ({ page }) => {
     await open(page, "/hydrate/?page=parts&lang=tr");
     await page.locator("main .tv-only-icon").first().dispatchEvent("click");

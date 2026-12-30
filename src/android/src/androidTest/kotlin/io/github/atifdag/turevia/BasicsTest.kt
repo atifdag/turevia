@@ -71,6 +71,14 @@ class BasicsTest {
     private fun show(language: String = "tr", content: @Composable () -> Unit) =
         screen.setContent { Turevia(language = chooseLanguage(language), content = content) }
 
+    /**
+     * Neyi: bekleyen düğmenin basışı almaması ama odağı bırakmaması. Niçin: iş iki kez başlamamalı,
+     * klavye kullanan da yerini kaybetmemelidir. Nasıl: beklemezken, beklerken ve bekleme bitince
+     * klavyeyle ve dokunarak basılır.
+     * What: a waiting button takes no press but keeps the focus. Why: the work must not start twice
+     * and a keyboard user must not lose the place. How: it is pressed by keyboard and by touch
+     * before, during and after the wait.
+     */
     @Test
     fun aWaitingButtonIgnoresPressesAndKeepsTheFocus() {
         var busy by mutableStateOf(false)
@@ -96,6 +104,15 @@ class BasicsTest {
         assertEquals(3, presses)
     }
 
+    /**
+     * Neyi: Tab tuşunun kapalı düğmeyi atlaması, simgeli düğmenin adı ve boyu. Niçin: adsız düğme
+     * ekran okuyucuda anlaşılmaz, küçük düğmeye parmakla basılamaz. Nasıl: üç düğmeli satırda Tab'a
+     * basılır, odaktaki düğmenin adı ve ölçüsü okunur.
+     * What: Tab skips a disabled button, and an icon button has a name and a size. Why: a button
+     * without a name means nothing to a screen reader and a small one cannot be pressed by finger.
+     * How: Tab is pressed in a row of three buttons and the name and size of the one in focus are
+     * read.
+     */
     @Test
     fun aDisabledButtonIsSkippedAndAnIconButtonHasAName() {
         show {
@@ -113,6 +130,14 @@ class BasicsTest {
             .assertContentDescriptionEquals("Ayrıntılar, Son değişiklikler")
     }
 
+    /**
+     * Neyi: okların seçimi değiştirmesi ve sağdan sola dilde yer değiştirmesi. Niçin: Arapçada
+     * sonraki seçenek soldadır; ok ters yöne giderse kullanıcı şaşırır. Nasıl: aynı liste iki dilde
+     * oklarla gezilir, sonra dokunularak seçilir.
+     * What: the arrows choose and swap sides in right to left languages. Why: in Arabic the next
+     * option is on the left; an arrow that goes the other way confuses the user. How: the same list
+     * is walked with the arrows in two languages, then an option is chosen by touch.
+     */
     @Test
     fun arrowsChooseAndSwapSidesInRightToLeftLanguages() {
         var language by mutableStateOf("tr")
@@ -145,6 +170,14 @@ class BasicsTest {
         assertEquals(2, selected)
     }
 
+    /**
+     * Neyi: uygulama dil vermezse telefonun dilinin kullanılması. Niçin: hazır olmayan dilde ekran
+     * boş kalmamalı, Arapçada sağdan başlamalıdır. Nasıl: telefon önce Arapça, sonra Almanca
+     * yapılır; Almancada İngilizce beklenir.
+     * What: the language of the phone is used when the app gives none. Why: the screen must not
+     * stay empty in a language that is not ready, and must start from the right in Arabic. How: the
+     * phone is set to Arabic and then to German, where English is expected.
+     */
     @Test
     fun theLanguageOfThePhoneIsUsedUnlessTheAppChooses() {
         var phone by mutableStateOf("ar-EG,tr-TR")
@@ -168,6 +201,14 @@ class BasicsTest {
         screen.onNodeWithText("Save").assertIsDisplayed()
     }
 
+    /**
+     * Neyi: büyük yazıda düğmenin ve seçeneklerin alt satıra geçmesi. Niçin: kesilen yazı okunmaz,
+     * taşan seçeneğe basılamaz. Nasıl: yazı iki katına çıkarılıp dar bir yere çizilir, kenarlar
+     * ölçülür.
+     * What: a button and its options wrap with large text. Why: text that is cut cannot be read and
+     * an option that goes outside cannot be pressed. How: the text is doubled and drawn in a narrow
+     * place, and the edges are measured.
+     */
     @Test
     fun largeTextWrapsInsteadOfBeingCut() {
         screen.setContent {
@@ -192,6 +233,14 @@ class BasicsTest {
         assertTrue(last.top > screen.onNodeWithText("Sistem").getUnclippedBoundsInRoot().top)
     }
 
+    /**
+     * Neyi: ipucunun klavyeyle açılması ve Esc ile kapanması. Niçin: açık ipucu altındaki yazıyı
+     * örter; kullanıcı odağını yitirmeden onu kapatabilmelidir. Nasıl: Tab ile düğmeye gelinir,
+     * Esc'ye basılır, odağa bakılır.
+     * What: a tip opens with the keyboard and Escape closes it. Why: an open tip covers the text
+     * below, and the user must be able to close it without losing the focus. How: the button is
+     * reached with Tab, Escape is pressed and the focus is looked at.
+     */
     @Test
     fun aTipOpensWithTheKeyboardAndEscapeClosesIt() {
         show {
@@ -209,6 +258,14 @@ class BasicsTest {
         screen.onNodeWithContentDescription("Sil").assertIsFocused()
     }
 
+    /**
+     * Neyi: ipucunun farede beklemesi, basılı tutunca hemen çıkması. Niçin: fare geçerken ipuçları
+     * yanıp sönmemeli, basılı tutmak da işi başlatmamalıdır. Nasıl: saat elle ilerletilir, sonra
+     * düğme parmakla tutulur ve basış sayılır.
+     * What: a tip waits under the mouse and opens when held. Why: tips must not flash while the
+     * mouse passes, and holding must not start the work. How: the clock is moved by hand, then the
+     * button is held by finger and the presses are counted.
+     */
     @Test
     fun aTipWaitsUnderTheMouseAndOpensWhenHeld() {
         var presses = 0
@@ -232,6 +289,14 @@ class BasicsTest {
         assertEquals("basılı tutmak düğmeye basmaz", 0, presses)
     }
 
+    /**
+     * Neyi: kayan alanın adının olması ve oklarla kayması. Niçin: içinde düğme olmayan uzun yazıya
+     * klavyeyle başka türlü ulaşılamaz. Nasıl: Tab ile alana gelinir, aşağı oka basılır ve kaydığı
+     * yer okunur.
+     * What: a scroll area has a name and follows the arrows. Why: long text without a button in it
+     * cannot be reached by keyboard in any other way. How: the area is reached with Tab, the down
+     * arrow is pressed and its place is read.
+     */
     @Test
     fun aScrollAreaHasANameAndFollowsTheArrows() {
         show {
@@ -246,6 +311,14 @@ class BasicsTest {
         assertTrue(place!!.value() > 0f)
     }
 
+    /**
+     * Neyi: bütün temaların açık ve koyu çizilmesi. Niçin: pakete girmeyen bir yazı tipi uygulamayı
+     * ancak o tema seçilince durdurur. Nasıl: temalar ve görünümler sırayla seçilir, düğmelerin
+     * çizildiğine bakılır.
+     * What: every theme is drawn light and dark. Why: a font missing from the package would stop
+     * the app only when that theme is chosen. How: the themes and looks are chosen in turn and the
+     * buttons must be drawn.
+     */
     @Test
     fun everyThemeIsDrawnWithItsFont() {
         var theme by mutableStateOf(TureviaTheme.Turevia)

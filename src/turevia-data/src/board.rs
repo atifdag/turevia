@@ -515,6 +515,12 @@ mod tests {
         shown.map(|tile| (tile.id(), tile.x, tile.y)).collect()
     }
 
+    /// Neyi: taşınan kutunun ötekileri itmesi ve boşlukların kapanması. Niçin: kutular üst üste
+    /// binerse alttaki görünmez. Nasıl: üç kutu taşınır, gizlenir ve geri getirilir; her adımda
+    /// yerleri okunur.
+    /// What: a moved box pushes the others and gaps close. Why: if boxes overlapped, the one below
+    /// would not be seen. How: three boxes are moved, hidden and shown again, and their places are
+    /// read at every step.
     #[test]
     fn a_moved_box_pushes_the_others_and_gaps_close() {
         let mut board = board();
@@ -529,6 +535,12 @@ mod tests {
         assert_eq!(places(&board)[2], ("a", 6, 4));
     }
 
+    /// Neyi: kutunun menüyle taşınması ve boyutlanması. Niçin: sürükleyemeyen kullanıcının tek yolu
+    /// menüdür. Nasıl: her yön ve boy adımı denenir; yer yokken genişlememe ve en küçük boy da
+    /// sınanır.
+    /// What: a box is moved and resized from its menu. Why: the menu is the only way for a user who
+    /// cannot drag. How: every step of direction and size is tried, with no room to grow and down
+    /// to the smallest size.
     #[test]
     fn the_menu_moves_and_resizes() {
         let mut board = board();
@@ -550,6 +562,12 @@ mod tests {
         assert_eq!(board.tile("c").unwrap().size(), (12, 1));
     }
 
+    /// Neyi: çekilen kenarın gitmesi, karşı kenarın yerinde kalması. Niçin: soldan küçültülen kutu
+    /// sağa kayarsa kullanıcının elinden kaçar. Nasıl: her kenar içeri, dışarı ve sınırın ötesine
+    /// çekilir.
+    /// What: the pulled edge moves and the opposite one stays. Why: a box made smaller from the
+    /// left would slip away if it moved to the right. How: every edge is pulled inwards, outwards
+    /// and past the limits.
     #[test]
     fn a_pulled_edge_moves_and_the_opposite_one_stays() {
         let pull = |id: &str, edges: TileEdges, by| {
@@ -595,6 +613,12 @@ mod tests {
         assert_eq!(board().pulled("yok", start, (1.0, 1.0)), board());
     }
 
+    /// Neyi: dar ekranda komşu kutuların yer değiştirmesi. Niçin: tek sütunda satır ve sütunla
+    /// taşımanın karşılığı yoktur. Nasıl: ilk kutu sonrakiyle değiştirilir, sonra başta olan bir
+    /// daha yukarı istenir.
+    /// What: neighbor boxes swap on a narrow screen. Why: moving by rows and columns means nothing
+    /// in a single column. How: the first box is swapped with the next one, then the one at the top
+    /// is asked to go up again.
     #[test]
     fn neighbors_swap_on_a_narrow_screen() {
         let mut board = board();
@@ -604,6 +628,11 @@ mod tests {
         assert_eq!(places(&board)[0], ("b", 0, 0));
     }
 
+    /// Neyi: saklanan pano yerleşiminin geri okunması. Niçin: kullanıcı kurduğu panoyu sonraki
+    /// açılışta aynen bulmalıdır. Nasıl: değiştirilen yerleşim, sonuna bozuk parçalar eklenerek
+    /// yeni panoya verilir.
+    /// What: a stored board layout is read back. Why: the user must find the same board at the next
+    /// start. How: a changed layout, with broken parts added at its end, is given to a new board.
     #[test]
     fn the_layout_is_read_back() {
         let mut changed = board();

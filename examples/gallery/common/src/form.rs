@@ -222,6 +222,12 @@ fn written(name: &str, value: &Value, locale: &Locale) -> String {
 mod tests {
     use super::*;
 
+    /// Neyi: örnek formdaki her alanın etiketinin ve seçim alanlarının seçeneklerinin olması.
+    /// Niçin: dört uygulama aynı formu çizer; unutulan etiket hepsinde boş kalır. Nasıl: bütün
+    /// alanlar gezilir.
+    /// What: every field of the example form has a label and every choice has options. Why: four
+    /// applications draw the same form, and a forgotten label would be empty in all of them. How:
+    /// all the fields are walked.
     #[test]
     fn every_field_has_a_label_and_every_choice_has_options() {
         let locale = Locale::TURKISH;

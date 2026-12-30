@@ -118,6 +118,12 @@ mod tests {
         text.parse().unwrap()
     }
 
+    /// Neyi: takvimde tuşlarla gezilmesi ve izin verilen günlerin dışına çıkılmaması. Niçin: sınır
+    /// dışı gün seçilirse form ancak sonradan hata verir. Nasıl: günler, haftalar ve aylar iki
+    /// yönde gezilir; sınırda durduğuna bakılır.
+    /// What: keys walk the days and stay inside the limits. Why: if a day outside could be chosen,
+    /// the form would show an error only later. How: days, weeks and months are walked in both
+    /// directions and the walk must stop at the limits.
     #[test]
     fn keys_walk_the_days_and_stay_inside_the_limits() {
         let limits = (Some(day("2026-12-10")), Some(day("2027-02-05")));

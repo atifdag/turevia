@@ -60,6 +60,12 @@ pub(crate) fn quote(cell: &str) -> String {
 mod tests {
     use super::*;
 
+    /// Neyi: panoya yazılan hücrelerin aynen geri okunması. Niçin: hücredeki sekme veya tırnak
+    /// satırı kaydırır, değerler yanlış sütuna düşer. Nasıl: tırnaklı, sekmeli ve boş hücreler
+    /// yazılıp okunur; kapanmayan tırnak da denenir.
+    /// What: cells written to the clipboard are read back as they were. Why: a tab or a quote
+    /// inside a cell would shift the row and values would fall into wrong columns. How: cells with
+    /// quotes, tabs and nothing are written and read, and a quote that never closes is tried.
     #[test]
     fn quoted_cells_are_read_back() {
         let cells = ["çay", "\"ince\" belli", "iki\tsütun", ""];

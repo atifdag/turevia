@@ -341,6 +341,12 @@ mod tests {
         messages
     }
 
+    /// Neyi: ekranın yalnız ekran okuyucu dinlerken okunması. Niçin: her çizimde bütün ekranı
+    /// okumak okuyucu kullanmayanlar için boşuna iştir. Nasıl: ekran dinleyen yokken ve varken
+    /// çizilir, sonra okuyucudan bir basış istenir.
+    /// What: the screen is read only while a screen reader listens. Why: reading the whole screen
+    /// at every drawing is wasted work for those who use none. How: the screen is drawn without and
+    /// with a listener, then a press is asked for by the reader.
     #[test]
     fn the_screen_is_read_only_while_a_reader_listens() {
         let reader = Reader::default();

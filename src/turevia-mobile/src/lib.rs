@@ -196,6 +196,12 @@ pub fn texts<T: Texts>(language: &Language) -> HashMap<String, String> {
 mod tests {
     use super::*;
 
+    /// Neyi: telefonun dilinden yönün, sözlerin ve sayı yazımının seçilmesi. Niçin: Kotlin ve Swift
+    /// bunların hepsini tek yerden alır; biri yanlışsa bütün ekran bozulur. Nasıl: Arapça, Türkçe
+    /// ve hazır olmayan Almanca telefon dili verilir.
+    /// What: the direction, the words and the number marks are chosen from the language of the
+    /// phone. Why: Kotlin and Swift take all of them from one place, and one mistake breaks the
+    /// whole screen. How: an Arabic, a Turkish and a German phone are given; German is not ready.
     #[test]
     fn a_language_carries_its_direction_words_and_number_marks() {
         let arabic = choose_language("ar-EG,en-US");
@@ -208,6 +214,12 @@ mod tests {
         assert_eq!(languages().len(), 3);
     }
 
+    /// Neyi: sayının çeviri cümlesine çoğul biçimiyle ulaşması. Niçin: köprü sayıyı yazıya
+    /// çevirirse “1 items” gibi yanlış cümle kurulur. Nasıl: aynı cümle bir ve bin iki yüz için
+    /// doldurulur.
+    /// What: a number reaches the translated sentence with its plural form. Why: if the bridge
+    /// turned the number into text, a wrong sentence such as “1 items” would be built. How: the
+    /// same sentence is filled for one and for twelve hundred.
     #[test]
     fn a_number_reaches_the_text_with_its_form() {
         let text = "{ $count ->\n [one] one item\n *[other] { $count } items\n}";

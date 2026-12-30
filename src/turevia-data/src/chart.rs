@@ -575,6 +575,12 @@ mod tests {
         .with("İade", [Some(-10_000), None, Some(5_000)])
     }
 
+    /// Neyi: eksendeki sayıların yuvarlak olması ve sıfırın yeri. Niçin: sütun sıfırdan başlamazsa
+    /// farklar olduğundan büyük görünür. Nasıl: dar, eksili, boş ve en geniş aralıklar verilir;
+    /// yakın değerler çizgide ve alanda karşılaştırılır.
+    /// What: the numbers of the axis are round, and the place of zero. Why: if a column does not
+    /// start from zero, differences look larger than they are. How: narrow, negative, empty and the
+    /// widest ranges are given, and close values are compared as a line and as an area.
     #[test]
     fn the_axis_stands_at_round_numbers() {
         let steps = |low, high| Scale::new(low, high).steps().collect::<Vec<_>>();
@@ -599,6 +605,12 @@ mod tests {
         assert_eq!(near(ChartKind::Areas).ticks(&TR)[0].text, "0");
     }
 
+    /// Neyi: grafikteki noktanın sözle anlatılması. Niçin: grafiği göremeyen değeri yalnız bu
+    /// cümleden öğrenir. Nasıl: bilinmeyen değeri olan bir ay ve birimi olan tek serili grafik
+    /// okutulur.
+    /// What: a point of a chart told in words. Why: a person who cannot see the chart learns the
+    /// value only from this sentence. How: a month with an unknown value and a chart of one series
+    /// with a unit are read.
     #[test]
     fn values_are_read_with_their_names() {
         let chart = sales(ChartKind::Lines);
@@ -609,6 +621,12 @@ mod tests {
         assert_eq!(one.unit("kg").say(0, &TR), "a, x: 1,5 kg");
     }
 
+    /// Neyi: üst üste sütunlarda artıların yukarı, eksilerin aşağı birikmesi. Niçin: hepsi aynı
+    /// yöne eklenirse eksi değer artı gibi görünür. Nasıl: iki artı ve bir eksi değer verilir;
+    /// başlangıçlara ve köşesi yuvarlanacak uçlara bakılır.
+    /// What: in stacked columns positive values pile up and negative ones pile down. Why: if all
+    /// were added the same way, a negative value would look positive. How: two positive values and
+    /// a negative one are given; their starts and the ends to be rounded are looked at.
     #[test]
     fn stacked_columns_grow_on_both_sides_of_zero() {
         let chart = Chart::new(ChartKind::Stacked, ColumnKind::Number(0), ["a"])
@@ -623,6 +641,10 @@ mod tests {
         assert_eq!(outer, [false, true, true]);
     }
 
+    /// Neyi: bilinmeyen değerde çizginin kesilmesi. Niçin: kesilmezse grafik olmayan bir değeri
+    /// varmış gibi gösterir. Nasıl: ortasında boşluk olan serinin kaç parçaya ayrıldığına bakılır.
+    /// What: an unknown value cuts the line. Why: otherwise the chart would show a value that does
+    /// not exist. How: a series with a gap in the middle is read and its parts are counted.
     #[test]
     fn an_unknown_value_cuts_the_line() {
         let runs = sales(ChartKind::Lines).runs();
@@ -632,6 +654,12 @@ mod tests {
         assert_eq!(points.len(), 1);
     }
 
+    /// Neyi: halkanın serilerin toplamına göre bölünmesi. Niçin: sıfır olan dilim çizilirse
+    /// görünmeyen bir parçaya basılabilir. Nasıl: biri sıfır olan üç seri verilir; dilimlerin
+    /// sonuna ve toplama bakılır.
+    /// What: a ring is split by the totals of the series. Why: if a slice of zero were drawn, a
+    /// part that is not seen could be pressed. How: three series are given, one of them zero; the
+    /// ends of the slices and the total are looked at.
     #[test]
     fn a_ring_is_split_by_totals() {
         let ring = Chart::new(ChartKind::Ring, ColumnKind::Number(0), [""; 0])
@@ -650,6 +678,10 @@ mod tests {
         assert!(Chart::new(ChartKind::Ring, ColumnKind::Number(0), [""; 0]).is_empty());
     }
 
+    /// Neyi: sığmayan etiketlerin seyreltilmesi. Niçin: üst üste binen ay adları okunmaz. Nasıl: on
+    /// iki uzun ad geniş ve dar yerde denenir.
+    /// What: labels that do not fit are thinned out. Why: month names on top of each other cannot
+    /// be read. How: twelve long names are tried in a wide and in a narrow place.
     #[test]
     fn long_labels_are_thinned() {
         let chart = Chart::new(ChartKind::Columns, ColumnKind::Number(0), ["Ağustos"; 12]);

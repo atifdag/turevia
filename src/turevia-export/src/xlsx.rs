@@ -345,6 +345,12 @@ mod tests {
 
     use super::*;
 
+    /// Neyi: Excel dosyasında sayının, günün ve saatin kendi türünde kalması. Niçin: yazı olarak
+    /// giden sayı Excel'de toplanmaz; “=” ile başlayan yazı da formül gibi çalışmamalıdır. Nasıl:
+    /// her türden bir satır ve Excel'in tanımadığı eski bir gün yazılır, sayfanın içeriği okunur.
+    /// What: numbers, days and times keep their kind in the Excel file. Why: Excel cannot add up
+    /// numbers written as text, and text that starts with “=” must not run as a formula. How: a row
+    /// with every kind and an old day unknown to Excel are written, and the page is read.
     #[test]
     fn values_keep_their_kind() {
         let day = Date::new(2026, 12, 29).unwrap();
@@ -394,6 +400,10 @@ mod tests {
         );
     }
 
+    /// Neyi: sütun numarasının harfe çevrilmesi. Niçin: harf bir kayarsa Excel dosyayı bozuk sayar.
+    /// Nasıl: harf sayısının arttığı sınırlar denenir.
+    /// What: a column number becomes letters. Why: if a letter is off by one, Excel takes the file
+    /// as broken. How: the places where the number of letters grows are tried.
     #[test]
     fn columns_are_named_like_excel() {
         assert_eq!(

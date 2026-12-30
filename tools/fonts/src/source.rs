@@ -144,6 +144,12 @@ fn encoded(url: &str) -> String {
 mod tests {
     use super::*;
 
+    /// Neyi: indirme adresinden dosya adının ve geçerli isteğin çıkması. Niçin: köşeli ayraç
+    /// adreste olduğu gibi giderse sunucu isteği geri çevirir. Nasıl: ayraçlı bir yazı tipi adresi
+    /// verilir.
+    /// What: a download address gives a file name and a valid request. Why: the server refuses a
+    /// request with bare square brackets in its address. How: a font address with brackets is
+    /// given.
     #[test]
     fn an_address_gives_a_file_name_and_a_valid_request() {
         let url = google!("sourceserif4/SourceSerif4[opsz,wght].ttf");

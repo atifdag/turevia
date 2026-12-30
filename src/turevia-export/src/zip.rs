@@ -63,6 +63,10 @@ fn checksum(bytes: &[u8]) -> u32 {
 mod tests {
     use super::*;
 
+    /// Neyi: sıkıştırılmış dosyanın sağlama toplamı. Niçin: yanlış toplam dosyanın açılmamasına yol
+    /// açar. Nasıl: sonucu herkesçe bilinen dokuz rakam hesaplatılır.
+    /// What: the checksum of the zip file. Why: with a wrong sum the file does not open. How: the
+    /// sum of nine digits, whose result is publicly known, is worked out.
     #[test]
     fn the_checksum_is_the_known_one() {
         assert_eq!(checksum(b"123456789"), 0xcbf4_3926);

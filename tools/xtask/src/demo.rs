@@ -171,6 +171,12 @@ pub fn iphone(phones: &str) -> Option<&str> {
 mod tests {
     use super::*;
 
+    /// Neyi: hazır olmayan telefonun atlanması. Niçin: kapanmakta olan telefona kurulum yapılmak
+    /// istenirse örnek uygulama açılmaz. Nasıl: biri çevrimdışı iki telefonlu ve boş listeler
+    /// okutulur.
+    /// What: a phone that is not ready is passed over. Why: the example app does not open if it is
+    /// sent to a phone that is shutting down. How: a list of two phones, one of them offline, and
+    /// an empty list are read.
     #[test]
     fn a_phone_that_is_not_ready_is_passed_over() {
         let devices = "List of devices attached\nabc\toffline\ndef\tdevice\n\n";
@@ -178,6 +184,12 @@ mod tests {
         assert_eq!(ready_phone("List of devices attached\n\n"), None);
     }
 
+    /// Neyi: sanal telefon listesinden iPhone'un kimliğinin bulunması. Niçin: addaki parantez
+    /// kimlik sanılırsa telefon açılmaz. Nasıl: iPad'in ve adı parantezli iPhone'un bulunduğu liste
+    /// okutulur.
+    /// What: the id of an iPhone is found in the list of virtual phones. Why: if the brackets in
+    /// the name are taken for the id, the phone does not open. How: a list with an iPad and an
+    /// iPhone that has brackets in its name is read.
     #[test]
     fn the_first_iphone_is_found() {
         let id = "12345678-1234-1234-1234-123456789ABC";

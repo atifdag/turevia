@@ -62,6 +62,12 @@ pub fn trend(values: &[i64]) -> Vec<(f64, f64)> {
 mod tests {
     use super::*;
 
+    /// Neyi: değişimin iyi veya kötü sayılması. Niçin: giderin artması iyi değildir; renk yanlış
+    /// olursa kullanıcı tersini anlar. Nasıl: artış ve düşüş iki yönde denenir; sıfırdan başlayan
+    /// değişimin oranı verilmez.
+    /// What: a change counts as good or bad. Why: a rise in costs is not good, and a wrong color
+    /// tells the user the opposite. How: a rise and a fall are tried in both senses; a change that
+    /// starts from zero has no percentage.
     #[test]
     fn a_change_is_good_or_bad_by_its_direction() {
         let up = Change::between(200, 224, "").unwrap();
@@ -73,6 +79,11 @@ mod tests {
         assert_eq!(Change::between(0, 5, ""), None);
     }
 
+    /// Neyi: küçük grafiğin yüksekliği doldurması. Niçin: yakın değerler ölçeklenmezse çizgi düz
+    /// görünür. Nasıl: üç, bir ve hiç değer verilir; sıfıra bölme böyle yakalanır.
+    /// What: the small chart fills its height. Why: without scaling, close values look like a flat
+    /// line. How: three values, one value and none are given, which also catches a division by
+    /// zero.
     #[test]
     fn a_trend_fills_the_height() {
         assert_eq!(trend(&[10, 30, 20]), [(0.0, 0.0), (0.5, 1.0), (1.0, 0.5)]);

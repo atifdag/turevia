@@ -19,6 +19,12 @@ fn tag(html: &str, name: &str) -> String {
     html[from..=from + length].to_owned()
 }
 
+/// Neyi: sunucunun çizdiği ilk sayfada temanın, görünümün ve yönün bulunması. Niçin: bunlar betikle
+/// sonradan gelseydi sayfa bir an başka renkte ve ters yönde görünürdü. Nasıl: koyu ve Arapça sayfa
+/// sunucuda çizilir, kökündeki değerler okunur.
+/// What: the first page drawn by the server has the theme, the look and the direction. Why: if a
+/// script added them later, the page would flash in other colors and the wrong direction. How: a
+/// dark Arabic page is drawn on the server and the values on its root are read.
 #[test]
 fn the_first_drawing_has_the_chosen_theme_look_and_direction() {
     let page = html(|| {
@@ -40,6 +46,12 @@ fn the_first_drawing_has_the_chosen_theme_look_and_direction() {
     assert!(style(&Theme::ALL).contains("[data-theme=\"summer\"]"));
 }
 
+/// Neyi: bekleyen düğmenin odağı bırakmaması. Niçin: tarayıcı `disabled` olan düğmeden odağı alır;
+/// klavye kullanan yerini kaybeder. Nasıl: bekleyen ve yalnız kapalı olan düğmenin yazılan
+/// nitelikleri karşılaştırılır.
+/// What: a waiting button keeps the focus. Why: the browser takes the focus away from a button that
+/// is `disabled`, and a keyboard user loses the place. How: the attributes written for a waiting
+/// button and for a merely disabled one are compared.
 #[test]
 fn a_waiting_button_is_announced_and_keeps_the_focus() {
     let page = html(|| view! { <Button label="Kaydet" busy=true disabled=true /> });
@@ -51,6 +63,11 @@ fn a_waiting_button_is_announced_and_keeps_the_focus() {
     assert!(tag(&page, "button").contains(" disabled"));
 }
 
+/// Neyi: yalnız simgesi olan düğmenin adı. Niçin: ekran okuyucu simgeyi okuyamaz, düğme adsız
+/// kalır. Nasıl: çizilen düğmede ad, simgede gizleme niteliği aranır.
+/// What: the name of a button that has only an icon. Why: a screen reader cannot read an icon and
+/// the button would have no name. How: the name is looked for on the drawn button and the hiding
+/// attribute on the icon.
 #[test]
 fn an_icon_button_has_a_name() {
     let page = html(|| view! { <IconButton icon=Icon::Delete label="Sil" on_press=|| () /> });
@@ -58,6 +75,10 @@ fn an_icon_button_has_a_name() {
     assert!(tag(&page, "svg").contains("aria-hidden=\"true\""));
 }
 
+/// Neyi: seçili olanın sunucunun çizdiği sayfada işaretli gelmesi. Niçin: betik yüklenene kadar
+/// hiçbiri seçili görünmezdi. Nasıl: sayfadaki kutuların hangisinin işaretli olduğuna bakılır.
+/// What: the selected one is already marked on the page drawn by the server. Why: until the script
+/// loads, none would look selected. How: the boxes on the page are checked for the mark.
 #[test]
 fn the_selected_segment_is_known_without_a_script() {
     let options = vec![(1, "Bir".to_owned()), (2, "İki".to_owned())];
@@ -72,6 +93,12 @@ fn the_selected_segment_is_known_without_a_script() {
     assert_eq!(checked, [false, true]);
 }
 
+/// Neyi: kutunun etiketine ve hata yazısına bağlanması. Niçin: bağ yoksa ekran okuyucu kutuda neyin
+/// yanlış olduğunu söylemez. Nasıl: hatalı bir e-posta kutusu çizilir ve kimliklerin birbirini
+/// gösterdiğine bakılır.
+/// What: a box is tied to its label and to its error. Why: without the tie a screen reader does not
+/// say what is wrong in the box. How: a wrong email box is drawn and its ids must point at each
+/// other.
 #[test]
 fn a_wrong_field_is_tied_to_its_label_and_its_error() {
     let page = html(|| {
@@ -105,6 +132,12 @@ fn a_wrong_field_is_tied_to_its_label_and_its_error() {
     assert!(note.contains("example.com"), "{note}");
 }
 
+/// Neyi: açılır listede seçili şehrin sunucunun sayfasında seçili gelmesi. Niçin: yoksa betik
+/// yüklenene kadar ilk şehir seçilmiş görünür. Nasıl: ikinci şehir seçiliyken sayfa çizilir ve o
+/// satıra bakılır.
+/// What: the chosen city of a list is already chosen on the page of the server. Why: otherwise the
+/// first city looks chosen until the script loads. How: the page is drawn with the second city
+/// chosen and that line is looked at.
 #[test]
 fn the_chosen_option_is_already_chosen_on_the_page() {
     let page = html(|| {

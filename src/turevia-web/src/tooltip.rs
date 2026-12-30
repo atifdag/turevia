@@ -179,6 +179,12 @@ pub fn Tooltip(
 mod tests {
     use super::place;
 
+    /// Neyi: ipucunun pencerenin içinde kalması. Niçin: kenardan taşan ipucu okunmaz, sayfaya da
+    /// kaydırma çubuğu ekler. Nasıl: düğme ortada, solda ve sağ altta iken ipucunun yeri
+    /// hesaplanır.
+    /// What: a tooltip stays inside the window. Why: one that goes over the edge cannot be read and
+    /// adds a scroll bar to the page. How: the place is worked out for a button in the middle, on
+    /// the left and at the bottom right.
     #[test]
     fn a_tooltip_stays_inside_the_window() {
         let (tip, window) = ((100.0, 30.0), (400.0, 300.0));

@@ -512,6 +512,12 @@ pub const PEOPLE: [(&str, i64); 4] = [
 mod tests {
     use super::*;
 
+    /// Neyi: adresteki dil, tema ve görünümün geri okunması. Niçin: adresi herkes yazabilir;
+    /// tanınmayan değer sayfaya girmemelidir. Nasıl: geçerli seçim yazılıp okunur, sonra içinde
+    /// HTML olan bozuk bir adres verilir.
+    /// What: the language, the theme and the look are read back from the address. Why: anybody can
+    /// write an address, and an unknown value must not enter the page. How: a valid choice is
+    /// written and read, then a broken address with HTML in it is given.
     #[test]
     fn choices_are_read_back_and_unknown_ones_are_ignored() {
         let read = |text: &str| Choices::read(text, Locale::ENGLISH);

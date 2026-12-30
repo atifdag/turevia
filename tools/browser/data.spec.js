@@ -10,6 +10,12 @@ test.describe("tablo", () => {
   const names = (page) => table(page).locator("tbody th");
   const heading = (page, name) => table(page).getByRole("columnheader", { name });
 
+  // Neyi: kaydın pencerede eklenip düzenlenmesi. Niçin: yanlış basılan Esc doldurulan formu
+  // sormadan silmemelidir. Nasıl: eksik form gönderilir, tamamlanır, sonra düzenleme yarıda
+  // bırakılıp vazgeçilir.
+  // What: a record is added and edited in a window. Why: a mistaken Escape must not throw away a
+  // filled form without asking. How: an incomplete form is sent, completed, then an edit is left
+  // halfway and kept.
   test("kayıt pencerede eklenir ve düzenlenir, yarım kalan iş sorulur", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
     const add = page.getByRole("button", { name: "Müşteri ekle" });
@@ -40,6 +46,12 @@ test.describe("tablo", () => {
     await expect(row).toContainText("Bursa");
   });
 
+  // Neyi: başlıkla sıralama ve sayfa geçişi. Niçin: sıra yalnız görünen sayfaya uygulanırsa
+  // kullanıcı yanlış kaydı ilk sanır. Nasıl: bir ve iki sütunla sıralanır, son sayfaya gidilir,
+  // satır sayısı değiştirilir.
+  // What: sorting by a heading and moving through pages. Why: if only the page on the screen were
+  // sorted, the user would take a wrong record for the first. How: rows are sorted by one and two
+  // columns, the last page is opened and the number of rows is changed.
   test("başlık sıralar, Shift ikinci sütunu ekler, sayfa ve satır sayısı değişir", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
     await expect(names(page)).toHaveCount(10);
@@ -57,6 +69,12 @@ test.describe("tablo", () => {
     await expect(page.locator("#customers .tv-page-place")).toHaveText("1-25 / 60");
   });
 
+  // Neyi: aramanın ve filtrelerin klavyeyle kullanılması. Niçin: filtre kapanınca odak kaybolursa
+  // klavye kullanan sayfanın başına döner. Nasıl: büyük harfle aranır, filtre eklenir, sonuçsuz
+  // arama temizlenir, sayı sınırı verilir.
+  // What: the search and the filters are used by keyboard. Why: if the focus were lost when a
+  // filter closes, a keyboard user would go back to the top of the page. How: a search in capitals,
+  // an added filter, a search without results that is cleared and a number limit are tried.
   test("arama ve filtreler listeyi daraltır, klavyeyle seçilir ve kaldırılır", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
     const customers = page.locator("#customers");
@@ -82,6 +100,12 @@ test.describe("tablo", () => {
     await expect(names(page)).toHaveCount(4);
   });
 
+  // Neyi: satır seçiminin aralıkla yapılması ve sayfa değişince kalması. Niçin: seçim sessizce
+  // kaybolursa toplu iş eksik kayıtlara uygulanır. Nasıl: Shift ile dört satır, sonra bütün sayfa
+  // seçilir ve sonraki sayfaya geçilir.
+  // What: rows are chosen as a range and stay chosen on another page. Why: if the choice were lost
+  // silently, work on many records would miss some. How: four rows are chosen with Shift, then the
+  // whole page, and the next page is opened.
   test("satırlar aralıkla seçilir, seçim sayfa değişince kalır", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
     const customers = page.locator("#customers");
@@ -97,6 +121,12 @@ test.describe("tablo", () => {
     await expect(customers).not.toContainText("seçili");
   });
 
+  // Neyi: sütun ayarlarının yapılması ve sayfa yenilenince kalması. Niçin: kullanıcı düzenini her
+  // açılışta yeniden kurmamalıdır. Nasıl: sütunlar menüden ve klavyeyle değiştirilir, sayfa
+  // yenilenip sıra ve genişlik okunur.
+  // What: columns are set and stay after a reload. Why: the user must not build the same layout at
+  // every start. How: columns are changed from the menu and by keyboard, the page is reloaded and
+  // the order and width are read.
   test("sütun gizlenir, taşınır, genişler ve ayarlar yenilenince kalır", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
     await page.getByRole("button", { name: "Sütunlar" }).click();
@@ -119,6 +149,12 @@ test.describe("tablo", () => {
     expect(Math.abs((await width()) - wide)).toBeLessThan(3);
   });
 
+  // Neyi: satırın taşınması ve silinmeden önce sorulması. Niçin: soruda odak Sil düğmesinde olsaydı
+  // alışkanlıkla basılan Enter kaydı silerdi. Nasıl: satır okla ve sürüklenerek taşınır; silme bir
+  // kez vazgeçilip bir kez onaylanır.
+  // What: a row is moved, and deleting asks first. Why: if the question put the focus on Delete,
+  // Enter pressed out of habit would delete the record. How: a row is moved by arrow and by
+  // dragging; deleting is given up once and confirmed once.
   test("satır klavyeyle ve fareyle taşınır, satır düğmesi siler", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
     const first = () => names(page).first();
@@ -145,6 +181,12 @@ test.describe("tablo", () => {
 });
 
 test.describe("grafik", () => {
+  // Neyi: grafiğin klavyeyle, fareyle ve tablo olarak okunması. Niçin: değerler yalnız farenin
+  // altında çıkarsa grafiği herkes okuyamaz. Nasıl: sütunların boyu ölçülür, oklarla aylar gezilir,
+  // halkada durulur ve tablo açılır.
+  // What: a chart is read by keyboard, by mouse and as a table. Why: if the values came only under
+  // the mouse, not everybody could read the chart. How: the columns are measured, the months are
+  // walked with the arrows, the ring is hovered and the table is opened.
   test("ok tuşlarıyla ve fareyle okunur, tablo olarak gösterilir", async ({ page }) => {
     await open(page, "/hydrate/?page=overview&lang=tr");
     await page.locator("#overview-1").click();
@@ -180,6 +222,11 @@ test.describe("grafik", () => {
     await expect(page.getByRole("button", { name: "Grafik olarak göster" })).toBeFocused();
   });
 
+  // Neyi: Arapçada grafiğin sağdan başlaması ve okların yönü. Niçin: yalnız yazılar çevrilirse
+  // aylar ters sırada okunur. Nasıl: sol oka basılır, seçilenin sola geçtiğine bakılır.
+  // What: in Arabic a chart starts from the right, and the side of the arrows. Why: if only the
+  // texts were turned, the months would be read in the wrong order. How: the left arrow is pressed
+  // and the chosen one must move to the left.
   test("sağdan sola dilde baştan sona gider", async ({ page }) => {
     await open(page, "/hydrate/?page=overview&lang=ar");
     await page.locator("#overview-1").click();
@@ -194,6 +241,12 @@ test.describe("grafik", () => {
 });
 
 test.describe("ağaç", () => {
+  // Neyi: ağacın oklarla gezilmesi, dalın açılınca yüklenmesi ve konum yolunun uyması. Niçin: ağaç
+  // ile yol ayrı yeri gösterirse kullanıcı nerede olduğunu bilemez. Nasıl: dallar klavyeyle
+  // kapatılıp açılır, satır seçilir ve yoldan geri dönülür.
+  // What: a tree is walked with the arrows, a branch loads when opened and the path follows. Why:
+  // if the tree and the path showed different places, the user would not know where they are. How:
+  // branches are closed and opened by keyboard, a row is chosen and the path is used to go back.
   test("oklarla açılır ve gezilir, yolu seçimle değişir, dal açılınca yüklenir", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
     await page.locator("#data-2").click();
@@ -217,6 +270,11 @@ test.describe("ağaç", () => {
     await expect(tree.getByRole("treeitem", { name: "Yedekler" })).toHaveAttribute("aria-selected", "true");
   });
 
+  // Neyi: dar ekranda yolun ara adımlarının menüye girmesi. Niçin: sığmayan yol bulunulan yeri
+  // ekranın dışına iter. Nasıl: telefon genişliğinde menü klavyeyle açılır ve ara bir adım seçilir.
+  // What: on a narrow screen the middle steps of the path go into a menu. Why: a path that does not
+  // fit pushes the present place off the screen. How: at phone width the menu is opened by keyboard
+  // and a middle step is chosen.
   test("dar yerde yolun ortası menüye girer", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await open(page, "/hydrate/?page=data&lang=tr");
@@ -233,6 +291,12 @@ test.describe("pano", () => {
   const tile = (page, id) => page.locator(`[data-tile=${id}]`);
   const box = (one) => one.evaluate((one) => one.style.cssText.replaceAll(" ", ""));
 
+  // Neyi: pano kutusunun fareyle taşınması ve kenarından boyutlanması. Niçin: imleçten kopan veya
+  // karşı kenarı kayan kutu istenen yere konamaz. Nasıl: kutu tutulur, Esc ile bırakılır, taşınır,
+  // iki kenarından çekilir ve sayfa yeniden açılır.
+  // What: a box of the board is moved with the mouse and resized from its edges. Why: a box that
+  // leaves the pointer, or whose opposite edge moves, cannot be put where it is wanted. How: the
+  // box is held, let go with Escape, moved, pulled from two edges, and the page is opened again.
   test("kutu fareyle taşınır ve boyutlanır, yeri saklanır", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page, "/hydrate/?page=overview&lang=tr");
@@ -286,6 +350,12 @@ test.describe("pano", () => {
     await expect.poll(() => box(sales)).toBe(after);
   });
 
+  // Neyi: pano kutusunun menüden yönetilmesi. Niçin: fare kullanmayan için tek yol budur; menü her
+  // adımda kapanırsa iş uzar. Nasıl: kutu klavyeyle taşınır, genişletilir, kapatılır, gizlenir ve
+  // geri eklenir.
+  // What: a box of the board is managed from its menu. Why: it is the only way without a mouse, and
+  // a menu that closed at every step would make it long. How: the box is moved, widened, folded,
+  // hidden and added again by keyboard.
   test("menüyle taşınır, gizlenir, geri eklenir, başlığından kapanır", async ({ page }) => {
     await open(page, "/hydrate/?page=overview&lang=tr");
     const requests = tile(page, "requests");
@@ -309,6 +379,12 @@ test.describe("pano", () => {
     await expect(requests).toBeVisible();
   });
 
+  // Neyi: dar ekranda kutuların alt alta inmesi. Niçin: tek sütunda genişletmek bir işe yaramaz,
+  // menüde durursa kullanıcıyı şaşırtır. Nasıl: telefon genişliğinde menüye bakılır ve kutu aşağı
+  // taşınır.
+  // What: boxes stand one below another on a narrow screen. Why: widening does nothing in a single
+  // column and would confuse the user in the menu. How: at phone width the menu is read and a box
+  // is moved down.
   test("dar ekranda kutular alt alta iner ve sırası menüden değişir", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await open(page, "/hydrate/?page=overview&lang=tr");
@@ -331,6 +407,12 @@ test.describe("hesap tablosu", () => {
     return { sheet, cell, grid: sheet.getByRole("grid") };
   };
 
+  // Neyi: hesap tablosunun tuşları. Niçin: Excel'e alışan kullanıcı aynı tuşların aynı işi
+  // yapmasını bekler. Nasıl: yazma, F2, Enter, Tab, Esc ve geri alma sırayla denenir; değer ve odak
+  // okunur.
+  // What: the keys of the sheet. Why: a user who knows Excel expects the same keys to do the same
+  // work. How: typing, F2, Enter, Tab, Escape and undo are tried in turn, and the value and the
+  // focus are read.
   test("yazınca üstüne yazar, Enter alta, Tab yana geçer, Esc geri verir", async ({ page }) => {
     const { sheet, cell } = await start(page);
     await cell(0, 1).click();
@@ -355,6 +437,12 @@ test.describe("hesap tablosu", () => {
     await expect(cell(0, 1)).toHaveText("₺42,50");
   });
 
+  // Neyi: sayı hücresinin harfi almaması ve hatanın yerinin yazması. Niçin: kullanıcı başka hücreye
+  // geçince hatanın nerede kaldığını bilmelidir. Nasıl: harf yazılır, sonra yarım sayı bırakılıp
+  // başka hücreye geçilir.
+  // What: a number cell takes no letters and the place of an error is written. Why: after moving to
+  // another cell the user must still know where the error is. How: letters are typed, then an
+  // unfinished number is left and another cell is opened.
   test("sayı hücresine harf yazılmaz, hatanın yeri başka hücredeyken de yazar", async ({ page }) => {
     const { sheet, cell } = await start(page);
     await cell(0, 1).click();
@@ -368,6 +456,10 @@ test.describe("hesap tablosu", () => {
     await expect(sheet.getByRole("status")).toContainText("Fiyat, 1: Sayıyı");
   });
 
+  // Neyi: kaydedilmemiş değişikliğin sekme değişince durması. Niçin: başka sekmeye bakmak yapılan
+  // işi silmemelidir. Nasıl: hücre değiştirilir, klavyeyle öteki sekmeye gidilip dönülür.
+  // What: an unsaved change stays when the tab changes. Why: looking at another tab must not throw
+  // the work away. How: a cell is changed and the other tab is opened and left by keyboard.
   test("yarım kalan değişiklik sekme değişince durur", async ({ page }) => {
     const { cell } = await start(page);
     await cell(0, 1).click();
@@ -380,6 +472,13 @@ test.describe("hesap tablosu", () => {
     await expect(cell(0, 1)).toHaveText("₺99,00");
   });
 
+  // Neyi: sondaki satırın kayıt olması ve hatalıyken kaydedilmemesi. Niçin: eksik kayıt sunucuya
+  // gitmemeli, kullanıcı da eksiğin yerini aramamalıdır. Nasıl: yalnız fiyat yazılıp kaydedilir,
+  // odağın boş ada gittiğine bakılır, düzeltilip yeniden kaydedilir.
+  // What: the last row becomes a record and is not saved while wrong. Why: an incomplete record
+  // must not reach the server, and the user must not search for what is missing. How: only a price
+  // is written and saved, the focus must go to the empty name, then it is corrected and saved
+  // again.
   test("boş satır kayıt olur, hatalıyken kaydetmez, düzelince kaydeder", async ({ page }) => {
     const { sheet, cell } = await start(page);
     await expect(sheet.locator("tbody tr")).toHaveCount(4);
@@ -403,6 +502,12 @@ test.describe("hesap tablosu", () => {
     await expect(save).toBeDisabled();
   });
 
+  // Neyi: liste, takvim ve anahtar olan hücreler. Niçin: bu parçalar kendi tuşlarını da dinler;
+  // tablo ile çakışırsa seçim kaybolur. Nasıl: her biri fareyle ve klavyeyle değiştirilir,
+  // hücredeki yazı ve odak okunur.
+  // What: cells with a list, a calendar and a switch. Why: these parts listen to keys of their own,
+  // and a clash with the sheet would lose the choice. How: each is changed by mouse and keyboard,
+  // and the text and the focus of the cell are read.
   test("seçenek, tarih ve açma kapama hücresi", async ({ page }) => {
     const { cell } = await start(page);
     await cell(0, 3).dblclick();
@@ -425,6 +530,12 @@ test.describe("hesap tablosu", () => {
     await expect(on).toBeChecked();
   });
 
+  // Neyi: birkaç hücrenin kopyalanıp yapıştırılması. Niçin: Excel'den gelen okunmaz değer sessizce
+  // atılırsa kullanıcı eksiği fark etmez. Nasıl: hücreler kopyalanır, biri yanlış dört sütunluk
+  // değer yapıştırılır, geri alınır ve hücreler boşaltılır.
+  // What: several cells are copied and pasted. Why: if a value from Excel that cannot be read were
+  // dropped silently, the user would not notice. How: cells are copied, four columns with one wrong
+  // value are pasted and undone, and cells are emptied.
   test("birkaç hücre seçilir, kopyalanır, yapıştırılır ve boşaltılır", async ({ page }) => {
     const { sheet, cell, grid } = await start(page);
     // Panoya izin istememek için olaylar elle verilir.
@@ -460,6 +571,11 @@ test.describe("hesap tablosu", () => {
     await expect(cell(1, 1)).toHaveText("");
   });
 
+  // Neyi: Arapçada sol okun sonraki hücreye geçmesi. Niçin: ok ekrandaki yönün tersine giderse
+  // kullanıcı yanlış hücreye yazar. Nasıl: ilk hücrede sol oka basılır.
+  // What: in Arabic the left arrow goes to the next cell. Why: if the arrow went against the
+  // direction on the screen, the user would write in a wrong cell. How: the left arrow is pressed
+  // in the first cell.
   test("sağdan sola dilde sol ok sonraki hücreye geçer", async ({ page }) => {
     const { cell } = await start(page, "ar");
     await cell(0, 0).click();
@@ -471,6 +587,12 @@ test.describe("hesap tablosu", () => {
 test.describe("dar ekranda tablo", () => {
   test.use({ viewport: { width: 390, height: 800 } });
 
+  // Neyi: dar ekranda tablonun listeye dönmesi. Niçin: başlık satırı kalkınca değerin neye ait
+  // olduğu ancak yanındaki addan anlaşılır. Nasıl: telefon genişliğinde yerler ölçülür, etiket
+  // okunur ve satır seçilir.
+  // What: the table becomes a list on a narrow screen. Why: without the heading row only the name
+  // next to a value tells what it is. How: at phone width the places are measured, the label is
+  // read and a row is chosen.
   test("kayıtlar liste olur, sütun adı değerin yanında yazar, sıralanır ve seçilir", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
     const customers = page.locator("#customers");
@@ -491,6 +613,12 @@ test.describe("dar ekranda tablo", () => {
 });
 
 test.describe("dışa aktarma", () => {
+  // Neyi: Excel dosyasının inmesi. Niçin: dosya tarayıcıda kurulur; adı veya içeriği bozuksa
+  // kullanıcı ancak açınca anlar. Nasıl: dosya indirilir, adı, türü ve bütün satırları kapsadığı
+  // okunur.
+  // What: the Excel file is downloaded. Why: the file is built in the browser, and the user would
+  // learn of a broken name or content only on opening it. How: the file is downloaded and its name,
+  // its kind and the range of all the rows are read.
   test("Excel dosyası tablonun adıyla iner", async ({ page }) => {
     await open(page, "/hydrate/?page=data&lang=tr");
     const customers = page.locator("#customers");
@@ -504,6 +632,12 @@ test.describe("dışa aktarma", () => {
     expect(bytes).toContain('<autoFilter ref="A1:E61"/>');
   });
 
+  // Neyi: PDF için yalnız raporun yazdırılması. Niçin: menüler kâğıda çıkmamalı, yazdırma bitince
+  // de sayfa bozuk kalmamalıdır. Nasıl: yazdırma penceresinin yerine bir işlev konur, kâğıttaki ve
+  // sonraki sayfa okunur.
+  // What: only the report is printed for a PDF. Why: menus must not reach the paper and the page
+  // must not stay broken after printing. How: a function stands in for the print window, and the
+  // page on paper and the one after it are read.
   test("PDF için yalnız rapor yazdırılır, sonra sayfa eski hâline döner", async ({ page }) => {
     await page.addInitScript(() => { window.print = () => { window.printed = document.title; }; });
     await open(page, "/hydrate/?page=data&lang=tr");

@@ -96,6 +96,12 @@ impl Slider {
 mod tests {
     use super::*;
 
+    /// Neyi: kaydırıcının adım adım gitmesi ve uçlarında durması. Niçin: son değer adıma bölünmezse
+    /// kullanıcı en büyüğe ulaşamaz. Nasıl: 95'te biten onluk adımlar fareyle ve tuşlarla, en geniş
+    /// aralık taşma için denenir.
+    /// What: a slider moves in steps and stops at its ends. Why: if the last value is not on a
+    /// step, the user could not reach the largest one. How: steps of ten that end at 95 are tried
+    /// by mouse and keys, and the widest range is tried for overflow.
     #[test]
     fn a_slider_moves_in_steps_and_stays_between_its_ends() {
         let slider = Slider::new(0, 95).step(10);

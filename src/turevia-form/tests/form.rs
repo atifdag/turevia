@@ -22,6 +22,11 @@ fn values(form: &mut Form) -> Values {
     }
 }
 
+/// Neyi: hatanın kutudan çıkınca çıkması, düzeltilince gitmesi. Niçin: daha yazarken çıkan hata
+/// kullanıcıyı boşuna uyarır. Nasıl: yarım e-posta yazılır, kutudan çıkılır, sonra tamamlanır.
+/// What: an error appears on leaving the box and goes away once it is corrected. Why: an error
+/// shown while still typing warns the user for nothing. How: half an email address is written, the
+/// box is left, then the address is completed.
 #[test]
 fn an_error_appears_on_leaving_and_goes_away_while_typing() {
     let mut form = Form::new(TR, [Field::email("email").required()]);
@@ -33,6 +38,12 @@ fn an_error_appears_on_leaving_and_goes_away_while_typing() {
     assert_eq!(code(&form, "email"), None);
 }
 
+/// Neyi: gönderirken bütün alanların denetlenmesi ve sonuç gelene kadar formun kilitlenmesi. Niçin:
+/// ikinci basış aynı kaydı iki kez gönderir. Nasıl: eksik form, dolu form ve gönderilirken
+/// değiştirilen form denenir; sonra sonuç bildirilir.
+/// What: submitting checks every field and locks the form until the result comes. Why: a second
+/// press would send the same record twice. How: an incomplete form, a filled one and one changed
+/// while being sent are tried; then the result is given.
 #[test]
 fn submitting_checks_every_field_and_locks_the_form() {
     let mut form = Form::new(
@@ -64,6 +75,12 @@ fn submitting_checks_every_field_and_locks_the_form() {
     assert!(form.is_changed());
 }
 
+/// Neyi: sunucudan gelen hatanın alan değişene kadar durması. Niçin: kutudan çıkmak hatayı silseydi
+/// kullanıcı aynı değeri yeniden gönderirdi. Nasıl: ilk adımdaki alan reddedilir, kutudan çıkılır,
+/// sonra yazısı değiştirilir.
+/// What: an error from the server stays until the field changes. Why: if leaving the box cleared
+/// it, the user would send the same value again. How: a field of the first step is rejected, the
+/// box is left, then its text is changed.
 #[test]
 fn an_error_from_the_server_stays_until_the_field_changes() {
     let mut form =
@@ -81,6 +98,13 @@ fn an_error_from_the_server_stays_until_the_field_changes() {
     assert_eq!(code(&form, "name"), None);
 }
 
+/// Neyi: dil değişince okunabilen sayının ve günün yeni yazıma geçmesi, okunamayanın hatasıyla
+/// kalması. Niçin: “1.5” iki dilde başka sayıdır; kendiliğinden çevrilirse kullanıcının yazmadığı
+/// değer kaydedilir. Nasıl: Türkçede üç alan doldurulur ve İngilizceye geçilir.
+/// What: a new language rewrites the numbers and days that can be read and keeps the others with
+/// their errors. Why: “1.5” is a different number in the two languages; turning it by itself would
+/// save a value the user never wrote. How: three fields are filled in Turkish and the language is
+/// changed to English.
 #[test]
 fn a_new_language_rewrites_what_can_be_read_and_keeps_the_other_errors() {
     let mut form = Form::new(
@@ -110,6 +134,12 @@ fn a_new_language_rewrites_what_can_be_read_and_keeps_the_other_errors() {
     assert_eq!(form.value("height"), Some(Value::Number(155)));
 }
 
+/// Neyi: ilerlerken yalnız o adımın alanlarının denetlenmesi. Niçin: kullanıcı görmediği alan
+/// yüzünden durdurulmaz. Nasıl: ilk adım boşken ve doluyken ilerlenir, geri dönülür ve gönderince
+/// hatalı adıma gidildiğine bakılır.
+/// What: moving on checks only the fields of that step. Why: the user is not stopped by a field not
+/// seen yet. How: the first step is left while empty and while filled, then opened again, and
+/// submitting must point to the wrong field.
 #[test]
 fn a_step_checks_only_its_own_fields() {
     let mut form = Form::new(
@@ -130,6 +160,12 @@ fn a_step_checks_only_its_own_fields() {
     assert_eq!(form.submit(), Submit::Wrong("name"));
 }
 
+/// Neyi: uygulamanın kendi kurallarının tek alana ve alanlar arasına bakması. Niçin: iki parolanın
+/// aynı olması gibi kurallar hazır gelmez. Nasıl: parolalar baştaki boşlukla ayrılır; boşluğun
+/// silinmediği de böyle görülür.
+/// What: the rules of the application look at one field or at several. Why: a rule such as two
+/// equal passwords does not come ready. How: the passwords differ by a leading space, which also
+/// shows that the space is kept.
 #[test]
 fn rules_can_look_at_one_field_or_several() {
     let password = || TextRule::new().min(8);
@@ -159,6 +195,12 @@ fn rules_can_look_at_one_field_or_several() {
     assert_eq!(values(&mut form).text("password"), Some(" gizli söz"));
 }
 
+/// Neyi: seçimlerin sayılması ve kaydırıcının sınırında durması. Niçin: eksik seçim veya sınır dışı
+/// değer uygulamaya ulaşmamalıdır. Nasıl: iki gün istenirken biri seçilir, kaydırıcıya sınırın
+/// üstünde değer verilir.
+/// What: choices are counted and the slider stops at its end. Why: a missing choice or a value
+/// outside the limits must not reach the application. How: one day is chosen where two are wanted
+/// and the slider is given a value above its end.
 #[test]
 fn options_are_chosen_and_counted() {
     let mut form = Form::new(
@@ -183,6 +225,12 @@ fn options_are_chosen_and_counted() {
     assert_eq!(read.number("volume"), Some(100));
 }
 
+/// Neyi: alınmayan dosyanın nedeninin yazılması ama formu durdurmaması. Niçin: dosya zaten
+/// eklenmemiştir; kullanıcının düzelteceği bir şey yoktur. Nasıl: yanlış türde ve sayıca fazla
+/// dosyalar eklenir, form gönderilir.
+/// What: a refused file is explained but does not stop the form. Why: the file was never added, so
+/// there is nothing for the user to correct. How: files of a wrong kind and too many files are
+/// added and the form is submitted.
 #[test]
 fn a_refused_file_is_explained_but_does_not_stop_the_form() {
     let rule = FileRule::new().max_size(100).kinds(&["pdf"]);
@@ -215,6 +263,12 @@ fn a_refused_file_is_explained_but_does_not_stop_the_form() {
     assert_eq!(code(&form, "papers"), None);
 }
 
+/// Neyi: hazır değerlerin dile göre yazılması ve formu değişmiş saydırmaması. Niçin: açılır açılmaz
+/// “kaydedilmedi” uyarısı çıkmamalıdır. Nasıl: tutar, gün, telefon ve şehir verilir; tutar kutusuna
+/// girilip çıkılır.
+/// What: known values are written for the language and do not make the form count as changed. Why:
+/// a warning about unsaved work must not appear as soon as the form opens. How: an amount, a day, a
+/// phone number and a city are given and the amount box is entered.
 #[test]
 fn known_values_are_written_for_the_language() {
     let mut form = Form::new(
@@ -242,6 +296,12 @@ fn known_values_are_written_for_the_language() {
     assert_eq!(form.value("price"), None);
 }
 
+/// Neyi: düzeltilen yazının imlecin yeriyle dönmesi. Niçin: nokta eklenince imleç geride kalırsa
+/// sonraki rakam yanlış yere yazılır. Nasıl: günün ikinci rakamı yazılır, eklenen noktadan sonraki
+/// yere bakılır.
+/// What: the corrected text comes back with the place of its caret. Why: if the caret stayed behind
+/// the added dot, the next digit would go to a wrong place. How: the second digit of the day is
+/// written and the place after the added dot is looked at.
 #[test]
 fn the_corrected_text_comes_back_with_its_caret() {
     let mut form = Form::new(TR, [Field::date("day", DateRule::new())]);
@@ -251,6 +311,10 @@ fn the_corrected_text_comes_back_with_its_caret() {
     assert_eq!(form.input("day"), shown);
 }
 
+/// Neyi: takvimden gün seçince saatin korunması, yoksa uydurulmaması. Niçin: kullanıcının seçmediği
+/// saat kaydedilmemelidir. Nasıl: saat yokken ve varken gün seçilir.
+/// What: a day from the calendar keeps the time and does not invent one. Why: a time that the user
+/// did not choose must not be saved. How: a day is chosen without a time and then with one.
 #[test]
 fn a_day_from_the_calendar_keeps_the_time_and_does_not_invent_one() {
     let mut form = Form::new(TR, [Field::date_time("at", DateTimeRule::new())]);
@@ -263,6 +327,12 @@ fn a_day_from_the_calendar_keeps_the_time_and_does_not_invent_one() {
     assert_eq!(form.day("at"), Some(next));
 }
 
+/// Neyi: listeden seçilen saatin güne eklenmesi. Niçin: günü olmayan saat, tarih ve saat isteyen
+/// alanda anlamsızdır. Nasıl: saat önce günsüz, sonra günle, sonra yalnız saat isteyen alanda
+/// seçilir.
+/// What: a time from the list is joined to the chosen day. Why: a time without a day means nothing
+/// in a field that wants both. How: the time is chosen without a day, with a day, and in a field
+/// that wants only a time.
 #[test]
 fn a_time_from_the_list_is_joined_to_the_chosen_day() {
     let rules = [
@@ -284,6 +354,11 @@ fn a_time_from_the_list_is_joined_to_the_chosen_day() {
     );
 }
 
+/// Neyi: formun günlük çıktısında yazılan değerlerin bulunmaması. Niçin: günlükler başkalarının da
+/// okuduğu dosyalardır. Nasıl: her türden alan doldurulur ve çıktıda bu değerler aranır.
+/// What: the log output of a form does not hold the values written in it. Why: logs are files that
+/// others read too. How: a field of every kind is filled and the values are looked for in the
+/// output.
 #[test]
 fn personal_information_is_not_written_to_logs() {
     let any = FileRule::new();
@@ -311,6 +386,10 @@ fn personal_information_is_not_written_to_logs() {
     }
 }
 
+/// Neyi: tanımlanmamış alana yazılınca adının söylenmesi. Niçin: harf hatası sessizce geçerse
+/// geliştirici değerin neden kaybolduğunu bulamaz. Nasıl: benzer ama yanlış bir ada yazılır.
+/// What: writing to an unknown field reports its name. Why: if a misspelling passed silently, the
+/// developer could not find why the value is lost. How: a similar but wrong name is written to.
 #[test]
 #[should_panic(expected = "formda `mail` alanı yok")]
 fn an_unknown_field_is_reported_by_name() {

@@ -312,6 +312,12 @@ fn write(path: &Path, content: &[u8]) -> Result {
 mod tests {
     use super::*;
 
+    /// Neyi: çeviri anahtarının Kotlin ve Swift adına çevrilmesi. Niçin: dilin ayırdığı bir sözcük
+    /// ad olursa üretilen kod derlenmez. Nasıl: iki sözcüklü ve ayrılmış sözcük olan anahtarlar iki
+    /// dilde yazdırılır.
+    /// What: a translation key becomes a name in Kotlin and Swift. Why: if a word reserved by the
+    /// language becomes a name, the generated code does not compile. How: a key of two words and a
+    /// key that is a reserved word are written in both languages.
     #[test]
     fn a_text_key_becomes_a_kotlin_and_swift_name() {
         let code = text_class("com.example", "ShopTexts", &["select_all", "when"]);
@@ -325,6 +331,12 @@ mod tests {
         assert!(code.contains("public let `default`: String"));
     }
 
+    /// Neyi: bilinmeyen işlemci adının geri çevrilmesi. Niçin: derleme dakikalar sonra anlaşılmaz
+    /// bir hatayla durmamalıdır. Nasıl: olmayan bir ad verilir ve hatada hem adın hem geçerli
+    /// adların yazdığına bakılır.
+    /// What: an unknown processor name is refused. Why: the build must not stop minutes later with
+    /// an error that nobody understands. How: a name that does not exist is given; the error must
+    /// hold that name and the valid ones.
     #[test]
     fn an_unknown_processor_is_refused_by_name() {
         let error = android::abis(&["mips".to_owned()]).unwrap_err();

@@ -21,6 +21,12 @@ fn save<'a>(busy: bool) -> Element<'a, u8> {
         .into()
 }
 
+/// Neyi: bekleyen düğmenin basışı almaması ama odağı bırakmaması. Niçin: iş iki kez başlamamalı,
+/// klavye kullanan da yerini kaybetmemelidir. Nasıl: düğmeye beklemezken, beklerken ve bekleme
+/// bitince klavyeyle basılır.
+/// What: a waiting button takes no press but keeps the focus. Why: the work must not start twice
+/// and a keyboard user must not lose the place. How: the button is pressed by keyboard before,
+/// during and after the wait.
 #[test]
 fn a_waiting_button_ignores_presses_and_keeps_the_focus() {
     let mut screen = Screen::new();
@@ -36,6 +42,12 @@ fn a_waiting_button_ignores_presses_and_keeps_the_focus() {
     assert_eq!(screen.key(save(false), Named::Enter), [1]);
 }
 
+/// Neyi: Tab tuşunun kapalı düğmeyi atlaması ve simgeli düğmenin adı. Niçin: işe yaramayan durak
+/// klavye kullananı yavaşlatır, adsız düğme ekran okuyucuda anlaşılmaz. Nasıl: üç düğmeli satırda
+/// Tab'a basılır ve ekran okuyucunun gördüğü ağaca bakılır.
+/// What: Tab skips a disabled button and an icon button has a name. Why: a stop that does nothing
+/// slows a keyboard user, and a button without a name means nothing to a screen reader. How: Tab is
+/// pressed in a row of three buttons and the tree seen by the screen reader is read.
 #[test]
 fn a_disabled_button_is_skipped_and_an_icon_button_has_a_name() {
     let view = || -> Element<'_, u8> {
@@ -58,6 +70,12 @@ fn a_disabled_button_is_skipped_and_an_icon_button_has_a_name() {
     assert_eq!(details.description(), Some("Son değişiklikler"));
 }
 
+/// Neyi: ekran okuyucudan gelen basışın tek ileti olması. Niçin: istek ekran çizilirken işlenir;
+/// silinmezse her çizimde yeniden basılmış olur. Nasıl: basış isteği verilir ve ekran iki kez
+/// çizilir.
+/// What: a press from a screen reader becomes one message. Why: the request is handled while
+/// drawing; if it is not cleared, every drawing presses again. How: a press is requested and the
+/// screen is drawn twice.
 #[test]
 fn a_screen_reader_press_becomes_the_message_once() {
     let mut screen = Screen::new();
@@ -78,6 +96,12 @@ fn a_screen_reader_press_becomes_the_message_once() {
     assert!(screen.send(save(false), draw()).is_empty());
 }
 
+/// Neyi: okların seçimi değiştirmesi ve sağdan sola dilde yer değiştirmesi. Niçin: Arapçada sonraki
+/// seçenek soldadır; ok ters yöne giderse kullanıcı şaşırır. Nasıl: aynı liste iki dilde oklarla
+/// gezilir.
+/// What: the arrows choose and swap sides in right to left languages. Why: in Arabic the next
+/// option is on the left; an arrow that goes the other way confuses the user. How: the same list is
+/// walked with the arrows in two languages.
 #[test]
 fn arrows_choose_and_swap_sides_in_right_to_left_languages() {
     let view = |locale, selected: u8| -> Element<'_, u8> {
@@ -104,6 +128,11 @@ fn arrows_choose_and_swap_sides_in_right_to_left_languages() {
     }
 }
 
+/// Neyi: Enter basılı tutulunca işin yinelenmemesi. Niçin: sistem basılı tuşu saniyede onlarca kez
+/// bildirir; kayıt defalarca gönderilir. Nasıl: yineleme işaretli bir tuş olayı verilir.
+/// What: holding Enter does not repeat the work. Why: the system reports a held key tens of times a
+/// second, and a record would be sent again and again. How: a key event marked as repeated is
+/// given.
 #[test]
 fn holding_enter_does_not_repeat_the_press() {
     let mut screen = Screen::new();
@@ -132,6 +161,12 @@ fn holding_enter_does_not_repeat_the_press() {
     assert!(screen.send(save(false), held).is_empty());
 }
 
+/// Neyi: sağdan sola satırın sağ üstten başlaması ve okuma sırasının bozulmaması. Niçin: yalnız
+/// görünüş ters çevrilirse ekran okuyucu ve Tab sondan başlar. Nasıl: taşan bir satırda düğmelerin
+/// yeri ve ağaçtaki sırası okunur.
+/// What: a right to left row starts at the top right and keeps the reading order. Why: if only the
+/// look were turned, the screen reader and Tab would start from the end. How: the places of the
+/// buttons and their order in the tree are read in a row that wraps.
 #[test]
 fn a_right_to_left_row_starts_at_the_top_right_and_keeps_the_reading_order() {
     let names = [

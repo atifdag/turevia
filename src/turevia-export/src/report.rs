@@ -151,6 +151,12 @@ mod tests {
 
     const TR: Locale = Locale::TURKISH;
 
+    /// Neyi: yalnız seçilen veya listede kalan satırların ve görünen sütunların aktarılması. Niçin:
+    /// gizlenen sütun dosyaya girerse kullanıcı bilmeden veri paylaşır. Nasıl: gizli sütunlu tablo
+    /// önce seçimsiz, sonra tek satır seçiliyken aktarılır.
+    /// What: only the rows that are chosen or found and the columns that are shown are exported.
+    /// Why: if a hidden column reached the file, the user would share data without knowing. How: a
+    /// table with a hidden column is exported without a choice and then with one row chosen.
     #[test]
     fn only_what_is_chosen_or_found_is_exported() {
         let mut table = Table::new([
@@ -182,6 +188,12 @@ mod tests {
         assert_eq!(report(&table).1, [["Cem", "₺0,40"]]);
     }
 
+    /// Neyi: hesap tablosunun ekranda görüneni vermesi. Niçin: silinen satır veya düzeltilmemiş
+    /// yazı ekrandakinden farklı çıkmamalıdır. Nasıl: bir satır silinir, ötekine okunamayan bir gün
+    /// yapıştırılır.
+    /// What: a sheet gives what is on the screen. Why: a removed row or text not yet corrected must
+    /// not come out different from the screen. How: one row is removed and a day that cannot be
+    /// read is pasted into the other.
     #[test]
     fn a_sheet_gives_what_is_on_the_screen() {
         let columns = [
@@ -196,6 +208,12 @@ mod tests {
         assert_eq!(report.lines(&TR).collect::<Vec<_>>(), [["Çay", "yarın"]]);
     }
 
+    /// Neyi: başlıktan kurulan dosya adı. Niçin: “/” ve “:” gibi işaretler Windows'ta dosyanın
+    /// kaydedilmesini engeller. Nasıl: yasak işaretli, yalnız noktalı ve çok uzun başlıklar
+    /// denenir.
+    /// What: the file name built from a title. Why: signs such as “/” and “:” stop the file from
+    /// being saved on Windows. How: titles with forbidden signs, with only dots and with too many
+    /// letters are tried.
     #[test]
     fn the_file_name_is_safe() {
         let name =

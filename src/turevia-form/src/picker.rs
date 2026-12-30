@@ -160,6 +160,12 @@ mod tests {
 
     const CITIES: [&str; 4] = ["Adana", "Iğdır", "İzmir", "Iğneada"];
 
+    /// Neyi: listenin klavyeyle açılması, gezilmesi ve seçilmesi. Niçin: bütün platformlardaki
+    /// listeler bu tek davranışı kullanır. Nasıl: tuşlar art arda verilir; sondan başa dönüş de
+    /// sınanır.
+    /// What: a list opens, moves and chooses by keyboard. Why: the lists of every platform use this
+    /// one behavior. How: keys are given one after another, with the turn from the end to the
+    /// start.
     #[test]
     fn a_list_opens_moves_and_chooses_by_keyboard() {
         let mut picker = Picker::default();
@@ -174,6 +180,11 @@ mod tests {
         assert!(!picker.is_open());
     }
 
+    /// Neyi: aramanın listeyi daraltması ve ilk sonuca gitmesi. Niçin: eski sıra kalırsa Enter
+    /// görünmeyen bir şehri seçer. Nasıl: iki sonuçlu, sonuçsuz ve boş aramalar denenir.
+    /// What: a search narrows the list and goes to the first result. Why: if the old place stayed,
+    /// Enter would choose a city that is not seen. How: searches with two results, with none and
+    /// with only a space are tried.
     #[test]
     fn a_search_narrows_the_list_and_goes_to_the_first_result() {
         let mut picker = Picker::default();
@@ -188,6 +199,12 @@ mod tests {
         assert_eq!(picker.shown(&CITIES).len(), 4);
     }
 
+    /// Neyi: harfe basınca o harfle başlayanlar arasında dönülmesi. Niçin: hep ilkine gidilirse
+    /// ikincisine harfle ulaşılamaz. Nasıl: “I” ve “İ” ile başlayan şehirler küçük “i” ile gezilir,
+    /// olmayan harf denenir.
+    /// What: a letter goes round the options that start with it. Why: if it always went to the
+    /// first one, the second could not be reached by letter. How: the cities that start with either
+    /// kind of capital I are walked with a small “i”, and a letter without a city is tried.
     #[test]
     fn a_letter_goes_round_the_options_that_start_with_it() {
         let next = |from| Picker::starting_with(&CITIES, 'i', from);

@@ -320,6 +320,11 @@ mod tests {
         rows.iter().map(|row| row.item.id.clone()).collect()
     }
 
+    /// Neyi: ağacın oklarla açılması, kapanması ve gezilmesi. Niçin: fare kullanmayan alt dallara
+    /// ancak böyle ulaşır. Nasıl: tuşlar art arda basılır, her adımda odaktaki satır okunur.
+    /// What: the arrows open, close and walk the tree. Why: it is the only way to the lower
+    /// branches without a mouse. How: keys are pressed one after another and the row in focus is
+    /// read at every step.
     #[test]
     fn arrows_open_close_and_walk() {
         let items = files();
@@ -341,6 +346,12 @@ mod tests {
         assert_eq!(seen(&tree, &items), ["archive", "backup"]);
     }
 
+    /// Neyi: seçilen satırın üstündeki dalların açılması. Niçin: kapalı dalın içindeki seçim
+    /// ekranda görünmez. Nasıl: derindeki satır seçilir, üstü kapatılır ve olmayan bir satır
+    /// seçilmek istenir.
+    /// What: choosing a row opens the branches above it. Why: a choice inside a closed branch is
+    /// not seen. How: a deep row is chosen, the branch above is closed, and a row that does not
+    /// exist is asked for.
     #[test]
     fn choosing_opens_the_branches_above() {
         let items = files();
@@ -356,6 +367,11 @@ mod tests {
         assert_eq!(steps.len(), 3);
     }
 
+    /// Neyi: sığmayan konum yolunun ortasının gizlenmesi. Niçin: kullanıcı en çok başlangıcı ve
+    /// bulunduğu yeri arar. Nasıl: aynı yol geniş, dar ve çok dar yerde denenir.
+    /// What: the middle of a path that does not fit is hidden. Why: the user looks mostly for the
+    /// start and for the present place. How: the same path is tried in a wide, a narrow and a very
+    /// narrow place.
     #[test]
     fn the_middle_of_a_long_path_is_hidden() {
         let labels = ["archive", "2026", "december", "invoices", "a.pdf"].map(str::to_owned);

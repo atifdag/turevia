@@ -244,6 +244,12 @@ fn units(text: &str, letters: usize) -> usize {
 mod tests {
     use super::*;
 
+    /// Neyi: imlecin yerinin tarayıcı ile Rust arasında çevrilmesi. Niçin: tarayıcı bazı işaretleri
+    /// iki sayar; çevrilmezse imleç yanlış harfe gider. Nasıl: böyle bir işareti olan yazıda yerler
+    /// iki yönde çevrilir.
+    /// What: the place of the caret is turned between the browser and Rust. Why: the browser counts
+    /// some signs as two, and without turning the caret goes to a wrong letter. How: places are
+    /// turned both ways in a text that has such a sign.
     #[test]
     fn the_caret_is_counted_in_characters() {
         let text = "a\u{1D11E}b";

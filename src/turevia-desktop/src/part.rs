@@ -690,6 +690,11 @@ impl<'a, Message: Clone + 'a> From<Part<'a, Message>> for Element<'a, Message> {
 mod tests {
     use super::*;
 
+    /// Neyi: ipucunun pencerenin içinde kalması. Niçin: kenardaki düğmenin ipucu dışarı taşarsa
+    /// okunmaz. Nasıl: düğme sağ alt ve sol üst köşeye konur, ipucunun yeri hesaplanır.
+    /// What: a tip stays inside the window. Why: the tip of a button at the edge cannot be read if
+    /// it goes outside. How: the button is put in the bottom right and the top left corner and the
+    /// place of the tip is worked out.
     #[test]
     fn a_tip_stays_inside_the_window() {
         let (window, tip) = (Size::new(300.0, 200.0), Size::new(120.0, 24.0));
@@ -699,6 +704,12 @@ mod tests {
         assert_eq!(place(top, tip, window), Point::new(0.0, 38.0));
     }
 
+    /// Neyi: ipucunun farede beklemesi, klavyede hemen çıkması. Niçin: fare geçerken her düğmede
+    /// ipucu yanıp sönmemelidir; klavyeyle gelen ise orada durmuştur. Nasıl: fareyle gelinen,
+    /// kapatılan ve odaklanan düğmenin durumu sorulur.
+    /// What: a tip waits for the mouse but not for the keyboard. Why: tips must not flash on every
+    /// button the mouse passes, while a keyboard user has stopped there. How: a hovered, a closed
+    /// and a focused button are asked for their state.
     #[test]
     fn a_tip_waits_for_the_mouse_but_not_for_the_keyboard() {
         let now = Instant::now();

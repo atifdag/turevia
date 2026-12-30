@@ -58,6 +58,12 @@ pub fn missing(has: impl Fn(char) -> bool) -> Vec<String> {
 mod tests {
     use super::*;
 
+    /// Neyi: yazı tipinde bulunmayan harfin adıyla söylenmesi. Niçin: eksik harf ekranda başka yazı
+    /// tipiyle çıkar ve gözden kaçar. Nasıl: bir Türkçe harfi, sonra bir rakamı olmayan yazı tipi
+    /// denenir.
+    /// What: a letter missing from the font is named. Why: a missing letter is drawn with another
+    /// font on the screen and goes unnoticed. How: a font without one Turkish letter and then one
+    /// without a digit are tried.
     #[test]
     fn a_missing_letter_is_named_with_its_group() {
         assert!(missing(|_| true).is_empty());
