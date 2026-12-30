@@ -14,7 +14,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 ### Düzeltilenler
 
 - Web'de sohbetin en sonundayken iletiler art arda gelince yazışma bazen sona kaymıyor, yeni ileti görünmüyordu. Artık yalnız kullanıcı yukarı kaydırınca okuduğu yerde kalır.
-- Web'de saat listesinde ok tuşunun hemen ardından Enter'a basınca bir önceki saat seçilebiliyordu.
+- Web'de menüde ve saat listesinde ok tuşunun hemen ardından Enter'a basınca bir önceki satır seçilebiliyordu.
 - Web'de açılan küçük pencere, menü, ağaç veya sütun düzeni hemen kapanınca sayfa hata verebiliyordu.
 - Android ve iPhone'da menü yeniden açılınca, aşağıda kalan seçili satır görünmüyordu. Menü artık her açılışta seçili satıra kayar.
 - iPhone'da uygulamanın dili Türkçe veya İngilizceyken tarih penceresi açılınca uygulama kapanabiliyordu.
