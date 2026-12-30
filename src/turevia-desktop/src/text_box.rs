@@ -261,6 +261,7 @@ impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message
         let mut facts = own.naming.facts(own.role);
         facts.focusable = true;
         facts.expanded = own.expanded;
+        facts.tell_state(&ui);
         if own.secret {
             facts.role = Role::PasswordInput;
         } else {

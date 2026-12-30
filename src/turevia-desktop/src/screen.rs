@@ -9,7 +9,7 @@ use iced::futures::channel::mpsc::{UnboundedSender, unbounded};
 use iced::window::{self, Id};
 use iced::{Element, Event, Length, Rectangle, Size, Subscription, Task, Theme, Vector, mouse};
 
-use crate::reader::{answer, read};
+use crate::reader::{answer, read_here};
 use crate::system::link;
 
 /// Bir pencerenin ekran okuyucuyla bağı. Kopyaları aynı bağı gösterir.
@@ -270,7 +270,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
         }
         let title = self.title.clone();
         let scale = self.scale * reader.0.scale();
-        let screen = read(&title, viewport.size(), scale, |operation| {
+        let screen = read_here(&title, viewport.size(), scale, |operation| {
             self.walk(tree, layout, renderer, viewport, operation);
         });
         let mut last = lock(&reader.0.last);
@@ -325,6 +325,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::opener::Opener;
     use crate::{Button, Ui};
     use accesskit::{Action, TreeId};
     use iced::advanced::clipboard;
@@ -332,6 +333,7 @@ mod tests {
     use iced::{Font, Pixels};
     use iced_test::runtime::{UserInterface, user_interface};
     use std::time::Instant;
+    use turevia_theme::Icon;
 
     fn draw(reader: &Reader) -> Vec<u8> {
         let mut renderer = iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
@@ -414,5 +416,69 @@ mod tests {
             draw(&reader);
             assert_eq!(news.try_recv().is_ok(), heard);
         }
+    }
+
+    /// Neyi: ekran okuyucuyla açılan pencerenin odağı alması. Niçin: ekran yeniden kurulmadan gelen
+    /// çizimde odak, daha olmayan pencereye verilip boşa düşerse pencere açılmadan kapanır. Nasıl:
+    /// açan düğmeye okuyucudan basılır, ekran kurulmadan iki kez, kurulduktan sonra bir kez daha
+    /// çizilir; odağın pencerede olduğuna bakılır. Düğmenin açık ipucu odakla birlikte kapanır; eski
+    /// yerleşimle çizilen ekran burada çökerdi.
+    /// What: a window opened with a screen reader takes the focus. Why: if the focus is given to a
+    /// window that is not there yet, in a drawing that comes before the screen is built again, it
+    /// is lost and the window closes before it opens. How: the button that opens it is pressed by
+    /// the reader, the screen is drawn twice without being built and once more after it is built,
+    /// and the focus is seen to be on the window. The open tip of the button closes together with
+    /// the focus; a screen drawn with the old layout crashed here.
+    #[test]
+    fn a_window_opened_by_a_reader_takes_the_focus() {
+        let mut renderer = iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
+            Font::DEFAULT,
+            Pixels(14.0),
+            Some("tiny-skia"),
+        ))
+        .expect("çizici");
+        let reader = Reader::default();
+        reader.0.listen(true);
+        let look = Ui::new(turevia_theme::Theme::TUREVIA, false);
+        let mut cache = user_interface::Cache::default();
+        let mut draw = |times: usize| {
+            let inside = move || look.text("İçerik").into();
+            let opener = Opener::<u8>::new(&look, Some(Icon::Sort), "Sırala", inside);
+            let screen = reader.screen("Deneme", 1.0, opener);
+            let size = Size::new(400.0, 300.0);
+            let kept = std::mem::take(&mut cache);
+            let mut ui = UserInterface::build(screen, size, kept, &mut renderer);
+            for _ in 0..times {
+                let _ = ui.update(
+                    &[Event::Window(
+                        window::Event::RedrawRequested(Instant::now()),
+                    )],
+                    mouse::Cursor::Unavailable,
+                    &mut renderer,
+                    &mut clipboard::Null,
+                    &mut Vec::new(),
+                );
+                let (theme, style) = (Theme::Dark, renderer::Style::default());
+                ui.draw(&mut renderer, &theme, &style, mouse::Cursor::Unavailable);
+            }
+            cache = ui.into_cache();
+            lock(&reader.0.last).clone().expect("ekran")
+        };
+        let role = |screen: &accesskit::TreeUpdate| {
+            let mut nodes = screen.nodes.iter();
+            let focus = nodes.find(|(id, _)| *id == screen.focus);
+            focus.expect("odak").1.role()
+        };
+        let screen = draw(1);
+        for action in [Action::Focus, Action::Click] {
+            reader.0.ask(ActionRequest {
+                action,
+                target_tree: TreeId::ROOT,
+                target_node: screen.nodes[1].0,
+                data: None,
+            });
+            draw(2);
+        }
+        assert_eq!(role(&draw(2)), accesskit::Role::Dialog);
     }
 }

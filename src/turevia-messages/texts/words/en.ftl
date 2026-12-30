@@ -127,6 +127,7 @@ file_saved = The file has been saved.
 file_not_saved = The file could not be saved. Choose another place and try again.
 expanded = Expanded
 collapsed = Collapsed
+selected = Selected
 menu = Menu
 search_menu = Search the menu
 search_commands = Search or type a command

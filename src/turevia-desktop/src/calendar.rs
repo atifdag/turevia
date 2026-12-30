@@ -351,6 +351,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         let name = CalendarWords::of(&ui.locale).full_day(day);
         let mut part = Part::new(Role::GridCell, name, drawn);
         part.facts.selected = Some(chosen);
+        part.facts.tell_state(ui);
         part.facts.current = current;
         part.facts.disabled = !allowed;
         match message {

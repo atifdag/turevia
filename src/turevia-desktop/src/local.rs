@@ -175,6 +175,11 @@ struct Slot<S> {
     id: Option<Id>,
     state: S,
     wish: Wish,
+    /// Durum, içerik kurulduktan sonra değişti mi? Odağın gideceği yer daha kurulmamış olabilir;
+    /// istek, içerik yeniden kurulana kadar bekler.
+    /// Did the state change after the content was built? The place the focus goes to may not have
+    /// been built yet; the wish waits until the content is built again.
+    stale: bool,
 }
 
 /// `start` ilk durumu, `view` o durumun görünüşünü, `update` olayın durumda ve uygulamada yaptığını
@@ -237,6 +242,7 @@ fn carry<S, E, M>(
     if events.is_empty() {
         return;
     }
+    slot.stale = true;
     let mut out = Vec::new();
     for event in events {
         let wish = update(&mut slot.state, event, &mut out);
@@ -284,6 +290,7 @@ impl<'a, S: 'static, E: 'a, M> Widget<M, Theme, iced::Renderer> for Local<'a, S,
             id: self.id.clone(),
             state,
             wish: Wish::NONE,
+            stale: false,
         })
     }
 
@@ -301,7 +308,8 @@ impl<'a, S: 'static, E: 'a, M> Widget<M, Theme, iced::Renderer> for Local<'a, S,
         // Pencere boyutlanınca Iced aynı ekranı ikinci kez kurar; içerik o zaman hazırdır.
         // When the window is resized Iced sets up the same screen a second time; the content is
         // ready then.
-        let slot: &Slot<S> = tree.state.downcast_ref();
+        let slot: &mut Slot<S> = tree.state.downcast_mut();
+        slot.stale = false;
         let mut content = self.content.borrow_mut();
         let content = content.get_or_insert_with(|| (self.view)(&slot.state));
         tree.children[0].diff(&*content);
@@ -348,7 +356,7 @@ impl<'a, S: 'static, E: 'a, M> Widget<M, Theme, iced::Renderer> for Local<'a, S,
         let slot: &mut Slot<S> = tree.state.downcast_mut();
         let content = self.content.get_mut().as_mut().expect("kurulmuş içerik");
         let content = content.as_widget_mut();
-        if draws(event) && !slot.wish.is_none() {
+        if draws(event) && !slot.stale && !slot.wish.is_none() {
             let mut wish = std::mem::take(&mut slot.wish);
             if let Some(text) = wish.copy.take() {
                 clipboard.write(clipboard::Kind::Standard, text);
@@ -489,7 +497,7 @@ impl<S, E, M> overlay::Overlay<M, Theme, iced::Renderer> for Above<'_, S, E, M> 
         let inner = self.inner.as_overlay_mut();
         // İsteği içerik siler; bu olay ona yüzeyden sonra gelir.
         // The content clears the wish; this event reaches it after the surface.
-        if draws(event) {
+        if draws(event) && !self.slot.stale {
             let wish = &self.slot.wish;
             wish.run(|operation| inner.operate(layout, renderer, operation));
         }

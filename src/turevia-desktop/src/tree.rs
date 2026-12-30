@@ -183,6 +183,7 @@ impl<'a, Message: Clone + 'a> TreeView<'a, Message> {
         part.facts.selected = Some(chosen);
         part.facts.current = current;
         part.facts.expanded = branch.then_some(open);
+        part.facts.tell_state(ui);
         part.facts.place = Some([row.level, row.place, row.count]);
         part.on_press(Event::Choose(id.clone())).into()
     }

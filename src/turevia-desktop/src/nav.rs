@@ -245,6 +245,7 @@ impl Nav<'_> {
         let mut part = Part::new(role, item.label.clone(), drawn);
         part.facts.expanded = open;
         part.facts.selected = here.then_some(true);
+        part.facts.tell_state(ui);
         let (id, message) = (item.id.clone(), press.clone());
         part.keys(ui, move |key| {
             let walk = |key| Step::Walk(Some(id.clone()), key);

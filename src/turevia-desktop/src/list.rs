@@ -304,6 +304,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         );
         part.facts = naming.facts(Role::ComboBox);
         part.facts.expanded = Some(open);
+        part.facts.tell_state(ui);
         part.facts.value = Some(value.clone());
         part.keys(ui, move |named| {
             let named = if named == Named::Space {

@@ -127,6 +127,7 @@ file_saved = Dosya kaydedildi.
 file_not_saved = Dosya kaydedilemedi. Başka bir yer seçip yeniden deneyin.
 expanded = Açık
 collapsed = Kapalı
+selected = Seçili
 menu = Menü
 search_menu = Menüde ara
 search_commands = Ara veya komut yaz

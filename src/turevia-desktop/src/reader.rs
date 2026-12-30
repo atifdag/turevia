@@ -32,7 +32,20 @@ pub fn read(
 ) -> TreeUpdate {
     let mut walk = Walk::new(size, None);
     operate(&mut walk);
-    walk.finish(title, scale)
+    walk.finish(title, scale, false)
+}
+
+/// Ekranı bu işletim sisteminin iletebileceği biçimde okur.
+/// Reads the screen in the form this operating system can pass on.
+pub(crate) fn read_here(
+    title: &str,
+    size: Size,
+    scale: f32,
+    operate: impl FnOnce(&mut dyn Operation),
+) -> TreeUpdate {
+    let mut walk = Walk::new(size, None);
+    operate(&mut walk);
+    walk.finish(title, scale, cfg!(target_os = "macos"))
 }
 
 /// Ekran okuyucunun isteğini ekrana iletir. Basma isteği, ekran bir sonraki olayı alınca
@@ -138,7 +151,7 @@ impl Walk {
         self.wish == Some((self.items[index].id, action))
     }
 
-    fn finish(mut self, title: &str, scale: f32) -> TreeUpdate {
+    fn finish(mut self, title: &str, scale: f32, in_words: bool) -> TreeUpdate {
         title.clone_into(&mut self.items[0].facts.name);
         // Odaktaki grubun yerine seçili öğesi okunur.
         // Instead of the focused group, its selected item is read.
@@ -147,9 +160,15 @@ impl Walk {
             .find(|&index| self.items[index].facts.checked == Some(true))
             .unwrap_or(self.focus);
         let active = self.active(focus);
+        if in_words {
+            self.open_tables();
+        }
         let mut nodes = Vec::new();
         for (index, item) in self.items.iter().enumerate() {
             let mut node = item.node();
+            if in_words {
+                item.put_in_words(&mut node);
+            }
             if index == 0 {
                 node.set_transform(Affine::scale(scale.into()));
             }
@@ -178,6 +197,88 @@ impl Walk {
 }
 
 impl Walk {
+    /// `accesskit_macos` tablonun satırlarını macOS'e vermez; VoiceOver tabloyu boş sanır ve içine
+    /// girmez. Tablo bu yüzden adlı satır gruplarına çevrilir: satırın adı içindeki yazılardır,
+    /// hücrenin yazısının önünde sütunun adı durur, basılan hücre düğme olur.
+    /// `accesskit_macos` does not give the rows of a table to macOS; VoiceOver takes the table for
+    /// an empty one and does not enter it. So the table is turned into named groups of rows: the
+    /// name of a row is the texts in it, the name of the column stands before the text of a cell,
+    /// and a cell that can be pressed becomes a button.
+    fn open_tables(&mut self) {
+        for index in 0..self.items.len() {
+            let children = self.items[index].children.clone();
+            let role = self.items[index].facts.role;
+            match role {
+                Role::Table | Role::Grid => self.items[index].facts.role = Role::Group,
+                Role::Row => {
+                    let mut texts = Vec::new();
+                    self.texts(index, &mut texts);
+                    let row = &mut self.items[index].facts;
+                    (row.role, row.name) = (Role::Group, texts.join(", "));
+                }
+                Role::ColumnHeader => {
+                    let head = &mut self.items[index].facts;
+                    head.role = Role::Group;
+                    if !head.state.is_empty() {
+                        head.name = format!("{}, {}", head.name, head.state);
+                        head.state.clear();
+                    }
+                }
+                Role::RowHeader if children.is_empty() => {
+                    let name = self.items[index].facts.name.clone();
+                    self.items[index].facts.role = Role::Label;
+                    self.items[index].texts = vec![name];
+                }
+                Role::Cell | Role::RowHeader => {
+                    let column = std::mem::take(&mut self.items[index].facts.name);
+                    self.items[index].facts.role = Role::GenericContainer;
+                    let text = children.into_iter().find(|&one| self.is_text(one));
+                    if let Some(text) = text.filter(|_| !column.is_empty()) {
+                        self.items[text].texts.insert(0, format!("{column}: "));
+                    }
+                }
+                Role::GridCell if children.iter().all(|&one| self.is_text(one)) => {
+                    self.items[index].facts.role = Role::Button;
+                    for text in children {
+                        self.items[text].facts.role = Role::GenericContainer;
+                    }
+                }
+                Role::GridCell => self.items[index].facts.role = Role::Group,
+                _ => {}
+            }
+        }
+    }
+
+    fn is_text(&self, index: usize) -> bool {
+        self.items[index].facts.role == Role::Label
+    }
+
+    /// Satırdaki yazılar; yazısı olmayan hücrenin değeri okunur.
+    /// The texts in a row; for a cell without a text its value is read.
+    fn texts(&self, index: usize, texts: &mut Vec<String>) {
+        for &one in &self.items[index].children {
+            let (item, before) = (&self.items[one], texts.len());
+            if self.is_text(one) {
+                texts.push(item.texts.concat());
+            }
+            self.texts(one, texts);
+            if texts.len() == before {
+                let name = match item.facts.role {
+                    Role::ColumnHeader => Some(&item.facts.name),
+                    Role::RowHeader if item.children.is_empty() => Some(&item.facts.name),
+                    Role::GridCell => item.facts.value.as_ref(),
+                    // Satırın adı, kaydı açan düğme olabilir.
+                    // The name of the row can be the button that opens the record.
+                    Role::Button if self.items[index].facts.role == Role::RowHeader => {
+                        Some(&item.facts.name)
+                    }
+                    _ => None,
+                };
+                texts.extend(name.filter(|name| !name.is_empty()).cloned());
+            }
+        }
+    }
+
     /// Odak listedeyken okunacak satır. Açılan liste pencerenin üstünde, ağacın sonundadır.
     /// The row to read while the focus is on a list. A list that opens is above the window, at the
     /// end of the tree.
@@ -202,6 +303,38 @@ impl Walk {
 }
 
 impl Item {
+    /// `accesskit_macos` durumların çoğunu macOS'e iletmez ve başlığı tanınmayan bir türle bildirir.
+    /// Durum bu yüzden değerin yerine, değeri olan parçada açıklamanın başına yazılır.
+    /// `accesskit_macos` does not pass most of the states to macOS, and reports a heading with a
+    /// role that is not known. So the state is written in place of the value, or at the start of
+    /// the description of a part that has a value.
+    fn put_in_words(&self, node: &mut Node) {
+        let facts = &self.facts;
+        if facts.role == Role::Heading {
+            // macOS'e “AXHeading” olarak giden tek tür budur; değeri başlığın düzeyidir.
+            // This is the only role that reaches macOS as “AXHeading”; its value is the level of
+            // the heading.
+            node.set_role(Role::DocSubtitle);
+            node.set_numeric_value(facts.place.map_or(2.0, |[level, ..]| level as f64));
+        }
+        if facts.state.is_empty() {
+            return;
+        }
+        let valued =
+            facts.value.is_some() || facts.checked.is_some() || facts.role == Role::PasswordInput;
+        if facts.role == Role::Link {
+            // VoiceOver bağlantının değerini okumaz.
+            // VoiceOver does not read the value of a link.
+            node.set_label(format!("{}, {}", facts.name, facts.state));
+        } else if valued {
+            let text = facts.description.as_deref().unwrap_or_default();
+            let gap = if text.is_empty() { "" } else { ": " };
+            node.set_description(format!("{}{gap}{text}", facts.state));
+        } else {
+            node.set_value(facts.state.as_str());
+        }
+    }
+
     fn node(&self) -> Node {
         let facts = &self.facts;
         let mut node = Node::new(facts.role);
@@ -291,12 +424,13 @@ impl Item {
     }
 }
 
-/// Düğmenin veya satırın içindeki yazı zaten onun adıdır.
-/// The text inside a button or a row is already its name.
+/// Düğmenin, bağlantının veya satırın içindeki yazı zaten onun adıdır.
+/// The text inside a button, a link or a row is already its name.
 fn names_itself(role: Role) -> bool {
     matches!(
         role,
         Role::Button
+            | Role::Link
             | Role::RadioButton
             | Role::CheckBox
             | Role::Switch
@@ -378,5 +512,127 @@ impl Operation for Walk {
             talk.press = self.wished(index, Action::Click);
             self.next = Some(index);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use accesskit::SortDirection;
+    use turevia_locale::Locale;
+
+    use super::*;
+    use crate::Ui;
+
+    fn node(role: Role, set: impl FnOnce(&mut Facts), in_words: bool) -> Node {
+        let mut ui = Ui::new(turevia_theme::Theme::TUREVIA, false);
+        ui.locale = Locale::TURKISH;
+        let mut facts = Facts {
+            role,
+            name: "Ad".to_owned(),
+            ..Facts::default()
+        };
+        set(&mut facts);
+        facts.tell_state(&ui);
+        let size = Size::new(100.0, 100.0);
+        let mut walk = Walk::new(size, None);
+        walk.add(facts, Rectangle::with_size(size), Vec::new());
+        walk.finish("Deneme", 1.0, in_words).nodes.remove(1).1
+    }
+
+    /// Neyi: açık, seçili, sıralı ve hatalı olmanın sözle de söylenmesi. Niçin: macOS'e giden bağ bu
+    /// durumları iletmez; VoiceOver kullanan, bölümün açık olduğunu bilemez. Nasıl: her durum için
+    /// bir öğe iki biçimde de okunur, sözün yalnız istenince ve yazılan değeri silmeden eklendiğine
+    /// bakılır.
+    /// What: being open, chosen, sorted and wrong is also said in words. Why: the link to macOS does
+    /// not pass these states on, and someone using VoiceOver cannot know that a section is open.
+    /// How: an item for each state is read in both forms, and the words are seen to be added only
+    /// when asked for and without erasing a typed value.
+    #[test]
+    fn states_are_put_in_words_where_the_system_cannot_pass_them_on() {
+        let closed = |facts: &mut Facts| facts.expanded = Some(false);
+        assert_eq!(node(Role::Button, closed, true).value(), Some("Kapalı"));
+        let plain = node(Role::Button, closed, false);
+        assert_eq!((plain.value(), plain.is_expanded()), (None, Some(false)));
+
+        let here = |facts: &mut Facts| facts.selected = Some(true);
+        assert_eq!(node(Role::Link, here, true).label(), Some("Ad, Seçili"));
+        assert_eq!(node(Role::Button, here, true).value(), Some("Seçili"));
+        assert_eq!(node(Role::ListBoxOption, here, true).value(), None);
+
+        let down = |facts: &mut Facts| facts.sort = Some(SortDirection::Descending);
+        assert_eq!(
+            node(Role::ColumnHeader, down, true).label(),
+            Some("Ad, Azalan")
+        );
+
+        let wrong = |facts: &mut Facts| {
+            facts.wrong = true;
+            facts.value = Some("ada@".to_owned());
+            facts.description = Some("E-posta eksik.".to_owned());
+        };
+        let field = node(Role::TextInput, wrong, true);
+        assert_eq!(field.value(), Some("ada@"));
+        assert_eq!(field.description(), Some("Hata: E-posta eksik."));
+
+        let first = |facts: &mut Facts| facts.place = Some([1, 0, 0]);
+        let heading = node(Role::Heading, first, true);
+        assert_eq!(heading.role(), Role::DocSubtitle);
+        assert_eq!(heading.numeric_value(), Some(1.0));
+        assert_eq!(node(Role::Heading, first, false).role(), Role::Heading);
+    }
+
+    /// Neyi: tablonun VoiceOver için satır gruplarına çevrilmesi. Niçin: macOS'e giden bağ satırları
+    /// vermez, VoiceOver dolu tabloya “boş tablo” der ve içine girmez. Nasıl: başlıklı, bir satırlı
+    /// tablo ile basılan bir gün iki biçimde de okunur; türlere, adlara ve yazılara bakılır.
+    /// What: turning a table into groups of rows for VoiceOver. Why: the link to macOS does not
+    /// give the rows, and VoiceOver calls a full table “empty table” and does not enter it. How: a
+    /// table with a heading and one row, and a day that can be pressed, are read in both forms; the
+    /// kinds, the names and the texts are looked at.
+    #[test]
+    fn a_table_is_opened_for_the_system_that_does_not_take_its_rows() {
+        let size = Size::new(100.0, 100.0);
+        let read = |in_words| {
+            let mut walk = Walk::new(size, None);
+            let mut put = |inside: &[usize], role, name: &str, text: &str| {
+                walk.inside = vec![0];
+                walk.inside.extend(inside);
+                let facts = Facts {
+                    role,
+                    name: name.to_owned(),
+                    ..Facts::default()
+                };
+                walk.add(facts, Rectangle::with_size(size), vec![text.to_owned()])
+            };
+            let table = put(&[], Role::Table, "Müşteriler", "");
+            let row = put(&[table], Role::Row, "", "");
+            let name = put(&[row], Role::RowHeader, "Ad", "");
+            put(&[name], Role::Label, "", "Ada");
+            let city = put(&[row], Role::Cell, "Şehir", "");
+            put(&[city], Role::Label, "", "Bursa");
+            let day = put(&[table], Role::GridCell, "5 Ocak", "");
+            put(&[day], Role::Label, "", "5");
+            walk.finish("Deneme", 1.0, in_words).nodes
+        };
+        let nodes = read(true);
+        let role = |at: usize| nodes[at].1.role();
+        assert_eq!(
+            (role(1), nodes[1].1.label()),
+            (Role::Group, Some("Müşteriler"))
+        );
+        assert_eq!(
+            (role(2), nodes[2].1.label()),
+            (Role::Group, Some("Ada, Bursa"))
+        );
+        assert_eq!(
+            (role(3), nodes[4].1.value()),
+            (Role::GenericContainer, Some("Ad: Ada"))
+        );
+        assert_eq!(nodes[6].1.value(), Some("Şehir: Bursa"));
+        assert_eq!((role(7), role(8)), (Role::Button, Role::GenericContainer));
+
+        let plain = read(false);
+        assert_eq!(plain[1].1.role(), Role::Table);
+        assert_eq!(plain[4].1.value(), Some("Ada"));
+        assert_eq!(plain[7].1.role(), Role::GridCell);
     }
 }

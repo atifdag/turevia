@@ -8,6 +8,7 @@ use iced::widget::{container, text};
 use iced::{
     Border, Element, Event, Length, Point, Rectangle, Size, Theme, Vector, mouse, touch, window,
 };
+use turevia_messages::Words;
 use turevia_theme::size;
 
 use crate::focus::Push;
@@ -68,6 +69,38 @@ pub(crate) struct Facts {
     /// Sütunun sıralama yönü.
     /// The direction the column is sorted in.
     pub sort: Option<SortDirection>,
+    /// Durumun sözle söylenişi; durumu ekran okuyucuya iletemeyen sistem bunu okur.
+    /// The state put into words; a system that cannot pass the state to the screen reader reads
+    /// this.
+    pub state: String,
+}
+
+impl Facts {
+    /// Durumu söze çevirir. Açılıp kapanan, sıralanan, seçilen veya hatalı olabilen parça, durumu
+    /// belli olunca çağırır.
+    /// Puts the state into words. A part that can open and close, be sorted, be chosen or be wrong
+    /// calls it once its state is known.
+    pub fn tell_state(&mut self, ui: &Ui) {
+        let words = Words::of(&ui.locale);
+        let open = self.expanded.map(|open| {
+            if open {
+                words.expanded
+            } else {
+                words.collapsed
+            }
+        });
+        let sort = self.sort.map(|sort| match sort {
+            SortDirection::Descending => words.descending,
+            _ => words.ascending,
+        });
+        // Listelerin satırları seçili olduğunu her sistemde kendisi iletir.
+        // Rows of lists pass on that they are chosen by themselves in every system.
+        let own = matches!(self.role, Role::Link | Role::Button | Role::GridCell);
+        let chosen = (own && self.selected == Some(true)).then_some(words.selected);
+        let wrong = self.wrong.then_some(words.error);
+        let states = [wrong, chosen, sort, open].into_iter().flatten();
+        self.state = states.collect::<Vec<_>>().join(", ");
+    }
 }
 
 /// Parçanın, ekranı gezen işe verdiği bilgi ve aldığı yanıt.
@@ -274,6 +307,9 @@ struct State {
     /// The user closed the tooltip; it does not open until the mouse or the focus leaves and
     /// returns.
     closed: bool,
+    /// İpucu son çizimde açık mıydı?
+    /// Was the tooltip open in the last drawing?
+    tipped: bool,
 }
 
 impl State {
@@ -594,6 +630,16 @@ fn follow_tip<Message>(
                 && *now < since + DELAY
             {
                 shell.request_redraw_at(since + DELAY);
+            }
+            // Odak bu çizimde gelip gitmiş olabilir. Üstteki yüzeyler yeniden dizilmezse ipucunun
+            // yeriyle başka bir yüzey çizilir ve uygulama çöker.
+            // The focus may have come or gone in this drawing. If the surfaces above are not laid
+            // out again, another surface is drawn with the place of the tooltip and the app
+            // crashes.
+            let shown = state.shows_tip(*now);
+            if state.tipped != shown {
+                state.tipped = shown;
+                shell.invalidate_layout();
             }
         }
         Event::Mouse(mouse::Event::ButtonPressed(_))
