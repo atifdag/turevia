@@ -6,12 +6,19 @@
 //! The app builds its own small Rust package on top of this one; its translation files, its own
 //! languages and its rules are in that package.
 
+mod agenda;
+mod board;
 mod chart;
+mod flow;
 mod form;
+mod inbox;
 mod navigation;
+mod notes;
 mod notice;
+mod people;
 mod report;
 mod sheet;
+mod stream;
 mod table;
 mod tree;
 
@@ -20,18 +27,28 @@ use std::collections::HashMap;
 use turevia_locale::{Direction, Locale, Texts, Value, Weekday, fill};
 use turevia_messages::Words;
 
+pub use agenda::{AgendaDay, AgendaEvent, AgendaMonth, AgendaStrip, AgendaWeek, PhoneAgenda};
+pub use board::{BoardCard, BoardColumn, BoardStep, PhoneBoard};
 pub use chart::{
     ChartBar, ChartEntry, ChartPoint, ChartRun, ChartSlice, ChartSpot, ChartTick, PhoneChange,
     PhoneChart, PhoneChartKind, change_between, trend_points,
 };
+pub use flow::{FlowLine, FlowOptions, PhoneFlow};
 pub use form::{
     Day, FieldKeyboard, FieldKind, FieldState, FieldValue, ListedFile, Moment, PhoneForm, Pressed,
     Sending, Typed, add_chosen, ready_colors, search_options, shift_chosen,
 };
+pub use inbox::{
+    ChatLine, ChatPage, ChatRun, InboxLine, MailFilter, MailPage, MailState, MailWork, PhoneChats,
+    PhoneMails,
+};
 pub use navigation::{NavItem, NavLine, PhoneNavigation, fits_bar, initials, sign_in_form};
+pub use notes::{NoteCard, NoteTodo, NoteWork, NotesState, PhoneNotes};
 pub use notice::{NoticeOrder, badge_text, notice_seconds};
+pub use people::{PhonePerson, PhoneTag, StateMark};
 pub use report::PhoneReport;
 pub use sheet::{PhoneSheet, SheetCell, SheetPressed, SheetRecord, SheetSpot, SheetState};
+pub use stream::{StreamChange, StreamDay, StreamRecord, stream_days};
 pub use table::{
     ColumnState, PhoneTable, TableFilter, TableOption, TableRecord, TableState, TableValue,
 };

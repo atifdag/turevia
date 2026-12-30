@@ -849,6 +849,94 @@ fun Settings() {
 - يجمع `TureviaLookMenu` المظهر والسمة في قائمة واحدة.
 - يقرأ `TureviaAbout` الإصدار من التطبيق المثبت على الهاتف، وتعطيه أنت النص الكامل للتراخيص.
 
+## شاشات جاهزة
+
+تعمل لوحة الأعمال والتقويم والنشاط ومسار الموافقة والمحادثة والبريد والملاحظات وفق [السلوك المشترك](screens.md). أنشئ السجلات في Rust، وعالج ما يفعله المستخدم بدوال تطبيقك. الدالة `now` دالتك التي تعطي الوقت. فعّل ميزة `screens` في حزمة `turevia`:
+
+</div>
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::locale::DateTime;
+use turevia::screens::{Chat, ChatMessage, Delivery, TaskBoard, TaskCard};
+use turevia_mobile::{PhoneBoard, PhoneChats};
+
+#[uniffi::export]
+pub fn job_board(_language: &Language) -> Arc<PhoneBoard> {
+    let board = TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]);
+    let titles = [("todo", "Yapılacak"), ("done", "Bitti")];
+    let titles = titles.map(|(id, title)| (id.to_owned(), title.to_owned()));
+    let card = TaskCard { title: "Teklif".to_owned(), ..TaskCard::default() };
+    Arc::new(PhoneBoard::new(board, titles, [("offer".to_owned(), card)]))
+}
+
+#[uniffi::export]
+pub fn team_chats(_language: &Language) -> Arc<PhoneChats> {
+    let (id, name) = ("lina".to_owned(), "Lina Noor".to_owned());
+    Arc::new(PhoneChats::new(vec![Chat { id, name, messages: Vec::new(), unread: 0 }]))
+}
+
+#[uniffi::export]
+pub fn add_message(chats: &PhoneChats, chat: &str, id: String, text: String) {
+    let at: DateTime = now();
+    let message = ChatMessage { id, from: None, text, at, delivery: Delivery::Sending };
+    chats.with(|chats| {
+        for one in chats.iter_mut().filter(|one| one.id == chat) {
+            one.messages.push(message.clone());
+        }
+    });
+}
+```
+
+<div dir="rtl">
+
+على الشاشة:
+
+</div>
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.Day
+import io.github.atifdag.turevia.TureviaBoardView
+import io.github.atifdag.turevia.TureviaChat
+import io.github.atifdag.turevia.rememberTureviaScreen
+import java.util.UUID
+
+@Composable
+fun Jobs(texts: ShopTexts, open: (String) -> Unit) {
+    val board = rememberTureviaScreen(make = ::jobBoard)
+    TureviaBoardView(texts.items, board, onOpen = open) { card ->
+        saveJob(card, board.core.placeText(card))
+    }
+}
+
+@Composable
+fun Team(today: Day, deliver: (chat: String, id: String) -> Unit) {
+    val chats = rememberTureviaScreen(make = ::teamChats)
+    TureviaChat(chats, today, onRetry = deliver) { chat, text ->
+        val id = UUID.randomUUID().toString()
+        chats.change { addMessage(this, chat, id, text) }
+        deliver(chat, id)
+    }
+}
+```
+
+<div dir="rtl">
+
+- تنشئ `rememberTureviaScreen` البيانات مرة واحدة وتحفظها عند تدوير الشاشة. غيّر البيانات داخل `change` فتتجدد الشاشة. وإذا كانت نصوصك تتغير مع اللغة فأعط دالة Rust التي تعيد كتابتها بوصفها الدالة الأولى.
+- `TureviaBoardView`: تُسحب البطاقة بالضغط عليها مطولًا، وتتحرك اللوحة تلقائيًا عند الحافة. وتنفذ قائمة البطاقة وأوامر قارئ الشاشة النقل نفسه. ولتصفية البطاقات حسب الأشخاص استخدم `TureviaPeopleFilter` مع `PhoneBoard.showPeople`.
+- تعرض `TureviaAgendaView` أحداث الشهر، وتحمل `PhoneAgenda` البيانات. ويغيّر السحب الجانبي الشهر. تُكتب أحداث اليوم المختار في الأسفل على الشاشة الضيقة، وفي نافذة على الشاشة العريضة.
+- تعرض `TureviaStream` ما حدث مقسمًا إلى أيام. جهّز الأيام في Rust باستخدام `turevia_mobile::stream_days`، واستخدم `onMore` للسجلات الأقدم و`onOpen` للسجل المضغوط.
+- تحرر `TureviaFlowEditor` النقاط التي يمر بها المستند، وتحمل `PhoneFlow` البيانات. تُفتح إعدادات النقطة في نافذة وتُطبق عند الضغط على حفظ. وللعرض فقط أعط `locked`.
+- تغطي `TureviaChat` و`TureviaMail` الصفحة كلها، فأعط `fixed` في الإطار. على الشاشة العريضة تظهر القائمة والعنصر المفتوح جنبًا إلى جنب، وعلى الضيقة تعيد حركة الرجوع إلى القائمة. وتُنسخ الرسالة بالضغط عليها مطولًا.
+- تخبر `TureviaMail` و`TureviaNotes` بما حدث عبر `onAct`. الفتح والتمييز والحذف وتغييرات الملاحظات مطبقة في البيانات، أما شاشة كتابة البريد فهي لك.
+- ترسم `TureviaSlides` البطاقات المنزلقة، وترسم `TureviaPersonCard` و`TureviaPeople` و`TureviaTags` الأشخاص والوسوم.
+- لصور الأشخاص غلّف التطبيق بـ`TureviaPictures`؛ وأنت تعطي الدالة التي تحمّل الصورة وترسمها. وإن لم تُعط كُتبت الأحرف الأولى.
+
 ## التخطيط
 
 | المكوّن | وظيفته |

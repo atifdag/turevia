@@ -775,6 +775,86 @@ fun Settings() {
 - `TureviaLookMenu` görünüm ve temayı tek menüde toplar.
 - `TureviaAbout` sürümü telefondaki kurulu uygulamadan okur; lisansların tam metnini siz verirsiniz.
 
+## Hazır ekranlar
+
+İş panosu, takvim, akış, onay akışı, sohbet, e-posta ve notlar [ortak davranışla](screens.md) çalışır. Kayıtları Rust'ta kurun; kullanıcının yaptığını uygulamanın kendi işlevleriyle işleyin. `now`, saati veren kendi işlevinizdir. `turevia` paketinde `screens` özelliğini açın:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::locale::DateTime;
+use turevia::screens::{Chat, ChatMessage, Delivery, TaskBoard, TaskCard};
+use turevia_mobile::{PhoneBoard, PhoneChats};
+
+#[uniffi::export]
+pub fn job_board(_language: &Language) -> Arc<PhoneBoard> {
+    let board = TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]);
+    let titles = [("todo", "Yapılacak"), ("done", "Bitti")];
+    let titles = titles.map(|(id, title)| (id.to_owned(), title.to_owned()));
+    let card = TaskCard { title: "Teklif".to_owned(), ..TaskCard::default() };
+    Arc::new(PhoneBoard::new(board, titles, [("offer".to_owned(), card)]))
+}
+
+#[uniffi::export]
+pub fn team_chats(_language: &Language) -> Arc<PhoneChats> {
+    let (id, name) = ("lina".to_owned(), "Lina Noor".to_owned());
+    Arc::new(PhoneChats::new(vec![Chat { id, name, messages: Vec::new(), unread: 0 }]))
+}
+
+#[uniffi::export]
+pub fn add_message(chats: &PhoneChats, chat: &str, id: String, text: String) {
+    let at: DateTime = now();
+    let message = ChatMessage { id, from: None, text, at, delivery: Delivery::Sending };
+    chats.with(|chats| {
+        for one in chats.iter_mut().filter(|one| one.id == chat) {
+            one.messages.push(message.clone());
+        }
+    });
+}
+```
+
+Ekranda:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.Day
+import io.github.atifdag.turevia.TureviaBoardView
+import io.github.atifdag.turevia.TureviaChat
+import io.github.atifdag.turevia.rememberTureviaScreen
+import java.util.UUID
+
+@Composable
+fun Jobs(texts: ShopTexts, open: (String) -> Unit) {
+    val board = rememberTureviaScreen(make = ::jobBoard)
+    TureviaBoardView(texts.items, board, onOpen = open) { card ->
+        saveJob(card, board.core.placeText(card))
+    }
+}
+
+@Composable
+fun Team(today: Day, deliver: (chat: String, id: String) -> Unit) {
+    val chats = rememberTureviaScreen(make = ::teamChats)
+    TureviaChat(chats, today, onRetry = deliver) { chat, text ->
+        val id = UUID.randomUUID().toString()
+        chats.change { addMessage(this, chat, id, text) }
+        deliver(chat, id)
+    }
+}
+```
+
+- `rememberTureviaScreen` veriyi bir kez kurar ve ekran dönünce korur. Veriyi `change` içinde değiştirin; ekran yenilenir. Yazılarınız dile göre değişiyorsa ilk işleve, onları yeniden yazan Rust işlevini verin.
+- `TureviaBoardView`: kart basılı tutulup sürüklenir, kenarda pano kendiliğinden kayar. Kartın menüsü ve ekran okuyucunun işleri aynı taşımayı yapar. Kartları kişilere göre süzmek için `TureviaPeopleFilter` ile `PhoneBoard.showPeople` işlevini birlikte kullanın.
+- `TureviaAgendaView` ayın olaylarını gösterir; veriyi `PhoneAgenda` taşır. Yana kaydırmak ayı değiştirir. Dar ekranda seçili günün olayları altta, geniş ekranda pencerede yazar.
+- `TureviaStream` olan biteni günlere bölerek gösterir. Günleri Rust'ta `turevia_mobile::stream_days` ile hazırlayıp verin; eski kayıtlar için `onMore`, basılan kayıt için `onOpen` kullanın.
+- `TureviaFlowEditor` belgenin geçeceği noktaları düzenler; veriyi `PhoneFlow` taşır. Noktanın ayarları pencerede açılır ve Kaydet'e basınca işlenir. Yalnız göstermek için `locked` verin.
+- `TureviaChat` ve `TureviaMail` bütün sayfayı kaplar; çerçevede `fixed` verin. Geniş ekranda liste ile açılan yan yana durur, dar ekranda geri hareketi listeye döner. İletiyi kopyalamak için basılı tutulur.
+- `TureviaMail` ve `TureviaNotes` ne yapıldığını `onAct` ile bildirir. Açma, yıldızlama, silme ve not değişiklikleri veriye işlenmiştir; e-posta yazma ekranı sizindir.
+- `TureviaSlides` kayan kartları, `TureviaPersonCard`, `TureviaPeople` ve `TureviaTags` kişileri ve etiketleri çizer.
+- Kişi resimleri için uygulamayı `TureviaPictures` ile sarın; resmi indirip çizen işlevi siz verirsiniz. Verilmezse baş harfler yazar.
+
 ## Yerleşim
 
 | Parça | Görevi |

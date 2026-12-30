@@ -1,6 +1,8 @@
 //! Örnek uygulamanın telefonlardaki Rust bölümü.
 //! The Rust part of the example app on phones.
 
+mod screens;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 

@@ -99,7 +99,18 @@ private fun Framed(texts: GalleryTexts, choices: Choices, page: String, go: (Str
         NavItem(
             "screens",
             texts.screens,
-            listOf(NavItem("sign-in", words.signIn), NavItem("splash", texts.splash)),
+            listOf(
+                NavItem("work", texts.work),
+                NavItem("calendar", texts.calendar),
+                NavItem("stream", texts.stream),
+                NavItem("flows", texts.flows),
+                NavItem("chat", texts.chat),
+                NavItem("mail", texts.mail),
+                NavItem("notes", words.notes),
+                NavItem("cards", texts.cards),
+                NavItem("sign-in", words.signIn),
+                NavItem("splash", texts.splash),
+            ),
         ),
     )
     val settings = NavItem("settings", words.settings)
@@ -129,6 +140,7 @@ private fun Framed(texts: GalleryTexts, choices: Choices, page: String, go: (Str
                 ),
             )
         },
+        fixed = page == "chat" || page == "mail",
     ) {
         val names = (items.flatMap { listOf(it) + it.items } + settings).associate { it.id to it.label }
         TureviaPageHeader(names.getValue(page))
@@ -153,6 +165,14 @@ private fun Framed(texts: GalleryTexts, choices: Choices, page: String, go: (Str
             "settings" -> Tabbed(words.settings, words.general, words.about) { tab ->
                 if (tab == 0) Settings(texts, choices) else About(texts)
             }
+            "work" -> Work(texts)
+            "calendar" -> Calendar()
+            "stream" -> Stream(texts)
+            "flows" -> Approval(texts)
+            "chat" -> Chatting()
+            "mail" -> Mailing()
+            "notes" -> Notes()
+            "cards" -> Cards(texts)
             else -> Charts()
         }
     }

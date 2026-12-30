@@ -775,6 +775,86 @@ fun Settings() {
 - `TureviaLookMenu` gathers the look and the theme in one menu.
 - `TureviaAbout` reads the version from the app installed on the phone; you give the full text of the licenses.
 
+## Ready screens
+
+The task board, calendar, timeline, approval flow, chat, mail and notes work with the [shared behavior](screens.md). Build the records in Rust and handle what the user did with your app's own functions. `now` is your own function that gives the time. Turn on the `screens` feature of the `turevia` package:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::locale::DateTime;
+use turevia::screens::{Chat, ChatMessage, Delivery, TaskBoard, TaskCard};
+use turevia_mobile::{PhoneBoard, PhoneChats};
+
+#[uniffi::export]
+pub fn job_board(_language: &Language) -> Arc<PhoneBoard> {
+    let board = TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]);
+    let titles = [("todo", "Yapılacak"), ("done", "Bitti")];
+    let titles = titles.map(|(id, title)| (id.to_owned(), title.to_owned()));
+    let card = TaskCard { title: "Teklif".to_owned(), ..TaskCard::default() };
+    Arc::new(PhoneBoard::new(board, titles, [("offer".to_owned(), card)]))
+}
+
+#[uniffi::export]
+pub fn team_chats(_language: &Language) -> Arc<PhoneChats> {
+    let (id, name) = ("lina".to_owned(), "Lina Noor".to_owned());
+    Arc::new(PhoneChats::new(vec![Chat { id, name, messages: Vec::new(), unread: 0 }]))
+}
+
+#[uniffi::export]
+pub fn add_message(chats: &PhoneChats, chat: &str, id: String, text: String) {
+    let at: DateTime = now();
+    let message = ChatMessage { id, from: None, text, at, delivery: Delivery::Sending };
+    chats.with(|chats| {
+        for one in chats.iter_mut().filter(|one| one.id == chat) {
+            one.messages.push(message.clone());
+        }
+    });
+}
+```
+
+On the screen:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.Day
+import io.github.atifdag.turevia.TureviaBoardView
+import io.github.atifdag.turevia.TureviaChat
+import io.github.atifdag.turevia.rememberTureviaScreen
+import java.util.UUID
+
+@Composable
+fun Jobs(texts: ShopTexts, open: (String) -> Unit) {
+    val board = rememberTureviaScreen(make = ::jobBoard)
+    TureviaBoardView(texts.items, board, onOpen = open) { card ->
+        saveJob(card, board.core.placeText(card))
+    }
+}
+
+@Composable
+fun Team(today: Day, deliver: (chat: String, id: String) -> Unit) {
+    val chats = rememberTureviaScreen(make = ::teamChats)
+    TureviaChat(chats, today, onRetry = deliver) { chat, text ->
+        val id = UUID.randomUUID().toString()
+        chats.change { addMessage(this, chat, id, text) }
+        deliver(chat, id)
+    }
+}
+```
+
+- `rememberTureviaScreen` builds the data once and keeps it when the screen is rotated. Change the data inside `change`; the screen is refreshed. If your texts change with the language, give the Rust function that writes them again as the first function.
+- `TureviaBoardView`: a card is held and dragged, and the board scrolls by itself at the edge. The menu of the card and the actions of the screen reader do the same move. To filter the cards by people, use `TureviaPeopleFilter` together with `PhoneBoard.showPeople`.
+- `TureviaAgendaView` shows the events of the month; `PhoneAgenda` holds the data. Swiping sideways changes the month. The events of the chosen day are written below on a narrow screen and in a window on a wide one.
+- `TureviaStream` shows what happened, divided into days. Prepare the days in Rust with `turevia_mobile::stream_days`; use `onMore` for the older records and `onOpen` for the pressed record.
+- `TureviaFlowEditor` edits the steps a document passes through; `PhoneFlow` holds the data. The settings of a step open in a window and are applied when Save is pressed. Give `locked` to only show the flow.
+- `TureviaChat` and `TureviaMail` cover the whole page; give `fixed` in the frame. On a wide screen the list and the open one stand side by side; on a narrow one the back gesture returns to the list. A message is held to copy it.
+- `TureviaMail` and `TureviaNotes` tell what was done with `onAct`. Opening, starring, deleting and the changes in notes are already in the data; the screen for writing an email is yours.
+- `TureviaSlides` draws sliding cards; `TureviaPersonCard`, `TureviaPeople` and `TureviaTags` draw people and labels.
+- For the pictures of people wrap the app in `TureviaPictures`; you give the function that loads and draws a picture. The initials are written if it is not given.
+
 ## Layout
 
 | Component | Purpose |

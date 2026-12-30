@@ -1744,6 +1744,7 @@ dependencies = [
  "turevia-data",
  "turevia-mobile",
  "turevia-phone",
+ "turevia-screens",
  "turevia-theme",
  "uniffi",
 ]
@@ -4889,6 +4890,7 @@ dependencies = [
  "turevia-form",
  "turevia-locale",
  "turevia-messages",
+ "turevia-screens",
  "turevia-shell",
  "turevia-theme",
  "turevia-validation",

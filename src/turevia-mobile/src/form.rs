@@ -40,7 +40,8 @@ impl From<Date> for Day {
 impl Day {
     /// Takvimde olmayan gün `None` olur.
     /// A day that is not in the calendar becomes `None`.
-    fn date(self) -> Option<Date> {
+    #[must_use]
+    pub fn date(self) -> Option<Date> {
         let (month, day) = (self.month.try_into().ok()?, self.day.try_into().ok()?);
         Date::new(self.year, month, day)
     }
