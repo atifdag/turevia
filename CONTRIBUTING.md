@@ -58,6 +58,8 @@ cargo xtask demo ios
 
 Dağıtılacak masaüstü programını `cargo xtask build desktop` derler; hangi sistemde çalıştırılırsa onun için üretir ve `target/gallery/desktop/<sistem>` klasörüne koyar.
 
+Yayımlanacak web sayfasını `cargo xtask build web` derler ve `target/gallery/site` klasörüne koyar. Çıktı yalnız dosyalardan oluşur, sunucu programı istemez. Yayımlanan örnek, bu klasörün içeriğini taşıyan `gh-pages` dalından sunulur.
+
 ## Kurallar
 
 Kod, belge, test ve commit kuralları [mühendislik belgesindedir](doc/devbook/engineering.md). Kullanım kitabının üç dilinden birini bilmiyorsanız bunu isteğinizde belirtin.

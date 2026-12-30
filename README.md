@@ -4,6 +4,8 @@
 
 Turevia, Rust ile web, masaüstü ve telefon uygulaması geliştirenler için açık kaynak bir arayüz kütüphanesidir. Bir uygulamanın ekranını kuran parçaları, bu parçaların ortak davranışını ve görünümünü birlikte verir: düğmeden form alanına, veri tablosundan grafiğe, menüden takvim ekranına kadar.
 
+**Canlı örnek:** [atifdag.github.io/turevia](https://atifdag.github.io/turevia/). Bütün parçalar ve hazır ekranlar tarayıcıda denenebilir.
+
 - **Altı platform:** Web, Windows, macOS, Linux, Android ve iPhone. Kurallar ve davranış bir kez yazılır, ekran her platformun alışkanlığına uyar.
 - **Üç dil:** Türkçe, İngilizce ve Arapça hazır gelir; sağdan sola yerleşim desteklenir. Uygulama başka dil ekleyebilir.
 - **Beş tema:** Turevia, Bahar, Yaz, Güz ve Kış; her biri açık ve koyu. Uygulama kendi temasını ekleyebilir.

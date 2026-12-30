@@ -38,6 +38,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `turevia`: her paketi kendi adındaki özellikle açan giriş paketi.
 - `cargo xtask demo web|desktop|android|ios`: örnek uygulamayı tek komutla derleyip çalıştırır.
 - `gpu` özelliği: masaüstünde ekranı ekran kartı çizer; program yalnız hedef sistemin sürücülerini taşır (Windows'ta Vulkan ve DirectX 12, macOS'te Metal, Linux'ta Vulkan ve OpenGL). Kart kullanılamazsa işlemci çizer.
+- `cargo xtask build web`: örnek uygulamanın sunucu istemeyen, yayımlanacak web sayfasını derler.
 - `cargo xtask build desktop`: dağıtılacak masaüstü programını bulunulan sistem için derler.
 - `cargo xtask book`: üç dildeki kullanım kitabını mdBook ile derler; içindekiler, arama ve sağdan sola Arapça ile tarayıcıda açar.
 - `cargo xtask tools`: Windows, Ubuntu ve macOS'ta hangi bölümün çalışılabileceğini ve eksik araçları gösterir.
