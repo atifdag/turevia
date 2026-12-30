@@ -4,8 +4,8 @@ Masaüstü parçaları Iced ile yazılmıştır; Windows, macOS ve Linux'ta çal
 
 ```toml
 [dependencies]
-iced = "0.14"
-turevia = { git = "https://github.com/atifdag/turevia", features = ["desktop", "fonts"] }
+iced = { version = "0.14", default-features = false, features = ["thread-pool"] }
+turevia = { git = "https://github.com/atifdag/turevia", features = ["desktop", "fonts", "gpu"] }
 ```
 
 ```rust,no_run
@@ -933,8 +933,23 @@ impl Office {
 | `icon` | Tek başına simge çizer. Ekran okuyucuda okunmadığı için yanında yazı bulunsun. |
 | `ground` | Pencerenin zemini; istenirse cam. |
 
+## Ekran kartı ve dağıtım
+
+`gpu` özelliği ekranı ekran kartına çizdirir. Program yalnız derlendiği sistemin sürücülerini taşır: Windows'ta Vulkan ve DirectX 12, macOS'te Metal, Linux'ta Vulkan ve OpenGL. Kart kullanılamazsa işlemci çizer. Iced'in kendi varsayılanlarını kapatın; açık kalırsa programa kullanılmayan sürücüler de girer. `gpu` seçilmezse Iced'in `wgpu` veya `tiny-skia` özelliğini kendiniz açın.
+
+Bilgisayarda iki kart varsa güçlü olan seçilir. Pili korumak için programı `WGPU_POWER_PREF=low` ortam değişkeniyle, işlemciyle çizimi denemek için `ICED_BACKEND=tiny-skia` ile başlatın.
+
+Dağıtacağınız programı her sistemin kendisinde derleyin. Hızlı ve küçük bir çıktı için uygulamanızın `Cargo.toml` dosyasına bu profili ekleyin ve `cargo build --profile dist` komutunu çalıştırın; program `target/dist` klasöründedir.
+
+```toml
+[profile.dist]
+inherits = "release"
+lto = "thin"
+strip = true
+```
+
 ## Kullanıcının bilgisayar ayarları
 
 `settings` yazı boyutunu ve hareketin azaltılıp azaltılmadığını okur. Yazı boyutunu Iced'in `scale_factor` ayarına, hareket bilgisini `Ui` içindeki `still` alanına verin. Ayarları pencere açılınca ve kullanıcı pencereye dönünce okuyun. macOS yazı boyutunu uygulamalara bildirmez.
 
-Cam zemin için pencereyi `transparent: true` ve `blur: true` ile açın, `glass` işlevinden gelen değeri `ground` içine verin; `window_settings` pencereyi böyle açar, `AppFrame` değeri kendi `glass` işleviyle alır. Cam Windows 11 ve macOS'te görünür; Linux'ta ve kullanıcı saydamlığı kapattıysa zemin opaktır.
+Cam zemin için pencereyi `transparent: true` ve `blur: true` ile açın, `glass` işlevinden gelen değeri `ground` içine verin; `window_settings` pencereyi Windows'ta ve macOS'te böyle açar, `AppFrame` değeri kendi `glass` işleviyle alır. Cam Windows 11 ve macOS'te görünür; Linux'ta, Vulkan olmayan Windows'ta ve kullanıcı saydamlığı kapattıysa zemin opaktır. Linux'ta pencereyi saydam açmayın; ekran kartı kullanılamadığında X11 altında görünmez.

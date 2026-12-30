@@ -16,6 +16,20 @@
 
 Sürüm, bütün denemeler geçince yayımlanır. Denenen işletim sistemlerinin sürümleri o sürümün değişiklik listesine yazılır; deneyenin adı ve bilgisayarının bilgileri yazılmaz.
 
+## Masaüstünde ekran kartı
+
+Ekranı ekran kartı çizer; kart kullanılamazsa işlemci çizer. Seçim program açılırken kendiliğinden yapılır. `gpu` özelliği programa yalnız hedef sistemde işe yarayan sürücüleri koyar:
+
+| Sistem | Sürücü |
+| --- | --- |
+| Windows | Vulkan, DirectX 12 |
+| macOS | Metal |
+| Linux | Vulkan, OpenGL |
+
+- Windows'ta cam zemin için Vulkan gerekir; DirectX 12 pencereyi saydam çizmez. Vulkan yoksa zemin opaktır.
+- Linux'ta X11 ve Wayland birlikte derlenir; hangisi varsa o kullanılır.
+- Masaüstü programı çalışacağı sistemin kendisinde derlenir. Örnek uygulamanın dağıtılacak programını `cargo xtask build desktop` üretir. Derleme `dist` profiliyle yapılır: hızlı, küçük ve hata ayıklama bilgisi olmadan. İşlemciye özel komutlar açılmaz; program aynı türden başka bilgisayarlarda da çalışır.
+
 ## Telefon uygulaması kurmak
 
 Kotlin parçaları `src/android/` klasöründe bir Gradle kitaplığı, Swift parçaları `src/ios/` klasöründe bir Swift paketidir. Kotlin paketinin adı `io.github.atifdag.turevia` olur. Bir uygulama şöyle kurulur:

@@ -18,6 +18,7 @@ leptos = "0.8.23"
 resvg = { version = "0.45.1", default-features = false }
 uniffi = { version = "0.33.0", default-features = false }
 web-sys = "0.3.108"
+wgpu = { version = "27.0.1", default-features = false, features = ["parking_lot"] }
 turevia-data = { path = "src/turevia-data", version = "0.1.0" }
 turevia-desktop = { path = "src/turevia-desktop", version = "0.1.0" }
 turevia-export = { path = "src/turevia-export", version = "0.1.0" }
@@ -37,6 +38,13 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# Dağıtılan program: hızlı ve küçük.
+# The program to be handed out: fast and small.
+[profile.dist]
+inherits = "release"
+lto = "thin"
+strip = true
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

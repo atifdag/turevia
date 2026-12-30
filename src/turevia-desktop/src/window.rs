@@ -19,6 +19,12 @@ pub(crate) type OnWork<'a, Message> = Rc<dyn Fn(WindowWork) -> Message + 'a>;
 /// Does the operating system draw the frame of the window?
 pub(crate) const SYSTEM_FRAME: bool = cfg!(target_os = "macos");
 
+/// Bu sistemde cam zemin olabilir mi? Olamazsa pencere opak açılır: Linux'ta işlemcinin çizdiği
+/// saydam pencere X11 altında hiç görünmez.
+/// Can there be a glass background on this system? If not, the window opens opaque: on Linux a
+/// transparent window drawn by the processor is not seen at all under X11.
+const GLASS: bool = cfg!(any(target_os = "windows", target_os = "macos"));
+
 /// Kenarın ve köşenin tutulduğu pay.
 /// The room by which an edge and a corner is held.
 const HOLD: [f32; 2] = [5.0, 14.0];
@@ -28,10 +34,10 @@ const HOLD: [f32; 2] = [5.0, 14.0];
 /// The settings of a window whose frame is drawn by [`AppFrame`](crate::AppFrame). On macOS the
 /// system draws the window buttons and the edge; on the other systems the app does.
 ///
-/// Pencere gizli ve saydam açılır; uygulama onu [`Reader`](crate::Reader) bağlandıktan sonra
-/// gösterir.
-/// The window opens hidden and transparent; the app shows it after the [`Reader`](crate::Reader)
-/// is attached.
+/// Pencere gizli açılır; uygulama onu [`Reader`](crate::Reader) bağlandıktan sonra gösterir. Cam
+/// zemin için Windows'ta ve macOS'te saydamdır.
+/// The window opens hidden; the app shows it after the [`Reader`](crate::Reader) is attached. For
+/// the glass background it is transparent on Windows and macOS.
 #[must_use]
 pub fn window_settings() -> window::Settings {
     #[cfg(target_os = "windows")]
@@ -51,8 +57,8 @@ pub fn window_settings() -> window::Settings {
         size: Size::new(1200.0, 800.0),
         min_size: Some(Size::new(400.0, 480.0)),
         decorations: SYSTEM_FRAME,
-        transparent: true,
-        blur: true,
+        transparent: GLASS,
+        blur: GLASS,
         visible: false,
         // Kapatma isteği önce uygulamaya gelir; kaydedilmemiş iş varsa sorar.
         // The request to close comes to the app first; it asks if there is unsaved work.

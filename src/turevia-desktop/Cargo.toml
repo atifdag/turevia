@@ -9,10 +9,13 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
-# Ekranı ekran kartının mı işlemcinin mi çizeceğini uygulama seçer.
-# The app chooses whether the graphics card or the processor draws the screen.
+# Ekranı neyin çizeceğini uygulama seçer. `gpu`, hedef sistemin ekran kartı sürücülerini açar; kart
+# kullanılamazsa işlemci çizer.
+# The app chooses what draws the screen. `gpu` turns on the graphics drivers of the target system; if
+# the card cannot be used, the processor draws.
 [features]
 default = []
+gpu = ["dep:wgpu", "iced/tiny-skia", "iced/wgpu-bare"]
 export = ["dep:turevia-export", "windows-sys/Win32_System_Com", "windows-sys/Win32_UI_Shell"]
 
 [dependencies]
@@ -33,15 +36,27 @@ turevia-validation.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
 accesskit_windows = "0.35.3"
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_UI_WindowsAndMessaging"] }
+
+# Cam zemini yalnız Vulkan çizer; Vulkan olmayan bilgisayarda DirectX 12 kullanılır.
+# Only Vulkan draws the glass background; DirectX 12 is used on a computer without Vulkan.
+wgpu = { workspace = true, features = ["dx12", "vulkan"], optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 accesskit_macos = "0.27.3"
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSAccessibility", "NSWorkspace"] }
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSLocale", "NSString", "NSThread"] }
+wgpu = { workspace = true, features = ["metal"], optional = true }
 
+# Iced, Linux'ta pencere sistemi seçilmeden derlenmez. İkisi de açıktır; hangisi varsa çalışırken o
+# kullanılır. Masaüstünün koyu veya açık seçimi de yalnız ayrı bir özellikle okunur.
+# Iced does not compile on Linux unless a window system is chosen. Both are on; the one that is there
+# is used while running. The dark or light choice of the desktop is also read only with a separate
+# feature.
 [target.'cfg(target_os = "linux")'.dependencies]
 accesskit_unix = "0.24.2"
+iced = { workspace = true, features = ["linux-theme-detection", "wayland", "x11"] }
+wgpu = { workspace = true, features = ["gles", "vulkan"], optional = true }
 
 [dev-dependencies]
 iced = { workspace = true, features = ["tiny-skia"] }

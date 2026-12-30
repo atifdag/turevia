@@ -52,7 +52,7 @@ Seçme, sıralama, taşıma, grafiği yerleştirme ve bir tuşun ne yapacağı g
 
 ## Giriş paketi
 
-Özellikler paketlerin adını taşır: `locale`, `validation`, `messages`, `form`, `data`, `export`, `shell`, `screens`, `theme`, `fonts`, `web` ve `desktop`. Hiçbiri kendiliğinden açık değildir. `web` ve `desktop`, çizdikleri davranışı da açar; `export` ve `fonts` ayrıca seçilir.
+Özellikler paketlerin adını taşır: `locale`, `validation`, `messages`, `form`, `data`, `export`, `shell`, `screens`, `theme`, `fonts`, `web` ve `desktop`. Hiçbiri kendiliğinden açık değildir. `web` ve `desktop`, çizdikleri davranışı da açar; `export` ve `fonts` ayrıca seçilir. `gpu`, `desktop` ekranını ekran kartına çizdirir; [platformlar belgesi](platforms.md#masaüstünde-ekran-kartı) anlatır.
 
 ## Web
 

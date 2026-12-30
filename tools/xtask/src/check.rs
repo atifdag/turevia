@@ -133,6 +133,7 @@ fn features() -> Outcome {
         "screens",
         "shell",
         "desktop",
+        "gpu",
     ] {
         run(cargo(alone).args(["--features", feature]))?;
     }

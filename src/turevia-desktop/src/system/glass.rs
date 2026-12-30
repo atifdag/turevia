@@ -5,10 +5,10 @@ use iced::window::{self, Id, Window};
 /// Turns on the blur behind the window; gives `true` if glass can be used.
 ///
 /// Pencere saydam açılmış olmalıdır. `false` gelirse ekran opak çizilir: Windows 11'in eski
-/// sürümlerinde, Linux'ta ve kullanıcı saydamlığı kapattığında böyledir.
+/// sürümlerinde, Vulkan olmayan Windows'ta, Linux'ta ve kullanıcı saydamlığı kapattığında böyledir.
 /// The window must have been opened transparent. If `false` comes back the screen is drawn opaque:
-/// this is so on older versions of Windows 11, on Linux and when the user has turned transparency
-/// off.
+/// this is so on older versions of Windows 11, on Windows without Vulkan, on Linux and when the user
+/// has turned transparency off.
 pub fn glass(window: Id) -> Task<bool> {
     window::run(window, blur)
 }
@@ -22,6 +22,9 @@ fn blur(window: &dyn Window) -> bool {
     };
     use windows_sys::core::w;
 
+    if !draws_transparent() {
+        return false;
+    }
     let Ok(handle) = window.window_handle() else {
         return false;
     };
@@ -50,6 +53,23 @@ fn blur(window: &dyn Window) -> bool {
         )
     };
     allowed && result >= 0
+}
+
+/// Pencereyi yalnız Vulkan saydam çizer. DirectX 12 ve işlemci saydamlığı yok sayar; cam açık kalırsa
+/// zemin griye döner. Vulkan kullanılıyorsa kitaplığı program açılırken yüklenmiştir.
+/// Only Vulkan draws the window transparent. DirectX 12 and the processor ignore transparency; if the
+/// glass stayed on, the background would turn gray. If Vulkan is used, its library was loaded while
+/// the program started.
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
+fn draws_transparent() -> bool {
+    use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows_sys::core::w;
+
+    // SAFETY: Ad sabittir ve sıfırla biter. İşlev yalnız kitaplığın yüklü olup olmadığını söyler.
+    // SAFETY: The name is constant and ends with zero. The function only tells whether the library
+    // is loaded.
+    !unsafe { GetModuleHandleW(w!("vulkan-1.dll")) }.is_null()
 }
 
 /// macOS'te bulanıklığı pencerenin `blur` ayarı verir; burada yalnız kullanıcının seçimi okunur.

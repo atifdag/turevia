@@ -16,6 +16,7 @@ desktop = ["data", "form", "messages", "screens", "shell", "theme", "dep:turevia
 export = ["data", "dep:turevia-export", "turevia-desktop?/export", "turevia-web?/export"]
 fonts = ["dep:turevia-fonts"]
 form = ["validation", "dep:turevia-form"]
+gpu = ["desktop", "turevia-desktop/gpu"]
 locale = ["dep:turevia-locale"]
 validation = ["locale", "dep:turevia-validation"]
 web = ["data", "form", "messages", "screens", "shell", "theme", "dep:turevia-web"]

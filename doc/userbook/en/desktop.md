@@ -4,8 +4,8 @@ The desktop components are written with Iced and run on Windows, macOS and Linux
 
 ```toml
 [dependencies]
-iced = "0.14"
-turevia = { git = "https://github.com/atifdag/turevia", features = ["desktop", "fonts"] }
+iced = { version = "0.14", default-features = false, features = ["thread-pool"] }
+turevia = { git = "https://github.com/atifdag/turevia", features = ["desktop", "fonts", "gpu"] }
 ```
 
 ```rust,no_run
@@ -933,8 +933,23 @@ impl Office {
 | `icon` | Draws an icon on its own. Screen readers skip it, so put text next to it. |
 | `ground` | The background of the window; glass if you want it. |
 
+## The graphics card and distribution
+
+The `gpu` feature lets the graphics card draw the screen. The program carries only the drivers of the system it is built on: Vulkan and DirectX 12 on Windows, Metal on macOS, Vulkan and OpenGL on Linux. If the card cannot be used, the processor draws. Turn off Iced's own defaults; if they stay on, drivers that are not used go into the program too. If you do not choose `gpu`, turn on Iced's `wgpu` or `tiny-skia` feature yourself.
+
+If the computer has two cards, the stronger one is chosen. To save the battery, start the program with the environment variable `WGPU_POWER_PREF=low`; to try drawing with the processor, start it with `ICED_BACKEND=tiny-skia`.
+
+Build the program you hand out on each system itself. For a fast and small result, add this profile to the `Cargo.toml` of your application and run `cargo build --profile dist`; the program is in the `target/dist` folder.
+
+```toml
+[profile.dist]
+inherits = "release"
+lto = "thin"
+strip = true
+```
+
 ## The user's computer settings
 
 `settings` reads the text size and whether motion is reduced. Give the text size to Iced's `scale_factor`, and the motion setting to the `still` field of `Ui`. Read the settings when the window opens and when the user returns to it. macOS does not tell applications the text size.
 
-For a glass background, open the window with `transparent: true` and `blur: true`, and pass the value from `glass` to `ground`; `window_settings` opens the window this way and `AppFrame` takes the value with its own `glass`. Glass appears on Windows 11 and macOS; on Linux, and when the user has turned transparency off, the background is opaque.
+For a glass background, open the window with `transparent: true` and `blur: true`, and pass the value from `glass` to `ground`; `window_settings` opens the window this way on Windows and macOS and `AppFrame` takes the value with its own `glass`. Glass appears on Windows 11 and macOS; on Linux, on Windows without Vulkan, and when the user has turned transparency off, the background is opaque. Do not open the window transparent on Linux; under X11 it is not seen when the graphics card cannot be used.

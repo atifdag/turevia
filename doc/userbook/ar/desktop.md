@@ -8,8 +8,8 @@
 
 ```toml
 [dependencies]
-iced = "0.14"
-turevia = { git = "https://github.com/atifdag/turevia", features = ["desktop", "fonts"] }
+iced = { version = "0.14", default-features = false, features = ["thread-pool"] }
+turevia = { git = "https://github.com/atifdag/turevia", features = ["desktop", "fonts", "gpu"] }
 ```
 
 ```rust,no_run
@@ -951,10 +951,29 @@ impl Office {
 | `icon` | يرسم أيقونة وحدها. لا يقرؤها قارئ الشاشة، فضع نصًا بجانبها. |
 | `ground` | خلفية النافذة، وتكون زجاجية إذا أردت. |
 
+## بطاقة الرسوم والتوزيع
+
+تجعل الميزة `gpu` بطاقة الرسوم ترسم الشاشة. لا يحمل البرنامج إلا برامج تشغيل النظام الذي بُني عليه: Vulkan وDirectX 12 في Windows، وMetal في macOS، وVulkan وOpenGL في Linux. إذا تعذر استخدام البطاقة يرسم المعالج. أوقف الإعدادات الافتراضية في Iced؛ فإن بقيت دخلت البرنامجَ برامج تشغيل لا تُستخدم. إذا لم تختر `gpu` ففعّل بنفسك ميزة `wgpu` أو `tiny-skia` في Iced.
+
+إذا كان في الحاسوب بطاقتان تُختار الأقوى. لتوفير البطارية شغّل البرنامج مع متغير البيئة `WGPU_POWER_PREF=low`، ولتجربة الرسم بالمعالج شغّله مع `ICED_BACKEND=tiny-skia`.
+
+ابنِ البرنامج الذي توزعه على كل نظام بنفسه. للحصول على ناتج سريع وصغير أضف هذا الملف التعريفي إلى `Cargo.toml` في تطبيقك وشغّل `cargo build --profile dist`؛ تجد البرنامج في المجلد `target/dist`.
+
+</div>
+
+```toml
+[profile.dist]
+inherits = "release"
+lto = "thin"
+strip = true
+```
+
+<div dir="rtl">
+
 ## إعدادات جهاز المستخدم
 
 تقرأ `settings` حجم النص وما إذا كانت الحركة مقلّلة. أعطِ حجم النص لإعداد `scale_factor` في Iced، وأعطِ إعداد الحركة للحقل `still` في `Ui`. اقرأ الإعدادات عند فتح النافذة وعند عودة المستخدم إليها. لا يخبر macOS التطبيقات بحجم النص.
 
-للخلفية الزجاجية افتح النافذة مع `transparent: true` و`blur: true`، ومرّر القيمة القادمة من `glass` إلى `ground`؛ تفتح `window_settings` النافذة هكذا، ويأخذ `AppFrame` القيمة بدالته `glass`. يظهر الزجاج في Windows 11 وmacOS؛ أما في Linux وعندما يوقف المستخدم الشفافية فتكون الخلفية معتمة.
+للخلفية الزجاجية افتح النافذة مع `transparent: true` و`blur: true`، ومرّر القيمة القادمة من `glass` إلى `ground`؛ تفتح `window_settings` النافذة هكذا في Windows وmacOS، ويأخذ `AppFrame` القيمة بدالته `glass`. يظهر الزجاج في Windows 11 وmacOS؛ أما في Linux، وفي Windows من دون Vulkan، وعندما يوقف المستخدم الشفافية فتكون الخلفية معتمة. لا تفتح النافذة شفافة في Linux؛ فهي لا تظهر تحت X11 عندما يتعذر استخدام بطاقة الرسوميات.
 
 </div>

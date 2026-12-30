@@ -56,6 +56,8 @@ cargo xtask demo ios
 - `android` bağlı telefona kurar. Telefon yoksa kurulu ilk sanal telefonu başlatır.
 - `ios` yalnız Mac'te çalışır ve sanal iPhone'a kurar.
 
+Dağıtılacak masaüstü programını `cargo xtask build desktop` derler; hangi sistemde çalıştırılırsa onun için üretir ve `target/gallery/desktop/<sistem>` klasörüne koyar.
+
 ## Kurallar
 
 Kod, belge, test ve commit kuralları [mühendislik belgesindedir](doc/devbook/engineering.md). Kullanım kitabının üç dilinden birini bilmiyorsanız bunu isteğinizde belirtin.

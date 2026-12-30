@@ -5,6 +5,7 @@ mod book;
 mod check;
 mod demo;
 mod needs;
+mod output;
 mod process;
 mod rules;
 
@@ -17,6 +18,7 @@ use process::{Outcome, package, run};
 
 const USAGE: &str = "\
 Kullanım: cargo xtask demo <web|desktop|android|ios> [ek değerler]
+          cargo xtask build desktop
           cargo xtask check [bölüm]
           cargo xtask book [tr|en|ar]
           cargo xtask fonts
@@ -31,6 +33,7 @@ demo   örnek uygulamayı çalıştırır:
   Ek değerler web'de Trunk'a, masaüstünde uygulamaya verilir:
     cargo xtask demo web --port 9000
 
+build  örnek uygulamanın dağıtılacak masaüstü programını bu bilgisayarın sistemi için derler
 check  denetimleri çalıştırır; bölüm yazılmazsa telefon gerektirmeyenlerin hepsini:
   licenses, comments, lint, test, features, web, android, ios
 
@@ -41,6 +44,7 @@ tools  bu bilgisayarda hangi bölümün çalışılabileceğini ve eksik araçla
 #[derive(Debug, PartialEq, Eq)]
 enum Task<'a> {
     Demo(Demo, &'a [String]),
+    Build,
     Check(Option<Check>),
     Book(&'a str),
     Fonts,
@@ -56,6 +60,7 @@ fn parse(args: &[String]) -> Option<Task<'_>> {
             let demo = Demo::named(name)?;
             (demo.takes_extra() || extra.is_empty()).then_some(Task::Demo(demo, extra))
         }
+        ("build", [name]) => (name == "desktop").then_some(Task::Build),
         ("check", []) => Some(Task::Check(None)),
         ("check", [name]) => Some(Task::Check(Some(Check::named(name)?))),
         ("book", []) => Some(Task::Book("tr")),
@@ -84,6 +89,7 @@ fn main() -> ExitCode {
 fn start(task: Task) -> Outcome {
     match task {
         Task::Demo(demo, extra) => demo.run(extra),
+        Task::Build => output::build(),
         Task::Check(Some(check)) => check.run(),
         Task::Check(None) => Check::WITHOUT_PHONE.into_iter().try_for_each(Check::run),
         Task::Book(language) => book::build(language),
@@ -112,6 +118,7 @@ mod tests {
         for right in [
             "demo web --port 9000",
             "demo ios",
+            "build desktop",
             "check",
             "check web",
             "book",
@@ -127,6 +134,8 @@ mod tests {
             "demo phone",
             "web",
             "demo android --fast",
+            "build",
+            "build ios",
             "check all of it",
             "check phone",
             "book de",

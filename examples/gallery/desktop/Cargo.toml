@@ -6,12 +6,10 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
-# Ekranı ekran kartı çizer; kart kullanılamazsa işlemci çizer.
-# The graphics card draws the screen; if it cannot be used, the processor does.
 [dependencies]
 gallery-common = { path = "../common" }
-iced = { workspace = true, features = ["thread-pool", "tiny-skia", "wayland", "wgpu", "x11"] }
-turevia = { path = "../../../src/turevia", features = ["desktop", "export", "fonts"] }
+iced = { workspace = true, features = ["thread-pool"] }
+turevia = { path = "../../../src/turevia", features = ["desktop", "export", "fonts", "gpu"] }
 
 [dev-dependencies]
 iced_test.workspace = true
