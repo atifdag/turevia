@@ -47,6 +47,9 @@ pub(crate) struct Areas<'a, Message> {
     pub skipping: bool,
     pub rtl: bool,
     pub on_narrow: fn(bool) -> Message,
+    /// Bulunulan yer değiştiyse çizimden sonra gönderilen ileti.
+    /// The message sent after drawing if the current place has changed.
+    pub moved: Option<Message>,
     /// Sayfanın üstündeki menüyü kapatan ileti.
     /// The message that closes the menu over the page.
     pub on_close: Message,
@@ -193,6 +196,9 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Areas<'_, Messag
                 let narrow = is_narrow(bounds);
                 if narrow != self.narrow {
                     shell.publish((self.on_narrow)(narrow));
+                }
+                if let Some(moved) = self.moved.clone() {
+                    shell.publish(moved);
                 }
             }
             _ if !covers || shell.is_event_captured() => {}

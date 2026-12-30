@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -37,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -83,9 +86,17 @@ internal fun NavMenu(
     var version by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf(TextFieldValue()) }
     remember(items) { core.fill(items) }
+    val here = remember { BringIntoViewRequester() }
     LaunchedEffect(current) {
-        core.show(current)
+        val moved = core.show(current)
         version++
+        if (moved) {
+            // Üstteki bölüm kapanınca satır görünmez olabilir; yeni satırlar yerleşince ona kayılır.
+            // When a section above closes the row may go out of view; the menu scrolls to it once
+            // the new rows are in place.
+            repeat(2) { withFrameNanos {} }
+            here.bringIntoView()
+        }
     }
     val lines = remember(items, current, version, query.text) {
         core.search(query.text)
@@ -104,7 +115,8 @@ internal fun NavMenu(
                 Arrangement.spacedBy(TureviaSize.gap / 2),
             ) {
                 for (line in lines) {
-                    PlaceRow(line, icon(line.id)) {
+                    val place = if (line.here) Modifier.bringIntoViewRequester(here) else Modifier
+                    PlaceRow(line, icon(line.id), place) {
                         if (line.open == null) {
                             onGo(line.id)
                         } else {
@@ -131,7 +143,7 @@ internal fun NavMenu(
 }
 
 @Composable
-private fun PlaceRow(line: NavLine, icon: TureviaIcon, onPress: () -> Unit) {
+private fun PlaceRow(line: NavLine, icon: TureviaIcon, modifier: Modifier = Modifier, onPress: () -> Unit) {
     val colors = Turevia.colors
     val source = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(TureviaSize.controlRadius)
@@ -146,7 +158,7 @@ private fun PlaceRow(line: NavLine, icon: TureviaIcon, onPress: () -> Unit) {
             .semantics { if (line.here) selected = true }
     }
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .focusRing(keyboardFocus(source), TureviaSize.controlRadius, inside = true)
             .background(if (line.here) colors.surface.mix(colors.accent, LIT) else Color.Transparent, shape)

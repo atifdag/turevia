@@ -58,11 +58,15 @@ pub struct NavLine {
 /// The navigation menu on the phone: its rows, its open sections and its search.
 #[derive(Debug, Default, uniffi::Object)]
 pub struct PhoneNavigation {
-    inner: Mutex<(Navigation, Vec<turevia_shell::NavItem>)>,
+    inner: Mutex<Menu>,
 }
 
+/// Menünün durumu, satırları ve son gösterilen yeri.
+/// The state of the menu, its rows and the place shown last.
+type Menu = (Navigation, Vec<turevia_shell::NavItem>, Option<String>);
+
 impl PhoneNavigation {
-    fn lock(&self) -> MutexGuard<'_, (Navigation, Vec<turevia_shell::NavItem>)> {
+    fn lock(&self) -> MutexGuard<'_, Menu> {
         self.inner.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
@@ -83,11 +87,18 @@ impl PhoneNavigation {
         self.lock().1 = items.into_iter().map(Into::into).collect();
     }
 
-    /// Verilen yerin bölümlerini açar.
-    /// Opens the sections of the given place.
-    pub fn show(&self, current: &str) {
-        let (navigation, items) = &mut *self.lock();
+    /// Verilen yerin bölümlerini açar, ötekileri kapatır. Yer değişmediyse, örneğin telefon
+    /// döndürülünce, elle açılan bölümler kalır. Başka bir yerden gelindiyse doğru döner.
+    /// Opens the sections of the given place and closes the others. If the place has not changed,
+    /// for example when the phone is turned, the sections opened by hand stay. Returns true if one
+    /// came from another place.
+    pub fn show(&self, current: &str) -> bool {
+        let (navigation, items, shown) = &mut *self.lock();
+        if shown.as_deref() == Some(current) {
+            return false;
+        }
         navigation.show(items, current);
+        shown.replace(current.to_owned()).is_some()
     }
 
     /// Bölümü açar veya kapatır.
@@ -105,7 +116,7 @@ impl PhoneNavigation {
     /// Görünen satırlar, yukarıdan aşağıya.
     /// The rows that are seen, from top to bottom.
     pub fn lines(&self, current: &str) -> Vec<NavLine> {
-        let (navigation, items) = &*self.lock();
+        let (navigation, items, _) = &*self.lock();
         let rows = navigation.rows(items).into_iter();
         rows.map(|row| NavLine {
             id: row.item.id.clone(),
@@ -182,6 +193,26 @@ mod tests {
         assert_eq!(here(), ("customers".to_owned(), 2, None));
         menu.toggle("records");
         assert_eq!(here(), ("records".to_owned(), 1, Some(false)));
+    }
+
+    /// Neyi: aynı yerin yeniden gösterilmesi. Niçin: telefon döndürülünce ekran yeniden kurulur;
+    /// kullanıcının elle açtığı bölüm o sırada kapanmamalıdır. Nasıl: bölüm elle açılır, aynı yer
+    /// ve başka bir yer sırayla gösterilir.
+    /// What: showing the same place again. Why: the screen is built again when the phone is turned,
+    /// and a section the user opened by hand must not close then. How: a section is opened by hand,
+    /// then the same place and another place are shown in turn.
+    #[test]
+    fn showing_the_same_place_keeps_the_sections_opened_by_hand() {
+        let menu = PhoneNavigation::new();
+        let records = item("records", vec![item("customers", Vec::new())]);
+        let plain = |id| item(id, Vec::new());
+        menu.fill(vec![plain("home"), records, plain("help")]);
+        assert!(!menu.show("home"));
+        menu.toggle("records");
+        assert!(!menu.show("home"));
+        assert_eq!(menu.lines("home").len(), 4);
+        assert!(menu.show("help"));
+        assert_eq!(menu.lines("help").len(), 3);
     }
 
     /// Neyi: hangi yerlerin alttaki çubuğa sığdığı. Niçin: altıncı yer çubukta okunmaz, bölümün

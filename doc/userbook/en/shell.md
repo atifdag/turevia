@@ -38,7 +38,7 @@ assert_eq!(Shortcut::command("k").label(false), "Ctrl+K");
 assert_eq!(Shortcut::command("k").label(true), "⌘K");
 ```
 
-- The short name of a place is the address of its page. `Navigation::at` brings the section of the current place open.
+- The short name of a place is the address of its page. `Navigation::at` brings the section of the current place open. When the user goes to another place, `show` opens the sections of that place and closes the others; a section opened with `toggle` stays open until then.
 - `Menu` skips disabled rows; a row given with `false` is disabled.
 - `Palette` looks for every word in the name of the action and of its section and puts the recently used ones first.
 - `Panel` keeps the size within its limits; you can store the user's choice with `layout` and `set_layout`.

@@ -110,6 +110,47 @@ fn the_menu_is_walked_with_the_arrows() {
     assert_eq!(app.focus(), "Ayarlar");
 }
 
+/// Neyi: uygulama başka yere geçince öteki bölümlerin kapanması ve yeni yerin satırının görünmesi.
+/// Niçin: açık bölümler birikirse menü uzar ve seçili satır ekranın dışında kalır. Nasıl: kısa bir
+/// pencerede üstteki uzun bölüm açıkken alttaki uzun bölümün son yerine geçilir, satırın yeri
+/// ölçülür.
+/// What: the other sections close and the row of the new place is seen when the app goes to another
+/// place. Why: if open sections pile up the menu grows and the chosen row stays off the screen. How:
+/// in a short window, while the long section above is open, the last place of the long section below
+/// is gone to and the place of the row is measured.
+#[test]
+fn going_to_a_place_closes_the_other_sections_and_shows_its_row() {
+    fn long(ui: &Ui, shown: &Shown) -> Element<'static, Told> {
+        let places = |name: &str| (0..20).map(|at| format!("{name}{at}")).collect::<Vec<_>>();
+        let section = |name: &str| {
+            let places = places(name).into_iter();
+            NavItem::section(name, name, places.map(|id| NavItem::new(id.clone(), id)))
+        };
+        let items = vec![section("a"), section("b")];
+        let page = Button::new(ui, "Sayfadaki").on_press(Told::Did("sayfa"));
+        let icon = |_: &str| Icon::File;
+        AppFrame::new(
+            ui,
+            "Deneme",
+            items,
+            shown.current.clone(),
+            icon,
+            Told::Go,
+            page,
+        )
+        .into()
+    }
+    let mut app = open(1200.0, long);
+    app.shown.current = "a0".to_owned();
+    app.settle();
+    assert!(app.node(Role::Link, "a0").is_some());
+    app.shown.current = "b19".to_owned();
+    app.settle();
+    assert!(app.node(Role::Link, "a0").is_none());
+    let row = app.middle(Role::Link, "b19");
+    assert!((0.0..600.0).contains(&row.y), "satır {} noktasında", row.y);
+}
+
 /// Neyi: menüde arama. Niçin: kapalı bölümdeki yer aranınca görünmezse arama işe yaramaz. Nasıl:
 /// kutuya bir harf öbeği yazılır, aşağı okla bulunan satıra inilir.
 /// What: searching the menu. Why: the search is of no use if a place in a closed section is not

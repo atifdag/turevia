@@ -2,9 +2,16 @@
 
 Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananın ne yapması gerektiğini anlatır. En yeni sürüm üsttedir.
 
-## Yayımlanmamış
+## 0.2.0
 
-İlk sürüm 0.1.0: web, Windows, macOS, Linux, Android ve iPhone için aynı kurallarla çalışan arayüz parçaları. Türkçe, İngilizce ve Arapça hazır gelir. Başlangıç için [kullanım kitabına](doc/userbook/tr/index.md), sistem koşulları için [platformlar belgesine](doc/devbook/platforms.md) bakın.
+### Değişenler
+
+- Gezinme menüsünde başka sayfaya geçince yalnız o sayfanın bölümü açık kalır, ötekiler kapanır; seçili satır görünen alanın dışında kalırsa menü ona kayar. Web, masaüstü, Android ve iPhone'da aynıdır. Bölümü elle açmak ötekileri kapatmaz.
+- `Navigation::show` artık öteki bölümleri kapatır. Bölümlerin açık kalmasını isteyen uygulama `show` yerine `toggle` kullanır.
+
+## 0.1.0
+
+İlk sürüm: web, Windows, macOS, Linux, Android ve iPhone için aynı kurallarla çalışan arayüz parçaları. Türkçe, İngilizce ve Arapça hazır gelir. Başlangıç için [kullanım kitabına](doc/userbook/tr/index.md), sistem koşulları için [platformlar belgesine](doc/devbook/platforms.md) bakın.
 
 ### Eklenenler
 

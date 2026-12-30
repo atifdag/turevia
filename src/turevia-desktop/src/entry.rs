@@ -162,6 +162,7 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
             skipping: false,
             rtl: ui.rtl(),
             on_narrow: Event::Narrow,
+            moved: None,
             on_close: Event::Narrow(narrow),
         });
         let page = ui.ground(self.glass, page);

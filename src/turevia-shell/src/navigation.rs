@@ -126,15 +126,20 @@ impl Navigation {
         navigation
     }
 
-    /// Verilen yerin bölümlerini açar; öteki bölümler olduğu gibi kalır.
-    /// Opens the sections of the given place; the other sections stay as they are.
+    /// Verilen yerin bölümlerini açar, öteki bölümleri kapatır.
+    /// Opens the sections of the given place and closes the other sections.
     pub fn show(&mut self, items: &[NavItem], current: &str) {
+        self.open.clear();
+        self.open_to(items, current);
+    }
+
+    fn open_to(&mut self, items: &[NavItem], current: &str) {
         for item in items
             .iter()
             .filter(|item| item.is_section() && item.holds(current))
         {
             self.open.insert(item.id.clone());
-            self.show(&item.items, current);
+            self.open_to(&item.items, current);
         }
     }
 
@@ -280,6 +285,29 @@ mod tests {
         assert_eq!(seen(&navigation, &items), ["/", "sales", "work"]);
         navigation.toggle("work");
         assert_eq!(navigation.rows(&items)[3].level, 1);
+    }
+
+    /// Gezdikçe açık kalan bölümler birikirse menü uzar ve aranan yer ekrandan çıkar. Bir bölüm elle
+    /// açılır, sonra sırayla başka bölümdeki bir yere ve bölümü olmayan bir yere geçilir.
+    /// If the sections left open pile up while moving around, the menu grows and the wanted place
+    /// leaves the screen. A section is opened by hand, then a place in another section and a place
+    /// without a section are gone to in turn.
+    #[test]
+    fn going_to_a_place_closes_the_other_sections() {
+        let items = items();
+        let mut navigation = Navigation::at(&items, "/tasks");
+        navigation.toggle("sales");
+        assert_eq!(
+            seen(&navigation, &items),
+            ["/", "sales", "/orders", "old", "work", "/tasks"]
+        );
+        navigation.show(&items, "/2025");
+        assert_eq!(
+            seen(&navigation, &items),
+            ["/", "sales", "/orders", "old", "/2025", "work"]
+        );
+        navigation.show(&items, "/");
+        assert_eq!(seen(&navigation, &items), ["/", "sales", "work"]);
     }
 
     /// Bulunan yer bölümü olmadan görünürse nerede olduğu anlaşılmaz. Yer adı, bölüm adı,

@@ -2,7 +2,7 @@
 
 Bu liste yalnız açık işleri tutar. Biten iş aynı commit'te buradan silinir ve [değişiklik listesine](../CHANGELOG.md) yazılır. Kurallar ve sözleşmeler [geliştirme belgelerindedir](devbook/index.md); plan onları yinelemez.
 
-## 0.1.0
+## 0.2.0
 
 Sürüm altı grubun hepsi bitince yayımlanır.
 

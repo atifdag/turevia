@@ -67,6 +67,31 @@ test.describe("çerçeve", () => {
     await expect(menu).toBeHidden();
   });
 
+  // Neyi: başka sayfaya geçince öteki bölümlerin kapanması ve seçili satırın görünür kalması. Niçin:
+  // açık kalan bölümler birikirse menü uzar, kullanıcı nerede olduğunu göremez. Nasıl: alçak
+  // pencerede üstteki bölüm açıkken alttaki açılır, son yerine gidilir ve satırın yeri ölçülür.
+  // What: going to another page closes the other sections and the chosen row stays in view. Why: if
+  // open sections pile up the menu grows and the user cannot see where they are. How: in a low
+  // window the lower section is opened while the upper one is open, its last place is gone to and
+  // the place of the row is measured.
+  test("başka sayfaya geçince öteki bölümler kapanır, seçili satır görünür kalır", async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 420 });
+    await at(page, "form");
+    const menu = page.getByRole("navigation", { name: "Menü" });
+    const section = (name) => menu.getByRole("button", { name });
+    await section("Ekranlar").press("Enter");
+    await expect(section("Bileşenler")).toHaveAttribute("aria-expanded", "true");
+    await menu.getByRole("link", { name: "Açılış ekranı" }).press("Enter");
+    await page.goBack();
+    await expect(section("Bileşenler")).toHaveAttribute("aria-expanded", "true");
+    await expect(section("Ekranlar")).toHaveAttribute("aria-expanded", "false");
+    await section("Müşteri ilişkileri").press("Enter");
+    await menu.getByRole("link", { name: "Kampanyalar" }).press("Enter");
+    await expect(section("Bileşenler")).toHaveAttribute("aria-expanded", "false");
+    await expect(section("Müşteri ilişkileri")).toHaveAttribute("aria-expanded", "true");
+    await expect(menu.getByRole("link", { name: "Kampanyalar" })).toBeInViewport({ ratio: 1 });
+  });
+
   // Neyi: komut penceresiyle gezilmesi ve iş yapılması. Niçin: sık yapılan iş her seferinde yeniden
   // yazılmamalı, başta durmalıdır. Nasıl: iki kısa sözle sayfa bulunur, pencere yeniden açılıp ilk
   // satır okunur ve koyu görünüm seçilir.
@@ -165,7 +190,7 @@ test.describe("çerçeve", () => {
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByRole("tab", { name: "حول" })).toBeFocused();
     const panel = page.getByRole("tabpanel");
-    await expect(panel).toContainText("0.1.0");
+    await expect(panel).toContainText("0.2.0");
     await panel.getByText("Turevia, MIT").click();
     await expect(panel.locator("pre")).toBeVisible();
   });

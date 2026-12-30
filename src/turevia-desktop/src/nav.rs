@@ -14,6 +14,7 @@ use turevia_theme::{Icon, SCENE_COVER, size};
 use turevia_validation::Input;
 
 use crate::button::LIT;
+use crate::local::Wish;
 use crate::part::Part;
 use crate::short::Short;
 use crate::ui::{Ui, paint};
@@ -58,6 +59,9 @@ pub(crate) struct Nav<'b> {
     pub navigation: &'b Navigation,
     pub search: &'b Input,
     pub search_id: Id,
+    /// Yerlerin kaydığı alan.
+    /// The area the places scroll in.
+    pub list: Id,
     pub slim: bool,
 }
 
@@ -65,6 +69,19 @@ pub(crate) struct Nav<'b> {
 /// The identity of a row.
 pub(crate) fn row_id(id: &str) -> Id {
     Id::from(format!("nav-{id}"))
+}
+
+/// Yerin satırını kaydırma alanında görünür kılan istek; satır menüde yoksa istek de yoktur.
+/// The wish that makes the row of the place visible in the scroll area; if the menu has no such row
+/// there is no wish.
+pub(crate) fn reveal(navigation: &Navigation, items: &[NavItem], id: &str, list: &Id) -> Wish {
+    let rows = navigation.rows(items);
+    let Some(at) = rows.iter().position(|row| row.item.id == id) else {
+        return Wish::NONE;
+    };
+    #[expect(clippy::cast_precision_loss, reason = "menüde az satır bulunur")]
+    let top = GUTTER + at as f32 * (HEIGHT + EDGE);
+    Wish::show(list.clone(), top, HEIGHT)
 }
 
 /// Odaktaki satırın komşusu. Aramadan aşağı inilir, ilk satırdan aramaya çıkılır.
@@ -121,6 +138,7 @@ impl Nav<'_> {
             let rows = rows.iter().map(|row| self.line(row)).collect();
             let rows = container(ui.column(rows).spacing(EDGE)).padding(GUTTER);
             let area = ui.bare_scroll(rows);
+            let area = area.id(self.list.clone());
             area.width(Length::Fill).height(Length::Fill).into()
         };
         let scene = ui.theme.scene.filter(|_| !self.slim);

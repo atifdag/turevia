@@ -4,7 +4,7 @@ members = ["src/turevia*", "examples/gallery/*", "tools/book", "tools/fonts", "t
 exclude = ["examples/gallery/android", "examples/gallery/ios"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/atifdag/turevia"
@@ -19,19 +19,19 @@ resvg = { version = "0.45.1", default-features = false }
 uniffi = { version = "0.33.0", default-features = false }
 web-sys = "0.3.108"
 wgpu = { version = "27.0.1", default-features = false, features = ["parking_lot"] }
-turevia-data = { path = "src/turevia-data", version = "0.1.0" }
-turevia-desktop = { path = "src/turevia-desktop", version = "0.1.0" }
-turevia-export = { path = "src/turevia-export", version = "0.1.0" }
-turevia-fonts = { path = "src/turevia-fonts", version = "0.1.0" }
-turevia-form = { path = "src/turevia-form", version = "0.1.0" }
-turevia-locale = { path = "src/turevia-locale", version = "0.1.0" }
-turevia-mobile = { path = "src/turevia-mobile", version = "0.1.0" }
-turevia-screens = { path = "src/turevia-screens", version = "0.1.0" }
-turevia-shell = { path = "src/turevia-shell", version = "0.1.0" }
-turevia-theme = { path = "src/turevia-theme", version = "0.1.0" }
-turevia-validation = { path = "src/turevia-validation", version = "0.1.0" }
-turevia-web = { path = "src/turevia-web", version = "0.1.0" }
-turevia-messages = { path = "src/turevia-messages", version = "0.1.0" }
+turevia-data = { path = "src/turevia-data", version = "0.2.0" }
+turevia-desktop = { path = "src/turevia-desktop", version = "0.2.0" }
+turevia-export = { path = "src/turevia-export", version = "0.2.0" }
+turevia-fonts = { path = "src/turevia-fonts", version = "0.2.0" }
+turevia-form = { path = "src/turevia-form", version = "0.2.0" }
+turevia-locale = { path = "src/turevia-locale", version = "0.2.0" }
+turevia-mobile = { path = "src/turevia-mobile", version = "0.2.0" }
+turevia-screens = { path = "src/turevia-screens", version = "0.2.0" }
+turevia-shell = { path = "src/turevia-shell", version = "0.2.0" }
+turevia-theme = { path = "src/turevia-theme", version = "0.2.0" }
+turevia-validation = { path = "src/turevia-validation", version = "0.2.0" }
+turevia-web = { path = "src/turevia-web", version = "0.2.0" }
+turevia-messages = { path = "src/turevia-messages", version = "0.2.0" }
 
 [profile.dev]
 debug = "line-tables-only"

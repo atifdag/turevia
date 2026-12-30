@@ -22,6 +22,9 @@ let rows = navigation.rows(&items);
 ```
 
 - Yerin kısa adı sayfanın adresidir. Bölümün kendi sayfası yoktur; basınca açılır veya kapanır.
+- Başka yere geçilince yalnız o yeri içeren bölümler açık kalır, ötekiler kapanır; bölümü olmayan bir yere geçilince hepsi kapanır. Geçişin menüden, komut paletinden veya uygulamadan yapılması bunu değiştirmez.
+- Bölümü açıp kapatmak öteki bölümlere dokunmaz. Elle açılan bölüm, kapatılana veya başka yere geçilene kadar açık kalır.
+- Kapanan bölümler yüzünden bulunulan yerin satırı görünen alanın dışında kalırsa menü ona kayar.
 - Arama büyük küçük harf ayırmaz. Adı uyan bölümün bütün yerleri, yeri uyan bölümün yalnız o yerleri görünür. Arama silinince açık bölümler eski hâline döner.
 - Menü düğmesi sırayla geniş, ince ve gizli hâle geçirir; seçim saklanır. İnce menüde yalnız simgeler durur, bölümün yerleri simgenin yanında açılır.
 - Dar ekranda menü sayfanın üstünde açılır; yer seçince, Esc ile veya dışına basınca kapanır.

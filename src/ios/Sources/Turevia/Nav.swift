@@ -15,6 +15,9 @@ struct NavMenu: View {
     @Environment(\.turevia) private var turevia
     @State private var core = PhoneNavigation()
     @State private var version = 0
+    /// Menü açıkken başka yere kaç kez geçildiği; satır bununla görünür yere kayar.
+    /// How many times another place was gone to while the menu stood; the row scrolls into view by it.
+    @State private var moves = 0
     @State private var query = ""
     /// Satırların boyu; manzaranın üstüne taşıp taşmadıkları bununla anlaşılır.
     /// The height of the rows; it tells whether they reach over the scene.
@@ -35,22 +38,27 @@ struct NavMenu: View {
             GeometryReader { room in
                 ZStack(alignment: .bottom) {
                     ThemeScene(faint: height > room.size.height)
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: TureviaSize.gap / 2) {
-                            ForEach(lines, id: \.id) { line in
-                                PlaceRow(line: line, icon: icon(line.id)) { press(line) }
+                    ScrollViewReader { scrolling in
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: TureviaSize.gap / 2) {
+                                ForEach(lines, id: \.id) { line in
+                                    PlaceRow(line: line, icon: icon(line.id)) { press(line) }
+                                }
+                                if lines.isEmpty { Text(words.noResults).foregroundStyle(turevia.colors.muted) }
                             }
-                            if lines.isEmpty { Text(words.noResults).foregroundStyle(turevia.colors.muted) }
+                            .padding(TureviaSize.gap)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(
+                                GeometryReader { rows in
+                                    Color.clear.onChange(of: rows.size.height, initial: true) { _, now in
+                                        height = now
+                                    }
+                                }
+                            )
                         }
-                        .padding(TureviaSize.gap)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            GeometryReader { rows in
-                                Color.clear.onChange(of: rows.size.height, initial: true) { _, now in height = now }
-                            }
-                        )
+                        .scrollBounceBehavior(.basedOnSize)
+                        .onChange(of: moves) { scrolling.scrollTo(current) }
                     }
-                    .scrollBounceBehavior(.basedOnSize)
                 }
             }
             if !pinned.isEmpty {
@@ -66,7 +74,7 @@ struct NavMenu: View {
         }
         .onChange(of: current, initial: true) { _, now in
             core.fill(items: items)
-            core.show(current: now)
+            if core.show(current: now) { moves += 1 }
             version += 1
         }
         .onChange(of: lines.isEmpty) { _, empty in

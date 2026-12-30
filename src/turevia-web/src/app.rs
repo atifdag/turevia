@@ -206,11 +206,25 @@ fn NavView(
     let navigation = RwSignal::new(untrack(move || {
         items.with(|items| current.with(|current| Navigation::at(items, current)))
     }));
-    Effect::new(move |before: Option<()>| {
+    Effect::new(move |before: Option<String>| {
         let current = current.get();
-        if before.is_some() {
+        // Yer aynı kaldıysa elle açılan bölümlere dokunulmaz.
+        // If the place stayed the same, the sections opened by hand are left alone.
+        if before.is_some_and(|before| before != current) {
             items.with_untracked(|items| navigation.update(|now| now.show(items, &current)));
+            // Üstteki bölüm kapanınca satır yukarı kayıp görünmez olabilir.
+            // When a section above closes, the row moves up and may go out of view.
+            request_animation_frame(move || {
+                let host = node.try_get_untracked().flatten();
+                let row = host.and_then(|host| host.query_selector("a[aria-current]").ok()?);
+                if let Some(row) = row {
+                    let quietly = web_sys::ScrollIntoViewOptions::new();
+                    quietly.set_block(web_sys::ScrollLogicalPosition::Nearest);
+                    row.scroll_into_view_with_scroll_into_view_options(&quietly);
+                }
+            });
         }
+        current
     });
     // İnce menüde yalnız üst düzey görünür; arama da yapılmaz.
     // In the slim menu only the top level is seen and there is no search.

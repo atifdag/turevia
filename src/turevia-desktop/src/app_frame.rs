@@ -16,7 +16,7 @@ use crate::bar::{Bar, ROUND, Tool, nothing};
 use crate::button::Button;
 use crate::dialog::{Dialog, front};
 use crate::local::{Local, Once, Wish};
-use crate::nav::{Nav, Step, neighbor, row_id};
+use crate::nav::{Nav, Step, neighbor, reveal, row_id};
 use crate::palette::{Finder, Seek};
 use crate::part::Part;
 use crate::ui::{Ui, paint};
@@ -311,6 +311,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
             navigation: &navigation,
             search: &state.search,
             search_id: state.search_id.clone(),
+            list: state.list.clone(),
             slim,
         };
         let nav = self.side(nav.draw().map(Event::Nav), drawer);
@@ -332,13 +333,14 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
             skipping: state.skipping,
             rtl: ui.rtl(),
             on_narrow: Event::Narrow,
+            moved: (state.shown != self.current).then_some(Event::Nothing),
             on_close: Event::Shade,
         };
         Element::new(areas)
     }
 
-    /// Bulunulan yer uygulamada değiştiyse onun bölümlerini açar.
-    /// Opens the sections of the current place if it changed in the app.
+    /// Bulunulan yer uygulamada değiştiyse onun bölümlerini açar, ötekileri kapatır.
+    /// Opens the sections of the current place and closes the others if it changed in the app.
     fn synced(&self, state: &State) -> Navigation {
         let mut navigation = state.navigation.clone();
         if state.shown != self.current {
@@ -452,8 +454,17 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
     }
 
     fn update(&self, state: &mut State, event: Event<Message>, out: &mut Vec<Message>) -> Wish {
+        let moved = state.shown != self.current;
         state.navigation = self.synced(state);
         state.shown.clone_from(&self.current);
+        let mut wish = self.work(state, event, out);
+        if moved && wish.show.is_none() {
+            wish.show = reveal(&state.navigation, &self.items, &self.current, &state.list).show;
+        }
+        wish
+    }
+
+    fn work(&self, state: &mut State, event: Event<Message>, out: &mut Vec<Message>) -> Wish {
         match event {
             Event::Nothing => {}
             Event::Own(message) => out.push(message),
@@ -542,6 +553,7 @@ struct State {
     menu: Id,
     skip: Id,
     search_id: Id,
+    list: Id,
     navigation: Navigation,
     /// Bölümleri açılmış olan yer.
     /// The place whose sections have been opened.
@@ -582,6 +594,7 @@ impl<'a, Message: Clone + 'a> From<AppFrame<'a, Message>> for Element<'a, Messag
             menu: Id::unique(),
             skip: Id::unique(),
             search_id: Id::unique(),
+            list: Id::unique(),
             navigation: Navigation::at(&first.items, &first.current),
             shown: first.current.clone(),
             search: Input::default(),
