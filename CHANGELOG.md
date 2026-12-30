@@ -4,6 +4,8 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 ## Yayımlanmamış
 
+İlk sürüm 0.1.0: web, Windows, macOS, Linux, Android ve iPhone için aynı kurallarla çalışan arayüz parçaları. Türkçe, İngilizce ve Arapça hazır gelir. Başlangıç için [kullanım kitabına](doc/userbook/tr/index.md), sistem koşulları için [platformlar belgesine](doc/devbook/platforms.md) bakın.
+
 ### Eklenenler
 
 - `turevia-locale`: Türkçe, İngilizce ve Arapçanın yönü, sayı, para, tarih ve saat yazımı; takvim hesabı; I, ı, İ ve i harflerini ayırmayan arama; dilin alfabesine göre sıralama. Uygulama kendi dilini ekleyebilir.
@@ -41,7 +43,14 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `cargo xtask tools`: Windows, Ubuntu ve macOS'ta hangi bölümün çalışılabileceğini ve eksik araçları gösterir.
 - `tools/browser`: örnek uygulamayı Playwright ile Chrome, Firefox ve WebKit'te baştan sona sınar.
 - `cargo xtask check`: biçim, uyarı, test, kitap, özellik, lisans ve belge kurallarının denetimi.
-- Üç dilde kullanım kitabının dil, görünüm, doğrulama, form, veri, uygulama çerçevesi, web, masaüstü ve Android sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
+- Üç dilde kullanım kitabının dil, görünüm, doğrulama, form, veri, uygulama çerçevesi, hazır ekranlar, web, masaüstü, Android ve iPhone sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
+
+### Bilinen sınırlar
+
+- Masaüstünde Excel dosyası İndirilenler klasörüne yazılır; kütüphane kaydetme penceresi açmaz.
+- Masaüstünde kişinin resmi yerine adının baş harfleri görünür.
+- Masaüstünde ekranı işlemci çizerken üst çubuğun gölgesi zamanla koyulaşabilir. Kusur Iced'in işlemciyle çizim bölümündedir.
+- Hesap tablosu formül hesaplamaz.
 
 ### Denenen sistemler
 
