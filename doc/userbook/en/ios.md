@@ -584,7 +584,7 @@ struct Shop: View {
 - The opened menu closes when the user presses outside it, swipes it towards its edge or makes the back gesture of the screen reader.
 - When the place changes, the previous page and what was written in it are kept.
 - If you give `logo`, your drawing of 32 units stands in place of the name; the screen reader still reads the name.
-- Give `fixed` for pages that scroll inside themselves.
+- Give the short names of the pages that scroll inside themselves with `fixed`.
 
 ## Tabs and menus
 
@@ -676,6 +676,88 @@ struct Settings: View {
 - Let a setting apply as soon as it is chosen; do not add a Save button. `saveLanguage` is your own function: it keeps the choice and gives it to `TureviaRoot`.
 - `TureviaLookMenu` gathers the look and the theme in one menu.
 - `TureviaAbout` reads the version from the app installed on the phone; you give the full text of the licenses.
+
+## Ready screens
+
+The task board, calendar, timeline, approval flow, chat, mail and notes work with the [shared behavior](screens.md). Build the records in Rust and handle what the user did with your app's own functions. `now` is your own function that gives the time. Turn on the `screens` feature of the `turevia` package:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::locale::DateTime;
+use turevia::screens::{Chat, ChatMessage, Delivery, TaskBoard, TaskCard};
+use turevia_mobile::{PhoneBoard, PhoneChats};
+
+#[uniffi::export]
+pub fn job_board(_language: &Language) -> Arc<PhoneBoard> {
+    let board = TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]);
+    let titles = [("todo", "Yapılacak"), ("done", "Bitti")];
+    let titles = titles.map(|(id, title)| (id.to_owned(), title.to_owned()));
+    let card = TaskCard { title: "Teklif".to_owned(), ..TaskCard::default() };
+    Arc::new(PhoneBoard::new(board, titles, [("offer".to_owned(), card)]))
+}
+
+#[uniffi::export]
+pub fn team_chats(_language: &Language) -> Arc<PhoneChats> {
+    let (id, name) = ("lina".to_owned(), "Lina Noor".to_owned());
+    Arc::new(PhoneChats::new(vec![Chat { id, name, messages: Vec::new(), unread: 0 }]))
+}
+
+#[uniffi::export]
+pub fn add_message(chats: &PhoneChats, chat: &str, id: String, text: String) {
+    let at: DateTime = now();
+    let message = ChatMessage { id, from: None, text, at, delivery: Delivery::Sending };
+    chats.with(|chats| {
+        for one in chats.iter_mut().filter(|one| one.id == chat) {
+            one.messages.push(message.clone());
+        }
+    });
+}
+```
+
+On the screen:
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Jobs: View {
+    @State private var board = TureviaScreenData { jobBoard(language: $0) }
+    let texts: ShopTexts
+    let open: (String) -> Void
+
+    var body: some View {
+        TureviaBoardView(texts.items, board: board, onOpen: open) { card in
+            saveJob(card, board.core.placeText(card: card))
+        }
+    }
+}
+
+struct Team: View {
+    @State private var chats = TureviaScreenData { teamChats(language: $0) }
+    let today: Day
+    let deliver: (_ chat: String, _ id: String) -> Void
+
+    var body: some View {
+        TureviaChat(chats, today: today, onRetry: deliver) { chat, text in
+            let id = UUID().uuidString
+            chats.change { addMessage(chats: $0, chat: chat, id: id, text: text) }
+            deliver(chat, id)
+        }
+    }
+}
+```
+
+- `TureviaScreenData` builds the data once in the language of the phone. Change the data inside `change`; the screen is refreshed. If your texts change with the language, give the Rust function that writes them again with `rewrite`.
+- `TureviaBoardView`: a card is held and dragged, and the board scrolls by itself at the edge. The menu of the card and the actions of the screen reader do the same move. To filter the cards by people, use `TureviaPeopleFilter` together with `PhoneBoard.showPeople`.
+- `TureviaAgendaView` shows the events of the month; `PhoneAgenda` holds the data. Swiping sideways changes the month. The events of the chosen day are written below on a narrow screen and in a window on a wide one.
+- `TureviaStream` shows what happened, divided into days. Prepare the days in Rust with `turevia_mobile::stream_days`; use `onMore` for the older records and `onOpen` for the pressed record.
+- `TureviaFlowEditor` edits the steps a document passes through; `PhoneFlow` holds the data. The settings of a step open in a window and are applied when Save is pressed. Give `locked` to only show the flow.
+- `TureviaChat` and `TureviaMail` cover the whole page; give the short names of their pages with `fixed` in the frame. On a wide screen the list and the open one stand side by side; on a narrow one a swipe from the edge returns to the list. A message is held to copy it.
+- `TureviaMail` and `TureviaNotes` tell what was done with `onAct`. Opening, starring, deleting and the changes in notes are already in the data; the screen for writing an email is yours.
+- `TureviaSlides` draws sliding cards; `TureviaPersonCard`, `TureviaPeople` and `TureviaTags` draw people and labels.
+- For the pictures of people add `tureviaPictures` to the page; you give the function that loads and draws a picture. The initials are written if it is not given.
 
 ## Layout
 

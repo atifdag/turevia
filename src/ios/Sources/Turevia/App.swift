@@ -24,8 +24,8 @@ let wideScreen: CGFloat = 840
 ///   Places such as Settings that always stand at the bottom of the menu.
 /// - `icon`: kısa adı verilen yerin simgesi.
 ///   The icon of the place whose short name is given.
-/// - `fixed`: sayfa kendi içinde kayıyorsa doğrudur.
-///   True if the page scrolls inside itself.
+/// - `fixed`: kendi içinde kayan sayfaların kısa adları.
+///   The short names of the pages that scroll inside themselves.
 /// - `page`: kısa adı verilen yerin sayfası.
 ///   The page of the place whose short name is given.
 /// - `logo`: adın yerine duran 32 birimlik çizim; ad ekran okuyucuda okunur.
@@ -45,7 +45,7 @@ public struct TureviaApp<Page: View, Logo: View, Tools: View>: View {
     private let items: [NavItem]
     private let pinned: [NavItem]
     private let icon: (String) -> TureviaIcon
-    private let fixed: Bool
+    private let fixed: [String]
     private let page: (String) -> Page
     private let logo: Logo
     private let tools: Tools
@@ -56,7 +56,7 @@ public struct TureviaApp<Page: View, Logo: View, Tools: View>: View {
         current: Binding<String>,
         pinned: [NavItem] = [],
         icon: @escaping (String) -> TureviaIcon,
-        fixed: Bool = false,
+        fixed: [String] = [],
         @ViewBuilder page: @escaping (String) -> Page,
         @ViewBuilder logo: () -> Logo = { EmptyView() },
         @ViewBuilder tools: () -> Tools = { EmptyView() }
@@ -169,7 +169,7 @@ public struct TureviaApp<Page: View, Logo: View, Tools: View>: View {
     private func shown(_ id: String) -> some View {
         let edge = TureviaSize.gap * 2
         let content = VStack(alignment: .leading, spacing: edge) { page(id) }.padding(edge)
-        if fixed {
+        if fixed.contains(id) {
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
             TureviaScroll(name, spacing: 0) { content }

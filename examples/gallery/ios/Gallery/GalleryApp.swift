@@ -62,6 +62,14 @@ struct GalleryScreen: View {
             NavItem(
                 id: "screens", label: texts.screens,
                 items: [
+                    NavItem(id: "work", label: texts.work),
+                    NavItem(id: "calendar", label: texts.calendar),
+                    NavItem(id: "stream", label: texts.stream),
+                    NavItem(id: "flows", label: texts.flows),
+                    NavItem(id: "chat", label: texts.chat),
+                    NavItem(id: "mail", label: texts.mail),
+                    NavItem(id: "notes", label: words.notes),
+                    NavItem(id: "cards", label: texts.cards),
                     NavItem(id: "sign-in", label: words.signIn),
                     NavItem(id: "splash", label: texts.splash),
                 ]),
@@ -72,7 +80,8 @@ struct GalleryScreen: View {
         ]
         let places = items.flatMap { [$0] + $0.items } + [settings]
         return TureviaApp(
-            texts.title, items: items, current: $page, pinned: [settings], icon: { icons[$0] ?? .home }
+            texts.title, items: items, current: $page, pinned: [settings], icon: { icons[$0] ?? .home },
+            fixed: ["chat", "mail"]
         ) { id in
             TureviaPageHeader(places.first { $0.id == id }?.label ?? "")
             switch id {
@@ -80,6 +89,8 @@ struct GalleryScreen: View {
             case "form": SampleForm(texts: texts)
             case "data": Records(texts: texts)
             case "frame": Menus(texts: texts)
+            case "work", "calendar", "stream", "flows", "chat", "mail", "notes", "cards":
+                Screens(id: id, texts: texts)
             case "settings": Settings(texts: texts, choices: choices)
             default: Charts()
             }

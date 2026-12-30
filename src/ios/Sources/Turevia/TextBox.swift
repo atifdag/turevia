@@ -157,6 +157,9 @@ struct EntryLook {
     enum Kind { case line, secret, long }
 
     var kind = Kind.line
+    /// Uzun yazının en az ve en çok görünen satırı.
+    /// The fewest and the most lines of a long text that are seen.
+    var lines = 3...8
     var keyboard = FieldKeyboard.text
     /// Telefon yazılanı düzeltmesin mi?
     /// Should the phone not correct what is typed?
@@ -256,8 +259,11 @@ struct EntryBox<Leading: View, Trailing: View>: View {
             .focused($focused)
             .submitLabel(.next)
             .onSubmit { reach?.next() }
-            .onKeyPress(.return) {
-                guard let onSubmit, look.kind != .long else { return .ignored }
+            .onKeyPress(keys: [.return], phases: .down) { press in
+                // Uzun yazıda Shift ile Enter alt satıra geçer.
+                // In a long text Enter goes to the next line with Shift.
+                let stays = look.kind == .long && press.modifiers.contains(.shift)
+                guard let onSubmit, !stays else { return .ignored }
                 onSubmit()
                 return .handled
             }
@@ -285,7 +291,7 @@ struct EntryBox<Leading: View, Trailing: View>: View {
             // An unseen text sets the height of the box. The system's box leaves its own space
             // around the text; that space is taken back.
             Text(typed + " ")
-                .lineLimit(3...8)
+                .lineLimit(look.lines)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .hidden()
                 .overlay {

@@ -54,14 +54,14 @@ extension EnvironmentValues {
 extension View {
     /// Adını, açıklamasını ve hatasını ekran okuyucuya verir.
     /// Gives its name, explanation and error to the screen reader.
-    func told(_ naming: TureviaNaming) -> some View { modifier(Told(naming: naming)) }
+    func told(_ naming: TureviaNaming) -> some View { modifier(NamedPart(naming: naming)) }
 
     /// Form bu parçayı isteyince ekran okuyucunun odağı buraya gelir.
     /// When the form wants this part, the focus of the screen reader comes here.
     func reached() -> some View { modifier(Reached()) }
 }
 
-private struct Told: ViewModifier {
+private struct NamedPart: ViewModifier {
     @Environment(\.turevia) private var turevia
     let naming: TureviaNaming
 

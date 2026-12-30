@@ -654,7 +654,7 @@ struct Shop: View {
 - تُغلق القائمة المفتوحة بالضغط خارجها، أو بسحبها نحو حافتها، أو بإيماءة الرجوع في قارئ الشاشة.
 - عند تغيير المكان تبقى الصفحة السابقة وما كُتب فيها.
 - إذا أعطيت `logo` ظهر رسمك بقياس 32 وحدة مكان الاسم، ويظل قارئ الشاشة يقرأ الاسم.
-- أعطِ `fixed` للصفحات التي تتحرك داخل نفسها.
+- أعطِ الأسماء القصيرة للصفحات التي تتحرك داخل نفسها في `fixed`.
 
 ## علامات التبويب والقوائم
 
@@ -746,6 +746,96 @@ struct Settings: View {
 - ليُطبَّق الإعداد فور اختياره، ولا تضف زر حفظ. والدالة `saveLanguage` دالتك أنت: تحفظ الاختيار وتعطيه إلى `TureviaRoot`.
 - يجمع `TureviaLookMenu` المظهر والسمة في قائمة واحدة.
 - يقرأ `TureviaAbout` الإصدار من التطبيق المثبت على الهاتف، وتعطيه أنت النص الكامل للتراخيص.
+
+## شاشات جاهزة
+
+تعمل لوحة الأعمال والتقويم والنشاط ومسار الموافقة والمحادثة والبريد والملاحظات وفق [السلوك المشترك](screens.md). أنشئ السجلات في Rust، وعالج ما يفعله المستخدم بدوال تطبيقك. الدالة `now` دالتك التي تعطي الوقت. فعّل ميزة `screens` في حزمة `turevia`:
+
+</div>
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::locale::DateTime;
+use turevia::screens::{Chat, ChatMessage, Delivery, TaskBoard, TaskCard};
+use turevia_mobile::{PhoneBoard, PhoneChats};
+
+#[uniffi::export]
+pub fn job_board(_language: &Language) -> Arc<PhoneBoard> {
+    let board = TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]);
+    let titles = [("todo", "Yapılacak"), ("done", "Bitti")];
+    let titles = titles.map(|(id, title)| (id.to_owned(), title.to_owned()));
+    let card = TaskCard { title: "Teklif".to_owned(), ..TaskCard::default() };
+    Arc::new(PhoneBoard::new(board, titles, [("offer".to_owned(), card)]))
+}
+
+#[uniffi::export]
+pub fn team_chats(_language: &Language) -> Arc<PhoneChats> {
+    let (id, name) = ("lina".to_owned(), "Lina Noor".to_owned());
+    Arc::new(PhoneChats::new(vec![Chat { id, name, messages: Vec::new(), unread: 0 }]))
+}
+
+#[uniffi::export]
+pub fn add_message(chats: &PhoneChats, chat: &str, id: String, text: String) {
+    let at: DateTime = now();
+    let message = ChatMessage { id, from: None, text, at, delivery: Delivery::Sending };
+    chats.with(|chats| {
+        for one in chats.iter_mut().filter(|one| one.id == chat) {
+            one.messages.push(message.clone());
+        }
+    });
+}
+```
+
+<div dir="rtl">
+
+على الشاشة:
+
+</div>
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Jobs: View {
+    @State private var board = TureviaScreenData { jobBoard(language: $0) }
+    let texts: ShopTexts
+    let open: (String) -> Void
+
+    var body: some View {
+        TureviaBoardView(texts.items, board: board, onOpen: open) { card in
+            saveJob(card, board.core.placeText(card: card))
+        }
+    }
+}
+
+struct Team: View {
+    @State private var chats = TureviaScreenData { teamChats(language: $0) }
+    let today: Day
+    let deliver: (_ chat: String, _ id: String) -> Void
+
+    var body: some View {
+        TureviaChat(chats, today: today, onRetry: deliver) { chat, text in
+            let id = UUID().uuidString
+            chats.change { addMessage(chats: $0, chat: chat, id: id, text: text) }
+            deliver(chat, id)
+        }
+    }
+}
+```
+
+<div dir="rtl">
+
+- تنشئ `TureviaScreenData` البيانات مرة واحدة بلغة الهاتف. غيّر البيانات داخل `change` فتتجدد الشاشة. وإذا كانت نصوصك تتغير مع اللغة فأعط دالة Rust التي تعيد كتابتها في `rewrite`.
+- `TureviaBoardView`: تُسحب البطاقة بالضغط عليها مطولًا، وتتحرك اللوحة تلقائيًا عند الحافة. وتنفذ قائمة البطاقة وأوامر قارئ الشاشة النقل نفسه. ولتصفية البطاقات حسب الأشخاص استخدم `TureviaPeopleFilter` مع `PhoneBoard.showPeople`.
+- تعرض `TureviaAgendaView` أحداث الشهر، وتحمل `PhoneAgenda` البيانات. ويغيّر السحب الجانبي الشهر. تُكتب أحداث اليوم المختار في الأسفل على الشاشة الضيقة، وفي نافذة على الشاشة العريضة.
+- تعرض `TureviaStream` ما حدث مقسمًا إلى أيام. جهّز الأيام في Rust باستخدام `turevia_mobile::stream_days`، واستخدم `onMore` للسجلات الأقدم و`onOpen` للسجل المضغوط.
+- تحرر `TureviaFlowEditor` النقاط التي يمر بها المستند، وتحمل `PhoneFlow` البيانات. تُفتح إعدادات النقطة في نافذة وتُطبق عند الضغط على حفظ. وللعرض فقط أعط `locked`.
+- تغطي `TureviaChat` و`TureviaMail` الصفحة كلها، فأعط الاسم القصير لصفحتيهما في `fixed` في الإطار. على الشاشة العريضة تظهر القائمة والعنصر المفتوح جنبًا إلى جنب، وعلى الضيقة يعيد السحب من الحافة إلى القائمة. وتُنسخ الرسالة بالضغط عليها مطولًا.
+- تخبر `TureviaMail` و`TureviaNotes` بما حدث عبر `onAct`. الفتح والتمييز والحذف وتغييرات الملاحظات مطبقة في البيانات، أما شاشة كتابة البريد فهي لك.
+- ترسم `TureviaSlides` البطاقات المنزلقة، وترسم `TureviaPersonCard` و`TureviaPeople` و`TureviaTags` الأشخاص والوسوم.
+- لصور الأشخاص أضف `tureviaPictures` إلى الصفحة؛ وأنت تعطي الدالة التي تحمّل الصورة وترسمها. وإن لم تُعط كُتبت الأحرف الأولى.
 
 ## التخطيط
 

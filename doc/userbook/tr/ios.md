@@ -584,7 +584,7 @@ struct Shop: View {
 - Açılan menü, dışına basınca, kenarına doğru kaydırınca veya ekran okuyucunun geri hareketiyle kapanır.
 - Yer değişince önceki sayfa ve içinde yazılanlar korunur.
 - `logo` verirseniz adın yerine 32 birimlik çiziminiz durur; ekran okuyucu yine adı okur.
-- Kendi içinde kayan sayfalar için `fixed` verin.
+- Kendi içinde kayan sayfaların kısa adlarını `fixed` ile verin.
 
 ## Sekmeler ve menüler
 
@@ -676,6 +676,88 @@ struct Settings: View {
 - Ayar seçilir seçilmez uygulansın; ayrıca Kaydet düğmesi koymayın. `saveLanguage` sizin işlevinizdir: seçimi saklar ve `TureviaRoot` parçasına verir.
 - `TureviaLookMenu` görünüm ve temayı tek menüde toplar.
 - `TureviaAbout` sürümü telefondaki kurulu uygulamadan okur; lisansların tam metnini siz verirsiniz.
+
+## Hazır ekranlar
+
+İş panosu, takvim, akış, onay akışı, sohbet, e-posta ve notlar [ortak davranışla](screens.md) çalışır. Kayıtları Rust'ta kurun; kullanıcının yaptığını uygulamanın kendi işlevleriyle işleyin. `now`, saati veren kendi işlevinizdir. `turevia` paketinde `screens` özelliğini açın:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::locale::DateTime;
+use turevia::screens::{Chat, ChatMessage, Delivery, TaskBoard, TaskCard};
+use turevia_mobile::{PhoneBoard, PhoneChats};
+
+#[uniffi::export]
+pub fn job_board(_language: &Language) -> Arc<PhoneBoard> {
+    let board = TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]);
+    let titles = [("todo", "Yapılacak"), ("done", "Bitti")];
+    let titles = titles.map(|(id, title)| (id.to_owned(), title.to_owned()));
+    let card = TaskCard { title: "Teklif".to_owned(), ..TaskCard::default() };
+    Arc::new(PhoneBoard::new(board, titles, [("offer".to_owned(), card)]))
+}
+
+#[uniffi::export]
+pub fn team_chats(_language: &Language) -> Arc<PhoneChats> {
+    let (id, name) = ("lina".to_owned(), "Lina Noor".to_owned());
+    Arc::new(PhoneChats::new(vec![Chat { id, name, messages: Vec::new(), unread: 0 }]))
+}
+
+#[uniffi::export]
+pub fn add_message(chats: &PhoneChats, chat: &str, id: String, text: String) {
+    let at: DateTime = now();
+    let message = ChatMessage { id, from: None, text, at, delivery: Delivery::Sending };
+    chats.with(|chats| {
+        for one in chats.iter_mut().filter(|one| one.id == chat) {
+            one.messages.push(message.clone());
+        }
+    });
+}
+```
+
+Ekranda:
+
+```swift
+import SwiftUI
+import Turevia
+
+struct Jobs: View {
+    @State private var board = TureviaScreenData { jobBoard(language: $0) }
+    let texts: ShopTexts
+    let open: (String) -> Void
+
+    var body: some View {
+        TureviaBoardView(texts.items, board: board, onOpen: open) { card in
+            saveJob(card, board.core.placeText(card: card))
+        }
+    }
+}
+
+struct Team: View {
+    @State private var chats = TureviaScreenData { teamChats(language: $0) }
+    let today: Day
+    let deliver: (_ chat: String, _ id: String) -> Void
+
+    var body: some View {
+        TureviaChat(chats, today: today, onRetry: deliver) { chat, text in
+            let id = UUID().uuidString
+            chats.change { addMessage(chats: $0, chat: chat, id: id, text: text) }
+            deliver(chat, id)
+        }
+    }
+}
+```
+
+- `TureviaScreenData` veriyi telefonun dilinde bir kez kurar. Veriyi `change` içinde değiştirin; ekran yenilenir. Yazılarınız dile göre değişiyorsa onları yeniden yazan Rust işlevini `rewrite` ile verin.
+- `TureviaBoardView`: kart basılı tutulup sürüklenir, kenarda pano kendiliğinden kayar. Kartın menüsü ve ekran okuyucunun işleri aynı taşımayı yapar. Kartları kişilere göre süzmek için `TureviaPeopleFilter` ile `PhoneBoard.showPeople` işlevini birlikte kullanın.
+- `TureviaAgendaView` ayın olaylarını gösterir; veriyi `PhoneAgenda` taşır. Yana kaydırmak ayı değiştirir. Dar ekranda seçili günün olayları altta, geniş ekranda pencerede yazar.
+- `TureviaStream` olan biteni günlere bölerek gösterir. Günleri Rust'ta `turevia_mobile::stream_days` ile hazırlayıp verin; eski kayıtlar için `onMore`, basılan kayıt için `onOpen` kullanın.
+- `TureviaFlowEditor` belgenin geçeceği noktaları düzenler; veriyi `PhoneFlow` taşır. Noktanın ayarları pencerede açılır ve Kaydet'e basınca işlenir. Yalnız göstermek için `locked` verin.
+- `TureviaChat` ve `TureviaMail` bütün sayfayı kaplar; sayfalarının kısa adını çerçevede `fixed` ile verin. Geniş ekranda liste ile açılan yan yana durur, dar ekranda kenardan kaydırmak listeye döner. İletiyi kopyalamak için basılı tutulur.
+- `TureviaMail` ve `TureviaNotes` ne yapıldığını `onAct` ile bildirir. Açma, yıldızlama, silme ve not değişiklikleri veriye işlenmiştir; e-posta yazma ekranı sizindir.
+- `TureviaSlides` kayan kartları, `TureviaPersonCard`, `TureviaPeople` ve `TureviaTags` kişileri ve etiketleri çizer.
+- Kişi resimleri için sayfaya `tureviaPictures` ekleyin; resmi indirip çizen işlevi siz verirsiniz. Verilmezse baş harfler yazar.
 
 ## Yerleşim
 
