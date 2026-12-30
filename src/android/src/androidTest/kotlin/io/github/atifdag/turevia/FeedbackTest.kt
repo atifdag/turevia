@@ -1,25 +1,31 @@
 package io.github.atifdag.turevia
 
 import android.view.KeyEvent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertRangeInfoEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -85,6 +91,31 @@ class FeedbackTest {
         seconds(60)
         screen.onNodeWithContentDescription("Hata: Bağlanılamadı").assertExists()
         screen.mainClock.autoAdvance = true
+        screen.onNodeWithContentDescription("Kapat").performClick()
+        screen.onNodeWithContentDescription("Hata: Bağlanılamadı").assertDoesNotExist()
+    }
+
+    /**
+     * Kapatma düğmesi kaldırılınca hata yine kapatılabilmeli; yoksa hep ekranda kalır. Bildirimler
+     * üste alınır, düğme kaldırılır; bildirimin yukarıda durduğuna ve düğmenin yalnız hatada
+     * kaldığına bakılır.
+     * An error must still be closable when the close button is taken away, or it stays on the screen
+     * forever. The notices are moved to the top and the button is taken away; the notice must stand
+     * at the top and the button must be left only on the error.
+     */
+    @Test
+    fun noticesMoveToTheTopAndOnlyAnErrorKeepsItsButton() {
+        show { Box(Modifier.fillMaxSize()) }
+        screen.runOnUiThread {
+            notices.place = NoticePlace.TOP
+            notices.look = NoticeLook.SOFT
+            notices.closable = false
+            notices.show("Kaydedildi", action = "Geri al")
+        }
+        val told = screen.onNodeWithContentDescription("Başarılı: Kaydedildi")
+        assertTrue(told.getUnclippedBoundsInRoot().top < 200.dp)
+        screen.onNodeWithContentDescription("Kapat").assertDoesNotExist()
+        screen.runOnUiThread { notices.show("Bağlanılamadı", TureviaTone.Danger) }
         screen.onNodeWithContentDescription("Kapat").performClick()
         screen.onNodeWithContentDescription("Hata: Bağlanılamadı").assertDoesNotExist()
     }

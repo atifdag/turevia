@@ -42,6 +42,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Hazır ekranların davranışı. Kuralların kendisi Rust'ta sınanır; burada dokunma, klavye ve ekran
@@ -247,5 +248,31 @@ class ScreensTest {
         screen.onNodeWithText("Kart 1").assertIsDisplayed()
         told("İleri").assertIsNotEnabled()
         screen.onNode(hasContentDescription("2 karttan 2.") and hasClickAction()).assertIsSelected()
+    }
+
+    /**
+     * Neyi: kartların kendiliğinden geçmesi ve durdurulması. Niçin: durdurulduktan sonra geçen kart
+     * yazıyı kullanıcının elinden alır; sonda takılan kart bir daha geçmez. Nasıl: saat ilerletilir,
+     * sondan başa dönüş görülür, sonra durdurma düğmesine basılıp uzun süre beklenir.
+     * What: the cards move by themselves and are stopped. Why: a card that moves after it was stopped
+     * takes the text away from the user, and a card stuck at the end never moves again. How: the clock
+     * is moved on, the return from the end to the start is seen, then the stop button is pressed and a
+     * long time passes.
+     */
+    @Test
+    fun theSlidesTurnByThemselvesUntilStopped() {
+        show { TureviaSlides("Haberler", 2, every = 5.seconds) { Text("Kart $it") } }
+        val dot = { at: Int -> screen.onNode(hasContentDescription("2 karttan $at.") and hasClickAction()) }
+        screen.waitForIdle()
+        screen.mainClock.autoAdvance = false
+        dot(1).assertIsSelected()
+        screen.mainClock.advanceTimeBy(6_500)
+        dot(2).assertIsSelected()
+        screen.mainClock.advanceTimeBy(6_500)
+        dot(1).assertIsSelected()
+        told("Kartları durdur").performClick()
+        screen.mainClock.advanceTimeBy(30_000)
+        dot(1).assertIsSelected()
+        told("Kartları oynat").assertExists()
     }
 }
