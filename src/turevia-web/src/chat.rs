@@ -237,6 +237,7 @@ fn Talk(
     let locale = use_locale();
     let node = NodeRef::<Div>::new();
     let at_end = StoredValue::new(true);
+    let last_top = StoredValue::new(0);
     let own = StoredValue::new(None::<String>);
     Effect::new(move |_| {
         let id = chat.with(|chat| chat.as_ref().map(|chat| chat.id.clone()));
@@ -250,6 +251,8 @@ fn Talk(
             let follows = is_other || at_end.try_get_value().unwrap_or(false);
             if let (true, Some(node)) = (follows, node.try_get_untracked().flatten()) {
                 node.set_scroll_top(node.scroll_height());
+                at_end.set_value(true);
+                last_top.set_value(node.scroll_top());
             }
         });
     });
@@ -316,8 +319,18 @@ fn Talk(
             node_ref=node
             on:scroll=move |_| {
                 if let Some(node) = node.get_untracked() {
-                    let left = node.scroll_height() - node.scroll_top() - node.client_height();
-                    at_end.set_value(left < 40);
+                    let top = node.scroll_top();
+                    let left = node.scroll_height() - top - node.client_height();
+                    // Olay geç gelir; bu arada eklenen ileti sonu uzaklaştırır. Takibi yalnız
+                    // yukarı kaydırmak bırakır.
+                    // The event comes late, and a message added meanwhile moves the end away.
+                    // Only scrolling up stops the following.
+                    if left < 40 {
+                        at_end.set_value(true);
+                    } else if top < last_top.get_value() {
+                        at_end.set_value(false);
+                    }
+                    last_top.set_value(top);
                 }
             }
         >
