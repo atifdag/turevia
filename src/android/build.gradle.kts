@@ -49,5 +49,8 @@ dependencies {
     implementation("net.java.dev.jna:jna:5.19.1@aar")
 
     androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.12.0")
+    // Compose'un getirdiği eski sürüm Android 17'de çalışmaz.
+    // The old version that Compose brings does not run on Android 17.
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest:1.12.0")
 }
