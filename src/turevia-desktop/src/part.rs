@@ -76,6 +76,12 @@ pub(crate) struct Facts {
     /// The state put into words; a system that cannot pass the state to the screen reader reads
     /// this.
     pub state: String,
+    /// Durumun Windows'a kendi alanıyla iletilemeyen bölümü.
+    /// The section of the state that cannot be passed to Windows in its own field.
+    pub untold: String,
+    /// Açık veya kapalı olan hücrenin sözle söylenişi: evet veya hayır.
+    /// A cell that is on or off, put into words: yes or no.
+    pub answer: Option<&'static str>,
 }
 
 impl Facts {
@@ -103,6 +109,11 @@ impl Facts {
         let wrong = self.wrong.then_some(words.error);
         let states = [wrong, chosen, sort, open].into_iter().flatten();
         self.state = states.collect::<Vec<_>>().join(", ");
+        let chosen = chosen.filter(|_| self.role != Role::GridCell);
+        let untold = [wrong, chosen].into_iter().flatten();
+        self.untold = untold.collect::<Vec<_>>().join(", ");
+        let on = self.checked.filter(|_| self.role == Role::GridCell);
+        self.answer = on.map(|on| if on { words.yes } else { words.no });
     }
 }
 

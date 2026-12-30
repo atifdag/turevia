@@ -222,4 +222,4 @@ iPhone'da klavyeyi sistemin Tam Klavye Erişimi yönetir: odağı o gösterir, s
 
 Iced ekran okuyucuya bilgi vermez. `turevia-desktop` bu bağı üç bilgisayar sisteminde de AccessKit ile kurar ve gerekli sistem çağrılarını tek bir klasörde toplar. Öteki paketlerde elle yazılmış `unsafe` kod bulunmaz. Iced'in yayımlanmış sürümü kullanılır, kopyası çıkarılıp değiştirilmez.
 
-Metin kutusunda imlecin yeri ve seçili harfler Linux'ta okunur; Windows ve macOS'te okunmaması kabul edilen sınırdır ve kitapta yazar.
+Metin kutusunda imlecin yeri ve seçili harfler Windows ve Linux'ta okunur; macOS'te okunmaması kabul edilen sınırdır ve kitapta yazar.

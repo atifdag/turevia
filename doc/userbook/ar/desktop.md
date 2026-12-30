@@ -247,7 +247,7 @@ fn update(form: &mut Form, event: FormEvent) -> Task<FormEvent> {
 
 يمكنك استخدام المربعات دون نموذج أيضًا: `TextBox` و`PasswordBox` و`LongText` و`Checkbox` و`Radios` و`Checks` و`Select` و`SearchSelect` و`SearchChecks` و`Transfer` و`DateBox` و`Range` و`ColorBox` و`FilePicker`. أعطِ التسمية والشرح والخطأ بواسطة `Naming`.
 
-يقرأ قارئ الشاشة اسم مربع النص وقيمته وخطأه، ولا يقرأ مكان المؤشر والحروف المحددة إلا في Linux.
+يقرأ قارئ الشاشة اسم مربع النص وقيمته وخطأه، ولا يقرأ مكان المؤشر والحروف المحددة إلا في Windows وLinux.
 
 ## الملاحظات
 

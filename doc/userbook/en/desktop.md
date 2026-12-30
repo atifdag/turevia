@@ -233,7 +233,7 @@ fn update(form: &mut Form, event: FormEvent) -> Task<FormEvent> {
 
 You can also use the boxes without a form: `TextBox`, `PasswordBox`, `LongText`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `DateBox`, `Range`, `ColorBox` and `FilePicker`. Give the label, the explanation and the error with `Naming`.
 
-The screen reader reads the name, the value and the error of a text box; it reads the place of the caret and the selected letters only on Linux.
+The screen reader reads the name, the value and the error of a text box; it reads the place of the caret and the selected letters only on Windows and Linux.
 
 ## Feedback
 

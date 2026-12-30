@@ -31,6 +31,8 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Masaüstünde ekranı işlemci çizerken gölgeler üst üste biniyor, menüde gezdikçe ekran kararıyordu. İşlemciyle çizimde artık gölge yoktur.
 - Linux'ta Orca metin kutusundaki yazıyı, seçim kutusunda ve hesap tablosunda değeri okumuyordu. Yazı harf harf gezilir, imlecin yeri ve seçili harfler de okunur.
 - Linux'ta Orca açılan bölümün kapalı olduğunu, menüde açık sayfayı, sütunun sıralama yönünü ve alanın hatalı olduğunu okumuyordu. Tabloda satıra girince satırın bilgileri de okunur.
+- Windows'ta ekran okuyucu hesap tablosunda açık veya kapalı olan hücrenin durumunu, menüde açık sayfayı ve alanın hatalı olduğunu öğrenemiyordu. Metin kutusundaki yazı da artık harf harf gezilir, imlecin yeri ve seçili harfler okunur.
+- Windows'ta ekran okuyucunun kendi komutuyla menü, seçim kutusu ve bölüm açılıp kapanmıyordu.
 
 ## 0.1.0
 

@@ -233,7 +233,7 @@ Seçim alanının görünüşünü [`widget`](form.md#seçimler-ve-dosyalar) bel
 
 Kutuları form olmadan da kullanabilirsiniz: `TextBox`, `PasswordBox`, `LongText`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `DateBox`, `Range`, `ColorBox` ve `FilePicker`. Etiketi, açıklamayı ve hatayı `Naming` ile verin.
 
-Ekran okuyucu metin kutusunun adını, değerini ve hatasını okur; imlecin yerini ve seçili harfleri yalnız Linux'ta okur.
+Ekran okuyucu metin kutusunun adını, değerini ve hatasını okur; imlecin yerini ve seçili harfleri yalnız Windows ve Linux'ta okur.
 
 ## Geri bildirim
 

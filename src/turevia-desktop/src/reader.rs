@@ -45,12 +45,15 @@ enum Link {
     Whole,
     MacOs,
     Linux,
+    Windows,
 }
 
 const HERE: Link = if cfg!(target_os = "macos") {
     Link::MacOs
 } else if cfg!(target_os = "linux") {
     Link::Linux
+} else if cfg!(target_os = "windows") {
+    Link::Windows
 } else {
     Link::Whole
 };
@@ -73,12 +76,14 @@ pub(crate) fn read_here(
 /// Passes the screen reader's request to the screen. A press request becomes the app's message when
 /// the screen receives its next event.
 pub fn answer(request: &ActionRequest, size: Size, operate: impl FnOnce(&mut dyn Operation)) {
-    if matches!(request.action, Action::Click | Action::Focus) {
-        operate(&mut Walk::new(
-            size,
-            Some((request.target_node.0, request.action)),
-        ));
-    }
+    let action = match request.action {
+        // Windows, açılıp kapanan parçaya basmak yerine onun açılmasını veya kapanmasını ister.
+        // Windows asks for a part that opens and closes to be opened or closed, not pressed.
+        Action::Click | Action::Expand | Action::Collapse => Action::Click,
+        Action::Focus => Action::Focus,
+        _ => return,
+    };
+    operate(&mut Walk::new(size, Some((request.target_node.0, action))));
 }
 
 struct Item {
@@ -186,7 +191,7 @@ impl Walk {
                 active = self.active(focus);
             }
         }
-        if link != Link::Whole {
+        if matches!(link, Link::MacOs | Link::Linux) {
             self.open_tables(link);
         }
         let mut nodes = Vec::new();
@@ -196,6 +201,7 @@ impl Walk {
                 Link::Whole => {}
                 Link::MacOs => item.put_in_words(&mut node),
                 Link::Linux => item.describe(&mut node),
+                Link::Windows => item.fill_in(&mut node),
             }
             if index == 0 {
                 node.set_transform(Affine::scale(scale.into()));
@@ -212,7 +218,8 @@ impl Walk {
                     .collect::<Vec<_>>(),
             );
             let typed = item.facts.value.as_deref().filter(|_| item.is_typed());
-            let runs = typed.filter(|_| link == Link::Linux).map(|text| {
+            let walked = matches!(link, Link::Linux | Link::Windows);
+            let runs = typed.filter(|_| walked).map(|text| {
                 let id = |at| {
                     let mut hasher = DefaultHasher::new();
                     (item.id, Role::TextRun as u8, at).hash(&mut hasher);
@@ -440,6 +447,30 @@ impl Item {
         let words = words.collect::<Vec<_>>();
         if !words.is_empty() {
             node.set_description(words.join(": "));
+        }
+    }
+
+    /// `accesskit_windows` alanın hatalı, bağlantının veya düğmenin seçili, hücrenin açık olduğunu
+    /// Windows'a iletmez. Seçili olmak ada, hata açıklamanın başına, hücreninki değere yazılır;
+    /// iletilen durumlar iki kez okunmasın diye eklenmez.
+    /// `accesskit_windows` does not pass on to Windows that a field is wrong, that a link or a
+    /// button is chosen, or that a cell is on. Being chosen is written in the name, the error at
+    /// the start of the description, and that of the cell in the value; the states that are passed
+    /// on are not added, so that they are not read twice.
+    fn fill_in(&self, node: &mut Node) {
+        let facts = &self.facts;
+        if let Some(answer) = facts.answer {
+            node.set_value(answer);
+        }
+        if facts.untold.is_empty() {
+            return;
+        }
+        if matches!(facts.role, Role::Link | Role::Button) {
+            node.set_label(format!("{}, {}", facts.name, facts.untold));
+        } else {
+            let text = facts.description.as_deref().unwrap_or_default();
+            let gap = if text.is_empty() { "" } else { ": " };
+            node.set_description(format!("{}{gap}{text}", facts.untold));
         }
     }
 
@@ -736,6 +767,88 @@ mod tests {
         assert_eq!(told.value(), Some("ada@"));
         assert_eq!(told.children().len(), 1);
         assert_eq!(told.description(), Some("Hata: E-posta eksik."));
+    }
+
+    /// Neyi: Windows'a kendi alanıyla gitmeyen durumların sözle söylenmesi ve yazının parçalara
+    /// çevrilmesi. Niçin: Ekran Okuyucusu hücrenin açık, alanın hatalı, bağlantının seçili olduğunu
+    /// ve imlecin hangi harfte durduğunu bilemiyordu. Nasıl: her durum için bir öğe okunur; giden
+    /// durumların, örneğin açılan bölümün, ikinci kez söylenmediğine de bakılır.
+    /// What: the states that do not reach Windows in their own field are said in words, and the
+    /// text is turned into runs. Why: Narrator could not know that a cell is on, a field is wrong or
+    /// a link is chosen, nor which letter the caret is on. How: an item for each state is read; the
+    /// states that are passed on, such as an open section, are seen not to be said a second time.
+    #[test]
+    fn what_windows_is_not_told_is_put_in_words() {
+        for (on, word) in [(true, "Evet"), (false, "Hayır")] {
+            let cell = |facts: &mut Facts| {
+                facts.checked = Some(on);
+                facts.selected = Some(true);
+            };
+            let told = node(Role::GridCell, cell, Link::Windows);
+            assert_eq!((told.value(), told.description()), (Some(word), None));
+        }
+
+        let here = |facts: &mut Facts| facts.selected = Some(true);
+        for role in [Role::Link, Role::Button] {
+            let told = node(role, here, Link::Windows);
+            assert_eq!(told.label(), Some("Ad, Seçili"));
+        }
+
+        let open = |facts: &mut Facts| facts.expanded = Some(true);
+        let told = node(Role::Button, open, Link::Windows);
+        assert_eq!((told.label(), told.description()), (Some("Ad"), None));
+
+        let wrong = |facts: &mut Facts| {
+            facts.wrong = true;
+            facts.value = Some("ada@".to_owned());
+            facts.caret = Some([4, 4]);
+            facts.description = Some("E-posta eksik.".to_owned());
+        };
+        let told = node(Role::TextInput, wrong, Link::Windows);
+        assert_eq!(told.value(), Some("ada@"));
+        assert_eq!(told.description(), Some("Hata: E-posta eksik."));
+        assert_eq!(told.children().len(), 1);
+        let caret = told.text_selection().expect("imleç").focus;
+        assert_eq!(caret.character_index, 4);
+    }
+
+    /// Neyi: açma ve kapama isteğinin basış sayılması. Niçin: Windows, menüye ve bölüme basmak
+    /// yerine bunları ister; istek yanıtsız kalırsa Ekran Okuyucusu ile menü açılmaz. Nasıl: açılan
+    /// bir düğmeye istekler yollanır ve basılıp basılmadığına bakılır.
+    /// What: a request to open or close counts as a press. Why: Windows asks for these instead of
+    /// pressing a menu or a section; if there is no answer, a menu cannot be opened with Narrator.
+    /// How: requests are sent to a button that opens, and whether it is pressed is looked at.
+    #[test]
+    fn a_request_to_open_or_close_is_a_press() {
+        let size = Size::new(100.0, 100.0);
+        let pressed = |action| {
+            let talk = || Talk {
+                facts: Facts {
+                    role: Role::Button,
+                    name: "Tema".to_owned(),
+                    expanded: Some(false),
+                    ..Facts::default()
+                },
+                press: false,
+            };
+            let bounds = Rectangle::with_size(size);
+            let screen = read("Deneme", size, 1.0, |walk| {
+                walk.custom(None, bounds, &mut talk());
+            });
+            let request = ActionRequest {
+                action,
+                target_tree: TreeId::ROOT,
+                target_node: screen.nodes[1].0,
+                data: None,
+            };
+            let mut told = talk();
+            answer(&request, size, |walk| walk.custom(None, bounds, &mut told));
+            told.press
+        };
+        for action in [Action::Click, Action::Expand, Action::Collapse] {
+            assert!(pressed(action));
+        }
+        assert!(!pressed(Action::Focus));
     }
 
     /// Neyi: işaretli satırı olan menüde okunan satır. Niçin: hep işaretli satır okunursa ok
