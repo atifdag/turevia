@@ -12,8 +12,8 @@ use turevia::web::{
 };
 
 use crate::{
-    board, charts, crm, data, documents, flows, frame, loads, office, outside, parts, prices,
-    profile, sample, work,
+    board, charts, crm, data, documents, flows, frame, help, loads, office, outside, parts, prices,
+    profile, quote, sample, work,
 };
 
 /// Uygulamanın sayfaları; ilki adres boşken açılır.
@@ -59,6 +59,12 @@ pub enum Page {
     /// Profil.
     /// The profile.
     Profile,
+    /// Yardım.
+    /// Help.
+    Help,
+    /// Bize yazın.
+    /// Writing to us.
+    WriteUs,
     /// Müşteriler, siparişleri ve özeti.
     /// The customers, their orders and the summary.
     Clients,
@@ -68,6 +74,9 @@ pub enum Page {
     /// Fırsatlar.
     /// The deals.
     Deals,
+    /// Satış teklifi.
+    /// The sales quote.
+    Quote,
     /// Müşteri görüşmeleri.
     /// The meetings with customers.
     Meetings,
@@ -95,7 +104,7 @@ pub enum Page {
 }
 
 impl Page {
-    const ALL: [Self; 24] = [
+    const ALL: [Self; 27] = [
         Self::Overview,
         Self::Parts,
         Self::Form,
@@ -109,9 +118,12 @@ impl Page {
         Self::Flows,
         Self::NewFlow,
         Self::Profile,
+        Self::Help,
+        Self::WriteUs,
         Self::Clients,
         Self::Leads,
         Self::Deals,
+        Self::Quote,
         Self::Meetings,
         Self::Campaigns,
         Self::Settings,
@@ -137,9 +149,12 @@ impl Page {
             Self::Flows => "flows",
             Self::NewFlow => "new-flow",
             Self::Profile => "profile",
+            Self::Help => "help",
+            Self::WriteUs => "write-us",
             Self::Clients => "clients",
             Self::Leads => "leads",
             Self::Deals => "deals",
+            Self::Quote => "quote",
             Self::Meetings => "meetings",
             Self::Campaigns => "campaigns",
             Self::Settings => "settings",
@@ -173,9 +188,12 @@ impl Page {
             Self::Flows => texts.flows,
             Self::NewFlow => texts.new_flow,
             Self::Profile => texts.profile,
+            Self::Help => texts.help,
+            Self::WriteUs => texts.write_us,
             Self::Clients => texts.customers,
             Self::Leads => texts.leads,
             Self::Deals => texts.deals,
+            Self::Quote => texts.quote,
             Self::Meetings => texts.meetings,
             Self::Campaigns => texts.campaigns,
             Self::Settings => words.settings,
@@ -284,6 +302,8 @@ pub fn App(
             Page::Flows,
             Page::NewFlow,
             Page::Profile,
+            Page::Help,
+            Page::WriteUs,
             Page::Welcome,
             Page::SignIn,
             Page::SignUp,
@@ -294,6 +314,7 @@ pub fn App(
             Page::Clients,
             Page::Leads,
             Page::Deals,
+            Page::Quote,
             Page::Meetings,
             Page::Campaigns,
         ];
@@ -406,6 +427,9 @@ pub fn App(
         Page::Flows => view! { <flows::Flows store go /> }.into_any(),
         Page::NewFlow => view! { <flows::NewFlow store go /> }.into_any(),
         Page::Profile => view! { <profile::Profile go /> }.into_any(),
+        Page::Help => view! { <help::Help go /> }.into_any(),
+        Page::WriteUs => view! { <help::WriteUs /> }.into_any(),
+        Page::Quote => view! { <quote::Quote /> }.into_any(),
         Page::Clients => {
             let orders = view! { <div class="client-orders"><crm::Orders /></div> }.into_any();
             let tabs = tabbed(

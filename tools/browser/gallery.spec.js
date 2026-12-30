@@ -6,7 +6,7 @@ import { expect, focused, language, open, pressed, root, test } from "./page.js"
 // Örnek uygulamanın bütün sayfaları.
 // All pages of the example app.
 const PAGES = [
-  "overview", "parts", "form", "data", "frame", "loads", "work", "chat", "mail", "notes", "flows", "new-flow", "profile", "clients", "leads", "deals", "meetings", "campaigns", "settings", "welcome", "sign-in", "sign-up", "reset", "splash",
+  "overview", "parts", "form", "data", "frame", "loads", "work", "chat", "mail", "notes", "flows", "new-flow", "profile", "help", "write-us", "clients", "leads", "deals", "quote", "meetings", "campaigns", "settings", "welcome", "sign-in", "sign-up", "reset", "splash",
 ];
 
 const box = (page, name) => page.locator(`#job-${name}`);
@@ -376,6 +376,26 @@ test.describe("geri bildirim", () => {
     await expect(page.getByRole("alert")).toContainText("Sunucuya ulaşılamadı");
     await shown(page).getByRole("button", { name: "Kapat" }).click();
     await expect(shown(page)).toHaveCount(0);
+  });
+
+  // Neyi: bildirimin yeri ve kapatma düğmesi. Niçin: düğmesi kaldırılan hata kapatılamazsa hep
+  // ekranda kalır; üstteki bildirim çubuğun düğmelerini örtmemelidir. Nasıl: yer üste alınır, düğme
+  // kaldırılır; bildirimin yerine ve hatanın düğmesine bakılır.
+  // What: the place and the close button of a notice. Why: an error that lost its button would stay
+  // on the screen forever, and a notice at the top must not cover the buttons of the bar. How: the
+  // place is moved to the top and the button is taken away; the place of the notice and the button
+  // of the error are looked at.
+  test("bildirim üste alınır, kapatma düğmesi yalnız hatada kalır", async ({ page }) => {
+    await show(page);
+    await page.locator("#notice-style").getByRole("radio", { name: "Sol üst", exact: true }).check();
+    await page.locator("#notice-style").getByLabel("Kapatma düğmesi").uncheck();
+    await press(page, "Hata");
+    const [bar, notice] = [await page.locator(".tv-top").boundingBox(), await shown(page).last().boundingBox()];
+    expect(notice.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+    expect(notice.y).toBeLessThan(300);
+    await expect(shown(page).filter({ hasText: "Kaydedildi" }).getByRole("button")).toHaveCount(0);
+    await shown(page).filter({ hasText: "Sunucuya" }).getByRole("button", { name: "Kapat" }).click();
+    await expect(shown(page).filter({ hasText: "Sunucuya" })).toHaveCount(0);
   });
 
   // Neyi: sayı rozeti. Niçin: ekran okuyucu yalnız “3” derse neyin sayıldığı anlaşılmaz. Nasıl:

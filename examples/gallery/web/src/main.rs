@@ -11,12 +11,14 @@ mod data;
 mod documents;
 mod flows;
 mod frame;
+mod help;
 mod loads;
 mod office;
 mod outside;
 mod parts;
 mod prices;
 mod profile;
+mod quote;
 mod sample;
 mod tasks;
 mod work;
@@ -34,6 +36,16 @@ const STYLE: &str = "
 :where(.stack) :where(h2, h3) { margin: 0; font-weight: 600; font-size: 1rem; }
 :where(.tv-card) :where(h2, h3) { color: var(--tv-accent); }
 .plain { margin: 0; }
+.help-step { justify-items: start; }
+.help-step > .tv-icon { color: var(--tv-accent); }
+.help-more { justify-content: space-between; }
+.help-more :where(h2, p) { margin: 0; font-size: 1rem; }
+.quote-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7rem, auto) auto; align-items: start; gap: var(--tv-gap) calc(var(--tv-gap) * 2); padding-block-end: calc(var(--tv-gap) * 2); border-block-end: 1px solid var(--tv-line); }
+.quote-line > .tv-form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: calc(var(--tv-gap) * 2); }
+.quote-line > output { min-block-size: var(--tv-field-size); display: grid; align-items: center; text-align: end; font-weight: 600; }
+.quote-line > .tv-button { margin-block-start: calc((var(--tv-field-size) - var(--tv-button)) / 2); }
+.quote-totals { justify-self: end; inline-size: min(100%, 22rem); }
+@media (max-width: 40rem) { .quote-line { grid-template-columns: minmax(0, 1fr) auto; } .quote-line > .tv-form { grid-column: 1 / -1; } }
 .target { display: grid; place-items: center; min-block-size: 10rem; border: 1px dashed var(--tv-control); border-radius: var(--tv-panel-radius); }
 .link { padding: .25rem; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 @media (pointer: coarse) { .link { min-block-size: var(--tv-touch); } }

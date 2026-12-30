@@ -6,20 +6,25 @@ mod charts;
 mod crm;
 mod data;
 mod form;
+mod help;
 mod office;
 mod prices;
+mod quote;
 mod work;
 
 pub use charts::*;
 pub use crm::*;
 pub use data::*;
 pub use form::*;
+pub use help::*;
 pub use office::*;
 pub use prices::*;
+pub use quote::*;
 pub use work::*;
 
 use turevia_locale::Locale;
 use turevia_messages::Words;
+use turevia_shell::{NoticeLook, NoticePlace};
 use turevia_theme::{Look, Theme};
 
 /// Seçilebilen diller ve kendi dillerindeki adları.
@@ -140,6 +145,18 @@ turevia_locale::texts! {
         notice_failed,
         notice_later,
         notice_space,
+        notice_place,
+        place_top_left,
+        place_top,
+        place_top_right,
+        place_bottom_left,
+        place_bottom,
+        place_bottom_right,
+        notice_look,
+        look_filled,
+        look_outlined,
+        look_soft,
+        notice_closable,
         offline,
         delete_title,
         delete_text,
@@ -463,6 +480,45 @@ turevia_locale::texts! {
         log_read,
         log_slow,
         log_failed,
+        help,
+        quote,
+        write_us,
+        first_steps,
+        first_steps_customer,
+        first_steps_customer_text,
+        first_steps_prices,
+        first_steps_prices_text,
+        first_steps_quote,
+        first_steps_quote_text,
+        open_page,
+        help_records,
+        help_account,
+        ask_undo,
+        ask_undo_answer,
+        ask_export,
+        ask_export_answer,
+        ask_language,
+        ask_language_answer,
+        ask_password,
+        ask_password_answer,
+        ask_dark,
+        ask_dark_answer,
+        help_none,
+        help_more,
+        help_more_text,
+        topic,
+        topic_question,
+        topic_problem,
+        topic_idea,
+        message,
+        agree,
+        message_sent,
+        quantity,
+        subtotal,
+        tax,
+        grand_total,
+        no_lines,
+        quote_line,
     }
     "tr" = "texts/tr.ftl",
     "en" = "texts/en.ftl",
@@ -497,6 +553,33 @@ pub fn looks(locale: &Locale) -> Vec<(Look, String)> {
         .into_iter()
         .zip(names.map(str::to_owned))
         .collect()
+}
+
+/// Bildirimlerin yerlerinin adları.
+/// Names of the places of the notices.
+#[must_use]
+pub fn notice_places(locale: &Locale) -> Vec<(NoticePlace, String)> {
+    let texts = GalleryTexts::of(locale);
+    let names = [
+        texts.place_top_left,
+        texts.place_top,
+        texts.place_top_right,
+        texts.place_bottom_left,
+        texts.place_bottom,
+        texts.place_bottom_right,
+    ];
+    let names = names.map(str::to_owned);
+    NoticePlace::ALL.into_iter().zip(names).collect()
+}
+
+/// Bildirimin görünüşlerinin adları.
+/// Names of the looks of a notice.
+#[must_use]
+pub fn notice_looks(locale: &Locale) -> Vec<(NoticeLook, String)> {
+    let texts = GalleryTexts::of(locale);
+    let names = [texts.look_filled, texts.look_outlined, texts.look_soft];
+    let names = names.map(str::to_owned);
+    NoticeLook::ALL.into_iter().zip(names).collect()
 }
 
 /// Uydurma kişiler: adı ve tutarı, iki kesir basamağıyla.

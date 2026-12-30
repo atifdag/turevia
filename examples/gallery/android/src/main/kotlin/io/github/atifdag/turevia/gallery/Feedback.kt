@@ -11,12 +11,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
+import io.github.atifdag.turevia.NoticeLook
+import io.github.atifdag.turevia.NoticePlace
 import io.github.atifdag.turevia.TextValue
 import io.github.atifdag.turevia.Turevia
 import io.github.atifdag.turevia.TureviaAlert
 import io.github.atifdag.turevia.TureviaBadge
 import io.github.atifdag.turevia.TureviaButton
 import io.github.atifdag.turevia.TureviaButtonKind
+import io.github.atifdag.turevia.TureviaCheckbox
 import io.github.atifdag.turevia.TureviaConfirm
 import io.github.atifdag.turevia.TureviaCountBadge
 import io.github.atifdag.turevia.TureviaDialog
@@ -25,6 +28,7 @@ import io.github.atifdag.turevia.TureviaIcon
 import io.github.atifdag.turevia.TureviaLoading
 import io.github.atifdag.turevia.TureviaNaming
 import io.github.atifdag.turevia.TureviaProgress
+import io.github.atifdag.turevia.TureviaSegments
 import io.github.atifdag.turevia.TureviaSize
 import io.github.atifdag.turevia.TureviaSkeleton
 import io.github.atifdag.turevia.TureviaTextBox
@@ -42,6 +46,29 @@ internal fun Feedback(texts: GalleryTexts) = Column(verticalArrangement = Arrang
     var unread by rememberSaveable { mutableStateOf(3) }
     TureviaAlert(texts.offline) {
         TureviaButton(words.retry) { notices.show(texts.noticeLater, TureviaTone.Info) }
+    }
+    // Telefonda bildirimler ortalanır; yalnız üst ve alt fark eder.
+    // The notices are centered on a phone; only the top and the bottom make a difference.
+    Wrap {
+        val places = listOf(NoticePlace.TOP to texts.placeTop, NoticePlace.BOTTOM to texts.placeBottom)
+        val place = if (notices.place == NoticePlace.TOP) NoticePlace.TOP else NoticePlace.BOTTOM
+        TureviaSegments(texts.noticePlace, places, place) {
+            notices.place = it
+            notices.show(texts.noticeSaved)
+        }
+        val looks = listOf(
+            NoticeLook.FILLED to texts.lookFilled,
+            NoticeLook.OUTLINED to texts.lookOutlined,
+            NoticeLook.SOFT to texts.lookSoft,
+        )
+        TureviaSegments(texts.noticeLook, looks, notices.look) {
+            notices.look = it
+            notices.show(texts.noticeSaved)
+        }
+        TureviaCheckbox(TureviaNaming(texts.noticeClosable), notices.closable, switch = true) {
+            notices.closable = it
+            notices.show(texts.noticeSaved)
+        }
     }
     Wrap {
         TureviaButton(words.info) { notices.show(texts.noticeLater, TureviaTone.Info) }

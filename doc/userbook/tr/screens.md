@@ -73,3 +73,4 @@ fn Office() -> impl IntoView {
 - `MailView` yazma, yanıtlama ve iletme isteğini bildirir; o ekranı siz açarsınız.
 - `NotesView` için kullanılabilen etiketleri `tags` ile verin.
 - `Carousel` kayan kartları, `PersonCard` ve `People` kişileri, `Tags` renkli etiketleri çizer. Önemli bilgiyi yalnız kayan kartta bırakmayın.
+- Kayan kartlara `beside` verince genişliğe sığdığı kadarı yan yana durur. `every` verince kendiliğinden geçerler; kullanıcı üstündeyken veya içindeyken bekler, bir düğmeyle durdurulur. Az hareket isteyen kullanıcıda durmuş başlarlar.

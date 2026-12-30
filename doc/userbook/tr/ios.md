@@ -262,7 +262,8 @@ struct EmptyBasket: View {
 }
 ```
 
-- `turevia.notices` her ekrandan kullanılır. Bildirimin süresi, sırası ve yeri kendiliğinden ayarlanır; `.danger` ile gösterilen hata, kullanıcı kapatana kadar kalır.
+- `turevia.notices` her ekrandan kullanılır. Bildirimin süresi ve sırası kendiliğinden ayarlanır; `.danger` ile gösterilen hata, kullanıcı kapatana kadar kalır.
+- Bildirimler altta durur. `notices.place = .top` onları üste alır, `notices.look = .soft` yumuşak renkle çizer. `notices.closable = false` çarpıyı kaldırır; kendiliğinden kapanmayan hatada çarpı yine durur.
 - `onAction` ekrandan çıkılmışken de çalışır; ekranın değerini değil, uygulamanızın kaydını değiştirin.
 - Pencereyi çarpı ve ekran okuyucunun kapatma hareketi kapatır; dışına dokunmak kapatmaz.
 - Başlıkta işi ve kaydı, düğmede işin adını yazın. İş sürerken `busy` verin; pencere kapanmaz ve düğmeye yeniden basılamaz.
@@ -757,6 +758,7 @@ struct Team: View {
 - `TureviaChat` ve `TureviaMail` bütün sayfayı kaplar; sayfalarının kısa adını çerçevede `fixed` ile verin. Geniş ekranda liste ile açılan yan yana durur, dar ekranda kenardan kaydırmak listeye döner. İletiyi kopyalamak için basılı tutulur.
 - `TureviaMail` ve `TureviaNotes` ne yapıldığını `onAct` ile bildirir. Açma, yıldızlama, silme ve not değişiklikleri veriye işlenmiştir; e-posta yazma ekranı sizindir.
 - `TureviaSlides` kayan kartları, `TureviaPersonCard`, `TureviaPeople` ve `TureviaTags` kişileri ve etiketleri çizer.
+- Kayan kartlara `beside: true` verince genişliğe sığdığı kadarı yan yana durur. `every: .seconds(6)` verince kendiliğinden geçerler; kullanıcı üstündeyken veya içindeyken bekler, bir düğmeyle durdurulur. Az hareket isteyen kullanıcıda durmuş başlarlar.
 - Kişi resimleri için sayfaya `tureviaPictures` ekleyin; resmi indirip çizen işlevi siz verirsiniz. Verilmezse baş harfler yazar.
 
 ## Yerleşim

@@ -3,9 +3,89 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+use turevia_shell as shell;
 use turevia_shell::NoticeQueue;
 
 use crate::Language;
+
+/// Bildirimlerin ekrandaki yeri. Sağ ve sol, yazının yönüyle değişmez; dar ekranda ortalanır.
+/// The place of the notices on the screen. Right and left do not change with the writing direction;
+/// they are centered on a narrow screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum NoticePlace {
+    /// Sol üst.
+    /// Top left.
+    TopLeft,
+    /// Üstte, ortada.
+    /// Top middle.
+    Top,
+    /// Sağ üst.
+    /// Top right.
+    TopRight,
+    /// Sol alt.
+    /// Bottom left.
+    BottomLeft,
+    /// Altta, ortada.
+    /// Bottom middle.
+    Bottom,
+    /// Sağ alt.
+    /// Bottom right.
+    BottomRight,
+}
+
+/// Bildirimin görünüşü.
+/// The look of a notice.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum NoticeLook {
+    /// Zemini türünün renginde.
+    /// Its ground is in the color of its kind.
+    Filled,
+    /// Zemini kart renginde, çerçevesi ve simgesi türünün renginde.
+    /// Its ground is in the color of a card, its border and icon in the color of its kind.
+    Outlined,
+    /// Zemini türünün açık tonunda, simgesi türünün renginde.
+    /// Its ground is in a light shade of its kind, its icon in the color of its kind.
+    Soft,
+}
+
+/// Bildirimlerin yerinin ölçüleri.
+/// The measures of the place of the notices.
+#[derive(Debug, Clone, Copy, PartialEq, uniffi::Record)]
+pub struct NoticeSpot {
+    /// Üstte mi?
+    /// Is it at the top?
+    pub top: bool,
+    /// Yatay yeri: solda 0, ortada 0,5, sağda 1.
+    /// Its place across: 0 on the left, 0.5 in the middle, 1 on the right.
+    pub across: f32,
+}
+
+/// Yerin ölçüleri.
+/// The measures of the place.
+#[must_use]
+#[uniffi::export]
+pub fn notice_spot(place: NoticePlace) -> NoticeSpot {
+    let place = match place {
+        NoticePlace::TopLeft => shell::NoticePlace::TopLeft,
+        NoticePlace::Top => shell::NoticePlace::Top,
+        NoticePlace::TopRight => shell::NoticePlace::TopRight,
+        NoticePlace::BottomLeft => shell::NoticePlace::BottomLeft,
+        NoticePlace::Bottom => shell::NoticePlace::Bottom,
+        NoticePlace::BottomRight => shell::NoticePlace::BottomRight,
+    };
+    NoticeSpot {
+        top: place.is_top(),
+        across: place.across(),
+    }
+}
+
+/// Yumuşak görünüşte türün renginin zemindeki payı.
+/// The share of the color of the kind in the ground of the soft look.
+#[must_use]
+#[uniffi::export]
+pub fn notice_soft_share() -> f32 {
+    shell::NoticeLook::SOFT
+}
 
 /// Hangi bildirimin göründüğünü sıra numarasıyla tutar; yazısı ve düğmesi telefondadır.
 /// Keeps which notice is seen by its number; its text and button are on the phone.

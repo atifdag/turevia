@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use leptos::reactive::send_wrapper_ext::SendOption;
 use leptos::wasm_bindgen::JsCast;
 use turevia_messages::Words;
-use turevia_shell::NoticeQueue;
+use turevia_shell::{NoticeLook, NoticePlace, NoticeQueue, NoticeStyle};
 use turevia_theme::{ButtonKind, Icon, Tone};
 use web_sys::{HtmlElement, Node};
 
@@ -81,11 +81,21 @@ impl Notice {
 /// `ThemeRoot` içindeki bildirimler.
 /// The notices inside `ThemeRoot`.
 #[derive(Clone, Copy, Debug)]
-pub struct Notices(RwSignal<NoticeQueue<Notice>>);
+pub struct Notices(RwSignal<NoticeQueue<Notice>>, RwSignal<NoticeStyle>);
 
 impl Notices {
     pub(crate) fn new() -> Self {
-        Self(RwSignal::new(NoticeQueue::default()))
+        Self(
+            RwSignal::new(NoticeQueue::default()),
+            RwSignal::new(NoticeStyle::default()),
+        )
+    }
+
+    /// Bildirimlerin yeri, görünüşü ve kapatma düğmesi; görünenler de hemen değişir.
+    /// The place, the look and the close button of the notices; the ones that are seen change at
+    /// once too.
+    pub fn set_style(self, style: NoticeStyle) {
+        self.1.set(style);
     }
 
     /// Bildirimi gösterir; onu kapatmaya yarayan numarasını verir.
@@ -162,7 +172,7 @@ pub(crate) fn NoticeCorner(notices: Notices) -> impl IntoView {
     };
     view! {
         <section
-            class="tv-notices"
+            class=move || class(notices.1.get())
             aria-label=text(|w: &Words| w.notices)
             on:focusin=move |event| {
                 let from = event.related_target().and_then(|one| one.dyn_into::<HtmlElement>().ok());
@@ -175,9 +185,10 @@ pub(crate) fn NoticeCorner(notices: Notices) -> impl IntoView {
             <div aria-live="polite">
                 <For
                     each=move || {
-                        notices.0.with(|queue| {
-                            queue.shown().iter().map(|one| one.id).collect::<Vec<_>>()
-                        })
+                        let place = notices.1.get().place;
+                        notices
+                            .0
+                            .with(|queue| queue.rows(place).map(|one| one.id).collect::<Vec<_>>())
                     }
                     key=|id| *id
                     children=row
@@ -185,6 +196,27 @@ pub(crate) fn NoticeCorner(notices: Notices) -> impl IntoView {
             </div>
         </section>
     }
+}
+
+/// Yerin ve görünüşün stil sınıfları.
+/// The style classes of the place and the look.
+fn class(style: NoticeStyle) -> String {
+    let edge = if style.place.is_top() {
+        " tv-top-side"
+    } else {
+        ""
+    };
+    let side = match style.place {
+        NoticePlace::TopLeft | NoticePlace::BottomLeft => " tv-left-side",
+        NoticePlace::Top | NoticePlace::Bottom => " tv-middle",
+        NoticePlace::TopRight | NoticePlace::BottomRight => "",
+    };
+    let look = match style.look {
+        NoticeLook::Filled => "",
+        NoticeLook::Outlined => " tv-outlined",
+        NoticeLook::Soft => " tv-soft",
+    };
+    format!("tv-notices{edge}{side}{look}")
 }
 
 fn one_notice(notice: Notice, notices: Notices, id: u64, close: Callback<u64>) -> impl IntoView {
@@ -245,11 +277,19 @@ fn one_notice(notice: Notice, notices: Notices, id: u64, close: Callback<u64>) -
                         />
                     }
                 })}
-            <IconButton
-                icon=Icon::Close
-                label=crate::text(|w: &Words| w.close)
-                on_press=move || close.run(id)
-            />
+            {move || {
+                let shows = notices.1.get().shows_close(stays);
+                shows
+                    .then(|| {
+                        view! {
+                            <IconButton
+                                icon=Icon::Close
+                                label=crate::text(|w: &Words| w.close)
+                                on_press=move || close.run(id)
+                            />
+                        }
+                    })
+            }}
         </div>
     }
 }

@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use gallery_common::{GalleryTexts, PEOPLE};
+use gallery_common::{GalleryTexts, PEOPLE, notice_looks, notice_places};
 use leptos::prelude::*;
 use turevia::locale::fill;
 use turevia::messages::Words;
@@ -77,6 +77,60 @@ pub fn Buttons() -> impl IntoView {
     }
 }
 
+/// Bildirimlerin yeri, görünüşü ve kapatma düğmesi. Seçilen, bütün ekranlarda geçerlidir.
+/// The place, the look and the close button of the notices. The choice counts on all screens.
+#[component]
+fn NoticeStyles() -> impl IntoView {
+    let (locale, notices) = (use_locale(), use_notices());
+    let place = RwSignal::new(NoticePlace::default());
+    let look = RwSignal::new(NoticeLook::default());
+    let closable = RwSignal::new(true);
+    let show = move || {
+        let style = NoticeStyle::new(place.get_untracked(), look.get_untracked());
+        let closable = closable.get_untracked();
+        notices.set_style(if closable {
+            style
+        } else {
+            style.without_close()
+        });
+        let saved = GalleryTexts::of(&locale.get_untracked()).notice_saved;
+        notices.show(Notice::success(saved));
+    };
+    view! {
+        <div class="row" id="notice-style">
+            <Segments
+                name="notice-place"
+                label=text(|t: &GalleryTexts| t.notice_place)
+                options=Signal::derive(move || notice_places(&locale.get()))
+                selected=place
+                on_select=move |one| {
+                    place.set(one);
+                    show();
+                }
+            />
+            <Segments
+                name="notice-look"
+                label=text(|t: &GalleryTexts| t.notice_look)
+                options=Signal::derive(move || notice_looks(&locale.get()))
+                selected=look
+                on_select=move |one| {
+                    look.set(one);
+                    show();
+                }
+            />
+            <Checkbox
+                label=text(|t: &GalleryTexts| t.notice_closable)
+                checked=closable
+                switch=true
+                on_change=move |on| {
+                    closable.set(on);
+                    show();
+                }
+            />
+        </div>
+    }
+}
+
 /// Bildirimler, pencereler, rozetler ve boş durum. Silme taklittir.
 /// Notices, windows, badges and the empty state. Deleting is imitated.
 #[component]
@@ -116,6 +170,7 @@ pub fn Feedback() -> impl IntoView {
                 <Alert text=text(|t: &GalleryTexts| t.offline)>
                     <Button label=text(|t: &Words| t.retry) on_press=|| () />
                 </Alert>
+                <NoticeStyles />
                 <div class="row">
                     {show(Tone::Info, text(|t: &Words| t.info), |t| t.notice_later)}
                     {show(Tone::Success, text(|t: &Words| t.success), |t| t.notice_saved)}
@@ -248,7 +303,13 @@ pub fn PeopleParts() -> impl IntoView {
             </Card>
             <div class="stack">
                 <h2>{text(|t: &GalleryTexts| t.cards_slide)}</h2>
-                <Carousel label=text(|t: &GalleryTexts| t.cards_slide) count=3 slide />
+                <Carousel
+                    label=text(|t: &GalleryTexts| t.cards_slide)
+                    count=3
+                    slide
+                    beside=true
+                    every=Duration::from_secs(6)
+                />
             </div>
         </div>
         <Card>

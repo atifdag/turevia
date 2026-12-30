@@ -16,6 +16,15 @@ public final class TureviaNotices {
     @ObservationIgnored private let order = NoticeOrder()
     @ObservationIgnored private var known: [Int64: Notice] = [:]
     private(set) var shown: [Notice] = []
+    /// Bildirimlerin yeri. Değişince görünenler de yer değiştirir.
+    /// The place of the notices. When it changes, the ones that are seen move too.
+    public var place = NoticePlace.bottomRight
+    /// Bildirimlerin görünüşü.
+    /// The look of the notices.
+    public var look = NoticeLook.filled
+    /// Kapatma düğmesi görünsün mü? Hatada hep görünür.
+    /// Is the close button seen? On an error it always is.
+    public var closable = true
 
     init() {}
 
@@ -52,26 +61,30 @@ public final class TureviaNotices {
     }
 }
 
-/// Bildirimlerin köşesi: geniş ekranda sağ alt, dar ekranda alt orta.
-/// The corner of the notices: bottom right on a wide screen, bottom middle on a narrow one.
+/// Bildirimlerin köşesi; dar ekranda ortalanır. Üsttekiler üst çubuğu örtmez.
+/// The corner of the notices; it is centered on a narrow screen. The ones at the top do not cover the
+/// top bar.
 struct NoticeCorner: View {
     @Environment(\.turevia) private var turevia
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
-        let wide = width == .regular
-        // Sağdan sola dilde “trailing” soldur; bildirimler yine sağda durur.
-        // In a right to left language “trailing” is the left; the notices still stay on the right.
-        let right: HorizontalAlignment = turevia.language.rightToLeft ? .leading : .trailing
-        let side = wide ? right : .center
+        let spot = noticeSpot(place: turevia.notices.place)
+        let across = width == .regular ? spot.across : 0.5
+        // Sağdan sola dilde “trailing” soldur; sağ ve sol yine değişmez.
+        // In a right to left language “trailing” is the left; right and left still do not change.
+        let mirrored = turevia.language.rightToLeft
+        let side: HorizontalAlignment = across == 0.5 ? .center : (across == 1) == mirrored ? .leading : .trailing
+        let shown = turevia.notices.shown
         VStack(alignment: side, spacing: TureviaSize.gap) {
-            ForEach(turevia.notices.shown) { Bar(notice: $0) }
+            ForEach(spot.top ? shown.reversed() : shown) { Bar(notice: $0) }
         }
         .padding(TureviaSize.gap * 2)
+        .padding(.top, spot.top ? TureviaSize.touch + TureviaSize.gap : 0)
         .frame(
             maxWidth: .infinity,
             maxHeight: .infinity,
-            alignment: Alignment(horizontal: side, vertical: .bottom)
+            alignment: Alignment(horizontal: side, vertical: spot.top ? .top : .bottom)
         )
     }
 }
@@ -91,9 +104,14 @@ private struct Bar: View {
     var body: some View {
         let colors = turevia.colors
         let shape = RoundedRectangle(cornerRadius: TureviaSize.controlRadius)
-        let close = { turevia.notices.close(notice.id) }
+        let notices = turevia.notices
+        let close = { notices.close(notice.id) }
+        let tone = notice.tone.color(colors)
+        let filled = notices.look == .filled
+        let ink = filled ? colors.surface : colors.text
+        let ground = filled ? tone : notices.look == .soft ? tone.opacity(Double(noticeSoftShare())) : .clear
         HStack(spacing: 0) {
-            Told(tone: notice.tone, text: notice.text, ink: colors.surface)
+            Told(tone: notice.tone, text: notice.text, ink: filled ? ink : tone)
                 .padding(.vertical, TureviaSize.gap)
                 .padding(.trailing, TureviaSize.gap)
             if let action = notice.action {
@@ -104,13 +122,17 @@ private struct Bar: View {
                     Text(action).font(turevia.font(strong: true)).flat()
                 }
             }
-            Button(action: close) { TureviaSymbol(.close).flat() }
-                .accessibilityLabel(turevia.words.close)
+            if notices.closable || notice.tone == .danger {
+                Button(action: close) { TureviaSymbol(.close).flat() }
+                    .accessibilityLabel(turevia.words.close)
+            }
         }
         .buttonStyle(.plain)
-        .foregroundStyle(colors.surface)
+        .foregroundStyle(ink)
         .padding(.leading, TureviaSize.gap * 1.5)
-        .background(notice.tone.color(colors), in: shape)
+        .background(ground, in: shape)
+        .background(colors.surface, in: shape)
+        .overlay { shape.strokeBorder(notices.look == .outlined ? tone : .clear) }
         .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
         .frame(maxWidth: 416)
         .fixedSize(horizontal: false, vertical: true)

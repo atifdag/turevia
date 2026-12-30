@@ -85,6 +85,7 @@ pub use text_box::*;
 pub use tooltip::*;
 pub use transfer::*;
 pub use tree::{PathBar, TreeView};
+pub use turevia_shell::{NoticeLook, NoticePlace, NoticeStyle};
 
 use turevia_theme::{Theme, output};
 

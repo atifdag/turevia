@@ -320,7 +320,8 @@ fun EmptyBasket(texts: ShopTexts, empty: () -> Unit, restore: () -> Unit) {
 }
 ```
 
-- `Turevia.notices` is used from any screen. The time, order and place of a notice are set by themselves; an error shown with `TureviaTone.Danger` stays until the user closes it. The notices stay when the screen is turned.
+- `Turevia.notices` is used from any screen. The time and order of a notice are set by themselves; an error shown with `TureviaTone.Danger` stays until the user closes it. The notices stay when the screen is turned.
+- The notices stand at the bottom. `notices.place = NoticePlace.TOP` moves them to the top and `notices.look = NoticeLook.SOFT` draws them in a soft color. `notices.closable = false` takes the cross away; it still stands on an error, which does not close by itself.
 - `onAction` runs after the screen was left too; change your app's record, not a value of the screen.
 - Draw the window only while it is open. The back gesture and the cross call `onClose`; touching outside does not close it.
 - Write the action and the record in the title, and the name of the action on the button. Give `busy` while the work goes on; the window does not close and the button cannot be pressed again.
@@ -853,6 +854,7 @@ fun Team(today: Day, deliver: (chat: String, id: String) -> Unit) {
 - `TureviaChat` and `TureviaMail` cover the whole page; give `fixed` in the frame. On a wide screen the list and the open one stand side by side; on a narrow one the back gesture returns to the list. A message is held to copy it.
 - `TureviaMail` and `TureviaNotes` tell what was done with `onAct`. Opening, starring, deleting and the changes in notes are already in the data; the screen for writing an email is yours.
 - `TureviaSlides` draws sliding cards; `TureviaPersonCard`, `TureviaPeople` and `TureviaTags` draw people and labels.
+- With `beside = true` as many sliding cards as fit in the width stand side by side. With `every = 6.seconds` they move by themselves; they wait while the user is on them or in them, and a button stops them. They start stopped for a user who wants less motion.
 - For the pictures of people wrap the app in `TureviaPictures`; you give the function that loads and draws a picture. The initials are written if it is not given.
 
 ## Layout

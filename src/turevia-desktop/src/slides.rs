@@ -2,11 +2,12 @@
 //! Sliding cards.
 
 use std::rc::Rc;
+use std::time::Duration;
 
 use accesskit::Role;
-use iced::Element;
 use iced::keyboard::key::Named;
-use iced::widget::{button, container};
+use iced::widget::{button, container, responsive};
+use iced::{Element, Length};
 use turevia_locale::fill;
 use turevia_messages::Words;
 use turevia_screens::Slides;
@@ -15,6 +16,7 @@ use turevia_theme::{Icon, size};
 use crate::Button;
 use crate::local::{Local, Wish};
 use crate::part::Part;
+use crate::timed::Timed;
 use crate::ui::{Ui, paint};
 
 /// Kartın yerini gösteren noktanın çapı ve basılan alanı.
@@ -24,18 +26,21 @@ const HOLD: f32 = 24.0;
 
 type Slide<'a, Message> = Rc<dyn Fn(usize) -> Element<'a, Message> + 'a>;
 
-/// Yan yana duran ve tek tek görünen kartlar. Kendiliğinden ilerlemez; düğmeler, noktalar ve oklar
-/// gezdirir.
-/// Cards beside each other that are seen one at a time. It does not move by itself; the buttons,
-/// the dots and the arrows walk through them.
+/// Yana kayan kartlar. Düğmeler, noktalar ve oklar gezdirir; istenirse sığdığı kadarı yan yana durur
+/// ve kendiliğinden geçer.
+/// Cards that slide sideways. The buttons, the dots and the arrows walk through them; if asked, as
+/// many as fit stand side by side and they move by themselves.
 ///
 /// ```
+/// use std::time::Duration;
+///
 /// use turevia_desktop::{Carousel, Ui};
 ///
 /// fn view<'a>(ui: &Ui) -> iced::Element<'a, ()> {
 ///     let own = *ui;
 ///     let slide = move |at: usize| own.card(own.text(["İlk", "İkinci"][at]));
-///     Carousel::new(ui, "Tanıtım", 2, slide).into()
+///     let cards = Carousel::new(ui, "Tanıtım", 2, slide);
+///     cards.beside().every(Duration::from_secs(6)).into()
 /// }
 /// ```
 pub struct Carousel<'a, Message> {
@@ -43,6 +48,8 @@ pub struct Carousel<'a, Message> {
     label: String,
     count: usize,
     slide: Slide<'a, Message>,
+    beside: bool,
+    every: Option<Duration>,
 }
 
 impl<'a, Message> Carousel<'a, Message> {
@@ -59,7 +66,25 @@ impl<'a, Message> Carousel<'a, Message> {
             label: label.into(),
             count,
             slide: Rc::new(slide),
+            beside: false,
+            every: None,
         }
+    }
+
+    /// Sığdığı kadar kart yan yana durur ve birlikte geçer.
+    /// As many cards as fit stand side by side and move together.
+    #[must_use]
+    pub fn beside(mut self) -> Self {
+        self.beside = true;
+        self
+    }
+
+    /// Kartlar bu sürede bir kendiliğinden geçer; bir düğme durdurur.
+    /// The cards move by themselves each time this much time has passed; a button stops them.
+    #[must_use]
+    pub fn every(mut self, every: Duration) -> Self {
+        self.every = Some(every);
+        self
     }
 }
 
@@ -67,30 +92,51 @@ impl<'a, Message> Carousel<'a, Message> {
 enum Event<Message> {
     Own(Message),
     Go(usize),
-    Step(isize),
+    Play(bool),
 }
 
+/// Görünen ilk kart ve kartların kendiliğinden geçip geçmediği.
+/// The first seen card and whether the cards move by themselves.
+#[derive(Debug, Clone, Copy)]
+struct State {
+    card: usize,
+    playing: bool,
+}
+
+/// Yan yana duran kartların arası.
+/// The space between cards that stand side by side.
+const GAP: f32 = size::GAP * 2.0;
+
+/// `fits` kart yan yana durur.
+/// `fits` cards stand side by side.
 fn view<'a, Message: Clone + 'a>(
     own: &Carousel<'a, Message>,
-    slides: Slides,
+    state: State,
+    fits: usize,
 ) -> Element<'a, Event<Message>> {
     let (ui, colors) = (&own.ui, *own.ui.colors());
     let words = Words::of(&ui.locale);
+    let parts = Slides::parts(own.count, fits, state.card);
     let name = |at: usize| {
         let number = |number: usize| i64::try_from(number).unwrap_or(i64::MAX).into();
-        let values = [("at", number(at + 1)), ("count", number(slides.count()))];
+        let values = [("at", number(at + 1)), ("count", number(own.count))];
         fill(words.slide, &ui.locale, &values)
+    };
+    let there = move |step| {
+        let mut there = parts;
+        there.step(step);
+        Event::Go(there.at() * fits)
     };
     let step = |icon, label, step| {
         let button = Button::only_icon(ui, icon, label);
-        if slides.can_step(step) {
-            button.on_press(Event::Step(step))
+        if parts.can_step(step) {
+            button.on_press(there(step))
         } else {
             button
         }
     };
-    let dot = |at: usize| {
-        let current = at == slides.at();
+    let dot = |part: usize| {
+        let current = part == parts.at();
         let color = paint(if current {
             colors.accent
         } else {
@@ -99,28 +145,39 @@ fn view<'a, Message: Clone + 'a>(
         let dot = container("").width(DOT).height(DOT);
         let dot = dot
             .style(move |_| container::background(color).border(iced::border::rounded(DOT / 2.0)));
+        let go = Event::Go(part * fits);
         let drawn = button(container(dot).center(HOLD))
             .padding(0)
-            .on_press(Event::Go(at))
+            .on_press(go.clone())
             .style(|_, _| button::Style::default());
-        let mut part = Part::new(Role::Button, name(at), drawn)
+        let pressed = go.clone();
+        let mut part = Part::new(Role::Button, name(part * fits), drawn)
             .keys(ui, move |key| {
-                matches!(key, Named::Enter | Named::Space).then_some(Event::Go(at))
+                matches!(key, Named::Enter | Named::Space).then(|| pressed.clone())
             })
-            .on_press(Event::Go(at));
+            .on_press(go);
         part.facts.selected = Some(current);
         part.into()
     };
-    let mut foot = vec![step(Icon::ChevronStart, words.previous, -1).into()];
-    foot.extend((0..slides.count()).map(dot));
+    let mut foot = Vec::new();
+    if own.every.is_some() {
+        let (icon, label) = if state.playing {
+            (Icon::Pause, words.stop_cards)
+        } else {
+            (Icon::Play, words.play_cards)
+        };
+        let play = Button::only_icon(ui, icon, label);
+        foot.push(play.on_press(Event::Play(!state.playing)).into());
+    }
+    foot.push(step(Icon::ChevronStart, words.previous, -1).into());
+    foot.extend((0..parts.count()).map(dot));
     foot.push(step(Icon::ChevronEnd, words.next, 1).into());
-    let foot = container(ui.row(foot).spacing(0).hug()).center_x(iced::Length::Fill);
-    let mut lines = Vec::new();
-    if slides.count() > 0 {
-        let card = (own.slide)(slides.at()).map(Event::Own);
+    let foot = container(ui.row(foot).spacing(0).hug()).center_x(Length::Fill);
+    let card = |at: usize| {
+        let card = (own.slide)(at).map(Event::Own);
         let rtl = ui.rtl();
-        let card = Part::new(Role::Group, name(slides.at()), card).keys(ui, move |key| {
-            Some(Event::Step(match key {
+        let card = Part::new(Role::Group, name(at), card).keys(ui, move |key| {
+            Some(there(match key {
                 Named::ArrowLeft if rtl => 1,
                 Named::ArrowRight if rtl => -1,
                 Named::ArrowLeft => -1,
@@ -128,41 +185,54 @@ fn view<'a, Message: Clone + 'a>(
                 _ => return None,
             }))
         });
-        lines.push(card.into());
-    }
-    if slides.count() > 1 {
+        Element::from(container(card).width(Length::FillPortion(1)))
+    };
+    // Eksik kalan son bölüm, öncekilerle dolar.
+    // The last part that is not full is filled with the ones before.
+    let first = (parts.at() * fits).min(own.count.saturating_sub(fits));
+    let cards = (first..own.count.min(first + fits)).map(card).collect();
+    let mut lines = vec![ui.row(cards).spacing(GAP).top().into()];
+    if parts.count() > 1 {
         lines.push(foot.into());
     }
     let content = ui.column(lines).spacing(size::GAP);
-    Part::new(Role::Region, own.label.clone(), content).into()
+    let content = Part::new(Role::Region, own.label.clone(), content).into();
+    let mut next = parts;
+    next.turn();
+    let moves = state.playing && parts.count() > 1;
+    Element::new(Timed {
+        content,
+        time: own.every.filter(|_| moves),
+        message: Event::Go(next.at() * fits),
+        keys_only: true,
+    })
 }
 
 impl<'a, Message: Clone + 'a> From<Carousel<'a, Message>> for Element<'a, Message> {
     fn from(own: Carousel<'a, Message>) -> Self {
-        // Kartların sayısı değişse de açık kart, varsa yerinde kalır.
-        // The open card stays where it is if it is still there when the number of cards changes.
-        let count = own.count;
-        let slides = move |at: usize| {
-            let mut slides = Slides::new(count);
-            slides.go(at);
-            slides
+        let start = State {
+            card: 0,
+            playing: !own.ui.still,
         };
-        let update = move |at: &mut usize, event, out: &mut Vec<Message>| {
-            let mut slides = slides(*at);
+        let own = Rc::new(own);
+        let view = move |state: &State| {
+            let (own, state) = (Rc::clone(&own), *state);
+            if !own.beside {
+                return view(&own, state, 1);
+            }
+            let page = move |room: iced::Size| {
+                view(&own, state, Slides::beside(own.count, room.width, GAP))
+            };
+            responsive(page).height(Length::Shrink).into()
+        };
+        let update = |state: &mut State, event, out: &mut Vec<Message>| {
             match event {
                 Event::Own(message) => out.push(message),
-                Event::Go(at) => slides.go(at),
-                Event::Step(step) => slides.step(step),
+                Event::Go(card) => state.card = card,
+                Event::Play(playing) => state.playing = playing,
             }
-            *at = slides.at();
             Wish::NONE
         };
-        Local::new(
-            None,
-            || 0,
-            move |at: &usize| view(&own, slides(*at)),
-            update,
-        )
-        .into()
+        Local::new(None, move || start, view, update).into()
     }
 }

@@ -300,7 +300,8 @@ impl Basket {
 ```
 
 - `with_notices` ve `with_dialog` pencerenin tamamını sarar; bildirim ve açık pencere yokken de çağırın. Pencere açıkken arkası kullanılamaz, kapanınca odak açan öğeye döner.
-- `Notices` uygulamanızın durumunda durur. `update`, düğmesine basılan bildirimin iletisini verir. Bildirimin süresi, sırası ve yeri kendiliğinden ayarlanır; `Notice::error` ile gösterilen hata, kullanıcı kapatana kadar kalır.
+- `Notices` uygulamanızın durumunda durur. `update`, düğmesine basılan bildirimin iletisini verir. Bildirimin süresi ve sırası kendiliğinden ayarlanır; `Notice::error` ile gösterilen hata, kullanıcı kapatana kadar kalır.
+- Bildirimler sağ altta durur. Yerini, dolu, çerçeveli veya yumuşak görünüşünü `notices.set_style(NoticeStyle::new(NoticePlace::Top, NoticeLook::Soft))` ile değiştirin. `without_close` çarpıyı kaldırır; kendiliğinden kapanmayan hatada çarpı yine durur.
 - `Dialog::confirm` başlığında işi ve kaydı, düğmesinde işin adını yazın. İş sürerken düğmeye `busy` verin; pencere kapanmaz ve düğmeye yeniden basılamaz.
 - `Dialog::new` her içeriği öne açılan pencerede gösterir. Kullanıcı kapatmak isteyince verdiğiniz ileti gelir; pencereyi siz kapatırsınız. Sütunlu içerik için `wide` çağırın, alttaki düğmeleri `Ui::actions` ile dizin.
 

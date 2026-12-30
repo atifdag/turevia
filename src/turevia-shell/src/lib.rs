@@ -16,7 +16,7 @@ pub use badge::badge_text;
 pub use initials::initials;
 pub use menu::{Menu, MenuKey};
 pub use navigation::{NavItem, NavRow, NavWidth, Navigation, places};
-pub use notices::{NoticeQueue, Shown};
+pub use notices::{NoticeLook, NoticePlace, NoticeQueue, NoticeStyle, Shown};
 pub use palette::{Command, Palette};
 pub use panel::Panel;
 pub use shortcut::Shortcut;

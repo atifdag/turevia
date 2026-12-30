@@ -179,9 +179,15 @@ icons! {
     /// Renk seçme.
     /// Choosing a color.
     Palette "palette" "M12 4a8 8 0 1 0 0 16c1.2 0 1.8-.8 1.8-1.6 0-1.4-1-1.5-1-2.6 0-.9.7-1.5 1.6-1.5h2.2A3.4 3.4 0 0 0 20 10.9C20 7 16.4 4 12 4zM8 12.3h.01M9.4 8.4h.01M14 7.8h.01",
+    /// Durdur.
+    /// Pause.
+    Pause "pause" "M8.5 5v14M15.5 5v14",
     /// Üstte sabitleme.
     /// Pinning to the top.
     Pin "pin" "M9 4h6l-.8 6 3.3 3.5h-11L9.8 10zM12 13.5V20",
+    /// Oynat.
+    /// Play.
+    Play "play" "M7.5 4.8v14.4L19 12z",
     /// Yenileme.
     /// Refreshing.
     Refresh "refresh" "M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15",

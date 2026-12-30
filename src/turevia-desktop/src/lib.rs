@@ -72,6 +72,7 @@ mod tabs;
 mod tasks;
 mod text_box;
 mod tiles;
+mod timed;
 mod timeline;
 mod transfer;
 mod tree;
@@ -129,6 +130,7 @@ pub use text_box::{PasswordBox, TextBox};
 pub use timeline::Timeline;
 pub use transfer::Transfer;
 pub use tree::TreeView;
+pub use turevia_shell::{NoticeLook, NoticePlace, NoticeStyle};
 pub use ui::Ui;
 pub use window::{WindowWork, window_settings};
 

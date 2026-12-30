@@ -44,8 +44,11 @@ pub use inbox::{
 };
 pub use navigation::{NavItem, NavLine, PhoneNavigation, fits_bar, initials, sign_in_form};
 pub use notes::{NoteCard, NoteTodo, NoteWork, NotesState, PhoneNotes};
-pub use notice::{NoticeOrder, badge_text, notice_seconds};
-pub use people::{PhonePerson, PhoneTag, StateMark};
+pub use notice::{
+    NoticeLook, NoticeOrder, NoticePlace, NoticeSpot, badge_text, notice_seconds,
+    notice_soft_share, notice_spot,
+};
+pub use people::{PhonePerson, PhoneTag, StateMark, cards_beside};
 pub use report::PhoneReport;
 pub use sheet::{PhoneSheet, SheetCell, SheetPressed, SheetRecord, SheetSpot, SheetState};
 pub use stream::{StreamChange, StreamDay, StreamRecord, stream_days};

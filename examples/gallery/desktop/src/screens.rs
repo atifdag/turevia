@@ -3,6 +3,8 @@
 //! The ready screens: tasks, calendar, timeline, document approval, chat, email, notes and tools.
 //! Sending and running commands are imitated.
 
+use std::time::Duration;
+
 use gallery_common::{
     GalleryTexts, ME, TODAY, Task as Work, at, column_title, event_color, events, first_board,
     moments, note_tags, ready_flow, sample_chats, sample_mails, sample_notes, tasks, team,
@@ -341,5 +343,8 @@ pub fn slides<'a, Message: Clone + 'a>(ui: &Ui) -> Element<'a, Message> {
         let lines = vec![own.strong_text(title).into(), own.muted(text).into()];
         own.card(own.column(lines))
     };
-    Carousel::new(ui, texts.cards_slide, cards.len(), card).into()
+    Carousel::new(ui, texts.cards_slide, cards.len(), card)
+        .beside()
+        .every(Duration::from_secs(6))
+        .into()
 }

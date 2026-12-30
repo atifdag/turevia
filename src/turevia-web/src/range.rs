@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use turevia_form::Slider;
 use turevia_messages::Words;
-use turevia_theme::Icon;
+use turevia_theme::{Icon, SERIES};
 use turevia_validation::Input;
 
 use crate::frame::Naming;
@@ -68,8 +68,13 @@ pub fn Range(
     }
 }
 
-/// Renk kutusu: rengin yazısı ve tarayıcının renk seçicisi.
-/// Color box: the text of the color and the browser's color picker.
+/// Hazır renkler listesinin kimliği. Bütün renk kutuları aynı listeyi taşır.
+/// The identity of the list of ready colors. All color boxes carry the same list.
+const READY: &str = "tv-ready-colors";
+
+/// Renk kutusu: rengin yazısı ve hazır renkleri de gösteren tarayıcının renk seçicisi.
+/// Color box: the text of the color and the browser's color picker, which shows the ready colors
+/// too.
 #[component]
 pub fn ColorBox(
     /// Kutudaki yazı.
@@ -113,6 +118,7 @@ pub fn ColorBox(
             <span class="tv-button tv-quiet tv-only-icon tv-pick-color">
                 <input
                     type="color"
+                    list=READY
                     value=untrack(color)
                     prop:value=color
                     aria-label=move || choose.get()
@@ -121,6 +127,12 @@ pub fn ColorBox(
                         on_edit.run(Input::at_end(event_target_value(&event).to_uppercase()));
                     }
                 />
+                <datalist id=READY>
+                    {SERIES
+                        .iter()
+                        .map(|one| view! { <option value=one.light.to_string()></option> })
+                        .collect_view()}
+                </datalist>
                 <IconView icon=Icon::Palette />
             </span>
         </TextBox>

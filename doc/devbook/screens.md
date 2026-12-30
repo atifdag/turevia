@@ -72,7 +72,9 @@ Belge, noktalardan sırayla geçer. Noktanın türü onay, imza, inceleme veya b
 
 ## Kayan kartlar
 
-İlk ve son kartta durur, başa dönmez. Kendiliğinden ilerlemez.
+- Kartlar tek tek görünür. Uygulama isterse genişliğe sığdığı kadarı yan yana durur ve birlikte geçer; dar yerde yine tek tek görünür.
+- Düğmeler ilk ve son kartta durur, başa dönmez.
+- Uygulama süre verirse kartlar kendiliğinden geçer, sondan sonra başa döner. Fare üstündeyken, içinde klavye odağı varken ve sayfa görünmezken bekler. Durdurma düğmesi hep durur. Az hareket isteyen kişide, telefonda ayrıca ekran okuyucu açıkken durmuş başlar.
 
 ## Kod düzenleyicisi
 

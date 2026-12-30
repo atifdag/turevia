@@ -73,3 +73,4 @@ fn Office() -> impl IntoView {
 - `MailView` tells that the user wants to write, reply or forward; you open that screen.
 - For `NotesView` give the labels that can be used with `tags`.
 - `Carousel` draws sliding cards, `PersonCard` and `People` draw people and `Tags` draws colored labels. Do not leave important information only on a sliding card.
+- With `beside` as many sliding cards as fit in the width stand side by side. With `every` they move by themselves; they wait while the user is on them or in them, and a button stops them. They start stopped for a user who wants less motion.

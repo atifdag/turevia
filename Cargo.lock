@@ -1738,6 +1738,7 @@ dependencies = [
  "turevia-locale",
  "turevia-messages",
  "turevia-screens",
+ "turevia-shell",
  "turevia-theme",
  "turevia-validation",
 ]

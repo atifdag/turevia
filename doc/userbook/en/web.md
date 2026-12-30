@@ -229,7 +229,8 @@ fn EmptyBasket() -> impl IntoView {
 }
 ```
 
-- The time, order and place of a notice are set by themselves. An error shown with `Notice::error` stays until the user closes it.
+- The time and order of a notice are set by themselves. An error shown with `Notice::error` stays until the user closes it.
+- The notices stand at the bottom right. Change their place and their filled, outlined or soft look with `notices.set_style(NoticeStyle::new(NoticePlace::Top, NoticeLook::Soft))`. `without_close` takes the cross away; it still stands on an error, which does not close by itself.
 - Write the action and the record in the title of `Confirm`, and the name of the action in the `action` button. Give `busy` while the work goes on; the window does not close and the button cannot be pressed again.
 - `ConfirmDelete` asks before deleting a record that cannot be brought back. It opens when you write the short name of the record and its name on the screen into `asked`; its texts are ready.
 - `Dialog` shows any content in a window that opens in front. `on_close` is called when the user wants to close it; you change `open` yourself.

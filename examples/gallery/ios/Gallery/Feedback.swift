@@ -15,6 +15,7 @@ struct Feedback: View {
             TureviaAlert(texts.offline) {
                 TureviaButton(words.retry) { notices.show(texts.noticeLater, tone: .info) }
             }
+            NoticeStyles(texts: texts)
             TureviaWrap {
                 TureviaButton(words.info) { notices.show(texts.noticeLater, tone: .info) }
                 TureviaButton(words.success) { notices.show(texts.noticeSaved) }
@@ -46,6 +47,63 @@ struct Feedback: View {
     private var unreadText: String {
         let count = ["count": TextValue.number(number: Int64(unread))]
         return fillText(text: texts.unread, language: turevia.language, values: count)
+    }
+}
+
+/// Bildirimlerin yeri, görünüşü ve kapatma düğmesi. Telefonda ortalanırlar; yalnız üst ve alt fark
+/// eder.
+/// The place, the look and the close button of the notices. They are centered on a phone; only the
+/// top and the bottom make a difference.
+private struct NoticeStyles: View {
+    @Environment(\.turevia) private var turevia
+    let texts: GalleryTexts
+
+    var body: some View {
+        let notices = turevia.notices
+        let places: [(value: NoticePlace, name: String)] = [
+            (value: .top, name: texts.placeTop), (value: .bottom, name: texts.placeBottom),
+        ]
+        let looks: [(value: NoticeLook, name: String)] = [
+            (value: .filled, name: texts.lookFilled),
+            (value: .outlined, name: texts.lookOutlined),
+            (value: .soft, name: texts.lookSoft),
+        ]
+        let show = { notices.show(texts.noticeSaved) }
+        TureviaWrap {
+            TureviaSegments(
+                texts.noticePlace,
+                options: places,
+                selection: Binding(
+                    get: { notices.place == .top ? .top : .bottom },
+                    set: {
+                        notices.place = $0
+                        show()
+                    }
+                )
+            )
+            TureviaSegments(
+                texts.noticeLook,
+                options: looks,
+                selection: Binding(
+                    get: { notices.look },
+                    set: {
+                        notices.look = $0
+                        show()
+                    }
+                )
+            )
+            TureviaCheckbox(
+                TureviaNaming(texts.noticeClosable),
+                isOn: Binding(
+                    get: { notices.closable },
+                    set: {
+                        notices.closable = $0
+                        show()
+                    }
+                ),
+                isSwitch: true
+            )
+        }
     }
 }
 

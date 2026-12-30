@@ -320,7 +320,8 @@ fun EmptyBasket(texts: ShopTexts, empty: () -> Unit, restore: () -> Unit) {
 }
 ```
 
-- `Turevia.notices` her ekrandan kullanılır. Bildirimin süresi, sırası ve yeri kendiliğinden ayarlanır; `TureviaTone.Danger` ile gösterilen hata, kullanıcı kapatana kadar kalır. Ekran döndürülünce bildirimler durur.
+- `Turevia.notices` her ekrandan kullanılır. Bildirimin süresi ve sırası kendiliğinden ayarlanır; `TureviaTone.Danger` ile gösterilen hata, kullanıcı kapatana kadar kalır. Ekran döndürülünce bildirimler durur.
+- Bildirimler altta durur. `notices.place = NoticePlace.TOP` onları üste alır, `notices.look = NoticeLook.SOFT` yumuşak renkle çizer. `notices.closable = false` çarpıyı kaldırır; kendiliğinden kapanmayan hatada çarpı yine durur.
 - `onAction` ekrandan çıkılmışken de çalışır; ekranın değerini değil, uygulamanızın kaydını değiştirin.
 - Pencereyi yalnız açıkken çizin. Geri hareketi ve çarpı `onClose` çağırır; dışına dokunmak kapatmaz.
 - Başlıkta işi ve kaydı, düğmede işin adını yazın. İş sürerken `busy` verin; pencere kapanmaz ve düğmeye yeniden basılamaz.
@@ -853,6 +854,7 @@ fun Team(today: Day, deliver: (chat: String, id: String) -> Unit) {
 - `TureviaChat` ve `TureviaMail` bütün sayfayı kaplar; çerçevede `fixed` verin. Geniş ekranda liste ile açılan yan yana durur, dar ekranda geri hareketi listeye döner. İletiyi kopyalamak için basılı tutulur.
 - `TureviaMail` ve `TureviaNotes` ne yapıldığını `onAct` ile bildirir. Açma, yıldızlama, silme ve not değişiklikleri veriye işlenmiştir; e-posta yazma ekranı sizindir.
 - `TureviaSlides` kayan kartları, `TureviaPersonCard`, `TureviaPeople` ve `TureviaTags` kişileri ve etiketleri çizer.
+- Kayan kartlara `beside = true` verince genişliğe sığdığı kadarı yan yana durur. `every = 6.seconds` verince kendiliğinden geçerler; kullanıcı üstündeyken veya içindeyken bekler, bir düğmeyle durdurulur. Az hareket isteyen kullanıcıda durmuş başlarlar.
 - Kişi resimleri için uygulamayı `TureviaPictures` ile sarın; resmi indirip çizen işlevi siz verirsiniz. Verilmezse baş harfler yazar.
 
 ## Yerleşim

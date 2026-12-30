@@ -229,7 +229,8 @@ fn EmptyBasket() -> impl IntoView {
 }
 ```
 
-- Bildirimin süresi, sırası ve yeri kendiliğinden ayarlanır. `Notice::error` ile gösterilen hata, kullanıcı kapatana kadar kalır.
+- Bildirimin süresi ve sırası kendiliğinden ayarlanır. `Notice::error` ile gösterilen hata, kullanıcı kapatana kadar kalır.
+- Bildirimler sağ altta durur. Yerini, dolu, çerçeveli veya yumuşak görünüşünü `notices.set_style(NoticeStyle::new(NoticePlace::Top, NoticeLook::Soft))` ile değiştirin. `without_close` çarpıyı kaldırır; kendiliğinden kapanmayan hatada çarpı yine durur.
 - `Confirm` başlığında işi ve kaydı, `action` düğmesinde işin adını yazın. İş sürerken `busy` verin; pencere kapanmaz ve düğmeye yeniden basılamaz.
 - `ConfirmDelete` geri getirilemeyen kaydı silmeden önce sorar. `asked` değerine kaydın kısa adını ve ekrandaki adını yazınca açılır; yazıları hazırdır.
 - `Dialog` her içeriği öne açılan pencerede gösterir. Kullanıcı kapatmak isteyince `on_close` çağrılır; `open` değerini siz değiştirirsiniz.

@@ -262,7 +262,8 @@ struct EmptyBasket: View {
 }
 ```
 
-- `turevia.notices` is used from any screen. The time, order and place of a notice are set by themselves; an error shown with `.danger` stays until the user closes it.
+- `turevia.notices` is used from any screen. The time and order of a notice are set by themselves; an error shown with `.danger` stays until the user closes it.
+- The notices stand at the bottom. `notices.place = .top` moves them to the top and `notices.look = .soft` draws them in a soft color. `notices.closable = false` takes the cross away; it still stands on an error, which does not close by itself.
 - `onAction` runs after the screen was left too; change your app's record, not a value of the screen.
 - The cross and the closing gesture of the screen reader close the window; touching outside does not.
 - Write the action and the record in the title, and the name of the action on the button. Give `busy` while the work goes on; the window does not close and the button cannot be pressed again.
@@ -757,6 +758,7 @@ struct Team: View {
 - `TureviaChat` and `TureviaMail` cover the whole page; give the short names of their pages with `fixed` in the frame. On a wide screen the list and the open one stand side by side; on a narrow one a swipe from the edge returns to the list. A message is held to copy it.
 - `TureviaMail` and `TureviaNotes` tell what was done with `onAct`. Opening, starring, deleting and the changes in notes are already in the data; the screen for writing an email is yours.
 - `TureviaSlides` draws sliding cards; `TureviaPersonCard`, `TureviaPeople` and `TureviaTags` draw people and labels.
+- With `beside: true` as many sliding cards as fit in the width stand side by side. With `every: .seconds(6)` they move by themselves; they wait while the user is on them or in them, and a button stops them. They start stopped for a user who wants less motion.
 - For the pictures of people add `tureviaPictures` to the page; you give the function that loads and draws a picture. The initials are written if it is not given.
 
 ## Layout

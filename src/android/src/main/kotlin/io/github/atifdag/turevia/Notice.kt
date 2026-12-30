@@ -1,6 +1,7 @@
 package io.github.atifdag.turevia
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -33,11 +34,12 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -56,6 +58,24 @@ internal class Notice(val id: Long, val text: String, val tone: TureviaTone, val
 class TureviaNotices internal constructor() {
     private val order = NoticeOrder()
     private val known = mutableMapOf<Long, Notice>()
+
+    /**
+     * Bildirimlerin yeri. Değişince görünenler de yer değiştirir.
+     * The place of the notices. When it changes, the ones that are seen move too.
+     */
+    var place by mutableStateOf(NoticePlace.BOTTOM_RIGHT)
+
+    /**
+     * Bildirimlerin görünüşü.
+     * The look of the notices.
+     */
+    var look by mutableStateOf(NoticeLook.FILLED)
+
+    /**
+     * Kapatma düğmesi görünsün mü? Hatada hep görünür.
+     * Is the close button seen? On an error it always is.
+     */
+    var closable by mutableStateOf(true)
 
     internal var shown by mutableStateOf(emptyList<Notice>())
         private set
@@ -95,31 +115,46 @@ class TureviaNotices internal constructor() {
 }
 
 /**
- * Bildirimlerin köşesi: geniş ekranda sağ alt, dar ekranda alt orta.
- * The corner of the notices: bottom right on a wide screen, bottom middle on a narrow one.
+ * Bildirimlerin köşesi; dar ekranda ortalanır. Üsttekiler üst çubuğu örtmez.
+ * The corner of the notices; it is centered on a narrow screen. The ones at the top do not cover the
+ * top bar.
  */
 @Composable
 internal fun BoxScope.NoticeCorner(notices: TureviaNotices) {
     if (notices.shown.isEmpty()) return
     val wide = LocalWindowInfo.current.containerDpSize.width >= 640.dp
+    val spot = remember(notices.place) { noticeSpot(notices.place) }
+    // -1 sol, 0 orta, 1 sağ; yazının yönüyle değişmez.
+    // -1 is left, 0 the middle, 1 right; it does not change with the writing direction.
+    val side = BiasAbsoluteAlignment.Horizontal(if (wide) spot.across * 2 - 1 else 0f)
     Column(
         Modifier
-            .align(if (wide) AbsoluteAlignment.BottomRight else Alignment.BottomCenter)
+            .align(BiasAbsoluteAlignment(side.bias, if (spot.top) -1f else 1f))
             .safeDrawingPadding()
             // Ekrana sığmayınca en yenisi görünür, eskilere kaydırılır.
             // If they do not fit on the screen the newest one is seen and the older ones are scrolled to.
-            .verticalScroll(rememberScrollState(), reverseScrolling = true)
+            .verticalScroll(rememberScrollState(), reverseScrolling = !spot.top)
+            .padding(top = if (spot.top) TureviaSize.touch + TureviaSize.gap else 0.dp)
             .padding(TureviaSize.gap * 2),
         Arrangement.spacedBy(TureviaSize.gap),
-        if (wide) AbsoluteAlignment.Right else Alignment.CenterHorizontally,
+        side,
     ) {
-        for (notice in notices.shown) key(notice.id) { Bar(notice) { notices.close(notice.id) } }
+        for (notice in if (spot.top) notices.shown.asReversed() else notices.shown) {
+            key(notice.id) { Bar(notice, notices) { notices.close(notice.id) } }
+        }
     }
 }
 
 @Composable
-private fun Bar(notice: Notice, close: () -> Unit) {
+private fun Bar(notice: Notice, notices: TureviaNotices, close: () -> Unit) {
     val colors = Turevia.colors
+    val tone = notice.tone.color(colors)
+    val (ink, mark, ground) = when (notices.look) {
+        NoticeLook.FILLED -> Triple(colors.surface, colors.surface, tone)
+        NoticeLook.OUTLINED -> Triple(colors.text, tone, colors.surface)
+        NoticeLook.SOFT -> Triple(colors.text, tone, colors.surface.mix(tone, noticeSoftShare()))
+    }
+    val line = if (notices.look == NoticeLook.OUTLINED) tone else Color.Transparent
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     var focused by remember { mutableStateOf(false) }
@@ -136,12 +171,13 @@ private fun Bar(notice: Notice, close: () -> Unit) {
         }
     }
     val shape = RoundedCornerShape(TureviaSize.controlRadius)
-    CompositionLocalProvider(LocalContentColor provides colors.surface) {
+    CompositionLocalProvider(LocalContentColor provides ink) {
         Row(
             Modifier
                 .widthIn(max = 416.dp)
                 .shadow(6.dp, shape)
-                .background(notice.tone.color(colors), shape)
+                .background(ground, shape)
+                .border(1.dp, line, shape)
                 .hoverable(source)
                 .onFocusChanged { focused = it.hasFocus }
                 .padding(start = TureviaSize.gap * 1.5f),
@@ -150,7 +186,7 @@ private fun Bar(notice: Notice, close: () -> Unit) {
             Told(
                 notice.tone,
                 notice.text,
-                colors.surface,
+                mark,
                 Modifier.weight(1f, fill = false).padding(vertical = TureviaSize.gap),
             )
             notice.action?.let { action ->
@@ -159,7 +195,9 @@ private fun Bar(notice: Notice, close: () -> Unit) {
                     notice.onAction()
                 }) { Text(action) }
             }
-            Flat(close, Turevia.words.close) { TureviaIcon(TureviaIcon.Close) }
+            if (notices.closable || notice.tone == TureviaTone.Danger) {
+                Flat(close, Turevia.words.close) { TureviaIcon(TureviaIcon.Close) }
+            }
         }
     }
 }

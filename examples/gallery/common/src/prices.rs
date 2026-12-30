@@ -7,6 +7,34 @@ use turevia_validation::{DateRule, MoneyRule, NumberRule, TextRule};
 
 use crate::GalleryTexts;
 
+/// Satılan ürün.
+/// A product on sale.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Product {
+    /// Kısa adı.
+    /// Its short name.
+    pub id: &'static str,
+    /// Adı.
+    /// Its name.
+    pub name: &'static str,
+    /// Kuruş olarak fiyatı.
+    /// Its price in hundredths of a lira.
+    pub price: i64,
+}
+
+/// Üç uydurma ürün.
+/// Three made-up products.
+#[must_use]
+pub fn products(locale: &Locale) -> [Product; 3] {
+    let texts = GalleryTexts::of(locale);
+    [
+        ("tea", texts.tea, 4_250),
+        ("tray", texts.tray, 31_900),
+        ("kettle", texts.kettle, 124_950),
+    ]
+    .map(|(id, name, price)| Product { id, name, price })
+}
+
 /// Üç ürünün düzenlenen fiyat listesi.
 /// The editable price list of three products.
 #[must_use]
@@ -24,13 +52,10 @@ pub fn price_sheet(locale: &Locale) -> Sheet {
         SheetColumn::new("since", SheetKind::Date(DateRule::new())),
         SheetColumn::new("on_sale", SheetKind::Switch),
     ];
-    let products = [
-        (texts.tea, 4_250, 1_200, 0, 5, true),
-        (texts.tray, 31_900, 85, 0, 12, true),
-        (texts.kettle, 124_950, 14, 1, 20, false),
-    ];
-    let rows = products.into_iter().enumerate().map(|(at, product)| {
-        let (name, price, stock, own, day, on) = product;
+    let rest = [(1_200, 0, 5, true), (85, 0, 12, true), (14, 1, 20, false)];
+    let all = products(locale).into_iter().zip(rest).enumerate();
+    let rows = all.map(|(at, (product, (stock, own, day, on)))| {
+        let Product { name, price, .. } = product;
         let since = Date::new(2026, 12, day).map_or(Cell::Empty, Cell::Date);
         let on = if on { Cell::On } else { Cell::Empty };
         let id = format!("product-{at}");

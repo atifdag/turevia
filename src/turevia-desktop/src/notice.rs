@@ -1,8 +1,6 @@
 //! Kısa süre görünen bildirimler.
 //! Notices that are seen for a short time.
 
-use std::time::{Duration, Instant};
-
 use accesskit::Role;
 use iced::advanced::layout::Node;
 use iced::advanced::widget::operation::Focusable;
@@ -14,15 +12,16 @@ use iced::{
     window,
 };
 use turevia_messages::Words;
-use turevia_shell::NoticeQueue;
+use turevia_shell::{NoticeLook, NoticePlace, NoticeQueue, NoticeStyle, Shown};
 use turevia_theme::{Icon, Tone, size};
 
 use crate::Button;
+use crate::app_layout::BAR;
 use crate::focus::Go;
 use crate::over::Over;
 use crate::part::Part;
+use crate::timed::Timed;
 use crate::ui::{Ui, paint};
-use crate::watch::Inside;
 use crate::wrap::passes;
 
 /// Bildirimlerin en çok genişliği ve ortalandıkları pencere genişliği.
@@ -102,15 +101,21 @@ pub enum NoticeEvent {
 /// The notices on the screen. They are kept in the state of the app and shown with
 /// [`Ui::with_notices`].
 #[derive(Debug, Clone)]
-pub struct Notices<Message>(NoticeQueue<Notice<Message>>);
+pub struct Notices<Message>(NoticeQueue<Notice<Message>>, NoticeStyle);
 
 impl<Message> Default for Notices<Message> {
     fn default() -> Self {
-        Self(NoticeQueue::default())
+        Self(NoticeQueue::default(), NoticeStyle::default())
     }
 }
 
 impl<Message: Clone> Notices<Message> {
+    /// Bildirimlerin yeri, görünüşü ve kapatma düğmesi; görünenler de değişir.
+    /// The place, the look and the close button of the notices; the ones that are seen change too.
+    pub fn set_style(&mut self, style: NoticeStyle) {
+        self.1 = style;
+    }
+
     /// Bildirimi gösterir; onu kapatmaya yarayan numarasını verir.
     /// Shows the notice; gives its number, which can be used to close it.
     pub fn show(&mut self, notice: Notice<Message>) -> u64 {
@@ -149,23 +154,35 @@ impl Ui {
         on_event: impl Fn(NoticeEvent) -> Message + 'a,
     ) -> Element<'a, Message> {
         let mut ids = Vec::new();
-        let rows = notices.0.shown().iter().map(|one| {
+        let style = notices.1;
+        let rows = notices.0.rows(style.place).map(|one| {
             ids.push(one.id);
-            let row = one_notice(self, &one.notice, one.id, &on_event);
+            let row = one_notice(self, one, style, &on_event);
             let time = NoticeQueue::<T>::time(one.notice.action.is_some());
             let timed = Timed {
                 content: row,
                 time: (!one.stays).then_some(time),
                 message: on_event(NoticeEvent::Close(one.id)),
+                keys_only: false,
             };
             (one.id, Element::new(timed))
         });
         let rows = keyed::Column::with_children(rows)
             .spacing(size::GAP)
-            .align_items(Alignment::End);
+            .align_items(match style.place {
+                NoticePlace::TopLeft | NoticePlace::BottomLeft => Alignment::Start,
+                NoticePlace::Top | NoticePlace::Bottom => Alignment::Center,
+                NoticePlace::TopRight | NoticePlace::BottomRight => Alignment::End,
+            });
         let corner = Part::new(Role::Region, Words::of(&self.locale).notices, rows);
         let corner = corner.id(Id::new(CORNER));
-        let content = Over::new(page, corner, room, place, self.rtl());
+        let content = Over::new(
+            page,
+            corner,
+            room,
+            move |window, corner, _| place(style.place, window, corner),
+            self.rtl(),
+        );
         Element::new(Back {
             content: content.into(),
             ids,
@@ -185,15 +202,22 @@ fn room(window: Size) -> Size {
     )
 }
 
-/// Bildirimler sağdan sola dilde de sağda durur; dar pencerede ortalanır.
-/// The notices are on the right in a right-to-left language too; they are centered in a narrow
-/// window.
-fn place(window: Size, corner: Node, _rtl: bool) -> Node {
+/// Sağ ve sol, yazının yönüyle değişmez; dar pencerede bildirimler ortalanır. Üsttekiler üst
+/// çubuğu örtmez.
+/// Right and left do not change with the writing direction; the notices are centered in a narrow
+/// window. The ones at the top do not cover the top bar.
+fn place(place: NoticePlace, window: Size, corner: Node) -> Node {
     let size = corner.size();
     let free = window.width - size.width;
-    let y = window.height - size.height - size::GAP * 2.0;
+    let edge = size::GAP * 2.0;
+    let y = if place.is_top() {
+        BAR + edge
+    } else {
+        window.height - size.height - edge
+    };
     if window.width > NARROW {
-        return corner.move_to(Point::new(free - size::GAP * 2.0, y));
+        let x = edge + (free - edge * 2.0) * place.across();
+        return corner.move_to(Point::new(x, y));
     }
     let rows = corner.children().iter().map(|row| {
         let bounds = row.bounds();
@@ -205,14 +229,29 @@ fn place(window: Size, corner: Node, _rtl: bool) -> Node {
 
 fn one_notice<'a, Message: Clone + 'a, T>(
     ui: &Ui,
-    notice: &Notice<T>,
-    id: u64,
+    one: &Shown<Notice<T>>,
+    style: NoticeStyle,
     on_event: &impl Fn(NoticeEvent) -> Message,
 ) -> Element<'a, Message> {
+    let (notice, id) = (&one.notice, one.id);
     let colors = ui.colors();
-    let (ink, ground) = (colors.surface, paint(notice.tone.color(colors)));
+    let tone = notice.tone.color(colors);
+    let (ink, mark, ground) = match style.look {
+        NoticeLook::Filled => (colors.surface, colors.surface, tone),
+        NoticeLook::Outlined => (colors.text, tone, colors.surface),
+        NoticeLook::Soft => {
+            let ground = colors.surface.mix(tone, NoticeLook::SOFT);
+            (colors.text, tone, ground)
+        }
+    };
+    let (ground, line) = (paint(ground), paint(tone));
+    let width = if style.look == NoticeLook::Outlined {
+        1.0
+    } else {
+        0.0
+    };
     let mut said = Vec::new();
-    said.extend(notice.tone.icon().map(|icon| ui.icon(icon, ink)));
+    said.extend(notice.tone.icon().map(|icon| ui.icon(icon, mark)));
     said.push(ui.passage(&notice.text, ink, size::TEXT));
     let role = if notice.tone == Tone::Danger {
         Role::Alert
@@ -226,8 +265,10 @@ fn one_notice<'a, Message: Clone + 'a, T>(
         let button = Button::new(ui, label.as_str()).ink(ink);
         all.push(button.on_press(on_event(NoticeEvent::Act(id))).into());
     }
-    let close = Button::only_icon(ui, Icon::Close, Words::of(&ui.locale).close).ink(ink);
-    all.push(close.on_press(on_event(NoticeEvent::Close(id))).into());
+    if style.shows_close(one.stays) {
+        let close = Button::only_icon(ui, Icon::Close, Words::of(&ui.locale).close).ink(ink);
+        all.push(close.on_press(on_event(NoticeEvent::Close(id))).into());
+    }
     iced::widget::opaque(
         container(ui.row(all).hug())
             .padding([size::GAP / 2.0, size::GAP * 1.5])
@@ -238,83 +279,13 @@ fn one_notice<'a, Message: Clone + 'a, T>(
                     offset: Vector::new(0.0, 8.0),
                     blur_radius: 24.0,
                 },
-                ..container::background(ground).border(iced::border::rounded(size::CONTROL_RADIUS))
+                ..container::background(ground).border(
+                    iced::border::rounded(size::CONTROL_RADIUS)
+                        .color(line)
+                        .width(width),
+                )
             }),
     )
-}
-
-/// Süresi dolunca haber veren bildirim. Fare üstündeyken ve odak içindeyken süre işlemez, ikisi de
-/// çıkınca baştan başlar.
-/// A notice that tells when its time is over. The time does not run while the mouse is over it or
-/// the focus is in it, and starts again when both have left.
-struct Timed<'a, Message> {
-    content: Element<'a, Message>,
-    time: Option<Duration>,
-    message: Message,
-}
-
-#[derive(Default)]
-struct Clock {
-    since: Option<Instant>,
-    over: bool,
-}
-
-impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Timed<'_, Message> {
-    fn tag(&self) -> tree::Tag {
-        tree::Tag::of::<Clock>()
-    }
-
-    fn state(&self) -> tree::State {
-        tree::State::new(Clock::default())
-    }
-
-    passes!(content: children size layout operate mouse draw overlay);
-
-    fn update(
-        &mut self,
-        tree: &mut Tree,
-        event: &Event,
-        layout: Layout<'_>,
-        cursor: mouse::Cursor,
-        renderer: &iced::Renderer,
-        clipboard: &mut dyn Clipboard,
-        shell: &mut Shell<'_, Message>,
-        viewport: &Rectangle,
-    ) {
-        let content = self.content.as_widget_mut();
-        let inner = &mut tree.children[0];
-        content.update(
-            inner, event, layout, cursor, renderer, clipboard, shell, viewport,
-        );
-        let Some(time) = self.time else {
-            return;
-        };
-        let clock: &mut Clock = tree.state.downcast_mut();
-        match event {
-            Event::Mouse(mouse::Event::CursorMoved { .. } | mouse::Event::CursorLeft) => {
-                let over = cursor.is_over(layout.bounds());
-                if over != clock.over {
-                    clock.over = over;
-                    shell.request_redraw();
-                }
-            }
-            Event::Window(window::Event::RedrawRequested(now)) => {
-                let mut inside = Inside::default();
-                content.operate(inner, layout, renderer, &mut inside);
-                if clock.over || inside.0 {
-                    clock.since = None;
-                    return;
-                }
-                let end = *clock.since.get_or_insert(*now) + time;
-                if *now >= end {
-                    shell.publish(self.message.clone());
-                } else {
-                    shell.request_redraw_at(end);
-                }
-            }
-            _ => {}
-        }
-    }
 }
 
 /// Bildirim kapanınca odağı, bildirimlere gelmeden önceki yerine götürür.

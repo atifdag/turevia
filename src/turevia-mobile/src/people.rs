@@ -2,7 +2,7 @@
 //! Opens people, labels and state marks to the phone's screen.
 
 use turevia_locale::{Date, Locale};
-use turevia_screens::{Person, Tag};
+use turevia_screens::{Person, Slides, Tag};
 use turevia_theme::{SERIES, Tone};
 
 use crate::Day;
@@ -27,6 +27,15 @@ impl From<&Person> for PhonePerson {
             picture: person.picture.clone(),
         }
     }
+}
+
+/// Verilen genişliğe yan yana sığan kart sayısı.
+/// The number of cards that fit side by side in the given width.
+#[must_use]
+#[uniffi::export]
+pub fn cards_beside(count: u32, room: f32, gap: f32) -> u32 {
+    let fits = Slides::beside(count as usize, room, gap);
+    u32::try_from(fits).unwrap_or(1)
 }
 
 /// Renkli kısa etiket.

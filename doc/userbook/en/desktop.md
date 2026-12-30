@@ -300,7 +300,8 @@ impl Basket {
 ```
 
 - `with_notices` and `with_dialog` wrap the whole window; call them while there is no notice and no open window too. What is behind an open window cannot be used, and when it closes the focus returns to the item that opened it.
-- `Notices` is kept in the state of your app. `update` gives the message of the notice whose button was pressed. The time, order and place of a notice are set by themselves; an error shown with `Notice::error` stays until the user closes it.
+- `Notices` is kept in the state of your app. `update` gives the message of the notice whose button was pressed. The time and order of a notice are set by themselves; an error shown with `Notice::error` stays until the user closes it.
+- The notices stand at the bottom right. Change their place and their filled, outlined or soft look with `notices.set_style(NoticeStyle::new(NoticePlace::Top, NoticeLook::Soft))`. `without_close` takes the cross away; it still stands on an error, which does not close by itself.
 - Write the action and the record in the title of `Dialog::confirm`, and the name of the action on its button. Give `busy` to the button while the work goes on; the window does not close and the button cannot be pressed again.
 - `Dialog::new` shows any content in a window that opens in front. The message you give comes when the user wants to close it; you close the window yourself. Call `wide` for content with columns and lay out the buttons at the bottom with `Ui::actions`.
 

@@ -69,7 +69,7 @@ Beş tür vardır: sade, bilgi, başarı, uyarı ve hata. Tür, renkten başka s
 
 | Parça | Davranışı |
 | --- | --- |
-| Bildirim | Sağ alt köşede durur, sağdan sola dilde de; dar ekranda ortalanır. En çok beşi görünür, yer kalmayınca en eskisi kapanır, hatalar kapanmaz; yer açılmazsa yenisi sırasını bekler. Düğmesizi 5, düğmelisi 10 saniye durur; fare üstündeyken ve odak içindeyken süre işlemez. Hata, kullanıcı kapatana kadar kalır. En çok bir düğmesi olur. |
+| Bildirim | Yerini uygulama seçer: üstte veya altta; solda, ortada veya sağda. Sağ ve sol, yazının yönüyle değişmez. Seçilmezse sağ altta durur; dar ekranda ortalanır. Yenisi kenara en yakın yere gelir. Görünüşü üç türlüdür: dolu, çerçeveli ve yumuşak; seçilmezse doludur. Kapatma düğmesi kaldırılabilir, ama hatada hep durur. En çok beşi görünür, yer kalmayınca en eskisi kapanır, hatalar kapanmaz; yer açılmazsa yenisi sırasını bekler. Düğmesizi 5, düğmelisi 10 saniye durur; fare üstündeyken ve odak içindeyken süre işlemez. Hata, kullanıcı kapatana kadar kalır. En çok bir düğmesi olur. |
 | Uyarı şeridi | Sorun bitene kadar kalır. Çözüm düğmesi varsa sonunda durur. |
 | Pencere | Açıkken arkası kullanılamaz, Tab pencerede kalır. Esc ve çarpı kapatır, dışına basmak kapatmaz. Kapanınca odak açan öğeye döner. İş sürerken kapanmaz. |
 | Onay penceresi | Başlığı işi ve kaydı söyler, düğmesi işin adını taşır; “Evet” ve “Hayır” yazılmaz. Açılınca odak “Vazgeç”tedir. Geri getirilemeyen her silme bu pencereyle sorulur; geri getirilebilen sorulmadan yapılır. |
@@ -155,7 +155,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Yazışma, e-posta | [Sohbet](screens.md#sohbet) ve [e-posta](screens.md#e-posta) davranışına uyar. Liste başta, açık olan sondadır; dar ekranda açılan, listenin yerine geçer ve ok geri döner. |
 | Yazışmanın iletileri | Kullanıcının yazdıkları sonda, başkalarınınki baştadır. Kullanıcı en sondaysa yeni ileti görünür; yukarı kaydırdıysa okuduğu yer değişmez. Her iletinin kopyalama düğmesi vardır; telefonda ileti basılı tutulup kopyalanır. |
 | Notlar | [Not davranışına](screens.md#notlar) uyar. Yapılacaklar notun üstünden işaretlenir, bitenin üstü çizilir. Notun başlığına veya metnine basınca düzenleme penceresi açılır; altındaki düğmeler onu düzenler, sabitler, arşivler ve siler. |
-| Kayan kartlar | Parmakla, düğmelerle ve noktalarla gezilir. Yalnız kayan kartta duran önemli bilgi olmaz. |
+| Kayan kartlar | [Kayan kart davranışına](screens.md#kayan-kartlar) uyar. Parmakla, düğmelerle ve noktalarla gezilir; içinde resim, yazı veya hazır kart durur. Yalnız kayan kartta duran önemli bilgi olmaz. |
 | Kod düzenleyicisi | [Kod davranışına](screens.md#kod-düzenleyicisi) uyar. Satır numaraları başta durur. Sığmayan satır bölünmez, alan yana kayar ve imleç hep görünür. |
 | Konsol, günlük listesi | [Konsol](screens.md#konsol) ve [günlük](screens.md#günlük-listesi) davranışına uyar. Eş genişlikli yazıyla, soldan sağa yazılır. |
 | Kişi kartı, kişi resimleri | Kartta resim, ad, kısa bilgi ve düğmeler durur. Yan yana resimlerin sığmayanları “+1” gibi sayılır; ekran okuyucu adlarını okur. |
@@ -207,7 +207,7 @@ Alan çerçevesi ve kutular tek başına da kullanılır. Forma bağlı alan, [a
 | İki liste arasında taşıma | Seçenekler ve seçilenler ayrı karttadır. Her kartta arama kutusu, hepsini işaretleyen kutu ve işaretli sayısı bulunur. İşaretlenenler ortadaki düğmelerle, çift tıklayarak veya sürükleyerek taşınır; telefonda yalnız düğmeler kullanılır. Seçilenlerin sırası yukarı ve aşağı düğmesiyle de değişir. |
 | Açılan pencere | Takvim, saat, seçenek listesi ve düğmenin küçük penceresi kutunun altında, yer yoksa üstünde açılır; içinde durduğu kart veya pencere onu kesmez. |
 | Sürgü | Değeri yanında yazar. |
-| Renk seçici | Kutunun başında rengin örneği, sonunda seçme düğmesi durur; renk yazılarak da değiştirilir. Renk yazılmamışsa örnek görünmez. |
+| Renk seçici | Kutunun başında rengin örneği, sonunda seçme düğmesi durur; renk yazılarak da değiştirilir. Seçici, grafik serilerinin renklerini hazır renk olarak gösterir. Renk yazılmamışsa örnek görünmez. |
 | Dosya seçme | Düğmeyle seçilir; bilgisayarda ve web'de alana da bırakılır, dosya üstündeyken alan belirginleşir. Her dosyanın adı, boyutu ve durumu yazar; dosya kaldırılır, gönderilemeyen yeniden denenir. |
 | Adımlar | Bulunulan, biten ve kalan adım renkten başka numara veya işaretle de ayrılır. |
 | Salt okunur bölüm | Etiket ve değerleri gösterir; boş değere “Boş” yazar. |

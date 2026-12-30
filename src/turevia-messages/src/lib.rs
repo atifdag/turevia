@@ -715,6 +715,12 @@ turevia_locale::texts! {
         /// Silinenin geri gelmeyeceği.
         /// That what is deleted does not come back.
         delete_forever,
+        /// Kendiliğinden geçen kartları durduran düğme.
+        /// The button that stops the cards that move by themselves.
+        stop_cards,
+        /// Durmuş kartları yeniden geçiren düğme.
+        /// The button that moves the stopped cards again.
+        play_cards,
         /// Tanıtımın arkasındaki videoyu açıp kapatan düğme.
         /// The switch of the video behind the introduction.
         background_video,

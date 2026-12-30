@@ -174,7 +174,7 @@ struct Cards: View {
             (texts.eventFair, texts.sayOrder), (texts.eventMeeting, texts.saySlides),
             (texts.taskTraining, texts.sayReady),
         ]
-        TureviaSlides(texts.cardsSlide, count: slides.count) { at in
+        TureviaSlides(texts.cardsSlide, count: slides.count, beside: true, every: .seconds(6)) { at in
             TureviaCard {
                 Heading(slides[at].0)
                 Text(slides[at].1).foregroundStyle(turevia.colors.muted)

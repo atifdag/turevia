@@ -5,11 +5,14 @@ mod common;
 
 use std::time::{Duration, Instant};
 
-use accesskit::Live;
+use accesskit::{Live, TreeUpdate};
 use common::{Screen, find, focused, ui};
 use iced::keyboard::key::Named;
 use iced::{Element, Event, Point, mouse, window};
-use turevia_desktop::{Button, Dialog, Notice, NoticeEvent, Notices, Role, Ui};
+use turevia_desktop::{
+    Button, Carousel, Dialog, Notice, NoticeEvent, NoticeLook, NoticePlace, NoticeStyle, Notices,
+    Role, Ui,
+};
 use turevia_locale::Locale;
 use turevia_theme::{ButtonKind, Tone};
 
@@ -161,6 +164,86 @@ fn the_button_of_a_notice_runs_once_and_the_focus_returns() {
     assert_eq!(notices.update(NoticeEvent::Act(id)), None);
     screen.send(noticed(&notices), draw(now));
     assert_eq!(focused(&screen.read(noticed(&notices))), "Aç");
+}
+
+/// Neyi: üste alınan ve kapatma düğmesi kaldırılan bildirim. Niçin: üst çubuğu örten bildirim
+/// düğmelere bastırmaz, kapatılamayan hata ise hep ekranda kalır. Nasıl: bildirim üste alınır;
+/// yerine, hatanın kapatma düğmesinin durduğuna ve biten işinkinin durmadığına bakılır.
+/// What: a notice moved to the top and without its close button. Why: a notice over the top bar
+/// blocks its buttons, and an error that cannot be closed stays on the screen forever. How: the
+/// notices are moved to the top; their place is checked, and that the close button stands on the
+/// error and not on finished work.
+#[test]
+fn notices_at_the_top_leave_the_bar_free_and_errors_can_be_closed() {
+    let mut notices = Notices::default();
+    let style = NoticeStyle::new(NoticePlace::TopLeft, NoticeLook::Soft);
+    notices.set_style(style.without_close());
+    notices.show(Notice::success("Kaydedildi"));
+    let mut screen = Screen::new();
+    let closes = |tree: &TreeUpdate| {
+        let nodes = tree.nodes.iter();
+        nodes
+            .filter(|(_, node)| node.label() == Some("Kapat"))
+            .count()
+    };
+    let tree = screen.read(noticed(&notices));
+    let bounds = find(&tree, "Başarılı: Kaydedildi")
+        .1
+        .bounds()
+        .expect("yeri");
+    assert!(bounds.y0 >= 64.0 && bounds.x0 < 100.0, "{bounds:?}");
+    assert_eq!(closes(&tree), 0);
+    notices.show(Notice::error("Kaydedilemedi"));
+    assert_eq!(closes(&screen.read(noticed(&notices))), 1);
+}
+
+/// Neyi: kendiliğinden geçen kartlar. Niçin: kullanıcı okurken veya durdurduktan sonra geçen kart
+/// yazıyı elinden alır; sonda takılan kartlar da bir daha geçmez. Nasıl: saat ileri alınır; odak
+/// içindeyken ve durdurulunca görünen karta bakılır.
+/// What: cards that move by themselves. Why: a card that moves while the user reads or after they
+/// stopped it takes the text away, and cards stuck at the end never move again. How: the clock is
+/// moved forward; the seen card is checked while the focus is inside and after they are stopped.
+#[test]
+fn cards_turn_by_themselves_until_they_are_used_or_stopped() {
+    let ui = ui(Locale::TURKISH);
+    let view = || {
+        let card = move |at: usize| ui.text(format!("kart {at}")).into();
+        let cards = Carousel::new(&ui, "Duyurular", 2, card);
+        let page = vec![
+            cards.every(Duration::from_secs(5)).into(),
+            Button::new(&ui, "Son").on_press(1).into(),
+        ];
+        Element::from(ui.column(page))
+    };
+    let (mut screen, start) = (Screen::new(), Instant::now());
+    let after = |seconds| draw(start + Duration::from_secs(seconds));
+    let shown = |screen: &mut Screen| {
+        let tree = screen.read(view());
+        let first = tree
+            .nodes
+            .iter()
+            .any(|(_, node)| node.role() == Role::Group && node.label() == Some("2 karttan 1."));
+        if first { 1 } else { 2 }
+    };
+    let mut seen = Vec::new();
+    for seconds in [0, 4, 5, 6, 11, 12] {
+        screen.send(view(), after(seconds));
+        seen.push(shown(&mut screen));
+    }
+    assert_eq!(seen, [1, 1, 2, 2, 1, 1]);
+
+    while focused(&screen.read(view())) != "Kartları durdur" {
+        screen.tab(view());
+    }
+    screen.send(view(), after(60));
+    assert_eq!(shown(&mut screen), 1);
+    screen.key(view(), Named::Enter);
+    while focused(&screen.read(view())) != "Son" {
+        screen.tab(view());
+    }
+    screen.send(view(), after(70));
+    screen.send(view(), after(80));
+    assert_eq!(shown(&mut screen), 1);
 }
 
 /// Neyi: durum parçalarının ekran okuyucuda okunanı. Niçin: renk, çizgi ve sayı ekranı görmeyene

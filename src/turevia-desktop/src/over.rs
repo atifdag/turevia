@@ -7,7 +7,7 @@ use iced::{Element, Event, Length, Rectangle, Size, Theme, Vector, mouse};
 
 /// Üsttekini alttakinin boyuna göre yerine koyar.
 /// Puts the upper one in its place by the size of the lower one.
-type Place = fn(below: Size, above: layout::Node, rtl: bool) -> layout::Node;
+type Place = Box<dyn Fn(Size, layout::Node, bool) -> layout::Node>;
 
 /// Üstteki, alttakinin boyunu değiştirmez ve dışına taşabilir. Farenin altında üstteki varsa
 /// alttaki fareyi görmez.
@@ -28,14 +28,14 @@ impl<'a, Message> Over<'a, Message> {
         below: impl Into<Element<'a, Message>>,
         above: impl Into<Element<'a, Message>>,
         room: fn(Size) -> Size,
-        place: Place,
+        place: impl Fn(Size, layout::Node, bool) -> layout::Node + 'static,
         rtl: bool,
     ) -> Self {
         Self {
             below: below.into(),
             above: above.into(),
             room,
-            place,
+            place: Box::new(place),
             rtl,
         }
     }

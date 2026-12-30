@@ -536,7 +536,7 @@ for (const lang of ["tr", "ar"]) {
     await at(page, "parts", `lang=${lang}`);
     await page.locator("#parts-3").click();
     const slides = page.locator(".tv-slide");
-    const [back, next] = [page.locator(".tv-slides-foot .tv-button").first(), page.locator(".tv-slides-foot .tv-button").last()];
+    const [, back, next] = await page.locator(".tv-slides-foot .tv-button").all();
     await slides.first().scrollIntoViewIfNeeded();
     await expect(back).toBeDisabled();
     await next.click();
@@ -549,3 +549,78 @@ for (const lang of ["tr", "ar"]) {
     await expect(slides.nth(1)).toBeInViewport({ ratio: 0.9 });
   });
 }
+
+// Neyi: kartların yan yana durması ve kendiliğinden geçmesi. Niçin: okunurken veya durdurulduktan
+// sonra geçen kart yazıyı kullanıcının elinden alır. Nasıl: geniş ekranda geçiş beklenir, sonra fare
+// kartın üstünde bekletilir ve durdurma düğmesine basılıp uzaklaştırılır.
+// What: cards stand side by side and move by themselves. Why: a card that moves while it is read or
+// after it was stopped takes the text away from the user. How: the move is waited for on a wide
+// screen, then the mouse waits over the card, presses the stop button and leaves.
+test("kartlar yan yana durur, kendiliğinden geçer, üstünde bekler ve durdurulur", async ({ page }) => {
+  await page.setViewportSize({ width: 1900, height: 900 });
+  test.slow();
+  await at(page, "parts");
+  await page.locator("#parts-3").click();
+  const [slides, dots] = [page.locator(".tv-slide"), page.locator(".tv-dot")];
+  await expect(dots).toHaveCount(2);
+  await expect(slides.nth(1)).toBeInViewport({ ratio: 0.9 });
+  const shows = (part) => expect(dots.nth(part)).toHaveAttribute("aria-current", "true");
+  await shows(0);
+  await expect(dots.nth(1)).toHaveAttribute("aria-current", "true", { timeout: 9000 });
+  await expect(slides.nth(2)).toBeInViewport({ ratio: 0.9 });
+  await slides.nth(2).hover();
+  await page.waitForTimeout(6500);
+  await shows(1);
+  await page.getByRole("button", { name: "Kartları durdur" }).click();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(6500);
+  await shows(1);
+  await expect(page.getByRole("button", { name: "Kartları oynat" })).toBeVisible();
+});
+
+// Neyi: yardımda arama ve bize yazın formu. Niçin: yanıtta geçen söz bulunamazsa kullanıcı boş yere
+// yazar; formdaki eksik alan söylenmezse ileti gönderilmiş sanılır. Nasıl: yalnız yanıtta geçen söz
+// aranır, sonra form önce boş, ardından dolu gönderilir.
+// What: searching in the help and the form for writing to us. Why: if words in an answer are not
+// found the user writes for nothing, and if a missing field is not told the message is thought sent.
+// How: words found only in an answer are searched, then the form is sent empty and then filled.
+test("yardımda yanıt aranır, bize yazılır", async ({ page }) => {
+  await at(page, "help");
+  await page.locator("#help").getByRole("searchbox").fill("BİLDİRİMDEKİ");
+  await expect(page.locator("#help summary")).toHaveText(["Sildiğim kaydı geri getirebilir miyim?"]);
+  await expect(page.getByText("Geri al", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Bize yazın", exact: true }).click();
+  const form = page.locator("form:has(#write-us-name)");
+  const send = form.getByRole("button", { name: "Gönder" });
+  await send.click();
+  await expect(form.getByLabel("Ad soyad")).toBeFocused();
+  await form.getByLabel("Ad soyad").fill("Ada Brook");
+  await form.getByLabel("E-posta").fill("ada@example.com");
+  await form.getByLabel("Konu").selectOption({ label: "Öneri" });
+  await form.getByLabel("İletiniz").fill("Takvim çok işime yaradı.");
+  await form.getByLabel("Bilgilerimin").check();
+  await send.click();
+  await expect(page.getByText("İletiniz gönderildi.")).toBeVisible();
+  await expect(form.getByLabel("Ad soyad")).toHaveValue("");
+});
+
+// Neyi: satış teklifinin toplamı. Niçin: yanlış toplam müşteriye yanlış fiyat verir. Nasıl: ürün
+// değiştirilir ve listedeki fiyatın geldiğine bakılır; miktar yazılır, satır eklenir ve silinir.
+// What: the total of the sales quote. Why: a wrong total gives the customer a wrong price. How: the
+// product is changed and its price from the list is looked at; a quantity is written, and a line is
+// added and removed.
+test("teklifin tutarı yazdıkça değişir", async ({ page }) => {
+  await at(page, "quote");
+  const line = (name) => page.getByRole("group", { name, exact: true });
+  const totals = page.locator(".quote-totals dd");
+  await expect(totals).toHaveText(["₺1.658,00", "₺331,60", "₺1.989,60"]);
+  await line("1. satır").getByLabel("Ürün").selectOption({ label: "Çaydanlık" });
+  await expect(line("1. satır").getByLabel("Fiyat")).toHaveValue("1.249,50");
+  await line("1. satır").getByLabel("Miktar").fill("2");
+  await expect(line("1. satır").locator("output")).toHaveText("₺2.499,00");
+  await page.getByRole("button", { name: "Satır ekle" }).click();
+  await expect(line("3. satır")).toBeVisible();
+  await line("2. satır").getByRole("button", { name: "Satırı sil" }).click();
+  await expect(line("3. satır")).toHaveCount(0);
+  await expect(totals).toHaveText(["₺2.499,00", "₺499,80", "₺2.998,80"]);
+});

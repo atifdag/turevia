@@ -1,9 +1,12 @@
 //! Bildirimler, pencereler, rozetler ve bekleme parçaları. Silme taklittir.
 //! Notices, windows, badges and the waiting parts. Deleting is imitated.
 
-use gallery_common::GalleryTexts;
+use gallery_common::{GalleryTexts, notice_looks, notice_places};
 use iced::{Element, Task};
-use turevia::desktop::{Button, Dialog, Naming, Notice, NoticeEvent, Notices, TextBox, Ui};
+use turevia::desktop::{
+    Button, Checkbox, Dialog, Naming, Notice, NoticeEvent, NoticeLook, NoticePlace, NoticeStyle,
+    Notices, Segments, TextBox, Ui,
+};
 use turevia::locale::{Locale, fill};
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Tone, size};
@@ -13,6 +16,9 @@ use crate::sample::wait;
 
 pub struct Feedback {
     notices: Notices<Event>,
+    place: NoticePlace,
+    look: NoticeLook,
+    closable: bool,
     open: Option<Open>,
     deleting: bool,
     unread: u32,
@@ -30,6 +36,9 @@ pub enum Open {
 #[derive(Debug, Clone)]
 pub enum Event {
     Show(Tone),
+    Place(NoticePlace),
+    Look(NoticeLook),
+    Closable(bool),
     Say(String),
     Notice(NoticeEvent),
     Open(Open),
@@ -46,6 +55,9 @@ impl Default for Feedback {
     fn default() -> Self {
         Self {
             notices: Notices::default(),
+            place: NoticePlace::default(),
+            look: NoticeLook::default(),
+            closable: true,
             open: None,
             deleting: false,
             unread: 3,
@@ -55,6 +67,18 @@ impl Default for Feedback {
 }
 
 impl Feedback {
+    /// Bildirimleri seçilen yere ve görünüşe getirir, sonucu bir örnekle gösterir.
+    /// Brings the notices to the chosen place and look and shows the result with an example.
+    fn restyle(&mut self, texts: &GalleryTexts) {
+        let style = NoticeStyle::new(self.place, self.look);
+        self.notices.set_style(if self.closable {
+            style
+        } else {
+            style.without_close()
+        });
+        self.notices.show(Notice::success(texts.notice_saved));
+    }
+
     pub fn update(&mut self, event: Event, locale: &Locale) -> Task<Event> {
         let texts = GalleryTexts::of(locale);
         match event {
@@ -66,6 +90,18 @@ impl Feedback {
                     Tone::Danger => texts.notice_failed,
                 };
                 self.notices.show(Notice::new(tone, text));
+            }
+            Event::Place(place) => {
+                self.place = place;
+                self.restyle(texts);
+            }
+            Event::Look(look) => {
+                self.look = look;
+                self.restyle(texts);
+            }
+            Event::Closable(closable) => {
+                self.closable = closable;
+                self.restyle(texts);
             }
             Event::Say(text) => {
                 self.notices.show(Notice::success(text));
@@ -110,6 +146,15 @@ impl Feedback {
             (words.error, Tone::Danger),
         ];
         let kinds = kinds.map(|(label, tone)| button(label, Event::Show(tone)).into());
+        let (places, looks) = (notice_places(&ui.locale), notice_looks(&ui.locale));
+        let closable = Naming::new(texts.notice_closable);
+        let styles = vec![
+            Segments::new(ui, texts.notice_place, places, &self.place, Event::Place).into(),
+            Segments::new(ui, texts.notice_look, looks, &self.look, Event::Look).into(),
+            Checkbox::new(ui, &closable, self.closable, Event::Closable)
+                .switch()
+                .into(),
+        ];
         let unread = [("count", i64::from(self.unread).into())];
         let unread = fill(texts.unread, &ui.locale, &unread);
         let messages = button(texts.messages, Event::Unread(0));
@@ -134,6 +179,7 @@ impl Feedback {
         let parts = vec![
             ui.strong_text(texts.feedback).into(),
             ui.alert(Tone::Warning, texts.offline, Some(retry)),
+            ui.row(styles).wrap().into(),
             ui.row(kinds.into()).wrap().into(),
             ui.row(windows).wrap().into(),
             ui.row(badges).wrap().into(),

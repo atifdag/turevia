@@ -31,6 +31,7 @@ import io.github.atifdag.turevia.TureviaStream
 import io.github.atifdag.turevia.rememberTureviaScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * İş panosu; kişi resimleri kartları süzer.
@@ -147,7 +148,7 @@ internal fun Cards(texts: GalleryTexts) {
         texts.eventMeeting to texts.saySlides,
         texts.taskTraining to texts.sayReady,
     )
-    TureviaSlides(texts.cardsSlide, slides.size) { at ->
+    TureviaSlides(texts.cardsSlide, slides.size, beside = true, every = 6.seconds) { at ->
         val (title, text) = slides[at]
         TureviaCard {
             Text(title, fontWeight = FontWeight.SemiBold)
