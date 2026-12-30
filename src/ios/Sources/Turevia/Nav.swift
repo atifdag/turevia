@@ -15,8 +15,10 @@ struct NavMenu: View {
     @Environment(\.turevia) private var turevia
     @State private var core = PhoneNavigation()
     @State private var version = 0
-    /// Menü açıkken başka yere kaç kez geçildiği; satır bununla görünür yere kayar.
-    /// How many times another place was gone to while the menu stood; the row scrolls into view by it.
+    /// Bulunulan yerin kaç kez gösterildiği; satır bununla görünür yere kayar. Menü her açılışta
+    /// baştan kurulur, o zaman da kayar.
+    /// How many times the current place was shown; the row scrolls into view by it. The menu is built
+    /// again each time it opens, and it scrolls then too.
     @State private var moves = 0
     @State private var query = ""
     /// Satırların boyu; manzaranın üstüne taşıp taşmadıkları bununla anlaşılır.
@@ -74,7 +76,8 @@ struct NavMenu: View {
         }
         .onChange(of: current, initial: true) { _, now in
             core.fill(items: items)
-            if core.show(current: now) { moves += 1 }
+            _ = core.show(current: now)
+            moves += 1
             version += 1
         }
         .onChange(of: lines.isEmpty) { _, empty in

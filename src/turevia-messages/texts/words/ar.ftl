@@ -127,6 +127,7 @@ file_saved = تم حفظ الملف.
 file_not_saved = تعذر حفظ الملف. اختر مكانًا آخر وحاول من جديد.
 expanded = موسّع
 collapsed = مطوي
+selected = محدد
 menu = القائمة
 search_menu = ابحث في القائمة
 search_commands = ابحث أو اكتب أمرًا

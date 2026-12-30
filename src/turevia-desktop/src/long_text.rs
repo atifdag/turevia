@@ -11,6 +11,7 @@ use turevia_validation::Input;
 
 use crate::frame::{Casing, INSET, LINE, Naming};
 use crate::part::{Facts, Talk};
+use crate::typed::caret;
 use crate::ui::{Ui, paint};
 
 /// Kutunun gösterdiği satır sayısı; fazlası kutunun içinde kayar.
@@ -232,8 +233,9 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Lines<'_, Messag
             facts: self.facts.clone(),
             press: false,
         };
-        operation.custom(None, layout.bounds(), &mut talk);
         let state: &State = tree.state.downcast_ref();
+        talk.facts.caret = Some(caret(&self.value, state.content.cursor()));
+        operation.custom(None, layout.bounds(), &mut talk);
         let mut editor = self.editor(&state.content);
         operation.traverse(&mut |operation| {
             let editor = widget_mut(&mut editor);

@@ -185,7 +185,11 @@ extension Language {
     /// Dilin telefondaki karşılığı: haftanın ilk günü, rakamlar ve saatin yazımı.
     /// The language on the phone: the first day of the week, the digits and how the time is written.
     var locale: Locale {
-        var parts = Locale.Components(identifier: Locale.identifier(.icu, from: phoneId))
+        // Ad olduğu gibi okunur: ICU yazımına çevrilince rakamların türü bozulur, sistemin takvimi de
+        // uygulamayı kapatır.
+        // The name is read as it is: turning it into the ICU form spoils the kind of digits, and the
+        // system's calendar then crashes the app.
+        var parts = Locale.Components(identifier: phoneId)
         parts.hourCycle = twelveHours ? .oneToTwelve : .zeroToTwentyThree
         return Locale(components: parts)
     }

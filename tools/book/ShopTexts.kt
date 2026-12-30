@@ -4,7 +4,9 @@
 package com.example.shop
 
 import io.github.atifdag.turevia.Language
+import io.github.atifdag.turevia.PhoneBoard
 import io.github.atifdag.turevia.PhoneChart
+import io.github.atifdag.turevia.PhoneChats
 import io.github.atifdag.turevia.PhoneForm
 import io.github.atifdag.turevia.PhoneSheet
 import io.github.atifdag.turevia.PhoneTable
@@ -15,9 +17,12 @@ import io.github.atifdag.turevia.gallery.deleteCustomer
 import io.github.atifdag.turevia.gallery.documentTree
 import io.github.atifdag.turevia.gallery.fillDocuments
 import io.github.atifdag.turevia.gallery.keepPrices
+import io.github.atifdag.turevia.gallery.officeChats
 import io.github.atifdag.turevia.gallery.priceSheet
 import io.github.atifdag.turevia.gallery.sampleCharts
 import io.github.atifdag.turevia.gallery.sampleForm
+import io.github.atifdag.turevia.gallery.sendMessage
+import io.github.atifdag.turevia.gallery.taskBoard
 
 class ShopTexts(texts: Map<String, String>) {
     val basket: String = texts.getValue("basket")
@@ -52,3 +57,18 @@ fun fillFolder(tree: PhoneTree, id: String, files: List<String>) =
 fun stockSheet(language: Language): PhoneSheet = priceSheet(language)
 
 fun keepStock(sheet: PhoneSheet) = keepPrices(sheet)
+
+fun jobBoard(language: Language): PhoneBoard = taskBoard(language)
+
+fun teamChats(language: Language): PhoneChats = officeChats(language)
+
+fun addMessage(chats: PhoneChats, chat: String, id: String, text: String) {
+    require(id.isNotEmpty())
+    sendMessage(chats, chat, text)
+}
+
+// Uygulamanın kendi yazacağı işlevler.
+// The functions the app writes itself.
+fun saveLanguage(id: String) = require(id.isNotEmpty())
+
+fun saveJob(card: String, place: String) = require(card.isNotEmpty() && place.isNotEmpty())

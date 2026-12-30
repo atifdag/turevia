@@ -626,7 +626,9 @@ test.describe("dışa aktarma", () => {
     const waiting = page.waitForEvent("download");
     await customers.getByRole("button", { name: "Excel (.xlsx)" }).press("Enter");
     const file = await waiting;
-    expect(file.suggestedFilename()).toBe("Müşteriler.xlsx");
+    // macOS dosya adındaki “ü” harfini iki parça yazar.
+    // macOS writes a letter with an accent in a file name in two parts.
+    expect(file.suggestedFilename().normalize("NFC")).toBe("Müşteriler.xlsx");
     const bytes = readFileSync(await file.path()).toString("utf8");
     expect(bytes.startsWith("PK")).toBe(true);
     expect(bytes).toContain('<autoFilter ref="A1:E61"/>');

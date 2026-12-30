@@ -304,6 +304,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         );
         part.facts = naming.facts(Role::ComboBox);
         part.facts.expanded = Some(open);
+        part.facts.tell_state(ui);
         part.facts.value = Some(value.clone());
         part.keys(ui, move |named| {
             let named = if named == Named::Space {
@@ -311,7 +312,10 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
             } else {
                 named
             };
-            key(named).map(Event::Key)
+            // Kapalı listenin bırakacağı bir şey yoktur; Esc içinde durduğu pencereye kalır.
+            // A closed list has nothing to let go of; Esc is left to the window it is in.
+            let key = key(named).filter(|key| open || *key != Key::Escape);
+            key.map(Event::Key)
         })
         .letters(|letter| Some(Event::Letter(letter)))
         .on_press(Event::Toggle)

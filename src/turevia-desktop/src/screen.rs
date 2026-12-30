@@ -1,5 +1,5 @@
 use std::hash::{Hash, Hasher};
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use accesskit::{ActionRequest, TreeUpdate};
@@ -9,7 +9,8 @@ use iced::futures::channel::mpsc::{UnboundedSender, unbounded};
 use iced::window::{self, Id};
 use iced::{Element, Event, Length, Rectangle, Size, Subscription, Task, Theme, Vector, mouse};
 
-use crate::reader::{answer, read};
+use crate::reader::{answer, read_here};
+use crate::shade::shade_for;
 use crate::system::link;
 
 /// Bir pencerenin ekran okuyucuyla bağı. Kopyaları aynı bağı gösterir.
@@ -38,6 +39,9 @@ pub(crate) struct Shared {
     /// The screen scale, as `f32` bits; 0 means it is not known.
     scale: AtomicU32,
     requests: Mutex<Vec<ActionRequest>>,
+    /// İsteğin ardından ekranın yeniden kurulacağı çizim sayısı.
+    /// The number of drawings after a request for which the screen is built again.
+    settling: AtomicU8,
     wake: Mutex<Option<UnboundedSender<()>>>,
     /// Sisteme en son verilen ekran; değişmeyen ekran yeniden verilmez.
     /// The last screen given to the system; a screen that has not changed is not given again.
@@ -241,10 +245,31 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
                 // A surface open above sees the request in the next drawing.
                 shell.request_redraw();
             }
+            // Iced, çizim sırasında kendi durumunu değiştiren parçayı yeniden kurmaz; açılan menü
+            // görünmez. Uygulamaya giden haber ekranı yeniden kurdurur: biri bu çizimden, biri
+            // üstteki yüzeyin çiziminden sonra.
+            // Iced does not rebuild a part that changes its own state while drawing; a menu that
+            // opens is not seen. The news sent to the app has the screen built again: once after
+            // this drawing and once after that of the surface above.
+            if !requests.is_empty() {
+                reader.0.settling.store(2, Ordering::Relaxed);
+            }
+            let left = reader.0.settling.load(Ordering::Relaxed);
+            if left > 0 {
+                reader.0.settling.store(left - 1, Ordering::Relaxed);
+                reader.0.wake();
+            }
         }
         self.content.as_widget_mut().update(
             tree, event, layout, cursor, renderer, clipboard, shell, viewport,
         );
+        // Pencere genişleyince dar düzenden çıkan çerçeve gibi, çizim sırasında değişen parça da
+        // yeniden kurdurulur; yoksa başka bir olay gelene kadar eski hâliyle kalır.
+        // A part that changes while drawing, such as a frame that leaves its narrow layout when the
+        // window gets wider, is built again too; otherwise it stays as it was until another event.
+        if draws && shell.are_widgets_invalid() {
+            reader.0.wake();
+        }
         // Yeri değişecek ekran okunmaz; dizilince bu olay yeniden gelir.
         // A screen whose layout is about to change is not read; this event comes again once it is
         // laid out.
@@ -253,7 +278,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
         }
         let title = self.title.clone();
         let scale = self.scale * reader.0.scale();
-        let screen = read(&title, viewport.size(), scale, |operation| {
+        let screen = read_here(&title, viewport.size(), scale, |operation| {
             self.walk(tree, layout, renderer, viewport, operation);
         });
         let mut last = lock(&reader.0.last);
@@ -288,6 +313,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
         cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
+        shade_for(renderer);
         let content = self.content.as_widget();
         content.draw(tree, renderer, theme, style, layout, cursor, viewport);
     }
@@ -308,13 +334,15 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Screen<'_, Message> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Button, Ui};
+    use crate::opener::Opener;
+    use crate::{AppFrame, Button, Ui};
     use accesskit::{Action, TreeId};
     use iced::advanced::clipboard;
     use iced::advanced::renderer::Headless;
     use iced::{Font, Pixels};
     use iced_test::runtime::{UserInterface, user_interface};
     use std::time::Instant;
+    use turevia_theme::Icon;
 
     fn draw(reader: &Reader) -> Vec<u8> {
         let mut renderer = iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
@@ -367,5 +395,175 @@ mod tests {
         });
         assert_eq!(draw(&reader), [7]);
         assert!(draw(&reader).is_empty());
+    }
+
+    /// Neyi: basıştan sonra ekranın yeniden kurdurulması. Niçin: Iced çizim sırasında açılan
+    /// menüyü kendisi göstermez, ekran okuyucu kullanan menünün açıldığını bilemez. Nasıl: bir
+    /// basış istenir, ardından gelen çizimlerin uygulamaya kaç haber yolladığı sayılır.
+    /// What: the screen is built again after a press. Why: Iced does not show a menu opened while
+    /// drawing by itself, and those who use a screen reader cannot know that it opened. How: a
+    /// press is asked for, then the news the following drawings send to the app is counted.
+    #[test]
+    fn the_screen_is_built_again_after_a_press() {
+        let reader = Reader::default();
+        reader.0.listen(true);
+        draw(&reader);
+        let screen = lock(&reader.0.last).clone().expect("ekran");
+        let (sender, mut news) = unbounded();
+        *lock(&reader.0.wake) = Some(sender);
+        draw(&reader);
+        assert!(news.try_recv().is_err());
+
+        reader.0.ask(ActionRequest {
+            action: Action::Click,
+            target_tree: TreeId::ROOT,
+            target_node: screen.nodes[1].0,
+            data: None,
+        });
+        assert!(news.try_recv().is_ok());
+        for heard in [true, true, false] {
+            draw(&reader);
+            assert_eq!(news.try_recv().is_ok(), heard);
+        }
+    }
+
+    /// Neyi: işlemciyle çizilen ekranda gölge olmaması. Niçin: gölge değişen yerle sınırlanmadığı
+    /// için menüde gezdikçe birikiyor ve menü kararıyordu. Nasıl: çerçeve işlemciyle çizilir;
+    /// çubuğun hemen altındaki nokta ile daha aşağıdaki boş yerin rengi aynıdır.
+    /// What: a screen drawn by the processor has no shadows. Why: the shadow is not kept within the
+    /// place that changed, so it piled up while walking the menu and the menu got darker. How: a
+    /// frame is drawn by the processor; the point just under the bar has the same color as the
+    /// empty place further down.
+    #[test]
+    fn the_processor_draws_no_shadow() {
+        let mut renderer = iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
+            Font::DEFAULT,
+            Pixels(14.0),
+            Some("tiny-skia"),
+        ))
+        .expect("çizici");
+        let look = Ui::new(turevia_theme::Theme::TUREVIA, false);
+        let page = look.text("Sayfa");
+        let frame = AppFrame::new(&look, "Deneme", Vec::new(), "", |_| Icon::Home, |_| 0, page);
+        let screen = Reader::default().screen("Deneme", 1.0, frame);
+        let cache = user_interface::Cache::default();
+        let size = Size::new(1200.0, 600.0);
+        let mut ui = UserInterface::build(screen, size, cache, &mut renderer);
+        let style = renderer::Style::default();
+        ui.draw(
+            &mut renderer,
+            &Theme::Light,
+            &style,
+            mouse::Cursor::Unavailable,
+        );
+        let drawn = renderer.screenshot(Size::new(1200, 600), 1.0, iced::Color::WHITE);
+        let color = |y: usize| &drawn[(y * 1200 + 1100) * 4..][..4];
+        assert_eq!(color(66), color(400));
+    }
+
+    /// Neyi: çizim sırasında kendi durumunu değiştiren parçanın ekranı yeniden kurdurması. Niçin:
+    /// yazı ölçeği küçülünce veya pencere büyüyünce çubuk dar düzende kalıyor, düğmeler basılan
+    /// yerden kayıyordu. Nasıl: dar pencerede çerçeve çizilir; darlığın fark edildiği ilk çizimden
+    /// haber gelir, ekran kurulduktan sonraki çizimden gelmez.
+    /// What: a part that changes its own state while drawing has the screen built again. Why: when
+    /// the text scale got smaller or the window larger, the bar stayed in its narrow layout and the
+    /// buttons moved away from where they were pressed. How: a frame is drawn in a narrow window;
+    /// news comes from the first drawing, where the narrowness is noticed, and not from the drawing
+    /// after the screen is built.
+    #[test]
+    fn the_screen_is_built_again_when_the_frame_gets_narrow() {
+        let mut renderer = iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
+            Font::DEFAULT,
+            Pixels(14.0),
+            Some("tiny-skia"),
+        ))
+        .expect("çizici");
+        let reader = Reader::default();
+        let (sender, mut news) = unbounded();
+        *lock(&reader.0.wake) = Some(sender);
+        let look = Ui::new(turevia_theme::Theme::TUREVIA, false);
+        let mut cache = user_interface::Cache::default();
+        for heard in [true, false] {
+            let page = look.text("Sayfa");
+            let frame = AppFrame::new(&look, "Deneme", Vec::new(), "", |_| Icon::Home, |_| 0, page);
+            let screen = reader.screen("Deneme", 1.0, frame);
+            let mut ui =
+                UserInterface::build(screen, Size::new(500.0, 600.0), cache, &mut renderer);
+            let _ = ui.update(
+                &[Event::Window(
+                    window::Event::RedrawRequested(Instant::now()),
+                )],
+                mouse::Cursor::Unavailable,
+                &mut renderer,
+                &mut clipboard::Null,
+                &mut Vec::<u8>::new(),
+            );
+            cache = ui.into_cache();
+            assert_eq!(news.try_recv().is_ok(), heard);
+        }
+    }
+
+    /// Neyi: ekran okuyucuyla açılan pencerenin odağı alması. Niçin: ekran yeniden kurulmadan gelen
+    /// çizimde odak, daha olmayan pencereye verilip boşa düşerse pencere açılmadan kapanır. Nasıl:
+    /// açan düğmeye okuyucudan basılır, ekran kurulmadan iki kez, kurulduktan sonra bir kez daha
+    /// çizilir; odağın pencerede olduğuna bakılır. Düğmenin açık ipucu odakla birlikte kapanır; eski
+    /// yerleşimle çizilen ekran burada çökerdi.
+    /// What: a window opened with a screen reader takes the focus. Why: if the focus is given to a
+    /// window that is not there yet, in a drawing that comes before the screen is built again, it
+    /// is lost and the window closes before it opens. How: the button that opens it is pressed by
+    /// the reader, the screen is drawn twice without being built and once more after it is built,
+    /// and the focus is seen to be on the window. The open tip of the button closes together with
+    /// the focus; a screen drawn with the old layout crashed here.
+    #[test]
+    fn a_window_opened_by_a_reader_takes_the_focus() {
+        let mut renderer = iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
+            Font::DEFAULT,
+            Pixels(14.0),
+            Some("tiny-skia"),
+        ))
+        .expect("çizici");
+        let reader = Reader::default();
+        reader.0.listen(true);
+        let look = Ui::new(turevia_theme::Theme::TUREVIA, false);
+        let mut cache = user_interface::Cache::default();
+        let mut draw = |times: usize| {
+            let inside = move || look.text("İçerik").into();
+            let opener = Opener::<u8>::new(&look, Some(Icon::Sort), "Sırala", inside);
+            let screen = reader.screen("Deneme", 1.0, opener);
+            let size = Size::new(400.0, 300.0);
+            let kept = std::mem::take(&mut cache);
+            let mut ui = UserInterface::build(screen, size, kept, &mut renderer);
+            for _ in 0..times {
+                let _ = ui.update(
+                    &[Event::Window(
+                        window::Event::RedrawRequested(Instant::now()),
+                    )],
+                    mouse::Cursor::Unavailable,
+                    &mut renderer,
+                    &mut clipboard::Null,
+                    &mut Vec::new(),
+                );
+                let (theme, style) = (Theme::Dark, renderer::Style::default());
+                ui.draw(&mut renderer, &theme, &style, mouse::Cursor::Unavailable);
+            }
+            cache = ui.into_cache();
+            lock(&reader.0.last).clone().expect("ekran")
+        };
+        let role = |screen: &accesskit::TreeUpdate| {
+            let mut nodes = screen.nodes.iter();
+            let focus = nodes.find(|(id, _)| *id == screen.focus);
+            focus.expect("odak").1.role()
+        };
+        let screen = draw(1);
+        for action in [Action::Focus, Action::Click] {
+            reader.0.ask(ActionRequest {
+                action,
+                target_tree: TreeId::ROOT,
+                target_node: screen.nodes[1].0,
+                data: None,
+            });
+            draw(2);
+        }
+        assert_eq!(role(&draw(2)), accesskit::Role::Dialog);
     }
 }

@@ -261,6 +261,7 @@ impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message
         let mut facts = own.naming.facts(own.role);
         facts.focusable = true;
         facts.expanded = own.expanded;
+        facts.tell_state(&ui);
         if own.secret {
             facts.role = Role::PasswordInput;
         } else {
@@ -484,6 +485,16 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
             facts: self.facts.clone(),
             press: false,
         };
+        let input: &Inner = tree.children[0].state.downcast_ref();
+        if let Some(text) = &talk.facts.value {
+            let value = Value::new(text);
+            let [start, end] = match input.cursor().state(&value) {
+                text_input::cursor::State::Index(place) => [place, place],
+                text_input::cursor::State::Selection { start, end } => [start, end],
+            };
+            let count = |at| value.until(at).to_string().chars().count();
+            talk.facts.caret = Some([count(start), count(end)]);
+        }
         operation.custom(None, layout.bounds(), &mut talk);
         let (first, rest) = tree.children.split_at_mut(1);
         let mut places = layout.children();

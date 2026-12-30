@@ -122,7 +122,7 @@ public struct TureviaSearchChecks: View {
         .sheet(isPresented: $open) {
             SearchSheet(title: naming.label, options: options) { option in
                 let on = selection.contains(option.value)
-                Tick(option.name, on: on) {
+                Tick(option.name, on: on, wide: true) {
                     if on { selection.removeAll { $0 == option.value } } else { selection.append(option.value) }
                 }
             } below: { shown in

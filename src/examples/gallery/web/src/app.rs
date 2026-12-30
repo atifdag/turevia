@@ -613,7 +613,7 @@ fn Settings(choices: RwSignal<Choices>, change: Change) -> impl IntoView {
                             licenses=vec![
                                 (
                                     "Turevia, MIT".to_owned(),
-                                    include_str!("../../../../LICENSE-MIT").to_owned(),
+                                    include_str!("../../../../../LICENSE-MIT").to_owned(),
                                 ),
                             ]
                         />

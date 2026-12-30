@@ -487,6 +487,9 @@ turevia_locale::texts! {
         /// Dal kapalı.
         /// The branch is closed.
         collapsed,
+        /// Seçili satır veya açık sayfa; ekran okuyucu için.
+        /// A chosen row or the open page; for the screen reader.
+        selected,
         /// Gezinme menüsü.
         /// The navigation menu.
         menu,

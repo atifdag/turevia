@@ -10,7 +10,7 @@ use turevia_theme::{ButtonKind, Icon};
 use web_sys::Element;
 
 use crate::keep::keep;
-use crate::popup::focus_first;
+use crate::popup::{focus_first, focus_soon};
 use crate::{IconView, PopupButton, text, use_locale};
 
 /// Tutulan kutu: tutulduğu yer, o andaki pano ve kutunun yeni yerinden kaç piksel uzakta durduğu.
@@ -102,9 +102,7 @@ pub fn BoardView(
                 board.update(|board| board.show(&id));
                 choosing.set(false);
                 let place = format!("[data-tile={id:?}] button");
-                request_animation_frame(move || {
-                    focus_first(node.get_untracked().as_deref(), &place);
-                });
+                focus_soon(node, place);
             };
             view! {
                 <button type="button" class="tv-row" on:click=add>
@@ -296,7 +294,7 @@ fn TileView(
                     .is_none_or(|one| one.local_name() == "body");
                 if lost {
                     let place = format!("[data-tile={own:?}] [aria-haspopup]");
-                    focus_first(grid.get_untracked().as_deref(), &place);
+                    focus_first(grid.try_get_untracked().flatten().as_deref(), &place);
                 }
             });
         }

@@ -30,6 +30,7 @@ struct Told: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(tone.told(text, turevia.words))
+        .accessibilityAddTraits(.isStaticText)
     }
 }
 

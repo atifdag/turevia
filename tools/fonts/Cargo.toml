@@ -1,5 +1,6 @@
 [package]
 name = "turevia-font-builder"
+workspace = "../../src"
 description = "Temaların yazı tiplerini açık lisanslı kaynaklardan üreten araç"
 publish = false
 version.workspace = true

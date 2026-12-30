@@ -42,7 +42,7 @@ Platformlar web, Windows, macOS, Linux, Android ve iPhone'dur; koşulları [plat
 
 ## Örnek uygulama
 
-`examples/gallery`, bütün parçaları gruplarına göre gösteren tek bir uygulamadır ve her platformda çalışır. Kayıtları uydurmadır; hiçbir yere bilgi göndermez. Dil, tema, açık veya koyu görünüm ve yazı boyutu uygulamanın içinden değişir. Elle yapılan denemeler bu uygulamayla yapılır.
+`src/examples/gallery`, bütün parçaları gruplarına göre gösteren tek bir uygulamadır ve her platformda çalışır. Kayıtları uydurmadır; hiçbir yere bilgi göndermez. Dil, tema, açık veya koyu görünüm ve yazı boyutu uygulamanın içinden değişir. Elle yapılan denemeler bu uygulamayla yapılır.
 
 Uzun sayfalar sekmelere ayrılır. Beklerken ve bağlantı kopunca görünenler ayrı bir sayfadadır: bağlantı hızlı, yavaş veya kopuk seçilir; tablo, bölümleri ayrı gelen sayfa ve uzun iş o hıza göre davranır.
 

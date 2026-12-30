@@ -22,11 +22,32 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Gezinme menüsünde başka sayfaya geçince yalnız o sayfanın bölümü açık kalır, ötekiler kapanır; seçili satır görünen alanın dışında kalırsa menü ona kayar. Web, masaüstü, Android ve iPhone'da aynıdır. Bölümü elle açmak ötekileri kapatmaz.
 - `Navigation::show` artık öteki bölümleri kapatır. Bölümlerin açık kalmasını isteyen uygulama `show` yerine `toggle` kullanır.
 - Çeviri dosyaları iki yerde toplandı: hazır sözler `turevia-messages` içinde, örnek uygulamanın ve kitaptaki örneklerin yazıları tek takımda. Kitabın kendi çeviri dosyaları silindi. Örnek uygulamada hazır sözü veya birbirini yineleyen yazılar silindi; hazır söz `Words` içinden alınıyor. Denetim, başka yerdeki çeviri dosyasını ve iki kez çevrilen sözü bulur.
+- Deponun `Cargo.toml` ve `Cargo.lock` dosyaları ile `examples` klasörü `src` altına alındı; bütün derleme çıktıları `src/target` klasörüne yazılır. Depoda `cargo` komutları `src` içinde, `cargo xtask` kökte çalıştırılır. Turevia'yı kullanan uygulamalarda bir şey değişmez.
+- Android kitaplığı Android SDK 37.2 ve derleme araçları 37.0.0 ile derlenir. İkisi de Android SDK klasöründe kurulu olmalıdır; en düşük Android sürümü değişmedi.
 
 ### Düzeltilenler
 
 - Web'de sohbetin en sonundayken iletiler art arda gelince yazışma bazen sona kaymıyor, yeni ileti görünmüyordu. Artık yalnız kullanıcı yukarı kaydırınca okuduğu yerde kalır.
 - Masaüstünde giriş kartında alanın altındaki hata yazısı alttaki kutunun altında kalıyordu. Alanlar artık öteki formlardaki aralıkla diziliyor, tek satırlık hata aradaki boşluğa sığıyor.
+- Web'de menüde ve saat listesinde ok tuşunun hemen ardından Enter'a basınca bir önceki satır seçilebiliyordu.
+- Web'de açılan küçük pencere, menü, ağaç veya sütun düzeni hemen kapanınca sayfa hata verebiliyordu.
+- Android ve iPhone'da menü yeniden açılınca, aşağıda kalan seçili satır görünmüyordu. Menü artık her açılışta seçili satıra kayar.
+- iPhone'da uygulamanın dili Türkçe veya İngilizceyken tarih penceresi açılınca uygulama kapanabiliyordu.
+- iPhone'da işaretlenen liste satırlarının boş yerine dokunmak satırı seçmiyordu.
+- iPhone'da bildirimler ekran okuyucuya düz yazı olarak tanıtılmıyordu.
+- Android'de kayıt listesinin ve hesap tablosunun adı bütün tabloyu kaplıyor, ekran okuyucu ekrandan uzun bir alanda duruyordu. Ad artık tablonun üstündeki düğme sırasında başlık olarak okunur.
+- Masaüstünde ekran okuyucuyla basılan düğmenin açtığı menü veya bölüm, başka bir işlem yapılana kadar görünmüyordu.
+- Masaüstünde ipucu olan bir düğmeye ekran okuyucuyla basınca açılan pencere hemen kapanabiliyor veya uygulama çökebiliyordu.
+- macOS'te VoiceOver dolu tabloyu, takvimi ve hesap tablosunu boş sanıyor, içine girmiyordu. Artık satır satır gezilir; hücrede sütunun adı da okunur.
+- macOS'te VoiceOver bölümün, menünün ve listenin açık olup olmadığını, menüde açık sayfayı, sütunun sıralama yönünü ve alanın hatalı olduğunu okumuyor, başlığa “Heading” diyordu.
+- Masaüstünde pencere büyüyünce veya yazı ölçeği küçülünce üst çubuk dar düzende kalıyor, düğmeler ilk tıklamada yanlış yerde oluyordu.
+- Masaüstünde dil ve görünüm menüsünde ok tuşlarıyla gezerken ekran okuyucu gelinen satırı değil hep işaretli satırı okuyordu.
+- Masaüstünde odak kapalı bir seçim kutusundayken Esc pencereyi kapatmıyordu.
+- Masaüstünde ekranı işlemci çizerken gölgeler üst üste biniyor, menüde gezdikçe ekran kararıyordu. İşlemciyle çizimde artık gölge yoktur.
+- Linux'ta Orca metin kutusundaki yazıyı, seçim kutusunda ve hesap tablosunda değeri okumuyordu. Yazı harf harf gezilir, imlecin yeri ve seçili harfler de okunur.
+- Linux'ta Orca açılan bölümün kapalı olduğunu, menüde açık sayfayı, sütunun sıralama yönünü ve alanın hatalı olduğunu okumuyordu. Tabloda satıra girince satırın bilgileri de okunur.
+- Windows'ta ekran okuyucu hesap tablosunda açık veya kapalı olan hücrenin durumunu, menüde açık sayfayı ve alanın hatalı olduğunu öğrenemiyordu. Metin kutusundaki yazı da artık harf harf gezilir, imlecin yeri ve seçili harfler okunur.
+- Windows'ta ekran okuyucunun kendi komutuyla menü, seçim kutusu ve bölüm açılıp kapanmıyordu.
 
 ## 0.1.0
 

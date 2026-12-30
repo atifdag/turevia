@@ -19,12 +19,14 @@ pub fn command(program: impl AsRef<OsStr>) -> Command {
     command
 }
 
-/// Verilen değerlerle `cargo`; paket sürümleri değişmez.
-/// `cargo` with the given values; the package versions do not change.
+/// Verilen değerlerle, çalışma alanının klasöründe `cargo`; paket sürümleri değişmez.
+/// `cargo` with the given values, in the folder of the workspace; the package versions do not
+/// change.
 pub fn cargo(line: &str) -> Command {
     let mut cargo = command(env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
     let (task, values) = line.split_once(' ').unwrap_or((line, ""));
     cargo
+        .current_dir(root().join("src"))
         .args([task, "--locked"])
         .args(values.split_whitespace());
     cargo

@@ -10,7 +10,7 @@ use turevia_shell::{Menu, MenuKey, Shortcut};
 use turevia_theme::{ButtonKind, Icon, Theme};
 use web_sys::{Element, HtmlElement};
 
-use crate::popup::{Popup, focus_first, focus_soon};
+use crate::popup::{Popup, focus_first};
 use crate::search_list::left;
 use crate::{Button, IconButton, IconView, text};
 
@@ -145,10 +145,23 @@ fn MenuList(
         work(&rows)
     };
     let menu = RwSignal::new(with_rows(&|rows| Menu::new(rows)));
-    Effect::new(move |_| {
-        let at = menu.get().at();
-        focus_soon(node, format!("[data-at='{at}']"));
-    });
+    // Odak beklemeden taşınır; yoksa ok tuşunun ardından basılan Enter önceki satırı seçerdi.
+    // The focus moves at once; otherwise Enter pressed after an arrow key would choose the previous
+    // row.
+    let go = move || {
+        if let Some(menu) = menu.try_get_untracked() {
+            let at = menu.at();
+            focus_first(
+                node.try_get_untracked().flatten(),
+                &format!("[data-at='{at}']"),
+            );
+        }
+    };
+    // Yeni açılan menü ancak çizilince odaklanabilir. O zamana kadar başka satıra geçildiyse odak
+    // orada kalır.
+    // A menu that has just opened can get the focus only when it is drawn. If another row was
+    // reached by then, the focus stays there.
+    Effect::new(move |_| request_animation_frame(go));
     let press = move |event: KeyboardEvent| {
         let key = match event.key().as_str() {
             "ArrowUp" => MenuKey::Up,
@@ -184,6 +197,7 @@ fn MenuList(
             now
         });
         menu.set(now);
+        go();
     };
     let apple = is_apple();
     let row = move |(at, item): (usize, MenuItem)| {
@@ -223,6 +237,12 @@ fn MenuList(
                 data-at=at.to_string()
                 disabled=item.disabled
                 on:pointermove=move |_| {
+                    if menu.get_untracked().at() != at {
+                        menu.update(|menu| menu.point(at));
+                        go();
+                    }
+                }
+                on:focus=move |_| {
                     if menu.get_untracked().at() != at {
                         menu.update(|menu| menu.point(at));
                     }

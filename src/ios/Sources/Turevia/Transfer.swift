@@ -118,10 +118,9 @@ private struct SideList: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(shown, id: \.value) { row in
                         let on = marked.contains(row.value)
-                        Tick(row.name, on: on) {
+                        Tick(row.name, on: on, wide: true) {
                             if on { marked.removeAll { $0 == row.value } } else { marked.append(row.value) }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     if shown.isEmpty {
                         Text(words.noResults).foregroundStyle(colors.muted).padding(TureviaSize.gap)

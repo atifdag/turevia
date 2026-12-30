@@ -9,7 +9,9 @@ final class FormTests: GalleryCase {
         go("Form")
     }
 
-    private func next() { reach(app.buttons["İleri"]).tap() }
+    // Klavyenin de “İleri” tuşu vardır; aranan, sayfadaki düğmedir.
+    // The keyboard has a “Next” key of the same name too; what is looked for is the button on the page.
+    private func next() { reach(app.scrollViews.buttons["İleri"].firstMatch).tap() }
 
     private func fillTheFirstStep() {
         type("Ada Yılmaz", into: "Ad soyad")

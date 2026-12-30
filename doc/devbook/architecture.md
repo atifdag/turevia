@@ -6,13 +6,13 @@
 src/turevia*/           Rust paketleri
 src/android/            Kotlin ekran parçaları
 src/ios/                Swift ekran parçaları
-examples/gallery/       örnek uygulama: common, web, desktop, mobile (telefonların Rust bölümü), android, ios
+src/examples/gallery/   örnek uygulama: common, web, desktop, mobile (telefonların Rust bölümü), android, ios
 tools/                  bütün araçları çalıştıran xtask, yazı tiplerini üreten paket, telefon hazırlığı, kitap örneklerini derleyen paket, tarayıcı testleri
 doc/devbook/            geliştirme belgeleri, Türkçe
 doc/userbook/           mdBook ile derlenen kullanım kitabı: tr, en, ar
 ```
 
-Depoda tek bir Cargo çalışma alanı ve tek bir `Cargo.lock` bulunur. Bir paketin klasörü, ilk çalışan koduyla birlikte açılır.
+Depoda tek bir Cargo çalışma alanı bulunur; `Cargo.toml` ve `Cargo.lock` dosyaları `src` klasöründedir, derleme çıktıları da `src/target` klasörüne yazılır. `tools` altındaki Rust paketleri de aynı çalışma alanına bağlıdır. Bir paketin klasörü, ilk çalışan koduyla birlikte açılır.
 
 ## Katmanlar
 

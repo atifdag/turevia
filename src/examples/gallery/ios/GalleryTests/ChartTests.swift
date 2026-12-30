@@ -28,7 +28,7 @@ final class ChartTests: GalleryCase {
     /// What: the summary card is read as one sentence. Why: the arrow and the color tell nothing to a
     /// screen reader. How: the card of the falling number of orders must tell its direction in words.
     func testTheSummaryTellsItsDirectionInWords() {
-        let said = NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Siparişler: 1.486", "Azalış")
+        let said = NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Sipariş: 1.486", "Azalış")
         _ = reach(app.descendants(matching: .any).matching(said).firstMatch)
     }
 }

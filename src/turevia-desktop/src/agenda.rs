@@ -299,6 +299,7 @@ impl<'a, Message: Clone + 'a> AgendaView<'a, Message> {
         let name = format!("{}, {events}", DayName::On(day).text(&ui.locale));
         let mut part = Part::new(Role::GridCell, name, drawn).on_press(Act::Open(day));
         part.facts.selected = Some(chosen);
+        part.facts.tell_state(ui);
         part.facts.current = chosen;
         part.into()
     }

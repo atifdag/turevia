@@ -276,20 +276,22 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
                 Some(resize(Some((last.get() + by).max(64.0))))
             })
             .id(Id::from(format!("table-edge-{id}")));
+        let mut facts = Facts {
+            role: Role::ColumnHeader,
+            name: label,
+            sort: order.map(|order| match order {
+                Order::Up => SortDirection::Ascending,
+                Order::Down => SortDirection::Descending,
+            }),
+            ..Facts::default()
+        };
+        facts.tell_state(ui);
         Head {
             kind: Kind::Data {
                 width: self.table.width(id).map(|width| width as f32),
                 end,
             },
-            facts: Facts {
-                role: Role::ColumnHeader,
-                name: label,
-                sort: order.map(|order| match order {
-                    Order::Up => SortDirection::Ascending,
-                    Order::Down => SortDirection::Descending,
-                }),
-                ..Facts::default()
-            },
+            facts,
             content,
             edge: Some(Edge {
                 content: edge.into(),

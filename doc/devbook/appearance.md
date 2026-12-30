@@ -55,7 +55,7 @@ Web'de uygulama, giriş ve tanıtım çubukları aynı tema renklerini taşır. 
 
 ## Gölge
 
-Web'de çalışma alanındaki kart, kutu ve panel zeminden hafif bir gölgeyle ayrılır; iş panosundaki kartın gölgesi daha incedir. Ana düğme de hafif gölgelidir; basılamıyorsa gölgesi kalkar. İç içe duran parçada yalnız dıştaki gölgelidir. Açılan pencere ve sürüklenen kutu daha belirgin gölge alır. Yazdırılan sayfada gölge olmaz.
+Web'de çalışma alanındaki kart, kutu ve panel zeminden hafif bir gölgeyle ayrılır; iş panosundaki kartın gölgesi daha incedir. Ana düğme de hafif gölgelidir; basılamıyorsa gölgesi kalkar. İç içe duran parçada yalnız dıştaki gölgelidir. Açılan pencere ve sürüklenen kutu daha belirgin gölge alır. Yazdırılan sayfada gölge olmaz. Masaüstünde ekranı işlemci çizerken de gölge olmaz, çünkü Iced gölgeyi yalnız yenilenen yerle sınırlamaz.
 
 ## Mevsim çizimleri
 

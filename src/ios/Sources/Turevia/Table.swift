@@ -356,10 +356,9 @@ private struct ColumnSheet: View {
                 .foregroundStyle(turevia.colors.muted)
             ForEach(Array(columns.enumerated()).dropFirst(), id: \.element.id) { at, column in
                 HStack(spacing: 0) {
-                    Tick(column.heading, on: column.visible) {
+                    Tick(column.heading, on: column.visible, wide: true) {
                         table.change { $0.showColumn(column: column.id, visible: !column.visible) }
                     }
-                    Spacer()
                     TureviaIconButton(.chevronUp, label: "\(column.heading): \(words.moveUp)") {
                         table.change { $0.moveColumn(column: column.id, by: -1) }
                     }

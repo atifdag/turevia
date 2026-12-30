@@ -1,5 +1,6 @@
 [package]
 name = "turevia-phone"
+workspace = "../../src"
 description = "Telefon uygulamasının Rust bölümünü derleyen, Kotlin ve Swift kodunu üreten araç"
 publish = false
 version.workspace = true

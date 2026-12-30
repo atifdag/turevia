@@ -333,6 +333,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
         (part.facts.busy, part.facts.disabled) = (own.busy, disabled);
         part.facts.expanded = own.expanded;
         part.facts.selected = own.lit.then_some(true);
+        part.facts.tell_state(&ui);
         part.facts.checked = own.pressed;
         if !disabled {
             let message = press.clone();

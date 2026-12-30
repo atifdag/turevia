@@ -104,7 +104,9 @@ fn licenses() -> Outcome {
 }
 
 fn lint() -> Outcome {
-    run(command("cargo").args(["fmt", "--all", "--", "--check"]))?;
+    run(command("cargo")
+        .current_dir(root().join("src"))
+        .args(["fmt", "--all", "--", "--check"]))?;
     let strict = ["--", "-D", "warnings"];
     let all = "clippy --workspace --exclude gallery-web --all-targets --all-features";
     run(cargo(all).args(strict))?;
@@ -179,18 +181,21 @@ fn web() -> Outcome {
             "Eksik: Playwright; şu komutla kurulur: npm install --global playwright".to_owned(),
         );
     }
-    let pages = root().join("target/gallery");
+    let pages = root().join("src/target/gallery");
     for mode in ["csr", "hydrate"] {
         let lint = "clippy -p gallery-web --features";
         run(cargo(lint).args([mode, "--target", WASM, "--", "-D", "warnings"]))?;
         run(command(&trunk)
             .args(["--skip-version-check", "--config"])
-            .args(["examples/gallery/web/Trunk.toml", "build", "--features"])
+            .args(["src/examples/gallery/web/Trunk.toml", "build", "--features"])
             .args([mode, "--dist"])
             .arg(pages.join(mode)))?;
     }
     run(&mut cargo("build -p gallery-web --features ssr"))?;
-    let server = format!("target/debug/gallery-web{}", std::env::consts::EXE_SUFFIX);
+    let server = format!(
+        "src/target/debug/gallery-web{}",
+        std::env::consts::EXE_SUFFIX
+    );
 
     // Bilgisayarda olmayan tarayıcılar indirilir; başka projelerin indirdikleri silinmez.
     // Browsers missing from the computer are downloaded; those of other projects are not deleted.
@@ -251,10 +256,10 @@ fn android() -> Outcome {
         return Err("Eksik: bağlı bir Android telefonu veya açık bir sanal telefon".to_owned());
     }
     run(package("gallery-mobile").args(["--example", "phone", "--", "android"]))?;
-    let folder = root().join("target/android");
+    let folder = root().join("src/target/android");
     kotlin_book(&folder.join("book"))?;
     run(command(gradle)
-        .current_dir(root().join("examples/gallery/android"))
+        .current_dir(root().join("src/examples/gallery/android"))
         .args(["--console=plain", "--quiet", "--project-cache-dir"])
         .arg(folder.join("cache"))
         .arg("-Pturevia.book=../../../target/android/book")
@@ -270,8 +275,8 @@ fn ios() -> Outcome {
     run(package("gallery-mobile").args(["--example", "phone", "--", "ios"]))?;
     run(command(xcodebuild)
         .args(["test", "-quiet", "-scheme", "Gallery"])
-        .args(["-project", "examples/gallery/ios/Gallery.xcodeproj"])
-        .args(["-derivedDataPath", "target/ios", "-destination"])
+        .args(["-project", "src/examples/gallery/ios/Gallery.xcodeproj"])
+        .args(["-derivedDataPath", "src/target/ios", "-destination"])
         .arg(format!("id={phone}")))
 }
 

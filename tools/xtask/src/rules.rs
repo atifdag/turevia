@@ -21,7 +21,7 @@ const LANGUAGES: [&str; 2] = ["en", "ar"];
 /// lesson files that show how a ready word is changed.
 const TEXT_HOMES: [&str; 3] = [
     "src/turevia-messages/texts/",
-    "examples/gallery/common/texts/",
+    "src/examples/gallery/common/texts/",
     "tools/book/texts/words.",
 ];
 
@@ -84,7 +84,7 @@ pub fn comments() -> Outcome {
     let code = || {
         texts
             .iter()
-            .filter(|text| text.is_under(&["src/", "tools/", "examples/"]))
+            .filter(|text| text.is_under(&["src/", "tools/"]))
     };
     report(
         "Kod açıklaması belgeye gönderme yapamaz",

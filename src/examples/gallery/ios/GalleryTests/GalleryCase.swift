@@ -37,6 +37,12 @@ class GalleryCase: XCTestCase {
     func type(_ text: String, into label: String, secret: Bool = false) {
         let box = reach((secret ? app.secureTextFields : app.textFields)[label])
         box.tap()
+        // iPhone yeni parola kutusunda kendi önerisini açar; açık kalırsa yazılanlar kaybolur.
+        // The iPhone opens its own suggestion at a new password box; if it stays open, what is
+        // typed is lost.
+        if secret, app.buttons["Güçlü Parola ile Doldur"].waitForExistence(timeout: 3) {
+            app.buttons["Kapat"].firstMatch.tap()
+        }
         box.typeText(text)
     }
 }

@@ -131,7 +131,7 @@ test.describe("çerçeve", () => {
     await button.press("ArrowDown");
     await expect(focused(page)).toHaveText("Aç");
     await page.keyboard.press("ArrowUp");
-    await expect(focused(page)).toHaveText("SilDelete");
+    await expect(focused(page)).toHaveText(process.platform === "darwin" ? "Sil⌦" : "SilDelete");
     await page.keyboard.press("ArrowUp");
     await expect(focused(page)).toHaveText(/^Kopyala/);
     await page.keyboard.press("Escape");
@@ -280,6 +280,45 @@ test("görünüm ve tema aynı menüden, birbirinden bağımsız seçilir", asyn
   await rows.filter({ hasText: "Koyu" }).press("Enter");
   await expect(root(page)).toHaveAttribute("data-theme", "spring");
   await expect(root(page)).toHaveAttribute("data-look", "dark");
+});
+
+// Neyi: menüde odağın gecikmeden taşınması. Niçin: bilgisayar yavaşken odak geç taşınırsa ok tuşunun
+// ardından basılan Enter önceki satırı seçer. Nasıl: tarayıcıya çizim yapma fırsatı verilmeden ok
+// tuşuna basılıp odak okunur; sonra menü yeni açılmışken seçilen satırın odağı koruduğuna bakılır.
+// What: the focus moves in the menu without delay. Why: if it moves late on a slow computer, Enter
+// pressed after an arrow key chooses the previous row. How: an arrow key is pressed and the focus is
+// read before the browser can draw; then a row chosen in a menu that has just opened keeps the focus.
+test("menüde odak gecikmeden taşınır ve seçilen satırda kalır", async ({ page }) => {
+  await at(page, "overview", "lang=tr&look=light");
+  const button = page.getByRole("button", { name: "Tema", exact: true });
+  const rows = page.getByRole("menuitemradio");
+  await button.press("Enter");
+  await expect(rows.first()).toBeFocused();
+  const next = await rows.first().evaluate((row) => {
+    row.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    return document.activeElement.textContent;
+  });
+  expect(next).toBe("Açık");
+  await page.keyboard.press("Escape");
+  await expect(rows).toHaveCount(0);
+  const kept = await button.evaluate(async (button) => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    const opened = new Promise((done) => {
+      new MutationObserver((_, watch) => {
+        const row = document.querySelectorAll("[role=menuitemradio]")[2];
+        if (!row?.checkVisibility()) return;
+        watch.disconnect();
+        row.focus();
+        done();
+      }).observe(document.body, { childList: true, subtree: true, attributes: true });
+    });
+    button.click();
+    await opened;
+    await frame();
+    await frame();
+    return document.activeElement.textContent;
+  });
+  expect(kept).toBe("Koyu");
 });
 
 test.describe("dar ekranda çerçeve", () => {

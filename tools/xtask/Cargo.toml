@@ -1,5 +1,6 @@
 [package]
 name = "xtask"
+workspace = "../../src"
 description = "Örnek uygulamayı çalıştıran ve eksik araçları gösteren komutlar"
 publish = false
 version.workspace = true

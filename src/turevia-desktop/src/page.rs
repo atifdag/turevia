@@ -179,6 +179,7 @@ impl<'a, Message: Clone + 'a> Collapse<'a, Message> {
             })
             .on_press(Fold::Turn);
         head.facts.expanded = Some(open);
+        head.facts.tell_state(ui);
         let mut parts = vec![head.into()];
         if open {
             let content = container(self.content.take().map(Fold::Own));

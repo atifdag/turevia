@@ -82,7 +82,7 @@ final class BasicsTests: GalleryCase {
     func testLargeTextWrapsInsteadOfBeingCut() throws {
         open(
             "tr", "-UIPreferredContentSizeCategoryName",
-            "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge")
+            "UICTContentSizeCategoryAccessibilityXXXL")
         go("Ayarlar", in: nil)
         for name in ["Turevia", "Bahar", "Yaz", "Güz", "Kış"] {
             let place = button(name).frame

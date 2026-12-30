@@ -1,7 +1,7 @@
 // Örnek uygulamayı gerçek tarayıcılarda baştan sona sınar.
 // Tests the example app from end to end in real browsers.
 
-import { expect, focused, language, open, pressed, root, test } from "./page.js";
+import { expect, focused, language, open, pressed, root, tab, test } from "./page.js";
 
 // Örnek uygulamanın bütün sayfaları.
 // All pages of the example app.
@@ -515,7 +515,7 @@ test("düğme klavyeyle bir kez çalışır, beklerken odağı bırakmaz", async
 // What: single choice buttons are walked with the arrows. Why: in Arabic the browser does not turn
 // the arrows by itself, and without turning the choice goes the wrong way. How: themes, languages
 // and form choices are walked with the arrows in both directions.
-test("ok tuşları seçer, sağdan sola dilde yer değiştirir", async ({ page }) => {
+test("ok tuşları seçer, sağdan sola dilde yer değiştirir", async ({ page, browserName }) => {
   const chosen = page.locator("input[name=theme]:checked");
   const label = page.locator(".tv-segment", { has: chosen });
   await open(page, "/hydrate/?page=settings&lang=tr&theme=turevia");
@@ -524,7 +524,7 @@ test("ok tuşları seçer, sağdan sola dilde yer değiştirir", async ({ page }
   await expect(label).toHaveText("Bahar");
   await expect(root(page)).toHaveAttribute("data-theme", "spring");
   await expect(chosen).toBeFocused();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tab(browserName));
   await expect(focused(page)).toHaveAttribute("name", "language");
 
   await open(page, "/hydrate/?page=settings&lang=ar&theme=turevia");
@@ -591,11 +591,11 @@ test.describe("dar ekranda", () => {
   // What: a tooltip opens, closes and finds its place. Why: on a narrow screen one that goes
   // outside cannot be read, and one that does not close covers what is below. How: it is opened by
   // focus and by mouse, measured, and closed by Escape and by a press.
-  test("ipucu odakla açılır, Esc ile kapanır, pencereden taşmaz", async ({ page }) => {
+  test("ipucu odakla açılır, Esc ile kapanır, pencereden taşmaz", async ({ page, browserName }) => {
     await open(page, "/hydrate/?page=parts&lang=tr");
     const tip = page.locator(".tv-tooltip:popover-open");
     await page.locator(".tv-danger").focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab(browserName));
     await expect(tip).toHaveText("Bekletme");
     const { x, width } = await tip.boundingBox();
     expect(x).toBeGreaterThanOrEqual(0);

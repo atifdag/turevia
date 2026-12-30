@@ -1,5 +1,6 @@
 [package]
 name = "turevia-book"
+workspace = "../../src"
 description = "Kitaptaki örnekleri test olarak derler"
 publish = false
 version.workspace = true
@@ -12,7 +13,7 @@ license.workspace = true
 name = "shop"
 
 [dependencies]
-gallery-common = { path = "../../examples/gallery/common" }
+gallery-common = { path = "../../src/examples/gallery/common" }
 
 [dev-dependencies]
 iced = { workspace = true, features = ["thread-pool", "tiny-skia", "wayland", "x11"] }

@@ -55,7 +55,7 @@ Aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ort
 - Her kural, sözleşme ve teknik bilgi tek kanonik belgede yazar; öteki geliştirme belgeleri oraya bağlantı verir. Kodun kendisi kaynaksa (renk değeri, işlev imzası, denetim listesi) belgeye kopyalanmaz.
 - Yeni veya değişen davranışın sözleşmesi, kod yazılmadan önce kendi kanonik belgesine yazılır; kod ve testler ona göre hazırlanır. Belge ile kod aynı işte biter.
 - `doc/userbook` Türkçe, İngilizce ve Arapçadır. Kaynak metin Türkçedir. Bir özellik değiştiğinde üç dil aynı işte güncellenir; kitap güncellenmeden özellik bitmiş sayılmaz.
-- Kitap mdBook ile derlenir: `cargo xtask book` üç dili `target/userbook` klasörüne yazar ve birini açar. Üç dilin ayarı tektir (`doc/userbook/book.toml`). Yeni sayfa her dilin içindekiler sayfasına (`SUMMARY.md`) aynı sırayla eklenir. Sayfalar GitHub'da da okunur; yalnız mdBook'un anladığı yazım kullanılmaz.
+- Kitap mdBook ile derlenir: `cargo xtask book` üç dili `src/target/userbook` klasörüne yazar ve birini açar. Üç dilin ayarı tektir (`doc/userbook/book.toml`). Yeni sayfa her dilin içindekiler sayfasına (`SUMMARY.md`) aynı sırayla eklenir. Sayfalar GitHub'da da okunur; yalnız mdBook'un anladığı yazım kullanılmaz.
 - Kullanana yazılan belge tek başına okunur: kitap, kurulum ve bağlama rehberi, yardım metni. Bir kuralı yineleyebilir, açabilir veya sadeleştirebilir; ayrıntının yerine bağlantı koymaz ve okuyanı geliştirme belgelerine göndermez. Kod ve geliştirme belgeleriyle aynı şeyi söyler.
 - Geliştirme belgeleri gereken bilgiyi kendileri taşır, kullanana yazılan belgeye dayanmaz.
 - README yalnız depo kökünde bulunur; iç klasörlerin giriş sayfası `index.md` adını taşır.

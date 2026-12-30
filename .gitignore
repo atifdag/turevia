@@ -25,7 +25,7 @@ rustc-ice-*.txt
 .kotlin
 local.properties
 /src/android/build/
-/examples/gallery/android/build/
+/src/examples/gallery/android/build/
 
 # Xcode
 xcuserdata

@@ -41,6 +41,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -148,8 +149,8 @@ fun TureviaTableView(
     val state = table.state
     val words = Turevia.words
     val top = remember { BringIntoViewRequester() }
-    Column(modifier.panel().semantics { contentDescription = label }) {
-        TopBar(table, pickable, Modifier.bringIntoViewRequester(top), tools)
+    Column(modifier.panel()) {
+        Named(label) { TopBar(table, pickable, Modifier.bringIntoViewRequester(top), tools) }
         Box(Modifier.fillMaxWidth().height(2.dp)) {
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = words.loading })
         }
@@ -178,6 +179,24 @@ fun TureviaTableView(
         TureviaSeparator()
         Pages(table, busy, top)
     }
+}
+
+/**
+ * Tablonun adını üstündeki düğme sırasına başlık olarak verir. Ad tablonun tamamına verilirse
+ * TalkBack ekrandan uzun bir alanda durur ve adın neye ait olduğu anlaşılmaz.
+ * Gives the name of the table to the row of buttons above it as a heading. If the name were given to
+ * the whole table, TalkBack would stop on an area taller than the screen and it would not be clear
+ * what the name belongs to.
+ */
+@Composable
+internal fun Named(label: String, bar: @Composable () -> Unit) = Box(Modifier.fillMaxWidth().heightIn(min = 1.dp)) {
+    Box(
+        Modifier.matchParentSize().semantics {
+            contentDescription = label
+            heading()
+        },
+    )
+    bar()
 }
 
 /**

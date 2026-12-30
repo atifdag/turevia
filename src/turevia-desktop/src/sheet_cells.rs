@@ -368,7 +368,7 @@ impl<'a> SheetCells<'a> {
     fn told(&self, sheet: &Sheet, place: SheetPlace, text: &str) -> Facts {
         let on = *sheet.value(place) == Cell::On;
         let is_switch = *sheet.columns()[place.1].kind() == SheetKind::Switch;
-        Facts {
+        let mut facts = Facts {
             role: Role::GridCell,
             name: self.heads[place.1].clone(),
             value: (!is_switch).then(|| text.to_owned()),
@@ -379,7 +379,9 @@ impl<'a> SheetCells<'a> {
             disabled: !sheet.can_edit(place),
             pressable: true,
             ..Facts::default()
-        }
+        };
+        facts.tell_state(&self.ui);
+        facts
     }
 
     /// Hücrenin zemini ve çerçevesi.

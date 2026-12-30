@@ -25,7 +25,9 @@ final class ScreensTests: GalleryCase {
         go("İşler", in: "Ekranlar")
         let card = reach(told("Teklifi gönder, TRV"))
         let start = card.frame.midX
-        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0))
+        // Ekranın en kenarı panonun değil, sayfanın boşluğudur.
+        // The very edge of the screen is the margin of the page, not the board.
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0))
         let target = edge.withOffset(CGVector(dx: 0, dy: card.frame.midY))
         card.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
             .press(forDuration: 1, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.3)

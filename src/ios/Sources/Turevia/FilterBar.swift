@@ -98,7 +98,7 @@ private struct FilterSheet: View {
     private func options(_ filter: TableFilter) -> some View {
         ListSheet(title: filter.heading) {
             ForEach(filter.options, id: \.id) { option in
-                Tick(option.label, on: filter.chosen.contains(option.id)) {
+                Tick(option.label, on: filter.chosen.contains(option.id), wide: true) {
                     table.change { $0.toggleChoice(column: id, choice: option.id) }
                 }
             }

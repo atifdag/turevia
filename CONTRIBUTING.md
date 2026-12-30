@@ -17,7 +17,7 @@ Son komut her bölüm için `hazır` yazar veya eksik aracın adını verir. Yal
 | --- | --- | --- | --- | --- |
 | Kurallar ve web | evet | evet | evet | Node.js, [Trunk](https://trunkrs.dev), Playwright |
 | Masaüstü | evet | evet | evet | Ubuntu'da `build-essential` ve `pkg-config`, macOS'ta Xcode komut satırı araçları |
-| Android | evet | evet | evet | Android SDK ve NDK, JDK, Gradle |
+| Android | evet | evet | evet | Android SDK 37.2, derleme araçları 37.0.0, NDK, JDK, Gradle |
 | iPhone | hayır | hayır | evet | Xcode 16 veya üstü |
 
 - Araçlar `PATH` üzerinden bulunur. `ANDROID_HOME` Android SDK klasörünü gösterir; NDK başka yerdeyse `ANDROID_NDK_HOME` da yazılır.
@@ -39,7 +39,7 @@ cargo xtask check
 
 Bu komut biçimi, testleri, kitaptaki örnekleri, özellikleri, lisansları ve web parçalarını denetler. Tek bölümü çalıştırmak için adını yazın: `cargo xtask check test`.
 
-- `web`, örnek uygulamayı Chrome, Firefox ve WebKit'te baştan sona dener. Playwright bir kez `npm install --global playwright` ile kurulur. `PATH` üzerindeki Chrome kullanılır, yoksa indirilir; Firefox ve WebKit her zaman Playwright'ın indirdiğidir. Ubuntu'da WebKit'in sistem paketlerini `sudo playwright install-deps webkit` kurar. Düşen testin kaydı `target/browser-tests` klasöründedir ve `playwright show-trace <dosya>` ile açılır.
+- `web`, örnek uygulamayı Chrome, Firefox ve WebKit'te baştan sona dener. Playwright bir kez `npm install --global playwright` ile kurulur. `PATH` üzerindeki Chrome kullanılır, yoksa indirilir; Firefox ve WebKit her zaman Playwright'ın indirdiğidir. Ubuntu'da WebKit'in sistem paketlerini `sudo playwright install-deps webkit` kurar. Düşen testin kaydı `src/target/browser-tests` klasöründedir ve `playwright show-trace <dosya>` ile açılır.
 - `android`, bağlı telefonda veya açık sanal telefonda çalışır.
 - `ios` yalnız Mac'te çalışır.
 
@@ -56,9 +56,9 @@ cargo xtask demo ios
 - `android` bağlı telefona kurar. Telefon yoksa kurulu ilk sanal telefonu başlatır.
 - `ios` yalnız Mac'te çalışır ve sanal iPhone'a kurar.
 
-Dağıtılacak masaüstü programını `cargo xtask build desktop` derler; hangi sistemde çalıştırılırsa onun için üretir ve `target/gallery/desktop/<sistem>` klasörüne koyar.
+Dağıtılacak masaüstü programını `cargo xtask build desktop` derler; hangi sistemde çalıştırılırsa onun için üretir ve `src/target/gallery/desktop/<sistem>` klasörüne koyar.
 
-Yayımlanacak web sayfasını `cargo xtask build web` derler ve `target/gallery/site` klasörüne koyar. Çıktı yalnız dosyalardan oluşur, sunucu programı istemez. Yayımlanan örnek, bu klasörün içeriğini taşıyan `gh-pages` dalından sunulur.
+Yayımlanacak web sayfasını `cargo xtask build web` derler ve `src/target/gallery/site` klasörüne koyar. Çıktı yalnız dosyalardan oluşur, sunucu programı istemez. Yayımlanan örnek, bu klasörün içeriğini taşıyan `gh-pages` dalından sunulur.
 
 ## Kurallar
 

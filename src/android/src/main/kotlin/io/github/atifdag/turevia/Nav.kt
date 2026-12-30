@@ -88,15 +88,14 @@ internal fun NavMenu(
     remember(items) { core.fill(items) }
     val here = remember { BringIntoViewRequester() }
     LaunchedEffect(current) {
-        val moved = core.show(current)
+        core.show(current)
         version++
-        if (moved) {
-            // Üstteki bölüm kapanınca satır görünmez olabilir; yeni satırlar yerleşince ona kayılır.
-            // When a section above closes the row may go out of view; the menu scrolls to it once
-            // the new rows are in place.
-            repeat(2) { withFrameNanos {} }
-            here.bringIntoView()
-        }
+        // Menü her açılışta baştan kurulur, üstteki bölüm kapanınca da satır görünmez olabilir;
+        // satırlar yerleşince bulunulan yere kayılır.
+        // The menu is built again each time it opens, and the row may also go out of view when a
+        // section above closes; the menu scrolls to the current place once the rows are in place.
+        repeat(2) { withFrameNanos {} }
+        here.bringIntoView()
     }
     val lines = remember(items, current, version, query.text) {
         core.search(query.text)
