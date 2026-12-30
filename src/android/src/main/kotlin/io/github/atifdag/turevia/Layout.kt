@@ -72,17 +72,18 @@ fun TureviaCard(
     spacing: Dp = TureviaSize.gap,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    Column(modifier.panel().padding(TureviaSize.gap * 2), Arrangement.spacedBy(spacing), content = content)
+}
+
+/**
+ * Kartın zemini ve kenarı.
+ * The ground and the border of the card.
+ */
+@Composable
+internal fun Modifier.panel(): Modifier {
     val colors = Turevia.colors
     val shape = RoundedCornerShape(TureviaSize.panelRadius)
-    Column(
-        modifier
-            .fillMaxWidth()
-            .background(colors.surface, shape)
-            .border(1.dp, colors.line, shape)
-            .padding(TureviaSize.gap * 2),
-        Arrangement.spacedBy(spacing),
-        content = content,
-    )
+    return fillMaxWidth().background(colors.surface, shape).border(1.dp, colors.line, shape)
 }
 
 /**

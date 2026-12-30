@@ -1,4 +1,6 @@
+use turevia_form::{Field, Form};
 use turevia_locale::{Date, Direction, Locale};
+use turevia_validation::{DateRule, MoneyRule, NumberRule};
 
 use crate::{Cell, ColumnKind};
 
@@ -99,11 +101,77 @@ impl Filter {
             }
         }
     }
+
+    /// Alt ve üst sınırın yazıldığı form, filtrenin değerleriyle dolu. Alanları `first` ve
+    /// `last` adını taşır; seçenek filtresinin formu yoktur.
+    /// The form the lower and the upper limit are typed into, filled with the values of the filter.
+    /// Its fields are named `first` and `last`; a filter of options has no form.
+    #[must_use]
+    pub fn form(&self, kind: ColumnKind, locale: Locale) -> Option<Form> {
+        let field = |name| match kind {
+            ColumnKind::Money(currency) => {
+                Field::money(name, MoneyRule::new(currency).min(i64::MIN))
+            }
+            ColumnKind::Number(decimals) => {
+                Field::number(name, NumberRule::new(decimals).min(i64::MIN))
+            }
+            _ => Field::date(name, DateRule::new()),
+        };
+        let mut form = Form::new(locale, [field("first"), field("last")]);
+        match self {
+            Self::OneOf(_) => return None,
+            Self::Between(first, last) => {
+                first.iter().for_each(|value| form.set("first", *value));
+                last.iter().for_each(|value| form.set("last", *value));
+            }
+            Self::Days(first, last) => {
+                first.iter().for_each(|value| form.set("first", *value));
+                last.iter().for_each(|value| form.set("last", *value));
+            }
+        }
+        Some(form)
+    }
+
+    /// [`Filter::form`] ile açılan forma yazılan filtre. Kuralına uymayan sınır boş sayılır.
+    /// The filter typed into a form opened with [`Filter::form`]. A limit that breaks its rule
+    /// counts as empty.
+    #[must_use]
+    pub fn written(kind: ColumnKind, form: &Form) -> Self {
+        let values = form.values();
+        if kind == ColumnKind::Date {
+            Self::Days(values.date("first"), values.date("last"))
+        } else {
+            Self::Between(values.number("first"), values.number("last"))
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Neyi: sınırların forma yazılıp aynı filtre olarak geri okunması. Niçin: etikete yeniden
+    /// basan kullanıcı yazdığı sınırı görmelidir; eksi para da bir sınırdır. Nasıl: para ve gün
+    /// filtresi forma açılıp geri okunur, sonra üst sınır değiştirilir.
+    /// What: the limits are written into the form and read back as the same filter. Why: a user who
+    /// presses the tag again must see the limit they typed; negative money is a limit too. How: a
+    /// money and a day filter are opened as a form and read back, then the upper limit is changed.
+    #[test]
+    fn the_limits_are_typed_into_a_form() {
+        let money = ColumnKind::Money(turevia_locale::Currency::LIRA);
+        let filter = Filter::Between(Some(-500), None);
+        let mut form = filter.form(money, Locale::TURKISH).unwrap();
+        assert_eq!(Filter::written(money, &form), filter);
+        form.write("last", "1.250,50".to_owned());
+        let typed = Filter::Between(Some(-500), Some(125_050));
+        assert_eq!(Filter::written(money, &form), typed);
+
+        let days = Filter::Days(None, Date::new(2026, 3, 1));
+        let form = days.form(ColumnKind::Date, Locale::ENGLISH).unwrap();
+        assert_eq!(Filter::written(ColumnKind::Date, &form), days);
+        let choice = Filter::empty(ColumnKind::Choice);
+        assert!(choice.form(ColumnKind::Choice, Locale::ENGLISH).is_none());
+    }
 
     /// Neyi: filtrenin etikette yazan değeri. Niçin: yanlış yazılan sınır, kullanıcıya listede neden
     /// bazı kayıtların olmadığını yanlış anlatır. Nasıl: seçenek, sayı ve gün filtreleri tek ve çift

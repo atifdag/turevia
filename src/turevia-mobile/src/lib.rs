@@ -9,6 +9,10 @@
 mod chart;
 mod form;
 mod notice;
+mod report;
+mod sheet;
+mod table;
+mod tree;
 
 use std::collections::HashMap;
 
@@ -24,6 +28,12 @@ pub use form::{
     Sending, Typed, add_chosen, ready_colors, search_options, shift_chosen,
 };
 pub use notice::{NoticeOrder, badge_text, notice_seconds};
+pub use report::PhoneReport;
+pub use sheet::{PhoneSheet, SheetCell, SheetPressed, SheetRecord, SheetSpot, SheetState};
+pub use table::{
+    ColumnState, PhoneTable, TableFilter, TableOption, TableRecord, TableState, TableValue,
+};
+pub use tree::{PathStep, PhoneTree, TreeLine};
 
 uniffi::setup_scaffolding!();
 

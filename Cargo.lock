@@ -1740,6 +1740,7 @@ name = "gallery-mobile"
 version = "0.1.0"
 dependencies = [
  "gallery-common",
+ "turevia-data",
  "turevia-mobile",
  "turevia-phone",
  "turevia-theme",
@@ -4805,6 +4806,7 @@ dependencies = [
 name = "turevia-data"
 version = "0.1.0"
 dependencies = [
+ "turevia-form",
  "turevia-locale",
  "turevia-validation",
 ]
@@ -4881,6 +4883,7 @@ name = "turevia-mobile"
 version = "0.1.0"
 dependencies = [
  "turevia-data",
+ "turevia-export",
  "turevia-form",
  "turevia-locale",
  "turevia-messages",

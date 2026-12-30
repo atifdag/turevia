@@ -8,11 +8,10 @@ use iced::Element;
 use iced::advanced::widget::Id;
 use iced::widget::container;
 use turevia_data::{Column, ColumnKind, Filter, Table};
-use turevia_form::{Field, Form};
-use turevia_locale::Locale;
+use turevia_form::Form;
 use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon, size};
-use turevia_validation::{DateRule, Input, MoneyRule, NumberRule};
+use turevia_validation::Input;
 
 use crate::choice::{Checks, Options};
 use crate::form::{FormEvent, Shape};
@@ -238,7 +237,10 @@ fn limits<'a, Message: Clone + 'a>(
         [words.at_least, words.at_most]
     };
     let id: Arc<str> = format!("filter-{}", column.id()).into();
-    let start = move || form(column.kind(), &filter, ui.locale);
+    let start = move || {
+        let form = filter.form(column.kind(), ui.locale);
+        form.unwrap_or_else(|| Form::new(ui.locale, []))
+    };
     let view = move |form: &Form| -> Element<'a, FormEvent> {
         let field = |(name, label)| {
             let on_event = Rc::new(|event| event);
@@ -253,41 +255,11 @@ fn limits<'a, Message: Clone + 'a>(
         // There is nothing to save; what is typed narrows the list at once.
         let _ = event.apply::<()>(form);
         form.finish(true);
-        let values = form.values();
-        let filter = if column.kind() == ColumnKind::Date {
-            Filter::Days(values.date("first"), values.date("last"))
-        } else {
-            Filter::Between(values.number("first"), values.number("last"))
-        };
+        let filter = Filter::written(column.kind(), form);
         if change.table.filter(column.id()) != Some(&filter) {
             out.push(change.with(|table| table.set_filter(column.id(), filter)));
         }
         Wish::NONE
     };
     Local::new(None, start, view, update).into()
-}
-
-/// Sınırların yazıldığı form, filtrenin değerleriyle dolu.
-/// The form the limits are typed into, filled with the values of the filter.
-fn form(kind: ColumnKind, filter: &Filter, locale: Locale) -> Form {
-    let field = |name| match kind {
-        ColumnKind::Money(currency) => Field::money(name, MoneyRule::new(currency).min(i64::MIN)),
-        ColumnKind::Number(decimals) => {
-            Field::number(name, NumberRule::new(decimals).min(i64::MIN))
-        }
-        _ => Field::date(name, DateRule::new()),
-    };
-    let mut form = Form::new(locale, [field("first"), field("last")]);
-    match filter {
-        Filter::Between(first, last) => {
-            first.iter().for_each(|value| form.set("first", *value));
-            last.iter().for_each(|value| form.set("last", *value));
-        }
-        Filter::Days(first, last) => {
-            first.iter().for_each(|value| form.set("first", *value));
-            last.iter().for_each(|value| form.set("last", *value));
-        }
-        Filter::OneOf(_) => {}
-    }
-    form
 }

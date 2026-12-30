@@ -157,6 +157,13 @@ impl SheetColumn {
     pub const fn kind(&self) -> &SheetKind {
         &self.kind
     }
+
+    /// Boş bırakılınca hata mı verir?
+    /// Is it an error if it is left empty?
+    #[must_use]
+    pub const fn is_required(&self) -> bool {
+        self.required
+    }
 }
 
 /// Hücrenin değeri; okunamadıysa yazısı ve nedeni.

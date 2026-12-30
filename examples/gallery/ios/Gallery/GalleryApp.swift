@@ -68,6 +68,9 @@ struct GalleryScreen: View {
                 SampleForm(texts: texts)
                 Feedback(texts: texts)
                 Charts()
+                Customers(texts: texts)
+                Prices(texts: texts)
+                Documents(texts: texts)
                 People(texts: texts)
             }
             .padding(.horizontal, TureviaSize.gap * 2)

@@ -6,6 +6,16 @@ package com.example.shop
 import io.github.atifdag.turevia.Language
 import io.github.atifdag.turevia.PhoneChart
 import io.github.atifdag.turevia.PhoneForm
+import io.github.atifdag.turevia.PhoneSheet
+import io.github.atifdag.turevia.PhoneTable
+import io.github.atifdag.turevia.PhoneTree
+import io.github.atifdag.turevia.chooseLanguage
+import io.github.atifdag.turevia.gallery.customerTable
+import io.github.atifdag.turevia.gallery.deleteCustomer
+import io.github.atifdag.turevia.gallery.documentTree
+import io.github.atifdag.turevia.gallery.fillDocuments
+import io.github.atifdag.turevia.gallery.keepPrices
+import io.github.atifdag.turevia.gallery.priceSheet
 import io.github.atifdag.turevia.gallery.sampleCharts
 import io.github.atifdag.turevia.gallery.sampleForm
 
@@ -28,3 +38,16 @@ fun shopTexts(language: Language): Map<String, String> =
 fun salesChart(language: Language): PhoneChart = sampleCharts(language).first().chart
 
 fun joinForm(language: Language): PhoneForm = sampleForm(language)
+
+fun basketTable(language: Language): PhoneTable = customerTable(language)
+
+fun deleteItem(table: PhoneTable, id: String) = deleteCustomer(table, id)
+
+fun fileTree(language: Language): PhoneTree = documentTree(language)
+
+fun fillFolder(tree: PhoneTree, id: String, files: List<String>) =
+    fillDocuments(tree, chooseLanguage(id), files.isNotEmpty())
+
+fun stockSheet(language: Language): PhoneSheet = priceSheet(language)
+
+fun keepStock(sheet: PhoneSheet) = keepPrices(sheet)

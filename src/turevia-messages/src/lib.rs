@@ -178,6 +178,12 @@ turevia_locale::texts! {
         /// Sırala.
         /// Sort.
         sort,
+        /// Küçükten büyüğe sıralı.
+        /// Sorted from small to large.
+        ascending,
+        /// Büyükten küçüğe sıralı.
+        /// Sorted from large to small.
+        descending,
         /// Temizle.
         /// Clear.
         clear,
@@ -469,6 +475,18 @@ turevia_locale::texts! {
         /// Kayıtları dosyaya aktaran menünün düğmesi.
         /// The button of the menu that exports the records to a file.
         export,
+        /// Dosyanın kaydedildiği.
+        /// That the file has been saved.
+        file_saved,
+        /// Dosyanın kaydedilemediği ve ne yapılacağı.
+        /// That the file could not be saved, and what to do.
+        file_not_saved,
+        /// Dal açık.
+        /// The branch is open.
+        expanded,
+        /// Dal kapalı.
+        /// The branch is closed.
+        collapsed,
         /// Gezinme menüsü.
         /// The navigation menu.
         menu,

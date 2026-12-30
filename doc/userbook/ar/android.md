@@ -435,6 +435,265 @@ fun Sales(texts: ShopTexts) {
 - يتنقل قارئ الشاشة في المخطط بمفتاحي الصوت وينطق قيم كل موضع. ويُقرأ أولًا الاسم الذي تعطيه للمخطط.
 - تحسب `changeBetween` الفرق بين قيمتين نسبةً مئوية؛ فإن كانت القيمة السابقة صفرًا لا تعيد شيئًا ولا تكتب البطاقة تغيرًا. وللقيمة التي يكون انخفاضها أفضل أعط `lowerIsBetter` القيمة `true`.
 
+## الجدول وشريط التصفية
+
+يظهر الجدول على الهاتف قائمةً: العمود الأول عنوان السجل، والأعمدة الأخرى أسطر تحته مع أسمائها. أعطِ الأعمدة والسجلات في Rust كما في [صفحة البيانات](data.md#الجدول). فعّل الميزة `data` في اعتمادية `turevia`، واكتب في قسم Rust دالتين، إحداهما تبني الجدول والأخرى تحذف سجلًا:
+
+</div>
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::data::{Cell, Column, Row, Table};
+use turevia::locale::Currency;
+use turevia_mobile::PhoneTable;
+
+#[uniffi::export]
+pub fn basket_table(language: &Language) -> Arc<PhoneTable> {
+    let name = Column::text("name");
+    let price = Column::money("price", Currency::LIRA).filtered();
+    let table = Table::new([name, price]);
+    let table = PhoneTable::new(table, language.locale(), |column, locale| {
+        let texts = ShopTexts::of(locale);
+        if column == "price" { texts.price } else { texts.basket }
+    });
+    table.fill(vec![Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])]);
+    Arc::new(table)
+}
+
+#[uniffi::export]
+pub fn delete_item(table: &PhoneTable, id: &str) {
+    table.with(|_, rows| rows.retain(|row| row.id != id));
+}
+```
+
+<div dir="rtl">
+
+البحث والتصفية والترتيب والصفحات جاهزة على الشاشة:
+
+</div>
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaConfirmDelete
+import io.github.atifdag.turevia.TureviaFilterBar
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaRowAction
+import io.github.atifdag.turevia.TureviaTableView
+import io.github.atifdag.turevia.rememberTureviaTable
+
+@Composable
+fun Items(texts: ShopTexts) {
+    val table = rememberTureviaTable(::basketTable)
+    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    val delete = TureviaRowAction(Turevia.words.delete, TureviaIcon.Delete, danger = true) { deleting = it }
+    TureviaFilterBar(table)
+    TureviaTableView(texts.basket, table, actions = listOf(delete), pickable = true)
+    table.state.records.firstOrNull { it.id == deleting }?.let { record ->
+        TureviaConfirmDelete(
+            record.title,
+            onDelete = {
+                table.change { deleteItem(this, record.id) }
+                deleting = null
+            },
+            onClose = { deleting = null },
+        )
+    }
+}
+```
+
+<div dir="rtl">
+
+- `table.state` هو ما يظهر من السجلات على الشاشة. استدعِ دالتك التي تغيّر السجلات داخل `table.change`؛ فهكذا تتحدث الشاشة. وتعطي `table.core.picked()` السجلات المحددة.
+- أعطِ نصوص عمود الخيارات في Rust بواسطة `PhoneTable::options`؛ ويستخدمها المرشح أيضًا.
+- يضع `actions` أزرارًا بجانب السجل؛ وإذا زادت على اثنين جُمعت في قائمة زر واحد. يجعل `onOpen` عنوان السجل زرًا. ويضع `tools` زرًا مثل «إضافة» فوق القائمة.
+- يتيح لك `draw` رسم القيمة بمكوّن آخر مثل الشارة؛ والقيمة التي تعيد لها `null` تظهر نصًا.
+- إذا كانت السجلات تأتي من الخادم صفحةً صفحة فأعطِ في Rust الصفحة المفتوحة وعدد السجلات كلها بواسطة `fill_page` بدلًا من `fill`. كلما تغيرت `table.state.asked` اطلب الصفحة الجديدة بواسطة `Table::query`، وأعطِ `busy` أثناء الانتظار.
+- حوّل إعدادات الأعمدة إلى نص بواسطة `table.core.layout()` واحفظه، ثم أعده بواسطة `setLayout` عند فتح التطبيق.
+
+## الشجرة وشريط الموقع
+
+ابنِ صفوف الشجرة في Rust كما في [صفحة البيانات](data.md#الشجرة-وشريط-الموقع). أعطِ الفرع الذي يأتي محتواه لاحقًا بواسطة `TreeItem::later`، واكتب دالة تملؤه:
+
+</div>
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::data::{Tree, TreeItem};
+use turevia_mobile::PhoneTree;
+
+#[uniffi::export]
+pub fn file_tree(_language: &Language) -> Arc<PhoneTree> {
+    let year = TreeItem::branch("2026", "2026", [TreeItem::leaf("bill", "bill.pdf")]);
+    let items = vec![year, TreeItem::later("2025", "2025")];
+    Arc::new(PhoneTree::new(Tree::default(), items))
+}
+
+#[uniffi::export]
+pub fn fill_folder(tree: &PhoneTree, id: &str, files: Vec<String>) {
+    tree.with(|_, items| {
+        let files = files.into_iter().map(|name| TreeItem::leaf(name.as_str(), name.as_str()));
+        if let Some(folder) = items.iter_mut().find(|item| item.id == id) {
+            *folder = TreeItem::branch(id, folder.label.as_str(), files);
+        }
+    });
+}
+```
+
+<div dir="rtl">
+
+على الشاشة تعرض `TureviaTreeView` الشجرة، وتعرض `TureviaPath` موقع الصف المختار:
+
+</div>
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import io.github.atifdag.turevia.TureviaCard
+import io.github.atifdag.turevia.TureviaPath
+import io.github.atifdag.turevia.TureviaTreeView
+import io.github.atifdag.turevia.rememberTureviaTree
+import kotlinx.coroutines.launch
+
+@Composable
+fun Files(texts: ShopTexts, load: suspend (String) -> List<String>) {
+    val tree = rememberTureviaTree(::fileTree)
+    val scope = rememberCoroutineScope()
+    TureviaCard {
+        TureviaPath(tree)
+        TureviaTreeView(texts.items, tree) { folder ->
+            scope.launch {
+                val files = load(folder)
+                tree.change { fillFolder(this, folder, files) }
+            }
+        }
+    }
+}
+```
+
+<div dir="rtl">
+
+- الضغط على الصف يختاره، والضغط على سهم الفرع يفتحه ويغلقه. ويُعرف الصف المختار من قيمة `chosen` في `lines`.
+- عند فتح فرع لم يُحمّل محتواه بعد يصل اسمه القصير عبر `onLoad` ويدور تحته رمز الانتظار. أعطِ المحتوى داخل `tree.change`.
+- لرموز غير المجلد والملف أعطِ `icon`.
+- إذا لم يتسع المكان للمسار دخلت الخطوات الوسطى في قائمة، وتبقى الخطوة الأولى والأخيرة ظاهرتين دائمًا.
+- إذا كانت نصوص الصفوف تتغير مع اللغة فأعطِ الصفوف من جديد بواسطة `PhoneTree::fill` عند تغير لغة الشاشة؛ وتبقى الفروع المفتوحة والاختيار كما هي.
+
+## جدول البيانات القابل للتحرير
+
+على الهاتف يظهر كل صف بخلاياه واحدة تحت الأخرى، وتُحرَّر الخلايا واحدة واحدة. أعطِ الأعمدة والسجلات في Rust كما في [صفحة البيانات](data.md#جدول-البيانات-القابل-للتحرير)، واكتب في قسم Rust دالة تبني الجدول وأخرى تحفظ التغييرات:
+
+</div>
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::data::{Cell, Row, Sheet, SheetColumn, SheetKind};
+use turevia::locale::Currency;
+use turevia::validation::{MoneyRule, TextRule};
+use turevia_mobile::PhoneSheet;
+
+#[uniffi::export]
+pub fn stock_sheet(language: &Language) -> Arc<PhoneSheet> {
+    let price = MoneyRule::new(Currency::LIRA).min(0);
+    let columns = [
+        SheetColumn::new("name", SheetKind::Text(TextRule::new())).required(),
+        SheetColumn::new("price", SheetKind::Money(price)),
+    ];
+    let rows = [Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])];
+    let sheet = Sheet::new(columns, rows).growing();
+    let heading = |column: &str, locale: &_| {
+        let texts = ShopTexts::of(locale);
+        if column == "price" { texts.price } else { texts.basket }
+    };
+    Arc::new(PhoneSheet::new(sheet, language.locale(), heading))
+}
+
+#[uniffi::export]
+pub fn keep_stock(sheet: &PhoneSheet) {
+    sheet.with(|sheet| {
+        let changes = sheet.changes();
+        println!("{} satır", changes.count());
+        sheet.set_rows([Row::new("tea", [Cell::from("Çay"), Cell::from(5_000)])]);
+    });
+}
+```
+
+<div dir="rtl">
+
+أزرار الإضافة والتراجع وتجاهل التغييرات والحفظ جاهزة على الشاشة:
+
+</div>
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.TureviaSheetView
+import io.github.atifdag.turevia.rememberTureviaSheet
+
+@Composable
+fun Stock(texts: ShopTexts) {
+    val sheet = rememberTureviaSheet(::stockSheet)
+    TureviaSheetView(texts.items, sheet) {
+        sheet.change { keepStock(this) }
+    }
+}
+```
+
+<div dir="rtl">
+
+- الضغط على القيمة يفتح في الأسفل مربع تلك الخلية. أما خلية التشغيل والإيقاف فتتغير في مكانها.
+- تظهر الخلية المتغيرة على خلفية ملونة وتحتها قيمتها السابقة. ويبقى الصف المحذوف مشطوبًا حتى الحفظ ويمكن استعادته.
+- لا يستدعي زر الحفظ دالتك `onSave` إلا عندما تكون الخلايا كلها صحيحة؛ وإن وُجد خطأ فُتح مربع تلك الخلية.
+- يعطي `Sheet::changes` الصفوف المضافة والمتغيرة والمحذوفة معًا. بعد الحفظ جدّد السجلات بواسطة `Sheet::set_rows`، وأعطِ `busy` أثناء الحفظ.
+- نصوص عمود الخيارات موجودة في `SheetKind::Choice`. قبل مغادرة الشاشة اسأل `sheet.state.changed` هل توجد تغييرات غير محفوظة.
+
+## التصدير
+
+‏`TureviaExport` هو الزر الذي يفتح خياري Excel وPDF. ضعه في قسم `tools` من القائمة أو من جدول البيانات:
+
+</div>
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.TureviaExport
+import io.github.atifdag.turevia.TureviaTableView
+import io.github.atifdag.turevia.rememberTureviaTable
+
+@Composable
+fun Report(texts: ShopTexts) {
+    val table = rememberTureviaTable(::basketTable)
+    TureviaTableView(
+        texts.basket,
+        table,
+        tools = { TureviaExport { table.core.report(texts.basket) } },
+    )
+}
+```
+
+<div dir="rtl">
+
+- تدخل في التقرير السجلات المختارة، أو كل ما يمر من المرشحات إذا لم يُختر شيء. ولجدول البيانات استعمل `sheet.core.report`. وما يدخل في التقرير مذكور في [صفحة البيانات](data.md#التصدير).
+- يختار المستخدم مكان ملف Excel في نافذة ملفات الهاتف. وتظهر النتيجة في [إشعارات](#الملاحظات) التطبيق.
+- لملف PDF تُفتح نافذة الطباعة في الهاتف، ويختار المستخدم منها «حفظ بتنسيق PDF».
+- إذا كانت السجلات تأتي من الخادم صفحة بعد صفحة فاجلبها كلها في Rust وأعطها بواسطة `Report::new` وأعدها بواسطة `PhoneReport::new`. ولهذا فعّل خاصية `export` في اعتمادية `turevia`.
+
 ## التخطيط
 
 | المكوّن | وظيفته |

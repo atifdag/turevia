@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turevia</title>
 <link rel="icon" href="data:,">
-<link data-trunk rel="rust" data-wasm-opt="0">
+<!-- Uzun işlev adları açık yazılınca dosya üç kat büyür ve tarayıcıda bazen yüklenmez.
+     When the long function names are written out, the file is three times as big and sometimes does
+     not load in the browser. -->
+<link data-trunk rel="rust" data-wasm-opt="0" data-no-demangle>
 <link data-trunk rel="copy-dir" href="../../../src/turevia-fonts/fonts">
 <link data-trunk rel="copy-dir" href="../../../src/turevia-theme/pictures">
 <link data-trunk rel="copy-dir" href="film">

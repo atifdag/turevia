@@ -389,6 +389,237 @@ fun Sales(texts: ShopTexts) {
 - Ekran okuyucu grafikte ses tuşuyla ilerler ve her yerin değerlerini söyler. Grafiğe verdiğiniz ad ilk o okunur.
 - `changeBetween` iki değerin yüzde farkını bulur; önceki değer sıfırsa boş döner ve kart değişimi yazmaz. Azalmasının iyi olduğu değerde `lowerIsBetter` için `true` verin.
 
+## Tablo ve filtre çubuğu
+
+Telefonda tablo liste olur: ilk sütun kaydın başlığıdır, öteki sütunlar adlarıyla altında birer satırdır. Sütunları ve kayıtları [veri sayfasındaki](data.md#tablo) gibi Rust'ta verin. `turevia` bağımlılığında `data` özelliği açık olsun; Rust bölümüne tabloyu kuran ve kaydı silen birer işlev yazın:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::data::{Cell, Column, Row, Table};
+use turevia::locale::Currency;
+use turevia_mobile::PhoneTable;
+
+#[uniffi::export]
+pub fn basket_table(language: &Language) -> Arc<PhoneTable> {
+    let name = Column::text("name");
+    let price = Column::money("price", Currency::LIRA).filtered();
+    let table = Table::new([name, price]);
+    let table = PhoneTable::new(table, language.locale(), |column, locale| {
+        let texts = ShopTexts::of(locale);
+        if column == "price" { texts.price } else { texts.basket }
+    });
+    table.fill(vec![Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])]);
+    Arc::new(table)
+}
+
+#[uniffi::export]
+pub fn delete_item(table: &PhoneTable, id: &str) {
+    table.with(|_, rows| rows.retain(|row| row.id != id));
+}
+```
+
+Arama, filtreler, sıralama ve sayfalar ekranda hazırdır:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaConfirmDelete
+import io.github.atifdag.turevia.TureviaFilterBar
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaRowAction
+import io.github.atifdag.turevia.TureviaTableView
+import io.github.atifdag.turevia.rememberTureviaTable
+
+@Composable
+fun Items(texts: ShopTexts) {
+    val table = rememberTureviaTable(::basketTable)
+    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    val delete = TureviaRowAction(Turevia.words.delete, TureviaIcon.Delete, danger = true) { deleting = it }
+    TureviaFilterBar(table)
+    TureviaTableView(texts.basket, table, actions = listOf(delete), pickable = true)
+    table.state.records.firstOrNull { it.id == deleting }?.let { record ->
+        TureviaConfirmDelete(
+            record.title,
+            onDelete = {
+                table.change { deleteItem(this, record.id) }
+                deleting = null
+            },
+            onClose = { deleting = null },
+        )
+    }
+}
+```
+
+- `table.state` kayıtların ekranda görünen hâlidir. Kayıtları değiştiren işlevinizi `table.change` içinde çağırın; ekran böyle yenilenir. Seçilenleri `table.core.picked()` verir.
+- Seçenek sütununun yazılarını Rust'ta `PhoneTable::options` ile verin; filtre de onları kullanır.
+- `actions` kaydın yanına düğme koyar; ikiden çok iş tek düğmenin menüsünde durur. `onOpen` kaydın başlığını düğme yapar. `tools` listenin üstüne “Ekle” gibi bir düğme koyar.
+- `draw` bir değeri rozet gibi başka bir parçayla çizmenizi sağlar; `null` döndürdüğünüz değer yazı olarak görünür.
+- Kayıtlar sunucudan sayfa sayfa geliyorsa Rust'ta `fill` yerine `fill_page` ile açık sayfayı ve hepsinin sayısını verin. `table.state.asked` her değiştiğinde yeni sayfayı `Table::query` ile isteyin, beklerken `busy` verin.
+- Sütun ayarlarını `table.core.layout()` ile yazıya çevirip saklayın, açılışta `setLayout` ile geri verin.
+
+## Ağaç ve konum yolu
+
+Ağacın satırlarını Rust'ta [veri sayfasındaki](data.md#ağaç-ve-konum-yolu) gibi kurun. İçeriği sonra gelecek dalı `TreeItem::later` ile verin ve onu dolduran bir işlev yazın:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::data::{Tree, TreeItem};
+use turevia_mobile::PhoneTree;
+
+#[uniffi::export]
+pub fn file_tree(_language: &Language) -> Arc<PhoneTree> {
+    let year = TreeItem::branch("2026", "2026", [TreeItem::leaf("bill", "bill.pdf")]);
+    let items = vec![year, TreeItem::later("2025", "2025")];
+    Arc::new(PhoneTree::new(Tree::default(), items))
+}
+
+#[uniffi::export]
+pub fn fill_folder(tree: &PhoneTree, id: &str, files: Vec<String>) {
+    tree.with(|_, items| {
+        let files = files.into_iter().map(|name| TreeItem::leaf(name.as_str(), name.as_str()));
+        if let Some(folder) = items.iter_mut().find(|item| item.id == id) {
+            *folder = TreeItem::branch(id, folder.label.as_str(), files);
+        }
+    });
+}
+```
+
+Ekranda `TureviaTreeView` ağacı, `TureviaPath` seçili satırın yerini gösterir:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import io.github.atifdag.turevia.TureviaCard
+import io.github.atifdag.turevia.TureviaPath
+import io.github.atifdag.turevia.TureviaTreeView
+import io.github.atifdag.turevia.rememberTureviaTree
+import kotlinx.coroutines.launch
+
+@Composable
+fun Files(texts: ShopTexts, load: suspend (String) -> List<String>) {
+    val tree = rememberTureviaTree(::fileTree)
+    val scope = rememberCoroutineScope()
+    TureviaCard {
+        TureviaPath(tree)
+        TureviaTreeView(texts.items, tree) { folder ->
+            scope.launch {
+                val files = load(folder)
+                tree.change { fillFolder(this, folder, files) }
+            }
+        }
+    }
+}
+```
+
+- Satıra basmak seçer, dalın okuna basmak açar ve kapatır. Seçili satır `lines` içinde `chosen` değeriyle belli olur.
+- İçeriği daha yüklenmemiş dal açılınca kısa adı `onLoad` ile gelir ve altında bekleme simgesi döner. İçeriği `tree.change` içinde verin.
+- Klasör ve dosya yerine başka simge için `icon` verin.
+- Yol sığmayınca ortadaki adımlar menüye girer; ilk ve son adım hep görünür.
+- Satırların yazıları dile göre değişiyorsa ekranın dili değişince satırları `PhoneTree::fill` ile yeniden verin; açık dallar ve seçim korunur.
+
+## Hesap tablosu
+
+Telefonda her satır alt alta duran hücreleriyle görünür ve hücreler tek tek düzenlenir. Sütunları ve kayıtları [veri sayfasındaki](data.md#hesap-tablosu) gibi Rust'ta verin; Rust bölümüne tabloyu kuran ve değişiklikleri kaydeden birer işlev yazın:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::data::{Cell, Row, Sheet, SheetColumn, SheetKind};
+use turevia::locale::Currency;
+use turevia::validation::{MoneyRule, TextRule};
+use turevia_mobile::PhoneSheet;
+
+#[uniffi::export]
+pub fn stock_sheet(language: &Language) -> Arc<PhoneSheet> {
+    let price = MoneyRule::new(Currency::LIRA).min(0);
+    let columns = [
+        SheetColumn::new("name", SheetKind::Text(TextRule::new())).required(),
+        SheetColumn::new("price", SheetKind::Money(price)),
+    ];
+    let rows = [Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])];
+    let sheet = Sheet::new(columns, rows).growing();
+    let heading = |column: &str, locale: &_| {
+        let texts = ShopTexts::of(locale);
+        if column == "price" { texts.price } else { texts.basket }
+    };
+    Arc::new(PhoneSheet::new(sheet, language.locale(), heading))
+}
+
+#[uniffi::export]
+pub fn keep_stock(sheet: &PhoneSheet) {
+    sheet.with(|sheet| {
+        let changes = sheet.changes();
+        println!("{} satır", changes.count());
+        sheet.set_rows([Row::new("tea", [Cell::from("Çay"), Cell::from(5_000)])]);
+    });
+}
+```
+
+Ekleme, geri alma, vazgeçme ve kaydetme düğmeleri ekranda hazırdır:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.TureviaSheetView
+import io.github.atifdag.turevia.rememberTureviaSheet
+
+@Composable
+fun Stock(texts: ShopTexts) {
+    val sheet = rememberTureviaSheet(::stockSheet)
+    TureviaSheetView(texts.items, sheet) {
+        sheet.change { keepStock(this) }
+    }
+}
+```
+
+- Değere basınca altta o hücrenin kutusu açılır. Açma kapama hücresi yerinde değişir.
+- Değişen hücre renkli zeminde durur ve altında önceki değeri yazar. Silinen satır kaydedilene kadar üstü çizili kalır ve geri alınabilir.
+- Kaydet düğmesi `onSave` işlevinizi yalnız bütün hücreler doğruyken çağırır; hata varsa o hücrenin kutusu açılır.
+- Eklenen, değişen ve silinen satırları `Sheet::changes` birlikte verir. Kaydettikten sonra kayıtları `Sheet::set_rows` ile yenileyin; kayıt sürerken `busy` verin.
+- Seçenek sütununun yazıları `SheetKind::Choice` içindedir. Ekrandan çıkmadan önce kaydedilmemiş değişiklik olup olmadığını `sheet.state.changed` ile sorun.
+
+## Dışa aktarma
+
+`TureviaExport` Excel ve PDF seçeneklerini açan düğmedir. Listenin veya hesap tablosunun `tools` bölümüne koyun:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.TureviaExport
+import io.github.atifdag.turevia.TureviaTableView
+import io.github.atifdag.turevia.rememberTureviaTable
+
+@Composable
+fun Report(texts: ShopTexts) {
+    val table = rememberTureviaTable(::basketTable)
+    TureviaTableView(
+        texts.basket,
+        table,
+        tools = { TureviaExport { table.core.report(texts.basket) } },
+    )
+}
+```
+
+- Rapora seçili kayıtlar, seçim yoksa süzülenlerin hepsi girer. Hesap tablosu için `sheet.core.report` kullanın. Rapora nelerin girdiği [veri sayfasında](data.md#dışa-aktarma) yazar.
+- Excel dosyasının yerini kullanıcı telefonun dosya penceresinde seçer. Sonuç, uygulamanın [bildirimlerinde](#geri-bildirim) görünür.
+- PDF için telefonun yazdırma penceresi açılır; kullanıcı orada “PDF olarak kaydet” seçer.
+- Kayıtlar sunucudan sayfa sayfa geliyorsa hepsini Rust'ta getirip `Report::new` ile verin ve `PhoneReport::new` ile döndürün. Bunun için `turevia` bağımlılığında `export` özelliğini açın.
+
 ## Yerleşim
 
 | Parça | Görevi |

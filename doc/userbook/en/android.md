@@ -389,6 +389,237 @@ fun Sales(texts: ShopTexts) {
 - A screen reader moves through the chart with the volume keys and tells the values of each place. The name you give the chart is read first.
 - `changeBetween` finds the difference of two values as a percentage; if the value before is zero it returns nothing and the card does not write a change. For a value that is better when it falls, give `true` for `lowerIsBetter`.
 
+## Table and filter bar
+
+On the phone a table is a list: the first column is the title of the record and the other columns are rows below it with their names. Give the columns and the records in Rust as on the [data page](data.md#table). Turn on the `data` feature of the `turevia` dependency, and write two functions in the Rust part, one that builds the table and one that deletes a record:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::data::{Cell, Column, Row, Table};
+use turevia::locale::Currency;
+use turevia_mobile::PhoneTable;
+
+#[uniffi::export]
+pub fn basket_table(language: &Language) -> Arc<PhoneTable> {
+    let name = Column::text("name");
+    let price = Column::money("price", Currency::LIRA).filtered();
+    let table = Table::new([name, price]);
+    let table = PhoneTable::new(table, language.locale(), |column, locale| {
+        let texts = ShopTexts::of(locale);
+        if column == "price" { texts.price } else { texts.basket }
+    });
+    table.fill(vec![Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])]);
+    Arc::new(table)
+}
+
+#[uniffi::export]
+pub fn delete_item(table: &PhoneTable, id: &str) {
+    table.with(|_, rows| rows.retain(|row| row.id != id));
+}
+```
+
+Searching, filters, sorting and pages are ready on the screen:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.atifdag.turevia.Turevia
+import io.github.atifdag.turevia.TureviaConfirmDelete
+import io.github.atifdag.turevia.TureviaFilterBar
+import io.github.atifdag.turevia.TureviaIcon
+import io.github.atifdag.turevia.TureviaRowAction
+import io.github.atifdag.turevia.TureviaTableView
+import io.github.atifdag.turevia.rememberTureviaTable
+
+@Composable
+fun Items(texts: ShopTexts) {
+    val table = rememberTureviaTable(::basketTable)
+    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    val delete = TureviaRowAction(Turevia.words.delete, TureviaIcon.Delete, danger = true) { deleting = it }
+    TureviaFilterBar(table)
+    TureviaTableView(texts.basket, table, actions = listOf(delete), pickable = true)
+    table.state.records.firstOrNull { it.id == deleting }?.let { record ->
+        TureviaConfirmDelete(
+            record.title,
+            onDelete = {
+                table.change { deleteItem(this, record.id) }
+                deleting = null
+            },
+            onClose = { deleting = null },
+        )
+    }
+}
+```
+
+- `table.state` is what is seen of the records on the screen. Call your function that changes the records inside `table.change`; this is how the screen is refreshed. `table.core.picked()` gives the chosen ones.
+- Give the texts of an option column in Rust with `PhoneTable::options`; the filter uses them too.
+- `actions` puts buttons next to a record; more than two are in the menu of one button. `onOpen` turns the title of a record into a button. `tools` puts a button such as “Add” above the list.
+- `draw` lets you draw a value with another part, such as a badge; a value for which you return `null` is seen as text.
+- If the records come from a server page by page, give the open page and the number of all of them in Rust with `fill_page` instead of `fill`. Each time `table.state.asked` changes, ask for the new page with `Table::query`, and give `busy` while waiting.
+- Turn the column settings into text with `table.core.layout()` and store it; give it back with `setLayout` when the app opens.
+
+## Tree and path bar
+
+Build the rows of the tree in Rust as on the [data page](data.md#tree-and-path-bar). Give a branch whose content comes later with `TreeItem::later`, and write a function that fills it:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::data::{Tree, TreeItem};
+use turevia_mobile::PhoneTree;
+
+#[uniffi::export]
+pub fn file_tree(_language: &Language) -> Arc<PhoneTree> {
+    let year = TreeItem::branch("2026", "2026", [TreeItem::leaf("bill", "bill.pdf")]);
+    let items = vec![year, TreeItem::later("2025", "2025")];
+    Arc::new(PhoneTree::new(Tree::default(), items))
+}
+
+#[uniffi::export]
+pub fn fill_folder(tree: &PhoneTree, id: &str, files: Vec<String>) {
+    tree.with(|_, items| {
+        let files = files.into_iter().map(|name| TreeItem::leaf(name.as_str(), name.as_str()));
+        if let Some(folder) = items.iter_mut().find(|item| item.id == id) {
+            *folder = TreeItem::branch(id, folder.label.as_str(), files);
+        }
+    });
+}
+```
+
+On the screen `TureviaTreeView` shows the tree and `TureviaPath` the place of the chosen row:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import io.github.atifdag.turevia.TureviaCard
+import io.github.atifdag.turevia.TureviaPath
+import io.github.atifdag.turevia.TureviaTreeView
+import io.github.atifdag.turevia.rememberTureviaTree
+import kotlinx.coroutines.launch
+
+@Composable
+fun Files(texts: ShopTexts, load: suspend (String) -> List<String>) {
+    val tree = rememberTureviaTree(::fileTree)
+    val scope = rememberCoroutineScope()
+    TureviaCard {
+        TureviaPath(tree)
+        TureviaTreeView(texts.items, tree) { folder ->
+            scope.launch {
+                val files = load(folder)
+                tree.change { fillFolder(this, folder, files) }
+            }
+        }
+    }
+}
+```
+
+- Pressing a row chooses it, and pressing the arrow of a branch opens and closes it. The chosen row is known by its `chosen` value in `lines`.
+- When a branch whose content is not loaded yet is opened, its short name comes with `onLoad` and a waiting icon turns below it. Give the content inside `tree.change`.
+- For icons other than the folder and the file, give `icon`.
+- When the path does not fit, the steps in the middle go into a menu; the first and the last step are always seen.
+- If the texts of the rows change with the language, give the rows again with `PhoneTree::fill` when the language of the screen changes; the open branches and the choice are kept.
+
+## Sheet
+
+On a phone every row is seen with its cells one below the other, and the cells are edited one by one. Give the columns and the records in Rust as on the [data page](data.md#sheet); in the Rust part write one function that builds the sheet and one that saves the changes:
+
+```rust,ignore
+// src/lib.rs
+use std::sync::Arc;
+
+use turevia::data::{Cell, Row, Sheet, SheetColumn, SheetKind};
+use turevia::locale::Currency;
+use turevia::validation::{MoneyRule, TextRule};
+use turevia_mobile::PhoneSheet;
+
+#[uniffi::export]
+pub fn stock_sheet(language: &Language) -> Arc<PhoneSheet> {
+    let price = MoneyRule::new(Currency::LIRA).min(0);
+    let columns = [
+        SheetColumn::new("name", SheetKind::Text(TextRule::new())).required(),
+        SheetColumn::new("price", SheetKind::Money(price)),
+    ];
+    let rows = [Row::new("tea", [Cell::from("Çay"), Cell::from(4_550)])];
+    let sheet = Sheet::new(columns, rows).growing();
+    let heading = |column: &str, locale: &_| {
+        let texts = ShopTexts::of(locale);
+        if column == "price" { texts.price } else { texts.basket }
+    };
+    Arc::new(PhoneSheet::new(sheet, language.locale(), heading))
+}
+
+#[uniffi::export]
+pub fn keep_stock(sheet: &PhoneSheet) {
+    sheet.with(|sheet| {
+        let changes = sheet.changes();
+        println!("{} satır", changes.count());
+        sheet.set_rows([Row::new("tea", [Cell::from("Çay"), Cell::from(5_000)])]);
+    });
+}
+```
+
+The buttons for adding, undoing, discarding and saving are ready on the screen:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.TureviaSheetView
+import io.github.atifdag.turevia.rememberTureviaSheet
+
+@Composable
+fun Stock(texts: ShopTexts) {
+    val sheet = rememberTureviaSheet(::stockSheet)
+    TureviaSheetView(texts.items, sheet) {
+        sheet.change { keepStock(this) }
+    }
+}
+```
+
+- Pressing a value opens the box of that cell at the bottom. An on and off cell changes in place.
+- A changed cell stands on a coloured ground with its previous value below it. A removed row stays struck through until saving and can be brought back.
+- The save button calls your `onSave` only when all cells are right; if there is an error, the box of that cell opens.
+- `Sheet::changes` gives the added, changed and removed rows together. After saving, renew the records with `Sheet::set_rows`; give `busy` while saving.
+- The texts of a choice column are in `SheetKind::Choice`. Before leaving the screen, ask `sheet.state.changed` whether there are unsaved changes.
+
+## Exporting
+
+`TureviaExport` is the button that opens the Excel and PDF options. Put it in the `tools` part of the list or of the sheet:
+
+```kotlin
+package com.example.shop
+
+import androidx.compose.runtime.Composable
+import io.github.atifdag.turevia.TureviaExport
+import io.github.atifdag.turevia.TureviaTableView
+import io.github.atifdag.turevia.rememberTureviaTable
+
+@Composable
+fun Report(texts: ShopTexts) {
+    val table = rememberTureviaTable(::basketTable)
+    TureviaTableView(
+        texts.basket,
+        table,
+        tools = { TureviaExport { table.core.report(texts.basket) } },
+    )
+}
+```
+
+- The chosen records go into the report, or all that pass the filters if nothing is chosen. For a sheet use `sheet.core.report`. What goes into the report is on the [data page](data.md#exporting).
+- The user chooses the place of the Excel file in the file window of the phone. The result is seen in the [notices](#feedback) of the app.
+- For a PDF the print window of the phone opens; the user chooses “Save as PDF” there.
+- If the records come from the server page by page, get all of them in Rust, give them with `Report::new` and return them with `PhoneReport::new`. For this turn on the `export` feature of the `turevia` dependency.
+
 ## Layout
 
 | Component | Purpose |

@@ -184,7 +184,7 @@ pub struct PhoneChart {
 
 /// Sıra numaraları küçüktür; yine de sığmayan sayı en büyüğe iner.
 /// The place numbers are small; even so a number that does not fit goes down to the greatest.
-fn number(at: usize) -> i32 {
+pub(crate) fn number(at: usize) -> i32 {
     at.try_into().unwrap_or(i32::MAX)
 }
 

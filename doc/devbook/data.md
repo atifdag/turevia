@@ -160,3 +160,4 @@ let chart = Chart::new(ChartKind::Columns, ColumnKind::Money(Currency::LIRA), ["
 - Kâğıt A4'tür; sütunlar dik sayfaya sığmazsa sayfa yan döner, sığmayan yazı alt satıra iner. Başlık satırı her sayfada yinelenir, altta sayfa numarası durur.
 - Web'de ve masaüstünde PDF, tarayıcının yazdırma penceresinden saklanır. Sayfayı `Report::paper` bir kez kurar; hiçbir ortam kendi yazdırma düzenini yazmaz.
 - Masaüstünde Excel dosyası İndirilenler klasörüne yazılır ve var olan dosyayı ezmez. Yazdırma sayfası yalnız kullanıcının okuyabildiği geçici bir dosyadır, bir dakika sonra silinir.
+- Telefonda Excel dosyasının yerini kullanıcı telefonun dosya penceresinde seçer; PDF telefonun yazdırma penceresinden saklanır.

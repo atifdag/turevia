@@ -253,7 +253,7 @@ internal fun SearchBox(
 )
 
 @Composable
-private fun Option(modifier: Modifier, content: @Composable RowScope.() -> Unit) = Row(
+internal fun Option(modifier: Modifier, content: @Composable RowScope.() -> Unit) = Row(
     modifier.fillMaxWidth().heightIn(min = TureviaSize.touch).padding(horizontal = TureviaSize.gap * 2),
     Arrangement.spacedBy(TureviaSize.gap),
     Alignment.CenterVertically,

@@ -1,9 +1,8 @@
 use leptos::prelude::*;
 use turevia_data::{Column, ColumnKind, Filter, Table};
-use turevia_form::{Field, Form};
+use turevia_form::Form;
 use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon};
-use turevia_validation::{DateRule, MoneyRule, NumberRule};
 
 use crate::choice::Options;
 use crate::{
@@ -191,43 +190,11 @@ fn FilterTag(
 #[component]
 fn Limits(table: RwSignal<Table>, column: Column, filter: Option<Filter>) -> impl IntoView {
     let days = column.kind() == ColumnKind::Date;
-    let field = |name| match column.kind() {
-        ColumnKind::Money(currency) => Field::money(name, MoneyRule::new(currency).min(i64::MIN)),
-        ColumnKind::Number(decimals) => {
-            Field::number(name, NumberRule::new(decimals).min(i64::MIN))
-        }
-        _ => Field::date(name, DateRule::new()),
-    };
-    let mut form = Form::new(
-        use_locale().get_untracked(),
-        [field("first"), field("last")],
-    );
-    match filter {
-        Some(Filter::Between(first, last)) => {
-            for (name, value) in [("first", first), ("last", last)] {
-                if let Some(value) = value {
-                    form.set(name, value);
-                }
-            }
-        }
-        Some(Filter::Days(first, last)) => {
-            for (name, value) in [("first", first), ("last", last)] {
-                if let Some(value) = value {
-                    form.set(name, value);
-                }
-            }
-        }
-        _ => {}
-    }
+    let locale = use_locale().get_untracked();
+    let form = filter.and_then(|filter| filter.form(column.kind(), locale));
+    let form = form.unwrap_or_else(|| Form::new(locale, []));
     let form = RwSignal::new(form);
-    let written = Memo::new(move |_| {
-        let values = form.with(Form::values);
-        if days {
-            Filter::Days(values.date("first"), values.date("last"))
-        } else {
-            Filter::Between(values.number("first"), values.number("last"))
-        }
-    });
+    let written = Memo::new(move |_| form.with(|form| Filter::written(column.kind(), form)));
     Effect::new(move |_| {
         let filter = written.get();
         table.update(|table| table.set_filter(column.id(), filter));

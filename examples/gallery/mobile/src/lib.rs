@@ -5,10 +5,14 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use gallery_common::{
-    GalleryTexts, LANGUAGES, PEOPLE, STEPS, explain, field_help, field_label, field_options, looks,
+    GalleryTexts, LANGUAGES, PEOPLE, STEPS, customer_heading, customer_options, customer_row,
+    documents, explain, field_help, field_label, field_options, kept_prices, looks, price_heading,
     summary, themes,
 };
-use turevia_mobile::{Language, PhoneChange, PhoneChart, PhoneForm, texts};
+use turevia_data::Tree;
+use turevia_mobile::{
+    Language, PhoneChange, PhoneChart, PhoneForm, PhoneSheet, PhoneTable, PhoneTree, texts,
+};
 
 uniffi::setup_scaffolding!();
 
@@ -138,15 +142,27 @@ pub fn sample_fields(step: i32, language: &Language) -> Vec<SampleField> {
     let step = usize::try_from(step).ok().and_then(|step| STEPS.get(step));
     let names = step.into_iter().flat_map(|names| names.iter());
     let fields = names.map(|name| {
-        let options = field_options(name, &locale).into_iter();
-        SampleField {
-            name: (*name).to_owned(),
-            label: field_label(name, &locale).to_owned(),
-            help: field_help(name, &locale).map(str::to_owned),
-            options: options.map(|(id, name)| Choice { id, name }).collect(),
-        }
+        let (label, help) = (field_label(name, &locale), field_help(name, &locale));
+        sample_field(name, label, help, field_options(name, &locale))
     });
     fields.collect()
+}
+
+fn sample_field(
+    name: &str,
+    label: &str,
+    help: Option<&str>,
+    options: Vec<(String, String)>,
+) -> SampleField {
+    SampleField {
+        name: name.to_owned(),
+        label: label.to_owned(),
+        help: help.map(str::to_owned),
+        options: options
+            .into_iter()
+            .map(|(id, name)| Choice { id, name })
+            .collect(),
+    }
 }
 
 /// Örnek formdaki değerlerin özeti.
@@ -216,6 +232,108 @@ pub fn sample_summaries(language: &Language) -> Vec<SummaryCard> {
         trend,
     });
     cards.collect()
+}
+
+/// Uydurma müşterilerin listesi.
+/// The list of the made-up customers.
+#[must_use]
+#[uniffi::export]
+pub fn customer_table(language: &Language) -> Arc<PhoneTable> {
+    let locale = language.locale();
+    let table = PhoneTable::new(gallery_common::customer_table(), locale, customer_heading)
+        .options(customer_options);
+    table.fill(gallery_common::customers(&locale));
+    Arc::new(table)
+}
+
+/// Müşterinin eklendiği veya düzenlendiği form; kısa adı verilmeyen yeni müşteridir.
+/// The form where a customer is added or edited; the one without a short name is a new customer.
+#[must_use]
+#[uniffi::export]
+pub fn customer_form(
+    language: &Language,
+    table: &PhoneTable,
+    id: Option<String>,
+) -> Arc<PhoneForm> {
+    let form = table.with(|_, rows| {
+        let row = rows.iter().find(|row| Some(&row.id) == id.as_ref());
+        gallery_common::customer_form(language.locale(), row)
+    });
+    Arc::new(PhoneForm::new(form))
+}
+
+/// Müşteri formunun alanları.
+/// The fields of the customer form.
+#[must_use]
+#[uniffi::export]
+pub fn customer_fields(language: &Language) -> Vec<SampleField> {
+    let locale = language.locale();
+    let fields = ["name", "city", "orders", "total", "joined", "active"].map(|name| {
+        let label = match name {
+            "active" => GalleryTexts::of(&locale).active,
+            _ => customer_heading(name, &locale),
+        };
+        sample_field(name, label, None, customer_options(name, &locale))
+    });
+    fields.into()
+}
+
+/// Formdaki müşteriyi listeye yazar; yeni müşteri başa eklenir.
+/// Writes the customer in the form into the list; a new customer is added at the start.
+#[uniffi::export]
+pub fn save_customer(table: &PhoneTable, form: &PhoneForm, id: Option<String>) {
+    let (values, locale) = form.with(|form| (form.values(), *form.locale()));
+    table.with(|_, rows| {
+        let place = rows.iter().position(|row| Some(&row.id) == id.as_ref());
+        let id = id.unwrap_or_else(|| format!("new-{}", rows.len()));
+        let row = customer_row(id, &values, &locale);
+        match place {
+            Some(place) => rows[place] = row,
+            None => rows.insert(0, row),
+        }
+    });
+}
+
+/// Müşteriyi listeden siler.
+/// Deletes the customer from the list.
+#[uniffi::export]
+pub fn delete_customer(table: &PhoneTable, id: &str) {
+    table.with(|_, rows| rows.retain(|row| row.id != id));
+}
+
+/// Üç ürünün düzenlenen fiyat listesi.
+/// The editable price list of three products.
+#[must_use]
+#[uniffi::export]
+pub fn price_sheet(language: &Language) -> Arc<PhoneSheet> {
+    let locale = language.locale();
+    let sheet = gallery_common::price_sheet(&locale);
+    Arc::new(PhoneSheet::new(sheet, locale, price_heading))
+}
+
+/// Değişiklikleri kaydeder; sunucunun yanıtı taklittir.
+/// Saves the changes; the answer of the server is imitated.
+#[uniffi::export]
+pub fn keep_prices(sheet: &PhoneSheet) {
+    sheet.with(|sheet| sheet.set_rows(kept_prices(sheet)));
+}
+
+/// Uydurma belgelerin ağacı; yedekler daha yüklenmemiştir.
+/// The tree of the made-up documents; the backups are not loaded yet.
+#[must_use]
+#[uniffi::export]
+pub fn document_tree(language: &Language) -> Arc<PhoneTree> {
+    let items = documents(&language.locale(), false);
+    let mut tree = Tree::default();
+    tree.choose("file-1042", &items);
+    Arc::new(PhoneTree::new(tree, items))
+}
+
+/// Belgeleri verilen dilde yeniden yazar; `loaded`, yedeklerin geldiğini söyler.
+/// Writes the documents again in the given language; `loaded` tells that the backups have come.
+#[uniffi::export]
+pub fn fill_documents(tree: &PhoneTree, language: &Language, loaded: bool) {
+    tree.fill(documents(&language.locale(), loaded));
 }
 
 fn choice(id: &str, name: &str) -> Choice {

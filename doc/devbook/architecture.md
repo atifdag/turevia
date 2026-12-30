@@ -35,7 +35,7 @@ Seçme, sıralama, taşıma, grafiği yerleştirme ve bir tuşun ne yapacağı g
 | `turevia-validation` | Yazılanı okur, düzeltir ve denetler; hatayı kodla bildirir | locale | crates.io |
 | `turevia-messages` | Hata kodunu cümleye çevirir; “Kaydet”, “Bugün” gibi ortak sözleri üç dilde verir | locale, validation | crates.io |
 | `turevia-form` | Alanların değerini, görünen hatayı, gönderme durumunu ve adımları tutar | locale, validation | crates.io |
-| `turevia-data` | Süzer, sıralar, seçer, sayfalar; ağacı, hesap tablosunu ve grafiği hesaplar | locale, validation | crates.io |
+| `turevia-data` | Süzer, sıralar, seçer, sayfalar; ağacı, hesap tablosunu ve grafiği hesaplar | form, locale, validation | crates.io |
 | `turevia-export` | Kayıtları Excel dosyasına ve yazdırılacak sayfaya yazar | locale, data, messages | crates.io |
 | `turevia-shell` | Bildirimlerin sırasını, gezinmeyi, panelleri, komut paletini ve kısayolları yönetir | locale | crates.io |
 | `turevia-screens` | Takvim, iş panosu, yazışma, e-posta, not ve zaman çizelgesinin davranışını tutar | locale | crates.io |

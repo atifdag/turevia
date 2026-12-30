@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 gallery-common = { path = "../common" }
+turevia-data.workspace = true
 turevia-mobile.workspace = true
 uniffi = { workspace = true, features = ["macro-scaffolding"] }
 

@@ -91,6 +91,9 @@ private fun Gallery() {
             SampleForm(texts)
             Feedback(texts)
             Charts()
+            Customers(texts)
+            Prices(texts)
+            Documents(texts)
             People(texts)
             Spacer(Modifier.navigationBarsPadding())
         }
