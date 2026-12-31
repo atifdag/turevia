@@ -9,7 +9,7 @@
 ```toml
 [dependencies]
 leptos = { version = "0.8", features = ["csr"] }
-turevia = { version = "0.2", features = ["fonts", "web"] }
+turevia = { version = "0.1", features = ["fonts", "web"] }
 ```
 
 <div dir="rtl">

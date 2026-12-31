@@ -31,7 +31,7 @@ Telefon numarasını okumak ve hatayı Türkçe anlatmak:
 
 ```toml
 [dependencies]
-turevia = { version = "0.2", features = ["messages"] }
+turevia = { version = "0.1", features = ["messages"] }
 ```
 
 ```rust

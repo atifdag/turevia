@@ -201,7 +201,7 @@ internal fun Splash(texts: GalleryTexts, enter: () -> Unit) {
         texts.title,
         logo = { Logo(72.dp) },
         error = if (failed) texts.splashFailed else null,
-        note = "0.2.0",
+        note = "0.1.0",
         onRetry = enter,
     )
 }

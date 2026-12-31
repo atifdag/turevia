@@ -2,10 +2,50 @@
 
 Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananın ne yapması gerektiğini anlatır. En yeni sürüm üsttedir.
 
-## 0.2.0
+## 0.1.0
+
+İlk sürüm: web, Windows, macOS, Linux, Android ve iPhone için aynı kurallarla çalışan arayüz parçaları. Türkçe, İngilizce ve Arapça hazır gelir. Başlangıç için [kullanım kitabına](doc/userbook/tr/index.md), sistem koşulları için [platformlar belgesine](doc/devbook/platforms.md) bakın.
 
 ### Eklenenler
 
+- `turevia-locale`: Türkçe, İngilizce ve Arapçanın yönü, sayı, para, tarih ve saat yazımı; takvim hesabı; I, ı, İ ve i harflerini ayırmayan arama; dilin alfabesine göre sıralama. Uygulama kendi dilini ekleyebilir.
+- `turevia-validation`: metin, e-posta, telefon, T.C. kimlik numarası, sayı, para, tarih, saat ve renk kuralları; seçim sayısı, dosya boyutu ve türü denetimi. Alana girince, yazarken ve alandan çıkınca yazıyı düzenler, imlecin yerini korur; sayı ve tarihi Türkçe, İngilizce, Arapça veya uygulamanın verdiği yazımla okur.
+- `turevia-messages`: Türkçe, İngilizce ve Arapça hazır hata cümleleri ve “Kaydet”, “Vazgeç”, “Bugün” gibi ortak sözler, ay ve gün adları. Yazılar her dil için bir Fluent (`.ftl`) dosyasındadır; uygulama onları değiştirebilir, kendi yazılarını ve yeni dil ekleyebilir. Sayıya göre değişen cümleler desteklenir.
+- `turevia-form`: metinden dosyaya 18 türde alanın değeri ve hatası; ne zaman hata görüneceği, gönderme, sunucudan dönen hata, adımlar ve kaydedilmemiş değişiklik. Açılan liste, takvim ve sürgünün klavye davranışı. Ekran kütüphanesi bilmez.
+- `turevia-data`: tablonun aranması, süzülmesi, birden çok sütuna göre sıralanması, sayfaları, satır seçimi ve sütun ayarları; sunucudan sayfa sayfa gelen kayıtlar için sorgu; altı grafik türünün ölçüleri, değişim yüzdesi ve eğilim çizgisi; ağaç, konum yolu, pano ve yerinde düzenlenen hesap tablosu.
+- `turevia-export`: tablonun ve hesap tablosunun gerçek değerlerle Excel dosyasına yazılması; yazdırılacak rapor ve onun web ile masaüstünde ortak sayfası.
+- `turevia-shell`: gezinme menüsü, menüler, komut paleti, kısayollar ve paneller; bildirimlerin sırası.
+- `turevia-screens`: iş panosu, takvim, akış, onay akışı, sohbet, e-posta, not, kayan kartlar, kod düzenleyicisi, konsol ve günlüğün davranışı.
+- `turevia-theme`: açık ve koyu hâlleriyle Turevia, Bahar, Yaz, Güz ve Kış temaları, ölçüler ve 61 simge, grafik serilerinin renkleri. Uygulamanın temasının okunurluğunu denetler; CSS, Kotlin ve Swift karşılıklarını üretir.
+- `turevia-fonts`: temaların yazı tipleri, TTF ve WOFF2: Turevia Sans ve Turevia Serif. İkisinde de Latin ve Arapça harfler, eşit genişlikte rakamlar ve ₺ vardır; `cargo xtask fonts` onları açık lisanslı kaynaklardan üretir.
+- `turevia-web`: Leptos ile düğme, simgeli düğme, yan yana seçim düğmesi, ipucu, kart, cam çubuk, ayırma çizgisi, kaydırma alanı ve simge; etiketi içinde duran kutularıyla ve sütunlu yerleşimiyle form, bütün alan türlerinin kutuları, aranan liste, takvim, saat listesi, aranan ve sıralanan iki liste arasında taşıma, dosya seçme, adımlar ve bilgi listesi; bildirim, uyarı şeridi, pencere, onay penceresi, ilerleme çizgisi, yükleniyor yazısı, taslak, rozetler ve boş liste açıklaması; tablo, filtre çubuğu, grafikler, özet kartı, ağaç, konum yolu, özet panosu, hesap tablosu, dışa aktarma menüsü ve pencere açan düğme; gezinme menülü uygulama çerçevesi, komut paleti, menüler, üst çubuk için hazır dil ve tema menüsü, sekmeler, paneller ve ayarlar; giriş, kayıt, parola yenileme, açılış, hakkında ve tanıtım ekranları; iş panosu, takvim, akış, sohbet, e-posta, notlar, kayan kartlar, kişi kartı ve etiketler. Telefon genişliğinde tablo liste olur, dokunma alanları büyür. Aynı kaynak sunucuda ve tarayıcıda çizilir.
+- Web tanıtım sayfasının arkasında sessiz video dönebilir. Köşedeki düğme onu kapatır; az hareket isteyen kullanıcıya video inmez, ilk karesi görünür.
+- Web iş panosunda kartlar sorumluların resimleriyle ve aramayla süzülür; kartta numara, öncelik, biten adım ve yorum sayısı görünür. Akışta kişi, ilgili kayıt, değişen değerler ve yorum yer alır; eski kayıtlar düğmeyle gelir.
+- Web'de belgenin geçeceği onay, imza, inceleme ve bilgilendirme noktaları çizim üstünde düzenlenir: `FlowEditor`. Kuralları `turevia-screens` paketindeki `Flow` taşır; süren akışta geçilen noktalar kilitlidir.
+- Yaz, Güz ve Kış temalarının web zemininde küçük mevsim çizimleri durur; `Theme::motifs` ile değiştirilir veya kaldırılır. Bahar'da menüsü olmayan sayfaların zeminini pembe çiçekli bir fotoğraf kaplar; uygulama `output::picture` ile istediği temaya kendi fotoğrafını verebilir.
+- Web'deki beş temaya ayrı üst çubuk ve menü çizimleri eklendi; menüdeki çizim `Theme::scene`, çubuğun renkleri ve çizimi `Theme::bar` ile değiştirilir. Komut araması geniş ekranda kısayoluyla görünür. Ana sekmeler tema rengini taşır, alt sekmeler içerikle birleşir.
+- Müşteriler ekranına müşteri grupları, adresler ve iletişim kişileri sekmeleri eklendi. Tablo araçları ve sabit Ayarlar satırı düzenlendi.
+- `turevia-desktop`: Iced ile aynı parçalar; Tab ile gezinme, ekran okuyucu bağı, yazı boyutu ve hareket ayarları, Windows 11 ve macOS'te cam zemin. Formun bütün kutuları, aranan ve çoklu seçim listeleri, takvim, saat listesi, renk penceresi, iki liste arasında taşıma, dosya bırakma alanı, adımlar ve bilgi listesi; bildirimler, uyarı şeridi, pencere, onay penceresi, ilerleme çizgisi, bekleme parçaları, rozetler ve boş liste açıklaması; altı türde grafik ve özet kartı; menü, ağaç ve konum yolu; tablo, filtre çubuğu ve silme penceresi; özet panosu; hesap tablosu ve dışa aktarma menüsü; kendi pencere başlığını çizen, gezinme menülü uygulama çerçevesi, komut paleti, ikili düğme, sağ tık menüsü, dil ve görünüm menüleri, sekmeler, açılıp kapanan bölüm, paneller ve kısayollar; giriş, açılış, ayarlar ve hakkında ekranları; hepsi klavyeyle, ekran okuyucuyla ve sağdan sola dilde çalışır.
+- Masaüstünde hazır ekranlar: iş panosu, takvim, akış, onay akışı, sohbet, e-posta, notlar, kişiler ve kayan kartlar. Yalnız masaüstünde ayrıca satır numaralı ve renkli kod düzenleyicisi, konsol ve günlük listesi bulunur.
+- Android ve iPhone'da hazır ekranlar: iş panosu, takvim, akış, onay akışı, sohbet, e-posta, notlar, kişiler ve kayan kartlar. Pano kartı basılı tutularak sürüklenir; geniş ekranda liste ile açılan yan yana durur.
+- Web örnek uygulamasına aramalı yardım, bize yazın formu ve satır satır girilen satış teklifi eklendi.
+- Bildirimlerin yeri, dolu, çerçeveli veya yumuşak görünüşü ve kapatma düğmesi dört platformda seçilir.
+- Kayan kartlar istenirse genişliğe sığdığı kadar yan yana durur ve kendiliğinden geçer; bir düğme durdurur. Web renk seçicisi hazır renkleri de gösterir.
+- Android: Jetpack Compose ile aynı parçalar. Formun bütün kutuları, aranan listeler, iki liste arasında taşıma, sistemin takvimi, saati ve dosya penceresi, renk penceresi, adımlar ve bilgi listesi; bildirimler, uyarı şeridi, pencere, onay penceresi, ilerleme çizgisi, bekleme parçaları, rozetler ve boş liste açıklaması; altı türde grafik ve özet kartı; aranan, süzülen, sıralanan ve sayfalara bölünen kayıt listesi, ağaç ve konum yolu, hücre hücre düzenlenen hesap tablosu, Excel ve PDF'e dışa aktarma; gezinme menüsü veya alt çubuğuyla uygulama çerçevesi, menüler, ikili düğme, basılı tutunca açılan menü, sekmeler, açılıp kapanan bölüm, giriş, açılış, ayarlar ve hakkında ekranları; yazılanlar ve bildirimler ekran döndürülünce kalır. Kurallar, hazır sözler ve uygulamanın çeviri dosyaları `turevia-mobile` köprüsüyle Rust'tan gelir; `tools/phone` Kotlin kodunu, temaları ve kitaplığı tek komutla hazırlar.
+- iPhone: SwiftUI ile aynı parçalar. Formun bütün kutuları, aranan listeler, sistemin takvimi, saati, renk ve dosya penceresi, adımlar ve bilgi listesi; bildirimler, uyarı şeridi, pencere, onay penceresi, ilerleme çizgisi, bekleme parçaları, rozetler ve boş liste açıklaması; altı türde grafik ve özet kartı; aranan, süzülen, sıralanan ve sayfalara bölünen kayıt listesi, ağaç ve konum yolu, hücre hücre düzenlenen hesap tablosu, Excel ve PDF'e dışa aktarma; gezinme menüsü veya alt çubuğuyla uygulama çerçevesi, menüler, ikili düğme, basılı tutunca açılan menü, sekmeler, açılıp kapanan bölüm, giriş, açılış, ayarlar ve hakkında ekranları. Kuralları ve sözleri Android'le aynı köprüden alır.
+- Arayüz, uygulama dil vermezse işletim sisteminin veya tarayıcının dilinde açılır; o dil hazır değilse İngilizce kullanılır.
+- `examples/gallery`: örnek uygulamanın web, masaüstü, Android ve iPhone sürümleri. Web sürümünde profil sayfası ile müşteri, aday, fırsat, görüşme ve kampanya ekranları, belge ekleyip onay akışı başlatma ve süren akışlar da bulunur.
+- `turevia`: her paketi kendi adındaki özellikle açan giriş paketi.
+- `cargo xtask demo web|desktop|android|ios`: örnek uygulamayı tek komutla derleyip çalıştırır.
+- `gpu` özelliği: masaüstünde ekranı ekran kartı çizer; program yalnız hedef sistemin sürücülerini taşır (Windows'ta Vulkan ve DirectX 12, macOS'te Metal, Linux'ta Vulkan ve OpenGL). Kart kullanılamazsa işlemci çizer.
+- `cargo xtask build web`: örnek uygulamanın sunucu istemeyen, yayımlanacak web sayfasını derler.
+- `cargo xtask build desktop`: dağıtılacak masaüstü programını bulunulan sistem için derler.
+- `cargo xtask book`: üç dildeki kullanım kitabını mdBook ile derler; içindekiler, arama ve sağdan sola Arapça ile tarayıcıda açar.
+- `cargo xtask shots web|android`: örnek uygulamanın görüntülerini alır; web'de beş genişlikte, Android'de verilen adımları yaparak.
+- `cargo xtask tools`: Windows, Ubuntu ve macOS'ta hangi bölümün çalışılabileceğini ve eksik araçları gösterir.
+- `tools/browser`: örnek uygulamayı Playwright ile Chrome, Firefox ve WebKit'te baştan sona sınar.
+- `cargo xtask check`: biçim, uyarı, test, kitap, özellik, lisans ve belge kurallarının denetimi.
+- Üç dilde kullanım kitabının dil, görünüm, doğrulama, form, veri, uygulama çerçevesi, hazır ekranlar, web, masaüstü, Android ve iPhone sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
 - `Theme::glass_cover`: masaüstünde camın örtücülüğünü temanın kendi renklerinden bulur. Uygulamanın yazdığı tema da kendi değerini alır.
 - `Ui::on_glass`: doğrudan camın üstünde duran yazılar için görünüm; ikincil yazı orada ana yazının rengini alır.
 - Çerçevenin bölgelerine değişmeyen kimlik verildi: `Region` ile `title-bar`, `navigation`, `workspace`, `details`, `bottom`, `status-bar`. Ekran okuyucuya, web'de `data-region` özelliğine ve komut aramasına aynı kimlik gider.
@@ -78,51 +118,6 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Web'de giriş, kayıt ve parola yenileme ekranlarında hata yazısının alttaki kutunun altında kalması düzeltildi. Alanların altındaki açıklama ve hata yazıları alana yaklaştırıldı.
 - Web'de ve masaüstünde giriş düğmeleri metin kutularıyla aynı yüksekliğe getirildi. Masaüstünde düğmelerin yazı ve simgeleri dikeyde ortalandı.
 
-## 0.1.0
-
-İlk sürüm: web, Windows, macOS, Linux, Android ve iPhone için aynı kurallarla çalışan arayüz parçaları. Türkçe, İngilizce ve Arapça hazır gelir. Başlangıç için [kullanım kitabına](doc/userbook/tr/index.md), sistem koşulları için [platformlar belgesine](doc/devbook/platforms.md) bakın.
-
-### Eklenenler
-
-- `turevia-locale`: Türkçe, İngilizce ve Arapçanın yönü, sayı, para, tarih ve saat yazımı; takvim hesabı; I, ı, İ ve i harflerini ayırmayan arama; dilin alfabesine göre sıralama. Uygulama kendi dilini ekleyebilir.
-- `turevia-validation`: metin, e-posta, telefon, T.C. kimlik numarası, sayı, para, tarih, saat ve renk kuralları; seçim sayısı, dosya boyutu ve türü denetimi. Alana girince, yazarken ve alandan çıkınca yazıyı düzenler, imlecin yerini korur; sayı ve tarihi Türkçe, İngilizce, Arapça veya uygulamanın verdiği yazımla okur.
-- `turevia-messages`: Türkçe, İngilizce ve Arapça hazır hata cümleleri ve “Kaydet”, “Vazgeç”, “Bugün” gibi ortak sözler, ay ve gün adları. Yazılar her dil için bir Fluent (`.ftl`) dosyasındadır; uygulama onları değiştirebilir, kendi yazılarını ve yeni dil ekleyebilir. Sayıya göre değişen cümleler desteklenir.
-- `turevia-form`: metinden dosyaya 18 türde alanın değeri ve hatası; ne zaman hata görüneceği, gönderme, sunucudan dönen hata, adımlar ve kaydedilmemiş değişiklik. Açılan liste, takvim ve sürgünün klavye davranışı. Ekran kütüphanesi bilmez.
-- `turevia-data`: tablonun aranması, süzülmesi, birden çok sütuna göre sıralanması, sayfaları, satır seçimi ve sütun ayarları; sunucudan sayfa sayfa gelen kayıtlar için sorgu; altı grafik türünün ölçüleri, değişim yüzdesi ve eğilim çizgisi; ağaç, konum yolu, pano ve yerinde düzenlenen hesap tablosu.
-- `turevia-export`: tablonun ve hesap tablosunun gerçek değerlerle Excel dosyasına yazılması; yazdırılacak rapor ve onun web ile masaüstünde ortak sayfası.
-- `turevia-shell`: gezinme menüsü, menüler, komut paleti, kısayollar ve paneller; bildirimlerin sırası.
-- `turevia-screens`: iş panosu, takvim, akış, onay akışı, sohbet, e-posta, not, kayan kartlar, kod düzenleyicisi, konsol ve günlüğün davranışı.
-- `turevia-theme`: açık ve koyu hâlleriyle Turevia, Bahar, Yaz, Güz ve Kış temaları, ölçüler ve 61 simge, grafik serilerinin renkleri. Uygulamanın temasının okunurluğunu denetler; CSS, Kotlin ve Swift karşılıklarını üretir.
-- `turevia-fonts`: temaların yazı tipleri, TTF ve WOFF2: Turevia Sans ve Turevia Serif. İkisinde de Latin ve Arapça harfler, eşit genişlikte rakamlar ve ₺ vardır; `cargo xtask fonts` onları açık lisanslı kaynaklardan üretir.
-- `turevia-web`: Leptos ile düğme, simgeli düğme, yan yana seçim düğmesi, ipucu, kart, cam çubuk, ayırma çizgisi, kaydırma alanı ve simge; etiketi içinde duran kutularıyla ve sütunlu yerleşimiyle form, bütün alan türlerinin kutuları, aranan liste, takvim, saat listesi, aranan ve sıralanan iki liste arasında taşıma, dosya seçme, adımlar ve bilgi listesi; bildirim, uyarı şeridi, pencere, onay penceresi, ilerleme çizgisi, yükleniyor yazısı, taslak, rozetler ve boş liste açıklaması; tablo, filtre çubuğu, grafikler, özet kartı, ağaç, konum yolu, özet panosu, hesap tablosu, dışa aktarma menüsü ve pencere açan düğme; gezinme menülü uygulama çerçevesi, komut paleti, menüler, üst çubuk için hazır dil ve tema menüsü, sekmeler, paneller ve ayarlar; giriş, kayıt, parola yenileme, açılış, hakkında ve tanıtım ekranları; iş panosu, takvim, akış, sohbet, e-posta, notlar, kayan kartlar, kişi kartı ve etiketler. Telefon genişliğinde tablo liste olur, dokunma alanları büyür. Aynı kaynak sunucuda ve tarayıcıda çizilir.
-- Web tanıtım sayfasının arkasında sessiz video dönebilir. Köşedeki düğme onu kapatır; az hareket isteyen kullanıcıya video inmez, ilk karesi görünür.
-- Web iş panosunda kartlar sorumluların resimleriyle ve aramayla süzülür; kartta numara, öncelik, biten adım ve yorum sayısı görünür. Akışta kişi, ilgili kayıt, değişen değerler ve yorum yer alır; eski kayıtlar düğmeyle gelir.
-- Web'de belgenin geçeceği onay, imza, inceleme ve bilgilendirme noktaları çizim üstünde düzenlenir: `FlowEditor`. Kuralları `turevia-screens` paketindeki `Flow` taşır; süren akışta geçilen noktalar kilitlidir.
-- Yaz, Güz ve Kış temalarının web zemininde küçük mevsim çizimleri durur; `Theme::motifs` ile değiştirilir veya kaldırılır. Bahar'da menüsü olmayan sayfaların zeminini pembe çiçekli bir fotoğraf kaplar; uygulama `output::picture` ile istediği temaya kendi fotoğrafını verebilir.
-- Web'deki beş temaya ayrı üst çubuk ve menü çizimleri eklendi; menüdeki çizim `Theme::scene`, çubuğun renkleri ve çizimi `Theme::bar` ile değiştirilir. Komut araması geniş ekranda kısayoluyla görünür. Ana sekmeler tema rengini taşır, alt sekmeler içerikle birleşir.
-- Müşteriler ekranına müşteri grupları, adresler ve iletişim kişileri sekmeleri eklendi. Tablo araçları ve sabit Ayarlar satırı düzenlendi.
-- `turevia-desktop`: Iced ile aynı parçalar; Tab ile gezinme, ekran okuyucu bağı, yazı boyutu ve hareket ayarları, Windows 11 ve macOS'te cam zemin. Formun bütün kutuları, aranan ve çoklu seçim listeleri, takvim, saat listesi, renk penceresi, iki liste arasında taşıma, dosya bırakma alanı, adımlar ve bilgi listesi; bildirimler, uyarı şeridi, pencere, onay penceresi, ilerleme çizgisi, bekleme parçaları, rozetler ve boş liste açıklaması; altı türde grafik ve özet kartı; menü, ağaç ve konum yolu; tablo, filtre çubuğu ve silme penceresi; özet panosu; hesap tablosu ve dışa aktarma menüsü; kendi pencere başlığını çizen, gezinme menülü uygulama çerçevesi, komut paleti, ikili düğme, sağ tık menüsü, dil ve görünüm menüleri, sekmeler, açılıp kapanan bölüm, paneller ve kısayollar; giriş, açılış, ayarlar ve hakkında ekranları; hepsi klavyeyle, ekran okuyucuyla ve sağdan sola dilde çalışır.
-- Masaüstünde hazır ekranlar: iş panosu, takvim, akış, onay akışı, sohbet, e-posta, notlar, kişiler ve kayan kartlar. Yalnız masaüstünde ayrıca satır numaralı ve renkli kod düzenleyicisi, konsol ve günlük listesi bulunur.
-- Android ve iPhone'da hazır ekranlar: iş panosu, takvim, akış, onay akışı, sohbet, e-posta, notlar, kişiler ve kayan kartlar. Pano kartı basılı tutularak sürüklenir; geniş ekranda liste ile açılan yan yana durur.
-- Web örnek uygulamasına aramalı yardım, bize yazın formu ve satır satır girilen satış teklifi eklendi.
-- Bildirimlerin yeri, dolu, çerçeveli veya yumuşak görünüşü ve kapatma düğmesi dört platformda seçilir.
-- Kayan kartlar istenirse genişliğe sığdığı kadar yan yana durur ve kendiliğinden geçer; bir düğme durdurur. Web renk seçicisi hazır renkleri de gösterir.
-- Android: Jetpack Compose ile aynı parçalar. Formun bütün kutuları, aranan listeler, iki liste arasında taşıma, sistemin takvimi, saati ve dosya penceresi, renk penceresi, adımlar ve bilgi listesi; bildirimler, uyarı şeridi, pencere, onay penceresi, ilerleme çizgisi, bekleme parçaları, rozetler ve boş liste açıklaması; altı türde grafik ve özet kartı; aranan, süzülen, sıralanan ve sayfalara bölünen kayıt listesi, ağaç ve konum yolu, hücre hücre düzenlenen hesap tablosu, Excel ve PDF'e dışa aktarma; gezinme menüsü veya alt çubuğuyla uygulama çerçevesi, menüler, ikili düğme, basılı tutunca açılan menü, sekmeler, açılıp kapanan bölüm, giriş, açılış, ayarlar ve hakkında ekranları; yazılanlar ve bildirimler ekran döndürülünce kalır. Kurallar, hazır sözler ve uygulamanın çeviri dosyaları `turevia-mobile` köprüsüyle Rust'tan gelir; `tools/phone` Kotlin kodunu, temaları ve kitaplığı tek komutla hazırlar.
-- iPhone: SwiftUI ile aynı parçalar. Formun bütün kutuları, aranan listeler, sistemin takvimi, saati, renk ve dosya penceresi, adımlar ve bilgi listesi; bildirimler, uyarı şeridi, pencere, onay penceresi, ilerleme çizgisi, bekleme parçaları, rozetler ve boş liste açıklaması; altı türde grafik ve özet kartı; aranan, süzülen, sıralanan ve sayfalara bölünen kayıt listesi, ağaç ve konum yolu, hücre hücre düzenlenen hesap tablosu, Excel ve PDF'e dışa aktarma; gezinme menüsü veya alt çubuğuyla uygulama çerçevesi, menüler, ikili düğme, basılı tutunca açılan menü, sekmeler, açılıp kapanan bölüm, giriş, açılış, ayarlar ve hakkında ekranları. Kuralları ve sözleri Android'le aynı köprüden alır.
-- Arayüz, uygulama dil vermezse işletim sisteminin veya tarayıcının dilinde açılır; o dil hazır değilse İngilizce kullanılır.
-- `examples/gallery`: örnek uygulamanın web, masaüstü, Android ve iPhone sürümleri. Web sürümünde profil sayfası ile müşteri, aday, fırsat, görüşme ve kampanya ekranları, belge ekleyip onay akışı başlatma ve süren akışlar da bulunur.
-- `turevia`: her paketi kendi adındaki özellikle açan giriş paketi.
-- `cargo xtask demo web|desktop|android|ios`: örnek uygulamayı tek komutla derleyip çalıştırır.
-- `gpu` özelliği: masaüstünde ekranı ekran kartı çizer; program yalnız hedef sistemin sürücülerini taşır (Windows'ta Vulkan ve DirectX 12, macOS'te Metal, Linux'ta Vulkan ve OpenGL). Kart kullanılamazsa işlemci çizer.
-- `cargo xtask build web`: örnek uygulamanın sunucu istemeyen, yayımlanacak web sayfasını derler.
-- `cargo xtask build desktop`: dağıtılacak masaüstü programını bulunulan sistem için derler.
-- `cargo xtask book`: üç dildeki kullanım kitabını mdBook ile derler; içindekiler, arama ve sağdan sola Arapça ile tarayıcıda açar.
-- `cargo xtask shots web|android`: örnek uygulamanın görüntülerini alır; web'de beş genişlikte, Android'de verilen adımları yaparak.
-- `cargo xtask tools`: Windows, Ubuntu ve macOS'ta hangi bölümün çalışılabileceğini ve eksik araçları gösterir.
-- `tools/browser`: örnek uygulamayı Playwright ile Chrome, Firefox ve WebKit'te baştan sona sınar.
-- `cargo xtask check`: biçim, uyarı, test, kitap, özellik, lisans ve belge kurallarının denetimi.
-- Üç dilde kullanım kitabının dil, görünüm, doğrulama, form, veri, uygulama çerçevesi, hazır ekranlar, web, masaüstü, Android ve iPhone sayfaları. Yeni sayfanın örnekleri testlere kendiliğinden girer.
-
 ### Bilinen sınırlar
 
 - Masaüstünde Excel dosyası İndirilenler klasörüne yazılır; kütüphane kaydetme penceresi açmaz.
@@ -134,5 +129,5 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 - Doğrulama kuralları ve hata cümleleri: Windows 11 ve Ubuntu 24.04.
 - Web parçaları: Chrome, Firefox ve Safari'nin motoru WebKit.
-- Masaüstü parçaları: Windows 11, gerçek pencerede; Ubuntu 24.04, penceresiz testlerle.
+- Masaüstü parçaları: Windows 11, macOS ve Ubuntu 24.04, gerçek pencerede.
 - Android parçaları: Android 16, sanal telefonda; dokunma ve klavyeyle.

@@ -9,7 +9,7 @@
 ```toml
 [dependencies]
 iced = { version = "0.14", default-features = false, features = ["thread-pool"] }
-turevia = { version = "0.2", features = ["desktop", "fonts", "gpu"] }
+turevia = { version = "0.1", features = ["desktop", "fonts", "gpu"] }
 ```
 
 ```rust,no_run
