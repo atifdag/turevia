@@ -59,7 +59,7 @@ Aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ort
 - Kullanana yazılan belge tek başına okunur: kitap, kurulum ve bağlama rehberi, yardım metni. Bir kuralı yineleyebilir, açabilir veya sadeleştirebilir; ayrıntının yerine bağlantı koymaz ve okuyanı geliştirme belgelerine göndermez. Kod ve geliştirme belgeleriyle aynı şeyi söyler.
 - Geliştirme belgeleri gereken bilgiyi kendileri taşır, kullanana yazılan belgeye dayanmaz.
 - README yalnız depo kökünde bulunur; iç klasörlerin giriş sayfası `index.md` adını taşır.
-- README'nin başında İngilizce ve Arapça kitabın bağlantısı bulunur.
+- README'nin başında İngilizce ve Arapça kitabın bağlantısı, Türkçe tanıtımın altında da kısa bir İngilizce tanıtım bulunur; README crates.io'da her paketin sayfasında görünür. Paketlerin `description` alanında önce Türkçe, `//` işaretinden sonra İngilizce yazar.
 - Kitaptaki Rust ve Kotlin örnekleri testlerle birlikte derlenir. Uygulamanın kendi paketini kuran örnek `ignore` ile yazılır; aynı kod örnek uygulamada derlenir. Örnekte ekranda görünen veya ekran okuyucuda okunan her yazı seçili dilden alınır; tek dilde sabit etiket yazılmaz. Örnekler yazıyı örnek uygulamanın yazı takımından alır; kitap için ayrı çeviri dosyası tutulmaz.
 
 ## Denetimler
