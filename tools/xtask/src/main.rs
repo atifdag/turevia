@@ -8,6 +8,7 @@ mod needs;
 mod output;
 mod process;
 mod rules;
+mod shots;
 
 use std::env;
 use std::process::ExitCode;
@@ -16,11 +17,14 @@ use check::Check;
 use demo::Demo;
 use output::Output;
 use process::{Outcome, package, run};
+use shots::Shots;
 
 const USAGE: &str = "\
 Kullanım: cargo xtask demo <web|desktop|android|ios> [ek değerler]
           cargo xtask build <web|desktop>
           cargo xtask check [bölüm]
+          cargo xtask shots web <sayfa> [adres değerleri]
+          cargo xtask shots android <adım>...
           cargo xtask book [tr|en|ar]
           cargo xtask fonts
           cargo xtask tools
@@ -41,6 +45,13 @@ build  örnek uygulamanın dağıtılacak çıktısını derler:
 check  denetimleri çalıştırır; bölüm yazılmazsa telefon gerektirmeyenlerin hepsini:
   licenses, comments, lint, test, features, web, android, ios
 
+shots  örnek uygulamanın görüntülerini src/target/shots klasörüne yazar:
+  web      derlenmiş sayfayı telefondan geniş ekrana beş genişlikte çeker; önce check web gerekir
+             cargo xtask shots web data 'lang=ar&look=dark&theme=winter'
+  android  bağlı telefonda açık olan uygulamada adımları sırayla yapar:
+             tap=yazı  hold=yazı  type=metin  key=tuş  scroll=kere  shot=ad
+             cargo xtask shots android tap=Veri scroll=2 shot=veri
+
 book   kullanım kitabını üç dilde derler, seçilen dili tarayıcıda açar; seçilmezse Türkçeyi
 fonts  temaların yazı tiplerini kaynaklarından üretir
 tools  bu bilgisayarda hangi bölümün çalışılabileceğini ve eksik araçları gösterir";
@@ -50,6 +61,7 @@ enum Task<'a> {
     Demo(Demo, &'a [String]),
     Build(Output),
     Check(Option<Check>),
+    Shots(Shots<'a>),
     Book(&'a str),
     Fonts,
     Tools,
@@ -67,6 +79,7 @@ fn parse(args: &[String]) -> Option<Task<'_>> {
         ("build", [name]) => Output::named(name).map(Task::Build),
         ("check", []) => Some(Task::Check(None)),
         ("check", [name]) => Some(Task::Check(Some(Check::named(name)?))),
+        ("shots", [name, rest @ ..]) => Shots::named(name, rest).map(Task::Shots),
         ("book", []) => Some(Task::Book("tr")),
         ("book", [name]) => book::is_language(name).then_some(Task::Book(name)),
         ("fonts", []) => Some(Task::Fonts),
@@ -96,6 +109,7 @@ fn start(task: Task) -> Outcome {
         Task::Build(output) => output.build(),
         Task::Check(Some(check)) => check.run(),
         Task::Check(None) => Check::WITHOUT_PHONE.into_iter().try_for_each(Check::run),
+        Task::Shots(shots) => shots.take(),
         Task::Book(language) => book::build(language),
         Task::Fonts => run(&mut package("turevia-font-builder")),
         Task::Tools => {
@@ -126,6 +140,9 @@ mod tests {
             "build desktop",
             "check",
             "check web",
+            "shots web data",
+            "shots web data lang=ar&look=dark",
+            "shots android tap=Veri scroll=-2 shot=veri",
             "book",
             "book ar",
             "fonts",
@@ -143,6 +160,13 @@ mod tests {
             "build ios",
             "check all of it",
             "check phone",
+            "shots",
+            "shots web",
+            "shots web data lang=ar look=dark",
+            "shots android",
+            "shots android press=Veri",
+            "shots android scroll=down",
+            "shots android shot=../veri",
             "book de",
             "fonts now",
         ] {

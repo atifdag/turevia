@@ -629,10 +629,13 @@ test.describe("dar ekranda", () => {
         const cut = await page.evaluate((size) => {
           document.documentElement.style.fontSize = size;
           const all = document.querySelectorAll(".tv-button, .tv-segment, .tv-check, .tv-steps li, .tv-place, .tv-tab");
-          // Parçanın kenarından taşan süs sayılmaz; yazının ve simgenin kapladığı yer ölçülür.
-          // An ornament that goes over the edge of a part does not count; the space the text and the
-          // icon take is measured.
+          // Parçanın kenarından taşan süs ve yalnız ekran okuyucuya bırakılan yazı sayılmaz; görünen
+          // yazının ve simgenin kapladığı yer ölçülür.
+          // An ornament that goes over the edge of a part and a text left only to the screen reader do
+          // not count; the space the seen text and the icon take is measured.
+          const unseen = (one) => getComputedStyle(one).clipPath !== "none";
           const cut = [...all].filter((one) => {
+            if ([...one.children].some(unseen)) return false;
             const inside = document.createRange();
             inside.selectNodeContents(one);
             return inside.getBoundingClientRect().width > one.clientWidth + 1;
@@ -694,7 +697,7 @@ test("temaların görüntüsü alınır", async ({ page, browserName }) => {
   test.skip(!folder, "SHOTS klasörü verilmedi");
   test.slow();
   await page.setViewportSize({ width: 760, height: 760 });
-  for (const theme of ["turevia", "spring", "summer", "autumn", "winter"]) {
+  for (const theme of ["plain", "turevia", "spring", "summer", "autumn", "winter"]) {
     for (const [lang, look] of [["tr", "light"], ["ar", "dark"]]) {
       await open(page, `/hydrate/?page=parts&lang=${lang}&theme=${theme}&look=${look}`);
       await page.evaluate(() => document.fonts.ready.then(() => true));

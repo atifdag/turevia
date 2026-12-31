@@ -3,26 +3,17 @@
 
 use accesskit::Role;
 use iced::advanced::widget::{Operation, Tree, tree};
-use iced::advanced::{
-    Clipboard, Layout, Renderer as _, Shell, Widget, layout, mouse::Click, mouse::click, overlay,
-    renderer,
-};
-use iced::keyboard::key::Named;
-use iced::widget::{Space, container};
-use iced::{
-    Border, Element, Event, Length, Point, Rectangle, Size, Theme, Vector, mouse, touch, window,
-};
+use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer};
+use iced::widget::container;
+use iced::{Border, Element, Event, Length, Point, Rectangle, Size, Theme, Vector, mouse};
 use turevia_messages::Words;
 use turevia_shell::Panel;
 use turevia_theme::{Icon, size};
 
 use crate::Button;
+use crate::edge::{Grab, Place, Side, edge};
 use crate::part::Part;
 use crate::ui::{Ui, paint};
-
-/// Oklarla bir basışta değişen boyut.
-/// How much the size changes with one press of an arrow.
-const STEP: u32 = 16;
 
 /// Sayfa ile panel arasındaki, kenarın tutulduğu yer.
 /// The place between the page and the panel where the edge is held.
@@ -30,7 +21,7 @@ const EDGE: f32 = size::GAP * 1.5;
 
 /// Panelin başlığının yüksekliği.
 /// The height of the heading of the panel.
-const HEAD: f32 = 52.0;
+pub(crate) const HEAD: f32 = 52.0;
 
 /// Yan panel bundan dar yerde sayfanın altına iner.
 /// In a place narrower than this the side panel goes below the page.
@@ -98,56 +89,24 @@ impl<'a, Message: Clone + 'a> PanelView<'a, Message> {
         self
     }
 
-    fn edge(&self) -> Element<'a, Message> {
-        let ui = &self.ui;
-        let changed = |change: &dyn Fn(&mut Panel)| {
-            let mut panel = self.panel;
-            change(&mut panel);
-            (self.on_change)(panel)
-        };
-        let (least, most) = self.panel.limits();
-        let now = self.panel.size();
-        let grown = changed(&|panel| panel.resize(now + STEP));
-        // Oklar paneli kapatmaz; en küçük boyutunda durur.
-        // The arrows do not close the panel; it stops at its smallest size.
-        let shrunk = changed(&|panel| panel.resize(now.saturating_sub(STEP).max(least)));
-        let closed = changed(&Panel::toggle);
-        let (grow, shrink) = match (self.below, ui.rtl()) {
-            (true, _) => (Named::ArrowUp, Named::ArrowDown),
-            (false, false) => (Named::ArrowLeft, Named::ArrowRight),
-            (false, true) => (Named::ArrowRight, Named::ArrowLeft),
-        };
-        let name = Words::of(&ui.locale).panel_size;
-        let space = Space::new().width(Length::Fill).height(Length::Fill);
-        let mut part = Part::new(Role::Splitter, name, space).keys(ui, move |key| {
-            Some(if key == grow {
-                grown.clone()
-            } else if key == shrink {
-                shrunk.clone()
-            } else if key == Named::Enter {
-                closed.clone()
-            } else {
-                return None;
-            })
-        });
-        part.facts.range = Some([now.into(), least.into(), most.into()]);
-        part.ring_within(ui.colors().accent).into()
+    const fn side(&self) -> Side {
+        if self.below { Side::Below } else { Side::End }
     }
 
     fn drawn(self) -> Panes<'a, Message> {
         let ui = self.ui;
         let colors = *ui.colors();
-        let edge = self.edge();
+        let side = self.side();
+        let edge = edge(&ui, side, &self.label, self.panel, &self.on_change);
         let open = self.panel.is_open();
         let mut closed = self.panel;
         closed.toggle();
         let close = Button::only_icon(&ui, Icon::Close, Words::of(&ui.locale).close);
         let close = close.on_press((self.on_change)(closed));
-        let ink = colors.accent;
         let title = ui
             .strong_text(self.label.clone())
             .size(16)
-            .color(paint(ink));
+            .color(paint(ui.heading()));
         let head = ui.row(vec![ui.filling(title), close.into()]);
         let (start, end) = (size::GAP * 2.0, size::GAP);
         let (left, right) = if ui.rtl() { (end, start) } else { (start, end) };
@@ -209,23 +168,24 @@ struct Panes<'a, Message> {
 
 #[derive(Default)]
 struct State {
-    /// Farenin, sürükleme başlarken panelin sınırına uzaklığı.
-    /// How far the mouse was from the border of the panel when dragging began.
-    held: Option<f32>,
-    click: Option<Click>,
+    grab: Grab,
     /// Panel dar olduğu için sayfanın altına indi mi?
     /// Has the panel gone below the page because the place is narrow?
     stacked: bool,
 }
 
 impl<Message> Panes<'_, Message> {
-    /// Farenin gösterdiği boyut.
-    /// The size the mouse points to.
-    fn reach(&self, bounds: Rectangle, place: Point) -> f32 {
-        match (self.below, self.rtl) {
-            (true, _) => bounds.y + bounds.height - place.y,
-            (false, false) => bounds.x + bounds.width - place.x,
-            (false, true) => place.x - bounds.x,
+    fn place(&self, state: &State, layout: Layout<'_>) -> Place {
+        let mut parts = layout.children().skip(1);
+        let edge = parts.next().filter(|_| !state.stacked);
+        let own = parts.next().map(|panel| panel.bounds().size());
+        let own = own.unwrap_or_default();
+        Place {
+            side: if self.below { Side::Below } else { Side::End },
+            area: layout.bounds(),
+            edge: edge.map(|edge| edge.bounds()),
+            own: if self.below { own.height } else { own.width },
+            rtl: self.rtl,
         }
     }
 
@@ -363,60 +323,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Panes<'_, Message> {
                 tree, event, layout, cursor, renderer, clipboard, shell, viewport,
             );
         }
+        let place = self.place(tree.state.downcast_ref(), layout);
         let state: &mut State = tree.state.downcast_mut();
-        let Some(edge) = layout.children().nth(1).filter(|_| !state.stacked) else {
-            state.held = None;
-            return;
-        };
-        let mut panel = self.panel;
-        match event {
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
-            | Event::Touch(touch::Event::FingerPressed { .. })
-                if !shell.is_event_captured() =>
-            {
-                let Some(place) = cursor.position_over(edge.bounds()) else {
-                    return;
-                };
-                let click = Click::new(place, mouse::Button::Left, state.click);
-                let double = click.kind() == click::Kind::Double;
-                state.click = Some(click);
-                if double {
-                    panel.reset();
-                    state.held = None;
-                    shell.publish((self.on_change)(panel));
-                } else {
-                    let content = layout.children().nth(2).map(|panel| panel.bounds());
-                    let content = content.unwrap_or_default();
-                    let own = if self.below {
-                        content.height
-                    } else {
-                        content.width
-                    };
-                    state.held = Some(self.reach(layout.bounds(), place) - own);
-                }
-                shell.capture_event();
-            }
-            Event::Mouse(mouse::Event::CursorMoved { .. })
-            | Event::Touch(touch::Event::FingerMoved { .. }) => {
-                if let (Some(held), Some(place)) = (state.held, cursor.land().position()) {
-                    let size = (self.reach(layout.bounds(), place) - held).max(0.0);
-                    #[expect(
-                        clippy::cast_possible_truncation,
-                        clippy::cast_sign_loss,
-                        reason = "ekran boyutu u32'ye sığar, eksi değer sıfır olur"
-                    )]
-                    panel.resize(size as u32);
-                    if panel != self.panel {
-                        shell.publish((self.on_change)(panel));
-                    }
-                    shell.capture_event();
-                }
-                shell.request_redraw();
-            }
-            Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
-            | Event::Touch(touch::Event::FingerLifted { .. } | touch::Event::FingerLost { .. })
-            | Event::Window(window::Event::Unfocused) => state.held = None,
-            _ => {}
+        let changed = state.grab.update(event, cursor, &place, self.panel, shell);
+        if let Some(panel) = changed {
+            shell.publish((self.on_change)(panel));
         }
     }
 
@@ -429,14 +340,9 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Panes<'_, Message> {
         renderer: &iced::Renderer,
     ) -> mouse::Interaction {
         let state: &State = tree.state.downcast_ref();
-        let edge = layout.children().nth(1).filter(|_| !state.stacked);
-        let over = edge.is_some_and(|edge| cursor.is_over(edge.bounds()));
-        if state.held.is_some() || over {
-            return if self.below {
-                mouse::Interaction::ResizingVertically
-            } else {
-                mouse::Interaction::ResizingHorizontally
-            };
+        let place = self.place(state, layout);
+        if state.grab.is_held() || place.edge.is_some_and(|edge| cursor.is_over(edge)) {
+            return place.side.cursor();
         }
         let parts = self.all().into_iter().zip(&tree.children);
         let parts = parts.zip(layout.children());
@@ -465,33 +371,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Panes<'_, Message> {
             part.draw(tree, renderer, theme, style, layout, cursor, viewport);
         }
         let state: &State = tree.state.downcast_ref();
-        let Some(edge) = layout.children().nth(1).filter(|_| !state.stacked) else {
-            return;
-        };
-        let bounds = edge.bounds();
-        if state.held.is_none() && !cursor.is_over(bounds) {
-            return;
-        }
-        let bar = if self.below {
-            Rectangle {
-                x: bounds.x + 24.0,
-                y: bounds.center_y() - 1.0,
-                width: (bounds.width - 48.0).max(0.0),
-                height: 2.0,
-            }
-        } else {
-            Rectangle {
-                x: bounds.center_x() - 1.0,
-                y: bounds.y + 24.0,
-                width: 2.0,
-                height: (bounds.height - 48.0).max(0.0),
-            }
-        };
-        let bar = renderer::Quad {
-            bounds: bar,
-            ..renderer::Quad::default()
-        };
-        renderer.fill_quad(bar, self.mark);
+        let place = self.place(state, layout);
+        state.grab.draw(renderer, cursor, &place, self.mark);
     }
 
     fn overlay<'b>(

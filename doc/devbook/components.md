@@ -117,26 +117,30 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Gezinme, sayfa başlığı, sekmeler, açılıp kapanan bölüm, menü, ikili düğme | Her yerde |
 | Yan ve alt paneller, durum çubuğu, komut paleti, kısayollar | Web ve bilgisayar |
 | Sağ tık menüsü; telefonda basılı tutunca açılır | Her yerde |
+| Çerçevenin içinde çalışma alanı, ayrıntı paneli ve alt panel | Web ve bilgisayar |
 | Pencere başlığı ve pencere düğmeleri | Bilgisayar |
 | Adın yanındaki seçim menüsü | Bilgisayar |
 | Ayarlar, giriş, açılış ve hakkında ekranı | Her yerde |
 
 | Parça | Davranışı |
 | --- | --- |
-| Çerçeve | Üstte menü düğmesi, logo, ad ve uygulamanın düğmeleri; başta gezinme menüsü; altta durum çubuğu durur. Klavyeyle ilk durak, menüyü atlayan “İçeriğe geç” bağlantısıdır. Telefonda durum çubuğu ve bu bağlantı yoktur; menünün yeri [telefon düzenine](shell.md#telefon) uyar. |
-| Seçim menüsü | Kurum, şube veya çalışma alanı gibi, uygulamanın hangi kayıtlarla çalıştığını seçtirir. Üst çubukta adın yanında, aramanın önünde durur; düğmesinde simge ve seçili olanın adı yazar. Yeri yetmezse yalnız simgesi kalır, adı ipucunda ve ekran okuyucuda okunur. Dar pencerede hep simgedir. Seçim temaya, dile ve görünüme dokunmaz. |
+| Çerçeve | [Bölgelere](shell.md#bölgeler) ayrılır. Üst çubukta gezinme panelinin düğmesi, logo, ad, öteki panellerin düğmeleri ve uygulamanın düğmeleri; başta gezinme paneli; altta durum çubuğu durur. Klavyeyle ilk durak, menüyü atlayan “İçeriğe geç” bağlantısıdır. Telefonda durum çubuğu ve bu bağlantı yoktur; menünün yeri [telefon düzenine](shell.md#telefon) uyar. |
+| Çalışma alanı | Sayfa burada durur. Masaüstünde kendi zemini ve çerçevesi vardır. |
+| Ayrıntı paneli | Çalışma alanının sonunda durur, seçili kaydın bilgilerini gösterir. Sağdan sola dilde sola geçer, dar yerde sayfanın üstünde açılır. Kapatılınca seçim korunur. |
+| Alt panel | Çalışma alanının altında durur, yapılan işin sonucunu gösterir. İki panel birbirinden bağımsız kapanır ve incelir, kenarından boyutlanır ve kendi içinde kayar. |
+| Seçim menüsü | Kurum, şube veya çalışma alanı gibi, uygulamanın hangi kayıtlarla çalıştığını seçtirir. Üst çubukta adın yanında, aramanın önünde durur; düğmesinde simge ve seçili olanın adı yazar. Yeri yetmezse yalnız simgesi kalır; adı ekran okuyucuda, masaüstünde ipucunda da okunur. Dar pencerede hep simgedir. Seçim temaya, dile ve görünüme dokunmaz. |
 | Gezinme menüsü | [Gezinme davranışına](shell.md#gezinme) uyar. Üstünde arama kutusu, altında Ayarlar gibi sabit yerler durur. Bulunulan yer zemini ve kalın yazısıyla ayrılır. |
 | Komut paleti | [Arama kurallarına](shell.md#komut-paleti) uyar. Oklar gezer, Enter çalıştırır, Esc kapatır. Her satırda işin bölümü ve kısayolu yazar. |
 | Menü, ikili düğme, sağ tık menüsü | Tuşları [menü davranışına](shell.md#menü) uyar. Sağ tık menüsü basılan yerde, klavyenin menü tuşuyla öğenin üstünde açılır. İkili düğmenin başı asıl işi yapar, sonundaki ok öteki seçenekleri açar. |
 | Sayfa başlığı | Sayfanın tek büyük başlığıdır; sonunda sayfanın düğmeleri durur. |
-| Sekmeler | Uzun sayfayı bölümlere ayırır. Seçili ana sekmenin zemini temanın ana rengidir. Alt sekmeler hafif renkli bir şeritte durur ve açık sekme içerikle birleşir. Tab bir kez durur, sağ ve sol ok komşu sekmeyi açar, Home ve End başa ve sona gider. Sığmayan sekmeler yatay kaydırılır. |
+| Sekmeler | Uzun sayfayı bölümlere ayırır. Web'de ve masaüstünde ana sekmeler ince bir çizginin üstünde, ilk sekmenin yazısı sayfa başlığıyla aynı hizada durur; seçili olanın yazısı ve altındaki kalın çizgi temanın ana rengindedir. Sekmenin içeriği ayrıca çerçevelenmez, doğrudan çalışma alanında durur. Alt sekmelerin çizgisi yoktur, seçilisi hafif renkli bir zeminle ayrılır. Android'de ana sekmeler sistemin altı çizgili sekmeleridir; iPhone'da sistemin seçim çubuğu görünüşündedir. Alt sekmeler ikisinde de web'deki gibidir. Tab bir kez durur, sağ ve sol ok komşu sekmeyi açar, Home ve End başa ve sona gider. Sığmayan sekmeler yatay kaydırılır. |
 | Açılıp kapanan bölüm | Başlığına basınca veya Enter ile açılır. |
 | Panel | [Panel davranışına](shell.md#paneller) uyar. Kenarı sürüklenir; odaktayken oklarla yürür, Enter paneli kapatır. Dar ekranda sayfanın altına iner. |
 | Pencere başlığı | [Pencere davranışına](shell.md#pencere) uyar. |
 | Kişi resmi | Resim yoksa adın baş harflerini yazar. |
 | Ayarlar | Her satırda ayarın adı ve açıklaması başta, seçimi sondadır. Seçim hemen uygulanır, “Kaydet” düğmesi yoktur. |
 | Hakkında | Logoyu, adı, sürümü ve kullanılanların lisanslarını gösterir. |
-| Giriş | Eksik alanı gönderince söyler ve odağı oraya taşır. Giriş olmazsa nedeni formun üstünde yazar; e-postanın kayıtlı olup olmadığı belli edilmez. İş sürerken ikinci kez gönderilmez. Masaüstünde giriş düğmeleri metin kutularıyla aynı yüksekliktedir ve alanların arasında hata yazısına yer bırakılır. |
+| Giriş | Eksik alanı gönderince söyler ve odağı oraya taşır. Giriş olmazsa nedeni formun üstünde yazar; e-postanın kayıtlı olup olmadığı belli edilmez. İş sürerken ikinci kez gönderilmez. Web'de ve masaüstünde giriş düğmeleri metin kutularıyla aynı yüksekliktedir ve alanların arasında hata yazısına yer bırakılır. |
 | Açılış ekranı | Logo, ad ve ilerleme görünür. Uygulama hazırlanamazsa nedeni ve “Yeniden dene” düğmesi çıkar. |
 
 ### Hazır ekranlar

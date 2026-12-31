@@ -1,7 +1,7 @@
 //! Uygulamanın sayfaları, menüsü ve çerçevesi.
 //! The pages, the menu and the frame of the app.
 
-use gallery_common::{Choices, GalleryTexts, LANGUAGES, PEOPLE, looks, themes};
+use gallery_common::{Choices, GalleryTexts, LANGUAGES, ORGS, PEOPLE, looks, themes};
 use iced::widget::{space, svg};
 use iced::{Element, Length};
 use turevia::desktop::{AppFrame, Button, EntryScreen, MenuButton, MenuItem, Segments, Tabs, Ui};
@@ -11,10 +11,6 @@ use turevia::shell::{Command, NavItem};
 use turevia::theme::{ButtonKind, Icon, Look, Tone, size};
 
 use crate::{App, Message, charts, feedback, screens};
-
-/// Uygulamayı kullanan kurumlar. Adlar uydurmadır.
-/// The organizations that use the app. The names are made up.
-const ORGS: [&str; 3] = ["Brook Holding", "Kıyı Lojistik", "Çınar Tekstil"];
 
 /// Uygulamanın sayfası.
 /// A page of the app.
@@ -182,10 +178,8 @@ impl App {
                 .separated()
                 .on_press(Message::Go(Page::SignIn)),
         ];
-        // Sayfa başlığı ve durum çubuğu doğrudan pencerenin zeminindedir; cam üstünde ana yazı
-        // rengiyle yazılır.
-        // The page heading and the status bar are straight on the ground of the window; on glass
-        // they are written in the main text color.
+        // Durum çubuğu doğrudan pencerenin zeminindedir.
+        // The status bar is straight on the ground of the window.
         let over = ui.on_glass(self.glass);
         let refresh = Button::new(ui, words.refresh).kind(ButtonKind::Quiet);
         let refresh = refresh.on_press(Message::Feedback(feedback::Event::Show(Tone::Success)));
@@ -197,8 +191,9 @@ impl App {
             ui.badge(texts.connected, Tone::Success),
         ];
         let title = self.page.label(texts, words);
+        let customer_page = self.page == Page::Data && self.tab == 0;
         let page = ui.column(vec![
-            over.page_header(title, None, Vec::new()),
+            ui.page_header(title, None, Vec::new()),
             self.inside(ui),
         ]);
         let [language, look] = self.choice_menus(ui);
@@ -206,7 +201,7 @@ impl App {
         let current = self.page.id();
         let page = page.spacing(size::GAP * 2.0);
         let [editing, leaving] = self.customers.dialogs(ui, Message::Customers);
-        AppFrame::new(ui, texts.title, items, current, icon, go, page)
+        let frame = AppFrame::new(ui, texts.title, items, current, icon, go, page)
             .logo(logo(ui, 32.0))
             .pinned(places(&[Page::Settings]))
             .commands(commands.collect(), run)
@@ -215,13 +210,17 @@ impl App {
             .tool(look)
             .tool(MenuButton::person(ui, "Ada Brook", person))
             .status(status)
-            .nav_width(self.width, Message::Width)
+            .navigation(self.navigation, Message::Navigation)
             .window(self.maximized, Message::Window)
             .dialog(editing)
             .dialog(leaving)
             .dialog(self.feedback.dialog(ui, Message::Feedback))
-            .glass(self.glass)
-            .into()
+            .glass(self.glass);
+        if customer_page {
+            self.customers.panels(ui, frame, Message::Customers).into()
+        } else {
+            frame.into()
+        }
     }
 
     /// Dil ve görünüm menüleri; uygulamada da giriş ekranında da aynıdır.
@@ -337,10 +336,7 @@ impl App {
     ) -> Element<'a, Message> {
         let names = names.iter().map(|&name| name.to_owned()).enumerate();
         let inside = inside(self.tab);
-        // Sekme adları da pencerenin zeminindedir.
-        // The names of the tabs are on the ground of the window too.
-        let over = ui.on_glass(self.glass);
-        Tabs::new(&over, label, names, &self.tab, Message::Part, inside).into()
+        Tabs::new(ui, label, names, &self.tab, Message::Part, inside).into()
     }
 
     fn settings(&self, ui: &Ui) -> Element<'_, Message> {

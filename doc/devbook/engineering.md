@@ -64,7 +64,7 @@ Aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ort
 
 ## Denetimler
 
-Depodaki araçlar Rust ile yazılır ve `cargo xtask` ile çalışır; yalnız tarayıcı testleri, Playwright öyle gerektirdiği için JavaScript'tir. Denetimlerin tek kaynağı `cargo xtask check` komutudur. Windows, macOS ve Linux'ta aynı komut, geliştiricinin kendi bilgisayarında çalışır; bulut hizmeti kullanılmaz.
+Depodaki araçlar Rust ile yazılır ve `cargo xtask` ile çalışır; yalnız tarayıcı testleri ve sayfanın görüntüsünü alan betik, Playwright öyle gerektirdiği için JavaScript'tir. Denetimlerin tek kaynağı `cargo xtask check` komutudur. Windows, macOS ve Linux'ta aynı komut, geliştiricinin kendi bilgisayarında çalışır; bulut hizmeti kullanılmaz.
 
 - Biçim, derleyici uyarıları, testler ve belge üretimi.
 - Kodda belge göndermesi, kanonik belgede iş planı göndermesi bulunmaması.
@@ -76,6 +76,8 @@ Depodaki araçlar Rust ile yazılır ve `cargo xtask` ile çalışır; yalnız t
 - Web parçalarının Chrome, Firefox ve WebKit'te baştan sona test edilmesi, sunucuda ve tarayıcıda aynı HTML'i vermesi. Testler Playwright ile yazılır ve `tools/browser` klasöründedir. `PATH` üzerindeki Chrome kullanılır, bulunmazsa indirilir. Firefox her zaman Playwright'ın indirdiğidir, çünkü kurulu Firefox'ta çift tıklama, sürükleme, dokunma ve yazdırma görünümü güvenilir biçimde taklit edilemez. WebKit, Safari'nin sayfayı çizen bölümüdür ve o da indirilir, çünkü Safari testlerle yönetilemez.
 - Masaüstü parçalarının Windows, macOS ve Linux'ta derlenip test edilmesi.
 - Android ve iPhone kitaplıklarının ve örneklerinin derlenmesi, parçaların telefonda veya sanal telefonda test edilmesi. Telefon gerektirdikleri için ayrı komutlardır: `cargo xtask check android` ve Mac'te `cargo xtask check ios`.
+
+Görünüşü değişen parçaya, testlerden ayrı olarak görüntüsünden de bakılır; görüntüleri `cargo xtask shots` alır.
 
 Kurala uymayan bir yer varsa veya gereken bir araç eksikse komut nedenini yazar ve hata ile biter. Tamamlanamayan denetim geçmiş sayılmaz.
 

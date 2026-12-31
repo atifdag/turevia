@@ -6,8 +6,9 @@
 
 use std::fmt::Write;
 
+use crate::theme::SELECTED_COVER;
 use crate::{
-    BAR_GLOW, BAR_TINT, Bar, ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS,
+    BAR_GLOW, BAR_TINT, ButtonKind, Color, Colors, GLASS_COVER, HOVER, Icon, Look, PRESS,
     SCENE_COVER, SERIES, SeriesColor, Theme, Tone, size,
 };
 
@@ -42,7 +43,6 @@ pub fn css(themes: &[Theme]) -> String {
         ("hover", HOVER),
         ("press", PRESS),
         ("bar-light", BAR_GLOW),
-        ("bar-tint", BAR_TINT),
     ] {
         let _ = write!(out, "--tv-{name}:{}%;", (share * 100.0).round());
     }
@@ -65,18 +65,48 @@ pub fn css(themes: &[Theme]) -> String {
         let (light, dark) = (theme.motif(false), theme.motif(true));
         let _ = write!(out, "--tv-motif:light-dark({light},{dark});");
         let _ = write!(out, "--tv-motifs:{};", motifs(theme.motifs));
+        let _ = write!(
+            out,
+            "--tv-bar-tint:{}%;",
+            (theme.bar_tint() * 100.0).round()
+        );
         let picture = |svg: Option<&str>| svg.map_or("none".to_owned(), drawing);
         let _ = write!(out, "--tv-scene:{};", picture(theme.scene));
-        let Bar { light, dark, .. } = theme.bar;
-        for (name, light, dark) in [
-            ("start", light.start, dark.start),
-            ("middle", light.middle, dark.middle),
-            ("end", light.end, dark.end),
-        ] {
-            let _ = write!(out, "--tv-bar-{name}:light-dark({light},{dark});");
+        if let Some(bar) = theme.bar {
+            let (light, dark) = (bar.light, bar.dark);
+            for (name, light, dark) in [
+                ("start", light.start, dark.start),
+                ("middle", light.middle, dark.middle),
+                ("end", light.end, dark.end),
+            ] {
+                let _ = write!(out, "--tv-bar-{name}:light-dark({light},{dark});");
+            }
+            let _ = write!(
+                out,
+                "--tv-bar-glow:{};--tv-bar-ink:#FFFFFF;--tv-bar-line:rgb(0 0 0/.14);--tv-bar-shade:rgb(0 0 0/.22);",
+                bar.glow
+            );
+        } else {
+            for name in ["start", "middle", "end", "glow"] {
+                let _ = write!(out, "--tv-bar-{name}:var(--tv-background);");
+            }
+            out.push_str("--tv-bar-ink:var(--tv-text);--tv-bar-line:var(--tv-line);--tv-bar-shade:transparent;");
         }
-        let _ = write!(out, "--tv-bar-glow:{};", theme.bar.glow);
-        let _ = write!(out, "--tv-bar-picture:{};", picture(theme.bar.picture));
+        let _ = write!(
+            out,
+            "--tv-bar-picture:{};",
+            picture(theme.bar.and_then(|bar| bar.picture))
+        );
+        for (name, light, dark) in [
+            ("heading", theme.heading(false), theme.heading(true)),
+            (
+                "navigation",
+                theme.navigation(false),
+                theme.navigation(true),
+            ),
+        ] {
+            let _ = write!(out, "--tv-{name}:light-dark({light},{dark});");
+        }
         let (light, dark) = (theme.scroll(false), theme.scroll(true));
         let _ = write!(out, "--tv-scroll:light-dark({light},{dark});");
         out.push_str("}\n");
@@ -88,6 +118,15 @@ pub fn css(themes: &[Theme]) -> String {
             ":root:has([data-theme=\"{}\"]){{scrollbar-color:light-dark({light},{dark}) light-dark({above},{below})}}",
             theme.id,
         );
+        if theme.follows_accent {
+            let root = if index == 0 { ":root," } else { "" };
+            let _ = writeln!(
+                out,
+                "@supports (color:oklch(from AccentColor l c h)){{{root}[data-theme=\"{}\"]{{--tv-accent:light-dark(oklch(from AccentColor .48 min(c,.17) h),oklch(from AccentColor .82 min(c,.13) h));--tv-selected:color-mix(in srgb,var(--tv-surface),var(--tv-accent) {}%)}}}}",
+                theme.id,
+                (SELECTED_COVER * 100.0).round(),
+            );
+        }
     }
     out
 }
@@ -189,7 +228,7 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     for (name, _) in Theme::TUREVIA.light.named() {
         let _ = writeln!(out, "    val {}: Color,", camel(name));
     }
-    out.push_str(")\n\nenum class TureviaTheme(\n    val id: String,\n    val font: String?,\n    val light: TureviaColors,\n    val dark: TureviaColors,\n    internal val lightBar: List<Pair<Float, Color>>,\n    internal val darkBar: List<Pair<Float, Color>>,\n    internal val hasScene: Boolean,\n) {\n");
+    out.push_str(")\n\nenum class TureviaTheme(\n    val id: String,\n    val font: String?,\n    val light: TureviaColors,\n    val dark: TureviaColors,\n    internal val lightBar: List<Pair<Float, Color>>,\n    internal val darkBar: List<Pair<Float, Color>>,\n    internal val paintsBar: Boolean,\n    internal val hasScene: Boolean,\n) {\n");
     for theme in themes {
         checked(theme);
         let font = theme
@@ -218,7 +257,12 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
             });
             let _ = writeln!(out, "        listOf({stops}),");
         }
-        let _ = writeln!(out, "        {},\n    ),", theme.scene.is_some());
+        let _ = writeln!(
+            out,
+            "        {},\n        {},\n    ),",
+            theme.bar.is_some(),
+            theme.scene.is_some()
+        );
     }
     out.push_str("}\n\nobject TureviaSize {\n");
     for (name, value) in size::ALL {
@@ -345,6 +389,9 @@ pub fn swift(themes: &[Theme]) -> String {
     let scenes = themes.iter();
     let scenes = scenes.map(|theme| (theme.id, theme.scene.is_some().to_string()));
     swift_switch(&mut out, "var hasScene: Bool", scenes);
+    let painted = themes.iter();
+    let painted = painted.map(|theme| (theme.id, theme.bar.is_some().to_string()));
+    swift_switch(&mut out, "var paintsBar: Bool", painted);
     out.push_str("}\n\npublic enum TureviaSize {\n");
     for (name, value) in size::ALL {
         let _ = writeln!(
@@ -418,7 +465,7 @@ pub fn swift(themes: &[Theme]) -> String {
 /// Üst çubuğun renkleri ve yerleri, araları virgüllü.
 /// The colors of the top bar and their places, separated by commas.
 fn stops(theme: &Theme, dark: bool, write: impl Fn(f32, String) -> String) -> String {
-    let stops = theme.bar.stops(dark).into_iter();
+    let stops = theme.bar_stops(dark).into_iter();
     let stop = |(at, Color { red, green, blue }): (f32, Color)| {
         write(at, format!("{red:02X}{green:02X}{blue:02X}"))
     };
@@ -575,16 +622,36 @@ mod tests {
         let mut own = Theme::SPRING;
         own.id = "shop";
         own.scene = None;
-        own.bar.picture = None;
-        own.bar.light.middle = Color::hex("#123456");
+        let bar = own.bar.as_mut().expect("çubuk");
+        bar.picture = None;
+        bar.light.middle = Color::hex("#123456");
         let css = css(&[Theme::TUREVIA, own]);
         let line = css
             .lines()
             .find(|line| line.starts_with("[data-theme=\"shop\"]"))
             .unwrap();
-        let dark = own.bar.dark.middle;
+        let dark = own.bar.expect("çubuk").dark.middle;
         assert!(line.contains(&format!("--tv-bar-middle:light-dark(#123456,{dark});")));
         assert!(line.contains("--tv-scene:none;") && line.contains("--tv-bar-picture:none;"));
+    }
+
+    /// Üst çubukta düğmelerin zemini boyasız temada daha açık olmalı; aynı oran sayfanın açık
+    /// zemininde koyu gri görünür. Sade ile boyalı bir temanın satırlarındaki pay karşılaştırılır.
+    /// The ground of the buttons in the top bar must be lighter in a theme without paint; the same
+    /// share looks dark gray on the light ground of the page. The shares in the lines of the plain
+    /// theme and of a painted one are compared.
+    #[test]
+    fn a_bar_without_paint_has_a_lighter_button_ground() {
+        let css = css(&[Theme::PLAIN, Theme::TUREVIA]);
+        let share = |id: &str| {
+            let line = css
+                .split(&format!("[data-theme=\"{id}\"]{{"))
+                .nth(1)
+                .unwrap();
+            let share = line.split("--tv-bar-tint:").nth(1).unwrap();
+            share.split_once('%').unwrap().0.parse::<u8>().unwrap()
+        };
+        assert_eq!((share("plain"), share("turevia")), (5, 10));
     }
 
     /// Temanın adı sayfanın stiline yazıldığından araya kural sokmamalı. Adına tırnak ve ayraç

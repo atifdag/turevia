@@ -42,6 +42,10 @@ pub fn Button(
     /// The icon at the start of the text.
     #[prop(optional, into)]
     icon: MaybeProp<Icon>,
+    /// Yazının sonundaki simge, örneğin menü açan düğmenin oku.
+    /// The icon at the end of the text, for example the arrow of a button that opens a menu.
+    #[prop(optional, into)]
+    end_icon: MaybeProp<Icon>,
     /// İş sürüyor mu? Sürerken basış yok sayılır, odak düğmede kalır.
     /// Is work in progress? While it is, a press is ignored and the focus stays on the button.
     #[prop(optional, into)]
@@ -81,6 +85,7 @@ pub fn Button(
         >
             <Front icon=Signal::derive(move || icon.get()) busy />
             <span dir="auto">{move || label.get()}</span>
+            {move || end_icon.get().map(|icon| view! { <IconView icon /> })}
             {move || {
                 tip.get().map(|text| tip_view(state, Signal::stored(text), None))
             }}
@@ -112,12 +117,22 @@ pub fn IconButton(
     /// Can it not be pressed?
     #[prop(optional, into)]
     disabled: Signal<bool>,
+    /// İpucunda adın yanında görünen kısayol, örneğin `Ctrl+B`.
+    /// The shortcut seen beside the name in the tooltip, for example `Ctrl+B`.
+    #[prop(optional, into)]
+    shortcut: MaybeProp<String>,
     /// Basılınca yapılacak iş.
     /// What to do when pressed.
     #[prop(into)]
     on_press: Callback<()>,
 ) -> impl IntoView {
     let state = Tip::new();
+    let tip = Signal::derive(move || {
+        let label = label.get();
+        shortcut
+            .get()
+            .map_or(label.clone(), |keys| format!("{label} ({keys})"))
+    });
     view! {
         <button
             type="button"
@@ -134,7 +149,7 @@ pub fn IconButton(
             on:blur=move |_| state.hide()
         >
             <Front icon=Signal::derive(move || Some(icon.get())) busy />
-            {tip_view(state, label, None)}
+            {tip_view(state, tip, None)}
         </button>
     }
 }

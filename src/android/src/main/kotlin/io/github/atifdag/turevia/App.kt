@@ -197,10 +197,11 @@ private fun Page(name: String, fixed: Boolean, content: @Composable ColumnScope.
 }
 
 /**
- * Uygulamanın ve giriş ekranının üst çubuğu. Zemini iki görünümde de koyudur; telefonun saat ve pil
- * simgeleri üstünde beyaz durur.
- * The top bar of the app and of the sign-in screen. Its ground is dark in both looks; the clock and
- * battery icons of the phone are white over it.
+ * Uygulamanın ve giriş ekranının üst çubuğu. Boyalı çubuğun zemini iki görünümde de koyudur;
+ * telefonun saat ve pil simgeleri üstünde beyaz durur. Boyasız çubuk sayfanın zeminindedir.
+ * The top bar of the app and of the sign-in screen. The ground of a painted bar is dark in both
+ * looks; the clock and battery icons of the phone are white over it. A bar without paint stands on
+ * the ground of the page.
  */
 @Composable
 internal fun TopBar(
@@ -211,16 +212,20 @@ internal fun TopBar(
 ) {
     val dress = LocalDress.current
     DisposableEffect(dress) {
-        dress.bars++
-        onDispose { dress.bars-- }
+        val dark = if (dress.theme.paintsBar) 1 else 0
+        dress.bars += dark
+        onDispose { dress.bars -= dark }
     }
-    val white = Color.White
+    val ink = if (dress.theme.paintsBar) Color.White else Turevia.colors.text
+    // Boyasız çubukta düğmelerin zemini daha açıktır.
+    // On a bar without paint the ground of the buttons is lighter.
+    val tint = if (dress.theme.paintsBar) BAR_TINT else BAR_TINT / 2
     val shape = RoundedCornerShape(TureviaSize.controlRadius + 2.dp)
-    CompositionLocalProvider(LocalInk provides white, LocalContentColor provides white) {
+    CompositionLocalProvider(LocalInk provides ink, LocalContentColor provides ink) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .shadow(4.dp)
+                .shadow(if (dress.theme.paintsBar) 4.dp else 0.dp)
                 .background(barGround())
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
@@ -247,8 +252,8 @@ internal fun TopBar(
             }
             Row(
                 Modifier
-                    .background(white.copy(alpha = BAR_TINT), shape)
-                    .border(1.dp, white.copy(alpha = 0.2f), shape),
+                    .background(ink.copy(alpha = tint), shape)
+                    .border(1.dp, ink.copy(alpha = tint * 2), shape),
                 content = tools,
             )
         }

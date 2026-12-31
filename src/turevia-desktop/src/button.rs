@@ -13,6 +13,10 @@ use crate::ui::{Ui, paint};
 /// The share of the accent color in the ground of the current place.
 pub(crate) const LIT: f32 = 0.16;
 
+/// Açtığı bölüm görünen düğmenin zeminindeki yazı renginin payı.
+/// The share of the text color in the ground of a button whose part is seen.
+const HELD: f32 = 0.14;
+
 /// Düğme. `on_press` verilmezse pasiftir.
 /// Button. It is disabled if `on_press` is not given.
 pub struct Button<'a, Message> {
@@ -33,6 +37,7 @@ pub struct Button<'a, Message> {
     told: Option<String>,
     corners: iced::border::Radius,
     lit: bool,
+    held: bool,
     wide: bool,
     height: Length,
     face: Option<Element<'a, Message>>,
@@ -60,6 +65,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             told: None,
             corners: size::CONTROL_RADIUS.into(),
             lit: false,
+            held: false,
             wide: false,
             height: Length::Shrink,
             face: None,
@@ -149,6 +155,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             told: self.told,
             corners: self.corners,
             lit: self.lit,
+            held: self.held,
             wide: self.wide,
             height: self.height,
             face: self.face.map(|face| face.map(change)),
@@ -218,6 +225,13 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     /// A button that stands chosen: the current place.
     pub(crate) fn lit(mut self, lit: bool) -> Self {
         self.lit = lit;
+        self
+    }
+
+    /// Açtığı bölüm görünürken zemini belirgin duran düğme.
+    /// A button whose ground stays marked while the part it opens is seen.
+    pub(crate) fn held(mut self, held: bool) -> Self {
+        self.held = held;
         self
     }
 
@@ -315,11 +329,13 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
             .width(width)
             .on_press_maybe(press.clone())
             .style(move |_, status| {
-                let share = match status {
-                    button::Status::Hovered => HOVER,
-                    button::Status::Pressed => PRESS,
-                    _ => 0.0,
-                };
+                let rest = if own.held { HELD } else { 0.0 };
+                let share = rest
+                    + match status {
+                        button::Status::Hovered => HOVER,
+                        button::Status::Pressed => PRESS,
+                        _ => 0.0,
+                    };
                 let ground = match tones.ground {
                     Some(ground) => paint(ground.mix(ink, share)),
                     None => paint(ink).scale_alpha(share),

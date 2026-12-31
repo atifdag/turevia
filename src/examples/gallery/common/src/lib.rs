@@ -27,6 +27,10 @@ use turevia_messages::Words;
 use turevia_shell::{NoticeLook, NoticePlace};
 use turevia_theme::{Look, Theme};
 
+/// Uygulamayı kullanan kurumlar. Adlar uydurmadır.
+/// The organizations that use the app. The names are made up.
+pub const ORGS: [&str; 3] = ["Brook Holding", "Kıyı Lojistik", "Çınar Tekstil"];
+
 /// Seçilebilen diller ve kendi dillerindeki adları.
 /// The languages to choose from and their names in their own language.
 pub const LANGUAGES: [(Locale, &str); 3] = [
@@ -59,7 +63,7 @@ impl Choices {
     pub fn read(text: &str, locale: Locale) -> Self {
         let mut choices = Self {
             locale,
-            theme: Theme::TUREVIA,
+            theme: Theme::PLAIN,
             look: Look::System,
         };
         for (key, value) in text.split('&').filter_map(|part| part.split_once('=')) {
@@ -250,6 +254,7 @@ turevia_locale::texts! {
         panels,
         work_result,
         panel_help,
+        pick_customer_details,
         exported,
         work,
         cards,
@@ -522,6 +527,7 @@ turevia_locale::texts! {
 pub fn themes(locale: &Locale) -> Vec<(Theme, String)> {
     let words = Words::of(locale);
     let names = [
+        words.plain,
         "Turevia",
         words.spring,
         words.summer,

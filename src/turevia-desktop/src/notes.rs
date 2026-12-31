@@ -142,7 +142,7 @@ impl<'a, Message: Clone + 'a> NotesView<'a, Message> {
             }
             if titled {
                 let drawn = ui.strong_text(title).size(16);
-                let drawn = drawn.color(paint(ui.colors().accent));
+                let drawn = drawn.color(paint(ui.heading()));
                 lines.push(Part::new(Role::Heading, title, drawn).into());
             }
             let cards = notes.into_iter().map(|note| self.card(note));

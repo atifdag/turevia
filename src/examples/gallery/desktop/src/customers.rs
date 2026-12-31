@@ -9,12 +9,14 @@ use gallery_common::{
 use iced::{Element, Task};
 use turevia::data::{Cell, Row, Table};
 use turevia::desktop::{
-    Button, Dialog, Export, FilterBar, FormAnswer, FormEvent, FormView, MenuButton, TableView, Ui,
+    AppFrame, Button, Dialog, Export, FilterBar, FormAnswer, FormEvent, FormView, MenuButton,
+    TableView, Ui,
 };
 use turevia::export::Report;
 use turevia::form::{Form, Values, Widget};
-use turevia::locale::Locale;
+use turevia::locale::{Locale, fill};
 use turevia::messages::Words;
+use turevia::shell::Panel;
 use turevia::theme::{ButtonKind, Icon, Tone};
 
 use crate::export::give;
@@ -31,6 +33,8 @@ pub struct Customers {
     /// Dışa aktarmanın sonucu.
     /// The result of exporting.
     given: String,
+    details: Panel,
+    result: Panel,
 }
 
 #[derive(Debug, Clone)]
@@ -46,6 +50,8 @@ pub enum Event {
     Keep,
     Delete,
     Export(Export),
+    Details(Panel),
+    Result(Panel),
 }
 
 impl Customers {
@@ -58,6 +64,8 @@ impl Customers {
             deleting: None,
             count: 0,
             given: String::new(),
+            details: Panel::DETAILS,
+            result: Panel::BOTTOM,
         }
     }
 
@@ -116,12 +124,17 @@ impl Customers {
                 let title = GalleryTexts::of(locale).customers;
                 let report = Report::of_table(title, &self.table, &self.rows, heading, locale);
                 self.given = give(export, &report, locale);
+                if !self.given.is_empty() && !self.result.is_open() {
+                    self.result.toggle();
+                }
             }
             Event::Delete => {
                 if let Some((id, _)) = self.deleting.take() {
                     self.rows.retain(|row| row.id != id);
                 }
             }
+            Event::Details(panel) => self.details = panel,
+            Event::Result(panel) => self.result = panel,
         }
         Task::none()
     }
@@ -180,11 +193,54 @@ impl Customers {
         .on_move(|id, to| Event::Move(id.to_owned(), to.to_owned()))
         .tool(MenuButton::export(&ui, Event::Export))
         .tool(add);
-        let mut all = vec![filters.into(), table.into()];
+        ui.column(vec![filters.into(), table.into()]).into()
+    }
+
+    /// Seçilen müşterinin bilgilerini ve çalışma sonucunu uygulama çerçevesine koyar.
+    /// Puts the selected customer's details and the result in the app frame.
+    pub fn panels<'a, Message: Clone + 'a>(
+        &'a self,
+        ui: &Ui,
+        frame: AppFrame<'a, Message>,
+        send: fn(Event) -> Message,
+    ) -> AppFrame<'a, Message> {
+        let words = Words::of(&ui.locale);
+        let count = self.table.found(&self.rows, &ui.locale).len();
+        let count = i64::try_from(count).unwrap_or(i64::MAX);
+        let count = fill(words.results, &ui.locale, &[("count", count.into())]);
+        let mut result = vec![ui.text(count).into()];
         if !self.given.is_empty() {
-            all.push(ui.muted(self.given.as_str()).into());
+            result.push(ui.muted(self.given.as_str()).into());
         }
-        ui.column(all).into()
+        let result = ui.column(result);
+        frame
+            .details(
+                self.details,
+                move |panel| send(Event::Details(panel)),
+                self.selected(ui).map(send),
+            )
+            .bottom(self.result, move |panel| send(Event::Result(panel)), result)
+    }
+
+    fn selected<'a>(&self, ui: &Ui) -> Element<'a, Event> {
+        let words = Words::of(&ui.locale);
+        let mut selected = self.rows.iter().filter(|row| self.table.is_picked(&row.id));
+        let Some(row) = selected.next() else {
+            let texts = GalleryTexts::of(&ui.locale);
+            return ui.muted(texts.pick_customer_details).into();
+        };
+        let count = 1 + selected.count();
+        if count > 1 {
+            let count = i64::try_from(count).unwrap_or(i64::MAX);
+            let count = fill(words.picked, &ui.locale, &[("count", count.into())]);
+            return ui.text(count).into();
+        }
+        let fields = self.table.columns().zip(&row.cells).map(|(column, cell)| {
+            let label = customer_heading(column.id(), &ui.locale);
+            let value = cell.format(column.kind(), &ui.locale);
+            (label.to_owned(), value)
+        });
+        ui.details(fields)
     }
 
     /// Açık pencere ve onun üstünde açılan soru.

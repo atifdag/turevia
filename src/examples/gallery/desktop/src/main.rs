@@ -20,7 +20,7 @@ use iced::{Element, Event, Subscription, Task, event, system, theme};
 use turevia::data::Board;
 use turevia::desktop::{self, Reader, Settings, Ui, WindowWork};
 use turevia::fonts;
-use turevia::shell::NavWidth;
+use turevia::shell::Panel;
 
 use crate::customers::Customers;
 use crate::documents::Documents;
@@ -63,7 +63,7 @@ struct App {
     count: i64,
     window: Option<Id>,
     maximized: bool,
-    width: NavWidth,
+    navigation: Panel,
     page: Page,
     /// Sayfanın açık sekmesi.
     /// The open tab of the page.
@@ -104,7 +104,7 @@ enum Message {
     Outside(outside::Event),
     Go(Page),
     Part(usize),
-    Width(NavWidth),
+    Navigation(Panel),
     Window(WindowWork),
     Resized(Id),
     Maximized(bool),
@@ -118,7 +118,7 @@ impl App {
             reader: Reader::default(),
             window: None,
             maximized: false,
-            width: NavWidth::Wide,
+            navigation: Panel::NAVIGATION,
             page: Page::Overview,
             tab: 0,
             frame: Frame::default(),
@@ -216,7 +216,7 @@ impl App {
                 }
             }
             Message::Part(tab) => self.tab = tab,
-            Message::Width(width) => self.width = width,
+            Message::Navigation(panel) => self.navigation = panel,
             Message::Window(work) => {
                 return self.window.map_or_else(Task::none, |id| work.run(id));
             }
@@ -255,11 +255,12 @@ impl App {
     }
 
     fn ui(&self) -> Ui {
+        let accent = self.settings.and_then(|settings| settings.accent);
         Ui {
             locale: self.choices.locale,
             still: self.settings.is_some_and(|settings| settings.still),
             ..Ui::new(
-                self.choices.theme,
+                self.choices.theme.with_accent(accent),
                 self.choices.look.is_dark(self.system_dark),
             )
         }
@@ -536,6 +537,7 @@ mod tests {
     fn draw_every_theme() {
         for (theme, query) in Theme::ALL.into_iter().zip([
             "lang=tr&look=light",
+            "lang=tr&look=light",
             "lang=ar&look=dark",
             "lang=en&look=light",
             "lang=ar&look=light",
@@ -583,6 +585,8 @@ mod tests {
         for (name, query, page, tab, size, press) in [
             ("page-menus", tr, Page::Frame, 0, (1200.0, 800.0), None),
             ("page-panels", tr, Page::Frame, 1, (1200.0, 800.0), None),
+            ("page-wide", tr, Page::Data, 0, (1920.0, 900.0), None),
+            ("page-wide-ar", ar, Page::Data, 0, (1600.0, 800.0), None),
             ("page-panels-ar", ar, Page::Frame, 1, (1000.0, 700.0), None),
             (
                 "page-settings",
@@ -627,6 +631,27 @@ mod tests {
             (app.page, app.tab) = (page, tab);
             let (ui, place) = (app.ui(), press.unwrap_or((4.0, 400.0)));
             draw_pressed(name, &ui, size, || app.view(Id::unique()), place);
+        }
+    }
+
+    /// `SHOTS` klasörüne üst çubuğu değişik pencere genişliklerinde yazar; gözle bakmak içindir.
+    /// Writes the top bar at different window widths into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_bars() {
+        for (kind, query) in [
+            ("plain", "lang=tr&look=light"),
+            ("winter", "lang=ar&look=dark&theme=winter"),
+        ] {
+            for width in [420_u16, 560, 700, 880, 1000, 1130, 1300, 1920] {
+                let mut app = App::new();
+                app.choices = Choices::read(query, app.choices.locale);
+                app.page = Page::Data;
+                let (ui, name) = (app.ui(), format!("bar-{kind}-{width:04}"));
+                let size = (f32::from(width), 320.0);
+                let view = || app.view(Id::unique());
+                draw_pressed(&name, &ui, size, view, (4.0, 300.0));
+            }
         }
     }
 

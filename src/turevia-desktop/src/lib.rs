@@ -9,6 +9,7 @@
 mod agenda;
 mod app_frame;
 mod app_layout;
+mod app_panes;
 mod bar;
 mod board;
 mod button;
@@ -22,6 +23,7 @@ mod code;
 mod color_box;
 mod console;
 mod dialog;
+mod edge;
 mod entry;
 #[cfg(feature = "export")]
 mod export;

@@ -39,7 +39,16 @@ pub fn use_shortcuts(shortcuts: impl IntoIterator<Item = (Shortcut, Callback<()>
             } else {
                 event.ctrl_key()
             };
-            let (key, shift, alt) = (event.key(), event.shift_key(), event.alt_key());
+            let (mut key, shift, alt) = (event.key(), event.shift_key(), event.alt_key());
+            // Option ve AltGr harfi başka bir işarete çevirebilir; o zaman basılan tuşa bakılır.
+            // Option and AltGr may turn the letter into another sign; the pressed key is looked at
+            // then.
+            if alt
+                && !key.is_ascii()
+                && let Some(letter) = event.code().strip_prefix("Key")
+            {
+                key = letter.to_ascii_lowercase();
+            }
             let found = shortcuts.with_value(|all| {
                 let mut all = all.iter();
                 all.find(|(one, _)| one.is(&key, command, shift, alt))

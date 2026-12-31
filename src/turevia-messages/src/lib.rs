@@ -232,6 +232,9 @@ turevia_locale::texts! {
         /// Bahar.
         /// Spring.
         spring,
+        /// Sade tema.
+        /// The plain theme.
+        plain,
         /// Yaz.
         /// Summer.
         summer,
@@ -838,6 +841,60 @@ turevia_locale::texts! {
         /// Günlükte yalnız geliştiriciyi ilgilendiren satırın düzeyi.
         /// The level of a log line that concerns only the developer.
         level_debug,
+        /// Üst çubuk.
+        /// The title bar.
+        title_bar,
+        /// Gezinme paneli.
+        /// The navigation pane.
+        navigation_pane,
+        /// Çalışma alanı.
+        /// The workspace.
+        workspace,
+        /// Ayrıntı paneli.
+        /// The details pane.
+        details_pane,
+        /// Alt panel.
+        /// The bottom pane.
+        bottom_pane,
+        /// Durum çubuğu.
+        /// The status bar.
+        status_bar,
+        /// Gizli gezinme panelini gösteren düğme.
+        /// The button that shows the hidden navigation pane.
+        show_navigation,
+        /// Gezinme panelini gizleyen düğme.
+        /// The button that hides the navigation pane.
+        hide_navigation,
+        /// Gezinme panelini ince şeride indiren düğme.
+        /// The button that shrinks the navigation pane to a thin strip.
+        shrink_navigation,
+        /// İnce gezinme panelini genişleten düğme.
+        /// The button that widens the thin navigation pane.
+        widen_navigation,
+        /// Gizli ayrıntı panelini gösteren düğme.
+        /// The button that shows the hidden details pane.
+        show_details,
+        /// Ayrıntı panelini gizleyen düğme.
+        /// The button that hides the details pane.
+        hide_details,
+        /// Ayrıntı panelini ince şeride indiren düğme.
+        /// The button that shrinks the details pane to a thin strip.
+        shrink_details,
+        /// İnce ayrıntı panelini genişleten düğme.
+        /// The button that widens the thin details pane.
+        widen_details,
+        /// Gizli alt paneli gösteren düğme.
+        /// The button that shows the hidden bottom pane.
+        show_bottom,
+        /// Alt paneli gizleyen düğme.
+        /// The button that hides the bottom pane.
+        hide_bottom,
+        /// Alt paneli ince şeride indiren düğme.
+        /// The button that shrinks the bottom pane to a thin strip.
+        shrink_bottom,
+        /// İnce alt paneli genişleten düğme.
+        /// The button that widens the thin bottom pane.
+        widen_bottom,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

@@ -1,5 +1,6 @@
 use iced::Task;
 use iced::window::{self, Id};
+use turevia_theme::Color;
 use turevia_theme::size::text_scale;
 
 /// Kullanıcının bilgisayarında seçtikleri. Koyu veya açık seçimini Iced'in `system::theme`
@@ -15,6 +16,11 @@ pub struct Settings {
     /// Hareket azaltılmış mı?
     /// Is motion reduced?
     pub still: bool,
+    /// Sistemde seçilen vurgu rengi; [`Theme::with_accent`](turevia_theme::Theme::with_accent)
+    /// işlevine verilir.
+    /// The accent color chosen in the system; it is given to
+    /// [`Theme::with_accent`](turevia_theme::Theme::with_accent).
+    pub accent: Option<Color>,
 }
 
 /// Ayarları okur. Pencere açılınca ve kullanıcı pencereye dönünce çağrılır.
@@ -25,8 +31,67 @@ pub fn settings(window: Id) -> Task<Settings> {
         Settings {
             text_scale: text_scale(scale),
             still,
+            accent: accent(),
         }
     })
+}
+
+/// Windows vurgu rengini mavi, yeşil, kırmızı sırasıyla saklar.
+/// Windows keeps the accent color in the order blue, green, red.
+#[cfg(target_os = "windows")]
+fn accent() -> Option<Color> {
+    use windows_sys::core::w;
+
+    let value = number(w!("Software\\Microsoft\\Windows\\DWM"), w!("AccentColor"))?;
+    let [red, green, blue, _] = value.to_le_bytes();
+    Some(Color { red, green, blue })
+}
+
+/// macOS vurgu rengini sırasıyla saklar; seçilmemişse mavidir.
+/// macOS keeps the accent color as a number; it is blue if none was chosen.
+#[cfg(target_os = "macos")]
+fn accent() -> Option<Color> {
+    let chosen = told("defaults", &["read", "-g", "AppleAccentColor"]);
+    Some(Color::hex(match chosen.as_deref() {
+        Some("-1") => "#8C8C8C",
+        Some("0") => "#FF5257",
+        Some("1") => "#F7821B",
+        Some("2") => "#FFC600",
+        Some("3") => "#62BA46",
+        Some("5") => "#A550A7",
+        Some("6") => "#F74F9E",
+        _ => "#007AFF",
+    }))
+}
+
+/// GNOME vurgu rengini adıyla saklar; eski sürümlerinde ve başka masaüstünde yoktur.
+/// GNOME keeps the accent color by name; its older versions and other desktops have none.
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+fn accent() -> Option<Color> {
+    let place = ["get", "org.gnome.desktop.interface", "accent-color"];
+    let color = match told("gsettings", &place)?.trim_matches('\'') {
+        "blue" => "#3584E4",
+        "teal" => "#2190A4",
+        "green" => "#3A944A",
+        "yellow" => "#C88800",
+        "orange" => "#ED5B00",
+        "red" => "#E62D42",
+        "pink" => "#D56199",
+        "purple" => "#9141AC",
+        "slate" => "#6F8396",
+        _ => return None,
+    };
+    Some(Color::hex(color))
+}
+
+/// Programın yazdığı tek satır; program yoksa veya ayar bulunmazsa `None` döner.
+/// The single line written by the program; `None` if there is no such program or setting.
+#[cfg(not(target_os = "windows"))]
+fn told(program: &str, words: &[&str]) -> Option<String> {
+    let output = std::process::Command::new(program).args(words).output();
+    let output = output.ok().filter(|output| output.status.success())?;
+    let text = String::from_utf8(output.stdout).ok()?;
+    Some(text.trim().to_owned())
 }
 
 #[cfg(target_os = "windows")]
@@ -93,13 +158,7 @@ fn found() -> (f32, bool) {
 /// The settings of GNOME. On another desktop the usual values are used.
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 fn found() -> (f32, bool) {
-    let read = |name: &str| {
-        let output = std::process::Command::new("gsettings")
-            .args(["get", "org.gnome.desktop.interface", name])
-            .output()
-            .ok()?;
-        String::from_utf8(output.stdout).ok()
-    };
+    let read = |name: &str| told("gsettings", &["get", "org.gnome.desktop.interface", name]);
     // X11'de yazı boyutu ekran ölçeğinin içinde gelir; ikinci kez büyütülmez.
     // On X11 the text size comes inside the screen scale; it is not enlarged a second time.
     let wayland = std::env::var_os("WAYLAND_DISPLAY").is_some();

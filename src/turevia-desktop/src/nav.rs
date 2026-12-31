@@ -1,5 +1,5 @@
-//! Gezinme menüsünün satırları ve dibindeki manzara.
-//! The rows of the navigation menu and the scene at its bottom.
+//! Gezinme panelinin satırları ve dibindeki manzara.
+//! The rows of the navigation pane and the scene at its bottom.
 
 use accesskit::Role;
 use iced::advanced::svg::{self, Renderer as _};
@@ -9,10 +9,11 @@ use iced::keyboard::key::Named;
 use iced::widget::{button, container, space};
 use iced::{Border, Element, Length, Padding, Point, Rectangle, Size, Theme, mouse};
 use turevia_messages::Words;
-use turevia_shell::{MenuKey, NavItem, NavRow, Navigation, places};
+use turevia_shell::{MenuKey, NavItem, NavRow, Navigation, PaneLook, Region, places};
 use turevia_theme::{Icon, SCENE_COVER, size};
 use turevia_validation::Input;
 
+use crate::app_panes::shrink_button;
 use crate::button::LIT;
 use crate::local::Wish;
 use crate::part::Part;
@@ -24,6 +25,10 @@ use crate::{Button, MenuButton, MenuItem, Naming, TextBox};
 /// Satırın yüksekliği.
 /// The height of a row.
 const HEIGHT: f32 = 40.0;
+
+/// Dipteki sabit satırın yüksekliği.
+/// The height of a pinned row at the bottom.
+const PINNED: f32 = 34.0;
 
 /// Alt düzeydeki satırın içerlemesi.
 /// How far a row of a lower level is set in.
@@ -43,6 +48,9 @@ pub(crate) enum Step {
     /// İnce menüyü genişletip aramaya geçer.
     /// Widens the slim menu and goes to the search.
     Widen,
+    /// Paneli inceltir veya genişletir.
+    /// Shrinks the pane or widens it.
+    Shrink,
     /// Verilen satırdan komşusuna; `None` arama kutusudur.
     /// From the given row to its neighbor; `None` is the search box.
     Walk(Option<String>, MenuKey),
@@ -62,7 +70,10 @@ pub(crate) struct Nav<'b> {
     /// Yerlerin kaydığı alan.
     /// The area the places scroll in.
     pub list: Id,
-    pub slim: bool,
+    pub look: PaneLook,
+    /// İnceltme düğmesinin kimliği.
+    /// The identity of the shrinking button.
+    pub shrink_id: Id,
 }
 
 /// Satırın kimliği.
@@ -109,16 +120,19 @@ impl Nav<'_> {
     pub(crate) fn draw<'a>(&self) -> Element<'a, Step> {
         let ui = &self.ui;
         let words = Words::of(&ui.locale);
-        let rows = if self.slim {
+        let slim = self.look == PaneLook::Strip;
+        let rows = if slim {
             Navigation::default().rows(self.items)
         } else {
             self.navigation.rows(self.items)
         };
-        let search: Element<'a, Step> = if self.slim {
+        let id = self.shrink_id.clone();
+        let shrink = shrink_button(ui, Region::Navigation, self.look, id, Step::Shrink);
+        let search: Element<'a, Step> = if slim {
             let open = Button::only_icon(ui, Icon::Search, words.search_menu);
-            container(open.on_press(Step::Widen))
-                .center_x(Length::Fill)
-                .into()
+            let top = vec![shrink.into(), open.on_press(Step::Widen).into()];
+            let top = ui.column(top).spacing(EDGE).align_x(iced::Center);
+            container(top).center_x(Length::Fill).into()
         } else {
             let naming = Naming::new(words.search_menu).bare();
             let naming = naming.id(self.search_id.clone());
@@ -126,22 +140,26 @@ impl Nav<'_> {
             let search = search.placeholder(words.search_menu).icon(Icon::Search);
             let search = search
                 .on_key(|key| (key == Named::ArrowDown).then_some(Step::Walk(None, MenuKey::Down)));
-            container(search).padding([0.0, GUTTER]).into()
+            let top = ui
+                .row(vec![ui.filling(search), shrink.into()])
+                .spacing(EDGE);
+            container(top).padding([0.0, GUTTER]).into()
         };
         let list: Element<'a, Step> = if rows.is_empty() {
             let told = Part::new(Role::Status, words.no_results, ui.muted(words.no_results));
             container(told.live())
                 .padding(GUTTER * 2.0)
+                .width(Length::Fill)
                 .height(Length::Fill)
                 .into()
         } else {
-            let rows = rows.iter().map(|row| self.line(row)).collect();
+            let rows = rows.iter().map(|row| self.line(row, HEIGHT)).collect();
             let rows = container(ui.column(rows).spacing(EDGE)).padding(GUTTER);
             let area = ui.bare_scroll(rows);
             let area = area.id(self.list.clone());
             area.width(Length::Fill).height(Length::Fill).into()
         };
-        let scene = ui.theme.scene.filter(|_| !self.slim);
+        let scene = ui.theme.scene.filter(|_| !slim);
         let list = match scene {
             Some(scene) => Element::new(Scenery {
                 content: list,
@@ -153,20 +171,20 @@ impl Nav<'_> {
         let mut parts = vec![search, list];
         if !self.pinned.is_empty() {
             let rows = Navigation::default().rows(self.pinned);
-            let rows = rows.iter().map(|row| self.line(row)).collect();
+            let rows = rows.iter().map(|row| self.line(row, PINNED)).collect();
             let rows = ui.column(rows).spacing(EDGE);
-            parts.push(container(rows).padding(GUTTER).into());
+            parts.push(container(ui.separator()).padding([0.0, GUTTER]).into());
+            parts.push(container(rows).padding([EDGE, GUTTER]).into());
         }
         let inside = ui.column(parts).spacing(0).height(Length::Fill);
         let inside = container(inside).height(Length::Fill);
-        let inside = inside.padding(Padding::ZERO.top(size::GAP * 2.0));
-        Part::new(Role::Navigation, words.menu, inside).into()
+        inside.padding(Padding::ZERO.top(size::GAP)).into()
     }
 
-    fn line<'a>(&self, row: &NavRow<'_>) -> Element<'a, Step> {
+    fn line<'a>(&self, row: &NavRow<'_>, height: f32) -> Element<'a, Step> {
         let item = row.item;
         let holds = item.holds(self.current);
-        if self.slim {
+        if self.look == PaneLook::Strip {
             return self.short(item, holds);
         }
         let (press, open) = if item.is_section() {
@@ -185,7 +203,7 @@ impl Nav<'_> {
             (false, true) => colors.text.mix(colors.accent, 0.28),
             _ => colors.text,
         };
-        let mark = container(space()).width(4).height(HEIGHT * 0.55);
+        let mark = container(space()).width(4).height(height * 0.55);
         let accent = paint(colors.accent).scale_alpha(if here { 1.0 } else { 0.0 });
         let mark = mark.style(move |_| {
             container::background(accent).border(iced::border::rounded(size::SMALL_RADIUS))
@@ -216,7 +234,7 @@ impl Nav<'_> {
             edge.right(GUTTER)
         };
         let drawn = container(ui.row(parts).spacing(0));
-        let drawn = button(drawn.width(Length::Fill).center_y(HEIGHT))
+        let drawn = button(drawn.width(Length::Fill).center_y(height))
             .padding(edge)
             .width(Length::Fill)
             .on_press(press.clone())

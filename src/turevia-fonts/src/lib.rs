@@ -101,16 +101,15 @@ pub fn css(families: &[Family], folder: &str) -> String {
 mod tests {
     use turevia_theme::Theme;
 
-    /// Yazı tipi pakette bulunmayan tema sistem yazısıyla görünür. Hazır temaların yazı tipi adları
+    /// Yazı tipi adı olan ama pakette bulunmayan tema sistem yazısıyla görünür. Hazır temaların yazı tipi adları
     /// paketteki adlarla eşlenir.
-    /// A theme whose font is not in the package is shown in the system font. The font names of the
+    /// A theme whose font has a name but is not in the package is shown in the system font. The font names of the
     /// ready themes are matched with those in the package.
     #[test]
     fn every_ready_theme_has_its_font() {
         for theme in Theme::ALL {
-            let found = super::ALL
-                .iter()
-                .any(|family| Some(family.name) == theme.font);
+            let Some(font) = theme.font else { continue };
+            let found = super::ALL.iter().any(|family| family.name == font);
             assert!(found, "{}", theme.id);
         }
     }

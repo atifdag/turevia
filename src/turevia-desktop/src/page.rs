@@ -42,7 +42,7 @@ impl Ui {
         actions: Vec<Element<'a, Message>>,
     ) -> Element<'a, Message> {
         let (title, colors) = (title.into(), self.colors());
-        let words = self.passage(&title, colors.text.mix(colors.accent, 0.25), HEADING);
+        let words = self.passage(&title, colors.text.mix(self.heading(), 0.25), HEADING);
         let mut part = Part::new(Role::Heading, title, words);
         part.facts.place = Some([1, 0, 0]);
         let mut lines = vec![part.into()];

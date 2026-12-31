@@ -66,17 +66,18 @@ public struct TureviaPageHeader<Actions: View>: View {
     }
 }
 
-/// Uzun sayfayı bölümlere ayıran sekmeler. Sığmayan sekmeler yana kaydırılır; takılı klavyede sağ
-/// ve sol ok komşu sekmeyi açar.
-/// Tabs that divide a long page into sections. Tabs that do not fit are scrolled sideways; on an
-/// attached keyboard the right and left arrows open the neighboring tab.
+/// Uzun sayfayı bölümlere ayıran, iPhone'un seçim çubuğu görünüşündeki sekmeler. Sığmayan sekmeler
+/// yana kaydırılır; takılı klavyede sağ ve sol ok komşu sekmeyi açar.
+/// Tabs that divide a long page into sections, with the look of the choice bar of the iPhone. Tabs
+/// that do not fit are scrolled sideways; on an attached keyboard the right and left arrows open the
+/// neighboring tab.
 ///
 /// - `label`: ekran okuyucuda okunan adı.
 ///   The name read by the screen reader.
 /// - `tabs`: değerler ve yazıları.
 ///   The values and their texts.
-/// - `inner`: başka bir sekmenin içindeki sekmeler; hafif renkli bir şeritte durur.
-///   Tabs inside another tab; they stand in a lightly colored strip.
+/// - `inner`: başka bir sekmenin içindeki sekmeler; çubuksuzdur, seçilisi hafif renkli zeminde durur.
+///   Tabs inside another tab; they have no bar and the chosen one stands on a lightly colored ground.
 public struct TureviaTabs<Value: Hashable, Content: View>: View {
     @Environment(\.turevia) private var turevia
     private let label: String
@@ -100,43 +101,31 @@ public struct TureviaTabs<Value: Hashable, Content: View>: View {
     }
 
     public var body: some View {
-        let colors = turevia.colors
-        let round = TureviaSize.panelRadius
-        let shape = UnevenRoundedRectangle(bottomLeadingRadius: round, bottomTrailingRadius: round)
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: TureviaSize.gap * (inner ? 1.5 : 2)) {
             strip
-            Rectangle()
-                .fill(inner ? colors.line : colors.accent)
-                .frame(height: inner ? 1 : 2)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: TureviaSize.gap * 2) { content }
-                .padding(TureviaSize.gap * 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(inner ? .clear : colors.surface, in: shape)
-                .overlay(shape.strokeBorder(inner ? .clear : colors.line))
         }
     }
 
     private var strip: some View {
-        let colors = turevia.colors
+        let shape = RoundedRectangle(cornerRadius: TureviaSize.controlRadius)
         return ScrollViewReader { scrolling in
             ScrollView(.horizontal) {
-                HStack(spacing: TureviaSize.gap / 2) {
+                HStack(spacing: inner ? TureviaSize.gap / 2 : 0) {
                     ForEach(tabs, id: \.value) { tab in
-                        Button(tab.name) { selection = tab.value }
-                            .buttonStyle(TabStyle(selected: tab.value == selection, inner: inner))
+                        button(tab.value, tab.name)
                             .accessibilityAddTraits(tab.value == selection ? .isSelected : [])
                             .id(tab.value)
                     }
                 }
-                .padding(.horizontal, inner ? TureviaSize.gap : 0)
+                .padding(inner ? 0 : 1)
+                .background(inner ? .clear : turevia.colors.text.opacity(0.08), in: shape)
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .onChange(of: selection, initial: true) { _, now in scrolling.scrollTo(now) }
         }
-        .padding(.top, inner ? TureviaSize.gap : 0)
-        .background(inner ? colors.surface.blended(with: colors.accent, 0.09) : .clear)
         .focusable(interactions: .activate)
         .onKeyPress(keys: [.leftArrow, .rightArrow, .home, .end]) { press in
             open(press.key)
@@ -145,6 +134,16 @@ public struct TureviaTabs<Value: Hashable, Content: View>: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
         .accessibilityAddTraits(.isTabBar)
+    }
+
+    @ViewBuilder
+    private func button(_ value: Value, _ name: String) -> some View {
+        let selected = value == selection
+        if inner {
+            Button(name) { selection = value }.buttonStyle(TabStyle(selected: selected))
+        } else {
+            Button(name) { selection = value }.buttonStyle(SegmentStyle(selected: selected))
+        }
     }
 
     private func open(_ key: KeyEquivalent) {
@@ -162,35 +161,28 @@ public struct TureviaTabs<Value: Hashable, Content: View>: View {
 
 private struct TabStyle: ButtonStyle {
     let selected: Bool
-    let inner: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        TabFace(selected: selected, inner: inner, pressed: configuration.isPressed, label: configuration.label)
+        TabFace(selected: selected, pressed: configuration.isPressed, label: configuration.label)
     }
 }
 
 private struct TabFace<Label: View>: View {
     @Environment(\.turevia) private var turevia
     let selected: Bool
-    let inner: Bool
     let pressed: Bool
     let label: Label
 
     var body: some View {
         let colors = turevia.colors
-        let round = inner ? TureviaSize.controlRadius : TureviaSize.panelRadius
-        let shape = UnevenRoundedRectangle(topLeadingRadius: round, topTrailingRadius: round)
-        let top = inner ? colors.surface : colors.accent.blended(with: colors.onAccent, 0.1)
-        let ground = LinearGradient(
-            colors: [top, inner ? colors.surface : colors.accent], startPoint: .top, endPoint: .bottom)
-        let quiet = colors.muted.blended(with: colors.text, 0.3)
+        let shape = RoundedRectangle(cornerRadius: TureviaSize.controlRadius)
         label
-            .font(turevia.font(strong: selected || !inner))
-            .foregroundStyle(selected ? (inner ? colors.accent : colors.onAccent) : quiet)
-            .padding(.horizontal, TureviaSize.gap * 2)
+            .font(turevia.font(strong: selected))
+            .foregroundStyle(selected ? colors.accent : colors.muted.blended(with: colors.text, 0.3))
+            .padding(.horizontal, TureviaSize.gap * 1.5)
             .frame(minHeight: TureviaSize.touch)
             .background(colors.text.opacity(pressed ? pressShare : 0), in: shape)
-            .background { if selected { shape.fill(ground) } }
+            .background(selected ? colors.selected : .clear, in: shape)
             .contentShape(Rectangle())
     }
 }

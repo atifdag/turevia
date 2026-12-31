@@ -429,11 +429,11 @@ mod tests {
 
     /// Neyi: işlemciyle çizilen ekranda gölge olmaması. Niçin: gölge değişen yerle sınırlanmadığı
     /// için menüde gezdikçe birikiyor ve menü kararıyordu. Nasıl: çerçeve işlemciyle çizilir;
-    /// çubuğun hemen altındaki nokta ile daha aşağıdaki boş yerin rengi aynıdır.
+    /// çubuğun hemen altındaki nokta ile sayfanın yanındaki boşluğun rengi aynıdır.
     /// What: a screen drawn by the processor has no shadows. Why: the shadow is not kept within the
     /// place that changed, so it piled up while walking the menu and the menu got darker. How: a
     /// frame is drawn by the processor; the point just under the bar has the same color as the
-    /// empty place further down.
+    /// gap beside the page.
     #[test]
     fn the_processor_draws_no_shadow() {
         let mut renderer = iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
@@ -457,8 +457,8 @@ mod tests {
             mouse::Cursor::Unavailable,
         );
         let drawn = renderer.screenshot(Size::new(1200, 600), 1.0, iced::Color::WHITE);
-        let color = |y: usize| &drawn[(y * 1200 + 1100) * 4..][..4];
-        assert_eq!(color(66), color(400));
+        let color = |x: usize, y: usize| &drawn[(y * 1200 + x) * 4..][..4];
+        assert_eq!(color(1100, 66), color(1197, 400));
     }
 
     /// Neyi: çizim sırasında kendi durumunu değiştiren parçanın ekranı yeniden kurdurması. Niçin:

@@ -198,55 +198,6 @@ impl Navigation {
     }
 }
 
-/// Geniş ekranda gezinme menüsünün hâli.
-/// The state of the navigation menu on a wide screen.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum NavWidth {
-    /// Simgeler ve yazılar.
-    /// Icons and texts.
-    #[default]
-    Wide,
-    /// Yalnız simgeler.
-    /// Only icons.
-    Slim,
-    /// Görünmez.
-    /// Not seen.
-    Hidden,
-}
-
-impl NavWidth {
-    /// Menü düğmesine basınca geçilen hâl.
-    /// The state after pressing the menu button.
-    #[must_use]
-    pub const fn next(self) -> Self {
-        match self {
-            Self::Wide => Self::Slim,
-            Self::Slim => Self::Hidden,
-            Self::Hidden => Self::Wide,
-        }
-    }
-
-    /// Saklanan kısa adı.
-    /// Its short name that is kept.
-    #[must_use]
-    pub const fn id(self) -> &'static str {
-        match self {
-            Self::Wide => "wide",
-            Self::Slim => "slim",
-            Self::Hidden => "hidden",
-        }
-    }
-
-    /// Kısa adından bulur.
-    /// Finds it from its short name.
-    #[must_use]
-    pub fn from_id(id: &str) -> Option<Self> {
-        [Self::Wide, Self::Slim, Self::Hidden]
-            .into_iter()
-            .find(|one| one.id() == id)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

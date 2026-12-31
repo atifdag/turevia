@@ -34,7 +34,8 @@ const WINTER: [&str; 2] = [
 impl Theme {
     /// Hazır temalar, seçim listesindeki sırayla.
     /// The ready themes, in their order in the selection list.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
+        Self::PLAIN,
         Self::TUREVIA,
         Self::SPRING,
         Self::SUMMER,
@@ -42,14 +43,62 @@ impl Theme {
         Self::WINTER,
     ];
 
-    /// Çivit mavisi; seçilmemişse kullanılan tema.
-    /// Indigo blue; the theme used when none was chosen.
+    /// Sade: işletim sisteminin kendi yazı tipi, renkleri ve vurgu rengi. Boyalı çubuğu, manzarası
+    /// ve deseni yoktur. Seçilmemişse kullanılan temadır.
+    /// Plain: the operating system's own font, colors and accent color. It has no painted bar, no
+    /// scene and no pattern. It is the theme used when none was chosen.
+    pub const PLAIN: Self = Self {
+        id: "plain",
+        follows_accent: true,
+        font: None,
+        motifs: &[],
+        scene: None,
+        bar: None,
+        light: Colors {
+            background: Color::hex("#F3F3F3"),
+            surface: Color::hex("#FFFFFF"),
+            field: Color::hex("#F7F7F7"),
+            selected: Color::hex("#E5EFF8"),
+            line: Color::hex("#E0E0E0"),
+            text: Color::hex("#1B1B1B"),
+            muted: Color::hex("#5C5C5C"),
+            control: Color::hex("#858585"),
+            accent: Color::hex("#005FB8"),
+            on_accent: Color::hex("#FFFFFF"),
+            success: Color::hex("#0C6E0C"),
+            warning: Color::hex("#855000"),
+            info: Color::hex("#005FB7"),
+            danger: Color::hex("#B3261B"),
+            on_danger: Color::hex("#FFFFFF"),
+        },
+        dark: Colors {
+            background: Color::hex("#202020"),
+            surface: Color::hex("#2B2B2B"),
+            field: Color::hex("#323232"),
+            selected: Color::hex("#30393E"),
+            line: Color::hex("#3F3F3F"),
+            text: Color::hex("#FAFAFA"),
+            muted: Color::hex("#C5C5C5"),
+            control: Color::hex("#8D8D8D"),
+            accent: Color::hex("#60CDFF"),
+            on_accent: Color::hex("#0B0B0B"),
+            success: Color::hex("#6CCB5F"),
+            warning: Color::hex("#F0B53F"),
+            info: Color::hex("#60CDFF"),
+            danger: Color::hex("#FF99A4"),
+            on_danger: Color::hex("#2B0508"),
+        },
+    };
+
+    /// Çivit mavisi.
+    /// Indigo blue.
     pub const TUREVIA: Self = Self {
         id: "turevia",
+        follows_accent: false,
         font: Some("Turevia Sans"),
         motifs: &[],
         scene: Some(include_str!("../scenes/turevia.svg")),
-        bar: Bar {
+        bar: Some(Bar {
             light: BarColors {
                 start: Color::hex("#283679"),
                 middle: Color::hex("#4254B1"),
@@ -62,7 +111,7 @@ impl Theme {
             },
             glow: Color::hex("#87A7FF"),
             picture: Some(include_str!("../scenes/turevia-bar.svg")),
-        },
+        }),
         light: Colors {
             background: Color::hex("#EDF0F8"),
             surface: Color::hex("#FFFFFF"),
@@ -103,10 +152,11 @@ impl Theme {
     /// Spring: leaf green.
     pub const SPRING: Self = Self {
         id: "spring",
+        follows_accent: false,
         font: Some("Turevia Sans"),
         motifs: &SPRING,
         scene: Some(include_str!("../scenes/spring.svg")),
-        bar: Bar {
+        bar: Some(Bar {
             light: BarColors {
                 start: Color::hex("#0B473B"),
                 middle: Color::hex("#14654E"),
@@ -119,7 +169,7 @@ impl Theme {
             },
             glow: Color::hex("#51B586"),
             picture: Some(include_str!("../scenes/spring-bar.svg")),
-        },
+        }),
         light: Colors {
             background: Color::hex("#F4F8F5"),
             surface: Color::hex("#FFFFFF"),
@@ -160,10 +210,11 @@ impl Theme {
     /// Summer: sea blue.
     pub const SUMMER: Self = Self {
         id: "summer",
+        follows_accent: false,
         font: Some("Turevia Serif"),
         motifs: &SUMMER,
         scene: Some(include_str!("../scenes/summer.svg")),
-        bar: Bar {
+        bar: Some(Bar {
             light: BarColors {
                 start: Color::hex("#004960"),
                 middle: Color::hex("#026580"),
@@ -176,7 +227,7 @@ impl Theme {
             },
             glow: Color::hex("#3FCED7"),
             picture: Some(include_str!("../scenes/summer-bar.svg")),
-        },
+        }),
         light: Colors {
             background: Color::hex("#FFF6D6"),
             surface: Color::hex("#FFFFFF"),
@@ -217,10 +268,11 @@ impl Theme {
     /// Autumn: earth brown.
     pub const AUTUMN: Self = Self {
         id: "autumn",
+        follows_accent: false,
         font: Some("Turevia Serif"),
         motifs: &AUTUMN,
         scene: Some(include_str!("../scenes/autumn.svg")),
-        bar: Bar {
+        bar: Some(Bar {
             light: BarColors {
                 start: Color::hex("#663322"),
                 middle: Color::hex("#8A4927"),
@@ -233,7 +285,7 @@ impl Theme {
             },
             glow: Color::hex("#FF9E4C"),
             picture: Some(include_str!("../scenes/autumn-bar.svg")),
-        },
+        }),
         light: Colors {
             background: Color::hex("#F6EEE9"),
             surface: Color::hex("#FFFFFF"),
@@ -274,10 +326,11 @@ impl Theme {
     /// Winter: ice gray.
     pub const WINTER: Self = Self {
         id: "winter",
+        follows_accent: false,
         font: Some("Turevia Sans"),
         motifs: &WINTER,
         scene: Some(include_str!("../scenes/winter.svg")),
-        bar: Bar {
+        bar: Some(Bar {
             light: BarColors {
                 start: Color::hex("#263F56"),
                 middle: Color::hex("#41627D"),
@@ -290,7 +343,7 @@ impl Theme {
             },
             glow: Color::hex("#8ED3E9"),
             picture: Some(include_str!("../scenes/winter-bar.svg")),
-        },
+        }),
         light: Colors {
             background: Color::hex("#ECF1F5"),
             surface: Color::hex("#FFFFFF"),

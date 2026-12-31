@@ -151,7 +151,7 @@ impl<'a, Message: Clone + 'a> TaskBoardView<'a, Message> {
         let (ui, colors) = (&self.ui, *self.ui.colors());
         let name = (self.title)(&column.id);
         let title = ui.strong_text(name.clone()).size(16);
-        let title = title.color(paint(colors.accent));
+        let title = title.color(paint(ui.heading()));
         let title = Part::new(Role::Heading, name.clone(), title);
         let count = ui.muted(column.cards.len().to_string());
         let mut head: Vec<Element<'a, Event<Message>>> =

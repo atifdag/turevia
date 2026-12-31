@@ -9,13 +9,86 @@ use leptos::prelude::*;
 use turevia::data::{Cell, Column, Row, Table};
 use turevia::export::Report;
 use turevia::form::{Form, Values, Widget};
-use turevia::locale::Locale;
+use turevia::locale::{Locale, fill};
 use turevia::messages::Words;
+use turevia::shell::Panel;
 use turevia::theme::{ButtonKind, Icon};
 use turevia::web::{
-    Actions, Badge, Button, Confirm, ConfirmDelete, Dialog, ExportMenu, FilterBar, FormField,
-    FormView, Notice, RowAction, TableView, text, use_locale, use_notices,
+    Actions, Badge, Button, Confirm, ConfirmDelete, Details, Dialog, ExportMenu, FilterBar,
+    FormField, FormView, FramePane, Notice, RowAction, TableView, text, use_locale, use_notices,
 };
+
+/// Veri sayfasındaki müşteriler. Tablo sayfadadır; seçilen kaydın bilgileri ve listenin sonucu
+/// çerçevenin panellerinde durur.
+/// The customers on the data page. The table is on the page; the information of the chosen record
+/// and the result of the list are in the panes of the frame.
+#[derive(Clone, Copy)]
+pub struct Shown {
+    pub all: RwSignal<Vec<Row>>,
+    pub table: RwSignal<Table>,
+    /// Veri sayfasının açık sekmesi.
+    /// The open tab of the data page.
+    pub tab: RwSignal<usize>,
+    details: RwSignal<Panel>,
+    result: RwSignal<Panel>,
+    locale: Signal<Locale>,
+}
+
+impl Shown {
+    pub fn new() -> Self {
+        let locale = use_locale();
+        Self {
+            all: RwSignal::new(customers(&locale.get_untracked())),
+            table: RwSignal::new(customer_table()),
+            tab: RwSignal::new(0),
+            details: RwSignal::new(Panel::DETAILS.closed()),
+            result: RwSignal::new(Panel::BOTTOM.closed()),
+            locale,
+        }
+    }
+
+    pub fn details(self) -> FramePane {
+        // Panelin içi bir kez kurulur; seçim değişince yalnız bu işlev yeniden çalışır.
+        // The inside of the pane is built once; only this function runs again when the choice changes.
+        let inside = move || {
+            let locale = self.locale.get();
+            let (words, texts) = (Words::of(&locale), GalleryTexts::of(&locale));
+            let (all, table) = (self.all.get(), self.table.get());
+            let picked: Vec<_> = all.iter().filter(|row| table.is_picked(&row.id)).collect();
+            match picked[..] {
+                [] => view! { <p dir="auto">{texts.pick_customer_details}</p> }.into_any(),
+                [row] => {
+                    let row = customer_in(row.clone(), &locale);
+                    let fields = table.columns().zip(&row.cells).map(|(column, cell)| {
+                        let label = customer_heading(column.id(), &locale);
+                        (label.to_owned(), cell.format(column.kind(), &locale))
+                    });
+                    let fields: Vec<_> = fields.collect();
+                    view! { <Details rows=fields /> }.into_any()
+                }
+                _ => counted(words.picked, picked.len(), &locale),
+            }
+        };
+        FramePane::new(self.details, move || inside).remember("turevia-gallery-details")
+    }
+
+    pub fn result(self) -> FramePane {
+        let inside = move || {
+            let locale = self.locale.get();
+            let found = self
+                .all
+                .with(|all| self.table.with(|table| table.found(all, &locale).len()));
+            counted(Words::of(&locale).results, found, &locale)
+        };
+        FramePane::new(self.result, move || inside).remember("turevia-gallery-result")
+    }
+}
+
+fn counted(words: &str, count: usize, locale: &Locale) -> AnyView {
+    let count = i64::try_from(count).unwrap_or(i64::MAX);
+    let told = fill(words, locale, &[("count", count.into())]);
+    view! { <p dir="auto">{told}</p> }.into_any()
+}
 
 /// Müşteriler ekranındaki dört görünüm aynı müşteri kayıtlarını kullanır.
 /// The four views on the customer page share the same customer records.
@@ -164,12 +237,12 @@ pub fn Customers(
     #[prop(default = RwSignal::new(customers(&use_locale().get_untracked())))] all: RwSignal<
         Vec<Row>,
     >,
+    #[prop(default = RwSignal::new(customer_table()))] table: RwSignal<Table>,
     #[prop(default = text(|t: &GalleryTexts| t.add_customer))] add_label: Signal<String>,
     #[prop(optional)] sort_menu_first: bool,
     #[prop(optional)] icon_tools: bool,
 ) -> impl IntoView {
     let locale = use_locale();
-    let table = RwSignal::new(customer_table());
     let rows = Signal::derive(move || {
         let locale = locale.get();
         let all = all.get().into_iter();

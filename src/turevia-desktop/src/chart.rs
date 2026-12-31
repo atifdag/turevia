@@ -1060,7 +1060,7 @@ impl Ui {
         }
         let head = self.strong_text(label.to_owned()).size(16);
         let content = self.column(vec![
-            head.color(paint(self.colors().accent)).into(),
+            head.color(paint(self.heading())).into(),
             self.row(inside).spacing(size::GAP * 3.0).into(),
         ]);
         self.card(Part::new(Role::Status, told, content))

@@ -57,9 +57,9 @@ assert_eq!(Shortcut::command("k").label(true), "⌘K");
 use leptos::prelude::*;
 use shop::ShopTexts;
 use turevia::messages::Words;
-use turevia::shell::{NavItem, Shortcut};
+use turevia::shell::{NavItem, Panel, Shortcut};
 use turevia::theme::Icon;
-use turevia::web::{AppFrame, MenuButton, MenuItem, PageHeader, text, use_locale};
+use turevia::web::{AppFrame, FramePane, MenuButton, MenuItem, PageHeader, text, use_locale};
 
 #[component]
 fn Shop() -> impl IntoView {
@@ -75,6 +75,8 @@ fn Shop() -> impl IntoView {
         let copy = MenuItem::new(Words::of(&locale.get()).copy, || ());
         vec![copy.icon(Icon::Copy).shortcut(Shortcut::command("C"))]
     });
+    let details = RwSignal::new(Panel::DETAILS);
+    let chosen = || view! { <p>{text(|t: &ShopTexts| t.basket)}</p> };
     view! {
         <AppFrame
             name=text(|t: &ShopTexts| t.basket)
@@ -83,6 +85,7 @@ fn Shop() -> impl IntoView {
             icon=|id: String| if id == "/settings" { Icon::Settings } else { Icon::Home }
             current=page
             on_go=move |id| page.set(id)
+            details=FramePane::new(details, chosen).remember("shop-details")
             remember="shop-menu"
         >
             <PageHeader title=text(|t: &ShopTexts| t.basket) />
@@ -92,8 +95,13 @@ fn Shop() -> impl IntoView {
 }
 ```
 
-- Ctrl+B makes the menu wide, slim and hidden in turn and Ctrl+K opens the command search. On a narrow screen the menu opens over the page.
+- The regions have the same names and identities as on the desktop: title bar (`title-bar`), navigation pane (`navigation`), workspace (`workspace`), details pane (`details`), bottom pane (`bottom`) and status bar (`status-bar`). The identity is in the `data-region` attribute of the region.
+- The three panes are shown and hidden with their button in the title bar, shrunk with their own button and resized by their edge. When the edge is pulled in, the pane gets thin first and closes after that; a double click brings back its first size. The shortcuts are Ctrl+B, Ctrl+Alt+B and Ctrl+J in that order, and Ctrl+K opens the command search.
+- `details` and `bottom` take a `FramePane`; the first values are `Panel::DETAILS` and `Panel::BOTTOM`. If the pane stands only on some pages, write a `Signal` that gives an `Option<FramePane>`. `remember` keeps the size and the state in the browser.
+- While the details pane is open and the screen is narrower than 70 rem, the navigation pane stays thin. Below 56 rem the side panes open over the page, one at a time, and close with Esc or a press outside.
 - If you give `on_go` your app changes the page; otherwise the browser goes to that address.
+- `switcher` puts a menu beside the name that lets the user choose an organization, a branch or a workspace; write a `MenuButton` that has an icon in it. When room runs out only its icon is left.
+- What is in the top bar aligns itself to the regions below and slides together with the panes. As room runs out the texts are hidden first and the buttons stay; on a phone you can open the panes from the command search.
 - `tools` adds buttons to the end of the top bar and `status` adds a status bar at the bottom. `commands` and `on_command` add your own actions to the search.
 - `LanguageMenu` and `LookMenu` are ready menus for the top bar; put them inside `tools`. The first chooses the language, the second the look (System, Light, Dark) and the themes with their color dots. Your app stores the choice.
 - `SplitButton`, `ContextMenu`, `Tabs`, `Collapse`, `PanelView` and `Avatar` are used without the frame too. Give your own shortcuts with `use_shortcuts`.

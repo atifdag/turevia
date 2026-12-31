@@ -56,6 +56,20 @@ cargo xtask demo ios
 - `android` bağlı telefona kurar. Telefon yoksa kurulu ilk sanal telefonu başlatır.
 - `ios` yalnız Mac'te çalışır ve sanal iPhone'a kurar.
 
+## Görüntü almak
+
+```sh
+cargo xtask shots web data "lang=ar&look=dark&theme=winter"
+cargo xtask shots android tap=Veri scroll=2 shot=veri
+```
+
+Görüntüler `src/target/shots` klasörüne yazılır.
+
+- `web`, `cargo xtask check web` ile derlenmiş sayfayı telefondan geniş ekrana beş genişlikte çeker. Sayfada hata çıkarsa yazar ve başarısız olur.
+- `android`, bağlı telefonda açık olan uygulamada adımları sırayla yapar: yazısına veya ekran okuyucudaki adına göre basar (`tap`) veya basılı tutar (`hold`), yazar (`type`), tuşa basar (`key`), kaydırır (`scroll`, yukarı için eksi sayı), görüntü alır (`shot`).
+
+## Dağıtılacak program
+
 Dağıtılacak masaüstü programını `cargo xtask build desktop` derler; hangi sistemde çalıştırılırsa onun için üretir ve `src/target/gallery/desktop/<sistem>` klasörüne koyar.
 
 Yayımlanacak web sayfasını `cargo xtask build web` derler ve `src/target/gallery/site` klasörüne koyar. Çıktı yalnız dosyalardan oluşur, sunucu programı istemez. Yayımlanan örnek, bu klasörün içeriğini taşıyan `gh-pages` dalından sunulur.

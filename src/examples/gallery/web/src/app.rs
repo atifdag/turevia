@@ -1,7 +1,7 @@
 //! Örnek uygulamanın çerçevesi: üst çubuk, gezinme menüsü, sayfalar ve durum çubuğu.
 //! The frame of the example app: the top bar, the navigation menu, the pages and the status bar.
 
-use gallery_common::{Choices, GalleryTexts, LANGUAGES, looks, themes};
+use gallery_common::{Choices, GalleryTexts, LANGUAGES, ORGS, looks, themes};
 use leptos::prelude::*;
 use turevia::messages::Words;
 use turevia::shell::{Command, NavItem};
@@ -387,6 +387,7 @@ pub fn App(
         }
     };
     let store = flows::Store::new();
+    let customers = data::Shown::new();
     let inside = move || match page.get() {
         Page::Parts => tabbed(
             "parts",
@@ -399,11 +400,16 @@ pub fn App(
             ],
         ),
         Page::Form => view! { <sample::SampleForm /> }.into_any(),
-        Page::Data => tabbed(
+        Page::Data => tabbed_at(
+            customers.tab,
             "data",
             |t| t.data,
             vec![
-                (|t| t.customers, view! { <data::Customers /> }.into_any()),
+                (
+                    |t| t.customers,
+                    view! { <data::Customers all=customers.all table=customers.table /> }
+                        .into_any(),
+                ),
                 (|t| t.prices, view! { <prices::Prices /> }.into_any()),
                 (
                     |t| t.documents,
@@ -492,6 +498,22 @@ pub fn App(
             .label(GalleryTexts::of(&locale), Words::of(&locale));
         label.to_owned()
     });
+    // Müşteri tablosu açıkken seçili kaydın bilgileri ve listenin sonucu çerçevenin panellerindedir.
+    // While the customer table is open, the information of the chosen record and the result of the
+    // list are in the panes of the frame.
+    let with_customers = move || page.get() == Page::Data && customers.tab.get() == 0;
+    let org = RwSignal::new(0);
+    let organizations = Signal::derive(move || {
+        let rows = ORGS
+            .into_iter()
+            .enumerate()
+            .map(|(at, name)| MenuItem::new(name, move || org.set(at)).checked(org.get() == at));
+        rows.collect::<Vec<_>>()
+    });
+    let switcher = move || {
+        let label = Signal::derive(move || ORGS[org.get()].to_owned());
+        view! { <MenuButton label icon=Icon::Building items=organizations /> }
+    };
     let app = move || {
         view! {
             <AppFrame
@@ -504,8 +526,11 @@ pub fn App(
                 on_go=move |id: String| go.run(Page::read(id.trim_start_matches('?')))
                 commands
                 on_command=run
+                switcher
                 tools
                 status
+                details=Signal::derive(move || with_customers().then(|| customers.details()))
+                bottom=Signal::derive(move || with_customers().then(|| customers.result()))
                 remember="turevia-gallery-menu"
             >
                 <PageHeader title />
@@ -634,8 +659,18 @@ type Name = fn(&GalleryTexts) -> &'static str;
 /// A page whose parts are divided into tabs. The other tabs stay hidden on the page; a half-done
 /// change and a selection are not lost when the tab changes.
 pub(super) fn tabbed(id: &'static str, label: Name, parts: Vec<(Name, AnyView)>) -> AnyView {
+    tabbed_at(RwSignal::new(0), id, label, parts)
+}
+
+/// Açık sekmesi dışarıdan da bilinen sayfa.
+/// A page whose open tab is known from outside too.
+fn tabbed_at(
+    tab: RwSignal<usize>,
+    id: &'static str,
+    label: Name,
+    parts: Vec<(Name, AnyView)>,
+) -> AnyView {
     let locale = use_locale();
-    let tab = RwSignal::new(0_usize);
     let (names, parts): (Vec<_>, Vec<_>) = parts.into_iter().unzip();
     let options = Signal::derive(move || {
         let texts = GalleryTexts::of(&locale.get());

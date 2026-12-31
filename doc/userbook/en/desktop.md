@@ -660,7 +660,16 @@ impl Files {
 
 ## The application frame
 
-`AppFrame` sets up the top bar, the navigation menu, the command search and the status bar; you give the places and the page.
+`AppFrame` divides the window into regions; you give the places and the page.
+
+| Region | Place | What it shows | How it is given |
+| --- | --- | --- | --- |
+| Title bar | Top | The name, the command search, buttons and the window buttons | `tool`, `switcher`, `window` |
+| Navigation pane | Start | The places to go to | `new`, `pinned`, `navigation` |
+| Workspace | Middle | The page | `new` |
+| Details pane | End | The information of the chosen record | `details` |
+| Bottom pane | Below the workspace | The result of the work done | `bottom` |
+| Status bar | Very bottom | Short information such as the connection | `status` |
 
 ```rust,no_run
 use iced::Element;
@@ -670,14 +679,14 @@ use shop::ShopTexts;
 use turevia::desktop::{AppFrame, MenuButton, MenuItem, Ui, WindowWork};
 use turevia::locale::Locale;
 use turevia::messages::Words;
-use turevia::shell::{NavItem, NavWidth};
+use turevia::shell::{NavItem, Panel};
 use turevia::theme::{Icon, Look, Theme};
 
 struct Shop {
     ui: Ui,
     look: Look,
     page: String,
-    width: NavWidth,
+    navigation: Panel,
     window: Id,
     maximized: bool,
     glass: bool,
@@ -686,7 +695,7 @@ struct Shop {
 #[derive(Debug, Clone)]
 enum Message {
     Go(String),
-    Width(NavWidth),
+    Navigation(Panel),
     Window(WindowWork),
     Language(Locale),
     Look(Look),
@@ -698,7 +707,7 @@ impl Shop {
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Go(page) => self.page = page,
-            Message::Width(width) => self.width = width,
+            Message::Navigation(panel) => self.navigation = panel,
             Message::Window(work) => return work.run(self.window),
             Message::Language(locale) => self.ui.locale = locale,
             Message::Look(look) => self.look = look,
@@ -733,7 +742,7 @@ impl Shop {
             .tool(ui.look_menu(self.look, Message::Look, themes, Message::Theme))
             .tool(MenuButton::person(ui, "Ada Brook", person))
             .status(vec![ui.on_glass(self.glass).muted(texts.connected).into()])
-            .nav_width(self.width, Message::Width)
+            .navigation(self.navigation, Message::Navigation)
             .window(self.maximized, Message::Window)
             .glass(self.glass)
             .into()
@@ -743,10 +752,13 @@ impl Shop {
 
 - Open the window with `window::open(desktop::window_settings())`. The frame draws the title bar: the window is moved by the empty part of the bar, grows with a double click and is resized by its edges. On macOS the system draws the window buttons.
 - For `window`, read whether the window covers the screen with `window::is_maximized` each time its size changes. The close button sends you `WindowWork::Close`; if there is unsaved work, ask before calling `run`. Listen to the close request of the system with `window::close_requests` and tie it to the same message.
-- Ctrl+B turns the menu wide, thin and hidden, and Ctrl+K opens the command search; on macOS Cmd is pressed. In a narrow window the menu opens over the page.
+- The navigation pane, the details pane and the bottom pane are used in the same way. The button in the title bar shows and hides the pane, the pane's own button shrinks and widens it, and its edge changes its size. When the edge is pulled in, the pane gets thin first and closes after that; a double click brings back its first size. The shortcuts are Ctrl+B, Ctrl+Alt+B and Ctrl+J in that order, and Ctrl+K opens the command search; on macOS Cmd is pressed.
+- While the window is narrower than 1120 pixels and the details pane is open, the navigation pane stays thin. Below 896 pixels the two side panes open over the page, one at a time. When the window grows the user's choice comes back.
 - The places in the menu enter the command search by themselves; add your own actions with `commands`.
 - Give the dialog you open to the frame with `dialog`, so that the bar and the menu stay behind it too. Give those that open over one another in order.
 - Call `fixed` for a page that scrolls inside itself.
+- `navigation`, `details` and `bottom` take a `Panel`, the message to send when it changes and the inside of the pane; you keep its size and state. The first values are `Panel::NAVIGATION`, `Panel::DETAILS` and `Panel::BOTTOM`; call `closed` to start it closed. The frame adds the name of the pane, its buttons, its shortcut and its row in the search. When work started by the user ends, open the bottom pane yourself.
+- Every region has an identity that never changes: `title-bar`, `navigation`, `workspace`, `details`, `bottom`, `status-bar`. It does not depend on the language and is told to the screen reader too; find the region by it in automatic tests. In code it is `turevia::shell::Region`.
 - Put a choice such as the organization, the branch or the workspace beside the name with `switcher`: give it a `MenuButton` that has an icon. When room runs out only its icon is left.
 
 ## Tabs, panels and the other menus
@@ -961,4 +973,4 @@ strip = true
 
 For a glass background, open the window with `transparent: true` and `blur: true`, and pass the value from `glass` to `ground`; `window_settings` opens the window this way on Windows and macOS and `AppFrame` takes the value with its own `glass`. Call `glass` when the window opens, when the user returns to the window and when they go to another window; Windows turns the glass of a window left behind into a flat color every time. Glass appears on Windows 11 and macOS; on Linux, on Windows without Vulkan, and when the user has turned transparency off, the background is opaque. Do not open the window transparent on Linux; under X11 it is not seen when the graphics card cannot be used.
 
-The theme decides how much the glass covers: enough for the main text to be read whatever the picture behind is. Your own theme gets its own value too; `Theme::glass_cover` gives it. The menu and the status bar stand on the glass of the window, and cards are opaque. Glass only makes sure of the main text color: write the texts that stand straight on the background, such as the page heading, the names of tabs and the status bar, with `ui.on_glass(glass)`; secondary text takes the color of the main text there. Put the content to be read in a card.
+The theme decides how much the glass covers: enough for the main text to be read whatever the picture behind is. Your own theme gets its own value too; `Theme::glass_cover` gives it. Inside `AppFrame` the navigation pane has a slightly see-through ground, and the workspace, the details pane and the bottom pane have an opaque one; the status bar stands on the glass of the window. Glass only makes sure of the main text color: write the texts that stand straight on the glass, such as those in the status bar and the heading of a page without the frame, with `ui.on_glass(glass)`; secondary text takes the color of the main text there. A page inside the frame does not need this.

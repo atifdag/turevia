@@ -82,6 +82,10 @@ pub(crate) struct Facts {
     /// Açık veya kapalı olan hücrenin sözle söylenişi: evet veya hayır.
     /// A cell that is on or off, put into words: yes or no.
     pub answer: Option<&'static str>,
+    /// Bölgenin değişmeyen kimliği; ekranı sınayan araçlar öğeyi dilden bağımsız bununla bulur.
+    /// The identity of the region, which never changes; tools that test the screen find the item by
+    /// it in any language.
+    pub mark: Option<&'static str>,
 }
 
 impl Facts {
@@ -276,8 +280,11 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
     #[must_use]
     pub fn tip(mut self, ui: &Ui, tip: impl Into<String>) -> Self {
         let tip = tip.into();
-        if tip != self.facts.name {
-            self.facts.description = Some(tip.clone());
+        // Adla başlayan ipucunun yalnız kalanı okunur; ad iki kez söylenmez.
+        // Only the rest of a tooltip that begins with the name is read; the name is not said twice.
+        let rest = tip.strip_prefix(self.facts.name.as_str()).unwrap_or(&tip);
+        if !rest.is_empty() {
+            self.facts.description = Some(rest.trim_start().to_owned());
         }
         self.tip = Some(ui.bubble(tip));
         self
@@ -289,6 +296,13 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
         let mut own = self.keys(ui, |_| None);
         own.scrolls = true;
         own
+    }
+
+    /// Bölgenin değişmeyen kimliği.
+    /// The identity of the region, which never changes.
+    pub(crate) fn mark(mut self, mark: &'static str) -> Self {
+        self.facts.mark = Some(mark);
+        self
     }
 
     /// Aynı yere gelebilen öğeleri ayırır; kimliği değişen öğe odağı devralmaz.

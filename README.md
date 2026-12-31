@@ -8,7 +8,7 @@ Turevia, Rust ile web, masaüstü ve telefon uygulaması geliştirenler için a�
 
 - **Altı platform:** Web, Windows, macOS, Linux, Android ve iPhone. Kurallar ve davranış bir kez yazılır, ekran her platformun alışkanlığına uyar.
 - **Üç dil:** Türkçe, İngilizce ve Arapça hazır gelir; sağdan sola yerleşim desteklenir. Uygulama başka dil ekleyebilir.
-- **Beş tema:** Turevia, Bahar, Yaz, Güz ve Kış; her biri açık ve koyu. Uygulama kendi temasını ekleyebilir.
+- **Altı tema:** Sade, Turevia, Bahar, Yaz, Güz ve Kış; her biri açık ve koyu. Uygulama kendi temasını ekleyebilir.
 - **Herkes için kullanım:** Her parça klavyeyle, ekran okuyucuyla ve büyütülmüş yazıyla kullanılır.
 - **Parça parça kurulum:** Yalnız gereken paket eklenir. Doğrulama isteyen bir servis ekran kütüphanesi indirmez.
 

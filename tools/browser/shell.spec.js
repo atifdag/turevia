@@ -15,7 +15,7 @@ test.describe("çerçeve", () => {
   test("Bahar temasında Ayarlar ve kaydırılan liste aynı menü sütununu kaplar", async ({ page }) => {
     await at(page, "clients", "lang=tr&theme=spring");
     await expect(root(page)).toHaveAttribute("data-theme", "spring");
-    const menu = page.getByRole("navigation", { name: "Menü" });
+    const menu = page.getByRole("navigation", { name: "Gezinme paneli" });
     const settings = menu.getByRole("link", { name: "Ayarlar" });
     await expect(settings).toBeVisible();
     const bounds = await menu.boundingBox();
@@ -33,14 +33,14 @@ test.describe("çerçeve", () => {
 
   // Neyi: gezinme menüsünün kullanılması. Niçin: tarayıcının geri düğmesi, arama ve dar menü aynı
   // yere bakar; biri şaşarsa işaretli satır yanlış olur. Nasıl: sayfaya gidilip dönülür, aranır,
-  // menü kısayolla daraltılır ve sayfa yenilenir.
+  // panel kendi düğmesiyle inceltilir, sayfa yenilenir ve panel üst çubuktan gizlenir.
   // What: the navigation menu is used. Why: the back button of the browser, the search and the slim
   // menu look at the same place, and if one goes wrong the marked row is wrong. How: a page is
-  // opened and left, a search is made, the menu is made slim with a shortcut and the page is
-  // reloaded.
+  // opened and left, a search is made, the pane is shrunk with its own button, the page is reloaded
+  // and the pane is hidden from the title bar.
   test("menüden gidilir, geri dönülür, menüde aranır ve hâli hatırlanır", async ({ page }) => {
     await at(page, "overview");
-    const menu = page.getByRole("navigation", { name: "Menü" });
+    const menu = page.getByRole("navigation", { name: "Gezinme paneli" });
     const components = menu.getByRole("button", { name: "Bileşenler" });
     await expect(components).toHaveAttribute("aria-expanded", "false");
     await components.press("Enter");
@@ -55,16 +55,186 @@ test.describe("çerçeve", () => {
     await expect(menu.getByRole("link")).toHaveText(["Kayıt ol", "Ayarlar"]);
     await menu.getByRole("searchbox").fill("");
 
-    await page.keyboard.press("ControlOrMeta+b");
+    await page.getByRole("button", { name: "Gezinme panelini incelt" }).press("Enter");
+    await expect(page.getByRole("button", { name: "Gezinme panelini genişlet" })).toBeFocused();
     await expect(menu.getByRole("searchbox")).toHaveCount(0);
     await components.press("Enter");
     await expect(focused(page)).toHaveText("Parçalar");
     await page.keyboard.press("Escape");
     await expect(components).toBeFocused();
     await reload(page);
-    await expect(page.locator(".tv-nav-slim")).toHaveCount(1);
-    await page.getByRole("button", { name: "Menü", exact: true }).press("Enter");
+    await expect(page.locator(".tv-navigation-strip")).toHaveCount(1);
+    await page.getByRole("button", { name: "Gezinme panelini gizle" }).press("Enter");
     await expect(menu).toBeHidden();
+  });
+
+  // Neyi: üç panelin aynı hareketleri tanıması. Niçin: biri başka davranırsa kullanıcı her paneli
+  // ayrı öğrenir. Nasıl: her panel kısayoluyla gizlenip açılır, inceltilip genişletilir; kenarından
+  // büyütülür, içeri çekilerek kapatılır, fare bırakılmadan geri açılır ve çift tıkla ilk boyutuna
+  // döndürülür.
+  // What: the three panes knowing the same moves. Why: if one behaves differently the user has to
+  // learn each pane. How: every pane is hidden and shown with its shortcut, shrunk and widened; it is
+  // grown by its edge, closed by pulling it in, opened again before the mouse is let go and brought
+  // back to its first size with a double click.
+  test("üç panel aynı biçimde gizlenir, incelir, sürüklenir ve geri açılır", async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await at(page, "data");
+    // Örnek iki paneli kapalı başlatır.
+    // The example starts the two panes closed.
+    for (const keys of ["ControlOrMeta+Alt+b", "ControlOrMeta+j"]) await page.keyboard.press(keys);
+    for (const [region, name, keys, size, strip, grow] of [
+      ["navigation", "Gezinme panelini", "ControlOrMeta+b", 264, 60, [1, 0]],
+      ["details", "Ayrıntı panelini", "ControlOrMeta+Alt+b", 300, 52, [-1, 0]],
+      ["bottom", "Alt paneli", "ControlOrMeta+j", 168, 52, [0, -1]],
+    ]) {
+      const pane = page.locator(`[data-region=${region}]`);
+      const button = (act) => page.getByRole("button", { name: `${name} ${act}` });
+      await page.keyboard.press(keys);
+      await expect(pane).toBeHidden();
+      await button("göster").click();
+      await expect(pane).toBeVisible();
+      await button("incelt").press("Enter");
+      await button("genişlet").press("Enter");
+      await expect(button("incelt")).toBeFocused();
+      const edge = page.locator(`:has(> [data-region=${region}]) > [role=separator]`);
+      await expect(edge).toHaveAttribute("aria-valuenow", `${size}`);
+      // Kayma bitince kenar yerindedir.
+      // The edge is in its place when the sliding ends.
+      await expect(page.locator(".tv-gliding")).toHaveCount(0);
+      const place = await edge.boundingBox();
+      const [x, y] = [place.x + place.width / 2, place.y + Math.min(place.height / 2, 200)];
+      const pull = (by) => page.mouse.move(x + grow[0] * by, y + grow[1] * by, { steps: 3 });
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await pull(40);
+      await expect(edge).toHaveAttribute("aria-valuenow", `${size + 40}`);
+      await pull(strip - size);
+      await expect(button("genişlet")).toBeVisible();
+      // Fare pencerenin içinde kalır; dışarıdakini sınanan her tarayıcı bildirmez.
+      // The mouse stays inside the window; not every tested browser reports one outside.
+      await pull(10 - size);
+      await expect(pane).toBeHidden();
+      await pull(20);
+      await expect(edge).toHaveAttribute("aria-valuenow", `${size + 20}`);
+      await page.mouse.up();
+      await edge.dblclick();
+      await expect(edge).toHaveAttribute("aria-valuenow", `${size}`);
+    }
+  });
+
+  // Neyi: üst çubuktakilerin alttaki bölgelere hizalanması ve yer daralınca davranışı. Niçin: çubuk
+  // kendi başına dizilirse dağınık görünür; daralan ekranda bir düğme kaybolur veya ötekinin üstüne
+  // binerse kullanıcı o işe ulaşamaz. Nasıl: geniş ekranda kurum menüsü sayfa başlığıyla, arama
+  // çalışma alanının ortasıyla iki yönde karşılaştırılır; sonra ekran adım adım daraltılır ve her
+  // adımda düğmelerin tek satırda, ekranın içinde ve birbirinden ayrı durduğu, sayfanın yana
+  // kaymadığı ölçülür.
+  // What: what is in the top bar being aligned to the regions below, and how it behaves when the
+  // room shrinks. Why: a bar laid out on its own looks scattered; if a button is lost or goes over
+  // another one on a screen getting narrower the user cannot reach that action. How: on a wide
+  // screen the organization menu is compared with the page heading and the search with the middle of
+  // the workspace, in both directions; then the screen is made narrower step by step and at each
+  // step the buttons are measured to be in one row, inside the screen and apart from each other,
+  // and the page not to scroll sideways.
+  test("üst çubuk bölgelere hizalanır, daralınca düğmeleri kalır", async ({ page }) => {
+    const box = (selector) => page.locator(selector).first().boundingBox();
+    for (const lang of ["tr", "ar"]) {
+      await page.setViewportSize({ width: 1600, height: 700 });
+      await at(page, "data", `lang=${lang}`);
+      await expect(page.locator(".tv-pane-tools button")).toHaveCount(2);
+      const [menu, title] = [await box(".tv-switcher"), await box("h1")];
+      const start = ({ x, width }) => (lang === "ar" ? x + width : x);
+      expect(Math.abs(start(menu) - start(title))).toBeLessThan(2);
+      const [search, area] = [await box(".tv-command-trigger"), await box("main")];
+      expect(Math.abs(search.x + search.width / 2 - area.x - area.width / 2)).toBeLessThan(2);
+    }
+    for (const width of [1400, 1130, 1000, 900, 880, 760, 645, 560, 420, 360]) {
+      await page.setViewportSize({ width, height: 700 });
+      await expect(async () => {
+        const boxes = await page.locator(".tv-top button:visible").evaluateAll((all) =>
+          all
+            .filter((one) => !one.closest(".tv-popup"))
+            .map((one) => one.getBoundingClientRect().toJSON())
+            .sort((a, b) => a.left - b.left),
+        );
+        expect(boxes.length, `${width}`).toBeGreaterThanOrEqual(6);
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+        expect(wide, `${width}`).toBeLessThanOrEqual(width);
+        expect(boxes[0].left).toBeGreaterThanOrEqual(0);
+        expect(boxes.at(-1).right).toBeLessThanOrEqual(width);
+        for (const [at, one] of boxes.entries()) {
+          expect(one.bottom).toBeLessThanOrEqual(64);
+          if (at > 0) expect(one.left, `${width}`).toBeGreaterThanOrEqual(boxes[at - 1].right - 0.5);
+        }
+      }).toPass({ timeout: 3000 });
+    }
+  });
+
+  // Neyi: panellerin komut aramasından bulunması ve hâlinin hatırlanması. Niçin: üst çubuktaki
+  // düğmeyi bilmeyen kullanıcı paneli yazarak bulur; her açılışta yeniden açmak bıktırır. Nasıl:
+  // alt panel aramayla açılır, sayfa yenilenir ve yine açık olduğuna bakılır.
+  // What: the panes being found in the command search and their state being remembered. Why: a user
+  // who does not know the button in the title bar finds the pane by typing, and opening it again
+  // at every visit is tiresome. How: the bottom pane is opened through the search, the page is
+  // reloaded and the pane is seen to be open still.
+  test("alt panel aramadan açılır, yenilenince açık kalır", async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await at(page, "data");
+    const bottom = page.locator("[data-region=bottom]");
+    await expect(bottom).toBeHidden();
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.keyboard.type("alt panel");
+    await page.keyboard.press("Enter");
+    await expect(bottom).toBeVisible();
+    await reload(page);
+    await expect(page.getByRole("button", { name: "Alt paneli gizle" })).toBeVisible();
+    await expect(bottom).toBeVisible();
+  });
+
+  // Neyi: panelin içinin sayfayı izlemesi ve klavyenin durduğu satırın görünmesi. Niçin: panel eski
+  // kaydı gösterirse kullanıcı yanlış kayda bakar; satır alt panelin arkasında kalırsa nerede
+  // olduğunu göremez. Nasıl: iki kayıt sırayla seçilir ve panelde okunur, son satıra odaklanılıp
+  // yeri alt panelle karşılaştırılır.
+  // What: the inside of the pane follows the page, and the row the keyboard is on is seen. Why: if
+  // the pane shows an old record the user looks at the wrong one, and with the row behind the bottom
+  // pane the user cannot see where they are. How: two records are chosen one after the other and read
+  // in the pane, then the last row is focused and its place is compared with the bottom pane.
+  test("ayrıntı paneli seçimi izler, odaktaki satır alt panelin arkasında kalmaz", async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 700 });
+    await at(page, "data");
+    for (const keys of ["ControlOrMeta+Alt+b", "ControlOrMeta+j"]) await page.keyboard.press(keys);
+    const details = page.locator("[data-region=details]");
+    const pick = (name) => page.getByRole("checkbox", { name: `Seç: ${name}` });
+    await pick("Arda Acar").press("Space");
+    await expect(details).toContainText("Arda Acar");
+    await pick("Arda Acar").press("Space");
+    await pick("Defne Aydan").press("Space");
+    await expect(details).toContainText("Defne Aydan");
+    await expect(page.locator(".tv-gliding")).toHaveCount(0);
+    await page.evaluate(() => scrollTo(0, 0));
+    const last = page.getByRole("checkbox", { name: /^Seç: / }).last();
+    await last.focus();
+    const [row, pane] = [await last.boundingBox(), await page.locator("[data-region=bottom]").boundingBox()];
+    expect(row.y + row.height).toBeLessThanOrEqual(pane.y);
+  });
+
+  // Neyi: orta genişlikte panellerin yeri. Niçin: iki yan panel birden tam açık kalırsa tablo
+  // okunmaz. Nasıl: gezinme panelinin kendiliğinden inceldiğine, genişletilince sayfanın üstünde
+  // açıldığına ve ayrıntı paneli gizlenince yerine döndüğüne bakılır.
+  // What: the places of the panes at medium width. Why: if both side panes stay fully open the
+  // table cannot be read. How: the navigation pane is seen to get thin by itself, to open over the
+  // page when widened and to come back when the details pane is hidden.
+  test("orta ende gezinme paneli incelir, genişleyince sayfanın üstünde açılır", async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await at(page, "data");
+    const app = page.locator(".tv-app");
+    await page.keyboard.press("ControlOrMeta+Alt+b");
+    await expect(app).toHaveClass(/tv-navigation-strip/);
+    await page.getByRole("button", { name: "Gezinme panelini genişlet" }).press("Enter");
+    await expect(app).toHaveClass(/tv-navigation-over/);
+    await expect(page.locator("main")).toHaveAttribute("inert", "");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Ayrıntı panelini gizle" }).press("Enter");
+    await expect(app).toHaveClass(/tv-navigation-open/);
   });
 
   // Neyi: başka sayfaya geçince öteki bölümlerin kapanması ve seçili satırın görünür kalması. Niçin:
@@ -77,7 +247,7 @@ test.describe("çerçeve", () => {
   test("başka sayfaya geçince öteki bölümler kapanır, seçili satır görünür kalır", async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 420 });
     await at(page, "form");
-    const menu = page.getByRole("navigation", { name: "Menü" });
+    const menu = page.getByRole("navigation", { name: "Gezinme paneli" });
     const section = (name) => menu.getByRole("button", { name });
     await section("Ekranlar").press("Enter");
     await expect(section("Bileşenler")).toHaveAttribute("aria-expanded", "true");
@@ -270,7 +440,7 @@ test("görünüm ve tema aynı menüden, birbirinden bağımsız seçilir", asyn
   const button = page.getByRole("button", { name: "Tema", exact: true });
   const rows = page.getByRole("menuitemradio");
   await button.press("Enter");
-  await expect(rows).toHaveText(["Sistem", "Açık", "Koyu", "Turevia", "Bahar", "Yaz", "Güz", "Kış"]);
+  await expect(rows).toHaveText(["Sistem", "Açık", "Koyu", "Sade", "Turevia", "Bahar", "Yaz", "Güz", "Kış"]);
   await expect(page.locator("[role=menuitemradio][aria-checked=true]")).toHaveText(["Açık", "Turevia"]);
   await rows.filter({ hasText: "Bahar" }).press("Enter");
   await expect(root(page)).toHaveAttribute("data-theme", "spring");
@@ -331,8 +501,8 @@ test.describe("dar ekranda çerçeve", () => {
   // with Escape, then a page is chosen.
   test("menü sayfanın üstünde açılır, seçince ve Esc ile kapanır", async ({ page }) => {
     await at(page, "overview");
-    const button = page.getByRole("button", { name: "Menü", exact: true });
-    const menu = page.getByRole("navigation", { name: "Menü" });
+    const button = page.getByRole("button", { name: /Gezinme panelini (göster|gizle)/ }).first();
+    const menu = page.getByRole("navigation", { name: "Gezinme paneli" });
     await expect(menu).toBeHidden();
     await button.press("Enter");
     await expect(menu.getByRole("searchbox")).toBeFocused();
@@ -343,6 +513,25 @@ test.describe("dar ekranda çerçeve", () => {
     await menu.getByRole("link", { name: "Ayarlar" }).click();
     await expect(page.locator("h1")).toHaveText("Ayarlar");
     await expect(menu).toBeHidden();
+  });
+
+  // Neyi: dar ekranda ayrıntı paneli. Niçin: yan panel dar sayfada yer kaplarsa tablo okunmaz. Nasıl:
+  // panelin kapalı geldiğine, düğmesiyle sayfanın üstünde açıldığına, dışarı basınca kapandığına ve
+  // sayfanın yana kaymadığına bakılır.
+  // What: the details pane on a narrow screen. Why: if a side pane took room on a narrow page the
+  // table could not be read. How: the pane is seen to come closed, to open over the page with its
+  // button, to close when pressed outside, and the page not to scroll sideways.
+  test("ayrıntı paneli sayfanın üstünde açılır, dışarı basınca kapanır", async ({ page }) => {
+    await at(page, "data");
+    const details = page.locator("[data-region=details]");
+    await expect(details).toBeHidden();
+    const button = page.getByRole("button", { name: "Ayrıntı panelini göster" });
+    await button.press("Enter");
+    await expect(details).toBeVisible();
+    await page.locator(".tv-shade").click({ position: { x: 10, y: 300 } });
+    await expect(details).toBeHidden();
+    await expect(button).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 });
 
@@ -366,6 +555,58 @@ test.describe("hazır ekranlar", () => {
     await page.getByLabel("Parola", { exact: true }).fill("doğru");
     await enter.press("Enter");
     await expect(page.locator("h1")).toHaveText("Özet panosu");
+  });
+
+  // Neyi: giriş ekranlarındaki düğmelerin yüksekliği. Niçin: metin kutusundan ince düğme formun
+  // devamı gibi durmaz ve zor basılır. Nasıl: üç ekranda formun ve altındaki seçeneğin düğmeleri
+  // ilk metin kutusuyla karşılaştırılır.
+  // What: the height of the buttons on the entry screens. Why: a button thinner than the text box
+  // does not look like a part of the form and is harder to press. How: on three screens the buttons
+  // of the form and of the choice below it are compared with the first text box.
+  test("giriş düğmeleri metin kutusuyla aynı yüksekliktedir", async ({ page }) => {
+    for (const name of ["sign-in", "sign-up", "reset"]) {
+      await at(page, name);
+      const height = (one) => one.getBoundingClientRect().height;
+      const box = await page.locator(".tv-entry-card .tv-box").first().evaluate(height);
+      const buttons = page.locator(".tv-entry-card .tv-form > .tv-button, .tv-entry-more > .tv-button");
+      await expect(buttons).toHaveCount(name === "sign-in" ? 2 : 1);
+      for (const button of await buttons.all()) {
+        expect(Math.abs((await button.evaluate(height)) - box), name).toBeLessThan(1);
+      }
+    }
+  });
+
+  // Neyi: giriş ekranlarında hata yazısının görünmesi. Niçin: alttaki kutunun altında kalan yazı
+  // okunmaz, kullanıcı neyi düzelteceğini bilemez. Nasıl: üç form boş, kayıt formu bir de koşullar
+  // onaylanmadan gönderilir; her hata yazısının alt kenarında duran öğenin yazının kendisi olduğuna
+  // bakılır.
+  // What: the error text being seen on the entry screens. Why: a text left under the box below
+  // cannot be read, and the user cannot know what to correct. How: three forms are sent empty, and
+  // the sign-up form once more without accepting the terms; what stands at the bottom edge of each
+  // error text is seen to be the text itself.
+  test("giriş ekranlarında hata yazısının üstü örtülmez", async ({ page }) => {
+    const errors = page.locator(".tv-entry-card .tv-wrong > .tv-note");
+    const clear = async (count) => {
+      await expect(errors).toHaveCount(count);
+      const covered = await errors.evaluateAll((all) =>
+        all.flatMap((note) => {
+          const { left, right, bottom } = note.firstElementChild.getBoundingClientRect();
+          const top = document.elementFromPoint((left + right) / 2, bottom - 1);
+          return note.contains(top) ? [] : [note.innerText];
+        }),
+      );
+      expect(covered).toEqual([]);
+    };
+    for (const [name, count] of Object.entries({ "sign-in": 2, reset: 1, "sign-up": 4 })) {
+      await at(page, name);
+      await page.locator(".tv-entry-card .tv-form > .tv-button").press("Enter");
+      await clear(count);
+    }
+    await page.getByLabel("Ad soyad").fill("Ada Brook");
+    await page.getByLabel("E-posta").fill("ada@example.com");
+    await page.getByLabel("Parola", { exact: true }).fill("uzun bir parola");
+    await page.getByRole("button", { name: "Kayıt ol" }).press("Enter");
+    await clear(1);
   });
 
   // Neyi: kayıt formunun kısa parolayı ve onaylanmayan koşulu geri çevirmesi. Niçin: koşullar kabul

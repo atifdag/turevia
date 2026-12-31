@@ -1,26 +1,33 @@
-//! Uygulamanın çerçevesi: üst çubuk, gezinme menüsü, sayfa ve durum çubuğu.
-//! The frame of the app: the top bar, the navigation menu, the page and the status bar.
+//! Uygulamanın çerçevesi: üst çubuk, gezinme paneli, çalışma alanı, ayrıntı paneli, alt panel ve
+//! durum çubuğu.
+//! The frame of the app: the title bar, the navigation pane, the workspace, the details pane, the
+//! bottom pane and the status bar.
 
 use std::rc::Rc;
 
 use accesskit::Role;
 use iced::advanced::widget::Id;
-use iced::widget::{container, space};
+use iced::widget::container;
 use iced::{Border, Element, Length, Padding};
 use turevia_messages::Words;
-use turevia_shell::{Command, NavItem, NavWidth, Navigation, Shortcut, places};
-use turevia_theme::{BAR_TINT, Color, Icon, size};
+use turevia_shell::{
+    Command, FrameLayout, NavItem, Navigation, PaneLook, Panel, Region, Room, Shortcut, places,
+};
+use turevia_theme::{Icon, size};
 
-use crate::app_layout::{Areas, NAV};
-use crate::bar::{Bar, ROUND, Tool, nothing};
+use crate::app_layout::Areas;
+use crate::app_panes::{OnPanel, Pane, pane, shrink_button};
+use crate::bar::{Bar, ROUND, Tool, Workspace, ink, nothing, tint};
 use crate::button::Button;
 use crate::dialog::{Dialog, front};
+use crate::edge::{Side, edge};
 use crate::local::{Local, Once, Wish};
 use crate::menu::MenuButton;
 use crate::nav::{Nav, Step, neighbor, reveal, row_id};
 use crate::palette::{Finder, Seek};
 use crate::part::Part;
 use crate::shade::shade;
+use crate::short::Short;
 use crate::ui::{Ui, paint};
 use crate::watch::Watch;
 use crate::window::{Grips, OnWork, SYSTEM_FRAME, WindowWork};
@@ -32,14 +39,22 @@ type OnGo<'a, Message> = Box<dyn Fn(String) -> Message + 'a>;
 /// The identity of the page; “Skip to content” goes here.
 const PAGE: &str = "turevia-page";
 
-/// Uygulamanın çerçevesi: üstte çubuk, başta gezinme menüsü, ortada sayfa, altta durum çubuğu.
-/// The frame of the app: a bar on top, the navigation menu at the start, the page in the middle
+/// Uygulamanın çerçevesi: üstte çubuk, başta gezinme paneli, ortada çalışma alanı, altta durum
+/// çubuğu.
+/// The frame of the app: a bar on top, the navigation pane at the start, the workspace in the middle
 /// and the status bar at the bottom.
 ///
-/// Dar pencerede menü, çubuktaki düğmeyle sayfanın üstünde açılır. Ctrl+B menüyü değiştirir, Ctrl+K
-/// komut aramasını açar; macOS'te Ctrl yerine Cmd basılır.
-/// In a narrow window the menu opens over the page with the button in the bar. Ctrl+B changes the
-/// menu and Ctrl+K opens the command search; on macOS Cmd is pressed instead of Ctrl.
+/// Ayrıntı paneli ve alt panel isteğe bağlıdır. Üç panel aynı kurala uyar: üst çubuktaki düğmesi
+/// gösterir ve gizler, kendi düğmesi ince şeride indirir ve genişletir, kenarı boyutunu değiştirir.
+/// Dar pencerede yan paneller çalışma alanının üstünde açılır. Kısayollar gezinme panelinde Ctrl+B,
+/// ayrıntı panelinde Ctrl+Alt+B, alt panelde Ctrl+J, komut aramasında Ctrl+K'dir; macOS'te Ctrl
+/// yerine Cmd basılır.
+/// The details pane and the bottom pane are optional. The three panes follow the same rule: the
+/// button in the title bar shows and hides the pane, its own button takes it down to a thin strip
+/// and widens it, and its edge changes its size. In a narrow window the side panes open over the
+/// workspace. The shortcuts are Ctrl+B for the navigation pane, Ctrl+Alt+B for the details pane,
+/// Ctrl+J for the bottom pane and Ctrl+K for the command search; on macOS Cmd is pressed instead of
+/// Ctrl.
 ///
 /// ```
 /// use turevia_desktop::{AppFrame, Ui};
@@ -71,13 +86,15 @@ pub struct AppFrame<'a, Message> {
     switcher: Once<Option<MenuButton<Message>>>,
     tools: Once<Vec<Tool<'a, Message>>>,
     status: Once<Vec<Element<'a, Message>>>,
-    width: NavWidth,
-    on_width: Option<Box<dyn Fn(NavWidth) -> Message + 'a>>,
+    navigation: Panel,
+    on_navigation: Option<OnPanel<'a, Message>>,
     window: Option<(bool, OnWork<'a, Message>)>,
     dialogs: Once<Vec<Option<Dialog<'a, Message>>>>,
     glass: bool,
     fixed: bool,
     page: Once<Element<'a, Message>>,
+    details: Option<Pane<'a, Message>>,
+    bottom: Option<Pane<'a, Message>>,
 }
 
 impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
@@ -108,13 +125,15 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
             switcher: Once::new(None),
             tools: Once::new(Vec::new()),
             status: Once::new(Vec::new()),
-            width: NavWidth::Wide,
-            on_width: None,
+            navigation: Panel::NAVIGATION,
+            on_navigation: None,
             window: None,
             dialogs: Once::new(Vec::new()),
             glass: false,
             fixed: false,
             page: Once::new(page.into()),
+            details: None,
+            bottom: None,
         }
     }
 
@@ -182,18 +201,15 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         self
     }
 
-    /// Menünün saklanan hâli; değişince `on_width` yenisini verir. Kullanılmazsa çerçeve hâlini
-    /// kendi tutar.
-    /// The kept state of the menu; `on_width` gives the new one when it changes. If this is not
-    /// used the frame keeps the state by itself.
+    /// Gezinme panelinin saklanan boyutu ve hâli; değişince `on_change` yenisini verir. Kullanılmazsa
+    /// çerçeve kendi tutar. İlk değer olarak [`Panel::NAVIGATION`] verilir.
+    /// The kept size and state of the navigation pane; `on_change` gives the new one when it
+    /// changes. If this is not used the frame keeps it by itself. [`Panel::NAVIGATION`] is given as
+    /// the first value.
     #[must_use]
-    pub fn nav_width(
-        mut self,
-        width: NavWidth,
-        on_width: impl Fn(NavWidth) -> Message + 'a,
-    ) -> Self {
-        self.width = width;
-        self.on_width = Some(Box::new(on_width));
+    pub fn navigation(mut self, panel: Panel, on_change: impl Fn(Panel) -> Message + 'a) -> Self {
+        self.navigation = panel;
+        self.on_navigation = Some(Box::new(on_change));
         self
     }
 
@@ -246,6 +262,46 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         self
     }
 
+    /// Çalışma alanının sonundaki ayrıntı paneli: seçili kaydın bilgileri. Boyutunu ve hâlini
+    /// uygulama `on_change` ile tutar; ilk değer olarak [`Panel::DETAILS`] verilir. Düğmesini,
+    /// kısayolunu ve adını çerçeve koyar.
+    /// The details pane at the end of the workspace: the information of the chosen record. The app
+    /// keeps its size and state through `on_change`; [`Panel::DETAILS`] is given as the first
+    /// value. The frame adds its button, its shortcut and its name.
+    #[must_use]
+    pub fn details(
+        mut self,
+        panel: Panel,
+        on_change: impl Fn(Panel) -> Message + 'a,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Self {
+        self.details = Some(Pane {
+            panel,
+            on_change: Box::new(on_change),
+            content: Once::new(Some(content.into())),
+        });
+        self
+    }
+
+    /// Çalışma alanının altındaki alt panel: yapılan işin sonucu. İlk değer olarak
+    /// [`Panel::BOTTOM`] verilir; kullanıcının başlattığı iş bitince paneli uygulama açar.
+    /// The bottom pane below the workspace: the result of the work done. [`Panel::BOTTOM`] is given
+    /// as the first value; when work started by the user ends, the app opens the pane.
+    #[must_use]
+    pub fn bottom(
+        mut self,
+        panel: Panel,
+        on_change: impl Fn(Panel) -> Message + 'a,
+        content: impl Into<Element<'a, Message>>,
+    ) -> Self {
+        self.bottom = Some(Pane {
+            panel,
+            on_change: Box::new(on_change),
+            content: Once::new(Some(content.into())),
+        });
+        self
+    }
+
     fn all_commands(&self) -> Vec<Command> {
         let mut all = places(&self.items);
         all.extend(places(&self.pinned));
@@ -253,12 +309,80 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         all
     }
 
-    fn width(&self, state: &State) -> NavWidth {
-        if self.on_width.is_some() {
-            self.width
+    /// Aramada çıkan işler: yerler, uygulamanın işleri ve panelleri gösterip gizleyenler.
+    /// The actions found by the search: the places, the actions of the app and those that show and
+    /// hide the panes.
+    fn found_commands(&self, state: &State) -> Vec<Command> {
+        let mut all = self.all_commands();
+        all.extend(self.frame(state).commands(Words::of(&self.ui.locale)));
+        all
+    }
+
+    /// Panellerin o andaki hâli.
+    /// The state of the panes at the moment.
+    fn frame(&self, state: &State) -> FrameLayout {
+        let navigation = if self.on_navigation.is_some() {
+            self.navigation
         } else {
-            state.width
+            state.navigation_panel
+        };
+        let details = self.details.as_ref().map(|pane| pane.panel);
+        let bottom = self.bottom.as_ref().map(|pane| pane.panel);
+        FrameLayout::new(navigation, details, bottom).with(state.room, state.over)
+    }
+
+    /// Paneli değişen bölgeyi uygulamaya bildirir.
+    /// Tells the app the region whose panel has changed.
+    fn set_panel(&self, state: &mut State, region: Region, panel: Panel, out: &mut Vec<Message>) {
+        let on_change = match region {
+            Region::Navigation => {
+                state.navigation_panel = panel;
+                self.on_navigation.as_ref()
+            }
+            Region::Details => self.details.as_ref().map(|pane| &pane.on_change),
+            Region::Bottom => self.bottom.as_ref().map(|pane| &pane.on_change),
+            _ => None,
+        };
+        out.extend(on_change.map(|on_change| on_change(panel)));
+    }
+
+    /// Panellerin yeni hâlini alır.
+    /// Takes the new state of the panes.
+    fn settle(&self, state: &mut State, frame: &FrameLayout, out: &mut Vec<Message>) {
+        let before = self.frame(state);
+        (state.room, state.over) = (frame.room(), frame.over());
+        for region in Region::PANES {
+            if let Some(panel) = frame.panel(region)
+                && before.panel(region) != Some(panel)
+            {
+                self.set_panel(state, region, panel, out);
+            }
         }
+    }
+
+    fn toggle(&self, state: &mut State, region: Region, out: &mut Vec<Message>) -> Wish {
+        let mut frame = self.frame(state);
+        let before = frame.over();
+        frame.toggle(region);
+        self.settle(state, &frame, out);
+        match (before, frame.over()) {
+            (_, Some(Region::Navigation)) => Wish::focus(state.search_id.clone()),
+            (_, Some(region)) => Wish::focus(state.shrinks[order(region)].clone()),
+            (Some(region), None) => Wish::focus(state.toggles[order(region)].clone()),
+            (None, None) => Wish::NONE,
+        }
+    }
+
+    fn shrink(&self, state: &mut State, region: Region, out: &mut Vec<Message>) -> Wish {
+        let mut frame = self.frame(state);
+        frame.shrink(region);
+        self.settle(state, &frame, out);
+        let ids = if frame.look(region) == PaneLook::Hidden {
+            &state.toggles
+        } else {
+            &state.shrinks
+        };
+        Wish::focus(ids[order(region)].clone())
     }
 
     fn view(&self, state: &State) -> Element<'a, Event<Message>> {
@@ -270,18 +394,19 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
             page = front(page, open);
         }
         let found = state.seeking.then(|| {
-            let all = self.all_commands();
+            let all = self.found_commands(state);
             state
                 .finder
                 .view(ui, &all, Event::Seek, Event::Finder(false))
         });
-        let page = ui.with_shortcuts(
-            front(page, found),
-            [
-                (Shortcut::command("b"), Event::Menu),
-                (Shortcut::command("k"), Event::Finder(true)),
-            ],
-        );
+        let frame = self.frame(state);
+        let panes = Region::PANES.into_iter();
+        let panes = panes.filter(|&region| frame.panel(region).is_some());
+        let mut shortcuts: Vec<_> = panes
+            .filter_map(|region| Some((region.shortcut()?, Event::Toggle(region))))
+            .collect();
+        shortcuts.push((Shortcut::command("k"), Event::Finder(true)));
+        let page = ui.with_shortcuts(front(page, found), shortcuts);
         match &self.window {
             Some((maximized, _)) => Element::new(Grips {
                 content: page,
@@ -294,33 +419,32 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
 
     fn areas(&self, state: &State) -> Element<'a, Event<Message>> {
         let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
-        let width = self.width(state);
-        let drawer = state.narrow && state.drawer;
-        let slim = width == NavWidth::Slim && !state.narrow;
+        let frame = self.frame(state);
+        let narrow = frame.room() == Room::Narrow;
         let skip = Button::new(ui, words.skip_to_page).on_press(Event::Skip);
         let skip = Watch::new(state.skip.clone(), skip, Event::Skipping);
 
-        let shown = if state.narrow {
-            drawer
-        } else {
-            width != NavWidth::Hidden
-        };
-        let menu = Button::only_icon(ui, Icon::Menu, words.menu).ink(Color::WHITE);
-        let menu = menu.corners(ROUND).expanded(shown).on_press(Event::Menu);
         let tools = self.tools.take().into_iter();
+        let shown = [Region::Bottom, Region::Details].into_iter();
+        let shown = shown.filter(|&region| frame.panel(region).is_some());
+        let workspace = Workspace::default();
         let bar = Bar {
+            workspace: Rc::clone(&workspace),
             name: self.name.clone(),
             logo: self.logo.take().map(|logo| logo.map(Event::Own)),
-            narrow: state.narrow,
-            lead: Some(menu.id(state.menu.clone()).into()),
+            narrow,
+            lead: Some(self.switch(state, &frame, Region::Navigation)),
             switcher: self.switcher.take().map(|menu| menu.map(Event::Own)),
-            middle: Some(self.finder(state.narrow)),
+            middle: Some(self.finder()),
+            panes: shown.map(|one| self.switch(state, &frame, one)).collect(),
             tools: tools.map(|tool| tool.map(Event::Own)).collect(),
             window: self.window.as_ref().map(|(covers, _)| *covers),
         };
+        let bar = Part::new(Role::Banner, words.title_bar, bar.draw(ui, Event::Work));
 
         let navigation = self.synced(state);
-        let clear = self.glass && !drawer;
+        let look = frame.look(Region::Navigation);
+        let clear = self.glass && look != PaneLook::Over;
         let nav = Nav {
             ui: ui.on_glass(clear),
             items: &self.items,
@@ -331,31 +455,84 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
             search: &state.search,
             search_id: state.search_id.clone(),
             list: state.list.clone(),
-            slim,
+            look,
+            shrink_id: state.shrinks[order(Region::Navigation)].clone(),
         };
-        let nav = self.side(nav.draw().map(Event::Nav), drawer);
+        let nav = self.side(nav.draw().map(Event::Nav), look == PaneLook::Over);
+        let edge = |region: Region, side: Side| match frame.panel(region) {
+            Some(panel) => edge(ui, side, region.name(words), panel, move |panel| {
+                Event::Panel(region, panel)
+            }),
+            None => nothing(),
+        };
+        let own = |region: Region, own: &Option<Pane<'a, Message>>| {
+            let Some(own) = own else { return nothing() };
+            let look = frame.look(region);
+            let id = state.shrinks[order(region)].clone();
+            let shrink = shrink_button(ui, region, look, id, Event::Shrink(region));
+            let content = own
+                .content
+                .take()
+                .map_or_else(nothing, |own| own.map(Event::Own));
+            pane(ui, region, look, shrink, content)
+        };
         let areas = Areas {
             parts: [
                 skip.into(),
-                bar.draw(ui, Event::Work),
+                bar.mark(Region::TitleBar.id()).into(),
                 nav,
-                self.page(state.narrow),
+                edge(Region::Navigation, Side::Start),
+                self.page(narrow),
+                edge(Region::Bottom, Side::Below),
+                own(Region::Bottom, &self.bottom),
+                edge(Region::Details, Side::End),
+                own(Region::Details, &self.details),
                 self.foot(),
             ],
-            nav: match width {
-                NavWidth::Wide => NAV[0],
-                NavWidth::Slim => NAV[1],
-                NavWidth::Hidden => 0.0,
-            },
-            drawer: state.drawer,
-            narrow: state.narrow,
+            frame,
+            workspace,
+            gap: size::GAP,
+            still: ui.still,
             skipping: state.skipping,
             rtl: ui.rtl(),
-            on_narrow: Event::Narrow,
+            mark: paint(ui.colors().accent),
+            on_room: Event::Room,
+            on_panel: Event::Panel,
+            on_lost: Event::Lost,
             moved: (state.shown != self.current).then_some(Event::Nothing),
             on_close: Event::Shade,
         };
         Element::new(areas)
+    }
+
+    /// Üst çubukta paneli gösteren ve gizleyen düğme.
+    /// The button in the title bar that shows and hides the pane.
+    fn switch(
+        &self,
+        state: &State,
+        frame: &FrameLayout,
+        region: Region,
+    ) -> Element<'a, Event<Message>> {
+        let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
+        let shown = frame.look(region) != PaneLook::Hidden;
+        let icon = match region {
+            Region::Bottom => Icon::PanelBottom,
+            Region::Details => Icon::PanelEnd,
+            _ => Icon::PanelStart,
+        };
+        let name = region.toggle_name(words, shown);
+        let button = Button::only_icon(ui, icon, name)
+            .ink(ink(ui))
+            .corners(ROUND);
+        let button = match region.shortcut() {
+            Some(key) => button.tip(format!("{name} ({})", key.label(cfg!(target_os = "macos")))),
+            None => button,
+        };
+        let button = button
+            .expanded(shown)
+            .held(shown && region != Region::Navigation);
+        let button = button.id(state.toggles[order(region)].clone());
+        button.on_press(Event::Toggle(region)).into()
     }
 
     /// Bulunulan yer uygulamada değiştiyse onun bölümlerini açar, ötekileri kapatır.
@@ -368,74 +545,65 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         navigation
     }
 
-    /// Komut aramasını açan düğme.
-    /// The button that opens the command search.
-    fn finder(&self, narrow: bool) -> Element<'a, Event<Message>> {
+    /// Komut aramasını açan düğme; geniş hâli ve yalnız simgesi.
+    /// The button that opens the command search; its wide form and only its icon.
+    fn finder(&self) -> [Element<'a, Event<Message>>; 2] {
         let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
         let label = words.search_commands;
-        if narrow {
-            let button = Button::only_icon(ui, Icon::Search, label).ink(Color::WHITE);
-            let button = button.corners(ROUND).on_press(Event::Finder(true));
-            return button.into();
-        }
-        let white = iced::Color::WHITE;
+        let short = Button::only_icon(ui, Icon::Search, label).ink(ink(ui));
+        let short = short.corners(ROUND).on_press(Event::Finder(true));
+        let (white, back, line) = (paint(ink(ui)), tint(ui), tint(ui).scale_alpha(2.0));
         let key = Shortcut::command("k").label(cfg!(target_os = "macos"));
         let key = ui.text(key).size(size::SMALL_TEXT).color(white);
         let key = container(key).padding([2.0, size::GAP]).style(move |_| {
-            container::background(iced::Color::BLACK.scale_alpha(0.15)).border(Border {
-                color: white.scale_alpha(0.2),
+            container::background(back).border(Border {
+                color: line,
                 width: 1.0,
                 radius: size::CONTROL_RADIUS.into(),
             })
         });
         let words = ui.row(vec![
             ui.painted_icon(Icon::Search, white),
-            ui.filling(ui.text(label).color(white)),
+            ui.filling(Short::new(ui, label.to_owned()).ink(white)),
             key.into(),
         ]);
         let face = container(words).padding([0.0, size::GAP * 1.5]);
         let face = face.center_y(size::BUTTON).style(move |_| {
-            container::background(white.scale_alpha(BAR_TINT)).border(Border {
-                color: white.scale_alpha(0.2),
+            container::background(back).border(Border {
+                color: line,
                 width: 1.0,
                 radius: ROUND.into(),
             })
         });
         let button = Button::new(ui, label).face(face.into()).wide();
-        let button = button.ink(Color::WHITE).corners(ROUND);
-        let button = container(button.on_press(Event::Finder(true))).max_width(512);
-        container(button).center_x(Length::Fill).into()
+        let button = button.ink(ink(ui)).corners(ROUND);
+        [button.on_press(Event::Finder(true)).into(), short.into()]
     }
 
-    /// Menünün zemini ve sayfaya bakan kenarı.
-    /// The ground of the menu and its edge toward the page.
+    /// Gezinme paneli.
+    /// The navigation pane.
     fn side(&self, nav: Element<'a, Event<Message>>, drawer: bool) -> Element<'a, Event<Message>> {
-        let (ui, colors) = (&self.ui, *self.ui.colors());
-        // Cam üstünde menünün kendi zemini yoktur, pencerenin camı görünür. Sayfanın üstünde açılan
-        // menü opaktır.
-        // On glass the menu has no ground of its own and the glass of the window is seen. The menu
-        // that opens over the page is opaque.
-        let cover = if self.glass && !drawer { 0.0 } else { 1.0 };
-        let ground = colors.surface.mix(colors.accent, 0.04);
-        let ground = paint(ground).scale_alpha(cover);
-        let alpha = if ui.dark { 0.3 } else { 0.12 };
-        let side = if ui.rtl() { -4.0 } else { 4.0 };
-        let edge = container(space().width(1).height(Length::Fill));
-        let edge = edge.style(move |_| container::background(paint(colors.line)));
-        let nav = container(nav).width(Length::Fill).height(Length::Fill);
-        let row = ui.row(vec![nav.into(), edge.into()]).spacing(0).tall();
-        container(row)
+        let colors = *self.ui.colors();
+        let cover = if self.glass && !drawer { 0.82 } else { 1.0 };
+        let ground = paint(self.ui.theme.navigation(self.ui.dark)).scale_alpha(cover);
+        let alpha = if self.ui.dark { 0.22 } else { 0.08 };
+        let nav = container(nav)
             .width(Length::Fill)
             .height(Length::Fill)
+            .padding(size::GAP / 2.0 + 1.0)
             .clip(true)
             .style(move |_| {
-                container::background(ground).shadow(shade(
-                    alpha,
-                    iced::Vector::new(side, 0.0),
-                    10.0,
-                ))
-            })
-            .into()
+                container::background(ground)
+                    .border(Border {
+                        color: paint(colors.line),
+                        width: 1.0,
+                        radius: size::PANEL_RADIUS.into(),
+                    })
+                    .shadow(shade(alpha, iced::Vector::new(0.0, 2.0), size::GAP))
+            });
+        let name = Region::Navigation.name(Words::of(&self.ui.locale));
+        let nav = Part::new(Role::Navigation, name, nav);
+        nav.mark(Region::Navigation.id()).into()
     }
 
     fn page(&self, narrow: bool) -> Element<'a, Event<Message>> {
@@ -449,16 +617,35 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
             page.width(Length::Fill).height(Length::Fill).into()
         } else {
             let edge = size::GAP * if narrow { 2.0 } else { 3.0 };
-            let page = container(page).width(Length::Fill).padding(edge);
+            // Kaydırma çubuğu yuvarlak köşelere taşmasın diye alan üstten ve alttan içeride durur.
+            // The area is set in at the top and the bottom so that the scroll bar does not run over
+            // the round corners.
+            let page = container(page).width(Length::Fill);
+            let page = page.padding([edge - size::GAP, edge]);
             let area = ui.bare_scroll(page).width(Length::Fill);
             let area = Part::new(Role::ScrollView, name.clone(), area.height(Length::Fill));
-            area.scrolls(ui).ring_within(ui.colors().accent).into()
+            let area = area.scrolls(ui).ring_within(ui.colors().accent);
+            container(area).padding([size::GAP, 0.0]).into()
         };
         // Başka sayfaya geçince kaydırma ve sayfanın kendi tuttuğu durum baştan başlar.
         // On going to another page the scrolling and the state kept by the page begin anew.
         let own = Id::from(format!("page-{}", self.current));
         let page: Element<'a, Event<Message>> = Watch::new(own, page, |_| Event::Nothing).into();
-        Part::new(Role::Main, name, page).id(PAGE).into()
+        let colors = *ui.colors();
+        let page = container(page)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .padding(1)
+            .clip(true)
+            .style(move |_| {
+                container::background(paint(colors.surface)).border(Border {
+                    color: paint(colors.line),
+                    width: 1.0,
+                    radius: size::PANEL_RADIUS.into(),
+                })
+            });
+        let main = Part::new(Role::Main, name, page).id(PAGE);
+        main.mark(Region::Workspace.id()).into()
     }
 
     fn foot(&self) -> Element<'a, Event<Message>> {
@@ -476,7 +663,9 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         let row = row.padding(Padding::from([size::GAP, size::GAP * 2.0]));
         let row = row.style(move |_| container::background(ground));
         let foot = ui.column(vec![ui.separator(), row.into()]).spacing(0);
-        Part::new(Role::ContentInfo, String::new(), foot).into()
+        let name = Words::of(&ui.locale).status_bar;
+        let foot = Part::new(Role::ContentInfo, name, foot);
+        foot.mark(Region::StatusBar.id()).into()
     }
 
     fn update(&self, state: &mut State, event: Event<Message>, out: &mut Vec<Message>) -> Wish {
@@ -494,34 +683,34 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         match event {
             Event::Nothing => {}
             Event::Own(message) => out.push(message),
-            Event::Narrow(narrow) => {
-                state.narrow = narrow;
-                state.drawer = false;
+            Event::Room(room) => {
+                let mut frame = self.frame(state);
+                frame.fit(room);
+                self.settle(state, &frame, out);
             }
+            Event::Panel(region, panel) => self.set_panel(state, region, panel, out),
+            Event::Toggle(region) => return self.toggle(state, region, out),
+            Event::Shrink(region) => return self.shrink(state, region, out),
+            Event::Lost(region) => return Wish::focus(state.toggles[order(region)].clone()),
             Event::Skipping(on) => state.skipping = on,
             Event::Skip => return Wish::enter(Id::new(PAGE)),
-            Event::Menu if state.narrow => {
-                state.drawer = !state.drawer;
-                return Wish::focus(if state.drawer {
-                    state.search_id.clone()
-                } else {
-                    state.menu.clone()
-                });
-            }
-            Event::Menu => self.widen(state, self.width(state).next(), out),
             Event::Shade => {
-                state.drawer = false;
-                return Wish::focus(state.menu.clone());
+                if let Some(region) = state.over {
+                    return self.toggle(state, region, out);
+                }
             }
             Event::Finder(open) => {
                 state.finder.clear();
                 state.seeking = open;
             }
             Event::Seek(seek) => {
-                let (chosen, wish) = state.finder.step(seek, &self.all_commands());
+                let (chosen, wish) = state.finder.step(seek, &self.found_commands(state));
                 if let Some(id) = chosen {
                     state.seeking = false;
-                    state.drawer = false;
+                    if let Some(region) = FrameLayout::region_of(&id) {
+                        return self.toggle(state, region, out);
+                    }
+                    state.over = None;
                     let own = self.commands.iter().any(|command| command.id == id);
                     let run = self.on_command.as_ref().filter(|_| own);
                     out.push(run.unwrap_or(&self.on_go)(id));
@@ -538,16 +727,11 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         Wish::NONE
     }
 
-    fn widen(&self, state: &mut State, width: NavWidth, out: &mut Vec<Message>) {
-        state.width = width;
-        out.extend(self.on_width.as_ref().map(|on_width| on_width(width)));
-    }
-
     fn navigate(&self, state: &mut State, step: Step, out: &mut Vec<Message>) -> Wish {
         match step {
             Step::Go(id) => {
                 out.push((self.on_go)(id));
-                if std::mem::take(&mut state.drawer) {
+                if state.over.take().is_some() {
                     return Wish::enter(Id::new(PAGE));
                 }
             }
@@ -559,9 +743,10 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
                 state.search = input;
             }
             Step::Widen => {
-                self.widen(state, NavWidth::Wide, out);
+                let _ = self.shrink(state, Region::Navigation, out);
                 return Wish::focus(state.search_id.clone());
             }
+            Step::Shrink => return self.shrink(state, Region::Navigation, out),
             Step::Walk(from, key) => {
                 let (items, pinned) = (&self.items, &self.pinned);
                 let to = neighbor(&state.navigation, items, pinned, from.as_deref(), key);
@@ -575,8 +760,18 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
     }
 }
 
+/// Panelin `Region::PANES` içindeki sırası.
+/// The order of the pane in `Region::PANES`.
+fn order(region: Region) -> usize {
+    let at = Region::PANES.iter().position(|&one| one == region);
+    at.unwrap_or_default()
+}
+
 struct State {
-    menu: Id,
+    /// Panelleri gösterip gizleyen ve inceltip genişleten düğmeler.
+    /// The buttons that show and hide the panes and that shrink and widen them.
+    toggles: [Id; 3],
+    shrinks: [Id; 3],
     skip: Id,
     search_id: Id,
     list: Id,
@@ -585,9 +780,11 @@ struct State {
     /// The place whose sections have been opened.
     shown: String,
     search: Input,
-    width: NavWidth,
-    narrow: bool,
-    drawer: bool,
+    navigation_panel: Panel,
+    room: Room,
+    /// Çalışma alanının üstünde açık duran panel.
+    /// The pane open over the workspace.
+    over: Option<Region>,
     skipping: bool,
     seeking: bool,
     finder: Finder,
@@ -597,14 +794,19 @@ struct State {
 enum Event<Message> {
     Nothing,
     Own(Message),
-    Narrow(bool),
+    Room(Room),
+    Panel(Region, Panel),
+    Toggle(Region),
+    Shrink(Region),
+    /// Bölge, içinde odak varken gizlendi.
+    /// The region was hidden while the focus was in it.
+    Lost(Region),
     /// “İçeriğe geç” düğmesi odağı aldı veya bıraktı.
     /// The “Skip to content” button got or lost the focus.
     Skipping(bool),
     Skip,
-    Menu,
-    /// Sayfanın üstündeki menü kapandı.
-    /// The menu over the page closed.
+    /// Sayfanın üstündeki panel kapandı.
+    /// The pane over the page closed.
     Shade,
     Nav(Step),
     Finder(bool),
@@ -617,16 +819,17 @@ impl<'a, Message: Clone + 'a> From<AppFrame<'a, Message>> for Element<'a, Messag
         let own = Rc::new(own);
         let first = Rc::clone(&own);
         let start = move || State {
-            menu: Id::unique(),
+            toggles: std::array::from_fn(|_| Id::unique()),
+            shrinks: std::array::from_fn(|_| Id::unique()),
             skip: Id::unique(),
             search_id: Id::unique(),
             list: Id::unique(),
             navigation: Navigation::at(&first.items, &first.current),
             shown: first.current.clone(),
             search: Input::default(),
-            width: first.width,
-            narrow: false,
-            drawer: false,
+            navigation_panel: first.navigation,
+            room: Room::Wide,
+            over: None,
             skipping: false,
             seeking: false,
             finder: Finder::new(),

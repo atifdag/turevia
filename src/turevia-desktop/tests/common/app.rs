@@ -20,6 +20,10 @@ pub type Draw<State, Told> = for<'s> fn(&Ui, &'s State) -> Element<'s, Told>;
 pub struct App<State, Told> {
     screen: Screen,
     pub locale: Locale,
+    /// Hareket azaltılmış mı? Yerler ölçülürken ara hareket beklenmesin diye baştan öyledir.
+    /// Is motion reduced? It is at first, so that the movement is not waited for while the places
+    /// are measured.
+    pub still: bool,
     pub shown: State,
     draw: Draw<State, Told>,
     /// Uygulama iletiyi durumuna işler.
@@ -40,6 +44,7 @@ impl<State, Told: Clone + 'static> App<State, Told> {
         let mut app = Self {
             screen,
             locale: Locale::TURKISH,
+            still: true,
             shown,
             draw,
             take,
@@ -52,7 +57,11 @@ impl<State, Told: Clone + 'static> App<State, Told> {
     fn with<R>(&mut self, act: impl FnOnce(&mut Screen, Element<'_, u8>) -> R) -> R {
         self.told.borrow_mut().clear();
         let told = Rc::clone(&self.told);
-        let view = (self.draw)(&ui(self.locale), &self.shown).map(move |one| {
+        let ui = Ui {
+            still: self.still,
+            ..ui(self.locale)
+        };
+        let view = (self.draw)(&ui, &self.shown).map(move |one| {
             told.borrow_mut().push(one);
             u8::try_from(told.borrow().len() - 1).expect("ileti sayısı")
         });

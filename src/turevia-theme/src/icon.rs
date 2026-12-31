@@ -182,6 +182,15 @@ icons! {
     /// Renk seçme.
     /// Choosing a color.
     Palette "palette" "M12 4a8 8 0 1 0 0 16c1.2 0 1.8-.8 1.8-1.6 0-1.4-1-1.5-1-2.6 0-.9.7-1.5 1.6-1.5h2.2A3.4 3.4 0 0 0 20 10.9C20 7 16.4 4 12 4zM8 12.3h.01M9.4 8.4h.01M14 7.8h.01",
+    /// Alttaki panel.
+    /// The pane at the bottom.
+    PanelBottom "panel-bottom" "M5.5 5h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4.5 14.5h15M8 16.8h8",
+    /// Satırın sonundaki panel.
+    /// The pane at the end of the line.
+    PanelEnd "panel-end" "M5.5 5h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM14.5 5v14M17 8.5v3",
+    /// Satırın başındaki panel.
+    /// The pane at the start of the line.
+    PanelStart "panel-start" "M5.5 5h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9.5 5v14M7 8.5v3",
     /// Durdur.
     /// Pause.
     Pause "pause" "M8.5 5v14M15.5 5v14",
@@ -256,6 +265,8 @@ impl Icon {
                 | Self::First
                 | Self::Forward
                 | Self::Last
+                | Self::PanelEnd
+                | Self::PanelStart
                 | Self::Reply
                 | Self::Send
                 | Self::Undo

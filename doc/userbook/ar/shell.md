@@ -57,9 +57,9 @@ assert_eq!(Shortcut::command("k").label(true), "⌘K");
 use leptos::prelude::*;
 use shop::ShopTexts;
 use turevia::messages::Words;
-use turevia::shell::{NavItem, Shortcut};
+use turevia::shell::{NavItem, Panel, Shortcut};
 use turevia::theme::Icon;
-use turevia::web::{AppFrame, MenuButton, MenuItem, PageHeader, text, use_locale};
+use turevia::web::{AppFrame, FramePane, MenuButton, MenuItem, PageHeader, text, use_locale};
 
 #[component]
 fn Shop() -> impl IntoView {
@@ -75,6 +75,8 @@ fn Shop() -> impl IntoView {
         let copy = MenuItem::new(Words::of(&locale.get()).copy, || ());
         vec![copy.icon(Icon::Copy).shortcut(Shortcut::command("C"))]
     });
+    let details = RwSignal::new(Panel::DETAILS);
+    let chosen = || view! { <p>{text(|t: &ShopTexts| t.basket)}</p> };
     view! {
         <AppFrame
             name=text(|t: &ShopTexts| t.basket)
@@ -83,6 +85,7 @@ fn Shop() -> impl IntoView {
             icon=|id: String| if id == "/settings" { Icon::Settings } else { Icon::Home }
             current=page
             on_go=move |id| page.set(id)
+            details=FramePane::new(details, chosen).remember("shop-details")
             remember="shop-menu"
         >
             <PageHeader title=text(|t: &ShopTexts| t.basket) />
@@ -92,8 +95,13 @@ fn Shop() -> impl IntoView {
 }
 ```
 
-- يجعل Ctrl+B القائمة عريضة ثم ضيقة ثم مخفية، ويفتح Ctrl+K البحث عن الأوامر. وعلى الشاشة الضيقة تفتح القائمة فوق الصفحة.
+- أسماء المناطق وهوياتها هي نفسها على سطح المكتب: الشريط العلوي (`title-bar`) ولوحة التنقل (`navigation`) ومساحة العمل (`workspace`) ولوحة التفاصيل (`details`) واللوحة السفلية (`bottom`) وشريط الحالة (`status-bar`). وتوجد الهوية في خاصية `data-region` للمنطقة.
+- تظهر اللوحات الثلاث وتختفي بزرها في الشريط العلوي، وتضيق بزرها الخاص، ويتغير حجمها من حافتها. وعند سحب الحافة إلى الداخل تضيق اللوحة أولًا ثم تُغلق، ويعيد النقر المزدوج حجمها الأول. الاختصارات بالترتيب هي Ctrl+B وCtrl+Alt+B وCtrl+J، ويفتح Ctrl+K البحث عن الأوامر.
+- يأخذ `details` و`bottom` قيمة `FramePane`، وقيمتاهما الأوليان `Panel::DETAILS` و`Panel::BOTTOM`. وإذا كانت اللوحة تظهر في بعض الصفحات فقط فاكتب `Signal` يعطي `Option<FramePane>`. ويحفظ `remember` الحجم والحالة في المتصفح.
+- إذا كانت لوحة التفاصيل مفتوحة وكان عرض الشاشة أقل من 70 rem بقيت لوحة التنقل ضيقة. وتحت 56 rem تفتح اللوحتان الجانبيتان فوق الصفحة واحدة بعد الأخرى، وتُغلقان بمفتاح Esc أو بالضغط خارجهما.
 - إذا أعطيت `on_go` فتطبيقك يغيّر الصفحة، وإلا انتقل المتصفح إلى العنوان.
+- يضع `switcher` بجانب الاسم قائمة لاختيار المؤسسة أو الفرع أو مساحة العمل؛ ضع فيه `MenuButton` له أيقونة. عند ضيق المكان تبقى أيقونته فقط.
+- تصطف عناصر الشريط العلوي تلقائيًا مع المناطق التي تحتها وتنزلق مع اللوحات. عند ضيق المكان تختفي النصوص أولًا وتبقى الأزرار، ويمكنك على الهاتف فتح اللوحات من البحث عن الأوامر.
 - تضيف `tools` أزرارًا إلى نهاية الشريط العلوي، وتضيف `status` شريط حالة في الأسفل. وتضيف `commands` و`on_command` أوامرك إلى البحث.
 - `LanguageMenu` و`LookMenu` قائمتان جاهزتان للشريط العلوي، فضعهما داخل `tools`. تُختار اللغة من الأولى، ومن الثانية المظهر (النظام، فاتح، داكن) والسمات بنقاط ألوانها. ويحفظ تطبيقك الاختيار.
 - تُستخدم `SplitButton` و`ContextMenu` و`Tabs` و`Collapse` و`PanelView` و`Avatar` دون الإطار أيضًا. أعطِ اختصاراتك باستخدام `use_shortcuts`.

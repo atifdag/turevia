@@ -90,7 +90,7 @@ fn android() -> Outcome {
 
 /// Kullanıma hazır ilk telefonun adı.
 /// The name of the first phone ready for use.
-fn connected(adb: &Path) -> Result<Option<String>, String> {
+pub fn connected(adb: &Path) -> Result<Option<String>, String> {
     Ok(ready_phone(&read(command(adb).arg("devices"))?))
 }
 

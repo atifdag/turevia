@@ -482,6 +482,9 @@ impl Item {
         } else if !facts.name.is_empty() {
             node.set_label(facts.name.as_str());
         }
+        if let Some(mark) = facts.mark {
+            node.set_author_id(mark);
+        }
         if facts.live {
             // Hata, okunan sözü keser; öteki haberler sırasını bekler.
             // An error interrupts what is being read; other news waits for its turn.

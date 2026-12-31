@@ -209,6 +209,7 @@ struct BarFrame<Logo: View, Tools: View, Lead: View, Content: View>: View {
 
     var body: some View {
         let ground = turevia.barGround
+        let ink = turevia.barInk
         NavigationStack {
             VStack(spacing: 0) {
                 Color.clear.frame(height: top + height)
@@ -222,7 +223,7 @@ struct BarFrame<Logo: View, Tools: View, Lead: View, Content: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(ground, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarColorScheme(turevia.dark || turevia.theme.paintsBar ? .dark : .light, for: .navigationBar)
         }
         .overlay(alignment: .top) {
             HStack(spacing: TureviaSize.gap) {
@@ -233,8 +234,8 @@ struct BarFrame<Logo: View, Tools: View, Lead: View, Content: View>: View {
             .padding(.horizontal, TureviaSize.gap)
             .frame(height: height)
             .background(ground, ignoresSafeAreaEdges: [.top, .horizontal])
-            .environment(\.ink, .white)
-            .foregroundStyle(.white)
+            .environment(\.ink, ink)
+            .foregroundStyle(ink)
             // Çubuğun boyu sabittir; yazısı ona sığacak kadar büyür.
             // The height of the bar is fixed; its text grows as much as fits in it.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -253,13 +254,20 @@ struct BarFrame<Logo: View, Tools: View, Lead: View, Content: View>: View {
 
     private var group: some View {
         let shape = RoundedRectangle(cornerRadius: TureviaSize.controlRadius + 2)
+        // Boyasız çubukta düğmelerin zemini daha açıktır.
+        // On a bar without paint the ground of the buttons is lighter.
+        let tint = turevia.theme.paintsBar ? barTint : barTint / 2
         return HStack(spacing: 0) { tools }
-            .background(.white.opacity(barTint), in: shape)
-            .overlay(shape.strokeBorder(.white.opacity(0.2)))
+            .background(turevia.barInk.opacity(tint), in: shape)
+            .overlay(shape.strokeBorder(turevia.barInk.opacity(tint * 2)))
     }
 }
 
 extension TureviaScreen {
+    /// Üst çubuğun yazısı: boyalı çubukta beyaz, boyasız çubukta ana yazı rengi.
+    /// The text of the top bar: white on a painted bar, the main text color on one without paint.
+    var barInk: Color { theme.paintsBar ? .white : colors.text }
+
     /// Üst çubuğun renkleri, okuma yönünde.
     /// The colors of the top bar, in the reading direction.
     var barGround: LinearGradient {

@@ -678,7 +678,16 @@ impl Files {
 
 ## إطار التطبيق
 
-ينشئ `AppFrame` الشريط العلوي وقائمة التنقل والبحث عن الأوامر وشريط الحالة، وتعطيه أنت الأماكن والصفحة.
+يقسم `AppFrame` النافذة إلى مناطق، وتعطيه أنت الأماكن والصفحة.
+
+| المنطقة | مكانها | ما تعرضه | كيف تُعطى |
+| --- | --- | --- | --- |
+| الشريط العلوي | الأعلى | الاسم والبحث عن الأوامر والأزرار وأزرار النافذة | `tool` و`switcher` و`window` |
+| لوحة التنقل | البداية | الأماكن التي يُنتقل إليها | `new` و`pinned` و`navigation` |
+| مساحة العمل | الوسط | الصفحة | `new` |
+| لوحة التفاصيل | النهاية | معلومات السجل المختار | `details` |
+| اللوحة السفلية | أسفل مساحة العمل | نتيجة العمل المنجز | `bottom` |
+| شريط الحالة | أسفل النافذة | معلومات قصيرة مثل الاتصال | `status` |
 
 ```rust,no_run
 use iced::Element;
@@ -688,14 +697,14 @@ use shop::ShopTexts;
 use turevia::desktop::{AppFrame, MenuButton, MenuItem, Ui, WindowWork};
 use turevia::locale::Locale;
 use turevia::messages::Words;
-use turevia::shell::{NavItem, NavWidth};
+use turevia::shell::{NavItem, Panel};
 use turevia::theme::{Icon, Look, Theme};
 
 struct Shop {
     ui: Ui,
     look: Look,
     page: String,
-    width: NavWidth,
+    navigation: Panel,
     window: Id,
     maximized: bool,
     glass: bool,
@@ -704,7 +713,7 @@ struct Shop {
 #[derive(Debug, Clone)]
 enum Message {
     Go(String),
-    Width(NavWidth),
+    Navigation(Panel),
     Window(WindowWork),
     Language(Locale),
     Look(Look),
@@ -716,7 +725,7 @@ impl Shop {
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Go(page) => self.page = page,
-            Message::Width(width) => self.width = width,
+            Message::Navigation(panel) => self.navigation = panel,
             Message::Window(work) => return work.run(self.window),
             Message::Language(locale) => self.ui.locale = locale,
             Message::Look(look) => self.look = look,
@@ -751,7 +760,7 @@ impl Shop {
             .tool(ui.look_menu(self.look, Message::Look, themes, Message::Theme))
             .tool(MenuButton::person(ui, "Ada Brook", person))
             .status(vec![ui.on_glass(self.glass).muted(texts.connected).into()])
-            .nav_width(self.width, Message::Width)
+            .navigation(self.navigation, Message::Navigation)
             .window(self.maximized, Message::Window)
             .glass(self.glass)
             .into()
@@ -761,10 +770,13 @@ impl Shop {
 
 - افتح النافذة باستعمال `window::open(desktop::window_settings())`. يرسم الإطار شريط العنوان: تُنقل النافذة من المكان الفارغ في الشريط، وتكبر بالنقر المزدوج، ويتغير حجمها من حوافها. وفي macOS يرسم النظام أزرار النافذة.
 - من أجل `window` اقرأ بواسطة `window::is_maximized` هل تملأ النافذة الشاشة كلما تغيّر حجمها. يرسل إليك زر الإغلاق `WindowWork::Close`؛ فإن كان هناك عمل غير محفوظ فاسأل قبل استدعاء `run`. واستمع إلى طلب الإغلاق القادم من النظام بواسطة `window::close_requests` واربطه بالرسالة نفسها.
-- يجعل Ctrl+B القائمة عريضة ثم ضيقة ثم مخفية، ويفتح Ctrl+K البحث عن الأوامر؛ وفي macOS يُضغط Cmd. وفي النافذة الضيقة تفتح القائمة فوق الصفحة.
+- تُستعمل لوحة التنقل ولوحة التفاصيل واللوحة السفلية بالطريقة نفسها. يُظهر زر اللوحة في الشريط العلوي اللوحة ويخفيها، ويضيّقها زرها الخاص ويوسّعها، وتغيّر حافتها حجمها. وعند سحب الحافة إلى الداخل تضيق اللوحة أولًا ثم تُغلق، ويعيد النقر المزدوج حجمها الأول. الاختصارات بالترتيب هي Ctrl+B وCtrl+Alt+B وCtrl+J، ويفتح Ctrl+K البحث عن الأوامر؛ وفي macOS يُضغط Cmd.
+- إذا كان عرض النافذة أقل من 1120 بكسل وكانت لوحة التفاصيل مفتوحة بقيت لوحة التنقل ضيقة. وتحت 896 بكسل تفتح اللوحتان الجانبيتان فوق الصفحة واحدة بعد الأخرى. وعندما تكبر النافذة يعود اختيار المستخدم.
 - تدخل أماكن القائمة في البحث عن الأوامر من تلقاء نفسها، وأضف أوامرك باستعمال `commands`.
 - أعطِ النافذة الحوارية التي تفتحها للإطار باستعمال `dialog` كي يبقى الشريط والقائمة خلفها أيضًا. وأعطِ النوافذ التي تفتح بعضها فوق بعض بالترتيب.
 - استدعِ `fixed` لصفحة تتحرك داخل نفسها.
+- يأخذ `navigation` و`details` و`bottom` قيمة `Panel` والرسالة التي تُرسل عند تغيّرها ومحتوى اللوحة؛ وتحتفظ أنت بحجمها وحالتها. القيم الأولى هي `Panel::NAVIGATION` و`Panel::DETAILS` و`Panel::BOTTOM`؛ واستدعِ `closed` لتبدأ مغلقة. يضيف الإطار اسم اللوحة وأزرارها واختصارها وصفها في البحث. وعندما ينتهي عمل بدأه المستخدم افتح اللوحة السفلية بنفسك.
+- لكل منطقة هوية لا تتغير: `title-bar` و`navigation` و`workspace` و`details` و`bottom` و`status-bar`. لا تتعلق الهوية باللغة، ويُبلَّغ بها قارئ الشاشة أيضًا؛ فابحث عن المنطقة بها في الاختبارات الآلية. ويقابلها في الشيفرة `turevia::shell::Region`.
 - ضع اختيارًا مثل المؤسسة أو الفرع أو مساحة العمل بجانب الاسم باستخدام `switcher`: أعطه `MenuButton` له أيقونة. عند ضيق المكان تبقى أيقونته فقط.
 
 ## التبويبات واللوحات والقوائم الأخرى
@@ -983,6 +995,6 @@ strip = true
 
 للخلفية الزجاجية افتح النافذة مع `transparent: true` و`blur: true`، ومرّر القيمة القادمة من `glass` إلى `ground`؛ تفتح `window_settings` النافذة هكذا في Windows وmacOS، ويأخذ `AppFrame` القيمة بدالته `glass`. استدعِ `glass` عند فتح النافذة، وعند عودة المستخدم إليها، وعند انتقاله إلى نافذة أخرى؛ فإن Windows يحوّل زجاج النافذة التي تبقى في الخلف إلى لون مصمت في كل مرة. يظهر الزجاج في Windows 11 وmacOS؛ أما في Linux، وفي Windows من دون Vulkan، وعندما يوقف المستخدم الشفافية فتكون الخلفية معتمة. لا تفتح النافذة شفافة في Linux؛ فهي لا تظهر تحت X11 عندما يتعذر استخدام بطاقة الرسوميات.
 
-السمة هي التي تحدد مقدار تغطية الزجاج: بالقدر الذي يبقى معه النص الرئيسي مقروءًا مهما كانت الصورة خلفه. وسمتك الخاصة تأخذ قيمتها أيضًا؛ تعطيها `Theme::glass_cover`. القائمة وشريط الحالة يقفان على زجاج النافذة، والبطاقات معتمة. الزجاج يضمن لون النص الرئيسي فقط: اكتب النصوص التي تقف مباشرة على الخلفية، مثل عنوان الصفحة وأسماء علامات التبويب وشريط الحالة، بواسطة `ui.on_glass(glass)`؛ فيأخذ النص الثانوي هناك لون النص الرئيسي. ضع المحتوى المراد قراءته في بطاقة.
+السمة هي التي تحدد مقدار تغطية الزجاج: بالقدر الذي يبقى معه النص الرئيسي مقروءًا مهما كانت الصورة خلفه. وسمتك الخاصة تأخذ قيمتها أيضًا؛ تعطيها `Theme::glass_cover`. داخل `AppFrame` للوحة التنقل خلفية شفافة قليلًا، ولمساحة العمل ولوحة التفاصيل واللوحة السفلية خلفية معتمة؛ أما شريط الحالة فيقف على زجاج النافذة. الزجاج يضمن لون النص الرئيسي فقط: اكتب النصوص التي تقف مباشرة على الزجاج، مثل نصوص شريط الحالة وعنوان صفحة بلا إطار، بواسطة `ui.on_glass(glass)`؛ فيأخذ النص الثانوي هناك لون النص الرئيسي. ولا تحتاج الصفحة داخل الإطار إلى ذلك.
 
 </div>

@@ -8,6 +8,16 @@ use crate::frame::LINE;
 use crate::row::Row;
 use crate::system::system_locale;
 
+/// Sistemin kendi yazı tipi. Linux'ta seçimi dağıtımın ayarları yapar.
+/// The system's own font. On Linux the settings of the distribution choose it.
+const SYSTEM_FONT: Option<&str> = if cfg!(target_os = "windows") {
+    Some("Segoe UI")
+} else if cfg!(target_os = "macos") {
+    Some(".SF NS")
+} else {
+    None
+};
+
 /// Bütün parçaların ortak görünümü: tema, koyu veya açık, dil ve hareket.
 /// The look shared by all parts: theme, dark or light, language and motion.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -47,6 +57,12 @@ impl Ui {
         self.theme.colors(self.dark)
     }
 
+    /// Başlıkların rengi.
+    /// The color of the headings.
+    pub(crate) const fn heading(&self) -> Color {
+        self.theme.heading(self.dark)
+    }
+
     /// Pencerenin zeminini ve yazı rengini belirleyen Iced teması.
     /// The Iced theme that decides the ground of the window and the text color.
     #[must_use]
@@ -66,13 +82,13 @@ impl Ui {
     }
 
     /// Camın üstünde duran yazıların görünümü: ikincil yazı ana yazının rengini alır. Camın
-    /// örtücülüğü yalnız ana yazının okunmasını güvenceye alır; sayfa başlığı, sekme adları ve
-    /// durum çubuğu gibi doğrudan zeminde duranlar bu görünümle yazılır, kartın içindekiler
+    /// örtücülüğü yalnız ana yazının okunmasını güvenceye alır; durum çubuğundakiler ve çerçevesiz
+    /// bir sayfanın başlığı gibi doğrudan camda duranlar bu görünümle yazılır, opak zemindekiler
     /// değişmez. `glass` yanlışsa görünüm aynı kalır; değeri [`glass`](crate::glass) verir.
     /// The look of the texts that stand on the glass: secondary text takes the color of the main
     /// text. The cover of the glass only makes sure that the main text can be read; what stands
-    /// straight on the ground, such as the page heading, the names of tabs and the status bar, is
-    /// written with this look, and what is inside a card does not change. If `glass` is false the
+    /// straight on the glass, such as the status bar and the heading of a page without the frame, is
+    /// written with this look, and what is on an opaque ground does not change. If `glass` is false the
     /// look stays the same; [`glass`](crate::glass) gives the value.
     ///
     /// ```
@@ -92,11 +108,13 @@ impl Ui {
         self
     }
 
-    /// Temanın yazı tipi. Dosyasını uygulama yükler.
-    /// The font of the theme. The app loads its file.
+    /// Temanın yazı tipi; dosyasını uygulama yükler. Tema yazı tipi vermiyorsa sisteminkidir.
+    /// The font of the theme; the app loads its file. It is that of the system if the theme gives
+    /// none.
     #[must_use]
     pub fn font(&self) -> Font {
-        self.theme.font.map_or(Font::DEFAULT, Font::with_name)
+        let own = self.theme.font.or(SYSTEM_FONT);
+        own.map_or(Font::DEFAULT, Font::with_name)
     }
 
     pub(crate) fn strong(&self) -> Font {

@@ -660,7 +660,16 @@ impl Files {
 
 ## Uygulama çerçevesi
 
-`AppFrame` üst çubuğu, gezinme menüsünü, komut aramasını ve durum çubuğunu kurar; siz yerleri ve sayfayı verirsiniz.
+`AppFrame` pencereyi bölgelere ayırır; siz yerleri ve sayfayı verirsiniz.
+
+| Bölge | Yeri | Ne gösterir | Nasıl verilir |
+| --- | --- | --- | --- |
+| Üst çubuk | Üst | Ad, komut araması, düğmeler ve pencere düğmeleri | `tool`, `switcher`, `window` |
+| Gezinme paneli | Baş | Gidilecek yerler | `new`, `pinned`, `navigation` |
+| Çalışma alanı | Orta | Sayfa | `new` |
+| Ayrıntı paneli | Son | Seçili kaydın bilgileri | `details` |
+| Alt panel | Çalışma alanının altı | Yapılan işin sonucu | `bottom` |
+| Durum çubuğu | En alt | Bağlantı gibi kısa bilgiler | `status` |
 
 ```rust,no_run
 use iced::Element;
@@ -670,14 +679,14 @@ use shop::ShopTexts;
 use turevia::desktop::{AppFrame, MenuButton, MenuItem, Ui, WindowWork};
 use turevia::locale::Locale;
 use turevia::messages::Words;
-use turevia::shell::{NavItem, NavWidth};
+use turevia::shell::{NavItem, Panel};
 use turevia::theme::{Icon, Look, Theme};
 
 struct Shop {
     ui: Ui,
     look: Look,
     page: String,
-    width: NavWidth,
+    navigation: Panel,
     window: Id,
     maximized: bool,
     glass: bool,
@@ -686,7 +695,7 @@ struct Shop {
 #[derive(Debug, Clone)]
 enum Message {
     Go(String),
-    Width(NavWidth),
+    Navigation(Panel),
     Window(WindowWork),
     Language(Locale),
     Look(Look),
@@ -698,7 +707,7 @@ impl Shop {
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Go(page) => self.page = page,
-            Message::Width(width) => self.width = width,
+            Message::Navigation(panel) => self.navigation = panel,
             Message::Window(work) => return work.run(self.window),
             Message::Language(locale) => self.ui.locale = locale,
             Message::Look(look) => self.look = look,
@@ -733,7 +742,7 @@ impl Shop {
             .tool(ui.look_menu(self.look, Message::Look, themes, Message::Theme))
             .tool(MenuButton::person(ui, "Ada Brook", person))
             .status(vec![ui.on_glass(self.glass).muted(texts.connected).into()])
-            .nav_width(self.width, Message::Width)
+            .navigation(self.navigation, Message::Navigation)
             .window(self.maximized, Message::Window)
             .glass(self.glass)
             .into()
@@ -743,10 +752,13 @@ impl Shop {
 
 - Pencereyi `window::open(desktop::window_settings())` ile açın. Başlığı çerçeve çizer: çubuğun boş yerinden taşınır, çift tıklayınca büyür, kenarından boyutlanır. macOS'te pencere düğmelerini sistem çizer.
 - `window` için pencerenin kaplayıp kaplamadığını `window::is_maximized` ile boyutu her değiştiğinde okuyun. Kapatma düğmesi size `WindowWork::Close` gönderir; kaydedilmemiş iş varsa `run` çağırmadan önce sorun. Sistemden gelen kapatma isteğini `window::close_requests` ile dinleyip aynı iletiye bağlayın.
-- Ctrl+B menüyü geniş, ince ve gizli hâle geçirir, Ctrl+K komut aramasını açar; macOS'te Cmd basılır. Dar pencerede menü sayfanın üstünde açılır.
+- Gezinme paneli, ayrıntı paneli ve alt panel aynı biçimde kullanılır. Üst çubuktaki düğmesi paneli gösterir ve gizler, panelin kendi düğmesi inceltir ve genişletir, kenarı boyutunu değiştirir. Kenar içeri çekilince panel önce incelir, sonra kapanır; çift tıklayınca ilk boyutuna döner. Kısayollar sırayla Ctrl+B, Ctrl+Alt+B ve Ctrl+J, komut araması Ctrl+K'dir; macOS'te Cmd basılır.
+- Pencere 1120 pikselden darken ayrıntı paneli açıksa gezinme paneli ince durur. 896 pikselden darken iki yan panel sayfanın üstünde birer birer açılır. Pencere büyüyünce kullanıcının seçimi geri gelir.
 - Komut aramasına menüdeki yerler kendiliğinden girer; kendi işlerinizi `commands` ile ekleyin.
 - Açtığınız pencereyi `dialog` ile çerçeveye verin; çubuk ve menü de arkasında kalır. Üst üste açılanları sırayla verin.
 - Kendi içinde kayan bir sayfa için `fixed` çağırın.
+- `navigation`, `details` ve `bottom` bir `Panel`, değişince gönderilecek iletiyi ve panelin içini alır; boyutunu ve hâlini siz tutarsınız. İlk değerleri `Panel::NAVIGATION`, `Panel::DETAILS` ve `Panel::BOTTOM`'dur; kapalı başlatmak için `closed` çağırın. Panelin adını, düğmelerini, kısayolunu ve aramadaki satırını çerçeve koyar. Kullanıcının başlattığı iş bitince alt paneli siz açın.
+- Her bölgenin değişmeyen bir kimliği vardır: `title-bar`, `navigation`, `workspace`, `details`, `bottom`, `status-bar`. Kimlik dilden bağımsızdır, ekran okuyucuya da bildirilir; otomatik denemede bölgeyi onunla bulun. Kodda karşılığı `turevia::shell::Region`'dır.
 - Kurum, şube veya çalışma alanı gibi bir seçimi `switcher` ile adın yanına koyun: simgesi olan bir `MenuButton` verin. Yer daralınca yalnız simgesi kalır.
 
 ## Sekmeler, paneller ve öteki menüler
@@ -961,4 +973,4 @@ strip = true
 
 Cam zemin için pencereyi `transparent: true` ve `blur: true` ile açın, `glass` işlevinden gelen değeri `ground` içine verin; `window_settings` pencereyi Windows'ta ve macOS'te böyle açar, `AppFrame` değeri kendi `glass` işleviyle alır. `glass` işlevini pencere açılınca, kullanıcı pencereye dönünce ve başka pencereye geçince çağırın; Windows arkada kalan pencerenin camını her seferinde düz renge çevirir. Cam Windows 11 ve macOS'te görünür; Linux'ta, Vulkan olmayan Windows'ta ve kullanıcı saydamlığı kapattıysa zemin opaktır. Linux'ta pencereyi saydam açmayın; ekran kartı kullanılamadığında X11 altında görünmez.
 
-Camın ne kadar örteceğini tema belirler: ana yazı, arkadaki görüntü ne olursa olsun okunacak kadar. Kendi temanız da kendi değerini alır; değeri `Theme::glass_cover` verir. Menü ve durum çubuğu pencerenin camında durur, kartlar opaktır. Cam yalnız ana yazı rengini güvenceye alır: sayfa başlığı, sekme adları ve durum çubuğu gibi doğrudan zeminde duran yazıları `ui.on_glass(glass)` ile yazın; ikincil yazı orada ana yazının rengini alır. Okunacak içeriği karta koyun.
+Camın ne kadar örteceğini tema belirler: ana yazı, arkadaki görüntü ne olursa olsun okunacak kadar. Kendi temanız da kendi değerini alır; değeri `Theme::glass_cover` verir. `AppFrame` içinde gezinme panelinin hafifçe saydam, çalışma alanının, ayrıntı panelinin ve alt panelin opak zemini vardır; durum çubuğu pencerenin camında durur. Cam yalnız ana yazı rengini güvenceye alır: durum çubuğundaki yazılar ve çerçevesiz bir sayfanın başlığı gibi doğrudan camda duran yazıları `ui.on_glass(glass)` ile yazın; ikincil yazı orada ana yazının rengini alır. Çerçevenin içindeki sayfada buna gerek yoktur.

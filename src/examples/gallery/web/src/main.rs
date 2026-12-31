@@ -55,10 +55,13 @@ const STYLE: &str = "
 .stack { display: grid; gap: calc(var(--tv-gap) * 2); }
 .stack { grid-template-columns: minmax(0, 1fr); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-gap); }
-.client-workspace > .tv-tab-set > .tv-tab-panel { padding: 0; }
-.client-workspace > .tv-tab-set > .tv-tab-panel > .stack:has(> .tiles) {
-    padding: calc(var(--tv-gap) * 2);
+.client-workspace > .tv-tab-set > .tv-tab-panel > .stack:not(:has(> .tiles)) {
+    overflow: clip;
+    border: 1px solid var(--tv-line);
+    border-radius: var(--tv-panel-radius);
+    background: var(--tv-surface);
 }
+.customer-sections .tv-tabs { padding: var(--tv-gap) calc(var(--tv-gap) * 2); border-block-end: 1px solid var(--tv-line); }
 .customer-sections .tv-tab-panel {
     padding: 0;
     container-type: inline-size;

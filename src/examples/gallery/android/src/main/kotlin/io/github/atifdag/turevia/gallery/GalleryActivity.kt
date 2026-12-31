@@ -66,7 +66,7 @@ private fun Gallery() {
     // Kullanıcı seçene kadar telefonun dili kullanılır.
     // The phone's language is used until the user chooses one.
     var language by rememberSaveable { mutableStateOf<String?>(null) }
-    var theme by rememberSaveable { mutableStateOf(TureviaTheme.Turevia) }
+    var theme by rememberSaveable { mutableStateOf(TureviaTheme.Plain) }
     var look by rememberSaveable { mutableStateOf(TureviaLook.System) }
     var page by rememberSaveable { mutableStateOf("overview") }
     val choices = Choices(theme, look, { language = it }, { theme = it }, { look = it })

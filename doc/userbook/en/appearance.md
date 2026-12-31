@@ -4,7 +4,9 @@ The `theme` feature gives you themes, sizes and icons; the `fonts` feature gives
 
 ## Themes
 
-Five themes are ready to use: Turevia (`turevia`), Spring (`spring`), Summer (`summer`), Autumn (`autumn`) and Winter (`winter`). Each has a light and a dark look.
+Six themes are ready to use: Plain (`plain`), Turevia (`turevia`), Spring (`spring`), Summer (`summer`), Autumn (`autumn`) and Winter (`winter`). Each has a light and a dark look.
+
+Plain is the first in the list and is used when no choice was made. It is shown in the typeface of the operating system and in the accent colour the user chose there; it has no painted bar, no scene and no pattern. On the web the browser gives the accent colour. On the desktop write the `accent` value given by `desktop::settings` into `Theme::with_accent`; a colour that cannot be read is made darker or lighter by itself.
 
 The ready themes are only defaults: your application can change their colours and typeface. Start your own theme from a ready one. `check` names the colours that cannot be read on their background; do not use the theme if it returns an error.
 
@@ -33,7 +35,7 @@ On the web, add the text returned by `css` to the style of your page. The first 
 
 `data-look` is `system`, `light` or `dark`. Without it, the system's choice is used. In your own styles, use colours by their role: `var(--tv-surface)`, `var(--tv-text)`, `var(--tv-accent)`.
 
-The scene of the theme stands at the bottom of the navigation menu. Put your own SVG text in `scene`; give `None` for a plain menu. The colors and the drawing of the top bar are in `bar`; its text is always white, so choose dark colors.
+The scene of the theme stands at the bottom of the navigation menu. Put your own SVG text in `scene`; give `None` for a plain menu. The colors and the drawing of the top bar are in `bar`; the text of a painted bar is white, so choose dark colors. If you give `None`, the bar has the color of the page ground and its text takes the main text color.
 
 A photo can also cover the ground of a web page that has no menu. Add the text of `output::picture` after that of `css`; it works out from the colors of the theme how much to lighten and darken the photo so that text over it can be read. The ready photo of Spring is in `SPRING_PICTURE`; serve it at the address you give:
 

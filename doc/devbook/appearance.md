@@ -6,13 +6,15 @@ Renkler, ölçüler ve simgeler `turevia-theme` içinde bir kez tanımlanır; de
 
 | Tema | Koddaki adı |
 | --- | --- |
-| Turevia, seçilmemişse kullanılan | `turevia` |
+| Sade, seçilmemişse kullanılan | `plain` |
+| Turevia | `turevia` |
 | Bahar | `spring` |
 | Yaz | `summer` |
 | Güz | `autumn` |
 | Kış | `winter` |
 
 - Her temanın açık ve koyu hâli vardır. Görünüm `system`, `light` veya `dark` olur; `system` işletim sisteminin seçimine uyar, seçim okunamıyorsa açık görünüm kullanılır.
+- Sade tema işletim sisteminin görünüşünü izler: sistemin yazı tipini ve kullanıcının sistemde seçtiği vurgu rengini kullanır; boyalı çubuğu, manzarası ve deseni yoktur. Masaüstünde rengi `settings` okur, `Theme::with_accent` uygular; web'de tarayıcının `AccentColor` değeri kullanılır. Okunmayan vurgu rengi açık görünümde koyulaştırılır, koyu görünümde açılır.
 - Hazır temalar varsayılan değerleri verir, uygulamayı bağlamaz. Uygulama hazır bir temanın istediği rengini ve yazı tipini değiştirebilir veya baştan kendi temasını yazabilir; kendi yazı tipi dosyasını kendisi sunar. `turevia-fonts` bunun için gerekmez. Karşıtlık koşulunu sağlamayan tema kurulmaz; hangi rengin hangi zeminde kaldığı söylenir.
 
 ## Renk görevleri
@@ -44,14 +46,14 @@ Cam pencere zemininde, çerçevesinde ve web'deki gezinme menüsünde kullanıl�
 
 Masaüstünde camın örtücülüğü sabit değildir, temanın renklerinden bulunur: ana yazının, camın arkasındaki görüntü simsiyah da bembeyaz da olsa 4,5'e 1 karşıtlıkla okunduğu en düşük değerdir. Uygulamanın yazdığı tema da kendi değerini alır; değeri `Theme::glass_cover` verir.
 
-- Pencerenin zemini camdır. Gezinme menüsünün ve durum çubuğunun kendi zemini yoktur, pencerenin camında dururlar. Üst çubuk, kartlar, açılan menüler, pencereler ve dar pencerede sayfanın üstüne açılan gezinme menüsü opaktır.
-- Örtücülük yalnız ana yazı rengini güvenceye alır. Doğrudan camın üstünde duran yazıda ikincil yazı rengi kullanılmaz, yerine ana yazı rengi geçer: çerçeve bunu menüde kendisi yapar, uygulama sayfa başlığı, sekme adları ve durum çubuğu için `Ui::on_glass` kullanır. Okunacak içerik kartta durur.
+- Pencerenin zemini camdır. Gezinme panelinin kendi tema zemini ve yuvarlak çerçevesi vardır. Cam açıkken panelin arkasındaki görüntü hafifçe görünür. Durum çubuğu doğrudan pencerenin camında durur. Üst çubuk, çalışma alanı, ayrıntı paneli, alt panel, kartlar, açılan menüler, pencereler ve dar pencerede sayfanın üstüne açılan paneller opaktır.
+- Örtücülük yalnız ana yazı rengini güvenceye alır. Doğrudan camın üstünde duran yazıda ikincil yazı rengi kullanılmaz, yerine ana yazı rengi geçer: çerçeve bunu menüde kendisi yapar, uygulama durum çubuğu ve çerçevesiz sayfalar için `Ui::on_glass` kullanır. Okunacak içerik opak zeminde durur.
 - Ekran kartı yarı saydam renkleri web'deki ve işlemcinin çizdiği gibi karıştırır; ekrandaki cam, hesaplanan renkle aynıdır.
 - Windows arkada kalan pencerenin camını düz renge çevirir. `glass` işlevi pencereden ayrılınca da çağrılır ve camı korur.
 
 ## Üst çubuk
 
-Web'de uygulama, giriş ve tanıtım çubukları aynı tema renklerini taşır. Renkleri ve çizimi temanın `bar` alanındadır; hazır temadan türetilen tema onlarla başlar, istediğini değiştirir. Yazısı ve simgeleri iki görünümde de beyazdır; ışığın ve düğme zemininin altında en az 4,5'e 1 karşıtlık verir, `check` bunu da denetler. Geniş ekranda uygulama adının yanında temaya ait çizim görünür; masaüstünde çizimin yarısı sığmıyorsa çizim görünmez, kesik çizim gösterilmez. Turevia'da dalgalar, Bahar'da kiraz dalı, Yaz'da güneş ve deniz, Güz'de yapraklar, Kış'ta kar kristalleri kullanılır. Uygulama çubuğunda komut araması dar ekranda simgeye dönüşür.
+Web'de uygulama, giriş ve tanıtım çubukları aynı tema renklerini taşır. Renkleri ve çizimi temanın `bar` alanındadır; hazır temadan türetilen tema onlarla başlar, istediğini değiştirir. Boyalı çubuğun yazısı ve simgeleri iki görünümde de beyazdır; ışığın ve düğme zemininin altında en az 4,5'e 1 karşıtlık verir, `check` bunu da denetler. `bar` alanı boş olan temada çubuk sayfanın veya pencerenin zemininde durur, yazısı ana yazı rengini alır, düğmelerin arkasındaki zemin de daha açık olur; masaüstünde cam açıksa çubuk da camdadır. Geniş ekranda uygulama adının yanında temaya ait çizim görünür; masaüstünde çizimin yarısı sığmıyorsa çizim görünmez, kesik çizim gösterilmez. Turevia'da dalgalar, Bahar'da kiraz dalı, Yaz'da güneş ve deniz, Güz'de yapraklar, Kış'ta kar kristalleri kullanılır. Uygulama çubuğunda komut araması dar ekranda simgeye dönüşür.
 
 ## Gölge
 
@@ -90,6 +92,7 @@ Yazı tipini tema seçer. Dosyalar `turevia-fonts` ile normal ve yarı kalın h�
 | Turevia Sans | Turevia, Bahar, Kış | TeX Gyre Heros, Helvetica'ya en yakın açık yazı tipi | Noto Kufi Arabic 1.02 |
 | Turevia Serif | Yaz, Güz | Source Serif 4 | Noto Naskh Arabic |
 
+- Sade temanın yazı tipi dosyası yoktur: Windows'ta Segoe UI, macOS'te San Francisco, Linux'ta dağıtımın seçtiği yazı tipi kullanılır.
 - Dosyalar `cargo xtask fonts` ile üretilir, elle değiştirilmez. Gereken bir harf eksikse dosya yazılmaz.
 - İkisinde de Türkçe, öteki Latin harfli Avrupa dilleri, Arapça ve Farsçanın harfleri ile ₺ bulunur. Bulunmayan harf sistemin yazı tipiyle çizilir.
 - Rakamlar eşit genişliktedir; satır yüksekliği ikisinde aynıdır.

@@ -8,14 +8,32 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 - `Theme::glass_cover`: masaüstünde camın örtücülüğünü temanın kendi renklerinden bulur. Uygulamanın yazdığı tema da kendi değerini alır.
 - `Ui::on_glass`: doğrudan camın üstünde duran yazılar için görünüm; ikincil yazı orada ana yazının rengini alır.
+- Çerçevenin bölgelerine değişmeyen kimlik verildi: `Region` ile `title-bar`, `navigation`, `workspace`, `details`, `bottom`, `status-bar`. Ekran okuyucuya, web'de `data-region` özelliğine ve komut aramasına aynı kimlik gider.
+- Web'de ve masaüstünde `AppFrame` ayrıntı paneli ile alt panel taşır: `details` ve `bottom`. Web'de panel `FramePane` ile verilir. Örnek uygulamada Veri sayfasında görünür.
+- `FrameLayout` ve `Room`: gezinme, ayrıntı ve alt panelin ortak kuralları. Üçü de üst çubuktaki düğmesiyle, kısayoluyla ve aramadan gösterilip gizlenir, kendi düğmesiyle incelir, kenarından boyutlanır, içeri çekilince önce incelir sonra kapanır. Kısayollar Ctrl+B, Ctrl+Alt+B ve Ctrl+J.
+- Paneller kısa bir kaymayla açılıp kapanır; masaüstünde ekran kartı kullanılıyorsa hareketi o çizer. Sistemde hareket azaltılmışsa kayma olmaz.
+- `Panel::NAVIGATION`, `Panel::DETAILS` ve `Panel::BOTTOM` olağan ölçüleri verir; `with_strip` paneli ince şeride indirilebilir yapar.
+- Sade tema (`Theme::PLAIN`): boyalı çubuğu, manzarası ve deseni yoktur; işletim sisteminin yazı tipini ve vurgu rengini kullanır. Masaüstünde vurgu rengini `settings` verir, `Theme::with_accent` okunur hâle getirip uygular.
+- `Icon::PanelStart`, `Icon::PanelEnd` ve `Icon::PanelBottom`: panel düğmelerinin simgeleri; web, masaüstü, Android ve iPhone'da.
 - `Icon::Building`: kurum simgesi; web, masaüstü, Android ve iPhone'da.
 - Masaüstünde `AppFrame::switcher`: üst çubukta adın yanında, aramanın önünde duran seçim menüsü; kurum, şube veya çalışma alanı seçtirir. Yeri yetmezse yalnız simgesi kalır.
-- Masaüstü örnek uygulamasına kurum menüsü eklendi.
+- Web'de `AppFrame` için `switcher`, `Button` için `end_icon`; seçim menüsü masaüstündekiyle aynı yerde durur.
+- Web ve masaüstü örnek uygulamalarına kurum menüsü eklendi.
 - Kitaptaki örneklerde ekranda görünen sabit etiketler kaldırıldı; örnekler yazıyı seçili dilden, örnek uygulamanın yazı takımından alıyor.
 
 ### Değişenler
 
-- Masaüstünde cam belirginleşti. Pencere zemini artık sabit yüzde 80 değil, temanın izin verdiği kadar örter: ana yazının her görüntünün önünde okunduğu en düşük değer, hazır temalarda yüzde 58 ile 62 arası. Gezinme menüsü ve durum çubuğu pencerenin camında durur. Doğrudan zeminde duran ikincil yazılarınızı `Ui::on_glass` ile yazın.
+- Web'de ve masaüstünde sekmeler sadeleşti: seçili ana sekme dolu kutu yerine altındaki çizgiyle, alt sekme hafif zeminle belli olur. Sekmenin içeriği artık çerçeveli bir kutuda değil, doğrudan çalışma alanında durur; içeriğinizin zemine gerek duyan parçalarını `Card` içine koyun. Android'de ana sekmeleri sistemin kendi sekme parçası çizer, iPhone'da sekmeler sistemin seçim çubuğu gibi görünür; ikisinde de içerik çerçevesizdir.
+- Masaüstünde ayar satırının seçimi 320 yerine en çok 360 piksel yer kaplar.
+- Web'de ve masaüstünde üst çubuktakiler alttaki bölgelere hizalanır ve panellerle birlikte kayar. Yer azaldıkça önce yazılar gizlenir, düğmeler kalır; telefon kadar dar yerde panel düğmeleri de gizlenir ve paneller komut aramasından açılır.
+- Web'de `MenuButton`, masaüstündeki gibi yazısının sonunda ok gösterir. Üst çubukta panel düğmeleri ve araçlar iki ayrı grupta durur.
+- `NavWidth` kaldırıldı. Masaüstünde `nav_width` yerine `navigation(Panel, ...)` kullanın; Ctrl+B artık üç hâl arasında dönmez, gezinme panelini gösterir veya gizler.
+- Sade tema `Theme::ALL` listesinin ilk sırasındadır; web'de seçim yapılmamışsa o görünür. Eski görünüşü korumak için listede kendi temanızı başa yazın.
+- `Theme::bar` artık `Option<Bar>`; kendi temanızda çubuğu `Some(Bar { .. })` ile verin. Yeni `follows_accent` alanı ana rengin sistemden gelip gelmediğini söyler.
+- Gezinme menüsünün ekrandaki ve ekran okuyucudaki adı “Gezinme paneli” oldu.
+- Masaüstünde cam belirginleşti. Pencere zemini artık sabit yüzde 80 değil, temanın izin verdiği kadar örter: ana yazının her görüntünün önünde okunduğu en düşük değer, hazır temalarda yüzde 58 ile 62 arası. Durum çubuğu pencerenin camında durur. Doğrudan camda duran ikincil yazılarınızı `Ui::on_glass` ile yazın.
+- Masaüstünde gezinme paneline yuvarlak çerçeve ve kendi tema zemini verildi. Cam açıkken panel hafifçe saydamdır. Alttaki sabit yerler ince bir çizgiyle ayrılır ve daha alçak satırlarda durur.
+- Masaüstünde `AppFrame` çalışma alanını kendi opak zemininde ve yuvarlak çerçevede gösterir. Sayfa başlığını ve sekmeleri artık `Ui::on_glass` ile yazmanız gerekmez.
 - Windows'ta arkada kalan pencere camını korur. Bunun için `glass` işlevini pencereden ayrılınca da çağırın.
 - `gpu` özelliği Iced'in `web-colors` özelliğini açar: ekran kartı yarı saydam renkleri web'deki ve işlemcinin çizdiği gibi karıştırır. Yarı saydam renklerin ve yazının tonu biraz değişir.
 - Masaüstünde üst çubuktaki tema çizimi, yarısı sığmıyorsa görünmez.
@@ -48,7 +66,9 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Linux'ta Orca açılan bölümün kapalı olduğunu, menüde açık sayfayı, sütunun sıralama yönünü ve alanın hatalı olduğunu okumuyordu. Tabloda satıra girince satırın bilgileri de okunur.
 - Windows'ta ekran okuyucu hesap tablosunda açık veya kapalı olan hücrenin durumunu, menüde açık sayfayı ve alanın hatalı olduğunu öğrenemiyordu. Metin kutusundaki yazı da artık harf harf gezilir, imlecin yeri ve seçili harfler okunur.
 - Windows'ta ekran okuyucunun kendi komutuyla menü, seçim kutusu ve bölüm açılıp kapanmıyordu.
-- Masaüstünde giriş düğmeleri metin kutularıyla aynı yüksekliğe getirildi, düğmelerin yazı ve simgeleri dikeyde ortalandı.
+- Üst çubuğu boyasız temalarda düğmelerin arkasındaki gri zemin ve çizgisi web, Android ve iPhone'da masaüstündeki gibi açıldı. Payı `Theme::bar_tint` verir.
+- Web'de giriş, kayıt ve parola yenileme ekranlarında hata yazısının alttaki kutunun altında kalması düzeltildi. Alanların altındaki açıklama ve hata yazıları alana yaklaştırıldı.
+- Web'de ve masaüstünde giriş düğmeleri metin kutularıyla aynı yüksekliğe getirildi. Masaüstünde düğmelerin yazı ve simgeleri dikeyde ortalandı.
 
 ## 0.1.0
 
@@ -89,6 +109,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `cargo xtask build web`: örnek uygulamanın sunucu istemeyen, yayımlanacak web sayfasını derler.
 - `cargo xtask build desktop`: dağıtılacak masaüstü programını bulunulan sistem için derler.
 - `cargo xtask book`: üç dildeki kullanım kitabını mdBook ile derler; içindekiler, arama ve sağdan sola Arapça ile tarayıcıda açar.
+- `cargo xtask shots web|android`: örnek uygulamanın görüntülerini alır; web'de beş genişlikte, Android'de verilen adımları yaparak.
 - `cargo xtask tools`: Windows, Ubuntu ve macOS'ta hangi bölümün çalışılabileceğini ve eksik araçları gösterir.
 - `tools/browser`: örnek uygulamayı Playwright ile Chrome, Firefox ve WebKit'te baştan sona sınar.
 - `cargo xtask check`: biçim, uyarı, test, kitap, özellik, lisans ve belge kurallarının denetimi.

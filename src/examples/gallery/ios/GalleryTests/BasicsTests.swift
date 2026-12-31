@@ -84,7 +84,7 @@ final class BasicsTests: GalleryCase {
             "tr", "-UIPreferredContentSizeCategoryName",
             "UICTContentSizeCategoryAccessibilityXXXL")
         go("Ayarlar", in: nil)
-        for name in ["Turevia", "Bahar", "Yaz", "Güz", "Kış"] {
+        for name in ["Sade", "Turevia", "Bahar", "Yaz", "Güz", "Kış"] {
             let place = button(name).frame
             XCTAssertGreaterThanOrEqual(place.minX, 0, name)
             XCTAssertLessThanOrEqual(place.maxX, app.frame.maxX, name)
@@ -94,14 +94,14 @@ final class BasicsTests: GalleryCase {
 
     /// Neyi: bütün temaların açık ve koyu çizilmesi ve sistemin erişilebilirlik denetiminden
     /// geçmesi. Niçin: adsız veya küçük bir düğme ancak böyle bir denetimde görülür. Nasıl: on
-    /// görünüm seçilip ekran görüntüsü alınır, sonra denetim çalışır.
+    /// iki görünüm seçilip ekran görüntüsü alınır, sonra denetim çalışır.
     /// What: every theme is drawn light and dark and the accessibility audit of the system passes.
     /// Why: a button without a name or one that is too small is noticed only by such an audit. How:
-    /// the ten looks are chosen and pictured, then the audit runs.
+    /// the twelve looks are chosen and pictured, then the audit runs.
     func testEveryThemeIsDrawnAndPassesTheAudit() throws {
         open("tr")
         go("Ayarlar", in: nil)
-        for theme in ["Turevia", "Bahar", "Yaz", "Güz", "Kış"] {
+        for theme in ["Sade", "Turevia", "Bahar", "Yaz", "Güz", "Kış"] {
             for look in ["Açık", "Koyu"] {
                 button(theme).tap()
                 button(look).tap()

@@ -10,6 +10,7 @@
 
 mod agenda;
 mod app;
+mod app_panes;
 mod board;
 mod button;
 mod calendar;
@@ -17,6 +18,7 @@ mod chart;
 mod chat;
 mod choice;
 mod dialog;
+mod edge;
 mod entry;
 #[cfg(feature = "export")]
 mod export;
@@ -50,6 +52,7 @@ mod tree;
 
 pub use agenda::AgendaView;
 pub use app::*;
+pub use app_panes::FramePane;
 pub use board::BoardView;
 pub use button::*;
 pub use calendar::*;

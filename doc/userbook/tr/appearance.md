@@ -4,7 +4,9 @@
 
 ## Temalar
 
-Beş tema hazır gelir: Turevia (`turevia`), Bahar (`spring`), Yaz (`summer`), Güz (`autumn`) ve Kış (`winter`). Her birinin açık ve koyu hâli vardır.
+Altı tema hazır gelir: Sade (`plain`), Turevia (`turevia`), Bahar (`spring`), Yaz (`summer`), Güz (`autumn`) ve Kış (`winter`). Her birinin açık ve koyu hâli vardır.
+
+Sade, listede ilk sıradadır ve seçim yapılmamışsa kullanılır. İşletim sisteminin yazı tipiyle ve kullanıcının sistemde seçtiği vurgu rengiyle görünür; boyalı çubuğu, manzarası ve deseni yoktur. Vurgu rengini web'de tarayıcı verir. Masaüstünde `desktop::settings` işlevinin verdiği `accent` değerini `Theme::with_accent` içine yazın; okunmayan renk kendiliğinden koyulaştırılır veya açılır.
 
 Hazır temalar yalnız varsayılandır: renkleri ve yazı tipini uygulamanız değiştirebilir. Kendi temanızı hazır bir temadan başlayarak yazın. `check`, zemininde okunmayan renkleri söyler; hata dönerse temayı kullanmayın.
 
@@ -33,7 +35,7 @@ Web'de `css` işlevinin verdiği metni sayfanın stiline ekleyin. İlk yazdığ�
 
 `data-look` değeri `system`, `light` veya `dark` olur. Yazılmazsa sistemin seçimi kullanılır. Kendi stilinizde renkleri görev adıyla kullanın: `var(--tv-surface)`, `var(--tv-text)`, `var(--tv-accent)`.
 
-Gezinme menüsünün altında temanın manzarası durur. `scene` alanına kendi SVG metninizi yazın; `None` verirseniz menünün zemini düz olur. Üst çubuğun renkleri ve çizimi `bar` alanındadır; yazısı hep beyaz olduğundan koyu renkler seçin.
+Gezinme menüsünün altında temanın manzarası durur. `scene` alanına kendi SVG metninizi yazın; `None` verirseniz menünün zemini düz olur. Üst çubuğun renkleri ve çizimi `bar` alanındadır; boyalı çubuğun yazısı beyaz olduğundan koyu renkler seçin. `None` verirseniz çubuk sayfanın zeminiyle aynı renkte olur ve yazısı ana yazı rengini alır.
 
 Menüsü olmayan web sayfasının zeminini fotoğraf da kaplayabilir. `output::picture` metnini `css` metninden sonra ekleyin; fotoğrafın üstündeki yazının okunması için gereken aydınlatma ve karartmayı temanın renklerinden hesaplar. Bahar'ın hazır fotoğrafı `SPRING_PICTURE` içindedir, onu verdiğiniz adreste sunun:
 

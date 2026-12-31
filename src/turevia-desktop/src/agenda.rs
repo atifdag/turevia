@@ -134,7 +134,7 @@ impl<'a, Message: Clone + 'a> AgendaView<'a, Message> {
         let narrow = room < NARROW;
         let present = today(self.today);
         let month = names.month(day);
-        let title = ui.title(month.clone()).color(paint(ui.colors().accent));
+        let title = ui.title(month.clone()).color(paint(ui.heading()));
         let title = Part::new(Role::Heading, month.clone(), title).live();
         let turn = |icon, label, by| Button::only_icon(ui, icon, label).on_press(Act::Turn(by));
         let back = Button::new(ui, words.today).kind(ButtonKind::Secondary);
@@ -181,7 +181,7 @@ impl<'a, Message: Clone + 'a> AgendaView<'a, Message> {
         if narrow {
             let name = DayName::On(day).text(&ui.locale);
             let title = ui.strong_text(name.clone()).size(16);
-            let title = title.color(paint(ui.colors().accent));
+            let title = title.color(paint(ui.heading()));
             lines.push(Part::new(Role::Heading, name, title).into());
             lines.push(self.list(day));
         }

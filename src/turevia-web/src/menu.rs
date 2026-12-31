@@ -353,6 +353,7 @@ pub fn MenuButton(
         None => view! {
             <Button
                 icon
+                end_icon=Icon::ChevronDown
                 label=Signal::derive(move || shown.get().unwrap_or_else(|| label.get()))
                 kind
                 disabled

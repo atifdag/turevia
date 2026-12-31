@@ -1,29 +1,42 @@
-use leptos::ev::{KeyboardEvent, MouseEvent, PointerEvent};
+use std::time::Duration;
+
+use leptos::ev::{KeyboardEvent, MouseEvent};
 use leptos::html::Div;
+use leptos::leptos_dom::helpers::{TimeoutHandle, set_timeout_with_handle};
 use leptos::prelude::*;
 use turevia_messages::Words;
-use turevia_shell::{Command, NavItem, NavWidth, Navigation, Panel, Shortcut, initials, places};
+use turevia_shell::{
+    Command, FrameLayout, NavItem, Navigation, PaneLook, Panel, Region, Room, Shortcut, initials,
+    places,
+};
 use turevia_theme::Icon;
-use web_sys::Element;
 
+use crate::app_panes::{FramePane, ShrinkButton, words};
+use crate::edge::{Edge, Side};
 use crate::keep::keep;
 use crate::menu::is_apple;
 use crate::popup::{Popup, focus_first, focus_soon};
 use crate::search_list::left;
 use crate::{CommandPalette, IconButton, IconView, text, use_locale, use_shortcuts};
 
-/// Klavyeyle bir basışta değişen panel boyutu.
-/// The panel size changed by one key press.
-const STEP: u32 = 16;
+/// Panellerin kaymasından biraz uzun süre.
+/// A time a little longer than the sliding of the panes.
+const SLIDE: Duration = Duration::from_millis(300);
 
-/// Uygulamanın çerçevesi: üstte çubuk, başta gezinme menüsü, ortada sayfa, altta durum çubuğu.
-/// The frame of the app: a bar on top, the navigation menu at the start, the page in the middle
-/// and the status bar at the bottom.
+/// Uygulamanın çerçevesi: üst çubuk, başta gezinme paneli, ortada çalışma alanı, istenirse sonda
+/// ayrıntı paneli ve altta alt panel, en altta durum çubuğu.
+/// The frame of the app: the title bar, the navigation pane at the start, the workspace in the
+/// middle, a details pane at the end and a bottom pane below if wanted, and the status bar at the
+/// very bottom.
 ///
-/// Dar ekranda gezinme menüsü çubuktaki düğmeyle sayfanın üstünde açılır. Ctrl+B menüyü değiştirir,
-/// Ctrl+K komut aramasını açar; Apple'da Ctrl yerine Cmd basılır.
-/// On a narrow screen the navigation menu opens over the page with the button in the bar. Ctrl+B
-/// changes the menu and Ctrl+K opens the command search; on Apple Cmd is pressed instead of Ctrl.
+/// Üç panel aynı hareketleri tanır: üst çubuktaki düğmesiyle gösterilip gizlenir, kendi düğmesiyle
+/// incelir, kenarından boyutlanır. Dar ekranda yan paneller sayfanın üstünde birer birer açılır.
+/// Kısayolları Ctrl+B, Ctrl+Alt+B ve Ctrl+J'dir; Ctrl+K komut aramasını açar. Apple'da Ctrl yerine
+/// Cmd basılır.
+/// The three panes know the same moves: they are shown and hidden with their button in the title
+/// bar, shrunk with their own button and resized by their edge. On a narrow screen the side panes
+/// open over the page, one at a time. Their shortcuts are Ctrl+B, Ctrl+Alt+B and Ctrl+J; Ctrl+K
+/// opens the command search. On Apple Cmd is pressed instead of Ctrl.
 #[component]
 pub fn AppFrame(
     /// Uygulamanın adı.
@@ -62,6 +75,13 @@ pub fn AppFrame(
     /// Takes the short name of the action chosen in the search.
     #[prop(optional, into)]
     on_command: Option<Callback<String>>,
+    /// Adın yanında, aramanın önünde duran seçim menüsü; kurum, şube veya çalışma alanı seçtirir.
+    /// İçine [`MenuButton`](crate::MenuButton) konur; yeri yetmezse yalnız simgesi kalır.
+    /// The choice menu beside the name, before the search; it lets the user choose an organization,
+    /// a branch or a workspace. A [`MenuButton`](crate::MenuButton) is put in it; if there is not
+    /// enough room only its icon is left.
+    #[prop(optional, into)]
+    switcher: Option<ViewFn>,
     /// Üst çubuğun sonundaki düğmeler.
     /// The buttons at the end of the top bar.
     #[prop(optional, into)]
@@ -70,60 +90,73 @@ pub fn AppFrame(
     /// The inside of the status bar. Its children are laid out at the start, middle and end.
     #[prop(optional, into)]
     status: Option<ViewFn>,
-    /// Menünün genişliğinin tarayıcıda saklanacağı ad.
-    /// The name under which the width of the menu is kept in the browser.
+    /// Çalışma alanının sonundaki ayrıntı paneli: seçili kaydın bilgileri.
+    /// The details pane at the end of the workspace: the information of the chosen record.
+    #[prop(optional, into)]
+    details: MaybeProp<FramePane>,
+    /// Çalışma alanının altındaki alt panel: yapılan işin sonucu. Kullanıcının başlattığı iş bitince
+    /// paneli uygulama açar.
+    /// The bottom pane below the workspace: the result of the work done. When work started by the
+    /// user ends, the app opens the pane.
+    #[prop(optional, into)]
+    bottom: MaybeProp<FramePane>,
+    /// Gezinme panelinin boyutunun ve hâlinin tarayıcıda saklanacağı ad.
+    /// The name under which the size and the state of the navigation pane are kept in the browser.
     #[prop(optional, into)]
     remember: Option<String>,
     /// Sayfa.
     /// The page.
     children: Children,
 ) -> impl IntoView {
-    let width = RwSignal::new(NavWidth::Wide);
+    let navigation = RwSignal::new(Panel::NAVIGATION);
     if let Some(remember) = remember {
-        let read = |width: &mut NavWidth, text: &str| {
-            *width = NavWidth::from_id(text).unwrap_or(*width);
-        };
-        keep(remember, width, |width| width.id().to_owned(), read);
+        keep(remember, navigation, Panel::layout, Panel::set_layout);
     }
-    let drawer = RwSignal::new(false);
     let searching = RwSignal::new(false);
     let search_label = text(|w: &Words| w.search_commands);
     let search_key = Shortcut::command("k");
     let apple = RwSignal::new(false);
     Effect::new(move |_| apple.set(is_apple()));
     let node = NodeRef::<Div>::new();
-    let toggle = move || {
-        let narrow = window().match_media("(max-width: 56rem)").ok().flatten();
-        if narrow.is_some_and(|narrow| narrow.matches()) {
-            drawer.update(|open| *open = !*open);
-            if drawer.get_untracked() {
-                focus_soon(node, ".tv-nav input, .tv-nav a");
-            }
-        } else {
-            width.update(|width| *width = width.next());
-        }
-    };
+    let moves = FrameMoves::new(node, navigation, details, bottom);
     let go = Callback::new(move |id: String| {
-        drawer.set(false);
+        moves.over.set(None);
         if let Some(on_go) = on_go {
             on_go.run(id);
         } else {
             let _ = window().location().set_href(&id);
         }
     });
-    use_shortcuts([
-        (Shortcut::command("b"), Callback::new(move |()| toggle())),
-        (search_key, Callback::new(move |()| searching.set(true))),
-    ]);
+    use_shortcuts([(search_key, Callback::new(move |()| searching.set(true)))]);
+    let there = Memo::new(move |_| {
+        let frame = moves.frame.get();
+        Region::PANES.map(|region| frame.panel(region).is_some())
+    });
+    // Olmayan panelin kısayolu tarayıcıya kalır.
+    // The shortcut of a pane that does not exist is left to the browser.
+    Effect::new(move |_| {
+        let there = Region::PANES.into_iter().zip(there.get());
+        let there = there.filter_map(|(region, there)| there.then_some(region));
+        use_shortcuts(there.filter_map(move |region| {
+            let toggle = Callback::new(move |()| moves.toggle(region));
+            Some((region.shortcut()?, toggle))
+        }));
+    });
+    let locale = use_locale();
     let all = Signal::derive(move || {
         let mut all = Vec::new();
         for list in [items, pinned] {
             list.with(|list| all.extend(places(list)));
         }
         commands.with(|commands| all.extend(commands.iter().cloned()));
+        all.extend(moves.frame.get().commands(Words::of(&locale.get())));
         all
     });
     let run = move |id: String| {
+        if let Some(region) = FrameLayout::region_of(&id) {
+            moves.toggle(region);
+            return;
+        }
         let own = commands.with_untracked(|all| all.iter().any(|command| command.id == id));
         match (own, on_command) {
             (true, Some(on_command)) => on_command.run(id),
@@ -131,28 +164,67 @@ pub fn AppFrame(
             (false, _) => go.run(id),
         }
     };
-    let slim = Signal::derive(move || width.get() == NavWidth::Slim && !drawer.get());
-    let class = move || {
-        let open = if drawer.get() { " tv-nav-open" } else { "" };
-        format!("tv-app tv-nav-{}{open}", width.get().id())
+    let switch = move |region: Region| {
+        let shown = Signal::derive(move || moves.look(region) != PaneLook::Hidden);
+        let icon = match region {
+            Region::Bottom => Icon::PanelBottom,
+            Region::Details => Icon::PanelEnd,
+            _ => Icon::PanelStart,
+        };
+        let keys = move || region.shortcut().map(|keys| keys.label(apple.get()));
+        view! {
+            <IconButton
+                icon
+                label=words(move |words| region.toggle_name(words, shown.get()))
+                shortcut=Signal::derive(keys)
+                on_press=move || moves.toggle(region)
+                attr:aria-expanded=move || if shown.get() { "true" } else { "false" }
+                attr:data-toggle=region.id()
+            />
+        }
+    };
+    let switches = move || {
+        let [_, details, bottom] = there.get();
+        let all = [(Region::Bottom, bottom), (Region::Details, details)].into_iter();
+        let all = all.filter_map(|(region, there)| there.then_some(region));
+        all.map(switch).collect_view()
+    };
+    let covered = move || moves.over.with(Option::is_some);
+    let own_pane = move |region: Region, pane: MaybeProp<FramePane>| {
+        move || {
+            let pane = pane.get()?;
+            Some(view! { <OwnPane region pane moves /> })
+        }
     };
     view! {
-        <div class=class node_ref=node>
+        <div
+            class=move || moves.class()
+            style=move || moves.style()
+            node_ref=node
+            on:keydown=move |event| {
+                if event.key() == "Escape" && !event.default_prevented() {
+                    moves.uncover();
+                }
+            }
+        >
             <a class="tv-skip" href="#tv-page">
                 {text(|w: &Words| w.skip_to_page)}
             </a>
-            <header class="tv-top tv-glass">
-                <IconButton
-                    icon=Icon::Menu
-                    label=text(|w: &Words| w.menu)
-                    on_press=toggle
-                    attr:aria-expanded=move || {
-                        if drawer.get() || width.get() != NavWidth::Hidden { "true" } else { "false" }
-                    }
-                />
-                <span class="tv-brand">
-                    {logo.map(|logo| logo.run())} <span dir="auto">{move || name.get()}</span>
-                </span>
+            <header
+                class="tv-top tv-glass"
+                data-region=Region::TitleBar.id()
+                aria-label=text(|w: &Words| w.title_bar)
+            >
+                <div class="tv-top-start">
+                    {switch(Region::Navigation)}
+                    <span class="tv-brand">
+                        {logo.map(|logo| logo.run())} <span dir="auto">{move || name.get()}</span>
+                    </span>
+                    {switcher
+                        .map(|switcher| {
+                            view! { <div class="tv-switcher">{switcher.run()}</div> }
+                        })}
+                </div>
                 <button
                     type="button"
                     class="tv-button tv-command-trigger"
@@ -164,25 +236,324 @@ pub fn AppFrame(
                     <span dir="auto">{move || search_label.get()}</span>
                     <kbd dir="ltr" aria-hidden="true">{move || search_key.label(apple.get())}</kbd>
                 </button>
-                <div class="tv-tools">{tools.map(|tools| tools.run())}</div>
+                <div class="tv-top-end">
+                    <div class="tv-tools tv-pane-tools">{switches}</div>
+                    <div class="tv-tools">{tools.map(|tools| tools.run())}</div>
+                </div>
             </header>
-            <div
-                class="tv-nav"
-                on:keydown=move |event| {
-                    if event.key() == "Escape" && drawer.get_untracked() {
-                        drawer.set(false);
-                        focus_first(node.get_untracked().as_deref(), ".tv-top button");
-                    }
-                }
-            >
-                <NavView items pinned icon current go slim on_widen=move || width.set(NavWidth::Wide) />
+            <div class="tv-nav" inert=move || moves.is_behind(Region::Navigation)>
+                <NavView items pinned icon current go moves />
+                <Show when=move || moves.has_edge(Region::Navigation)>
+                    <Edge
+                        side=Side::Start
+                        label=text(|w: &Words| w.navigation_pane)
+                        panel=navigation
+                        scales=true
+                        held=moves.held
+                    />
+                </Show>
             </div>
-            <div class="tv-nav-shade" on:click=move |_| drawer.set(false)></div>
-            <main class="tv-page" id="tv-page" tabindex="-1">
+            <main
+                class="tv-page"
+                id="tv-page"
+                tabindex="-1"
+                data-region=Region::Workspace.id()
+                inert=covered
+            >
                 {children()}
             </main>
-            {status.map(|status| view! { <footer class="tv-status">{status.run()}</footer> })}
+            {own_pane(Region::Bottom, bottom)}
+            {own_pane(Region::Details, details)}
+            <div class="tv-shade" on:click=move |_| moves.uncover()></div>
+            {status
+                .map(|status| {
+                    view! {
+                        <footer
+                            class="tv-status"
+                            data-region=Region::StatusBar.id()
+                            aria-label=text(|w: &Words| w.status_bar)
+                            inert=covered
+                        >
+                            {status.run()}
+                        </footer>
+                    }
+                })}
             <CommandPalette open=searching commands=all on_run=run />
+        </div>
+    }
+    .into_any()
+}
+
+/// Çerçevenin panellerinin hâli ve hareketleri. Kuralları [`FrameLayout`] verir; burada yalnız
+/// sayfaya işlenir.
+/// The state and the moves of the panes of the frame. [`FrameLayout`] gives the rules; here they are
+/// only applied to the page.
+#[derive(Clone, Copy)]
+struct FrameMoves {
+    node: NodeRef<Div>,
+    navigation: RwSignal<Panel>,
+    details: MaybeProp<FramePane>,
+    bottom: MaybeProp<FramePane>,
+    /// Sayfanın üstünde açık duran panel.
+    /// The pane open over the page.
+    over: RwSignal<Option<Region>>,
+    /// Kenar tutuluyor mu?
+    /// Is an edge held?
+    held: RwSignal<bool>,
+    /// Paneller kayarak mı değişiyor?
+    /// Do the panes slide as they change?
+    moving: RwSignal<bool>,
+    /// Kaymanın bitmesini bekleyen süre.
+    /// The time that waits for the sliding to end.
+    slide: StoredValue<Option<TimeoutHandle>, LocalStorage>,
+    frame: Memo<FrameLayout>,
+}
+
+impl FrameMoves {
+    fn new(
+        node: NodeRef<Div>,
+        navigation: RwSignal<Panel>,
+        details: MaybeProp<FramePane>,
+        bottom: MaybeProp<FramePane>,
+    ) -> Self {
+        let (room, over) = (RwSignal::new(Room::Wide), RwSignal::new(None));
+        let panel = |pane: MaybeProp<FramePane>| pane.get().map(|pane| pane.panel.get());
+        let frame = Memo::new(move |_| {
+            FrameLayout::new(navigation.get(), panel(details), panel(bottom))
+                .with(room.get(), over.get())
+        });
+        let measure = move || {
+            let is = |query| {
+                let found = window().match_media(query).ok().flatten();
+                found.is_some_and(|found| found.matches())
+            };
+            let now = if is("(max-width: 56rem)") {
+                Room::Narrow
+            } else if is("(max-width: 70rem)") {
+                Room::Medium
+            } else {
+                Room::Wide
+            };
+            if now != room.get_untracked() {
+                room.set(now);
+                over.set(None);
+            }
+        };
+        Effect::new(move |_| {
+            measure();
+            let resized = window_event_listener(leptos::ev::resize, move |_| measure());
+            on_cleanup(move || resized.remove());
+        });
+        // Başka sayfaya geçince kalkan panel sayfanın üstünde açık kalmaz.
+        // A pane that goes away with its page does not stay open over the next one.
+        Effect::new(move |_| {
+            let frame = frame.get();
+            if frame
+                .over()
+                .is_some_and(|region| frame.panel(region).is_none())
+            {
+                over.set(None);
+            }
+        });
+        Self {
+            node,
+            navigation,
+            details,
+            bottom,
+            over,
+            held: RwSignal::new(false),
+            moving: RwSignal::new(false),
+            slide: StoredValue::new_local(None),
+            frame,
+        }
+    }
+
+    fn look(self, region: Region) -> PaneLook {
+        self.frame.with(|frame| frame.look(region))
+    }
+
+    fn is_held(self, region: Region) -> bool {
+        self.frame.with(|frame| frame.is_held(region))
+    }
+
+    /// Panelin kenarı duruyor mu? Sürüklenerek kapatılan panelin kenarı fare bırakılana kadar kalkmaz;
+    /// kalksaydı sürükleme biter, panel geri çekilince açılmazdı.
+    /// Is the edge of the pane there? The edge of a pane closed by dragging stays until the mouse is
+    /// let go; if it went away the dragging would end and pulling it back would not open the pane.
+    fn has_edge(self, region: Region) -> bool {
+        self.is_held(region) || (self.held.get() && self.look(region) == PaneLook::Hidden)
+    }
+
+    /// Bölge, sayfanın üstünde açılan başka bir panelin arkasında mı?
+    /// Is the region behind another pane that opened over the page?
+    fn is_behind(self, region: Region) -> bool {
+        self.over.get().is_some_and(|over| over != region)
+    }
+
+    fn class(self) -> String {
+        let mut class = String::from("tv-app");
+        for region in Region::PANES {
+            let look = match self.look(region) {
+                PaneLook::Hidden => "hidden",
+                PaneLook::Strip => "strip",
+                PaneLook::Open => "open",
+                PaneLook::Over => "over",
+            };
+            class += &format!(" tv-{}-{look}", region.id());
+        }
+        for (name, on) in [
+            ("tv-covered", self.over.with(Option::is_some)),
+            ("tv-gliding", self.moving.get() && !self.held.get()),
+        ] {
+            if on {
+                class += " ";
+                class += name;
+            }
+        }
+        class
+    }
+
+    /// Panellerin yanda kapladığı yer ve kendi boyutları. Ölçüler `rem` ile yazılır; kullanıcı
+    /// yazıyı büyütünce paneller de büyür.
+    /// The room the panes take beside the page and their own sizes. The measures are written in
+    /// `rem`; when the user enlarges the text, the panes grow too.
+    fn style(self) -> String {
+        let frame = self.frame.get();
+        let own = |region: Region| {
+            let panel = frame.panel(region)?;
+            let own = if panel.is_thin() || frame.look(region) == PaneLook::Strip {
+                panel.strip()
+            } else {
+                panel.size()
+            };
+            let (beside, own) = (f64::from(frame.beside(region)), f64::from(own));
+            let id = region.id();
+            Some(format!(
+                "--{id}:{}rem;--{id}-own:{}rem",
+                beside / 16.0,
+                own / 16.0
+            ))
+        };
+        let all: Vec<_> = Region::PANES.into_iter().filter_map(own).collect();
+        all.join(";")
+    }
+
+    /// Yeni hâli işler; odağı görünmeyen yerde bırakmaz.
+    /// Applies the new state and does not leave the focus where it is not seen.
+    fn settle(self, frame: &FrameLayout) {
+        let set = |signal: RwSignal<Panel>, region| {
+            if let Some(panel) = frame.panel(region)
+                && signal.get_untracked() != panel
+            {
+                signal.set(panel);
+            }
+        };
+        // Hızla geri dönen panelde tarayıcı hareketin bittiğini bildirmez; bitiş süreyle bulunur.
+        // When a pane turns back quickly the browser does not tell that the movement has ended; the
+        // end is found by time.
+        if let Some(slide) = self.slide.try_update_value(Option::take).flatten() {
+            slide.clear();
+        }
+        let end = move || {
+            let _ = self.moving.try_set(false);
+        };
+        self.slide
+            .set_value(set_timeout_with_handle(end, SLIDE).ok());
+        self.moving.set(true);
+        self.over.set(frame.over());
+        set(self.navigation, Region::Navigation);
+        for (pane, region) in [
+            (self.details, Region::Details),
+            (self.bottom, Region::Bottom),
+        ] {
+            if let Some(pane) = pane.get_untracked() {
+                set(pane.panel, region);
+            }
+        }
+    }
+
+    /// Paneli gösterir veya gizler.
+    /// Shows or hides the pane.
+    fn toggle(self, region: Region) {
+        let mut frame = self.frame.get_untracked();
+        let before = frame.over();
+        let had = self.has_focus(region);
+        frame.toggle(region);
+        self.settle(&frame);
+        match (before, frame.over()) {
+            (_, Some(Region::Navigation)) => focus_soon(self.node, ".tv-nav input, .tv-nav a"),
+            (_, Some(region)) => self.focus("shrink", region),
+            (Some(region), None) => self.focus("toggle", region),
+            (None, None) if had => self.focus("toggle", region),
+            (None, None) => {}
+        }
+    }
+
+    /// Paneli inceltir veya genişletir.
+    /// Shrinks or widens the pane.
+    fn shrink(self, region: Region) {
+        let mut frame = self.frame.get_untracked();
+        frame.shrink(region);
+        self.settle(&frame);
+        let hidden = frame.look(region) == PaneLook::Hidden;
+        self.focus(if hidden { "toggle" } else { "shrink" }, region);
+    }
+
+    /// Sayfanın üstündeki paneli kapatır.
+    /// Closes the pane over the page.
+    fn uncover(self) {
+        if let Some(region) = self.over.get_untracked() {
+            self.toggle(region);
+        }
+    }
+
+    fn focus(self, button: &str, region: Region) {
+        focus_soon(self.node, format!("[data-{button}={}]", region.id()));
+    }
+
+    fn has_focus(self, region: Region) -> bool {
+        let host = self.node.get_untracked();
+        let place = format!("[data-region={}]", region.id());
+        let pane = host.and_then(|host| host.query_selector(&place).ok()?);
+        pane.is_some_and(|pane| pane.contains(document().active_element().as_deref()))
+    }
+}
+
+/// Ayrıntı paneli veya alt panel: başlığı, inceltme düğmesi, kenarı ve içi.
+/// The details pane or the bottom pane: its heading, its shrink button, its edge and its inside.
+#[component]
+fn OwnPane(region: Region, pane: FramePane, moves: FrameMoves) -> impl IntoView {
+    let FramePane {
+        panel,
+        content,
+        remember,
+    } = pane;
+    if let Some(remember) = remember {
+        keep(remember, panel, Panel::layout, Panel::set_layout);
+    }
+    let name = words(move |words| region.name(words));
+    let side = if region == Region::Bottom {
+        Side::Below
+    } else {
+        Side::End
+    };
+    let look = Signal::derive(move || moves.look(region));
+    view! {
+        <div class=format!("tv-side-{}", region.id()) inert=move || moves.is_behind(region)>
+            <section
+                class="tv-own-pane"
+                data-region=region.id()
+                aria-label=move || name.get()
+            >
+                <div class="tv-own-pane-head">
+                    <h2 dir="auto">{move || name.get()}</h2>
+                    <ShrinkButton region look on_press=move || moves.shrink(region) />
+                </div>
+                <div class="tv-own-pane-inside">{content.run()}</div>
+            </section>
+            <Show when=move || moves.has_edge(region)>
+                <Edge side label=name panel scales=true held=moves.held />
+            </Show>
         </div>
     }
     .into_any()
@@ -197,11 +568,13 @@ fn NavView(
     icon: Callback<String, Icon>,
     current: Signal<String>,
     go: Callback<String>,
-    /// Yalnız simgeler mi görünür?
-    /// Are only the icons seen?
-    slim: Signal<bool>,
-    #[prop(into)] on_widen: Callback<()>,
+    moves: FrameMoves,
 ) -> impl IntoView {
+    let look = Signal::derive(move || moves.look(Region::Navigation));
+    // İnce panelde yalnız simgeler görünür.
+    // Only the icons are seen in a thin pane.
+    let slim = Memo::new(move |_| look.get() == PaneLook::Strip);
+    let slim = Signal::from(slim);
     let node = NodeRef::<Div>::new();
     let navigation = RwSignal::new(untrack(move || {
         items.with(|items| current.with(|current| Navigation::at(items, current)))
@@ -251,7 +624,7 @@ fn NavView(
     });
     let label = text(|w: &Words| w.search_menu);
     let widen = move || {
-        on_widen.run(());
+        moves.shrink(Region::Navigation);
         focus_soon(node, "input");
     };
     // Menü yerleri arasında yukarı ve aşağı okla da gezilir.
@@ -293,33 +666,47 @@ fn NavView(
         view! { <NavLine line items navigation icon current go slim /> }
     };
     view! {
-        <nav aria-label=text(|w: &Words| w.menu) on:keydown=walk>
+        <nav
+            aria-label=text(|w: &Words| w.navigation_pane)
+            data-region=Region::Navigation.id()
+            on:keydown=walk
+        >
             <div node_ref=node class="tv-nav-inside">
-                {move || {
-                    if slim.get() {
-                        view! { <IconButton icon=Icon::Search label on_press=widen /> }.into_any()
-                    } else {
-                        view! {
-                            <div class="tv-nav-search">
-                                <IconView icon=Icon::Search />
-                                <input
-                                    type="search"
-                                    dir="auto"
-                                    aria-label=move || label.get()
-                                    placeholder=move || label.get()
-                                    prop:value=move || {
-                                        navigation.with(|now| now.query().to_owned())
-                                    }
-                                    on:input=move |event| {
-                                        navigation
-                                            .update(|now| now.search(event_target_value(&event)));
-                                    }
-                                />
-                            </div>
+                <div class="tv-nav-top">
+                    {move || {
+                        if slim.get() {
+                            view! { <IconButton icon=Icon::Search label on_press=widen /> }
+                                .into_any()
+                        } else {
+                            view! {
+                                <div class="tv-nav-search">
+                                    <IconView icon=Icon::Search />
+                                    <input
+                                        type="search"
+                                        dir="auto"
+                                        aria-label=move || label.get()
+                                        placeholder=move || label.get()
+                                        prop:value=move || {
+                                            navigation.with(|now| now.query().to_owned())
+                                        }
+                                        on:input=move |event| {
+                                            navigation
+                                                .update(|now| {
+                                                    now.search(event_target_value(&event))
+                                                });
+                                        }
+                                    />
+                                </div>
+                            }
+                                .into_any()
                         }
-                            .into_any()
-                    }
-                }}
+                    }}
+                    <ShrinkButton
+                        region=Region::Navigation
+                        look
+                        on_press=move || moves.shrink(Region::Navigation)
+                    />
+                </div>
                 <div class="tv-places">
                     <For each=move || rows.get() key=Clone::clone children=line />
                     <p class="tv-none" role="status">
@@ -685,63 +1072,9 @@ pub fn PanelView(
     /// The inside of the panel.
     children: Children,
 ) -> impl IntoView {
-    let locale = use_locale();
     if let Some(remember) = remember {
         keep(remember, panel, Panel::layout, Panel::set_layout);
     }
-    let node = NodeRef::<Div>::new();
-    let dragging = RwSignal::new(false);
-    let rtl = move || locale.get_untracked().direction == turevia_locale::Direction::RightToLeft;
-    let drag = move |event: PointerEvent| {
-        if !dragging.get_untracked() {
-            return;
-        }
-        let Some(node) = node.get_untracked() else {
-            return;
-        };
-        let own = node.get_bounding_client_rect();
-        let size = match (below, rtl()) {
-            (true, _) => own.bottom() - f64::from(event.client_y()),
-            (false, false) => own.right() - f64::from(event.client_x()),
-            (false, true) => f64::from(event.client_x()) - own.left(),
-        };
-        #[expect(
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            reason = "ekran boyutu u32'ye sığar, eksi değer sıfır olur"
-        )]
-        panel.update(|panel| panel.resize(size.max(0.0) as u32));
-        if !panel.with_untracked(Panel::is_open) {
-            dragging.set(false);
-        }
-    };
-    let press = move |event: KeyboardEvent| {
-        let grow = match (event.key().as_str(), below, rtl()) {
-            ("ArrowUp", true, _) | ("ArrowLeft", false, false) | ("ArrowRight", false, true) => {
-                true
-            }
-            ("ArrowDown", true, _) | ("ArrowRight", false, false) | ("ArrowLeft", false, true) => {
-                false
-            }
-            ("Enter", ..) => {
-                event.prevent_default();
-                panel.update(Panel::toggle);
-                return;
-            }
-            _ => return,
-        };
-        event.prevent_default();
-        panel.update(|panel| {
-            let (least, _) = panel.limits();
-            let size = panel.size();
-            let next = if grow {
-                size + STEP
-            } else {
-                size.saturating_sub(STEP)
-            };
-            panel.resize(next.max(least));
-        });
-    };
     let open = Memo::new(move |_| panel.with(Panel::is_open));
     let class = if below {
         "tv-panes tv-below"
@@ -749,34 +1082,18 @@ pub fn PanelView(
         "tv-panes"
     };
     view! {
-        <div class=class node_ref=node style=move || format!("--size: {}px", panel.get().size())>
+        <div class=class style=move || format!("--size: {}px", panel.get().size())>
             <div class="tv-pane-page">{page.run()}</div>
             <section
                 class="tv-pane"
                 aria-label=move || label.get()
                 hidden=move || !open.get()
             >
-                <div
-                    class="tv-pane-edge"
-                    role="separator"
-                    tabindex="0"
-                    aria-label=text(|w: &Words| w.panel_size)
-                    aria-orientation=if below { "horizontal" } else { "vertical" }
-                    aria-valuenow=move || panel.get().size().to_string()
-                    aria-valuemin=move || panel.get().limits().0.to_string()
-                    aria-valuemax=move || panel.get().limits().1.to_string()
-                    on:pointerdown=move |event| {
-                        event.prevent_default();
-                        let edge = event_target::<Element>(&event);
-                        let _ = edge.set_pointer_capture(event.pointer_id());
-                        dragging.set(true);
-                    }
-                    on:pointermove=drag
-                    on:pointerup=move |_| dragging.set(false)
-                    on:pointercancel=move |_| dragging.set(false)
-                    on:dblclick=move |_| panel.update(Panel::reset)
-                    on:keydown=press
-                ></div>
+                <Edge
+                    side=if below { Side::Below } else { Side::End }
+                    label
+                    panel
+                />
                 <div class="tv-pane-head">
                     <h2 dir="auto">{move || label.get()}</h2>
                     <IconButton

@@ -27,9 +27,14 @@ pub const SCENE_COVER: [f32; 2] = [0.55, 0.38];
 /// Üst çubuktaki ışığın örtücülüğü.
 /// How much the light in the top bar covers.
 pub const BAR_GLOW: f32 = 0.2;
-/// Üst çubukta düğmelerin arkasındaki beyazın payı.
-/// The share of white behind the buttons in the top bar.
+/// Boyalı üst çubukta düğmelerin arkasındaki beyazın payı.
+/// The share of white behind the buttons in a painted top bar.
 pub const BAR_TINT: f32 = 0.1;
+
+/// Sistemin vurgu rengini izleyen temada seçili satırın zeminindeki ana rengin payı.
+/// The share of the accent color in the ground of a chosen row, in a theme that follows the accent
+/// color of the system.
+pub(crate) const SELECTED_COVER: f32 = 0.1;
 /// Büyük yazı, örneğin sayfanın başlığı.
 /// Large text, such as the page heading.
 const LARGE: f64 = 3.0;
@@ -122,6 +127,11 @@ pub struct Theme {
     /// Değişmeyen kısa adı; küçük harf, rakam ve tire içerir.
     /// Its short name, which never changes; it has lowercase letters, digits and hyphens.
     pub id: &'static str,
+    /// Ana renk kullanıcının işletim sisteminde seçtiği vurgu renginden mi gelir? Masaüstünde
+    /// [`Theme::with_accent`] ile verilir, web'de tarayıcı bildirir.
+    /// Does the accent color come from the one the user chose in the operating system? On the
+    /// desktop it is given with [`Theme::with_accent`]; on the web the browser tells it.
+    pub follows_accent: bool,
     /// Yazı tipi ailesinin adı; yoksa sistemin yazı tipi kullanılır.
     /// The name of the font family; if there is none, the system font is used.
     pub font: Option<&'static str>,
@@ -140,9 +150,10 @@ pub struct Theme {
     /// The scene at the bottom of the navigation menu, as SVG text. If there is none, the ground of
     /// the menu is plain.
     pub scene: Option<&'static str>,
-    /// Uygulamanın üst çubuğu.
-    /// The top bar of the app.
-    pub bar: Bar,
+    /// Uygulamanın üst çubuğu. Yoksa çubuk pencerenin zemininde durur, yazısı ana yazı rengindedir.
+    /// The top bar of the app. If there is none, the bar stands on the ground of the window and its
+    /// text has the main text color.
+    pub bar: Option<Bar>,
 }
 
 /// Uygulama, giriş ve tanıtım sayfalarının üst çubuğu. Yazısı iki görünümde de beyazdır.
@@ -196,6 +207,105 @@ impl Bar {
 }
 
 impl Theme {
+    /// Üst çubuğun yazı rengi: boyalı çubukta beyaz, boyasız çubukta ana yazı rengi.
+    /// The text color of the top bar: white on a painted bar, the main text color on one without
+    /// paint.
+    #[must_use]
+    pub const fn bar_ink(&self, dark: bool) -> Color {
+        if self.bar.is_some() {
+            Color::WHITE
+        } else {
+            self.colors(dark).text
+        }
+    }
+
+    /// Üst çubukta düğmelerin arkasına serilen yazı renginin payı. Boyasız çubukta yarıya iner;
+    /// yoksa açık zeminde koyu bir leke gibi durur.
+    /// The share of the text color laid behind the buttons in the top bar. It is halved on a bar
+    /// without paint; otherwise it looks like a dark stain on a light ground.
+    #[must_use]
+    pub const fn bar_tint(&self) -> f32 {
+        if self.bar.is_some() {
+            BAR_TINT
+        } else {
+            BAR_TINT / 2.0
+        }
+    }
+
+    /// Üst çubuktaki renkler ve yerleri. Boyasız çubuk sayfanın zemini rengindedir.
+    /// The colors in the top bar and their places. A bar without paint has the color of the page
+    /// ground.
+    #[must_use]
+    pub fn bar_stops(&self, dark: bool) -> [(f32, Color); 4] {
+        let ground = self.colors(dark).background;
+        let plain = [0.0, 0.28, 0.58, 1.0].map(|at| (at, ground));
+        self.bar.map_or(plain, |bar| bar.stops(dark))
+    }
+
+    /// Başlıkların rengi: boyalı temada ana renk, sade temada ana yazı rengi.
+    /// The color of the headings: the accent color in a painted theme, the main text color in a
+    /// plain one.
+    #[must_use]
+    pub const fn heading(&self, dark: bool) -> Color {
+        let colors = self.colors(dark);
+        if self.bar.is_some() {
+            colors.accent
+        } else {
+            colors.text
+        }
+    }
+
+    /// Gezinme panelinin zemini: boyalı temada ana renge çalar, sade temada düzdür.
+    /// The ground of the navigation pane: close to the accent color in a painted theme, flat in a
+    /// plain one.
+    #[must_use]
+    pub fn navigation(&self, dark: bool) -> Color {
+        let colors = self.colors(dark);
+        if self.bar.is_some() {
+            colors.surface.mix(colors.accent, 0.04)
+        } else {
+            colors.surface
+        }
+    }
+
+    /// Ana rengi kullanıcının sistemde seçtiği vurgu renginden alır. Renk olduğu gibi okunmuyorsa
+    /// açık görünümde koyulaştırılır, koyu görünümde açılır. Vurgu rengini izlemeyen tema değişmez.
+    /// Takes the accent color from the one the user chose in the system. If the color cannot be
+    /// read as it is, it is made darker in the light look and lighter in the dark one. A theme that
+    /// does not follow the system does not change.
+    ///
+    /// ```
+    /// use turevia_theme::{Color, Theme};
+    ///
+    /// let own = Theme::PLAIN.with_accent(Some(Color::hex("#FFB900")));
+    /// assert!(own.check().is_ok());
+    /// ```
+    #[must_use]
+    pub fn with_accent(mut self, accent: Option<Color>) -> Self {
+        let Some(accent) = accent.filter(|_| self.follows_accent) else {
+            return self;
+        };
+        for (dark, end) in [(false, Color::BLACK), (true, Color::WHITE)] {
+            let colors = if dark {
+                &mut self.dark
+            } else {
+                &mut self.light
+            };
+            let reads = |one: &Color| {
+                let selected = colors.surface.mix(*one, SELECTED_COVER);
+                let grounds = [colors.background, colors.surface, colors.field, selected];
+                let seen = |ground: Color| one.contrast(ground) >= TEXT;
+                grounds.into_iter().all(seen) && one.contrast(colors.on_accent) >= TEXT
+            };
+            let mut tried = (0_u8..=100).map(|step| accent.mix(end, f32::from(step) / 100.0));
+            if let Some(found) = tried.find(reads) {
+                colors.accent = found;
+                colors.selected = colors.surface.mix(found, SELECTED_COVER);
+            }
+        }
+        self
+    }
+
     /// Masaüstünde pencere zeminindeki camın örtücülüğü: ana yazının, camın arkasındaki görüntü
     /// simsiyah da bembeyaz da olsa okunduğu en düşük değer. Temanın kendi renklerinden bulunur;
     /// uygulamanın yazdığı tema da kendi değerini alır. Yüzde adımlarıyla, opaktan saydama doğru
@@ -310,13 +420,15 @@ impl Theme {
             // Işık çubuğun başına, düğmelerin açık zemini ortasına ve sonuna düşer.
             // The light falls on the start of the bar, the light ground of the buttons on its middle
             // and end.
-            let bar = if dark { self.bar.dark } else { self.bar.light };
-            for ground in [
-                ("bar.start", bar.start.mix(self.bar.glow, BAR_GLOW)),
-                ("bar.middle", bar.middle.mix(Color::WHITE, BAR_TINT)),
-                ("bar.end", bar.end.mix(Color::WHITE, BAR_TINT)),
-            ] {
-                pairs.push((("white", Color::WHITE), ground, TEXT));
+            if let Some(own) = self.bar {
+                let bar = if dark { own.dark } else { own.light };
+                for ground in [
+                    ("bar.start", bar.start.mix(own.glow, BAR_GLOW)),
+                    ("bar.middle", bar.middle.mix(Color::WHITE, BAR_TINT)),
+                    ("bar.end", bar.end.mix(Color::WHITE, BAR_TINT)),
+                ] {
+                    pairs.push((("white", Color::WHITE), ground, TEXT));
+                }
             }
 
             // Zemindeki çizimlerin üstüne sayfanın yazıları gelir.
@@ -468,6 +580,22 @@ mod tests {
         );
     }
 
+    /// Kullanıcı sistemde her rengi seçebilir; hiçbiri yazıyı okunmaz kılmamalı ve öteki temalara
+    /// dokunmamalı. Çok açık, çok koyu ve gri vurgu renkleri verilir, tema denetlenir.
+    /// The user can choose any color in the system; none may make the text unreadable or touch the
+    /// other themes. Very light, very dark and gray accent colors are given and the theme is checked.
+    #[test]
+    fn any_system_accent_stays_readable() {
+        for accent in [
+            "#FFFF00", "#FFFFFF", "#000000", "#7F7F7F", "#FF4343", "#0078D4",
+        ] {
+            let accent = Some(Color::hex(accent));
+            assert_eq!(Theme::PLAIN.with_accent(accent).check(), Ok(()));
+            assert_eq!(Theme::SPRING.with_accent(accent), Theme::SPRING);
+        }
+        assert_eq!(Theme::PLAIN.with_accent(None), Theme::PLAIN);
+    }
+
     /// Üst çubuğun yazısı beyazdır; açık renk verilen çubukta uygulamanın adı ve araçları kaybolur.
     /// Çubuğun ortası açık bir renk yapılır ve denetimin onu bildirdiğine bakılır.
     /// The text of the top bar is white; on a bar given a light color the name of the app and its
@@ -475,7 +603,7 @@ mod tests {
     #[test]
     fn a_light_top_bar_is_reported() {
         let mut own = Theme::WINTER;
-        own.bar.light.middle = Color::hex("#9CC4DD");
+        own.bar.as_mut().expect("çubuk").light.middle = Color::hex("#9CC4DD");
         let found = own.check().unwrap_err();
         assert_eq!(found.len(), 1);
         assert_eq!((found[0].on, found[0].dark), ("bar.middle", false));
@@ -557,7 +685,7 @@ mod tests {
     #[test]
     fn text_over_the_scene_can_be_read() {
         for theme in Theme::ALL {
-            let scene = theme.scene.unwrap();
+            let scene = theme.scene.unwrap_or_default();
             for (dark, cover) in [false, true].into_iter().zip(SCENE_COVER) {
                 let c = theme.colors(dark);
                 assert!(theme.scroll(dark).contrast(c.background) >= CONTROL);

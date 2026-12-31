@@ -5037,6 +5037,7 @@ name = "turevia-shell"
 version = "0.2.0"
 dependencies = [
  "turevia-locale",
+ "turevia-messages",
 ]
 
 [[package]]

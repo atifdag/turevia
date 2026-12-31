@@ -120,7 +120,7 @@ impl<'a, Message: Clone + 'a> BoardView<'a, Message> {
         let (ui, id) = (&self.ui, tile.id().to_owned());
         let name = (self.title)(&id);
         let title = Short::new(ui, name.clone()).strong();
-        let title = title.color(ui.colors().accent);
+        let title = title.color(ui.heading());
         let icon = if tile.is_folded() {
             Icon::ChevronDown
         } else {

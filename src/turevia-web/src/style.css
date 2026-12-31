@@ -18,7 +18,7 @@
     outline-offset: var(--tv-focus);
 }
 
-:is(.tv-page-head, .tv-entry-head, .tv-splash-middle) h1, :is(.tv-dialog-head, .tv-pane-head, .tv-agenda-head, .tv-inbox-top, .tv-about) h2, :is(.tv-tile-head, .tv-summary, .tv-task-column, .tv-flow-panel, .tv-notes-part, .tv-agenda-list, .tv-about) h3 { color: var(--tv-accent); }
+:is(.tv-page-head, .tv-entry-head, .tv-splash-middle) h1, :is(.tv-dialog-head, .tv-pane-head, .tv-own-pane-head, .tv-agenda-head, .tv-inbox-top, .tv-about) h2, :is(.tv-tile-head, .tv-summary, .tv-task-column, .tv-flow-panel, .tv-notes-part, .tv-agenda-list, .tv-about) h3 { color: var(--tv-heading, var(--tv-accent)); }
 
 :where(.tv-card, .tv-pane, .tv-fold, .tv-agenda, .tv-inbox, .tv-flow-step, .tv-flow-panel) { box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 .25rem .875rem -.25rem light-dark(rgb(0 0 0 / .16), rgb(0 0 0 / .5)); }
 :where(.tv-card, .tv-pane, .tv-dialog) :where(.tv-card, .tv-fold) { box-shadow: none; }
@@ -127,8 +127,11 @@
 .tv-field { display: grid; grid-template-columns: minmax(0, 1fr); }
 .tv-label { padding-block-end: calc(var(--tv-gap) / 2); color: var(--tv-muted); font-size: var(--tv-small-text); }
 .tv-note { margin: 0; color: var(--tv-muted); font-size: var(--tv-small-text); }
-.tv-note:not(:has(> :empty)) { padding-block-start: calc(var(--tv-gap) / 2); }
-.tv-in-gap:not(:has(> :empty)) { margin-block-end: calc(-1lh - var(--tv-gap) / 2); }
+.tv-note:not(:has(> :empty)) { padding-block-start: calc(var(--tv-gap) / 4); }
+.tv-in-gap:not(:has(> :empty)) { margin-block-end: calc(-1lh - var(--tv-gap) / 4); }
+/* Onay kutusunun satırı kutudan yüksektir; yazı satırın altına değil, kutunun altına gelir. */
+/* The row of a checkbox is taller than the box; the text comes below the box, not below the row. */
+.tv-field > .tv-check ~ .tv-note { position: relative; inset-block-start: calc(var(--tv-gap) * -1.25); }
 .tv-field:has(.tv-box) > .tv-note { padding-inline: calc(var(--tv-gap) * 1.5); }
 .tv-wrong > :is(.tv-label, .tv-note) { color: var(--tv-danger); }
 .tv-wrong :is(.tv-box, .tv-tick) { border-color: var(--tv-danger); }
@@ -675,12 +678,13 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
     .tv-drop { display: none; }
 }
 @media (max-width: 40rem) {
-    /* Üst çubukta yer kalsın diye yalnız simge durur. */
-    /* Only the icon remains, to leave room in the top bar. */
-    .tv-tools .tv-button[aria-label]:not(.tv-only-icon) > .tv-icon + span { display: none; }
+    /* Panel düğmeleri de tek satıra sığsın diye düğmeler bitişik durur. */
+    /* The buttons stand side by side, so that the pane buttons fit in one row too. */
+    .tv-root .tv-top { gap: 0; padding-inline: calc(var(--tv-gap) / 2); }
+    .tv-root .tv-top :is(.tv-top-start, .tv-top-end, .tv-tools) { gap: 0; }
     /* Logo varken uygulamanın adı yalnız ekran okuyucuya kalır; kesik ad görünmez. */
     /* With a logo the name of the app is left only to the screen reader; no cut name is seen. */
-    :is(.tv-top, .tv-welcome-bar) .tv-brand:has(svg, img) > span { position: absolute; inline-size: 1px; clip-path: inset(50%); }
+    .tv-welcome-bar .tv-brand:has(svg, img) > span { position: absolute; inline-size: 1px; clip-path: inset(50%); }
     .tv-welcome-bar nav { order: 1; flex-basis: 100%; }
     .tv-sheet-gap { flex-basis: 100%; }
     .tv-sheet-gap + .tv-button { margin-inline-start: auto; }
@@ -728,7 +732,7 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
 .tv-split > .tv-button { border-start-end-radius: 0; border-end-end-radius: 0; }
 .tv-split .tv-anchor > .tv-button { border-start-start-radius: 0; border-end-start-radius: 0; }
 .tv-split .tv-secondary + .tv-anchor > .tv-button { border-inline-start: 0; }
-.tv-face-button { padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.tv-face-button { display: grid; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .tv-avatar { display: inline-grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 50%; background: var(--tv-selected); color: var(--tv-text); font-size: var(--tv-small-text); font-weight: 600; object-fit: cover; }
 
 .tv-palette { align-self: start; margin-block-start: 12vh; padding: 0; overflow: hidden; }
@@ -739,15 +743,23 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
 
 .tv-skip { position: absolute; inset-block-start: -10rem; inset-inline-start: var(--tv-gap); z-index: 9; padding: var(--tv-gap) calc(var(--tv-gap) * 2); border-radius: var(--tv-control-radius); background: var(--tv-surface); color: var(--tv-text); }
 .tv-skip:focus { inset-block-start: var(--tv-gap); }
-.tv-app { --nav: 17rem; display: grid; grid-template: "bar bar" auto "nav page" minmax(0, 1fr) "status status" auto / var(--nav) minmax(0, 1fr); min-block-size: 100dvh; }
-.tv-app.tv-nav-slim { --nav: 4.5rem; }
-.tv-app.tv-nav-hidden { --nav: 0rem; }
+.tv-app { --foot: 0rem; display: grid; grid-template: "bar bar bar" auto "nav page details" minmax(0, 1fr) "nav bottom details" min(var(--bottom, 0rem), 50dvh) "status status status" auto / var(--navigation, 0rem) minmax(0, 1fr) min(var(--details, 0rem), 45vw); min-block-size: 100dvh; }
+@media (min-width: 56.01rem) { .tv-app:has(> .tv-status) { --foot: 2.25rem; } }
+@media (prefers-reduced-motion: no-preference) {
+    .tv-app.tv-gliding { transition: grid-template-columns .2s cubic-bezier(.2, .8, .2, 1), grid-template-rows .2s cubic-bezier(.2, .8, .2, 1); }
+    .tv-app.tv-gliding > :is(.tv-nav, .tv-side-details, .tv-side-bottom) { transition: visibility .2s; }
+}
 /* Büyük yazıda sığmayan düğmeler alt satıra geçer, sayfa yana kaymaz. */
 /* In large text the buttons that do not fit go to the next line; the page does not scroll sideways. */
 .tv-top { grid-area: bar; position: sticky; inset-block-start: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-gap); min-block-size: 4rem; padding: var(--tv-gap) calc(var(--tv-gap) * 2); border-block-end: 1px solid var(--tv-line); }
+.tv-top-start { display: flex; align-items: center; gap: var(--tv-gap); min-inline-size: 0; }
+.tv-top-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--tv-gap); margin-inline-start: auto; }
+.tv-switcher { flex: none; }
+.tv-switcher .tv-button { max-inline-size: 15rem; }
+.tv-switcher .tv-button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv-brand { display: inline-flex; align-items: center; gap: var(--tv-gap); min-inline-size: 0; font-size: 1.0625rem; font-weight: 600; }
 .tv-brand > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tv-top .tv-brand { flex: 1 1 0; min-inline-size: 2rem; }
+.tv-top .tv-brand { min-inline-size: 2rem; }
 .tv-brand :is(svg, img) { flex: none; inline-size: 2rem; block-size: 2rem; }
 .tv-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(var(--tv-gap) / 2); margin-inline-start: auto; }
 .tv-top > .tv-command-trigger {
@@ -759,13 +771,57 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
 @media (pointer: coarse) {
     .tv-top > .tv-command-trigger { min-inline-size: var(--tv-touch); }
 }
-@media (min-width: 56.0625rem) {
-    .tv-top { padding-inline-end: calc(var(--tv-gap) * 3); }
-    .tv-top .tv-brand { gap: calc(var(--tv-gap) * 1.5); }
-    .tv-top > .tv-tools { flex: 1 1 0; min-inline-size: max-content; gap: var(--tv-gap); }
+/* Yer azaldıkça önce uygulamanın adı ve seçim menüsünün yazısı, sonra aramanın yazısı gizlenir. */
+/* Telefonda panel düğmeleri de gizlenir; paneller aramadan ve kısayoluyla açılır. */
+/* As the room gets smaller first the name of the app and the text of the choice menu, then the text */
+/* of the search are hidden. On a phone the pane buttons are hidden too; the panes are opened from */
+/* the search and with their shortcuts. */
+@media (max-width: 70rem) {
+    .tv-switcher .tv-button > .tv-icon ~ span { position: absolute; inline-size: 1px; clip-path: inset(50%); }
+    .tv-switcher .tv-button > .tv-icon ~ .tv-icon { display: none; }
+    .tv-switcher .tv-button { min-inline-size: var(--tv-button); padding-inline: 0; }
+    @media (pointer: coarse) { .tv-switcher .tv-button { min-inline-size: var(--tv-touch); } }
+}
+@media (max-width: 56rem) {
+    .tv-tools .tv-button[aria-label]:not(.tv-only-icon) > .tv-icon ~ :is(span, .tv-icon) { display: none; }
+    .tv-top .tv-brand:has(svg, img) > span { position: absolute; inline-size: 1px; clip-path: inset(50%); }
+}
+@media (max-width: 28rem) and (pointer: coarse), (max-width: 22rem) {
+    .tv-pane-tools { display: none; }
+}
+/* Üst çubuk alttaki bölgelere hizalanır: menü düğmesi, logo ve ad gezinme panelinin, seçim menüsü */
+/* sayfa başlığının üstünde başlar; arama çalışma alanının ortasında durur, yer yetmezse */
+/* komşularına dayanır. */
+/* The top bar is aligned to the regions below: the menu button, the logo and the name are above the */
+/* navigation pane, the choice menu starts above the page heading; the search stands in the middle */
+/* of the workspace and leans on its neighbors if there is not enough room. */
+@media (min-width: 40.0625rem) {
+    .tv-top {
+        --own-navigation: var(--navigation, 0rem);
+        --own-details: min(var(--details, 0rem), 45vw);
+        --start: calc(var(--tv-gap) * 2);
+        --end: calc(var(--tv-gap) * 2);
+        --search: clamp(12.5rem, 33vw, 32rem);
+        display: grid;
+        grid-template-columns:
+            minmax(min-content, calc(50% + (var(--end) - var(--start) + var(--own-navigation) - var(--own-details) - var(--search)) / 2 - var(--tv-gap) * 1.5))
+            minmax(12.5rem, var(--search))
+            minmax(max-content, 1fr);
+        gap: calc(var(--tv-gap) * 1.5);
+        padding-inline: var(--start) var(--end);
+    }
+    .tv-top-end, .tv-top-end > .tv-tools { flex-wrap: nowrap; white-space: nowrap; overflow-wrap: normal; }
+    .tv-top-end .tv-popup { white-space: normal; }
+}
+@media (min-width: 40.0625rem) and (prefers-reduced-motion: no-preference) {
+    .tv-gliding .tv-top { transition: grid-template-columns .2s cubic-bezier(.2, .8, .2, 1); }
+    .tv-gliding .tv-brand { transition: min-inline-size .2s cubic-bezier(.2, .8, .2, 1); }
+}
+@media (min-width: 40.0625rem) {
     .tv-top > .tv-command-trigger {
         --ground: var(--tv-surface);
-        inline-size: clamp(18rem, 33vw, 32rem);
+        inline-size: 100%;
+        min-inline-size: 0;
         min-block-size: 2.5rem;
         padding-inline: calc(var(--tv-gap) * 1.5) var(--tv-gap);
         border-color: color-mix(in srgb, var(--tv-line) 80%, var(--tv-accent));
@@ -789,6 +845,15 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
         background: var(--tv-background);
         color: inherit;
     }
+}
+@media (min-width: 56.0625rem) {
+    .tv-top { --end: calc(var(--tv-gap) * 3); }
+    /* Logo menüdeki yazıların hizasındadır; adın bittiği yer sayfa başlığının başladığı yere uzar. */
+    /* The logo is in line with the texts of the menu; the end of the name reaches to where the page heading starts. */
+    .tv-top .tv-brand {
+        margin-inline-start: calc(var(--tv-gap) / -2);
+        min-inline-size: calc(var(--own-navigation) + var(--tv-gap) * 1.5 - var(--start) - var(--tv-button));
+    }
     .tv-top .tv-tools > .tv-anchor:has(> .tv-face-button) {
         border-inline-start: 1px solid var(--tv-line);
         padding-inline-start: calc(var(--tv-gap) * 2);
@@ -799,69 +864,74 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
 }
 @media screen and (not (forced-colors: active)) {
     :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) {
-        --bar-line: rgb(255 255 255 / .2);
-        --bar-tint: rgb(255 255 255 / var(--tv-bar-tint));
+        --bar-line: color-mix(in srgb, var(--tv-bar-ink) calc(var(--tv-bar-tint) * 2), transparent);
+        --bar-tint: color-mix(in srgb, var(--tv-bar-ink) var(--tv-bar-tint), transparent);
         background: radial-gradient(ellipse 42% 220% at 30% 0%, color-mix(in srgb, var(--tv-bar-glow) var(--tv-bar-light), transparent), transparent),
                     linear-gradient(106deg, var(--tv-bar-start), var(--tv-bar-middle) 55%, var(--tv-bar-end));
-        border-block-end-color: rgb(0 0 0 / .14);
-        box-shadow: 0 3px 12px -4px rgb(0 0 0 / .22);
-        color: #fff;
+        border-block-end-color: var(--tv-bar-line);
+        box-shadow: 0 3px 12px -4px var(--tv-bar-shade);
+        color: var(--tv-bar-ink);
     }
     :is(.tv-entry-bar, .tv-welcome-bar) > .tv-brand { flex: 1 1 auto; }
-    .tv-welcome-bar nav { color: white; }
-    :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) > .tv-brand > svg {
+    .tv-welcome-bar nav { color: inherit; }
+    :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) .tv-brand > svg {
         border-radius: .5rem;
-        box-shadow: 0 0 0 1px rgb(255 255 255 / .35);
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--tv-bar-ink) 35%, transparent);
     }
     :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) :is(.tv-button, .tv-face-button):not(.tv-popup *) {
         color: inherit;
-        outline-color: white;
+        outline-color: var(--tv-bar-ink);
     }
     :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) .tv-tools > .tv-anchor:has(> .tv-face-button) {
         border-color: var(--bar-line);
     }
     :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) .tv-face-button .tv-avatar {
-        box-shadow: 0 0 0 2px rgb(255 255 255 / .55);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--tv-bar-ink) 55%, transparent);
     }
-    @media (min-width: 56.0625rem) {
-        .tv-top {
-            display: grid;
-            grid-template-columns: auto minmax(2rem, 1fr) auto minmax(max-content, 1fr);
-        }
+    @media (min-width: 40.0625rem) {
         .tv-top > .tv-command-trigger {
             --ground: var(--bar-tint);
-            color: #fff;
+            color: inherit;
             border-color: var(--bar-line);
             border-radius: 2rem;
             padding-inline: 1rem .625rem;
             box-shadow: inset 0 1px 3px rgb(0 0 0 / .06);
         }
         .tv-top > .tv-command-trigger > kbd {
-            background: rgb(0 0 0 / .15);
+            background: rgb(0 0 0 / .08);
             border-color: var(--bar-line);
             padding-inline: .5rem;
             border-radius: .75rem;
         }
-        :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) > .tv-tools:not(:empty) {
-            justify-self: end;
-            gap: .125rem;
+        .tv-switcher {
             padding: .125rem;
-            padding-inline-end: .5rem;
             border-radius: 2rem;
             background: var(--bar-tint);
             box-shadow: inset 0 0 0 1px var(--bar-line);
         }
+        .tv-switcher .tv-button { border-radius: 2rem; }
+        :is(.tv-top-end, .tv-entry-bar, .tv-welcome-bar) > .tv-tools:not(:empty) {
+            justify-self: end;
+            gap: .125rem;
+            padding: .125rem;
+            border-radius: 2rem;
+            background: var(--bar-tint);
+            box-shadow: inset 0 0 0 1px var(--bar-line);
+        }
+        .tv-top .tv-tools > .tv-button { border-radius: 2rem; }
         :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) .tv-tools > .tv-anchor > .tv-button {
             border-radius: 2rem;
             padding-inline: .625rem;
         }
+    }
+    @media (min-width: 56.0625rem) {
         :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) .tv-tools > .tv-anchor:has(> .tv-face-button) {
             margin-inline-start: .375rem;
             padding-inline-start: .75rem;
         }
     }
     @media (min-width: 68rem) {
-        :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) > .tv-brand::after {
+        :is(.tv-top-start, :is(.tv-entry-bar, .tv-welcome-bar) > .tv-brand)::after {
             content: '';
             flex: 1 1 0;
             max-inline-size: 14rem;
@@ -872,18 +942,26 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
         }
     }
     @media (hover: hover) {
-        :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) > .tv-button:hover,
+        :is(.tv-top, .tv-top-start, .tv-switcher > .tv-anchor, .tv-entry-bar, .tv-welcome-bar) > .tv-button:hover,
         :is(.tv-top, .tv-entry-bar, .tv-welcome-bar) .tv-tools > .tv-anchor > .tv-button:is(:hover, [aria-expanded=true]) {
-            background: rgb(255 255 255 / .12);
+            background: color-mix(in srgb, var(--tv-bar-ink) 12%, transparent);
         }
     }
+    /* Görünen panelin düğmesi basılı durur. */
+    /* The button of a pane that is seen stays pressed. */
+    .tv-top .tv-tools > [data-toggle][aria-expanded=true] { background: color-mix(in srgb, var(--tv-bar-ink) 14%, transparent); }
 }
 .tv-nav {
-    --nav-ground: color-mix(in srgb, var(--tv-surface), var(--tv-accent) 4%);
+    --nav-ground: var(--tv-navigation, var(--tv-surface));
     --nav-ink: color-mix(in srgb, var(--tv-text), var(--tv-accent) 28%);
     --nav-gutter: calc(var(--tv-gap) * 1.5);
     grid-area: nav;
+    position: relative;
+    display: grid;
+    align-items: start;
+    justify-content: end;
     min-inline-size: 0;
+    overflow: clip;
     border-inline-end: 1px solid var(--tv-line);
     background: var(--nav-ground);
 }
@@ -894,13 +972,14 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
     .tv-nav { --nav-shadow-x: .375rem; box-shadow: var(--nav-shadow-x) 0 .875rem -.375rem light-dark(rgb(0 0 0 / .14), rgb(0 0 0 / .315)); }
     .tv-root[dir=rtl] .tv-nav { --nav-shadow-x: -.375rem; }
 }
-.tv-nav-hidden .tv-nav { display: none; }
-.tv-nav nav { position: sticky; inset-block-start: 4rem; isolation: isolate; }
+.tv-navigation-strip .tv-nav { justify-content: start; }
+.tv-navigation-hidden .tv-nav, .tv-details-hidden .tv-side-details, .tv-bottom-hidden .tv-side-bottom { visibility: hidden; border-width: 0; }
+.tv-nav nav { position: sticky; inset-block-start: 4rem; isolation: isolate; inline-size: calc(var(--navigation-own, 100%) - 1px); }
 .tv-nav-inside {
     display: grid;
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
-    block-size: calc(100dvh - 4rem);
-    padding-block-start: calc(var(--tv-gap) * 2);
+    block-size: calc(100dvh - 4rem - var(--foot));
+    padding-block-start: calc(var(--tv-gap) * 1.5);
 }
 /* Çizim kaydırılan listenin arkasında kalır, sabit satırların altına girmez. */
 /* The scene stays behind the scrolling list and clear of the pinned rows. */
@@ -918,12 +997,14 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
     .tv-nav-inside::before { animation: tv-scene-behind linear both; animation-timeline: --tv-places; }
 }
 @keyframes tv-scene-behind { from, to { opacity: calc(var(--tv-scene-cover) * .6); } }
-.tv-app:has(> .tv-status) .tv-nav-inside { block-size: calc(100dvh - 6.25rem); }
+.tv-nav-top { display: flex; align-items: center; gap: calc(var(--tv-gap) / 2); margin-inline: var(--nav-gutter) calc(var(--nav-gutter) / 2); }
+.tv-navigation-strip .tv-nav-top { flex-direction: column; margin-inline: 0; }
 .tv-nav-search {
     display: flex;
     align-items: center;
+    flex: 1;
+    min-inline-size: 0;
     gap: var(--tv-gap);
-    margin-inline: var(--nav-gutter);
     padding-inline: var(--nav-gutter);
     border: 1px solid var(--tv-line);
     border-radius: var(--tv-control-radius);
@@ -971,120 +1052,114 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
 }
 @media (pointer: coarse) { .tv-place { min-block-size: var(--tv-touch); } }
 .tv-place-label { flex: 1; min-inline-size: 0; }
-.tv-nav-slim .tv-nav-inside > .tv-button { justify-self: center; }
 .tv-fly .tv-places { min-inline-size: 12rem; padding: calc(var(--tv-gap) / 2); }
+/* Klavyeyle gelinen yer üst çubuğun ve alt panelin arkasında kalmaz. */
+/* A place reached with the keyboard does not stay behind the title bar and the bottom pane. */
+.tv-page :focus-visible { scroll-margin-block: 5rem calc(min(var(--bottom, 0rem), 50dvh) + var(--foot) + 1rem); }
 .tv-page { grid-area: page; min-inline-size: 0; padding: calc(var(--tv-gap) * 3); outline: none; }
 .tv-status { grid-area: status; position: sticky; inset-block-end: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 calc(var(--tv-gap) * 2); min-block-size: 2.25rem; padding: 0 calc(var(--tv-gap) * 2); border-block-start: 1px solid var(--tv-line); background: var(--tv-background); font-size: var(--tv-small-text); }
-.tv-nav-shade { display: none; }
-@media (min-width: 56.01rem) {
-    .tv-nav-slim .tv-nav .tv-place { justify-content: center; padding-inline: 0; }
-    .tv-nav-slim .tv-nav > nav > * > .tv-places .tv-place > :is(.tv-place-label, .tv-icon + .tv-icon, .tv-place-label + .tv-icon) { display: none; }
-    .tv-nav-slim .tv-fly .tv-place { justify-content: flex-start; padding-inline: var(--inset); }
-    @supports (position-area: block-end) {
-        .tv-fly { position-area: inline-end span-block-end; margin: 0 calc(var(--tv-gap) / 2); }
-    }
+.tv-shade { display: none; }
+.tv-side-details { grid-area: details; position: relative; display: grid; align-items: start; justify-content: start; min-inline-size: 0; overflow: clip; border-inline-start: 1px solid var(--tv-line); background: var(--tv-surface); }
+.tv-side-bottom { grid-area: bottom; position: sticky; inset-block-end: var(--foot); z-index: 1; min-inline-size: 0; overflow: clip; border-block-start: 1px solid var(--tv-line); background: var(--tv-surface); }
+.tv-own-pane { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.tv-side-details > .tv-own-pane { position: sticky; inset-block-start: 4rem; inline-size: calc(min(var(--details-own), 45vw) - 1px); block-size: calc(100dvh - 4rem - var(--foot)); }
+.tv-side-bottom > .tv-own-pane { block-size: calc(min(var(--bottom-own), 50dvh) - 1px); }
+.tv-own-pane-head { display: flex; align-items: center; justify-content: space-between; min-block-size: 3.1875rem; padding-inline: calc(var(--tv-gap) * 2) var(--tv-gap); }
+.tv-own-pane-head h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+.tv-own-pane-inside { overflow: auto; padding: calc(var(--tv-gap) / 2) calc(var(--tv-gap) * 2) calc(var(--tv-gap) * 2); }
+.tv-details-strip .tv-side-details .tv-own-pane-head { justify-content: center; padding-inline: 0; }
+.tv-details-strip .tv-side-details h2, :is(.tv-details-strip .tv-side-details, .tv-bottom-strip .tv-side-bottom) .tv-own-pane-inside { display: none; }
+/* Sayfanın üstünde açılan yan panel. */
+/* A side pane that opens over the page. */
+.tv-navigation-over .tv-nav, .tv-details-over .tv-side-details { --away: -100%; position: fixed; inset-block: 4rem 0; inset-inline: 0 auto; z-index: 3; display: block; inline-size: min(20rem, 85vw); background: var(--tv-surface); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .18); }
+.tv-navigation-over .tv-nav { background: var(--nav-ground); }
+.tv-details-over .tv-side-details { --away: 100%; inset-inline: auto 0; }
+.tv-root[dir=rtl] .tv-navigation-over .tv-nav { --away: 100%; }
+.tv-root[dir=rtl] .tv-details-over .tv-side-details { --away: -100%; }
+.tv-navigation-over .tv-nav nav, .tv-details-over .tv-side-details > .tv-own-pane { position: relative; inset: auto; inline-size: auto; }
+.tv-navigation-over .tv-nav-inside, .tv-details-over .tv-side-details > .tv-own-pane { block-size: calc(100dvh - 4rem); }
+.tv-covered > .tv-shade { display: block; position: fixed; inset: 4rem 0 0; z-index: 2; background: rgb(0 0 0 / .45); }
+@media (prefers-reduced-motion: no-preference) {
+    .tv-navigation-over .tv-nav, .tv-details-over .tv-side-details { animation: tv-slide-in .2s cubic-bezier(.2, .8, .2, 1); }
+    .tv-covered > .tv-shade { animation: tv-appear .2s; }
+}
+@keyframes tv-slide-in { from { translate: var(--away) 0; } }
+
+.tv-edge { position: absolute; z-index: 1; touch-action: none; outline: none; }
+.tv-edge-start { inset-block: 0; inset-inline-end: 0; inline-size: var(--tv-gap); cursor: col-resize; }
+.tv-edge-end { inset-block: 0; inset-inline-start: 0; inline-size: var(--tv-gap); cursor: col-resize; }
+.tv-edge-below { inset: 0 0 auto; block-size: var(--tv-gap); cursor: row-resize; }
+.tv-edge:is(:hover, :focus-visible, :active)::after { content: ""; position: absolute; background: var(--tv-accent); }
+.tv-edge-start::after { inset-block: 0; inset-inline-end: 0; inline-size: 2px; }
+.tv-edge-end::after { inset-block: 0; inset-inline-start: 0; inline-size: 2px; }
+.tv-edge-below::after { inset: 0 0 auto; block-size: 2px; }
+.tv-navigation-strip .tv-nav .tv-place { justify-content: center; padding-inline: 0; }
+.tv-navigation-strip .tv-nav-inside > .tv-places { padding-inline: var(--tv-gap); }
+.tv-navigation-strip .tv-nav > nav > * > .tv-places .tv-place > :is(.tv-place-label, .tv-icon + .tv-icon, .tv-place-label + .tv-icon) { display: none; }
+.tv-navigation-strip .tv-fly .tv-place { justify-content: flex-start; padding-inline: var(--inset); }
+@supports (position-area: block-end) {
+    .tv-fly { position-area: inline-end span-block-end; margin: 0 calc(var(--tv-gap) / 2); }
 }
 @media (max-width: 56rem) {
-    .tv-app, .tv-app:is(.tv-nav-slim, .tv-nav-hidden) { --nav: 0rem; }
-    .tv-app .tv-nav { display: none; }
-    .tv-app.tv-nav-open .tv-nav { display: block; position: fixed; inset-block: 4rem 0; inset-inline-start: 0; z-index: 3; inline-size: min(20rem, 85vw); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .18); }
-    .tv-app .tv-nav nav { position: relative; inset: auto; }
-    .tv-app .tv-nav-inside { block-size: calc(100dvh - 4rem); }
-    .tv-nav-open .tv-nav-shade { display: block; position: fixed; inset: 4rem 0 0; z-index: 2; background: rgb(0 0 0 / .45); }
+    /* Betik çalışana kadar da yan paneller dar sayfayı daraltmaz. */
+    /* Until the script runs too, the side panes do not take from a narrow page. */
+    .tv-app { --navigation: 0rem !important; --details: 0rem !important; }
+    .tv-app:not(.tv-navigation-over) > .tv-nav, .tv-app:not(.tv-details-over) > .tv-side-details { display: none; }
     .tv-page { padding: calc(var(--tv-gap) * 2); }
     .tv-status { position: static; padding-block: var(--tv-gap); }
 }
 
 .tv-page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: calc(var(--tv-gap) * 2); margin-block-end: calc(var(--tv-gap) * 2); }
-.tv-page-head h1 { margin: 0; font-size: 1.5rem; font-weight: 600; line-height: 1.25; color: color-mix(in srgb, var(--tv-text) 75%, var(--tv-accent)); }
+.tv-page-head h1 { margin: 0; font-size: 1.5rem; font-weight: 600; line-height: 1.25; color: color-mix(in srgb, var(--tv-text) 75%, var(--tv-heading, var(--tv-accent))); }
 .tv-page-head p { margin: calc(var(--tv-gap) / 2) 0 0; color: var(--tv-muted); }
 .tv-page-actions { display: flex; flex-wrap: wrap; gap: var(--tv-gap); }
 
 .tv-tab-set { min-inline-size: 0; }
+/* İlk sekmenin yazısı sayfa başlığıyla aynı hizada başlar; sekmelerin altındaki çizgi içeriğindir. */
+/* The text of the first tab starts in line with the page heading; the line under the tabs belongs to the content. */
 .tv-tabs {
+    position: relative;
     display: flex;
-    gap: calc(var(--tv-gap) / 2);
+    gap: var(--tv-gap);
+    margin-inline-start: -.5rem;
+    margin-block-end: -1px;
     overflow-x: auto;
     scrollbar-width: thin;
+    /* Kaydırma çubuğu ana renkte olsaydı seçili sekmenin çizgisi sanılırdı. */
+    /* A scroll bar in the accent color would be taken for the line of the chosen tab. */
+    scrollbar-color: color-mix(in srgb, var(--tv-muted) 50%, transparent) transparent;
 }
 .tv-tab {
+    position: relative;
     flex: none;
-    min-block-size: 2.875rem;
-    padding-inline: clamp(.75rem, 2vw, 1.25rem);
+    min-block-size: 2.75rem;
+    min-inline-size: 2rem;
+    padding-inline: .5rem;
     border: 0;
-    border-start-start-radius: var(--tv-panel-radius);
-    border-start-end-radius: var(--tv-panel-radius);
+    border-radius: var(--tv-small-radius);
     background: none;
     color: color-mix(in srgb, var(--tv-muted) 70%, var(--tv-text));
     font: inherit;
-    font-size: 1.0625em;
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
 }
 .tv-tab:focus-visible { outline-offset: calc(var(--tv-focus) * -1); }
-.tv-tab[aria-selected=true] {
-    background: linear-gradient(165deg, color-mix(in srgb, var(--tv-accent) 90%, var(--tv-on-accent)), var(--tv-accent) 80%);
-    color: var(--tv-on-accent);
-    outline-color: var(--tv-on-accent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .16);
-}
-.tv-tab-panel {
-    min-inline-size: 0;
-    padding: calc(var(--tv-gap) * 2);
-    border: 1px solid var(--tv-line);
-    border-block-start: 2px solid var(--tv-accent);
-    border-radius: var(--tv-panel-radius);
-    background: var(--tv-surface);
-    box-shadow: 0 2px 5px light-dark(rgb(0 0 0 / .08), rgb(0 0 0 / .28));
-}
-.tv-tabs:has(> .tv-tab:first-child[aria-selected=true]) + .tv-tab-panel { border-start-start-radius: 0; }
-.tv-tab-panel .tv-tabs {
-    padding: var(--tv-gap) calc(var(--tv-gap) * 2) 0;
-    scroll-padding-inline: calc(var(--tv-gap) * 2);
-    border-start-end-radius: calc(var(--tv-panel-radius) - 2px);
-    background: color-mix(in srgb, var(--tv-accent) 9%, var(--tv-surface));
-    box-shadow: inset 0 -1px var(--tv-line);
-}
-.tv-tab-panel .tv-tab {
-    min-block-size: 2.625rem;
-    padding-inline: calc(var(--tv-gap) * 2);
-    border-start-start-radius: var(--tv-control-radius);
-    border-start-end-radius: var(--tv-control-radius);
-    font-size: inherit;
-    font-weight: 500;
-}
-.tv-tab-panel .tv-tab-panel { border: 0; box-shadow: none; }
+.tv-tab[aria-selected=true] { color: var(--tv-accent); font-weight: 600; }
+.tv-tab[aria-selected=true]::after { content: ""; position: absolute; inset-inline: .5rem; inset-block-end: 0; block-size: 3px; border-radius: 3px 3px 0 0; background: var(--tv-accent); }
+.tv-tab-panel { min-inline-size: 0; padding-block-start: calc(var(--tv-gap) * 2); border-block-start: 1px solid var(--tv-line); }
+/* Alt sekmeler, ana sekmelerden ayrılsın diye çizgisiz ve seçilisi zeminlidir. */
+/* The sub tabs have no line and the chosen one has a ground, so that they differ from the main tabs. */
+.tv-tab-panel .tv-tabs { gap: calc(var(--tv-gap) / 2); margin: 0; }
+.tv-tab-panel .tv-tab { min-block-size: 2.25rem; padding-inline: calc(var(--tv-gap) * 1.5); border-radius: var(--tv-control-radius); }
+.tv-tab-panel .tv-tab[aria-selected=true]::after { content: none; }
+:where(.tv-tab-panel) .tv-tab[aria-selected=true] { background: var(--tv-selected); }
+.tv-tab-panel .tv-tab-panel { padding-block-start: calc(var(--tv-gap) * 1.5); border: 0; }
 @media (pointer: coarse) {
     .tv-tabs .tv-tab { min-block-size: var(--tv-touch); }
 }
 @media (hover: hover) {
-    .tv-tab[aria-selected=false]:hover { color: var(--tv-accent); background: var(--tv-selected); }
-    .tv-tab-panel .tv-tab[aria-selected=false]:hover { background: color-mix(in srgb, var(--tv-surface) 55%, transparent); }
-}
-@media screen and (not (forced-colors: active)) {
-    .tv-tab-panel .tv-tab[aria-selected=true] {
-        position: relative;
-        z-index: 1;
-        background: var(--tv-surface);
-        color: var(--tv-accent);
-        outline-color: var(--tv-accent);
-        font-weight: 600;
-        box-shadow: none;
-        filter: drop-shadow(0 -1px 2px light-dark(rgb(0 0 0 / .12), rgb(0 0 0 / .32)));
-    }
-    /* Sekmenin alt köşeleri içerik yüzeyine açılır. */
-    /* The lower corners of the tab flare into the content surface. */
-    .tv-tab-panel .tv-tab[aria-selected=true]::after {
-        content: "";
-        position: absolute;
-        pointer-events: none;
-        inset-inline: -.5rem;
-        inset-block-end: 0;
-        block-size: .5rem;
-        background: radial-gradient(circle at top left, transparent .46rem, var(--tv-surface) .5rem) left / 50% 100% no-repeat,
-                    radial-gradient(circle at top right, transparent .46rem, var(--tv-surface) .5rem) right / 50% 100% no-repeat;
-    }
+    .tv-tab[aria-selected=false]:hover { color: var(--tv-text); background: color-mix(in srgb, var(--tv-text) var(--tv-hover), transparent); }
 }
 .tv-fold { border: 1px solid var(--tv-line); border-radius: var(--tv-control-radius); background: var(--tv-surface); }
 .tv-fold summary { display: flex; align-items: center; gap: var(--tv-gap); min-block-size: 2.75rem; padding: calc(var(--tv-gap) / 2) calc(var(--tv-gap) * 1.5); border-radius: inherit; font-weight: 600; list-style: none; cursor: pointer; }
@@ -1097,19 +1172,19 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
 .tv-below { grid-template-columns: minmax(0, 1fr); }
 .tv-pane { position: relative; inline-size: var(--size); max-inline-size: 60vw; border: 1px solid var(--tv-line); border-radius: var(--tv-panel-radius); background: var(--tv-surface); }
 .tv-below > .tv-pane { inline-size: auto; max-inline-size: none; block-size: var(--size); overflow: auto; }
-.tv-pane-edge { position: absolute; inset-block: 0; inset-inline-start: calc(var(--tv-gap) * -1.5); inline-size: calc(var(--tv-gap) * 1.5); cursor: col-resize; touch-action: none; }
+.tv-pane > .tv-edge-end { inset-inline-start: calc(var(--tv-gap) * -1.5); inline-size: calc(var(--tv-gap) * 1.5); }
+.tv-pane > .tv-edge-end::after { inset: 1.5rem calc(50% - 1px); inline-size: auto; }
 .tv-below > .tv-pane { overflow: visible; }
 .tv-below > .tv-pane > .tv-pane-inside { overflow: auto; block-size: calc(100% - 3.25rem); }
-.tv-below > .tv-pane > .tv-pane-edge { inset: calc(var(--tv-gap) * -1.5) 0 auto; inline-size: auto; block-size: calc(var(--tv-gap) * 1.5); cursor: row-resize; }
-.tv-pane-edge:is(:hover, :focus-visible)::after { content: ""; position: absolute; inset: 1.5rem calc(50% - 1px); background: var(--tv-accent); }
-.tv-below > .tv-pane > .tv-pane-edge::after { inset: calc(50% - 1px) 1.5rem; }
+.tv-pane > .tv-edge-below { inset: calc(var(--tv-gap) * -1.5) 0 auto; block-size: calc(var(--tv-gap) * 1.5); }
+.tv-pane > .tv-edge-below::after { inset: calc(50% - 1px) 1.5rem; block-size: auto; }
 .tv-pane-head { display: flex; align-items: center; justify-content: space-between; min-block-size: 3.25rem; padding-inline: calc(var(--tv-gap) * 2) var(--tv-gap); }
 .tv-pane-head h2 { margin: 0; font-size: 1rem; font-weight: 600; }
 .tv-pane-inside { padding: 0 calc(var(--tv-gap) * 2) calc(var(--tv-gap) * 2); }
 @media (max-width: 56rem) {
     .tv-panes { grid-template-columns: minmax(0, 1fr); }
     .tv-panes > .tv-pane { inline-size: auto; max-inline-size: none; }
-    .tv-panes:not(.tv-below) > .tv-pane > .tv-pane-edge { display: none; }
+    .tv-panes:not(.tv-below) > .tv-pane > .tv-edge { display: none; }
 }
 
 .tv-entry { display: grid; grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr); min-block-size: 100dvh; }
@@ -1123,7 +1198,13 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
 .tv-entry-head p { margin: 0; color: var(--tv-muted); }
 .tv-entry-head p:empty { display: none; }
 .tv-entry-card .tv-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--tv-gap) * 2); }
-.tv-entry-card .tv-form > .tv-button, .tv-entry-more > .tv-button { inline-size: 100%; }
+/* Düğmeler metin kutularıyla aynı yüksekliktedir. */
+/* The buttons are as tall as the text boxes. */
+.tv-entry-card .tv-form > .tv-button, .tv-entry-more > .tv-button { inline-size: 100%; min-block-size: var(--tv-field-size); }
+/* Alanın altındaki boşluğa tek satırlık hata yazısı sığar. */
+/* An error of one line fits in the space below a field. */
+.tv-entry-card .tv-form > .tv-cell + :is(.tv-cell:has(.tv-box), .tv-button, .tv-entry-links) { margin-block-start: calc(var(--tv-gap) * 1.5); }
+.tv-entry-card .tv-form > .tv-cell + .tv-entry-row { margin-block-start: calc(var(--tv-gap) * .75); }
 .tv-entry :is(.tv-entry-row, .tv-entry-links, .tv-entry-after) a { color: var(--tv-accent); text-underline-offset: .2em; }
 .tv-entry-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 calc(var(--tv-gap) * 2); }
 .tv-entry-links { display: flex; flex-wrap: wrap; gap: calc(var(--tv-gap) * 2); }

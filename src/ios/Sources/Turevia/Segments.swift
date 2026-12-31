@@ -36,7 +36,7 @@ public struct TureviaSegments<Value: Hashable>: View {
     }
 }
 
-private struct SegmentStyle: ButtonStyle {
+struct SegmentStyle: ButtonStyle {
     let selected: Bool
 
     func makeBody(configuration: Configuration) -> some View {

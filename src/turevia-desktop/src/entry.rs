@@ -9,11 +9,12 @@ use iced::{Border, Element, Length};
 use turevia_form::{Field, Form, Values};
 use turevia_locale::{Locale, fill};
 use turevia_messages::Words;
+use turevia_shell::{FrameLayout, Panel, Room};
 use turevia_theme::{ButtonKind, Icon, Tone, size};
 use turevia_validation::TextRule;
 
 use crate::app_layout::Areas;
-use crate::bar::{Bar, Tool, nothing};
+use crate::bar::{Bar, Tool, Workspace, nothing};
 use crate::local::{Local, Once, Wish};
 use crate::part::Part;
 use crate::shade::shade;
@@ -115,16 +116,20 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
         self
     }
 
-    fn view(&self, narrow: bool) -> Element<'a, Event<Message>> {
+    fn view(&self, room: Room) -> Element<'a, Event<Message>> {
+        let narrow = room == Room::Narrow;
         let (ui, colors) = (&self.ui, *self.ui.colors());
         let tools = self.tools.take().into_iter();
+        let workspace = Workspace::default();
         let bar = Bar {
+            workspace: Rc::clone(&workspace),
             name: self.name.clone(),
             logo: self.logo.take().map(|logo| logo.map(Event::Own)),
             narrow,
             lead: None,
             switcher: None,
             middle: None,
+            panes: Vec::new(),
             tools: tools.map(|tool| tool.map(Event::Own)).collect(),
             window: self.window.as_ref().map(|(covers, _)| *covers),
         };
@@ -155,17 +160,26 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
                 nothing(),
                 bar.draw(ui, Event::Work),
                 nothing(),
+                nothing(),
                 ui.row(page).spacing(0).tall().into(),
                 nothing(),
+                nothing(),
+                nothing(),
+                nothing(),
+                nothing(),
             ],
-            nav: 0.0,
-            drawer: false,
-            narrow,
+            frame: FrameLayout::new(Panel::NAVIGATION.closed(), None, None).with(room, None),
+            workspace,
+            gap: 0.0,
+            still: true,
             skipping: false,
             rtl: ui.rtl(),
-            on_narrow: Event::Narrow,
+            mark: paint(colors.accent),
+            on_room: Event::Room,
+            on_panel: |_, _| Event::Nothing,
+            on_lost: |_| Event::Nothing,
             moved: None,
-            on_close: Event::Narrow(narrow),
+            on_close: Event::Nothing,
         });
         let page = ui.ground(self.glass, page);
         match &self.window {
@@ -182,7 +196,8 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
 #[derive(Debug, Clone)]
 enum Event<Message> {
     Own(Message),
-    Narrow(bool),
+    Nothing,
+    Room(Room),
     Work(WindowWork),
 }
 
@@ -190,11 +205,12 @@ impl<'a, Message: Clone + 'a> From<EntryScreen<'a, Message>> for Element<'a, Mes
     fn from(own: EntryScreen<'a, Message>) -> Self {
         let own = Rc::new(own);
         let shown = Rc::clone(&own);
-        let view = move |narrow: &bool| shown.view(*narrow);
-        let update = move |narrow: &mut bool, event, out: &mut Vec<Message>| {
+        let view = move |room: &Room| shown.view(*room);
+        let update = move |room: &mut Room, event, out: &mut Vec<Message>| {
             match event {
                 Event::Own(message) => out.push(message),
-                Event::Narrow(now) => *narrow = now,
+                Event::Nothing => {}
+                Event::Room(now) => *room = now,
                 Event::Work(work) => {
                     let on_work = own.window.as_ref();
                     out.extend(on_work.map(|(_, on_work)| on_work(work)));
@@ -202,7 +218,7 @@ impl<'a, Message: Clone + 'a> From<EntryScreen<'a, Message>> for Element<'a, Mes
             }
             Wish::NONE
         };
-        Local::new(None, || false, view, update).into()
+        Local::new(None, || Room::Wide, view, update).into()
     }
 }
 
@@ -408,7 +424,7 @@ fn heading<'a, Message: Clone + 'a>(
     detail: Option<&str>,
 ) -> Element<'a, Message> {
     let colors = ui.colors();
-    let words = ui.passage(title, colors.accent, HEADING);
+    let words = ui.passage(title, ui.heading(), HEADING);
     let mut part = Part::new(Role::Heading, title, words);
     part.facts.place = Some([1, 0, 0]);
     let mut lines = vec![part.into()];
@@ -484,7 +500,7 @@ impl<'a, Message: Clone + 'a> From<SplashScreen<'a, Message>> for Element<'a, Me
         let mut parts = Vec::new();
         parts.extend(own.logo.map(|logo| middle(logo).into()));
         let name = ui.strong_text(own.name.clone()).size(HEADING);
-        let name = name.color(paint(colors.accent));
+        let name = name.color(paint(ui.heading()));
         let mut title = Part::new(Role::Heading, own.name, middle(name.into()));
         title.facts.place = Some([1, 0, 0]);
         parts.push(title.into());
@@ -567,7 +583,7 @@ impl Ui {
         let mut words = vec![self.passage(label, colors.text, size::TEXT)];
         words.extend(help.map(|help| self.flowing(help, colors.muted)));
         let words = self.column(words).spacing(0);
-        let choice = container(choice).max_width(320);
+        let choice = container(choice).max_width(360);
         let row = self.row(vec![self.filling(words), choice.into()]);
         row.spacing(size::GAP * 3.0).into()
     }
@@ -586,7 +602,7 @@ impl Ui {
     ) -> Element<'a, Message> {
         let (words, colors) = (Words::of(&self.locale), *self.colors());
         let version = fill(words.version, &self.locale, &[("version", version.into())]);
-        let title = self.passage(name, colors.accent, size::TITLE);
+        let title = self.passage(name, self.heading(), size::TITLE);
         let mut lines = vec![
             Part::new(Role::Heading, name, title).into(),
             self.passage(&version, colors.muted, size::TEXT),

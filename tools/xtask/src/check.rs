@@ -1,8 +1,10 @@
 //! Denetimlerin tek kaynağı. Her bilgisayarda aynı denetimler çalışır.
 //! The single source of the checks. The same checks run on every computer.
 
+use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use crate::demo::iphone;
 use crate::needs::targets;
@@ -10,6 +12,10 @@ use crate::process::{Outcome, cargo, command, package, read, root, run, tool};
 use crate::rules;
 
 const WASM: &str = "wasm32-unknown-unknown";
+
+/// Örnek uygulamanın derlenmiş sayfalarının klasörü.
+/// The folder of the built pages of the example app.
+const PAGES: &str = "src/target/gallery";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Check {
@@ -173,15 +179,9 @@ fn foreign(tree: &str) -> String {
 /// Örnek uygulamanın iki sayfasını derler ve gerçek tarayıcıda sınar.
 /// Builds the two pages of the example app and tests them in a real browser.
 fn web() -> Outcome {
-    let (trunk, node, npm) = (tool("trunk")?, tool("node")?, tool("npm")?);
-    let modules = PathBuf::from(read(command(npm).args(["root", "--global"]))?.trim());
+    let (trunk, node, modules) = (tool("trunk")?, tool("node")?, modules()?);
     let playwright = modules.join("playwright/cli.js");
-    if !playwright.is_file() {
-        return Err(
-            "Eksik: Playwright; şu komutla kurulur: npm install --global playwright".to_owned(),
-        );
-    }
-    let pages = root().join("src/target/gallery");
+    let pages = root().join(PAGES);
     for mode in ["csr", "hydrate"] {
         let lint = "clippy -p gallery-web --features";
         run(cargo(lint).args([mode, "--target", WASM, "--", "-D", "warnings"]))?;
@@ -192,10 +192,6 @@ fn web() -> Outcome {
             .arg(pages.join(mode)))?;
     }
     run(&mut cargo("build -p gallery-web --features ssr"))?;
-    let server = format!(
-        "src/target/debug/gallery-web{}",
-        std::env::consts::EXE_SUFFIX
-    );
 
     // Bilgisayarda olmayan tarayıcılar indirilir; başka projelerin indirdikleri silinmez.
     // Browsers missing from the computer are downloaded; those of other projects are not deleted.
@@ -206,12 +202,30 @@ fn web() -> Outcome {
         .arg(&playwright)
         .args(["install", "--no-shell"])
         .args(missing.split_whitespace()))?;
-    run(command(&node)
-        .env("PAGES", &pages)
-        .env("SERVER", root().join(server))
-        .env("NODE_PATH", &modules)
+    run(served(&mut command(&node), &modules)
         .arg(&playwright)
         .args(["test", "--config", "tools/browser/playwright.config.js"]))
+}
+
+/// Playwright'ın kurulu olduğu klasör.
+/// The folder in which Playwright is installed.
+pub fn modules() -> Result<PathBuf, String> {
+    let npm = tool("npm")?;
+    let modules = PathBuf::from(read(command(npm).args(["root", "--global"]))?.trim());
+    if modules.join("playwright/cli.js").is_file() {
+        return Ok(modules);
+    }
+    Err("Eksik: Playwright; şu komutla kurulur: npm install --global playwright".to_owned())
+}
+
+/// Derlenmiş sayfaların ve onları sunan programın yerini komuta verir.
+/// Gives the command the place of the built pages and of the program that serves them.
+pub fn served<'a>(command: &'a mut Command, modules: &Path) -> &'a mut Command {
+    let server = format!("src/target/debug/gallery-web{}", env::consts::EXE_SUFFIX);
+    command
+        .env("PAGES", root().join(PAGES))
+        .env("SERVER", root().join(server))
+        .env("NODE_PATH", modules)
 }
 
 /// Kitaptaki her Kotlin örneğini ayrı dosyaya yazar.
