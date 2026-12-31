@@ -132,6 +132,11 @@ pub struct Theme {
     /// Does the accent color come from the one the user chose in the operating system? On the
     /// desktop it is given with [`Theme::with_accent`]; on the web the browser tells it.
     pub follows_accent: bool,
+    /// [`Theme::with_accent`] ile verilen sistem rengi. Rengi izlemeyen tema da onu hatırlar; tema
+    /// menüsü, izleyen temaları o seçiliyken de doğru renkle gösterir.
+    /// The system color given with [`Theme::with_accent`]. A theme that does not follow it remembers
+    /// it too, so the theme menu shows the ones that do in the right color while it is chosen.
+    pub accent: Option<Color>,
     /// Yazı tipi ailesinin adı; yoksa sistemin yazı tipi kullanılır.
     /// The name of the font family; if there is none, the system font is used.
     pub font: Option<&'static str>,
@@ -269,10 +274,12 @@ impl Theme {
     }
 
     /// Ana rengi kullanıcının sistemde seçtiği vurgu renginden alır. Renk olduğu gibi okunmuyorsa
-    /// açık görünümde koyulaştırılır, koyu görünümde açılır. Vurgu rengini izlemeyen tema değişmez.
+    /// açık görünümde koyulaştırılır, koyu görünümde açılır. Vurgu rengini izlemeyen temanın
+    /// renkleri değişmez, verileni yalnız hatırlar.
     /// Takes the accent color from the one the user chose in the system. If the color cannot be
-    /// read as it is, it is made darker in the light look and lighter in the dark one. A theme that
-    /// does not follow the system does not change.
+    /// read as it is, it is made darker in the light look and lighter in the dark one. The
+    /// colors of a theme that does not follow the system do not change, it only remembers the one
+    /// given.
     ///
     /// ```
     /// use turevia_theme::{Color, Theme};
@@ -282,9 +289,13 @@ impl Theme {
     /// ```
     #[must_use]
     pub fn with_accent(mut self, accent: Option<Color>) -> Self {
-        let Some(accent) = accent.filter(|_| self.follows_accent) else {
+        let Some(accent) = accent else {
             return self;
         };
+        self.accent = Some(accent);
+        if !self.follows_accent {
+            return self;
+        }
         for (dark, end) in [(false, Color::BLACK), (true, Color::WHITE)] {
             let colors = if dark {
                 &mut self.dark
@@ -591,7 +602,11 @@ mod tests {
         ] {
             let accent = Some(Color::hex(accent));
             assert_eq!(Theme::PLAIN.with_accent(accent).check(), Ok(()));
-            assert_eq!(Theme::SPRING.with_accent(accent), Theme::SPRING);
+            let spring = Theme {
+                accent,
+                ..Theme::SPRING
+            };
+            assert_eq!(Theme::SPRING.with_accent(accent), spring);
         }
         assert_eq!(Theme::PLAIN.with_accent(None), Theme::PLAIN);
     }

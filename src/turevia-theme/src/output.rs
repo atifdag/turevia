@@ -122,13 +122,40 @@ pub fn css(themes: &[Theme]) -> String {
             let root = if index == 0 { ":root," } else { "" };
             let _ = writeln!(
                 out,
-                "@supports (color:oklch(from AccentColor l c h)){{{root}[data-theme=\"{}\"]{{--tv-accent:light-dark(oklch(from AccentColor .48 min(c,.17) h),oklch(from AccentColor .82 min(c,.13) h));--tv-selected:color-mix(in srgb,var(--tv-surface),var(--tv-accent) {}%)}}}}",
+                "@supports (color:oklch(from AccentColor l c h)){{{root}[data-theme=\"{}\"]{{--tv-accent:{SYSTEM_ACCENT};--tv-selected:color-mix(in srgb,var(--tv-surface),var(--tv-accent) {}%)}}}}",
                 theme.id,
                 (SELECTED_COVER * 100.0).round(),
             );
         }
     }
     out
+}
+
+/// Tarayıcının bildirdiği vurgu rengi; açık görünümde koyulaştırılır, koyu görünümde açılır.
+/// The accent color the browser tells; it is made darker in the light look, lighter in the dark one.
+const SYSTEM_ACCENT: &str =
+    "light-dark(oklch(from AccentColor .48 min(c,.17) h),oklch(from AccentColor .82 min(c,.13) h))";
+
+/// Tema menüsündeki renk dairesinin stili: temanın ana rengi. Sistemin vurgu rengini izleyen temada
+/// tarayıcının bildirdiği renktir; onu tanımayan tarayıcı temanın kendi rengini gösterir.
+/// The style of the color disc in the theme menu: the accent color of the theme. In a theme that
+/// follows the accent color of the system it is the one the browser tells; a browser that does not
+/// know it shows the theme's own.
+///
+/// ```
+/// use turevia_theme::{Theme, output::swatch};
+///
+/// assert!(swatch(&Theme::PLAIN).contains("AccentColor"));
+/// assert!(!swatch(&Theme::SPRING).contains("AccentColor"));
+/// ```
+#[must_use]
+pub fn swatch(theme: &Theme) -> String {
+    let (light, dark) = (theme.light.accent, theme.dark.accent);
+    let mut style = format!("background:light-dark({light},{dark})");
+    if theme.follows_accent {
+        let _ = write!(style, ";background:{SYSTEM_ACCENT}");
+    }
+    style
 }
 
 /// Temanın sayfa zeminini kaplayan fotoğraf. `address` fotoğrafın sunulduğu adrestir; metin,

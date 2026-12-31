@@ -50,6 +50,7 @@ impl Theme {
     pub const PLAIN: Self = Self {
         id: "plain",
         follows_accent: true,
+        accent: None,
         font: None,
         motifs: &[],
         scene: None,
@@ -95,6 +96,7 @@ impl Theme {
     pub const TUREVIA: Self = Self {
         id: "turevia",
         follows_accent: false,
+        accent: None,
         font: Some("Turevia Sans"),
         motifs: &[],
         scene: Some(include_str!("../scenes/turevia.svg")),
@@ -153,6 +155,7 @@ impl Theme {
     pub const SPRING: Self = Self {
         id: "spring",
         follows_accent: false,
+        accent: None,
         font: Some("Turevia Sans"),
         motifs: &SPRING,
         scene: Some(include_str!("../scenes/spring.svg")),
@@ -211,6 +214,7 @@ impl Theme {
     pub const SUMMER: Self = Self {
         id: "summer",
         follows_accent: false,
+        accent: None,
         font: Some("Turevia Serif"),
         motifs: &SUMMER,
         scene: Some(include_str!("../scenes/summer.svg")),
@@ -269,6 +273,7 @@ impl Theme {
     pub const AUTUMN: Self = Self {
         id: "autumn",
         follows_accent: false,
+        accent: None,
         font: Some("Turevia Serif"),
         motifs: &AUTUMN,
         scene: Some(include_str!("../scenes/autumn.svg")),
@@ -327,6 +332,7 @@ impl Theme {
     pub const WINTER: Self = Self {
         id: "winter",
         follows_accent: false,
+        accent: None,
         font: Some("Turevia Sans"),
         motifs: &WINTER,
         scene: Some(include_str!("../scenes/winter.svg")),

@@ -6,7 +6,7 @@
 
 Altı tema hazır gelir: Sade (`plain`), Turevia (`turevia`), Bahar (`spring`), Yaz (`summer`), Güz (`autumn`) ve Kış (`winter`). Her birinin açık ve koyu hâli vardır.
 
-Sade, listede ilk sıradadır ve seçim yapılmamışsa kullanılır. İşletim sisteminin yazı tipiyle ve kullanıcının sistemde seçtiği vurgu rengiyle görünür; boyalı çubuğu, manzarası ve deseni yoktur. Vurgu rengini web'de tarayıcı verir. Masaüstünde `desktop::settings` işlevinin verdiği `accent` değerini `Theme::with_accent` içine yazın; okunmayan renk kendiliğinden koyulaştırılır veya açılır.
+Sade, listede ilk sıradadır ve seçim yapılmamışsa kullanılır. İşletim sisteminin yazı tipiyle ve kullanıcının sistemde seçtiği vurgu rengiyle görünür; boyalı çubuğu, manzarası ve deseni yoktur. Vurgu rengini web'de tarayıcı verir. Masaüstünde `desktop::settings` işlevinin verdiği `accent` değerini `Theme::with_accent` içine yazın; okunmayan renk kendiliğinden koyulaştırılır veya açılır. Bunu seçili tema hangisi olursa olsun yapın; tema menüsü Sade'nin renk noktasını da bu renkle gösterir.
 
 Hazır temalar yalnız varsayılandır: renkleri ve yazı tipini uygulamanız değiştirebilir. Kendi temanızı hazır bir temadan başlayarak yazın. `check`, zemininde okunmayan renkleri söyler; hata dönerse temayı kullanmayın.
 

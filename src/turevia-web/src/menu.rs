@@ -215,8 +215,7 @@ fn MenuList(
         let checked = item.checked.map(|on| if on { "true" } else { "false" });
         let front = match (item.swatch, item.icon) {
             (Some(theme), _) => {
-                let (light, dark) = (theme.light.accent, theme.dark.accent);
-                let color = format!("background: light-dark({light}, {dark})");
+                let color = turevia_theme::output::swatch(&theme);
                 view! { <span class="tv-swatch" style=color></span> }.into_any()
             }
             (None, Some(icon)) => view! { <IconView icon /> }.into_any(),

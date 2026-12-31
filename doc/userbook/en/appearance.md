@@ -6,7 +6,7 @@ The `theme` feature gives you themes, sizes and icons; the `fonts` feature gives
 
 Six themes are ready to use: Plain (`plain`), Turevia (`turevia`), Spring (`spring`), Summer (`summer`), Autumn (`autumn`) and Winter (`winter`). Each has a light and a dark look.
 
-Plain is the first in the list and is used when no choice was made. It is shown in the typeface of the operating system and in the accent colour the user chose there; it has no painted bar, no scene and no pattern. On the web the browser gives the accent colour. On the desktop write the `accent` value given by `desktop::settings` into `Theme::with_accent`; a colour that cannot be read is made darker or lighter by itself.
+Plain is the first in the list and is used when no choice was made. It is shown in the typeface of the operating system and in the accent colour the user chose there; it has no painted bar, no scene and no pattern. On the web the browser gives the accent colour. On the desktop write the `accent` value given by `desktop::settings` into `Theme::with_accent`; a colour that cannot be read is made darker or lighter by itself. Do this whichever theme is chosen; the theme menu shows the dot of Plain in this colour too.
 
 The ready themes are only defaults: your application can change their colours and typeface. Start your own theme from a ready one. `check` names the colours that cannot be read on their background; do not use the theme if it returns an error.
 

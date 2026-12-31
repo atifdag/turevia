@@ -67,6 +67,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Windows'ta ekran okuyucu hesap tablosunda açık veya kapalı olan hücrenin durumunu, menüde açık sayfayı ve alanın hatalı olduğunu öğrenemiyordu. Metin kutusundaki yazı da artık harf harf gezilir, imlecin yeri ve seçili harfler okunur.
 - Windows'ta ekran okuyucunun kendi komutuyla menü, seçim kutusu ve bölüm açılıp kapanmıyordu.
 - Android'de ve iPhone'da üst çubuktaki düğmeler sayfadaki kartların kenarına hizalandı.
+- Web'de ve masaüstünde tema menüsündeki Sade noktası, sistemde başka vurgu rengi seçilse de mavi kalıyordu. Artık sistemin rengini gösterir. Yeni `Theme::accent` alanı verilen rengi hatırlar.
 - Üst çubuğu boyasız temalarda düğmelerin arkasındaki gri zemin ve çizgisi web, Android ve iPhone'da masaüstündeki gibi açıldı. Payı `Theme::bar_tint` verir.
 - Web'de giriş, kayıt ve parola yenileme ekranlarında hata yazısının alttaki kutunun altında kalması düzeltildi. Alanların altındaki açıklama ve hata yazıları alana yaklaştırıldı.
 - Web'de ve masaüstünde giriş düğmeleri metin kutularıyla aynı yüksekliğe getirildi. Masaüstünde düğmelerin yazı ve simgeleri dikeyde ortalandı.

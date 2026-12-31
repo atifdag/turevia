@@ -44,9 +44,11 @@ impl Ui {
     }
 
     /// Görünüm ile temanın birlikte seçildiği menü: üstte sistemin seçimi, açık ve koyu, çizginin
-    /// altında renk noktalarıyla temalar. `themes` boşsa yalnız görünüm bulunur.
+    /// altında renk noktalarıyla temalar. Seçili temaya sistemin vurgu rengi verildiyse listedekiler
+    /// de onu alır. `themes` boşsa yalnız görünüm bulunur.
     /// A menu for choosing the look and the theme together: the system's choice, light and dark at
-    /// the top, the themes with their color dots below the line. If `themes` is empty there is only
+    /// the top, the themes with their color dots below the line. If the accent color of the system was
+    /// given to the chosen theme, those in the list take it too. If `themes` is empty there is only
     /// the look.
     pub fn look_menu<Message: Clone>(
         &self,
@@ -63,6 +65,7 @@ impl Ui {
         });
         let mut items: Vec<_> = looks.collect();
         for (at, (one, name)) in themes.into_iter().enumerate() {
+            let one = one.with_accent(self.theme.accent);
             let item = MenuItem::new(name).swatch(self, &one);
             let item = item.checked(one.id == self.theme.id);
             let item = item.on_press(on_theme(one));
@@ -79,5 +82,40 @@ const fn look_icon(look: Look) -> Icon {
         Look::System => Icon::Computer,
         Look::Light => Icon::Sun,
         Look::Dark => Icon::Moon,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::RefCell;
+
+    use super::*;
+    use turevia_theme::Color;
+
+    /// Neyi: Sade'nin menüde sistemin vurgu rengini taşıması. Niçin: noktası başka renkte duran tema,
+    /// seçilince görünecek rengi yanlış gösterir. Nasıl: sarı vurgu rengi verilir; önce Sade, sonra
+    /// Bahar seçiliyken menünün Sade için kullandığı tema okunur.
+    /// What: Plain carries the accent color of the system in the menu. Why: a theme whose dot has
+    /// another color tells the wrong one for when it is chosen. How: a yellow accent color is given;
+    /// the theme the menu uses for Plain is read while Plain and then Spring is chosen.
+    #[test]
+    fn the_menu_shows_plain_in_the_accent_of_the_system() {
+        let accent = Some(Color::hex("#FFC600"));
+        let wanted = Theme::PLAIN.with_accent(accent);
+        assert_ne!(wanted.light.accent, Theme::PLAIN.light.accent);
+        for chosen in [Theme::PLAIN, Theme::SPRING] {
+            let ui = Ui::new(chosen.with_accent(accent), false);
+            let seen = RefCell::new(Vec::new());
+            let themes = [Theme::PLAIN, Theme::SPRING].map(|one| (one, one.id.to_owned()));
+            let _ = ui.look_menu(
+                Look::Light,
+                |_| (),
+                themes,
+                |one| seen.borrow_mut().push(one),
+            );
+            let seen = seen.into_inner();
+            assert_eq!(seen[0], wanted, "{}", chosen.id);
+            assert_eq!(seen[1].light, Theme::SPRING.light);
+        }
     }
 }
