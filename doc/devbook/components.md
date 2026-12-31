@@ -136,7 +136,7 @@ Azaltılmış harekette dönen simge ve hareketli çizgi durur, yazısı kalır.
 | Kişi resmi | Resim yoksa adın baş harflerini yazar. |
 | Ayarlar | Her satırda ayarın adı ve açıklaması başta, seçimi sondadır. Seçim hemen uygulanır, “Kaydet” düğmesi yoktur. |
 | Hakkında | Logoyu, adı, sürümü ve kullanılanların lisanslarını gösterir. |
-| Giriş | Eksik alanı gönderince söyler ve odağı oraya taşır. Giriş olmazsa nedeni formun üstünde yazar; e-postanın kayıtlı olup olmadığı belli edilmez. İş sürerken ikinci kez gönderilmez. |
+| Giriş | Eksik alanı gönderince söyler ve odağı oraya taşır. Giriş olmazsa nedeni formun üstünde yazar; e-postanın kayıtlı olup olmadığı belli edilmez. İş sürerken ikinci kez gönderilmez. Masaüstünde giriş düğmeleri metin kutularıyla aynı yüksekliktedir ve alanların arasında hata yazısına yer bırakılır. |
 | Açılış ekranı | Logo, ad ve ilerleme görünür. Uygulama hazırlanamazsa nedeni ve “Yeniden dene” düğmesi çıkar. |
 
 ### Hazır ekranlar
@@ -177,6 +177,7 @@ Türleri ana (`primary`), ikinci (`secondary`), sessiz (`quiet`) ve silme (`dang
 - Bekleyen düğme basılmaz ama odağı kaybetmez, dönen simge gösterir ve beklediğini ekran okuyucuya bildirir. Hareket azaltılmışsa simge dönmez.
 - Formu gönderen düğme beklerken form yeniden gönderilmez.
 - Yalnız simge taşıyan düğmenin adı ekran okuyucuda okunur ve ipucunda görünür.
+- Masaüstünde düğmenin yazısı ile simgesi dikeyde ortalanır.
 
 ### Yan yana seçim düğmesi
 

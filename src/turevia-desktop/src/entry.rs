@@ -355,14 +355,16 @@ impl<'a, Message: Clone + 'a> From<SignInForm<'a, Message>> for Element<'a, Mess
             row.push(forgot.on_press(message).into());
         }
         parts.push(ui.row(row).apart().into());
-        parts.push(view.submit_button(words.sign_in).wide().into());
+        let submit = view.submit_button(words.sign_in).wide().height(size::FIELD);
+        parts.push(submit.into());
         if !own.others.is_empty() {
             let line = || ui.filling(ui.separator());
             parts.push(
                 ui.row(vec![line(), ui.muted(words.or).into(), line()])
                     .into(),
             );
-            let others = own.others.into_iter().map(|button| button.wide().into());
+            let others = own.others.into_iter();
+            let others = others.map(|button| button.wide().height(size::FIELD).into());
             parts.push(ui.column(others.collect()).into());
         }
         let card = container(ui.column(parts).spacing(gap)).padding(iced::Padding {

@@ -34,6 +34,7 @@ pub struct Button<'a, Message> {
     corners: iced::border::Radius,
     lit: bool,
     wide: bool,
+    height: Length,
     face: Option<Element<'a, Message>>,
 }
 
@@ -60,6 +61,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             corners: size::CONTROL_RADIUS.into(),
             lit: false,
             wide: false,
+            height: Length::Shrink,
             face: None,
         }
     }
@@ -148,6 +150,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             corners: self.corners,
             lit: self.lit,
             wide: self.wide,
+            height: self.height,
             face: self.face.map(|face| face.map(change)),
         }
     }
@@ -233,6 +236,13 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
+    /// Düğmenin yüksekliği.
+    /// The height of the button.
+    pub(crate) fn height(mut self, height: f32) -> Self {
+        self.height = Length::Fixed(height);
+        self
+    }
+
     /// Yanlarında az boşluk olan, ince yazılı düğme.
     /// A button with little space at its sides and thin text.
     pub(crate) fn tight(mut self) -> Self {
@@ -270,11 +280,11 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
             items.push(ui.painted_icon(icon, color));
         }
         if !own.only_icon {
-            let label = text(own.label.clone()).size(size::TEXT).font(if own.tight {
-                ui.font()
-            } else {
-                ui.strong()
-            });
+            let label = text(own.label.clone())
+                .size(size::TEXT)
+                .line_height(iced::Pixels(size::ICON))
+                .align_y(iced::alignment::Vertical::Center)
+                .font(if own.tight { ui.font() } else { ui.strong() });
             items.push(label.color(color).into());
         }
         items.extend(own.tail.map(|icon| ui.painted_icon(icon, color)));
@@ -283,9 +293,8 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
             (_, true) => size::GAP,
             _ => size::GAP * 2.0,
         };
-        let content = container(ui.row(items))
-            .center_y(Length::Shrink)
-            .padding([(size::BUTTON - size::ICON) / 2.0 - 1.0, side]);
+        let content =
+            container(ui.row(items)).padding([(size::BUTTON - size::ICON) / 2.0 - 1.0, side]);
         let content = if let Some(face) = own.face {
             container(face)
         } else if own.only_icon {
@@ -301,7 +310,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
         };
 
         let press = own.on_press.clone().filter(|_| !own.busy);
-        let drawn = button(content)
+        let drawn = button(content.center_y(own.height))
             .padding(0)
             .width(width)
             .on_press_maybe(press.clone())

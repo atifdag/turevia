@@ -11,9 +11,10 @@ use turevia_desktop::{
     AppFrame, Button, Collapse, ContextMenu, Dialog, MenuButton, MenuItem, PanelView, Role, SignIn,
     SignInForm, SplitButton, Tabs, Ui, WindowWork,
 };
+use turevia_form::{Form, Submit};
 use turevia_locale::Locale;
 use turevia_shell::{Command, NavItem, NavWidth, Panel};
-use turevia_theme::Icon;
+use turevia_theme::{Icon, size};
 
 #[derive(Debug, Clone, PartialEq)]
 enum Told {
@@ -480,32 +481,6 @@ fn the_switcher_works_and_shrinks_to_its_icon() {
     assert_eq!(app.key(Named::Enter), [Told::Did("kuzey")]);
 }
 
-/// Neyi: giriş kartında alanın altındaki hata yazısının yeri. Niçin: alanlar arasındaki boşluk hata
-/// satırından dar kalırsa yazı alttaki kutunun altında kalır ve okunmaz. Nasıl: boş form gönderilir,
-/// e-posta hatasının alt kenarı parola kutusunun üst kenarıyla karşılaştırılır.
-/// What: the place of the error text under a field in the sign-in card. Why: if the space between
-/// the fields is narrower than the error line, the text ends up under the box below and cannot be
-/// read. How: an empty form is submitted and the bottom edge of the email error is compared with
-/// the top edge of the password box.
-#[test]
-fn an_error_in_the_sign_in_card_does_not_touch_the_next_field() {
-    fn card(ui: &Ui, _: &Shown) -> Element<'static, Told> {
-        let form = Box::leak(Box::new(SignIn::form(ui.locale)));
-        form.submit();
-        SignInForm::new(ui, form, |_| Told::Did("form")).into()
-    }
-    let mut app = open(600.0, card);
-    let tree = app.read();
-    let edges = |role| {
-        let mut nodes = tree.nodes.iter().map(|(_, node)| node);
-        let place = nodes
-            .find(|node| node.role() == role)
-            .and_then(|node| node.bounds());
-        place.unwrap_or_else(|| panic!("{role:?} bulunamadı"))
-    };
-    assert!(edges(Role::Status).y1 <= edges(Role::PasswordInput).y0);
-}
-
 /// Neyi: giriş bilgisinin hata ayıklama çıktısı. Niçin: parola günlüğe yazılırsa sızar. Nasıl:
 /// çıktıda parola aranır.
 /// What: the debug output of the sign-in data. Why: a password written to a log leaks. How: the
@@ -518,6 +493,58 @@ fn the_password_is_not_in_debug_output() {
         stay: true,
     };
     assert!(!format!("{own:?}").contains("gizli-parola"));
+}
+
+/// Zorunlu alanlar boş gönderilir. Hata yazıları sonraki öğeye değmemeli, giriş düğmeleri
+/// yazı kutuları kadar yüksek olmalı ve tek satırlık hatalar düğmelerin yerini değiştirmemeli.
+/// The required fields are submitted empty. Error text must clear the next item, the sign-in
+/// buttons must be as tall as the text boxes, and one-line errors must leave the buttons in place.
+#[test]
+fn sign_in_errors_fit_and_the_buttons_are_full_height() {
+    let form = SignIn::form(Locale::TURKISH);
+    let mut app = App::new(
+        (360.0, 600.0),
+        form,
+        |ui, form: &Form| {
+            let company = Button::new(ui, "Kurum hesabıyla gir").icon(Icon::User);
+            SignInForm::new(ui, form, |_| ())
+                .other(company.on_press(()))
+                .into()
+        },
+        |_, ()| {},
+    );
+    let buttons = |app: &mut App<Form, ()>| {
+        ["Giriş yap", "Kurum hesabıyla gir"].map(|name| {
+            app.node(Role::Button, name)
+                .and_then(|node| node.bounds())
+                .expect(name)
+        })
+    };
+    let before = buttons(&mut app);
+    assert!(matches!(app.shown.submit(), Submit::Wrong("email")));
+    let tree = app.read();
+    let area = |role: Role| {
+        tree.nodes
+            .iter()
+            .find(|(_, node)| node.role() == role)
+            .and_then(|(_, node)| node.bounds())
+            .expect("öğenin yeri")
+    };
+    let errors: Vec<_> = tree
+        .nodes
+        .iter()
+        .filter(|(_, node)| node.role() == Role::Status)
+        .map(|(_, node)| node.bounds().expect("hatanın yeri"))
+        .collect();
+    assert_eq!(errors.len(), 2);
+    assert!(errors[0].y1 + f64::from(size::GAP / 2.0) <= area(Role::PasswordInput).y0);
+    assert!(errors[1].y1 + f64::from(size::GAP / 2.0) <= area(Role::CheckBox).y0);
+    assert_eq!(before, buttons(&mut app));
+    assert!(
+        before
+            .iter()
+            .all(|button| button.height() == f64::from(size::FIELD))
+    );
 }
 
 /// Neyi: pencerenin boyutlanmasını. Niçin: Iced boyut değişince ekranı yeniden istemez, elindekini
