@@ -37,6 +37,28 @@ final class ShellTests: GalleryCase {
         XCTAssertTrue(app.staticTexts["Kopyala"].waitForExistence(timeout: 5))
     }
 
+    /// Neyi: çubuktaki düğmelerin sayfadaki kartlarla aynı yerde bitmesi. Niçin: düğmeler kartların
+    /// kenarından taşarsa ekran dağınık görünür. Nasıl: soldan sağa ve sağdan sola okunan dilde
+    /// çubuğun son düğmesinin bittiği yer, sayfadaki kartın bittiği yerle karşılaştırılır.
+    /// What: the buttons in the bar end where the cards of the page end. Why: the screen looks untidy
+    /// if the buttons go past the edge of the cards. How: in a language read from left to right and in
+    /// one read from right to left, where the last button of the bar ends is compared with where the
+    /// card on the page ends.
+    func testTheButtonsInTheBarEndWhereTheCardsDo() {
+        let ends = { (words: String) in
+            let card = NSPredicate(format: "label CONTAINS %@", words)
+            return (self.app.buttons["Ada Brook"].frame, self.app.descendants(matching: .any).matching(card).firstMatch.frame)
+        }
+        go("Çerçeve")
+        var (button, card) = ends("Sağ tıklayın veya basılı tutun")
+        XCTAssertEqual(button.maxX, card.maxX, accuracy: 1)
+
+        open("ar")
+        go("الإطار", in: "المكونات", menu: "القائمة")
+        (button, card) = ends("انقر بالزر الأيمن أو اضغط مطولًا")
+        XCTAssertEqual(button.minX, card.minX, accuracy: 1)
+    }
+
     /// Neyi: eksik alanla girilmemesi ve yanlış parolanın söylenmesi. Niçin: neyin yanlış olduğunu
     /// görmeyen kullanıcı aynı şeyi yeniden dener. Nasıl: form önce boş, sonra yanlış parolayla
     /// gönderilir.

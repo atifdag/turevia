@@ -760,12 +760,22 @@ fn the_title_bar_follows_the_regions_and_keeps_its_buttons() {
         let page = place(&mut app, Region::Workspace).expect("sayfa");
         let menu = sides(&mut app, "Merkez Şube").expect("menü");
         let tool = sides(&mut app, "Araç").expect("araç");
-        let (start, end) = if rtl {
-            (page[2] - menu[1], tool[0] - page[0])
+        let start = if rtl {
+            page[2] - menu[1]
         } else {
-            (menu[0] - page[0], page[2] - tool[1])
+            menu[0] - page[0]
         };
-        assert!(near(start, 25.0) && near(end, 25.0), "{start} {end}");
+        // macOS'te pencere düğmelerini sistem hep solda çizer: araçlar pencerenin sonuna, Arapçada
+        // sistemin düğmelerine dayanır.
+        // On macOS the system draws the window buttons, always on the left: the tools lean on the
+        // end of the window, and in Arabic on the buttons of the system.
+        let (end, wanted) = match (cfg!(target_os = "macos"), rtl) {
+            (true, true) => (tool[0], 76.0),
+            (true, false) => (1600.0 - tool[1], 17.0),
+            (false, true) => (tool[0] - page[0], 25.0),
+            (false, false) => (page[2] - tool[1], 25.0),
+        };
+        assert!(near(start, 25.0) && near(end, wanted), "{start} {end}");
         if !rtl && !cfg!(target_os = "macos") {
             let close = app.middle(Role::Button, "Kapat").x;
             let shrink = app.middle(Role::Button, "Ayrıntı panelini incelt").x;

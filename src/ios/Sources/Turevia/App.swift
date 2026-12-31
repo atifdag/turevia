@@ -5,6 +5,10 @@ import UIKit
 /// The narrowest screen on which the menu always stands at the start.
 let wideScreen: CGFloat = 840
 
+/// Sayfanın kenarlarındaki boşluk. Çubuktaki düğmeler de sayfadaki kartlarla aynı yerde biter.
+/// The space at the edges of the page. The buttons in the bar end where the cards of the page do.
+private let pageEdge = TureviaSize.gap * 2
+
 /// Uygulamanın çerçevesi: üst çubuk, gezinme ve sayfa.
 /// The frame of the app: the top bar, the navigation and the page.
 ///
@@ -167,8 +171,7 @@ public struct TureviaApp<Page: View, Logo: View, Tools: View>: View {
 
     @ViewBuilder
     private func shown(_ id: String) -> some View {
-        let edge = TureviaSize.gap * 2
-        let content = VStack(alignment: .leading, spacing: edge) { page(id) }.padding(edge)
+        let content = VStack(alignment: .leading, spacing: TureviaSize.gap * 2) { page(id) }.padding(pageEdge)
         if fixed.contains(id) {
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
@@ -231,7 +234,8 @@ struct BarFrame<Logo: View, Tools: View, Lead: View, Content: View>: View {
                 brand.frame(maxWidth: .infinity, alignment: .leading)
                 if Tools.self != EmptyView.self { group }
             }
-            .padding(.horizontal, TureviaSize.gap)
+            .padding(.leading, TureviaSize.gap)
+            .padding(.trailing, pageEdge)
             .frame(height: height)
             .background(ground, ignoresSafeAreaEdges: [.top, .horizontal])
             .environment(\.ink, ink)

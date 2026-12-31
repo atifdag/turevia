@@ -439,12 +439,12 @@ struct Files: View {
     var body: some View {
         TureviaCard {
             TureviaPath(tree)
-            TureviaTreeView(texts.items, tree: tree) { folder in
+            TureviaTreeView(texts.items, tree: tree, onLoad: { folder in
                 Task {
                     let files = await load(folder)
                     tree.change { fillFolder(tree: $0, id: folder, files: files) }
                 }
-            }
+            })
         }
     }
 }
@@ -532,9 +532,9 @@ struct Report: View {
     let texts: ShopTexts
 
     var body: some View {
-        TureviaTableView(texts.basket, table: table) {
+        TureviaTableView(texts.basket, table: table, tools: {
             TureviaExport { table.core.report(title: texts.basket) }
-        }
+        })
     }
 }
 ```
