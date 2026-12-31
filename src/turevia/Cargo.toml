@@ -1,6 +1,6 @@
 [package]
 name = "turevia"
-description = "Web, masaüstü ve telefon uygulamaları için arayüz kütüphanesi"
+description = "Web, masaüstü ve telefon uygulamaları için arayüz kütüphanesi // A user interface library for web, desktop and phone apps"
 keywords = ["ui", "components", "form", "validation", "localization"]
 categories = ["gui", "localization"]
 readme = "../../README.md"

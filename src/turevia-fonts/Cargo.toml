@@ -1,6 +1,6 @@
 [package]
 name = "turevia-fonts"
-description = "Turevia temalarının yazı tipleri, Latin ve Arapça harfleriyle"
+description = "Turevia temalarının yazı tipleri, Latin ve Arapça harfleriyle // The fonts of the Turevia themes, with Latin and Arabic letters"
 keywords = ["font", "arabic", "turkish", "ui"]
 categories = ["gui", "internationalization"]
 readme = "../../README.md"

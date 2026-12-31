@@ -1,6 +1,6 @@
 [package]
 name = "turevia-export"
-description = "Tablodaki kayıtları gerçek değerleriyle Excel dosyasına yazar, yazdırılacak raporu hazırlar"
+description = "Tablodaki kayıtları gerçek değerleriyle Excel dosyasına yazar, yazdırılacak raporu hazırlar // Writes table records to Excel with their real values and prepares printable reports"
 keywords = ["export", "xlsx", "excel", "report"]
 categories = ["encoding"]
 readme = "../../README.md"

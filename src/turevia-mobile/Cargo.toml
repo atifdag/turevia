@@ -1,6 +1,6 @@
 [package]
 name = "turevia-mobile"
-description = "Turevia kurallarını Kotlin'e ve Swift'e açan köprü"
+description = "Turevia kurallarını Kotlin'e ve Swift'e açan köprü // A bridge that opens the Turevia rules to Kotlin and Swift"
 publish = false
 version.workspace = true
 edition.workspace = true

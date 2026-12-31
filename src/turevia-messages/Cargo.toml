@@ -1,6 +1,6 @@
 [package]
 name = "turevia-messages"
-description = "Turevia doğrulama hataları için Türkçe, İngilizce ve Arapça hazır cümleler"
+description = "Turevia doğrulama hataları için Türkçe, İngilizce ve Arapça hazır cümleler // Ready Turkish, English and Arabic messages for Turevia validation errors"
 keywords = ["validation", "form", "messages", "turkish", "arabic"]
 categories = ["localization", "internationalization"]
 readme = "../../README.md"

@@ -1,6 +1,6 @@
 [package]
 name = "turevia-screens"
-description = "Takvim, iş panosu, akış, yazışma, e-posta ve notların ekran bilmeyen davranışı"
+description = "Takvim, iş panosu, akış, yazışma, e-posta ve notların ekran bilmeyen davranışı // Calendar, task board, feed, chat, email and notes, independent of any screen"
 keywords = ["calendar", "kanban", "chat", "mail", "ui"]
 categories = ["gui"]
 readme = "../../README.md"

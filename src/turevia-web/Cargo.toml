@@ -1,6 +1,6 @@
 [package]
 name = "turevia-web"
-description = "Leptos ile yazılan Turevia ekran parçaları"
+description = "Leptos ile yazılan Turevia ekran parçaları // Turevia user interface components built with Leptos"
 keywords = ["leptos", "ui", "components", "accessibility", "rtl"]
 categories = ["gui", "web-programming", "accessibility"]
 readme = "../../README.md"

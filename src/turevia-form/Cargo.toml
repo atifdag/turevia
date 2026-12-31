@@ -1,6 +1,6 @@
 [package]
 name = "turevia-form"
-description = "Form alanlarının değerini, hatasını ve gönderilmesini yöneten, ekran bilmeyen davranış"
+description = "Form alanlarının değerini, hatasını ve gönderilmesini yöneten, ekran bilmeyen davranış // Values, errors and submission of form fields, independent of any screen"
 keywords = ["form", "validation", "ui", "wizard"]
 categories = ["gui"]
 readme = "../../README.md"

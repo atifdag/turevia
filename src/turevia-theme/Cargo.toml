@@ -1,6 +1,6 @@
 [package]
 name = "turevia-theme"
-description = "Turevia arayüzünün temaları, renkleri, ölçüleri ve simgeleri"
+description = "Turevia arayüzünün temaları, renkleri, ölçüleri ve simgeleri // Themes, colors, sizes and icons of the Turevia user interface"
 keywords = ["ui", "theme", "colors", "icons", "design"]
 categories = ["gui", "accessibility"]
 readme = "../../README.md"

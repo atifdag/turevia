@@ -1,6 +1,6 @@
 [package]
 name = "turevia-desktop"
-description = "Iced ile yazılan Turevia ekran parçaları"
+description = "Iced ile yazılan Turevia ekran parçaları // Turevia user interface components built with Iced"
 keywords = ["iced", "ui", "components", "accessibility", "rtl"]
 categories = ["gui", "accessibility"]
 readme = "../../README.md"

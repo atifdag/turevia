@@ -1,6 +1,6 @@
 [package]
 name = "turevia-locale"
-description = "Dillerin yönü, sayı ve tarih yazımı, her dilde çalışan arama"
+description = "Dillerin yönü, sayı ve tarih yazımı, her dilde çalışan arama // Text direction, number and date formats, and search that works in every language"
 keywords = ["locale", "number", "date", "turkish", "arabic"]
 categories = ["localization", "internationalization", "value-formatting"]
 readme = "../../README.md"

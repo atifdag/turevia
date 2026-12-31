@@ -1,6 +1,6 @@
 [package]
 name = "turevia-shell"
-description = "Gezinme, menü, komut paleti, kısayol, panel ve bildirim sırasını yöneten, ekran bilmeyen davranış"
+description = "Gezinme, menü, komut paleti, kısayol, panel ve bildirim sırasını yöneten, ekran bilmeyen davranış // Navigation, menus, command palette, shortcuts, panels and notification queue, independent of any screen"
 keywords = ["navigation", "menu", "shortcuts", "ui", "layout"]
 categories = ["gui"]
 readme = "../../README.md"
