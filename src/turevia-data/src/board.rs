@@ -197,6 +197,19 @@ pub enum TileStep {
 
 /// Kutuları taşınan, boyu değişen, kapanan ve gizlenen on iki sütunlu pano.
 /// A board of twelve columns whose boxes are moved, resized, folded and hidden.
+///
+/// Bir kutu başka kutunun üstüne gelirse alttaki aşağı kayar; kutular hiçbir zaman üst üste
+/// binmez.\
+/// If a box comes on top of another one, the one below slides down; boxes never overlap.
+///
+/// ```
+/// use turevia_data::{Board, Tile};
+///
+/// let mut board = Board::new([Tile::new("sales", 0, 0, 6, 2), Tile::new("orders", 6, 0, 6, 2)]);
+/// board.move_to("orders", 0, 0);
+/// assert_eq!(board.tile("orders").unwrap().place(), (0, 0));
+/// assert_eq!(board.tile("sales").unwrap().place(), (0, 2));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Board {
     tiles: Vec<Tile>,

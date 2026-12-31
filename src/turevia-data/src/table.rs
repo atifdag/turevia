@@ -43,6 +43,30 @@ pub struct Query {
 /// ayarları. Kayıtlar uygulamadadır.
 /// The user's choices in a table: search, filters, sorting, page, chosen rows and column settings.
 /// The records belong to the app.
+///
+/// Sayfa çevirme, satır seçme ve sütun gizleme de burada tutulur. [`layout`](Self::layout) sütun
+/// ayarlarını kısa bir yazıya çevirir; uygulama onu saklar ve sonraki açılışta
+/// [`set_layout`](Self::set_layout) ile geri verir.\
+/// Turning pages, choosing rows and hiding columns are kept here too. [`layout`](Self::layout)
+/// turns the column settings into a short text; the app stores it and gives it back with
+/// [`set_layout`](Self::set_layout) at the next start.
+///
+/// Kayıtlar sunucudaysa hepsini indirmek gerekmez: [`query`](Self::query) sunucuya ne
+/// sorulacağını söyler.\
+/// If the records are on a server there is no need to download them all: [`query`](Self::query)
+/// says what to ask the server.
+///
+/// ```
+/// use turevia_data::{Column, Table};
+///
+/// let mut table = Table::new([Column::text("name"), Column::number("orders", 0)]).with_sizes([10, 50]);
+/// table.search("ada");
+/// table.open_page(2);
+///
+/// let query = table.query();
+/// assert_eq!(query.search, "ada");
+/// assert_eq!((query.skip, query.size), (20, 10));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Table {
     /// Tanımlandıkları sırayla.

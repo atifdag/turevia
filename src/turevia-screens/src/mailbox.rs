@@ -98,6 +98,26 @@ pub enum MailShow {
 
 /// Kutunun açık klasörü, araması, süzgeci ve açık e-postası.
 /// The open folder, the search, the filter and the open email of the box.
+///
+/// ```
+/// use turevia_screens::{Folder, Mail, MailShow, Mailbox};
+///
+/// let mail = |id: &str, subject: &str, unread| Mail {
+///     id: id.into(),
+///     folder: Folder::Inbox,
+///     person: "Ada".into(),
+///     subject: subject.into(),
+///     text: String::new(),
+///     at: "2026-05-06T14:30".parse().unwrap(),
+///     unread,
+///     starred: false,
+///     files: Vec::new(),
+/// };
+/// let mails = [mail("1", "Offer", true), mail("2", "Invoice", false)];
+///
+/// let mailbox = Mailbox { query: "inv".into(), ..Mailbox::default() };
+/// assert_eq!(mailbox.found(&mails)[0].id, "2");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Mailbox {
     /// Açık klasör.

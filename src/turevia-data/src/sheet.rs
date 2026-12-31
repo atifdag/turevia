@@ -263,6 +263,31 @@ impl SheetChanges {
 
 /// Hücreleri yerinde düzenlenen, değişiklikleri topluca kaydedilen tablo.
 /// A table whose cells are edited in place and whose changes are saved together.
+///
+/// Okunamayan bir yazı silinmez; hücrede kalır, [`error`](Self::error) nedenini verir ve
+/// kullanıcı düzeltene kadar kaydedilmez. Her iş [`undo`](Self::undo) ile geri alınabilir.\
+/// Text that cannot be read is not deleted; it stays in the cell, [`error`](Self::error) gives the
+/// reason and it is not saved until the user corrects it. Every action can be taken back with
+/// [`undo`](Self::undo).
+///
+/// ```
+/// use turevia_data::{Cell, Row, Sheet, SheetColumn, SheetKind};
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Input, NumberRule};
+///
+/// let columns = [SheetColumn::new("price", SheetKind::Number(NumberRule::new(2)))];
+/// let mut sheet = Sheet::new(columns, [Row::new("1", [Cell::from(1_000)])]);
+/// let locale = Locale::TURKISH;
+///
+/// sheet.start(None, &locale);
+/// sheet.input(Input::at_end("12,50"), &locale);
+/// sheet.close(&locale);
+/// assert_eq!(*sheet.value((0, 0)), Cell::Number(1_250));
+/// assert_eq!(sheet.changes().count(), 1);
+///
+/// sheet.undo();
+/// assert_eq!(sheet.changes().count(), 0);
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Sheet {
     columns: Vec<SheetColumn>,

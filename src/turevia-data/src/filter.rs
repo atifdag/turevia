@@ -6,6 +6,14 @@ use crate::{Cell, ColumnKind};
 
 /// Bir sütunun filtresi. Değeri seçilmemiş filtre bütün kayıtları geçirir.
 /// The filter of a column. A filter without a chosen value lets every record through.
+///
+/// ```
+/// use turevia_data::{Cell, Filter};
+///
+/// let filter = Filter::Between(Some(10), Some(20));
+/// assert!(filter.passes(&Cell::from(20)));
+/// assert!(!filter.passes(&Cell::from(21)));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Filter {
     /// Verilen seçeneklerden biri; kısa adlarıyla.

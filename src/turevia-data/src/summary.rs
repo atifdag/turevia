@@ -1,5 +1,13 @@
 /// Bir değerin öncekine göre değişimi.
 /// The change of a value compared with the one before.
+///
+/// ```
+/// use turevia_data::Change;
+///
+/// let change = Change::between(200, 250, "last month").unwrap();
+/// assert_eq!(change.percent, 25);
+/// assert!(change.good);
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
     /// Yüzdesi; azalışta eksidir.

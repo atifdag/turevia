@@ -116,6 +116,20 @@ pub enum TreeKey {
 
 /// Ağacın açık dalları, odaktaki ve seçili satırı. Satırlar uygulamadadır.
 /// The open branches, the focused and the chosen row of the tree. The rows are in the app.
+///
+/// ```
+/// use turevia_data::{Tree, TreeItem, path};
+///
+/// let items = [TreeItem::branch("docs", "Documents", [TreeItem::leaf("offer", "Offer")])];
+/// let mut tree = Tree::default();
+/// assert_eq!(tree.rows(&items).len(), 1);
+///
+/// tree.toggle("docs", &items);
+/// assert_eq!(tree.rows(&items).len(), 2);
+///
+/// let steps = path(&items, "offer").unwrap();
+/// assert_eq!(steps[0].label, "Documents");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Tree {
     open: BTreeSet<String>,
