@@ -52,10 +52,12 @@ const SEARCH: f32 = 320.0;
 ///
 /// ```
 /// use turevia_desktop::{CodeEditor, Ui};
+/// use turevia_messages::Words;
 /// use turevia_screens::Language;
 ///
 /// fn view<'a>(ui: &Ui, query: &str) -> iced::Element<'a, String> {
-///     CodeEditor::new(ui, "Sorgu", Language::Sql, query, |query| query).into()
+///     let words = Words::of(&ui.locale);
+///     CodeEditor::new(ui, words.search, Language::Sql, query, |query| query).into()
 /// }
 /// ```
 pub struct CodeEditor<'a, Message> {

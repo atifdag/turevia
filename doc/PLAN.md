@@ -9,7 +9,3 @@ Sürüm altı grubun hepsi bitince yayımlanır.
 - [ ] crates.io yayını; proje sahibinin ayrı onayıyla ve hesabıyla yapılır
 
 Bir grup; sözleşmesi, parçaları, testleri, üç dilde kitabı, örnek uygulamadaki bölümü ve elle deneme listesi tamamsa biter.
-
-## Çeviriler
-
-- [ ] Kaynak koddaki açıklama örneklerinde ve geliştirme belgelerindeki örneklerde sabit etiketlerin seçili dilden alınması

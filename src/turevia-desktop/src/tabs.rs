@@ -31,20 +31,25 @@ const MARK: f32 = 3.0;
 ///
 /// ```
 /// use turevia_desktop::{Tabs, Ui};
+/// use turevia_messages::Words;
 ///
 /// #[derive(Clone, PartialEq)]
 /// enum Part {
-///     Orders,
+///     Messages,
 ///     Notes,
 /// }
 ///
 /// fn customer<'a>(ui: &Ui, open: &Part) -> iced::Element<'a, Part> {
+///     let words = Words::of(&ui.locale);
 ///     let content = match open {
-///         Part::Orders => ui.text("Siparişler"),
-///         Part::Notes => ui.text("Notlar"),
+///         Part::Messages => ui.text(words.no_messages),
+///         Part::Notes => ui.text(words.no_notes),
 ///     };
-///     let all = [(Part::Orders, "Siparişler".to_owned()), (Part::Notes, "Notlar".to_owned())];
-///     Tabs::new(ui, "Müşteri", all, open, |part| part, content).into()
+///     let all = [
+///         (Part::Messages, words.messages.to_owned()),
+///         (Part::Notes, words.notes.to_owned()),
+///     ];
+///     Tabs::new(ui, words.workspace, all, open, |part| part, content).into()
 /// }
 /// ```
 pub struct Tabs<'a, Message> {

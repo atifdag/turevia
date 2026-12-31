@@ -5,11 +5,13 @@
 //! use turevia_data::{Cell, ColumnKind};
 //! use turevia_export::Report;
 //! use turevia_locale::Locale;
+//! use turevia_messages::Words;
 //!
-//! let columns = [("Ürün", ColumnKind::Text), ("Adet", ColumnKind::Number(0))];
+//! let words = Words::of(&Locale::TURKISH);
+//! let columns = [(words.title, ColumnKind::Text), (words.messages, ColumnKind::Number(0))];
 //! let rows = [vec![Cell::from("Masa"), Cell::from(1_200)]];
-//! let report = Report::new("Stok", columns, rows);
-//! assert_eq!(report.file_name("xlsx"), "Stok.xlsx");
+//! let report = Report::new(words.folders, columns, rows);
+//! assert_eq!(report.file_name("xlsx"), "Klasörler.xlsx");
 //! assert!(report.xlsx(&Locale::TURKISH).starts_with(b"PK"));
 //! ```
 

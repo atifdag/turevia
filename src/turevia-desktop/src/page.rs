@@ -29,10 +29,12 @@ impl Ui {
     ///
     /// ```
     /// use turevia_desktop::{Button, Ui};
+    /// use turevia_messages::Words;
     ///
     /// fn head<'a>(ui: &Ui) -> iced::Element<'a, &'static str> {
-    ///     let add = Button::new(ui, "Ekle").on_press("ekle");
-    ///     ui.page_header("Müşteriler", Some("Bütün kayıtlar"), vec![add.into()])
+    ///     let words = Words::of(&ui.locale);
+    ///     let add = Button::new(ui, words.add).on_press("add");
+    ///     ui.page_header(words.todos, Some(words.one_per_line), vec![add.into()])
     /// }
     /// ```
     pub fn page_header<'a, Message: Clone + 'a>(
@@ -108,9 +110,11 @@ impl Ui {
 ///
 /// ```
 /// use turevia_desktop::{Collapse, Ui};
+/// use turevia_messages::Words;
 ///
 /// fn about<'a>(ui: &Ui) -> iced::Element<'a, ()> {
-///     Collapse::new(ui, "Ayrıntılar", ui.text("Kayıt dün değişti.")).into()
+///     let words = Words::of(&ui.locale);
+///     Collapse::new(ui, words.details, ui.text(words.no_records)).into()
 /// }
 /// ```
 pub struct Collapse<'a, Message> {

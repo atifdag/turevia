@@ -73,9 +73,10 @@ Kullanıcı sütunu gizler, sırasını ve genişliğini değiştirir. `layout` 
 ## Grafik
 
 ```rust
-let chart = Chart::new(ChartKind::Columns, ColumnKind::Money(Currency::LIRA), ["Ocak", "Şubat"])
-    .with("Geçen yıl", [18_400_000, 20_100_000])
-    .with("Bu yıl", [Some(21_500_000), None]);
+let texts = ShopTexts::of(&locale);
+let chart = Chart::new(ChartKind::Columns, ColumnKind::Money(Currency::LIRA), ["2025", "2026"])
+    .with(texts.izmir, [18_400_000, 20_100_000])
+    .with(texts.ankara, [Some(21_500_000), None]);
 ```
 
 `Chart` değerleri tutar ve çizilecek yerleri 0 ile 1 arasında verir; ekran bunları kendi ölçüsüne çevirir. Değer tablodaki gibi tam sayıdır ve sütun türüyle yazılır; `unit` arkasına birim ekler.

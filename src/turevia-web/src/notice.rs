@@ -17,9 +17,12 @@ use crate::{Button, IconButton, IconView, text};
 /// A notice that is seen for a short time.
 ///
 /// ```
+/// use turevia_locale::Locale;
+/// use turevia_messages::Words;
 /// use turevia_web::Notice;
 ///
-/// let deleted = Notice::success("Kayıt silindi").action("Geri al", || ());
+/// let words = Words::of(&Locale::TURKISH);
+/// let sent = Notice::success(words.sent).action(words.undo, || ());
 /// ```
 #[derive(Clone, Debug)]
 pub struct Notice {

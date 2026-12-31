@@ -18,11 +18,13 @@ use crate::{Button, IconButton, IconView, text};
 /// A row of a menu.
 ///
 /// ```
+/// use turevia_locale::Locale;
+/// use turevia_messages::Words;
 /// use turevia_shell::Shortcut;
 /// use turevia_theme::Icon;
 /// use turevia_web::MenuItem;
 ///
-/// let copy = MenuItem::new("Kopyala", || ())
+/// let copy = MenuItem::new(Words::of(&Locale::TURKISH).copy, || ())
 ///     .icon(Icon::Copy)
 ///     .shortcut(Shortcut::command("C"));
 /// ```

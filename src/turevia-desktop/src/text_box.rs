@@ -38,6 +38,7 @@ enum Typed {
 ///
 /// ```
 /// use turevia_desktop::{Naming, TextBox, Ui};
+/// use turevia_messages::Words;
 /// use turevia_theme::Theme;
 /// use turevia_validation::Input;
 ///
@@ -47,7 +48,7 @@ enum Typed {
 /// }
 ///
 /// fn name<'a>(ui: &Ui, value: Input) -> iced::Element<'a, Message> {
-///     TextBox::new(ui, &Naming::new("Ad"), value, Message::Name).into()
+///     TextBox::new(ui, &Naming::new(Words::of(&ui.locale).full_name), value, Message::Name).into()
 /// }
 /// ```
 pub struct TextBox<'a, Message> {

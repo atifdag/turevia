@@ -137,10 +137,12 @@ impl NoticeStyle {
 /// The queue of the notices on the screen.
 ///
 /// ```
+/// use turevia_locale::Locale;
+/// use turevia_messages::Words;
 /// use turevia_shell::NoticeQueue;
 ///
 /// let mut queue = NoticeQueue::default();
-/// let id = queue.push("Kaydedildi", false);
+/// let id = queue.push(Words::of(&Locale::TURKISH).sent, false);
 /// assert_eq!(queue.shown().len(), 1);
 /// queue.close(id);
 /// assert!(queue.shown().is_empty());

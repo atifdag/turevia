@@ -59,10 +59,13 @@ impl NavItem {
 /// The places in the menu with the names of their sections; the command search finds them by itself.
 ///
 /// ```
+/// use turevia_locale::Locale;
+/// use turevia_messages::Words;
 /// use turevia_shell::{NavItem, places};
 ///
-/// let items = [NavItem::section("sales", "Satış", [NavItem::new("/orders", "Siparişler")])];
-/// assert_eq!(places(&items)[0].group, "Satış");
+/// let words = Words::of(&Locale::TURKISH);
+/// let items = [NavItem::section("mail", words.messages, [NavItem::new("/inbox", words.inbox)])];
+/// assert_eq!(places(&items)[0].group, words.messages);
 /// ```
 #[must_use]
 pub fn places(items: &[NavItem]) -> Vec<Command> {
@@ -99,16 +102,19 @@ pub struct NavRow<'a> {
 /// The open sections and the search of the navigation menu.
 ///
 /// ```
+/// use turevia_locale::Locale;
+/// use turevia_messages::Words;
 /// use turevia_shell::{NavItem, Navigation};
 ///
+/// let words = Words::of(&Locale::TURKISH);
 /// let items = [
-///     NavItem::new("/", "Pano"),
-///     NavItem::section("sales", "Satış", [NavItem::new("/orders", "Siparişler")]),
+///     NavItem::new("/", words.notes),
+///     NavItem::section("mail", words.messages, [NavItem::new("/inbox", words.inbox)]),
 /// ];
 /// let mut navigation = Navigation::default();
 /// assert_eq!(navigation.rows(&items).len(), 2);
-/// navigation.search("sipariş");
-/// assert_eq!(navigation.rows(&items)[1].item.id, "/orders");
+/// navigation.search("gel");
+/// assert_eq!(navigation.rows(&items)[1].item.id, "/inbox");
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Navigation {

@@ -33,10 +33,12 @@ const HEADING: f32 = 24.0;
 ///
 /// ```
 /// use turevia_desktop::{EntryScreen, Ui};
+/// use turevia_messages::Words;
 ///
 /// fn entry<'a>(ui: &Ui, form: iced::Element<'a, ()>) -> iced::Element<'a, ()> {
-///     EntryScreen::new(ui, "Uygulama", form)
-///         .aside("Hoş geldiniz", "Kayıtlarınız kaldığı yerde.")
+///     let words = Words::of(&ui.locale);
+///     EntryScreen::new(ui, words.workspace, form)
+///         .aside(words.about, words.sign_in_detail)
 ///         .into()
 /// }
 /// ```
@@ -539,10 +541,13 @@ impl Ui {
     ///
     /// ```
     /// use turevia_desktop::{Checkbox, Naming, Ui};
+    /// use turevia_messages::Words;
     ///
     /// fn settings<'a>(ui: &Ui, on: bool) -> iced::Element<'a, bool> {
-    ///     let sound = Checkbox::new(ui, &Naming::new("Ses").bare(), on, |on| on).switch();
-    ///     ui.settings_card(vec![ui.setting("Ses", Some("Bildirim gelince çalar."), sound)])
+    ///     let words = Words::of(&ui.locale);
+    ///     let name = Naming::new(words.stay_signed_in);
+    ///     let stay = Checkbox::new(ui, &name.bare(), on, |on| on).switch();
+    ///     ui.settings_card(vec![ui.setting(words.stay_signed_in, Some(words.sign_in_detail), stay)])
     /// }
     /// ```
     #[must_use]

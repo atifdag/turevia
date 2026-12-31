@@ -40,11 +40,14 @@ type OnChange<'a, Message> = Box<dyn Fn(Panel) -> Message + 'a>;
 ///
 /// ```
 /// use turevia_desktop::{PanelView, Ui};
+/// use turevia_messages::Words;
 /// use turevia_shell::Panel;
 ///
 /// fn record<'a>(ui: &Ui, panel: Panel) -> iced::Element<'a, Panel> {
-///     let page = ui.text("Kayıt");
-///     PanelView::new(ui, "Ayrıntılar", panel, |panel| panel, page, ui.text("Açıklama")).into()
+///     let words = Words::of(&ui.locale);
+///     let page = ui.text(words.choose_mail);
+///     let details = ui.text(words.no_records);
+///     PanelView::new(ui, words.details, panel, |panel| panel, page, details).into()
 /// }
 /// ```
 pub struct PanelView<'a, Message> {

@@ -36,8 +36,11 @@ pub(crate) const UNDER_LABEL: f32 = size::GAP / 2.0 + 1.0 + size::SMALL_TEXT * L
 ///
 /// ```
 /// use turevia_desktop::Naming;
+/// use turevia_locale::Locale;
+/// use turevia_messages::Words;
 ///
-/// let name = Naming::new("Ad").help("Kimlikte yazdığı gibi.").required(true);
+/// let words = Words::of(&Locale::TURKISH);
+/// let email = Naming::new(words.email).help(words.reset_detail).required(true);
 /// ```
 #[derive(Debug, Clone, Default)]
 pub struct Naming {

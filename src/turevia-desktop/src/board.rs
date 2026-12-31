@@ -38,12 +38,14 @@ type Draw<'a, Message> = Box<dyn Fn(&str) -> Element<'a, Message> + 'a>;
 /// use iced::Element;
 /// use turevia_data::{Board, Tile};
 /// use turevia_desktop::{BoardView, Ui};
+/// use turevia_messages::Words;
 ///
 /// fn view<'a>(ui: &Ui, board: &Board) -> Element<'a, Board> {
-///     let title = |id: &str| if id == "sales" { "Satışlar" } else { "Stok" }.to_owned();
-///     let words = *ui;
-///     let draw = move |id: &str| words.text(id.to_owned()).into();
-///     BoardView::new(ui, "Özet", board, title, draw, |board| board).into()
+///     let words = Words::of(&ui.locale);
+///     let title = |id: &str| if id == "notes" { words.notes } else { words.messages }.to_owned();
+///     let own = *ui;
+///     let draw = move |id: &str| own.text(id.to_owned()).into();
+///     BoardView::new(ui, words.workspace, board, title, draw, |board| board).into()
 /// }
 /// ```
 pub struct BoardView<'a, Message> {

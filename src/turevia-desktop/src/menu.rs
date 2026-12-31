@@ -39,13 +39,15 @@ const EDGE: f32 = size::GAP / 2.0;
 ///
 /// ```
 /// use turevia_desktop::MenuItem;
+/// use turevia_locale::Locale;
+/// use turevia_messages::Words;
 /// use turevia_shell::Shortcut;
 /// use turevia_theme::Icon;
 ///
-/// let copy = MenuItem::new("Kopyala")
+/// let copy = MenuItem::new(Words::of(&Locale::TURKISH).copy)
 ///     .icon(Icon::Copy)
 ///     .shortcut(Shortcut::command("C"))
-///     .on_press("kopyala");
+///     .on_press("copy");
 /// ```
 #[derive(Debug, Clone)]
 pub struct MenuItem<Message> {
@@ -572,11 +574,13 @@ impl<'a, Message: Clone + 'a> From<MenuButton<Message>> for Element<'a, Message>
 ///
 /// ```
 /// use turevia_desktop::{Button, MenuItem, SplitButton, Ui};
+/// use turevia_messages::Words;
 /// use turevia_theme::{ButtonKind, Icon};
 ///
 /// fn save<'a>(ui: &Ui) -> iced::Element<'a, &'static str> {
-///     let button = Button::new(ui, "Kaydet").icon(Icon::Save).on_press("kaydet");
-///     let others = vec![MenuItem::new("Kaydet ve kapat").on_press("kaydet ve kapat")];
+///     let words = Words::of(&ui.locale);
+///     let button = Button::new(ui, words.save).icon(Icon::Save).on_press("save");
+///     let others = vec![MenuItem::new(words.export).on_press("export")];
 ///     SplitButton::new(ui, button.kind(ButtonKind::Primary), others).into()
 /// }
 /// ```
@@ -628,10 +632,12 @@ impl<'a, Message: Clone + 'a> From<SplitButton<'a, Message>> for Element<'a, Mes
 ///
 /// ```
 /// use turevia_desktop::{ContextMenu, MenuItem, Ui};
+/// use turevia_messages::Words;
 ///
 /// fn file<'a>(ui: &Ui, row: iced::Element<'a, &'static str>) -> iced::Element<'a, &'static str> {
-///     let items = vec![MenuItem::new("Aç").on_press("aç")];
-///     ContextMenu::new(ui, "Dosya seçenekleri", items, row).into()
+///     let words = Words::of(&ui.locale);
+///     let items = vec![MenuItem::new(words.open).on_press("open")];
+///     ContextMenu::new(ui, words.options, items, row).into()
 /// }
 /// ```
 pub struct ContextMenu<'a, Message> {

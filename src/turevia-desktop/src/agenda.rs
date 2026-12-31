@@ -56,9 +56,8 @@ pub(crate) type OnOpen<'a, Message> = Rc<dyn Fn(&str) -> Message + 'a>;
 /// use turevia_locale::Date;
 /// use turevia_screens::Event;
 ///
-/// fn view<'a>(ui: &Ui, day: Date) -> iced::Element<'a, String> {
-///     let events = [Event::days("fair", "Fuar", day, day)];
-///     AgendaView::new(ui, &events, day).on_open(|id| id.to_owned()).into()
+/// fn view<'a>(ui: &Ui, events: &[Event], day: Date) -> iced::Element<'a, String> {
+///     AgendaView::new(ui, events, day).on_open(|id| id.to_owned()).into()
 /// }
 /// ```
 pub struct AgendaView<'a, Message> {

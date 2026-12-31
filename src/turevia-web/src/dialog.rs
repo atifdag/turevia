@@ -15,15 +15,16 @@ use crate::{Actions, Button, IconButton, text};
 ///
 /// ```
 /// use leptos::prelude::*;
-/// use turevia_web::{Button, Dialog};
+/// use turevia_messages::Words;
+/// use turevia_web::{Button, Dialog, text};
 ///
 /// #[component]
 /// fn About() -> impl IntoView {
 ///     let open = RwSignal::new(false);
 ///     view! {
-///         <Button label="Hakkında" on_press=move || open.set(true) />
-///         <Dialog open title="Hakkında" on_close=move || open.set(false)>
-///             <p>"Sürüm 1.0"</p>
+///         <Button label=text(|w: &Words| w.about) on_press=move || open.set(true) />
+///         <Dialog open title=text(|w: &Words| w.about) on_close=move || open.set(false)>
+///             <p>{text(|w: &Words| w.licenses)}</p>
 ///         </Dialog>
 ///     }
 /// }

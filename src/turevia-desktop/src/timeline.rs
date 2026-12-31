@@ -34,12 +34,14 @@ const COMMENT: f32 = 672.0;
 ///
 /// ```
 /// use turevia_desktop::{Timeline, Ui};
+/// use turevia_messages::Words;
 /// use turevia_screens::Moment;
 /// use turevia_theme::Icon;
 ///
 /// fn view<'a>(ui: &Ui, at: turevia_locale::DateTime) -> iced::Element<'a, String> {
-///     let added = Moment::new(Icon::Add, "sözleşmeyi ekledi", at).person("Ayşe Kaya");
-///     let records = [added.record("contract", "Kira sözleşmesi")];
+///     let words = Words::of(&ui.locale);
+///     let added = Moment::new(Icon::Add, words.uploaded, at).person("Ayşe Kaya");
+///     let records = [added.record("contract", words.terms)];
 ///     Timeline::new(ui, &records).on_open(|id| id.to_owned()).into()
 /// }
 /// ```

@@ -58,6 +58,7 @@ const PAGE: &str = "turevia-page";
 ///
 /// ```
 /// use turevia_desktop::{AppFrame, Ui};
+/// use turevia_messages::Words;
 /// use turevia_shell::NavItem;
 /// use turevia_theme::Icon;
 ///
@@ -67,9 +68,11 @@ const PAGE: &str = "turevia-page";
 /// }
 ///
 /// fn view<'a>(ui: &Ui, current: &str) -> iced::Element<'a, Message> {
-///     let items = vec![NavItem::new("home", "Pano"), NavItem::new("orders", "Siparişler")];
-///     let icon = |id: &str| if id == "home" { Icon::Home } else { Icon::File };
-///     AppFrame::new(ui, "Uygulama", items, current, icon, Message::Go, ui.text("Sayfa")).into()
+///     let words = Words::of(&ui.locale);
+///     let items = vec![NavItem::new("notes", words.notes), NavItem::new("settings", words.settings)];
+///     let icon = |id: &str| if id == "settings" { Icon::Settings } else { Icon::File };
+///     let page = ui.text(words.no_notes);
+///     AppFrame::new(ui, words.workspace, items, current, icon, Message::Go, page).into()
 /// }
 /// ```
 pub struct AppFrame<'a, Message> {

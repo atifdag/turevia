@@ -11,15 +11,16 @@ use crate::{IconView, IconViewProps};
 ///
 /// ```
 /// use leptos::prelude::*;
+/// use turevia_messages::Words;
 /// use turevia_theme::{ButtonKind, Icon};
-/// use turevia_web::Button;
+/// use turevia_web::{Button, text};
 ///
 /// #[component]
 /// fn Save() -> impl IntoView {
 ///     let busy = RwSignal::new(false);
 ///     view! {
 ///         <Button
-///             label="Kaydet"
+///             label=text(|w: &Words| w.save)
 ///             kind=ButtonKind::Primary
 ///             icon=Icon::Save
 ///             busy

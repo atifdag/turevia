@@ -12,11 +12,13 @@ use crate::{IconButton, use_locale};
 ///
 /// ```
 /// use leptos::prelude::*;
+/// use turevia_messages::Words;
 /// use turevia_shell::Panel;
-/// use turevia_web::FramePane;
+/// use turevia_web::{FramePane, text};
 ///
 /// let panel = RwSignal::new(Panel::DETAILS);
-/// let details = FramePane::new(panel, || "Seçili kayıt").remember("müşteri-ayrıntısı");
+/// let content = || view! { <p>{text(|w: &Words| w.choose_mail)}</p> };
+/// let details = FramePane::new(panel, content).remember("mail-details");
 /// ```
 #[derive(Clone)]
 pub struct FramePane {

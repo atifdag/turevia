@@ -5,11 +5,12 @@ Davranış `turevia-shell` paketindedir ve ekran kütüphanesi bilmez. Uygulama 
 ## Gezinme
 
 ```rust
+let texts = ShopTexts::of(&locale);
 let items = [
-    NavItem::new("/", "Pano"),
-    NavItem::section("records", "Kayıtlar", [
-        NavItem::new("/customers", "Müşteriler"),
-        NavItem::new("/orders", "Siparişler"),
+    NavItem::new("/", texts.board_view),
+    NavItem::section("sales", texts.sales, [
+        NavItem::new("/customers", texts.customers),
+        NavItem::new("/orders", texts.order_list),
     ]),
 ];
 // Bulunulan yerin bölümü açık gelir.

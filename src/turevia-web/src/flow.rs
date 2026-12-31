@@ -32,7 +32,7 @@ const AUTHOR: &str = "-";
 ///     FlowStep::new("sales", StepKind::Approve, ["Ada Brook"]),
 ///     FlowStep::new("head", StepKind::Sign, ["Grace Field"]),
 /// ]));
-/// view! { <FlowEditor label="Teklif onayı" flow people /> }
+/// view! { <FlowEditor label=text(|w: &Words| w.step_approve) flow people /> }
 /// ```
 #[component]
 pub fn FlowEditor(

@@ -41,12 +41,14 @@ type ById<'a, T> = Box<dyn Fn(&str) -> T + 'a>;
 /// ```
 /// use iced::Element;
 /// use turevia_desktop::{TaskBoardView, Ui};
+/// use turevia_messages::Words;
 /// use turevia_screens::{TaskBoard, TaskCard};
 ///
 /// fn view<'a>(ui: &Ui, board: &TaskBoard) -> Element<'a, TaskBoard> {
-///     let title = |column: &str| if column == "todo" { "Yapılacak" } else { "Bitti" }.to_owned();
-///     let card = |id: &str| TaskCard { title: format!("İş {id}"), ..TaskCard::default() };
-///     TaskBoardView::new(ui, "İşler", board, title, card, |board| board).into()
+///     let words = Words::of(&ui.locale);
+///     let title = |column: &str| if column == "todo" { words.waiting } else { words.done }.to_owned();
+///     let card = |id: &str| TaskCard { title: id.to_owned(), ..TaskCard::default() };
+///     TaskBoardView::new(ui, words.todos, board, title, card, |board| board).into()
 /// }
 /// ```
 pub struct TaskBoardView<'a, Message> {

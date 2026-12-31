@@ -147,11 +147,13 @@ impl Ui {
 /// ```
 /// use iced::Element;
 /// use turevia_desktop::{PeopleFilter, Ui};
+/// use turevia_messages::Words;
 /// use turevia_screens::Person;
 ///
 /// fn view<'a>(ui: &Ui, chosen: &[String]) -> Element<'a, Vec<String>> {
 ///     let people = ["Ayşe Kaya", "Can Demir"].map(Person::from);
-///     PeopleFilter::new(ui, "Kişiler", &people, chosen, |chosen| chosen).into()
+///     let label = Words::of(&ui.locale).flow_people;
+///     PeopleFilter::new(ui, label, &people, chosen, |chosen| chosen).into()
 /// }
 /// ```
 pub struct PeopleFilter<'a, Message> {

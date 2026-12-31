@@ -15,14 +15,15 @@ use crate::{IconButton, use_locale};
 ///
 /// ```
 /// use leptos::prelude::*;
+/// use turevia_messages::Words;
 /// use turevia_validation::Input;
-/// use turevia_web::{FieldFrame, TextBox};
+/// use turevia_web::{FieldFrame, TextBox, text};
 ///
 /// #[component]
 /// fn Name() -> impl IntoView {
 ///     let name = RwSignal::new(String::new());
 ///     view! {
-///         <FieldFrame id="name" label="Ad">
+///         <FieldFrame id="name" label=text(|w: &Words| w.full_name)>
 ///             <TextBox
 ///                 value=name
 ///                 on_edit=move |typed: Input| {

@@ -28,10 +28,12 @@ const SPACE: usize = 2;
 ///
 /// ```
 /// use turevia_desktop::{LogView, Ui};
+/// use turevia_messages::Words;
 /// use turevia_screens::Log;
 ///
 /// fn view<'a>(ui: &Ui, log: &'a Log) -> iced::Element<'a, ()> {
-///     LogView::new(ui, "Sunucu günlüğü", log).height(240.0).into()
+///     let words = Words::of(&ui.locale);
+///     LogView::new(ui, words.system, log).height(240.0).into()
 /// }
 /// ```
 pub struct LogView<'a> {

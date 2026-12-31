@@ -18,10 +18,11 @@ impl Ui {
     ///
     /// ```
     /// use turevia_desktop::Ui;
+    /// use turevia_messages::Words;
     /// use turevia_shell::Shortcut;
     ///
     /// fn page<'a>(ui: &Ui) -> iced::Element<'a, &'static str> {
-    ///     ui.with_shortcuts(ui.text("Kayıtlar"), [(Shortcut::command("S"), "kaydet")])
+    ///     ui.with_shortcuts(ui.text(Words::of(&ui.locale).notes), [(Shortcut::command("S"), "save")])
     /// }
     /// ```
     pub fn with_shortcuts<'a, Message: Clone + 'a>(

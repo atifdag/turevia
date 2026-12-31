@@ -190,6 +190,7 @@ type Explain<'a> = Rc<dyn Fn(Error) -> Option<String> + 'a>;
 /// use iced::{Element, Task};
 /// use turevia_desktop::{FormAnswer, FormEvent, FormView, Ui};
 /// use turevia_form::Form;
+/// use turevia_messages::Words;
 ///
 /// #[derive(Debug, Clone)]
 /// enum Message {
@@ -197,12 +198,13 @@ type Explain<'a> = Rc<dyn Fn(Error) -> Option<String> + 'a>;
 /// }
 ///
 /// fn view<'a>(ui: &'a Ui, form: &'a Form) -> Element<'a, Message> {
+///     let words = Words::of(&ui.locale);
 ///     let view = FormView::new(ui, form, "person", Message::Form);
 ///     let fields = view.fields([
-///         view.field("name", "Ad"),
-///         view.field("email", "E-posta").help("İş adresiniz."),
+///         view.field("name", words.full_name),
+///         view.field("email", words.email).help(words.reset_detail),
 ///     ]);
-///     ui.column(vec![fields.into(), view.submit("Kaydet")]).into()
+///     ui.column(vec![fields.into(), view.submit(words.save)]).into()
 /// }
 ///
 /// fn update(form: &mut Form, message: Message) -> Task<Message> {

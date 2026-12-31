@@ -20,6 +20,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Web'de `AppFrame` için `switcher`, `Button` için `end_icon`; seçim menüsü masaüstündekiyle aynı yerde durur.
 - Web ve masaüstü örnek uygulamalarına kurum menüsü eklendi.
 - Kitaptaki örneklerde ekranda görünen sabit etiketler kaldırıldı; örnekler yazıyı seçili dilden, örnek uygulamanın yazı takımından alıyor.
+- Kaynak koddaki açıklama örneklerinde ve geliştirme belgelerindeki örneklerde de sabit etiket kalmadı; yazılar hazır sözlerden ve seçili dilden alınıyor.
 
 ### Değişenler
 

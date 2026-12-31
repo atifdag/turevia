@@ -34,13 +34,16 @@ const NARROW: f32 = 640.0;
 ///
 /// ```
 /// use turevia_desktop::Notice;
+/// use turevia_locale::Locale;
+/// use turevia_messages::Words;
 ///
 /// #[derive(Clone)]
 /// enum Message {
 ///     Restore,
 /// }
 ///
-/// let deleted = Notice::success("Kayıt silindi").action("Geri al", Message::Restore);
+/// let words = Words::of(&Locale::TURKISH);
+/// let sent = Notice::success(words.sent).action(words.undo, Message::Restore);
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Notice<Message> {

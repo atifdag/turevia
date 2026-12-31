@@ -35,11 +35,13 @@ type Slide<'a, Message> = Rc<dyn Fn(usize) -> Element<'a, Message> + 'a>;
 /// use std::time::Duration;
 ///
 /// use turevia_desktop::{Carousel, Ui};
+/// use turevia_messages::Words;
 ///
 /// fn view<'a>(ui: &Ui) -> iced::Element<'a, ()> {
+///     let words = Words::of(&ui.locale);
 ///     let own = *ui;
-///     let slide = move |at: usize| own.card(own.text(["İlk", "İkinci"][at]));
-///     let cards = Carousel::new(ui, "Tanıtım", 2, slide);
+///     let slide = move |at: usize| own.card(own.text([words.first_day, words.last_day][at]));
+///     let cards = Carousel::new(ui, words.about, 2, slide);
 ///     cards.beside().every(Duration::from_secs(6)).into()
 /// }
 /// ```

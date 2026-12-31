@@ -29,10 +29,12 @@ use crate::{Naming, TextBox};
 ///
 /// ```
 /// use turevia_desktop::{ConsoleView, Ui};
+/// use turevia_messages::Words;
 /// use turevia_screens::Console;
 ///
 /// fn view<'a>(ui: &Ui, console: &'a Console) -> iced::Element<'a, String> {
-///     ConsoleView::new(ui, "Sunucu", console, |command| command).into()
+///     let words = Words::of(&ui.locale);
+///     ConsoleView::new(ui, words.system, console, |command| command).into()
 /// }
 /// ```
 pub struct ConsoleView<'a, Message> {

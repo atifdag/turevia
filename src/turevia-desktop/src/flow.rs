@@ -50,10 +50,12 @@ const MARK: f32 = 40.0;
 ///
 /// ```
 /// use turevia_desktop::{FlowEditor, Ui};
+/// use turevia_messages::Words;
 /// use turevia_screens::{Flow, Person};
 ///
 /// fn view<'a>(ui: &Ui, flow: &Flow, people: &[Person]) -> iced::Element<'a, Flow> {
-///     FlowEditor::new(ui, "Sözleşme onayı", flow, people, |flow| flow).into()
+///     let words = Words::of(&ui.locale);
+///     FlowEditor::new(ui, words.step_approve, flow, people, |flow| flow).into()
 /// }
 /// ```
 pub struct FlowEditor<'a, Message> {
