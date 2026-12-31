@@ -17,7 +17,7 @@ window.wasmBindings = bindings;
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: './gallery-web-df00c57cf8828bc5_bg.wasm' });
+    wasm = await init({ module_or_path: './gallery-web-5649e7f6ca0a7247_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
