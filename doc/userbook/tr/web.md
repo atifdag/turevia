@@ -5,7 +5,7 @@ Web parçaları Leptos ile yazılmıştır. Aynı parça tarayıcıda ve sunucud
 ```toml
 [dependencies]
 leptos = { version = "0.8", features = ["csr"] }
-turevia = { git = "https://github.com/atifdag/turevia", features = ["fonts", "web"] }
+turevia = { version = "0.2", features = ["fonts", "web"] }
 ```
 
 Sunucuda hazırlanan sayfa için `csr` yerine sunucuda `ssr`, tarayıcıda `hydrate` özelliğini açın. Yazı tipi dosyalarını, `fonts::css` içine yazdığınız adreste sunun.

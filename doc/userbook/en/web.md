@@ -5,7 +5,7 @@ The web components are written with Leptos. The same component is drawn in the b
 ```toml
 [dependencies]
 leptos = { version = "0.8", features = ["csr"] }
-turevia = { git = "https://github.com/atifdag/turevia", features = ["fonts", "web"] }
+turevia = { version = "0.2", features = ["fonts", "web"] }
 ```
 
 For a page prepared on the server, use the `ssr` feature on the server and `hydrate` in the browser instead of `csr`. Serve the font files from the address you give to `fonts::css`.

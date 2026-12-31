@@ -6,7 +6,7 @@ Bir form alanına yazılanı okur, saklanacak değere çevirir ve yanlışsa ned
 
 ```toml
 [dependencies]
-turevia = { git = "https://github.com/atifdag/turevia", features = ["messages"] }
+turevia = { version = "0.2", features = ["messages"] }
 ```
 
 Yalnız kurallar gerekiyorsa `messages` yerine `validation` yazın. İkisi de başka üreticinin paketini kurmaz.

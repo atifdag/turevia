@@ -6,7 +6,7 @@ Reads what someone typed into a form field, turns it into the value you store, a
 
 ```toml
 [dependencies]
-turevia = { git = "https://github.com/atifdag/turevia", features = ["messages"] }
+turevia = { version = "0.2", features = ["messages"] }
 ```
 
 If you only need the rules, write `validation` instead of `messages`. Neither brings in third-party packages.

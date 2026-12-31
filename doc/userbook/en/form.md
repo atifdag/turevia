@@ -6,7 +6,7 @@ The `form` feature holds the values of the fields, the error to show, the state 
 
 ```toml
 [dependencies]
-turevia = { git = "https://github.com/atifdag/turevia", features = ["form", "messages"] }
+turevia = { version = "0.2", features = ["form", "messages"] }
 ```
 
 If you write the error sentences yourself, you do not need `messages`.

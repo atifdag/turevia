@@ -10,7 +10,7 @@
 
 ```toml
 [dependencies]
-turevia = { git = "https://github.com/atifdag/turevia", features = ["messages"] }
+turevia = { version = "0.2", features = ["messages"] }
 ```
 
 <div dir="rtl">
