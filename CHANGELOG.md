@@ -55,6 +55,10 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - iPhone'da işaretlenen liste satırlarının boş yerine dokunmak satırı seçmiyordu.
 - iPhone'da bildirimler ekran okuyucuya düz yazı olarak tanıtılmıyordu.
 - Android'de kayıt listesinin ve hesap tablosunun adı bütün tabloyu kaplıyor, ekran okuyucu ekrandan uzun bir alanda duruyordu. Ad artık tablonun üstündeki düğme sırasında başlık olarak okunur.
+- Android'de TalkBack harici klavyeyle kullanılırken sayfanın bütünü bir durak sayılıyor, sonraki düğme ve grafiklerin bir kısmı atlanıyordu. Kaydırma alanı artık TalkBack açıkken durak değildir.
+- Android'de değeri okunmamış grafikte TalkBack anlamsız bir sayı söylüyordu. Artık değer seçilmesini söyler.
+- Android'de TalkBack, seçenekleri kutusuz duran alanların altındaki boş açıklama satırında duruyor, arayarak seçilen kutunun liste açtığını söylemiyordu.
+- Android'de TalkBack iş panosunda yan yana iki sütunun kartlarını karıştırarak okuyor, sekme ve seçenek gruplarının adını sayfanın sonunda söylüyordu. Artık her grup kendi içinde ve adıyla başlayarak okunur.
 - Masaüstünde ekran okuyucuyla basılan düğmenin açtığı menü veya bölüm, başka bir işlem yapılana kadar görünmüyordu.
 - Masaüstünde ipucu olan bir düğmeye ekran okuyucuyla basınca açılan pencere hemen kapanabiliyor veya uygulama çökebiliyordu.
 - macOS'te VoiceOver dolu tabloyu, takvimi ve hesap tablosunu boş sanıyor, içine girmiyordu. Artık satır satır gezilir; hücrede sütunun adı da okunur.

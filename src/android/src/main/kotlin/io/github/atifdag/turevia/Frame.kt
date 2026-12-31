@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -53,9 +54,13 @@ internal fun Modifier.telling(naming: TureviaNaming) = semantics { naming.error?
 @Composable
 internal fun Note(naming: TureviaNaming, modifier: Modifier = Modifier) {
     val colors = Turevia.colors
+    val text = naming.error ?: naming.help.orEmpty()
+    // Boş satır yalnız yer tutar; ekran okuyucu orada durmaz.
+    // An empty line only keeps the place; the screen reader does not stop there.
+    val told = if (text.isEmpty()) Modifier.clearAndSetSemantics {} else Modifier
     Text(
-        naming.error ?: naming.help.orEmpty(),
-        modifier.fillMaxWidth(),
+        text,
+        modifier.fillMaxWidth().then(told),
         color = if (naming.error == null) colors.muted else colors.danger,
         style = MaterialTheme.typography.bodySmall,
     )

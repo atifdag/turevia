@@ -123,7 +123,7 @@ private fun ColorWindow(label: String, color: String?, hide: () -> Unit, onPick:
         SheetTitle(label)
         Shades(tone, pick)
         Hues(tone.hue) { pick(tone.copy(hue = it)) }
-        FlowRow(Modifier.selectableGroup().semantics { contentDescription = words.readyColors }) {
+        FlowRow(Modifier.selectableGroup().semantics { group(words.readyColors) }) {
             for (code in remember { readyColors() }) {
                 Swatch(code, code == color) { pick(toneOf(code)) }
             }

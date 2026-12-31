@@ -1,5 +1,6 @@
 package io.github.atifdag.turevia
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.res.Configuration
 import android.os.LocaleList
 import android.view.KeyEvent
@@ -19,6 +20,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -27,7 +30,10 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -315,6 +321,34 @@ class BasicsTest {
         assertNotNull(settings.getOrNull(SemanticsActions.ScrollBy))
         val place = settings.getOrNull(SemanticsProperties.VerticalScrollAxisRange)
         assertTrue(place!!.value() > 0f)
+    }
+
+    /**
+     * Neyi: TalkBack açıkken kaydırma alanının durak olmaması. Niçin: TalkBack ekran boyundaki alanda
+     * durur ve klavyeyle ilerlerken sayfanın bir kısmını atlar. Nasıl: ekran okuyucunun dokunarak
+     * gezme kipi açılır, alanın adının ve odağının kalktığına, kapanınca geri geldiğine bakılır.
+     * What: a scroll area is not a stop while TalkBack is on. Why: TalkBack stops on an area as tall
+     * as the screen and skips part of the page when moving by keyboard. How: the touch exploration of
+     * a screen reader is turned on, the name and the focus of the area must go, and must come back
+     * when it is turned off.
+     */
+    @Test
+    fun aScrollAreaIsNotAStopOfTalkBack() {
+        show { TureviaScroll("Kayıtlar") { Text("Satır") } }
+        val area = screen.onNodeWithContentDescription("Kayıtlar").assertExists()
+        val reader = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun explore(on: Boolean) {
+            val flag = AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+            reader.serviceInfo = reader.serviceInfo.apply { flags = if (on) flags or flag else flags and flag.inv() }
+        }
+        try {
+            explore(true)
+            screen.waitUntil(5_000) { screen.onAllNodesWithContentDescription("Kayıtlar").fetchSemanticsNodes().isEmpty() }
+            screen.onNode(hasScrollAction()).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Focused))
+        } finally {
+            explore(false)
+        }
+        screen.waitUntil(5_000) { area.isDisplayed() }
     }
 
     /**

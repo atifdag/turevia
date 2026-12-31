@@ -134,7 +134,7 @@ private fun Entry(entry: ChartEntry) = Row(
  * The table of the same values.
  */
 @Composable
-private fun Values(label: String, chart: PhoneChart) = Column(Modifier.semantics { contentDescription = label }) {
+private fun Values(label: String, chart: PhoneChart) = Column(Modifier.semantics { group(label) }) {
     val end = if (Turevia.language.rightToLeft) TextAlign.Left else TextAlign.Right
     val ring = chart.kind == PhoneChartKind.RING
     val line = @Composable { said: String?, name: String, values: List<String>, weight: FontWeight? ->
@@ -174,6 +174,9 @@ private fun Plot(label: String, chart: PhoneChart) {
         }
     }
     val now by rememberUpdatedState(plan)
+    // Söz verilmezse TalkBack yerin sayısını okur.
+    // If no word is given TalkBack reads the number of the place.
+    val choose = Turevia.words.choose
     val source = remember { MutableInteractionSource() }
     val last = chart.spots.lastIndex
     val room = when (chart.kind) {
@@ -189,7 +192,7 @@ private fun Plot(label: String, chart: PhoneChart) {
                 .focusRing(keyboardFocus(source), TureviaSize.itemRadius)
                 .semantics {
                     contentDescription = label
-                    stateDescription = active?.let { chart.spots[it].said }.orEmpty()
+                    stateDescription = active?.let { chart.spots[it].said } ?: choose
                     // İlk yerin öncesi, daha hiçbir yerin okunmadığını söyler.
                     // The place before the first tells that no place has been read yet.
                     val place = active?.toFloat() ?: -1f

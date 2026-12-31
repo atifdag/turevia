@@ -26,7 +26,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -68,7 +67,7 @@ fun <T> TureviaSegments(
             .background(colors.surface.mix(colors.text, STRIP), shape)
             .padding(1.dp)
             .semantics {
-                contentDescription = label
+                group(label)
                 options.getOrNull(now)?.let { stateDescription = it.second }
             }
             .selectableGroup()

@@ -11,11 +11,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyChild
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -94,6 +98,24 @@ class ScreensTest {
             up()
         }
         screen.runOnIdle { assertEquals(listOf(before[1], before[0], before[2]), board.titles(0)) }
+    }
+
+    /**
+     * Neyi: panonun sütun sütun okunması. Niçin: sütunlar yan yanadır; TalkBack ayrı olduklarını
+     * bilmezse kartları iki sütunu karıştırarak okur. Nasıl: ilk sütunun başlığı ve kartı aynı grupta
+     * aranır, yandaki sütunun başlığı o grupta olmamalıdır.
+     * What: the board is read column by column. Why: the columns are side by side; if TalkBack does
+     * not know that they are apart, it reads the cards of two columns mixed. How: the heading and the
+     * card of the first column are looked for in the same group, and the heading of the column beside
+     * it must not be in that group.
+     */
+    @Test
+    fun theBoardIsReadColumnByColumn() {
+        val board = board()
+        val group = SemanticsMatcher.expectValue(SemanticsProperties.IsTraversalGroup, true)
+        val card = hasContentDescription(board.titles(0)[0], substring = true)
+        val lane = screen.onNode(group and hasAnyChild(hasText("Yapılacak")))
+        lane.assert(hasAnyDescendant(card)).assert(!hasAnyDescendant(hasText("Sürüyor")))
     }
 
     /**

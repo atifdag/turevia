@@ -70,7 +70,7 @@ class ChartTest {
         chart.performTouchInput { swipe(percentOffset(0.2f, 0.5f), percentOffset(0.95f, 0.5f)) }
         chart.assert(said("Mart, Satışlar: 30"))
         chart.performTouchInput { down(percentOffset(0.95f, 0.5f)); up() }
-        chart.assert(said(""))
+        chart.assert(said("Seçin"))
     }
 
     /**

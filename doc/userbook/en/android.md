@@ -865,7 +865,7 @@ fun Team(today: Day, deliver: (chat: String, id: String) -> Unit) {
 | Component | Purpose |
 | --- | --- |
 | `TureviaCard` | Groups related content in a column on an opaque background. |
-| `TureviaScroll` | Scrolls content that does not fit; its name is read by the screen reader. |
+| `TureviaScroll` | Scrolls content that does not fit. When reached by keyboard its name is read and the arrow keys scroll it; while TalkBack is on it is not a stop, and what is inside is read in order. |
 | `TureviaSeparator` | Separates sections with a line. |
 | `TureviaIcon` | Draws an icon. Pass a `label` if there is no text next to it. |
 

@@ -158,7 +158,7 @@ fun <T> TureviaTabs(
             .fillMaxWidth()
             .focusRing(keyboardFocus(source), TureviaSize.controlRadius, inside = true)
             .semantics {
-                contentDescription = label
+                group(label)
                 tabs.getOrNull(now)?.let { stateDescription = it.second }
             }
             .selectableGroup()

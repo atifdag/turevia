@@ -74,7 +74,7 @@ fun TureviaFlowEditor(
     locked: Boolean = false,
     onChange: () -> Unit = {},
 ) = Column(
-    modifier.fillMaxWidth().semantics { contentDescription = label },
+    modifier.fillMaxWidth().semantics { group(label) },
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
     val words = Turevia.words

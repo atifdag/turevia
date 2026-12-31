@@ -99,7 +99,7 @@ fun TureviaPeopleFilter(
     chosen: List<String>,
     modifier: Modifier = Modifier,
     onChange: (List<String>) -> Unit,
-) = FlowRow(modifier.semantics { contentDescription = label }) {
+) = FlowRow(modifier.semantics { group(label) }) {
     for (person in people) {
         val on = person.name in chosen
         val source = remember { MutableInteractionSource() }

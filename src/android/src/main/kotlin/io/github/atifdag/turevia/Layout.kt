@@ -95,8 +95,11 @@ fun TureviaSeparator(modifier: Modifier = Modifier) =
     HorizontalDivider(modifier, 1.dp, Turevia.colors.line)
 
 /**
- * Dikey kaydırma alanı. [label] ekran okuyucuda okunur; ok tuşları kaydırır.
- * Vertical scroll area. [label] is read by the screen reader; the arrow keys scroll it.
+ * Dikey kaydırma alanı. Klavyeyle gelinince [label] okunur ve ok tuşları kaydırır. TalkBack açıkken
+ * alan bir durak değildir: ekran boyunda bir durağa takılan sıra, içindekilerin bir kısmını atlar.
+ * Vertical scroll area. When it is reached by keyboard, [label] is read and the arrow keys scroll it.
+ * While TalkBack is on the area is not a stop: an order caught on a stop as tall as the screen skips
+ * some of what is inside.
  */
 @Composable
 fun TureviaScroll(
@@ -109,10 +112,11 @@ fun TureviaScroll(
     val scope = rememberCoroutineScope()
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
+    val read = screenReader()
     Column(
         modifier
             .focusRing(keyboardFocus(source), 0.dp, inside = true)
-            .semantics { contentDescription = label }
+            .semantics { if (!read) contentDescription = label }
             .onKeyEvent {
                 val way = when (it.key) {
                     Key.DirectionDown -> 1
@@ -127,7 +131,7 @@ fun TureviaScroll(
                 }
                 own
             }
-            .focusable(interactionSource = source)
+            .focusable(!read, source)
             .verticalScroll(place),
         Arrangement.spacedBy(spacing),
         content = content,

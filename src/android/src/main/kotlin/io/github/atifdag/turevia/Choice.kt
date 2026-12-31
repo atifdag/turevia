@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 
@@ -72,7 +71,7 @@ fun TureviaRadios(
             .focusRing(keyboardFocus(source), TureviaSize.controlRadius)
             .telling(naming)
             .semantics {
-                contentDescription = title
+                group(title)
                 options.getOrNull(now)?.let { stateDescription = it.second }
             }
             .selectableGroup()
@@ -113,7 +112,7 @@ fun TureviaChecks(
 ) = Headed(naming, modifier) {
     val title = naming.title
     FlowRow(
-        Modifier.telling(naming).semantics { contentDescription = title },
+        Modifier.telling(naming).semantics { group(title) },
         Arrangement.spacedBy(TureviaSize.gap * 2),
     ) {
         for ((id, label) in options) {

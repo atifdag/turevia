@@ -36,7 +36,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -119,7 +118,7 @@ private fun Messages(page: ChatPage, modifier: Modifier, onRetry: (String) -> Un
         if (newest?.run?.from == null || list.firstVisibleItemIndex <= 1) list.animateScrollToItem(0)
     }
     LazyColumn(
-        modifier.fillMaxWidth().semantics { contentDescription = page.name },
+        modifier.fillMaxWidth().semantics { group(page.name) },
         list,
         PaddingValues(vertical = TureviaSize.gap),
         reverseLayout = true,

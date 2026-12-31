@@ -65,6 +65,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -153,7 +154,7 @@ fun TureviaBoardView(
     onAdd: ((String) -> Unit)? = null,
     onOpen: ((String) -> Unit)? = null,
     onMove: (String) -> Unit = {},
-) = BoxWithConstraints(modifier.fillMaxWidth().semantics { contentDescription = label }) {
+) = BoxWithConstraints(modifier.fillMaxWidth().semantics { group(label) }) {
     val columns = board.seen { columns(it) }
     val now by rememberUpdatedState(columns)
     val carrying = remember { Carrying() }
@@ -280,6 +281,9 @@ private fun Lane(
     Column(
         modifier
             .onPlaced { carrying.lanes[column.id] = it }
+            // Sütunun kartları yandaki sütuna geçmeden okunur.
+            // The cards of the column are read before going to the column beside it.
+            .semantics { isTraversalGroup = true }
             .background(colors.surface.mix(colors.text, 0.06f), RoundedCornerShape(TureviaSize.panelRadius))
             .padding(TureviaSize.gap),
         Arrangement.spacedBy(TureviaSize.gap),

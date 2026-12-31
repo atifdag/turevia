@@ -865,7 +865,7 @@ fun Team(today: Day, deliver: (chat: String, id: String) -> Unit) {
 | Parça | Görevi |
 | --- | --- |
 | `TureviaCard` | İlgili içeriği opak bir zeminde alt alta toplar. |
-| `TureviaScroll` | Sığmayan içeriği kaydırır; adı ekran okuyucuda okunur. |
+| `TureviaScroll` | Sığmayan içeriği kaydırır. Klavyeyle gelinince adı okunur ve ok tuşları kaydırır; TalkBack açıkken durak olmaz, içindekiler sırayla okunur. |
 | `TureviaSeparator` | Bölümleri çizgiyle ayırır. |
 | `TureviaIcon` | Simge çizer. Yanında yazı yoksa `label` verin. |
 

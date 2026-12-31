@@ -1,7 +1,6 @@
 package io.github.atifdag.turevia
 
 import android.animation.ValueAnimator
-import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
@@ -61,7 +59,7 @@ fun TureviaSlides(
     beside: Boolean = false,
     every: Duration? = null,
     slide: @Composable (Int) -> Unit,
-) = BoxWithConstraints(modifier.fillMaxWidth().semantics { contentDescription = label }) {
+) = BoxWithConstraints(modifier.fillMaxWidth().semantics { group(label) }) {
     val gap = TureviaSize.gap * 2
     val fits = if (beside) cardsBeside(count.toUInt(), maxWidth.value, gap.value).toInt() else 1
     val parts = (count + fits - 1) / fits
@@ -74,9 +72,8 @@ fun TureviaSlides(
     val scope = rememberCoroutineScope()
     val words = Turevia.words
     val go = { at: Int -> scope.launch { state.animateScrollToPage(at) }; Unit }
-    val context = LocalContext.current
+    val reads = screenReader()
     var playing by remember {
-        val reads = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
         mutableStateOf(every != null && ValueAnimator.areAnimatorsEnabled() && !reads)
     }
     var inside by remember { mutableStateOf(false) }

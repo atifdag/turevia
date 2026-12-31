@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -107,7 +106,7 @@ fun TureviaTreeView(
     modifier: Modifier = Modifier,
     icon: (TreeLine) -> TureviaIcon = { if (it.open == null) TureviaIcon.File else TureviaIcon.Folder },
     onLoad: (String) -> Unit = {},
-) = Column(modifier.fillMaxWidth().semantics { contentDescription = label }) {
+) = Column(modifier.fillMaxWidth().semantics { group(label) }) {
     for (line in tree.lines) {
         Branch(line, icon(line), { tree.change { choose(line.id) } }) {
             if (tree.change { toggle(line.id) }) onLoad(line.id)
@@ -183,7 +182,7 @@ private fun Branch(line: TreeLine, icon: TureviaIcon, choose: () -> Unit, toggle
 fun TureviaPath(tree: TureviaTree, modifier: Modifier = Modifier) {
     val words = Turevia.words
     var menu by rememberSaveable { mutableStateOf(false) }
-    BoxWithConstraints(modifier.fillMaxWidth().semantics { contentDescription = words.path }) {
+    BoxWithConstraints(modifier.fillMaxWidth().semantics { group(words.path) }) {
         // Yazı büyütülünce satıra daha az harf sığar.
         // Fewer letters fit on a line when the text is enlarged.
         val letter = with(LocalDensity.current) { TureviaSize.textSize.value.sp.toDp() } * LETTER

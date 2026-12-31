@@ -1,5 +1,6 @@
 package io.github.atifdag.turevia
 
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -15,9 +16,13 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -35,7 +40,11 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -48,6 +57,34 @@ import kotlinx.coroutines.launch
 internal fun keyboardFocus(source: InteractionSource): Boolean {
     val focused by source.collectIsFocusedAsState()
     return focused && LocalInputModeManager.current.inputMode == InputMode.Keyboard
+}
+
+/**
+ * TalkBack gibi, dokunulanı okuyan bir ekran okuyucu açık mı?
+ * Is a screen reader that reads what is touched, such as TalkBack, on?
+ */
+@Composable
+internal fun screenReader(): Boolean {
+    val context = LocalContext.current
+    val manager = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
+    var on by remember(manager) { mutableStateOf(manager.isTouchExplorationEnabled) }
+    DisposableEffect(manager) {
+        val told = AccessibilityManager.TouchExplorationStateChangeListener { on = it }
+        manager.addTouchExplorationStateChangeListener(told)
+        onDispose { manager.removeTouchExplorationStateChangeListener(told) }
+    }
+    return on
+}
+
+/**
+ * Birlikte okunan parçaların adı. Ad içindekilerden önce okunur; yeri söylenmezse TalkBack onu
+ * sayfanın sonunda okur ve içindekileri yandakilerle karıştırır.
+ * The name of parts that are read together. The name is read before what is inside; if its place is
+ * not told, TalkBack reads it at the end of the page and mixes what is inside with what is beside.
+ */
+internal fun SemanticsPropertyReceiver.group(name: String) {
+    contentDescription = name
+    isTraversalGroup = true
 }
 
 /**

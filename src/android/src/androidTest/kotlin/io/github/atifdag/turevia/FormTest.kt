@@ -20,9 +20,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
@@ -126,6 +129,25 @@ class FormTest {
         assertEquals("+90 312 000 00 00", form.read { field("phone").text })
         val shown = phone.fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)
         assertEquals("+90 312 000 00 00", shown?.text)
+    }
+
+    /**
+     * Neyi: aranarak seçilen kutunun türü ve boş açıklama satırları. Niçin: TalkBack kutunun liste
+     * açtığını söylemezse kullanıcı yazı bekler; boş satırda durursa hiçbir şey okumaz. Nasıl:
+     * kutunun türüne bakılır, metni boş olan parça aranır.
+     * What: the kind of a box chosen by searching, and the empty explanation lines. Why: if TalkBack
+     * does not say that the box opens a list, the user expects to type; if it stops on an empty line
+     * it reads nothing. How: the kind of the box is checked and a part with an empty text is looked
+     * for.
+     */
+    @Test
+    fun aPickedBoxTellsItsKindAndAnEmptyLineIsNotAStop() {
+        show()
+        screen.onNode(hasText("Şehir") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList)).assertExists()
+        val empty = SemanticsMatcher("boş yazı") { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.all { it.text.isEmpty() } == true
+        }
+        screen.onAllNodes(empty, useUnmergedTree = true).assertCountEquals(0)
     }
 
     /**
