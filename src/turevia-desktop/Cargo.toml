@@ -8,6 +8,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 
 # Ekranı neyin çizeceğini uygulama seçer. `gpu`, hedef sistemin ekran kartı sürücülerini açar; kart
 # kullanılamazsa işlemci çizer.
@@ -76,3 +77,6 @@ missing_docs = "warn"
 
 [lints.clippy]
 all = { level = "warn", priority = -1 }
+
+[package.metadata.docs.rs]
+all-features = true

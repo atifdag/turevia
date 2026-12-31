@@ -8,6 +8,7 @@ license = "(MIT OR Apache-2.0) AND OFL-1.1 AND LPPL-1.3c AND Apache-2.0"
 version.workspace = true
 edition.workspace = true
 repository.workspace = true
+homepage.workspace = true
 
 [dev-dependencies]
 turevia-theme.workspace = true

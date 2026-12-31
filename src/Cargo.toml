@@ -8,6 +8,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/atifdag/turevia"
+homepage = "https://atifdag.github.io/turevia/"
 
 [workspace.dependencies]
 accesskit = "0.25.2"
