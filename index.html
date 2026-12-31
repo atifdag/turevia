@@ -10,12 +10,18 @@
      not load in the browser. -->
 
 <script type="module">
-import init, * as bindings from './gallery-web-d2b3d2b10ff0825b.js';
-
-const wasm = await init({ module_or_path: './gallery-web-e5d18ca5f9e0628e_bg.wasm' });
-
+import init, * as bindings from './gallery-web-c46485f8e0059113.js';
 
 window.wasmBindings = bindings;
+
+let wasm;
+try {
+
+    wasm = await init({ module_or_path: './gallery-web-df00c57cf8828bc5_bg.wasm' });
+} catch (error) {
+    dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
+    throw error;
+}
 
 
 dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
