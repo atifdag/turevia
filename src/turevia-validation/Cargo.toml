@@ -1,6 +1,6 @@
 [package]
 name = "turevia-validation"
-description = "E-posta, telefon, T.C. kimlik numarası, sayı ve tarih için doğrulama kuralları // Validation rules for email, phone, Turkish ID number, numbers and dates"
+description = "E-posta, telefon, T.C. kimlik numarası, sayı ve tarih vb. için doğrulama kuralları // Validation rules for email, phone, Turkish ID number, numbers, dates and more"
 keywords = ["validation", "form", "turkish", "phone", "email"]
 categories = ["value-formatting", "internationalization"]
 readme = "../../README.md"
