@@ -45,6 +45,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 ### Düzeltilenler
 
+- Ubuntu'da Sade tema sistemde seçilen yazı tipini almıyor, başlıklar ve düğmeler tırnaklı bambaşka bir yazı tipiyle çiziliyordu. Yazı tipi artık GNOME ayarından okunur ve kalın yazılar da onunla çizilir. Bunun için pencereyi `window_settings` ile açın.
 - Web'de sohbetin en sonundayken iletiler art arda gelince yazışma bazen sona kaymıyor, yeni ileti görünmüyordu. Artık yalnız kullanıcı yukarı kaydırınca okuduğu yerde kalır.
 - Masaüstünde giriş kartında alanın altındaki hata yazısı alttaki kutunun altında kalıyordu. Alanlar artık öteki formlardaki aralıkla diziliyor, tek satırlık hata aradaki boşluğa sığıyor.
 - Web'de menüde ve saat listesinde ok tuşunun hemen ardından Enter'a basınca bir önceki satır seçilebiliyordu.

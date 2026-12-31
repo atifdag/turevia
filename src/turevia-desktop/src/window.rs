@@ -38,8 +38,13 @@ const HOLD: [f32; 2] = [5.0, 14.0];
 /// zemin için Windows'ta ve macOS'te saydamdır.
 /// The window opens hidden; the app shows it after the [`Reader`](crate::Reader) is attached. For
 /// the glass background it is transparent on Windows and macOS.
+///
+/// Linux'ta sistemde seçilen yazı tipini de burada okur; yazı tipi vermeyen tema onu kullanır.
+/// On Linux it also reads the font chosen in the system here; a theme that gives no font uses it.
 #[must_use]
 pub fn window_settings() -> window::Settings {
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    crate::system::use_system_font();
     #[cfg(target_os = "windows")]
     let platform_specific = window::settings::PlatformSpecific {
         corner_preference: window::settings::platform::CornerPreference::Round,

@@ -98,7 +98,8 @@ Yazı tipini tema seçer. Dosyalar `turevia-fonts` ile normal ve yarı kalın h�
 - Rakamlar eşit genişliktedir; satır yüksekliği ikisinde aynıdır.
 - Kaynağın okuma boyuna göre ayrı çizimi varsa 12 puntoluk olan alınır. Büyük yazıya göre çizilenin ince çizgileri arayüz yazısında tırtıklı görünür.
 - Turevia Sans'ın lisansı GUST Font License (LPPL 1.3c) ve Apache License 2.0, Turevia Serif'inki SIL Open Font License 1.1'dir. İki lisans aynı dosyada birleşmez; bu yüzden Turevia Sans'a SIL lisanslı harf eklenmez.
-- Yazı tipi belirtmeyen tema sistemin yazı tipini kullanır.
+- Yazı tipi belirtmeyen tema sistemin yazı tipini kullanır. Linux'ta bu, GNOME ayarında seçili yazı tipidir; ayar yoksa veya yazı tipi kurulu değilse dağıtımın seçtiği kullanılır. Masaüstünde `window_settings` okur; uygulama açıkken değişirse sonraki açılışta görünür.
+- O yazı tipinin yarı kalın kesimi yoksa en yakın kesimi kullanılır; kalın yazı başka bir yazı tipine geçmez.
 
 ## Simgeler
 

@@ -94,7 +94,7 @@ impl App {
 
 - `Ui` temayı, koyu veya açık görünümü ve dili taşır; her parça onu alır. Dil, işletim sisteminin dilidir; o dil hazır değilse İngilizce kullanılır. Başka dil için `locale` alanını değiştirin.
 - `Words` hazır sözleri arayüzün dilinde verir. Kendi yazılarınızı çeviri dosyasına koyun, etiketi koda tek dilde yazmayın. Örneklerdeki `ShopTexts` uygulamanın yazı takımıdır; [Dil, sayı ve tarih](locale.md#yazılar-ve-çeviriler) sayfasındaki gibi bir kez tanımlanır.
-- Yazı tipini uygulama yükler. Kendi yazı tipinizi yüklüyorsanız temanın `font` alanına adını yazın.
+- Yazı tipini uygulama yükler. Kendi yazı tipinizi yüklüyorsanız temanın `font` alanına adını yazın. Yazı tipi vermeyen tema sistemin yazı tipiyle çizilir; Linux'ta onu `window_settings` okur, bu yüzden pencereyi bu ayarlarla açın.
 - Hazır temalar yalnız varsayılandır. Kendi temanızı da `Ui::new` çağrısına verin; kullanıcı seçebilsin diye `look_menu` işlevine verdiğiniz listeye adıyla ekleyin. Temanın nasıl yazılacağı [Görünüm](appearance.md#temalar) sayfasındadır.
 
 ## Klavye ve ekran okuyucu

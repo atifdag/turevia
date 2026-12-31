@@ -87,7 +87,7 @@ fn accent() -> Option<Color> {
 /// Programın yazdığı tek satır; program yoksa veya ayar bulunmazsa `None` döner.
 /// The single line written by the program; `None` if there is no such program or setting.
 #[cfg(not(target_os = "windows"))]
-fn told(program: &str, words: &[&str]) -> Option<String> {
+pub(super) fn told(program: &str, words: &[&str]) -> Option<String> {
     let output = std::process::Command::new(program).args(words).output();
     let output = output.ok().filter(|output| output.status.success())?;
     let text = String::from_utf8(output.stdout).ok()?;

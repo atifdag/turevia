@@ -94,7 +94,7 @@ impl App {
 
 - `Ui` carries the theme, the dark or light look and the language; every component takes it. The language is the operating system's, or English if that language is not ready. Change the `locale` field for another language.
 - `Words` gives the ready words in the language of the interface. Put your own texts in translation files rather than writing a label in one language in the code. `ShopTexts` in the examples is the text set of the application; it is declared once, as shown in [Language, numbers and dates](locale.md#texts-and-translations).
-- Your application loads the typeface. If you load your own, write its name in the theme's `font` field.
+- Your application loads the typeface. If you load your own, write its name in the theme's `font` field. A theme without a typeface is drawn with that of the system; on Linux `window_settings` reads it, so open the window with these settings.
 - The ready themes are only defaults. Give your own theme to `Ui::new` as well, and add it with its name to the list you give `look_menu` so that the user can choose it. [Appearance](appearance.md#themes) explains how to write a theme.
 
 ## Keyboard and screen readers
