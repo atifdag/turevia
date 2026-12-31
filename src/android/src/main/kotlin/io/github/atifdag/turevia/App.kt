@@ -181,13 +181,19 @@ fun TureviaApp(
     )
 }
 
+/**
+ * Sayfanın kenarlarındaki boşluk. Çubuktaki düğmeler de sayfadaki kartlarla aynı yerde biter.
+ * The space at the edges of the page. The buttons in the bar end where the cards of the page do.
+ */
+private val PAGE_EDGE = TureviaSize.gap * 2
+
 private fun firstPlace(items: List<NavItem>): String? =
     items.firstNotNullOfOrNull { if (it.items.isEmpty()) it.id else firstPlace(it.items) }
 
 @Composable
 private fun Page(name: String, fixed: Boolean, content: @Composable ColumnScope.() -> Unit) {
     val sides = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-    val (edge, gap) = TureviaSize.gap * 2 to Arrangement.spacedBy(TureviaSize.gap * 2)
+    val (edge, gap) = PAGE_EDGE to Arrangement.spacedBy(TureviaSize.gap * 2)
     if (fixed) {
         return Column(sides.navigationBarsPadding().fillMaxSize().padding(edge), gap, content = content)
     }
@@ -231,7 +237,7 @@ internal fun TopBar(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 )
                 .heightIn(min = TureviaSize.touch + TureviaSize.gap)
-                .padding(horizontal = TureviaSize.gap),
+                .padding(start = TureviaSize.gap, end = PAGE_EDGE),
             Arrangement.spacedBy(TureviaSize.gap),
             Alignment.CenterVertically,
         ) {

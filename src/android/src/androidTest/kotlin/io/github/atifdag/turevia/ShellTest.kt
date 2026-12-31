@@ -2,6 +2,8 @@ package io.github.atifdag.turevia
 
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -9,19 +11,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -97,6 +103,35 @@ class ShellTest {
         if (current != "home") key(KeyEvent.KEYCODE_BACK)
         screen.onNodeWithText("Sayfa: home").assertIsDisplayed()
         screen.onNodeWithText("yarım").assertExists()
+    }
+
+    /**
+     * Neyi: çubuktaki düğmelerin sayfadaki kartlarla aynı yerde bitmesi. Niçin: düğmeler kartların
+     * kenarından taşarsa ekran dağınık görünür. Nasıl: çubuğa bir düğme, sayfaya boydan boya bir kart
+     * konur; soldan sağa ve sağdan sola okunan dilde bittikleri yer karşılaştırılır.
+     * What: the buttons in the bar end where the cards of the page end. Why: the screen looks untidy
+     * if the buttons go past the edge of the cards. How: a button is put in the bar and a card as wide
+     * as the page on it; where they end is compared in a language read from left to right and in one
+     * read from right to left.
+     */
+    @Test
+    fun theButtonsInTheBarEndWhereTheCardsDo() {
+        var language by mutableStateOf("tr")
+        screen.setContent {
+            Turevia(language = chooseLanguage(language)) {
+                val tools: @Composable RowScope.() -> Unit = { TureviaIconButton(TureviaIcon.Search, "Bul") {} }
+                TureviaApp("Dükkân", listOf(home), current, { TureviaIcon.Folder }, { current = it }, tools = tools) {
+                    TureviaCard(Modifier.fillMaxWidth().testTag("kart")) { Text("Kart") }
+                }
+            }
+        }
+        for (one in listOf("tr", "ar")) {
+            screen.runOnUiThread { language = one }
+            val button = screen.onNodeWithContentDescription("Bul").getBoundsInRoot()
+            val card = screen.onNodeWithTag("kart").getBoundsInRoot()
+            val apart = if (one == "ar") button.left - card.left else button.right - card.right
+            assertEquals(one, 0f, apart.value, 1f)
+        }
     }
 
     /**
