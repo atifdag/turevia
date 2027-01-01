@@ -26,7 +26,7 @@ git clone https://github.com/atifdag/turevia
 ```toml
 [package]
 name = "shop-mobile"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 
 [dependencies]

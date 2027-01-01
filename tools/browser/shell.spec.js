@@ -360,7 +360,7 @@ test.describe("çerçeve", () => {
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByRole("tab", { name: "حول" })).toBeFocused();
     const panel = page.getByRole("tabpanel");
-    await expect(panel).toContainText("0.1.0");
+    await expect(panel).toContainText("0.1.1");
     await panel.getByText("Turevia, MIT").click();
     await expect(panel.locator("pre")).toBeVisible();
   });

@@ -2,7 +2,9 @@
 
 Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananın ne yapması gerektiğini anlatır. En yeni sürüm üsttedir.
 
-## Sonraki sürüm
+## 0.1.1
+
+Bütün paketler aynı sürüme geçer. Birini güncelliyorsanız ötekileri de 0.1.1 yapın.
 
 ### Değişenler
 
