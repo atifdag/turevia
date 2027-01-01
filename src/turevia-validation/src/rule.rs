@@ -1,4 +1,4 @@
-//! Yazı alanlarını düzenleme ve denetleme.
+//! Yazı alanlarını düzenleme ve denetleme.\
 //! Editing and validating text fields.
 
 use std::fmt;

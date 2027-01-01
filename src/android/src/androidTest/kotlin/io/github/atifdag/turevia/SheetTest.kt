@@ -128,7 +128,7 @@ class SheetTest {
         target.delete()
         show()
         screen.onNodeWithContentDescription("Dışa aktar").performClick()
-        screen.onNodeWithText("Excel (.xlsx)").performClick()
+        screen.onNodeWithText("Excel dosyası (.xlsx)").performClick()
         val wanted = sheet.core.report("Fiyatlar").excel
         screen.waitUntil(5_000) { target.length() == wanted.size.toLong() }
         assertTrue(target.readBytes().contentEquals(wanted))

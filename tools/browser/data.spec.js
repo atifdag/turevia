@@ -624,7 +624,7 @@ test.describe("dışa aktarma", () => {
     const customers = page.locator("#customers");
     await customers.getByRole("button", { name: "Dışa aktar" }).press("Enter");
     const waiting = page.waitForEvent("download");
-    await customers.getByRole("button", { name: "Excel (.xlsx)" }).press("Enter");
+    await customers.getByRole("button", { name: "Excel dosyası (.xlsx)" }).press("Enter");
     const file = await waiting;
     // macOS dosya adındaki “ü” harfini iki parça yazar.
     // macOS writes a letter with an accent in a file name in two parts.
@@ -647,7 +647,7 @@ test.describe("dışa aktarma", () => {
     const title = await page.title();
     const prices = page.locator("#prices");
     await prices.getByRole("button", { name: "Dışa aktar" }).press("Enter");
-    await prices.getByRole("button", { name: "PDF (.pdf)" }).press("Enter");
+    await prices.getByRole("button", { name: "PDF belgesi (.pdf)" }).press("Enter");
     await expect.poll(() => page.evaluate(() => window.printed)).toBe("Fiyat listesi");
     await page.emulateMedia({ media: "print" });
     const paper = page.locator(".tv-print");
