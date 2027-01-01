@@ -1,10 +1,26 @@
-//! Hazır temaların yazı tipleri. Açık lisanslı kaynaklardan üretilir; hepsinde Latin ve Arapça
-//! harfler, eşit genişlikte rakamlar ve ₺ bulunur.
-//! The fonts of the ready themes. They are built from openly licensed sources; all of them have
-//! Latin and Arabic letters, digits of equal width and ₺.
+//! Hazır temaların yazı tipleri: Turevia Sans ve Turevia Serif.\
+//! The fonts of the ready themes: Turevia Sans and Turevia Serif.
 //!
-//! Uygulamaya yalnız kullanılan ailelerin dosyaları girer.
-//! Only the files of the families in use end up in the app.
+//! Bilgisayardaki yazı tiplerinde Türkçe “ğ” ve “ı”, Arapça harfler veya ₺ işareti eksik
+//! olabilir; o zaman ekranda başka bir yazı tipinin harfi araya girer. Buradaki yazı tiplerinin
+//! hepsinde Latin ve Arapça harfler, ₺ ve eşit genişlikte rakamlar bulunur; tablodaki sayılar alt
+//! alta düzgün durur. Açık lisanslı kaynaklardan üretilirler ve başka bir siteden indirilmezler.\
+//! The fonts on a computer may lack the Turkish “ğ” and “ı”, the Arabic letters or the ₺ sign; then
+//! letters of another font slip in on the screen. All fonts here have Latin and Arabic letters, ₺
+//! and digits of equal width, so the numbers in a table line up. They are built from openly
+//! licensed sources and are not downloaded from another site.
+//!
+//! Uygulamaya yalnız kullanılan ailelerin dosyaları girer. Web'de [`css`] sayfanın stiline
+//! eklenir ve dosyalar yazılan klasörde sunulur:\
+//! Only the files of the families in use end up in the app. On the web [`css`] is added to the
+//! style of the page and the files are served in the folder given:
+//!
+//! ```
+//! use turevia_fonts::{TUREVIA_SANS, css};
+//!
+//! let style = css(&[TUREVIA_SANS], "/fonts");
+//! assert!(style.contains("Turevia Sans") && style.contains("/fonts/"));
+//! ```
 
 /// Normal ve yarı kalın hâliyle bir yazı tipi ailesi.
 /// A font family in regular and semibold.

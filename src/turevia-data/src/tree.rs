@@ -120,15 +120,15 @@ pub enum TreeKey {
 /// ```
 /// use turevia_data::{Tree, TreeItem, path};
 ///
-/// let items = [TreeItem::branch("docs", "Documents", [TreeItem::leaf("offer", "Offer")])];
+/// let items = [TreeItem::branch("2026", "2026", [TreeItem::leaf("bill", "bill.pdf")])];
 /// let mut tree = Tree::default();
 /// assert_eq!(tree.rows(&items).len(), 1);
 ///
-/// tree.toggle("docs", &items);
+/// tree.toggle("2026", &items);
 /// assert_eq!(tree.rows(&items).len(), 2);
 ///
-/// let steps = path(&items, "offer").unwrap();
-/// assert_eq!(steps[0].label, "Documents");
+/// let steps = path(&items, "bill").unwrap();
+/// assert_eq!(steps[0].label, "2026");
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Tree {

@@ -220,6 +220,7 @@ due = Due
 board_view = Board
 priority = Priority
 task = Task
+task_number = Task number
 add_task = Add task
 edit_task = Edit task
 task_count = { $count } tasks

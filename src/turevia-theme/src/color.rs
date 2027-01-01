@@ -3,8 +3,16 @@
 
 use std::fmt;
 
-/// Opak bir renk.
-/// An opaque color.
+/// Saydam olmayan bir renk.
+/// A color that is not see-through.
+///
+/// ```
+/// use turevia_theme::Color;
+///
+/// let ink = Color::hex("#1A2B3C");
+/// assert_eq!((ink.red, ink.green, ink.blue), (26, 43, 60));
+/// assert!(ink.contrast(Color::WHITE) > 4.5);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Color {
     /// Kırmızı.

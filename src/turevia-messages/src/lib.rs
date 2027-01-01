@@ -1,9 +1,25 @@
-//! Türkçe, İngilizce ve Arapça hazır hata cümleleri ve ortak sözler.
-//! Ready error messages and common words in Turkish, English and Arabic.
+//! Türkçe, İngilizce ve Arapça hazır hata cümleleri ve “Kaydet” gibi ortak sözler.\
+//! Ready error messages in Turkish, English and Arabic, and common words such as “Save”.
 //!
+//! “Geçersiz değer” demek kullanıcıya yardım etmez. Buradaki cümleler ne yapılacağını söyler:
+//! “Numarayı ülke ve alan koduyla yazın.” Uygulama onları olduğu gibi kullanabilir veya istediği
+//! cümleyi kendi sözüyle değiştirebilir.\
+//! Saying “invalid value” does not help the user. The sentences here say what to do: “Write the
+//! number with its country and area code.” The app can use them as they are or replace any sentence
+//! with its own words.
+//!
+//! # Paketin bölümleri / What is inside
+//! * [`Messages`]: her hata kodunun cümlesi; sınırı da içine yazar.\
+//!   [`Messages`]: the sentence of every error code; it writes the limit into it too.
+//! * [`Words`]: düğmelerin ve ekranların ortak sözleri.\
+//!   [`Words`]: the common words of buttons and screens.
+//! * [`CalendarWords`]: ayların ve günlerin adları.\
+//!   [`CalendarWords`]: the names of the months and the days.
+//!
+//! # Örnek / Example
 //! ```
-//! use turevia_messages::Messages;
 //! use turevia_locale::Locale;
+//! use turevia_messages::{Messages, Words};
 //! use turevia_validation::{PhoneRule, Rule};
 //!
 //! let error = PhoneRule.read(&Locale::TURKISH, "0312").unwrap_err();
@@ -11,6 +27,9 @@
 //!     Messages::TURKISH.text(&error, &Locale::TURKISH).unwrap(),
 //!     "Numarayı ülke ve alan koduyla yazın: +90 312 000 00 00",
 //! );
+//!
+//! assert_eq!(Words::of(&Locale::TURKISH).save, "Kaydet");
+//! assert_eq!(Words::of(&Locale::ENGLISH).save, "Save");
 //! ```
 
 mod sheet;

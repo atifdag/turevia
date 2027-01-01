@@ -4,9 +4,9 @@ use iced::window::{self, Id, Window};
 /// Pencerenin arkasındaki bulanıklığı açar; cam kullanılabiliyorsa `true` verir.
 /// Turns on the blur behind the window; gives `true` if glass can be used.
 ///
-/// Pencere saydam açılmış olmalıdır. `false` gelirse ekran opak çizilir: Windows 11'in eski
+/// Pencere saydam açılmış olmalıdır. `false` gelirse ekran düz zeminle çizilir: Windows 11'in eski
 /// sürümlerinde, Vulkan olmayan Windows'ta, Linux'ta ve kullanıcı saydamlığı kapattığında böyledir.
-/// The window must have been opened transparent. If `false` comes back the screen is drawn opaque:
+/// The window must have been opened transparent. If `false` comes back the screen is drawn solid:
 /// this is so on older versions of Windows 11, on Windows without Vulkan, on Linux and when the user
 /// has turned transparency off.
 ///

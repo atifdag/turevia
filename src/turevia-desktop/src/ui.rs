@@ -83,12 +83,12 @@ impl Ui {
 
     /// Camın üstünde duran yazıların görünümü: ikincil yazı ana yazının rengini alır. Camın
     /// örtücülüğü yalnız ana yazının okunmasını güvenceye alır; durum çubuğundakiler ve çerçevesiz
-    /// bir sayfanın başlığı gibi doğrudan camda duranlar bu görünümle yazılır, opak zemindekiler
+    /// bir sayfanın başlığı gibi doğrudan camda duranlar bu görünümle yazılır, düz zemindekiler
     /// değişmez. `glass` yanlışsa görünüm aynı kalır; değeri [`glass`](crate::glass) verir.
     /// The look of the texts that stand on the glass: secondary text takes the color of the main
     /// text. The cover of the glass only makes sure that the main text can be read; what stands
     /// straight on the glass, such as the status bar and the heading of a page without the frame, is
-    /// written with this look, and what is on an opaque ground does not change. If `glass` is false the
+    /// written with this look, and what is on a solid ground does not change. If `glass` is false the
     /// look stays the same; [`glass`](crate::glass) gives the value.
     ///
     /// ```

@@ -16,8 +16,8 @@ fn thin() -> Scrollbar {
 }
 
 impl Ui {
-    /// İlgili içeriği opak bir zeminde toplar.
-    /// Gathers related content on an opaque ground.
+    /// İlgili içeriği arkası görünmeyen bir zeminde toplar.
+    /// Gathers related content on a solid ground.
     pub fn card<'a, Message: 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,

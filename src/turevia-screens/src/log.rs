@@ -77,7 +77,7 @@ pub struct LogLine {
 /// use turevia_screens::{Log, LogLevel};
 ///
 /// let mut log = Log::new(1000);
-/// log.push("10:42:07", LogLevel::Warning, "Yavaş yanıt\n2,4 saniye sürdü");
+/// log.push("10:42:07", LogLevel::Warning, "GET /orders\n200 2.4s");
 /// assert_eq!(log.lines().len(), 2);
 /// ```
 #[derive(Debug, Clone)]

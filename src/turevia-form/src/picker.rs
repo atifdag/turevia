@@ -11,6 +11,16 @@ const PAGE: usize = 8;
 
 /// Listenin açık olup olmadığı, aranan yazı ve klavyenin durduğu satır.
 /// Whether the list is open, the text searched for and the row the keyboard is on.
+///
+/// ```
+/// use turevia_form::{Key, Pick, Picker};
+///
+/// let cities = ["Ankara", "Iğdır", "İzmir"];
+/// let mut picker = Picker::default();
+/// picker.search("iğ");
+/// assert_eq!(picker.shown(&cities), [1]);
+/// assert_eq!(picker.press(&cities, Key::Enter, None), Pick::Chosen(1));
+/// ```
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Picker {
     open: bool,

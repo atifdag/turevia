@@ -41,7 +41,7 @@
 //!
 //! let words = Words::of(&Locale::TURKISH);
 //! let columns = [(words.title, ColumnKind::Text), (words.messages, ColumnKind::Number(0))];
-//! let rows = [vec![Cell::from("Masa"), Cell::from(1_200)]];
+//! let rows = [vec![Cell::from("A-100"), Cell::from(1_200)]];
 //! let report = Report::new(words.folders, columns, rows);
 //! assert_eq!(report.file_name("xlsx"), "Klasörler.xlsx");
 //! assert!(report.xlsx(&Locale::TURKISH).starts_with(b"PK"));

@@ -320,12 +320,12 @@ impl Theme {
     /// Masaüstünde pencere zeminindeki camın örtücülüğü: ana yazının, camın arkasındaki görüntü
     /// simsiyah da bembeyaz da olsa okunduğu en düşük değer. Temanın kendi renklerinden bulunur;
     /// uygulamanın yazdığı tema da kendi değerini alır. Yüzde adımlarıyla, opaktan saydama doğru
-    /// aranır; yazı zemininde zaten okunmuyorsa cam opak kalır.
+    /// aranır; yazı zemininde zaten okunmuyorsa cam arkasını göstermez.
     /// How much the glass on the window ground covers on the desktop: the lowest value at which the
     /// main text can be read whether the picture behind the glass is pure black or pure white. It
     /// is found from the theme's own colors; a theme written by the app gets its own value too. It
-    /// is searched in steps of one percent, from opaque toward clear; if the text cannot be read on
-    /// its ground anyway, the glass stays opaque.
+    /// is searched in steps of one percent, from solid toward clear; if the text cannot be read on
+    /// its ground anyway, the glass does not show what is behind it.
     #[must_use]
     pub fn glass_cover(&self, dark: bool) -> f32 {
         let colors = self.colors(dark);

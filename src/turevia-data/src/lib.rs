@@ -61,9 +61,9 @@
 //! use turevia_data::{Chart, ChartKind, ColumnKind};
 //! use turevia_locale::Locale;
 //!
-//! let chart = Chart::new(ChartKind::Columns, ColumnKind::Number(0), ["January", "February"])
-//!     .with("Orders", [1_200, 3_400]);
-//! assert_eq!(chart.say(1, &Locale::ENGLISH), "February, Orders: 3,400");
+//! let chart = Chart::new(ChartKind::Columns, ColumnKind::Number(0), ["2025", "2026"])
+//!     .with("Ada", [1_200, 3_400]);
+//! assert_eq!(chart.say(1, &Locale::ENGLISH), "2026, Ada: 3,400");
 //! ```
 
 mod board;

@@ -19,9 +19,9 @@ pub(crate) type OnWork<'a, Message> = Rc<dyn Fn(WindowWork) -> Message + 'a>;
 /// Does the operating system draw the frame of the window?
 pub(crate) const SYSTEM_FRAME: bool = cfg!(target_os = "macos");
 
-/// Bu sistemde cam zemin olabilir mi? Olamazsa pencere opak açılır: Linux'ta işlemcinin çizdiği
+/// Bu sistemde cam zemin olabilir mi? Olamazsa pencere saydam açılmaz: Linux'ta işlemcinin çizdiği
 /// saydam pencere X11 altında hiç görünmez.
-/// Can there be a glass background on this system? If not, the window opens opaque: on Linux a
+/// Can there be a glass background on this system? If not, the window opens solid: on Linux a
 /// transparent window drawn by the processor is not seen at all under X11.
 const GLASS: bool = cfg!(any(target_os = "windows", target_os = "macos"));
 

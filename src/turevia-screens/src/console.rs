@@ -38,10 +38,10 @@ pub enum ConsoleKind {
 /// use turevia_screens::{Console, ConsoleKind};
 ///
 /// let mut console = Console::default();
-/// assert!(console.run(" tarih "));
-/// console.write(ConsoleKind::Output, "1 Ocak\nPazar");
+/// assert!(console.run(" date "));
+/// console.write(ConsoleKind::Output, "2026-12-25\n14:30");
 /// let lines: Vec<_> = console.lines().map(|(_, text)| text).collect();
-/// assert_eq!(lines, ["› tarih", "1 Ocak", "Pazar"]);
+/// assert_eq!(lines, ["› date", "2026-12-25", "14:30"]);
 /// ```
 #[derive(Debug, Clone, Default)]
 pub struct Console {

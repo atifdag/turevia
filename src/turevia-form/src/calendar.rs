@@ -7,6 +7,18 @@ use crate::Key;
 
 /// Takvimin üstünde durduğu gün ve seçilebilen günler.
 /// The day the calendar is on and the days that can be chosen.
+///
+/// ```
+/// use turevia_form::{Calendar, Key};
+/// use turevia_locale::{Date, Weekday};
+///
+/// let day = |day| Date::new(2026, 12, day).unwrap();
+/// let mut calendar = Calendar::new(day(24), (None, Some(day(25))), Weekday::Monday);
+/// calendar.press(Key::Right, false);
+/// calendar.press(Key::Right, false);
+/// assert_eq!(calendar.day(), day(25));
+/// assert!(!calendar.allows(day(26)));
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Calendar {
     day: Date,

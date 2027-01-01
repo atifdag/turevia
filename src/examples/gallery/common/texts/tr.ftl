@@ -220,6 +220,7 @@ due = Bitiş
 board_view = Pano
 priority = Öncelik
 task = İş
+task_number = İş no
 add_task = İş ekle
 edit_task = İşi düzenle
 task_count = { $count } iş

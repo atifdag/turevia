@@ -67,14 +67,16 @@ impl fmt::Display for Time {
     }
 }
 
-/// Yazı, saklanan saat veya tarih ve saat biçiminde değil.
-/// The text is not in the form in which times are stored.
+/// Yazı, saklanan `14:30` veya `2026-12-25T14:30` biçiminde değil. Yazısı çevrilmiş bir cümle
+/// değil, `invalid_time` kısa kodudur; kullanıcıya gösterilecek cümleyi uygulama seçer.
+/// The text is not in the stored form `14:30` or `2026-12-25T14:30`. Its text is not a translated
+/// sentence but the short code `invalid_time`; the app chooses the sentence shown to the user.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ParseTimeError;
 
 impl fmt::Display for ParseTimeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("saat SS:DD veya YYYY-AA-GGTSS:DD biçiminde değil")
+        f.write_str("invalid_time")
     }
 }
 

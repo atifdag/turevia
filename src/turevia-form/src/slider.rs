@@ -5,6 +5,14 @@ use crate::Key;
 
 /// Sürgünün iki ucu ve adımı.
 /// The two ends of a slider and its step.
+///
+/// ```
+/// use turevia_form::{Key, Slider};
+///
+/// let slider = Slider::new(0, 100).step(10);
+/// assert_eq!(slider.press(50, Key::Up, false), Some(60));
+/// assert_eq!(slider.at(0.33), 30);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Slider {
     /// En küçük değer.

@@ -220,6 +220,7 @@ due = الاستحقاق
 board_view = اللوحة
 priority = الأولوية
 task = المهمة
+task_number = رقم المهمة
 add_task = إضافة مهمة
 edit_task = تعديل المهمة
 task_count = عدد المهام: { $count }

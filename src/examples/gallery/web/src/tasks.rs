@@ -194,7 +194,7 @@ fn TaskList(
         let locale = locale.get();
         let texts = GalleryTexts::of(&locale);
         let heading = match column {
-            "code" => "No",
+            "code" => texts.task_number,
             "title" => texts.task,
             "state" => texts.state,
             "priority" => texts.priority,

@@ -18,6 +18,13 @@ pub struct NumberStyle {
 
 /// Para birimi.
 /// Currency.
+///
+/// ```
+/// use turevia_locale::{Currency, Locale};
+///
+/// assert_eq!(Currency::LIRA.format(123_450, Locale::TURKISH.numbers), "₺1.234,50");
+/// assert_eq!(Currency::DOLLAR.format(-500, Locale::ENGLISH.numbers), "-$5.00");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Currency {
     /// Üç harfli kodu, örneğin `TRY`.

@@ -34,15 +34,17 @@
 //!   [`CodeLines`], [`Console`] and [`Log`]: colored code, a console for typing commands and a log.
 //!
 //! # Örnek / Example
-//! Üç günlük bir fuar takvimde her günün altında görünür:\
-//! A fair of three days is seen under each of its days in the calendar:
+//! Üç gün süren bir olay takvimde her günün altında görünür:\
+//! An event of three days is seen under each of its days in the calendar:
 //!
 //! ```
-//! use turevia_locale::{Date, Weekday};
+//! use turevia_locale::{Date, Locale, Weekday};
+//! use turevia_messages::Words;
 //! use turevia_screens::{Agenda, Event};
 //!
 //! let day = |day| Date::new(2026, 5, day).unwrap();
-//! let events = [Event::days("fair", "Book fair", day(5), day(7))];
+//! let title = Words::of(&Locale::TURKISH).notes;
+//! let events = [Event::days("visit", title, day(5), day(7))];
 //! assert_eq!(Agenda::on(&events, day(6)).len(), 1);
 //! assert_eq!(Agenda::on(&events, day(8)).len(), 0);
 //!

@@ -4,7 +4,7 @@
 /// ```
 /// use turevia_data::Change;
 ///
-/// let change = Change::between(200, 250, "last month").unwrap();
+/// let change = Change::between(200, 250, "2025").unwrap();
 /// assert_eq!(change.percent, 25);
 /// assert!(change.good);
 /// ```

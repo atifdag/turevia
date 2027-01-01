@@ -113,8 +113,8 @@ pub fn IconView(
     }
 }
 
-/// İlgili içeriği bir arada gösteren opak zemin.
-/// An opaque ground that shows related content together.
+/// İlgili içeriği bir arada gösteren, arkası görünmeyen zemin.
+/// A solid ground that shows related content together.
 #[component]
 pub fn Card(
     /// Kartın içeriği.

@@ -113,9 +113,9 @@ pub enum MailShow {
 ///     starred: false,
 ///     files: Vec::new(),
 /// };
-/// let mails = [mail("1", "Offer", true), mail("2", "Invoice", false)];
+/// let mails = [mail("1", "TR-104", true), mail("2", "TR-205", false)];
 ///
-/// let mailbox = Mailbox { query: "inv".into(), ..Mailbox::default() };
+/// let mailbox = Mailbox { query: "205".into(), ..Mailbox::default() };
 /// assert_eq!(mailbox.found(&mails)[0].id, "2");
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

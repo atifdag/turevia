@@ -116,6 +116,24 @@ pub enum Submit {
 
 /// Alanlar, yazılanlar, görünen hatalar ve gönderme durumu.
 /// The fields, what was written, the errors shown and the state of submitting.
+///
+/// Uzun bir form [`steps`](Self::steps) ile adımlara bölünür. [`next_step`](Self::next_step)
+/// yalnız açık adımın alanlarını denetler; yanlış alan varsa adını verir:\
+/// A long form is divided into steps with [`steps`](Self::steps). [`next_step`](Self::next_step)
+/// checks only the fields of the open step; if one is wrong it gives its name:
+///
+/// ```
+/// use turevia_form::{Field, Form};
+/// use turevia_locale::Locale;
+///
+/// let fields = [Field::text("name").required(), Field::email("email").required()];
+/// let mut form = Form::new(Locale::ENGLISH, fields).steps([["name"], ["email"]]);
+/// assert_eq!(form.next_step(), Err("name"));
+///
+/// form.write("name", "Ada");
+/// assert_eq!(form.next_step(), Ok(()));
+/// assert!(form.is_last_step());
+/// ```
 #[derive(Debug, Clone)]
 pub struct Form {
     locale: Locale,

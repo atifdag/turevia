@@ -318,6 +318,7 @@ turevia_locale::texts! {
         board_view,
         priority,
         task,
+        task_number,
         add_task,
         edit_task,
         task_count,

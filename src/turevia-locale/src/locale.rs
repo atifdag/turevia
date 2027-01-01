@@ -60,6 +60,19 @@ impl Direction {
 /// Bir dilin yönü, sayı ve tarih yazımı. Uygulama başka bir dil için kendi değerini kurabilir.
 /// The direction of a language and how it writes numbers and dates. The app can build its own value
 /// for another language.
+///
+/// Kullanıcının dilini tarayıcının veya işletim sisteminin verdiği listeden
+/// [`choose`](Self::choose) seçer; hiçbiri hazır değilse İngilizceyi verir.\
+/// [`choose`](Self::choose) picks the language of the user from the list given by the browser or
+/// the operating system; if none of them is ready it gives English.
+///
+/// ```
+/// use turevia_locale::{Direction, Locale};
+///
+/// assert_eq!(Locale::choose("tr-TR,tr;q=0.9,en;q=0.8").id, "tr");
+/// assert_eq!(Locale::choose("xx").id, "en");
+/// assert_eq!(Locale::ARABIC.direction, Direction::RightToLeft);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Locale {
     /// Dilin kısa adı, örneğin `tr`.

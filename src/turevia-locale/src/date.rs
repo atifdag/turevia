@@ -32,6 +32,15 @@ pub struct DateStyle {
 
 /// Takvimde bulunan bir gün. Saklanan yazımı `2026-12-25` biçimindedir.
 /// A day that exists in the calendar. It is stored in the form `2026-12-25`.
+///
+/// ```
+/// use turevia_locale::{Date, Weekday};
+///
+/// let day = Date::new(2026, 12, 25).unwrap();
+/// assert_eq!(day.weekday(), Weekday::Friday);
+/// assert_eq!(day.add_days(7).unwrap().to_string(), "2027-01-01");
+/// assert_eq!(Date::new(2026, 2, 30), None);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Date {
     year: i32,
@@ -222,14 +231,16 @@ impl fmt::Display for Date {
     }
 }
 
-/// Yazı, saklanan tarih biçiminde değil.
-/// The text is not in the form in which dates are stored.
+/// Yazı, saklanan `2026-12-25` biçiminde değil. Yazısı çevrilmiş bir cümle değil, `invalid_date`
+/// kısa kodudur; kullanıcıya gösterilecek cümleyi uygulama seçer.
+/// The text is not in the stored form `2026-12-25`. Its text is not a translated sentence but the
+/// short code `invalid_date`; the app chooses the sentence shown to the user.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ParseDateError;
 
 impl fmt::Display for ParseDateError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("tarih YYYY-AA-GG biçiminde değil")
+        f.write_str("invalid_date")
     }
 }
 
