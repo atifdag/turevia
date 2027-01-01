@@ -1,5 +1,5 @@
-//! Bütün kuralların ortak arayüzü.\
-//! The interface shared by all rules.
+//! Yazı alanlarını düzenleme ve denetleme.
+//! Editing and validating text fields.
 
 use std::fmt;
 
@@ -8,25 +8,43 @@ use turevia_locale::Locale;
 use crate::caret::{caret_by, one_letter_more};
 use crate::{Code, Error};
 
-/// Yazı kutusunun içi ve imlecin yeri.\
-/// The content of the text box and the place of the caret.
+/// Kullanıcının yazdığı metni ve imlecin yerini birlikte tutar. [`Rule::edit`] ayırıcı
+/// eklediğinde imlecin yeni yerini de verir. Hata ayıklama çıktısı metni gizler.\
+/// Keeps the text and cursor position together. When [`Rule::edit`] inserts a separator,
+/// it also returns the new cursor position. Debug output omits the text.
 ///
-/// Yazı kişisel bilgi olabilir; hata ayıklama çıktısında görünmez.\
-/// The text may be personal information; it does not appear in debug output.
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Input, PhoneRule, Rule};
+///
+/// let before = Input::at_end("0312");
+/// let after = Input::at_end("03125");
+/// let input = PhoneRule.edit(&Locale::TURKISH, &before, after);
+/// assert_eq!(input.text, "0312 5");
+/// assert_eq!(input.caret, 6);
+/// ```
 #[derive(Clone, PartialEq, Eq, Default)]
 #[non_exhaustive]
 pub struct Input {
-    /// Kutudaki yazı.\
-    /// The text in the box.
+    /// Alanda görünen metin.\
+    /// The text displayed in the field.
     pub text: String,
-    /// İmlecin solundaki karakterlerin sayısı.\
-    /// The number of characters to the left of the caret.
+    /// Metnin başından imlece kadar olan karakter sayısı.\
+    /// The number of characters from the start of the text to the cursor.
     pub caret: usize,
 }
 
 impl Input {
-    /// İmleci belli bir yerde duran kutu. Yazının sonunu aşan yer sona çekilir.\
-    /// A box whose caret is at a given place. A place past the end of the text is moved to the end.
+    /// İmlecin yerini baştan itibaren karakter sayısıyla belirtin. Metni aşan değerler sona çekilir.\
+    /// Count characters from the start to position the cursor. Positions past the end are clamped.
+    ///
+    /// ```
+    /// use turevia_validation::Input;
+    ///
+    /// let input = Input::new("İzmir", 2);
+    /// assert_eq!(input.text.chars().nth(input.caret), Some('m'));
+    /// assert_eq!(Input::new("İzmir", 99).caret, 5);
+    /// ```
     #[must_use]
     pub fn new(text: impl Into<String>, caret: usize) -> Self {
         let text = text.into();
@@ -34,9 +52,14 @@ impl Input {
         Self { text, caret }
     }
 
-    /// İmleci sonda duran kutu. İmlecin yerini bildirmeyen ekranlar da bunu kullanır.\
-    /// A box whose caret is at the end. Screens that do not report the place of the caret use this
-    /// too.
+    /// İmleci metnin sonuna koyar. İmlecin yerini bilmediğinizde bu yöntemi kullanın.\
+    /// Places the cursor at the end. Use this when the exact position is unavailable.
+    ///
+    /// ```
+    /// use turevia_validation::Input;
+    ///
+    /// assert_eq!(Input::at_end("Göl").caret, 3);
+    /// ```
     #[must_use]
     pub fn at_end(text: impl Into<String>) -> Self {
         Self::new(text, usize::MAX)
@@ -79,17 +102,34 @@ impl fmt::Debug for Input {
     }
 }
 
-/// Bir alanın kuralı: yazarken düzeltir, okur ve düzgün biçimde yazar.\
-/// The rule of a field: corrects while typing, reads and writes neatly.
+/// Bir alana yazılan metni denetler ve saklanacak değere dönüştürür. Sunucuda yalnızca
+/// [`read`](Self::read) yeterlidir. Formda ise [`focus`](Self::focus) ile düzenlemeye başlayın,
+/// her değişiklikte [`edit`](Self::edit), alandan çıkınca [`tidy`](Self::tidy) çağırın.\
+/// Checks a field and returns a value ready to store. On the server, you only need
+/// [`read`](Self::read). In a form, call [`focus`](Self::focus) when editing starts,
+/// [`edit`](Self::edit) after each change and [`tidy`](Self::tidy) when editing ends.
 ///
-/// Uygulama kendi alanı için bu arayüzü uygulayabilir.\
-/// The app can implement this interface for its own field.
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Input, NumberRule, Rule};
 ///
-/// Yalnız [`read`](Self::read) ve [`tidy`](Self::tidy) yazılması gerekir; ötekilerin hazır hâli
-/// yazıya dokunmaz. Örnekteki kural üç harf ve üç rakamdan oluşan bir ürün kodunu okur:\
-/// Only [`read`](Self::read) and [`tidy`](Self::tidy) have to be written; the ready form of the
-/// others leaves the text alone. The rule in the example reads a product code of three letters and
-/// three digits:
+/// let tr = &Locale::TURKISH;
+/// let price = NumberRule::new(2);
+/// let start = Input::at_end(price.focus(tr, "1.200,00"));
+/// let changed = price.edit(tr, &start, Input::at_end("1250,5"));
+/// assert_eq!(price.tidy(tr, &changed.text), "1.250,50");
+/// assert_eq!(price.read(tr, &changed.text), Ok(Some(125_050)));
+/// ```
+///
+/// # Kendi kuralınızı yazın / Define your own rule
+/// Bir ürün kodu üç harf ve üç rakamdan oluşsun. Bu örnekte [`read`](Self::read) harfleri
+/// büyütür ve kodu denetler. [`tidy`](Self::tidy) geçerli kodu büyük harflerle gösterir.
+/// Diğer yöntemlerin varsayılan davranışı metni olduğu gibi bırakır.\
+/// Suppose a product code consists of three letters followed by three digits. Here
+/// [`read`](Self::read) converts the letters to uppercase and checks the code.
+/// [`tidy`](Self::tidy) displays a valid code in uppercase. The remaining methods
+/// leave the text unchanged by default.
+///
 ///
 /// ```
 /// use turevia_locale::Locale;
@@ -123,65 +163,128 @@ impl fmt::Debug for Input {
 /// assert_eq!(ProductCode.read(&locale, "12").unwrap_err().code.id(), "wrong_product_code");
 /// ```
 pub trait Rule {
-    /// Saklanacak değer.\
-    /// The value to store.
+    /// Kuralın ürettiği veri türüdür. Örneğin tarih alanından bir takvim günü alırsınız.\
+    /// The type returned by the rule. A date field, for example, yields a calendar date.
+    ///
+    /// ```
+    /// use turevia_locale::{Date, Locale};
+    /// use turevia_validation::{DateRule, Rule};
+    ///
+    /// let day: <DateRule as Rule>::Value = Date::new(2028, 2, 29).unwrap();
+    /// assert_eq!(DateRule::new().read(&Locale::TURKISH, "29.02.2028"), Ok(Some(day)));
+    /// ```
     type Value;
 
-    /// Kullanıcı alana girince kutuda duracak yazı. Yazmayı zorlaştıran işaretler burada kalkar.\
-    /// The text that stands in the box when the user enters the field. Marks that make typing
-    /// harder are removed here.
+    /// Düzenlemeye başlarken metni hazırlar. Sayı alanında binlik ayırıcıları kaldırır.\
+    /// Prepares the text for editing. In a number field, this removes grouping separators.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{NumberRule, Rule};
+    ///
+    /// let price = NumberRule::new(2);
+    /// assert_eq!(price.focus(&Locale::TURKISH, "1.234,50"), "1234,50");
+    /// ```
     fn focus(&self, locale: &Locale, text: &str) -> String {
         let _ = locale;
         text.to_owned()
     }
 
-    /// Bir tuştan veya yapıştırmadan sonra kutunun durumu.\
-    /// The state of the box after a key press or a paste.
+    /// Bir tuşa basıldığında veya metin yapıştırıldığında önceki ve yeni durumu karşılaştırır.
+    /// Dönen metinle imlecin yerini birlikte güncelleyin.\
+    /// Compares the field before and after a keystroke or paste. Apply the returned text and
+    /// cursor position together.
     ///
-    /// `before` önceki, `after` kullanıcının değiştirdiği durumdur. Kural hiçbir yazıyı sessizce
-    /// başka bir değere çevirmez; okunamayan yazı kutuda kalır.\
-    /// `before` is the previous state, `after` the one the user changed. The rule never silently
-    /// turns a text into another value; text that cannot be read stays in the box.
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{Input, PhoneRule, Rule};
+    ///
+    /// let before = Input::at_end("0312");
+    /// let after = Input::at_end("03125");
+    /// let edited = PhoneRule.edit(&Locale::TURKISH, &before, after);
+    /// assert_eq!(edited, Input::new("0312 5", 6));
+    /// ```
     fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
         let _ = (locale, before);
         after
     }
 
-    /// Yazılanı saklanacak değere çevirir. Boş kutu hata değildir, `Ok(None)` döner.\
-    /// Turns the text into the value to store. An empty box is not an error, `Ok(None)` comes back.
+    /// Metni denetler ve kaydedilecek değeri verir. Boş alan için `Ok(None)` döner.
+    /// Zorunlu alanlarda sonucu [`require`] ile denetleyin.\
+    /// Validates the text and returns the value to save. An empty field gives `Ok(None)`.
+    /// Pass the result to [`require`] for required fields.
     ///
     /// # Errors
     ///
-    /// Yazılan okunamıyorsa veya bir sınırı aşıyorsa nedenini döndürür.\
-    /// If the text cannot be read or crosses a limit, returns the reason.
+    /// Geçersiz yazım veya sınır aşımı için [`Error`] döner.\
+    /// Returns an [`Error`] for invalid input or a value outside the allowed range.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{Code, NumberRule, Rule};
+    ///
+    /// let en = &Locale::ENGLISH;
+    /// let seats = NumberRule::new(0).min(1);
+    /// assert_eq!(seats.read(en, ""), Ok(None));
+    /// assert_eq!(seats.read(en, "3"), Ok(Some(3)));
+    /// assert_eq!(seats.read(en, "0").unwrap_err().code, Code::TooSmall);
+    /// ```
     fn read(&self, locale: &Locale, text: &str) -> Result<Option<Self::Value>, Error>;
 
-    /// Kullanıcı alandan çıkınca görünecek yazı. Okunamayan yazı değişmez.\
-    /// The text to show when the user leaves the field. Text that cannot be read does not change.
+    /// Alandan çıkınca metni gösterime hazırlar. Sınırı aşan bir sayı da biçimlendirilebilir.
+    /// Kaydetmeden önce [`read`](Self::read) çağırın.\
+    /// Formats text for display when the user leaves the field. Even an out-of-range number can
+    /// be formatted. Call [`read`](Self::read) before saving.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{NumberRule, Rule};
+    ///
+    /// let amount = NumberRule::new(2).max(10_000);
+    /// let en = &Locale::ENGLISH;
+    /// assert_eq!(amount.tidy(en, "120.5"), "120.50");
+    /// assert!(amount.read(en, "120.5").is_err());
+    /// ```
     fn tidy(&self, locale: &Locale, text: &str) -> String;
 
-    /// Dil değişince görünecek yazı. Yazımı dile bağlı olmayan alanda aynı kalır.\
-    /// The text to show when the language changes. It stays the same in a field whose form does not
-    /// depend on the language.
+    /// Dil değişince değeri yeni dilin yazımına uyarlar. Önce eski dili, sonra yeni dili verin.\
+    /// Reformats a value when the language changes. Pass the original language first.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{NumberRule, Rule};
+    ///
+    /// let price = NumberRule::new(2);
+    /// assert_eq!(price.rewrite("1.234,50", &Locale::TURKISH, &Locale::ENGLISH), "1,234.50");
+    /// ```
     fn rewrite(&self, text: &str, from: &Locale, to: &Locale) -> String {
         let _ = (from, to);
         text.to_owned()
     }
 }
 
-/// Zorunlu alanın değeri.\
-/// The value of a required field.
+/// Alan doluysa içindeki değeri verir. `read` çağrısından sonra `?` kullanarak yazım
+/// hatalarını boş alan hatasından ayırabilirsiniz.\
+/// Returns the value when present. Use `?` after `read` to keep format errors distinct
+/// from missing values.
 ///
 /// # Errors
 ///
-/// Değer yoksa [`Code::Required`] döner.\
-/// [`Code::Required`] comes back if there is no value.
+/// Değer `None` ise hata kodu [`Code::Required`] olur.\
+/// Returns an error with [`Code::Required`] for `None`.
 ///
+/// # Örnek / Example
 /// ```
-/// use turevia_validation::{Code, require};
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Code, Error, Rule, TextRule, require};
 ///
-/// assert_eq!(require(Some(5)), Ok(5));
-/// assert_eq!(require::<i64>(None).unwrap_err().code, Code::Required);
+/// fn name(text: &str) -> Result<String, Error> {
+///     require(TextRule::new().min(2).read(&Locale::TURKISH, text)?)
+/// }
+/// assert_eq!(name(" Ada ").unwrap(), "Ada");
+/// assert_eq!(name("").unwrap_err().code, Code::Required);
+/// assert_eq!(name("A").unwrap_err().code, Code::TooShort);
 /// ```
 pub fn require<T>(value: Option<T>) -> Result<T, Error> {
     value.ok_or(Error::new(Code::Required))

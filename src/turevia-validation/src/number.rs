@@ -7,22 +7,26 @@ use turevia_locale::letters::{is_invisible, trim};
 use crate::caret::typed;
 use crate::{Code, Error, Input, Limit, Rule};
 
-/// Kesir basamağı ve sınırları belli sayı. Değer tam sayı olarak saklanır.\
-/// A number with known decimal places and limits. The value is stored as a whole number.
+/// Sayıyı seçili dilin yazımına göre okur ve tam sayı olarak verir.\
+/// Reads a number using the selected language’s separators and returns an integer.
 ///
-/// Kesirli sayılar bilgisayarda küçük yuvarlama hataları getirir. Bu yüzden `12,50` değeri, iki
-/// basamaklı kuralda `1250` olarak saklanır; sınırlar da böyle verilir.\
-/// Numbers with decimals bring small rounding errors on a computer. That is why, with a rule of two
-/// decimals, `12.50` is stored as `1250`; the limits are given the same way.
+/// Örneğin kilogramı üç ondalık basamakla okursanız sonucu gram cinsinden alırsınız.
+/// `min` ve `max` sınırlarını da gram cinsinden verin. Fazladan ondalık basamak girilirse
+/// kural değeri yuvarlamaz, `InvalidNumber` hatası verir.\
+/// For example, reading kilograms with three decimal places gives you grams. Specify `min`
+/// and `max` in grams as well. Extra decimal places produce an `InvalidNumber` error without
+/// rounding the value.
 ///
 /// ```
 /// use turevia_locale::Locale;
-/// use turevia_validation::{Code, NumberRule, Rule};
+/// use turevia_validation::{Code, Limit, NumberRule, Rule};
 ///
-/// let weight = NumberRule::new(2).min(0).max(100_000);
-/// assert_eq!(weight.read(&Locale::TURKISH, "1.234,50").unwrap_err().code, Code::TooLarge);
-/// assert_eq!(weight.read(&Locale::TURKISH, "12,5"), Ok(Some(1_250)));
-/// assert_eq!(weight.read(&Locale::ENGLISH, "12.5"), Ok(Some(1_250)));
+/// let weight = NumberRule::new(3).min(0).max(5_000);
+/// assert_eq!(weight.read(&Locale::TURKISH, "1,25"), Ok(Some(1_250)));
+/// assert_eq!(weight.read(&Locale::ENGLISH, "1.250"), Ok(Some(1_250)));
+/// let error = weight.read(&Locale::ENGLISH, "5.001").unwrap_err();
+/// assert_eq!(error.code, Code::TooLarge);
+/// assert_eq!(error.limit, Some(Limit::Number { value: 5_000, decimals: 3 }));
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NumberRule {
@@ -32,13 +36,23 @@ pub struct NumberRule {
 }
 
 impl NumberRule {
-    /// Kesir basamaklarının sayısıyla başlar; sınır yoktur.\
-    /// Starts with the number of decimal places; there is no limit.
+    /// Ondalık basamak sayısını belirler. Tam sayılar için `0` kullanın.\
+    /// Sets the number of decimal places. Use `0` for whole numbers.
     ///
     /// # Panics
     ///
-    /// 18'den çok basamak istenirse durur; `i64` daha fazlasını taşıyamaz.\
-    /// Stops if more than 18 places are asked for; `i64` cannot carry more.
+    /// 18’den fazla ondalık basamak belirtilirse kural oluşturulamaz.\
+    /// Panics if the number of decimal places exceeds 18.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{NumberRule, Rule};
+    ///
+    /// let seats = NumberRule::new(0);
+    /// assert_eq!(seats.read(&Locale::ENGLISH, "12"), Ok(Some(12)));
+    /// assert!(seats.read(&Locale::ENGLISH, "1.5").is_err());
+    /// ```
     #[must_use]
     pub const fn new(decimals: u8) -> Self {
         assert!(decimals <= 18, "en çok 18 kesir basamağı olabilir");
@@ -49,39 +63,69 @@ impl NumberRule {
         }
     }
 
-    /// Kabul edilen en küçük değer, saklanan biçimde: iki basamakta `10,00` için `1000`.\
-    /// The smallest value accepted, in the stored form: `1000` for `10,00` with two decimals.
+    /// Alt sınırı saklanan değerle aynı ölçüde belirler. İki ondalık basamakta `1000`, `10,00` eder.\
+    /// Sets the minimum in storage units. With two decimal places, `1000` means `10.00`.
     ///
     /// # Panics
     ///
-    /// En büyük değerden büyükse durur.\
-    /// Stops if it is larger than the largest value.
+    /// `min` değeri `max` değerini aşarsa kural oluşturulamaz.\
+    /// Panics if `min` exceeds `max`.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{NumberRule, Rule};
+    ///
+    /// let rule = NumberRule::new(2).min(1_000);
+    /// assert_eq!(rule.read(&Locale::TURKISH, "10,00"), Ok(Some(1_000)));
+    /// ```
     #[must_use]
     pub const fn min(self, min: i64) -> Self {
         Self { min, ..self }.checked()
     }
 
-    /// Kabul edilen en büyük değer, saklanan biçimde.\
-    /// The largest value accepted, in the stored form.
+    /// Üst sınırı belirler. Sınırın kendisi kabul edilir.\
+    /// Sets the maximum allowed value, including the limit itself.
     ///
     /// # Panics
     ///
-    /// En küçük değerden küçükse durur.\
-    /// Stops if it is smaller than the smallest value.
+    /// `min` değeri `max` değerini aşarsa kural oluşturulamaz.\
+    /// Panics if `min` exceeds `max`.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{Code, NumberRule, Rule};
+    ///
+    /// let score = NumberRule::new(0).max(100);
+    /// assert_eq!(score.read(&Locale::ENGLISH, "101").unwrap_err().code, Code::TooLarge);
+    /// ```
     #[must_use]
     pub const fn max(self, max: i64) -> Self {
         Self { max, ..self }.checked()
     }
 
-    /// Kesir basamaklarının sayısı.\
-    /// The number of decimal places.
+    /// Sayının gösteriminde kullanılacak ondalık basamak sayısını verir.\
+    /// Returns the number of decimal places to display.
+    ///
+    /// ```
+    /// use turevia_validation::NumberRule;
+    ///
+    /// assert_eq!(NumberRule::new(3).decimals(), 3);
+    /// ```
     #[must_use]
     pub const fn decimals(&self) -> u8 {
         self.decimals
     }
 
-    /// Eksi sayı kabul ediliyor mu? Ekran klavyesi buna göre seçilir.\
-    /// Are negative numbers accepted? The on-screen keyboard is chosen by this.
+    /// Alt sınır sıfırdan küçükse `true` döner. Ekran klavyesinde eksi tuşunu buna göre gösterin.\
+    /// Returns `true` when the lower bound is negative. Use it to decide whether to show a minus key.
+    ///
+    /// ```
+    /// use turevia_validation::NumberRule;
+    ///
+    /// assert!(!NumberRule::new(0).min(0).allows_negative());
+    /// ```
     #[must_use]
     pub const fn allows_negative(&self) -> bool {
         self.min < 0

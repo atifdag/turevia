@@ -58,7 +58,7 @@
 //! assert_eq!(number.as_deref(), Some("+903120000000"));
 //!
 //! let error = PhoneRule.read(&locale, "0312").unwrap_err();
-//! let sentence = Messages::ENGLISH.text(&error, &locale).unwrap();
+//! let sentence = Messages::of(&locale).text(&error, &locale).unwrap();
 //! assert!(sentence.contains("+90 312 000 00 00"));
 //! # }
 //! ```

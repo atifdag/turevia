@@ -3,21 +3,22 @@
 
 use crate::{Code, Error, Limit};
 
-/// Kaç seçenek veya dosya seçilebileceği. Hiç seçilmemesini zorunlu alan denetler.\
-/// How many options or files can be chosen. Choosing none is checked by the required field.
+/// Seçenek ve dosya sayısına alt ve üst sınır koyar.\
+/// Checks the number of selected options or files.
 ///
-/// Okunacak bir yazı olmadığı için [`Rule`](crate::Rule) arayüzünü uygulamaz;
-/// [`check`](Self::check) ile çalışır.\
-/// Since there is no text to read, it does not implement the [`Rule`](crate::Rule) interface; it
-/// works with [`check`](Self::check).
+/// Örneğin bir ankette isteğe bağlı bir soruya iki ya da üç yanıt verilebilir.
+/// Hiç yanıt verilmemesi de geçerlidir. Zorunlu sorularda boş seçimi ayrıca denetleyin.\
+/// An optional survey question might allow two or three answers. Skipping the question is
+/// also valid. For required questions, check for an empty selection separately.
 ///
 /// ```
 /// use turevia_validation::{Code, CountRule};
 ///
-/// let rule = CountRule::new().min(2).max(3);
-/// assert_eq!(rule.check(2), Ok(()));
-/// assert_eq!(rule.check(4).unwrap_err().code, Code::TooMany);
-/// assert_eq!(rule.check(0), Ok(()));
+/// let answers = CountRule::new().min(2).max(3);
+/// assert_eq!(answers.check(0), Ok(()));
+/// assert_eq!(answers.check(1).unwrap_err().code, Code::TooFew);
+/// assert_eq!(answers.check(2), Ok(()));
+/// assert_eq!(answers.check(4).unwrap_err().code, Code::TooMany);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct CountRule {
@@ -26,32 +27,56 @@ pub struct CountRule {
 }
 
 impl CountRule {
-    /// Sınırı olmayan seçim.\
-    /// A choice without limits.
+    /// Seçim sayısına sınır koymaz.\
+    /// Allows any number of selections.
+    ///
+    /// ```
+    /// use turevia_validation::CountRule;
+    ///
+    /// assert_eq!(CountRule::new().check(12), Ok(()));
+    /// ```
     #[must_use]
     pub const fn new() -> Self {
         Self { min: 0, max: None }
     }
 
-    /// En az seçim.\
-    /// The smallest number of choices.
+    /// En az bir seçim yapıldığında gereken toplam sayıyı belirler.\
+    /// Sets the minimum count once the user makes a selection.
     ///
     /// # Panics
     ///
-    /// En çok seçimden büyükse durur.\
-    /// Stops if it is larger than the largest number.
+    /// `min` değeri `max` değerini aşarsa kural oluşturulamaz.\
+    /// Panics if `min` exceeds `max`.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_validation::{Code, CountRule};
+    ///
+    /// let days = CountRule::new().min(2);
+    /// assert_eq!(days.check(0), Ok(()));
+    /// assert_eq!(days.check(1).unwrap_err().code, Code::TooFew);
+    /// ```
     #[must_use]
     pub const fn min(self, min: usize) -> Self {
         Self { min, ..self }.checked()
     }
 
-    /// En çok seçim.\
-    /// The largest number of choices.
+    /// En fazla kaç seçenek işaretlenebileceğini belirler.\
+    /// Limits how many options the user can select.
     ///
     /// # Panics
     ///
-    /// En az seçimden küçükse durur.\
-    /// Stops if it is smaller than the smallest number.
+    /// `min` değeri `max` değerini aşarsa kural oluşturulamaz.\
+    /// Panics if `min` exceeds `max`.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_validation::{Code, CountRule};
+    ///
+    /// let colors = CountRule::new().max(2);
+    /// assert_eq!(colors.check(2), Ok(()));
+    /// assert_eq!(colors.check(3).unwrap_err().code, Code::TooMany);
+    /// ```
     #[must_use]
     pub const fn max(self, max: usize) -> Self {
         Self {
@@ -61,8 +86,15 @@ impl CountRule {
         .checked()
     }
 
-    /// En çok seçim; sınır yoksa `None`.\
-    /// The largest number of choices; `None` if there is no limit.
+    /// Üst sınırı verir. Sınır belirtilmemişse `None` döner.\
+    /// Returns the maximum count, or `None` if no maximum was set.
+    ///
+    /// ```
+    /// use turevia_validation::CountRule;
+    ///
+    /// assert_eq!(CountRule::new().largest(), None);
+    /// assert_eq!(CountRule::new().max(3).largest(), Some(3));
+    /// ```
     #[must_use]
     pub const fn largest(&self) -> Option<usize> {
         self.max
@@ -75,13 +107,21 @@ impl CountRule {
         self
     }
 
-    /// Seçilenlerin sayısını denetler.\
-    /// Checks how many were chosen.
+    /// Seçim sayısını denetler. Sıfır her zaman kabul edilir.\
+    /// Checks a selection count. Zero always passes.
     ///
     /// # Errors
     ///
-    /// Sayı sınırların dışındaysa [`Code::TooFew`] veya [`Code::TooMany`] döner.\
-    /// Returns [`Code::TooFew`] or [`Code::TooMany`] if the number is outside the limits.
+    /// Sıfırdan büyük sayı alt sınırın altındaysa [`Code::TooFew`], üst sınırı aşıyorsa [`Code::TooMany`] döner.\
+    /// A positive count below the minimum gives [`Code::TooFew`]. A count above the maximum gives [`Code::TooMany`].
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_validation::CountRule;
+    ///
+    /// let files = ["one.pdf", "two.pdf"];
+    /// assert_eq!(CountRule::new().max(2).check(files.len()), Ok(()));
+    /// ```
     pub fn check(&self, count: usize) -> Result<(), Error> {
         match self.max {
             _ if count > 0 && count < self.min => {
@@ -93,20 +133,23 @@ impl CountRule {
     }
 }
 
-/// Tek bir dosyanın boyutu ve türü.\
-/// The size and kind of a single file.
+/// Bir dosyanın uzantısını ve bayt cinsinden boyutunu denetler.\
+/// Checks one file’s extension and size in bytes.
 ///
-/// Okunacak bir yazı olmadığı için [`Rule`](crate::Rule) arayüzünü uygulamaz;
-/// [`check`](Self::check) ile çalışır.\
-/// Since there is no text to read, it does not implement the [`Rule`](crate::Rule) interface; it
-/// works with [`check`](Self::check).
+/// Dosya adındaki son noktadan sonraki bölüm kullanılır. `rapor.PDF` ile `rapor.pdf`
+/// aynı uzantıya sahiptir. Dosyanın içeriğini sunucuda ayrıca denetleyin.\
+/// Only the part after the last dot counts. `report.PDF` and `report.pdf` have the same
+/// extension. Check the file contents separately on the server.
 ///
 /// ```
 /// use turevia_validation::{Code, FileRule};
 ///
-/// let rule = FileRule::new().max_size(5_000_000).kinds(&["pdf", "png"]);
-/// assert_eq!(rule.check("offer.PDF", 120_000), Ok(()));
-/// assert_eq!(rule.check("offer.pdf", 6_000_000).unwrap_err().code, Code::FileTooLarge);
+/// let receipt = FileRule::new().kinds(&["pdf"]).max_size(1_000_000);
+/// assert_eq!(receipt.check("receipt.PDF", 1_000_000), Ok(()));
+/// let wrong = receipt.check("receipt.pdf.exe", 42).unwrap_err();
+/// assert_eq!(wrong.code, Code::WrongFileType);
+/// let large = receipt.check("receipt.pdf", 1_000_001).unwrap_err();
+/// assert_eq!(large.code, Code::FileTooLarge);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct FileRule {
@@ -115,8 +158,14 @@ pub struct FileRule {
 }
 
 impl FileRule {
-    /// Her boyutta ve türde dosya.\
-    /// A file of any size and kind.
+    /// Başlangıçta dosya boyutu ve uzantısı için sınır koymaz.\
+    /// Starts with no restrictions on file size or extension.
+    ///
+    /// ```
+    /// use turevia_validation::FileRule;
+    ///
+    /// assert_eq!(FileRule::new().check("notes", 500), Ok(()));
+    /// ```
     #[must_use]
     pub const fn new() -> Self {
         Self {
@@ -125,8 +174,16 @@ impl FileRule {
         }
     }
 
-    /// En büyük boyut, bayt olarak.\
-    /// The largest size, in bytes.
+    /// Üst sınırı bayt cinsinden belirler. Sınıra eşit boyuttaki dosyalar kabul edilir.\
+    /// Sets the size limit in bytes. A file exactly at the limit passes.
+    ///
+    /// ```
+    /// use turevia_validation::{FileRule, Limit};
+    ///
+    /// let file = FileRule::new().max_size(512);
+    /// assert_eq!(file.check("a.txt", 512), Ok(()));
+    /// assert_eq!(file.check("b.txt", 513).unwrap_err().limit, Some(Limit::Bytes(512)));
+    /// ```
     #[must_use]
     pub const fn max_size(self, bytes: u64) -> Self {
         Self {
@@ -135,27 +192,51 @@ impl FileRule {
         }
     }
 
-    /// Kabul edilen uzantılar, küçük harfle ve noktasız: `["pdf", "png"]`.\
-    /// The extensions accepted, in lowercase and without a dot: `["pdf", "png"]`.
+    /// Uzantıları noktasız yazın. Karşılaştırmada İngilizce büyük ve küçük harfler eşdeğerdir.\
+    /// List extensions without a leading dot. Matching ignores case for letters from A to Z.
+    ///
+    /// ```
+    /// use turevia_validation::FileRule;
+    ///
+    /// let photo = FileRule::new().kinds(&["jpg", "png"]);
+    /// assert_eq!(photo.check("lake.JPG", 800), Ok(()));
+    /// assert!(photo.check("lake", 800).is_err());
+    /// ```
     #[must_use]
     pub const fn kinds(self, kinds: &'static [&'static str]) -> Self {
         Self { kinds, ..self }
     }
 
-    /// Kabul edilen uzantılar; boşsa hepsi kabul edilir.\
-    /// The extensions accepted; all are accepted if it is empty.
+    /// Kabul edilen uzantıları verir. Boş liste tüm uzantılara izin verir.\
+    /// Lists the allowed extensions. An empty list permits any extension.
+    ///
+    /// ```
+    /// use turevia_validation::FileRule;
+    ///
+    /// assert!(FileRule::new().extensions().is_empty());
+    /// assert_eq!(FileRule::new().kinds(&["pdf"]).extensions(), &["pdf"]);
+    /// ```
     #[must_use]
     pub const fn extensions(&self) -> &'static [&'static str] {
         self.kinds
     }
 
-    /// Dosyanın adını ve boyutunu denetler. İçeriğine bakmaz; onu sunucu denetler.\
-    /// Checks the name and size of the file. It does not look inside; the server checks that.
+    /// Önce adın son uzantısını, ardından dosya boyutunu denetler. Dosyayı açmaz.\
+    /// Checks the final extension before checking the size. It never opens the file.
     ///
     /// # Errors
     ///
-    /// Tür uygun değilse [`Code::WrongFileType`], dosya büyükse [`Code::FileTooLarge`] döner.\
-    /// Returns [`Code::WrongFileType`] for a wrong kind and [`Code::FileTooLarge`] for a large file.
+    /// Uzantı uygun değilse [`Code::WrongFileType`], boyut sınırı aşılırsa [`Code::FileTooLarge`] döner.\
+    /// Reports [`Code::WrongFileType`] for an unsupported extension or [`Code::FileTooLarge`] for excess size.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_validation::{Code, FileRule};
+    ///
+    /// let file = FileRule::new().kinds(&["pdf"]).max_size(500);
+    /// let error = file.check("invoice.pdf.exe", 501).unwrap_err();
+    /// assert_eq!(error.code, Code::WrongFileType);
+    /// ```
     pub fn check(&self, name: &str, size: u64) -> Result<(), Error> {
         let extension = name.rsplit_once('.').map_or("", |(_, extension)| extension);
         let mut kinds = self.kinds.iter();

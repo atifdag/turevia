@@ -10,17 +10,23 @@ use crate::{Code, Error, Input, Rule};
 /// The number of digits.
 const LENGTH: usize = 11;
 
-/// T.C. kimlik numarası. Rakamların birbirini tuttuğunu denetler, kişinin var olduğunu bilemez.\
-/// Turkish identity number. It checks that the digits agree with each other, it cannot know that
-/// the person exists.
+/// T.C. kimlik numarasındaki 11 rakamın birbiriyle tutarlı olup olmadığını denetler.\
+/// Checks the length and check digits of a Turkish identity number.
+///
+/// İlk rakam sıfır olamaz. Son iki rakam önceki rakamlardan hesaplanır. Okuma sırasında
+/// boşluklar kaldırılır. Bu işlem numaranın bir kişiye verildiğini doğrulamaz.\
+/// The first of the 11 digits must be nonzero. The rule removes spaces and checks the last
+/// two digits against the preceding ones. It cannot tell whether the number was issued to anyone.
 ///
 /// ```
 /// use turevia_locale::Locale;
 /// use turevia_validation::{Code, IdentityNumberRule, Rule};
 ///
-/// let locale = Locale::TURKISH;
-/// let wrong = IdentityNumberRule.read(&locale, "12345678901").unwrap_err();
-/// assert_eq!(wrong.code, Code::InvalidIdentityNumber);
+/// let tr = &Locale::TURKISH;
+/// let number = IdentityNumberRule.read(tr, "123 456 789 50").unwrap();
+/// assert_eq!(number.as_deref(), Some("12345678950"));
+/// let error = IdentityNumberRule.read(tr, "12345678951").unwrap_err();
+/// assert_eq!(error.code, Code::InvalidIdentityNumber);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct IdentityNumberRule;

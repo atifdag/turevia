@@ -7,17 +7,24 @@ use turevia_locale::{DateTime, Locale, Time};
 use crate::caret::{date_groups, separate};
 use crate::{Code, Error, Input, Limit, Rule};
 
-/// İlk ve son dakikası belli saat.\
-/// A time with a known first and last minute.
+/// Günün saatini dakika hassasiyetinde denetler.\
+/// Checks the hour and minute of a time of day.
+///
+/// Aynı randevu saati Türkçede `14:30`, İngilizcede `2:30 PM` olarak girilebilir.
+/// İlk ve son dakika dahildir. Tarihin de önemli olduğu randevular için [`DateTimeRule`] kullanın.\
+/// The same appointment can be entered as `14:30` in Turkish or `2:30 PM` in English.
+/// Both endpoints are included. Use [`DateTimeRule`] when the date also matters.
 ///
 /// ```
 /// use turevia_locale::{Locale, Time};
 /// use turevia_validation::{Code, Rule, TimeRule};
 ///
-/// let opening = Time::new(9, 0).unwrap();
-/// let visit = TimeRule::new().first(opening);
-/// assert_eq!(visit.read(&Locale::TURKISH, "09:00"), Ok(Some(opening)));
-/// assert_eq!(visit.read(&Locale::TURKISH, "08:30").unwrap_err().code, Code::TooEarly);
+/// let close = Time::new(17, 0).unwrap();
+/// let hours = TimeRule::new().first(Time::new(9, 0).unwrap()).last(close);
+/// assert_eq!(hours.read(&Locale::ENGLISH, "5:00 PM"), Ok(Some(close)));
+/// assert_eq!(hours.read(&Locale::TURKISH, "08:30").unwrap_err().code, Code::TooEarly);
+/// let error = hours.read(&Locale::TURKISH, "17:01").unwrap_err();
+/// assert_eq!(error.code, Code::TooLate);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TimeRule {
@@ -26,8 +33,16 @@ pub struct TimeRule {
 }
 
 impl TimeRule {
-    /// Sınırı olmayan saat.\
-    /// A time without limits.
+    /// Başlangıç ve bitiş sınırı olmadan saati denetler.\
+    /// Checks a time without imposing a range.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{Rule, TimeRule};
+    ///
+    /// let rule = TimeRule::new();
+    /// assert!(rule.read(&Locale::TURKISH, "09:30").is_ok());
+    /// ```
     #[must_use]
     pub const fn new() -> Self {
         Self {
@@ -36,13 +51,23 @@ impl TimeRule {
         }
     }
 
-    /// Kabul edilen ilk saat.\
-    /// The first time accepted.
+    /// Kabul edilen ilk saati belirler. Sınırın kendisi de geçerlidir.\
+    /// Sets the earliest allowed time. The endpoint is included.
     ///
     /// # Panics
     ///
-    /// Son saatten sonraysa durur.\
-    /// Stops if it is after the last time.
+    /// Başlangıç bitişten sonra olursa kural oluşturulamaz.\
+    /// Panics if the start is later than the end.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::{Locale, Time};
+    /// use turevia_validation::{Rule, TimeRule};
+    ///
+    /// let limit = Time::new(9, 30).unwrap();
+    /// let rule = TimeRule::new().first(limit);
+    /// assert_eq!(rule.read(&Locale::TURKISH, "09:30"), Ok(Some(limit)));
+    /// ```
     #[must_use]
     pub const fn first(self, time: Time) -> Self {
         Self {
@@ -52,13 +77,23 @@ impl TimeRule {
         .checked()
     }
 
-    /// Kabul edilen son saat.\
-    /// The last time accepted.
+    /// Kabul edilen son saati belirler. Sınırın kendisi de geçerlidir.\
+    /// Sets the latest allowed time. The endpoint is included.
     ///
     /// # Panics
     ///
-    /// İlk saatten önceyse durur.\
-    /// Stops if it is before the first time.
+    /// Başlangıç bitişten sonra olursa kural oluşturulamaz.\
+    /// Panics if the start is later than the end.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::{Locale, Time};
+    /// use turevia_validation::{Rule, TimeRule};
+    ///
+    /// let limit = Time::new(9, 30).unwrap();
+    /// let rule = TimeRule::new().last(limit);
+    /// assert_eq!(rule.read(&Locale::TURKISH, "09:30"), Ok(Some(limit)));
+    /// ```
     #[must_use]
     pub const fn last(self, time: Time) -> Self {
         Self {
@@ -128,15 +163,25 @@ impl Rule for TimeRule {
     }
 }
 
-/// İlk ve son anı belli tarih ve saat.\
-/// A date with time, with a known first and last moment.
+/// Tarih ve saati birlikte okuyarak bir randevunun başlangıç veya bitiş sınırını denetler.\
+/// Checks a date and time together against the earliest or latest allowed appointment.
+///
+/// Tarih ve saat arasına boşluk koyun. Son gün saat 17.00’de biten bir başvuru için
+/// aynı günün 17.01’i artık geçtir. Saat dilimi dönüşümü yapılmaz.\
+/// Separate the date and time with a space. For a deadline of 5 pm, 5:01 pm on the same
+/// day is already too late. The rule performs no time zone conversion.
 ///
 /// ```
-/// use turevia_locale::Locale;
-/// use turevia_validation::{DateTimeRule, Rule};
+/// use turevia_locale::{Date, DateTime, Locale, Time};
+/// use turevia_validation::{Code, DateTimeRule, Rule};
 ///
-/// let meeting = DateTimeRule::new().read(&Locale::TURKISH, "25.12.2026 14:30");
-/// assert_eq!(meeting, Ok(Some("2026-12-25T14:30".parse().unwrap())));
+/// let day = Date::new(2026, 12, 25).unwrap();
+/// let end = DateTime::new(day, Time::new(17, 0).unwrap());
+/// let booking = DateTimeRule::new().last(end);
+/// let tr = &Locale::TURKISH;
+/// assert_eq!(booking.read(tr, "25.12.2026 17:00"), Ok(Some(end)));
+/// let error = booking.read(tr, "25.12.2026 17:01").unwrap_err();
+/// assert_eq!(error.code, Code::TooLate);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct DateTimeRule {
@@ -145,8 +190,16 @@ pub struct DateTimeRule {
 }
 
 impl DateTimeRule {
-    /// Sınırı olmayan tarih ve saat.\
-    /// A date with time, without limits.
+    /// Başlangıç ve bitiş sınırı olmadan tarih ve saati denetler.\
+    /// Checks a date and time without imposing a range.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{DateTimeRule, Rule};
+    ///
+    /// let rule = DateTimeRule::new();
+    /// assert!(rule.read(&Locale::TURKISH, "05.01.2026 09:30").is_ok());
+    /// ```
     #[must_use]
     pub const fn new() -> Self {
         Self {
@@ -155,13 +208,23 @@ impl DateTimeRule {
         }
     }
 
-    /// Kabul edilen ilk an.\
-    /// The first moment accepted.
+    /// Kabul edilen ilk anı belirler. Sınırın kendisi de geçerlidir.\
+    /// Sets the earliest allowed date and time. The endpoint is included.
     ///
     /// # Panics
     ///
-    /// Son andan sonraysa durur.\
-    /// Stops if it is after the last moment.
+    /// Başlangıç bitişten sonra olursa kural oluşturulamaz.\
+    /// Panics if the start is later than the end.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::{Date, DateTime, Locale, Time};
+    /// use turevia_validation::{DateTimeRule, Rule};
+    ///
+    /// let limit = DateTime::new(Date::new(2026, 1, 5).unwrap(), Time::new(9, 30).unwrap());
+    /// let rule = DateTimeRule::new().first(limit);
+    /// assert_eq!(rule.read(&Locale::TURKISH, "05.01.2026 09:30"), Ok(Some(limit)));
+    /// ```
     #[must_use]
     pub const fn first(self, moment: DateTime) -> Self {
         Self {
@@ -171,13 +234,23 @@ impl DateTimeRule {
         .checked()
     }
 
-    /// Kabul edilen son an.\
-    /// The last moment accepted.
+    /// Kabul edilen son anı belirler. Sınırın kendisi de geçerlidir.\
+    /// Sets the latest allowed date and time. The endpoint is included.
     ///
     /// # Panics
     ///
-    /// İlk andan önceyse durur.\
-    /// Stops if it is before the first moment.
+    /// Başlangıç bitişten sonra olursa kural oluşturulamaz.\
+    /// Panics if the start is later than the end.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::{Date, DateTime, Locale, Time};
+    /// use turevia_validation::{DateTimeRule, Rule};
+    ///
+    /// let limit = DateTime::new(Date::new(2026, 1, 5).unwrap(), Time::new(9, 30).unwrap());
+    /// let rule = DateTimeRule::new().last(limit);
+    /// assert_eq!(rule.read(&Locale::TURKISH, "05.01.2026 09:30"), Ok(Some(limit)));
+    /// ```
     #[must_use]
     pub const fn last(self, moment: DateTime) -> Self {
         Self {
@@ -194,8 +267,17 @@ impl DateTimeRule {
         self
     }
 
-    /// Kabul edilen ilk ve son gün; takvim yalnız bu günleri seçtirir.\
-    /// The first and last day accepted; the calendar lets only these days be chosen.
+    /// Takvim için yalnızca günleri verir. İlk ve son günün saatlerini [`Rule::read`] ile denetleyin.\
+    /// Returns just the dates for a calendar. Use [`Rule::read`] to check times on the boundary dates.
+    ///
+    /// ```
+    /// use turevia_locale::{Date, DateTime, Locale, Time};
+    /// use turevia_validation::DateTimeRule;
+    ///
+    /// let day = Date::new(2026, 1, 5).unwrap();
+    /// let rule = DateTimeRule::new().first(DateTime::new(day, Time::new(9, 0).unwrap()));
+    /// assert_eq!(rule.days(), (Some(day), None));
+    /// ```
     #[must_use]
     pub fn days(&self) -> (Option<turevia_locale::Date>, Option<turevia_locale::Date>) {
         (

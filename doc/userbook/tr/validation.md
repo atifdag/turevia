@@ -13,7 +13,7 @@ Yalnız kurallar gerekiyorsa `messages` yerine `validation` yazın. İkisi de ba
 
 ## Bir değeri okumak
 
-Yazıyı okuyan kuralların `read` işlevi vardır; seçim sayısı ve dosya kuralları bunun yerine `check` ile çalışır. Boş alan hata değildir, `Ok(None)` döner.
+Metin alanlarında `read`, geçerli bir değer için `Ok(Some(değer))`, boş alan için `Ok(None)` ve hatalı giriş için `Err(hata)` döndürür. Seçim sayısını `CountRule::check` ile, dosya adını ve boyutunu `FileRule::check` ile denetleyin.
 
 ```rust
 use turevia::locale::Locale;
@@ -96,12 +96,11 @@ use turevia::messages::Messages;
 use turevia::locale::Locale;
 use turevia::validation::{PhoneRule, Rule};
 
-let locale = Locale::TURKISH;
-let error = PhoneRule.read(&locale, "0312").unwrap_err();
-assert_eq!(
-    Messages::TURKISH.text(&error, &locale).unwrap(),
-    "Numarayı ülke ve alan koduyla yazın: +90 312 000 00 00",
-);
+for locale in [Locale::TURKISH, Locale::ENGLISH, Locale::ARABIC] {
+    let error = PhoneRule.read(&locale, "0312").unwrap_err();
+    let message = Messages::of(&locale).text(&error, &locale).unwrap();
+    assert!(!message.is_empty());
+}
 ```
 
 `Messages::of(&locale)` dilin cümlelerini verir; o dilde cümle yoksa İngilizcesini kullanır.

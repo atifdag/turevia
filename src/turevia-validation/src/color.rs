@@ -6,18 +6,23 @@ use turevia_locale::letters::trim;
 
 use crate::{Code, Error, Rule};
 
-/// Saydam olmayan renk. `#1A2B3C` biçiminde saklanır; `#` işareti yazılmayabilir, `#abc` kısa
-/// yazımdır.\
-/// A color that is not see-through. It is stored in the form `#1A2B3C`; the `#` sign may be left out and `#abc` is
-/// the short form.
+/// Renk kodlarını `#AABBCC` biçimine getirir.\
+/// Converts color codes to the form `#AABBCC`.
+///
+/// `#` isteğe bağlıdır. Kısa yazımda her rakam veya harf iki kez kullanılır.
+/// Saydamlık içeren dört ya da sekiz basamaklı kodlar kabul edilmez.\
+/// The leading `#` is optional. In the three-digit form, each digit is repeated twice.
+/// Four- and eight-digit codes that include transparency are rejected.
 ///
 /// ```
 /// use turevia_locale::Locale;
-/// use turevia_validation::{ColorRule, Rule};
+/// use turevia_validation::{Code, ColorRule, Rule};
 ///
-/// let locale = Locale::ENGLISH;
-/// assert_eq!(ColorRule.read(&locale, "#1a2b3c"), Ok(Some("#1A2B3C".to_owned())));
-/// assert_eq!(ColorRule.read(&locale, "abc"), Ok(Some("#AABBCC".to_owned())));
+/// let en = &Locale::ENGLISH;
+/// assert_eq!(ColorRule.read(en, "#1a2b3c"), Ok(Some("#1A2B3C".to_owned())));
+/// assert_eq!(ColorRule.read(en, "abc"), Ok(Some("#AABBCC".to_owned())));
+/// assert_eq!(ColorRule.tidy(en, "#aabbcc"), "#AABBCC");
+/// assert_eq!(ColorRule.read(en, "#abcd").unwrap_err().code, Code::InvalidColor);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct ColorRule;

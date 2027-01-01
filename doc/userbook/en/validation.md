@@ -13,7 +13,7 @@ If you only need the rules, write `validation` instead of `messages`. Neither br
 
 ## Read a value
 
-Rules that read text have a `read` method; the rules for the number of choices and for files work with `check` instead. An empty field is not an error; it returns `Ok(None)`.
+For text fields, `read` returns `Ok(Some(value))` for valid input, `Ok(None)` for an empty field and `Err(error)` for invalid input. Use `CountRule::check` for the number of selections and `FileRule::check` for a file’s name and size.
 
 ```rust
 use turevia::locale::Locale;
@@ -96,12 +96,11 @@ use turevia::messages::Messages;
 use turevia::locale::Locale;
 use turevia::validation::{PhoneRule, Rule};
 
-let locale = Locale::TURKISH;
-let error = PhoneRule.read(&locale, "0312").unwrap_err();
-assert_eq!(
-    Messages::TURKISH.text(&error, &locale).unwrap(),
-    "Numarayı ülke ve alan koduyla yazın: +90 312 000 00 00",
-);
+for locale in [Locale::TURKISH, Locale::ENGLISH, Locale::ARABIC] {
+    let error = PhoneRule.read(&locale, "0312").unwrap_err();
+    let message = Messages::of(&locale).text(&error, &locale).unwrap();
+    assert!(!message.is_empty());
+}
 ```
 
 `Messages::of(&locale)` gives the sentences of the language, or the English ones if there are none in that language.

@@ -16,16 +16,24 @@ const LONGEST_NAME: usize = 64;
 /// The largest number of characters between two dots in the domain name.
 const LONGEST_LABEL: usize = 63;
 
-/// E-posta adresi. Yalnız yazımı denetler, adresin var olduğunu bilemez.\
-/// Email address. It only checks how the address is written, it cannot know that it exists.
+/// E-posta adresinin yazımını denetler ve baştaki, sondaki boşlukları kaldırır.\
+/// Checks the format of an email address and trims surrounding spaces.
+///
+/// Adres en fazla 254 karakter olabilir. `@` öncesinde en fazla 64 karaktere izin verilir.
+/// Alan adında en az bir nokta gerekir. Büyük ve küçük harfler korunur. Adresin ileti alıp
+/// almadığını öğrenmek için ayrıca doğrulama iletisi gönderin.\
+/// The address can contain up to 254 characters, with up to 64 before `@`. The domain must
+/// contain a dot. The rule preserves letter case. To check whether the mailbox can receive
+/// mail, send a confirmation message.
 ///
 /// ```
 /// use turevia_locale::Locale;
 /// use turevia_validation::{Code, EmailRule, Rule};
 ///
-/// let locale = Locale::ENGLISH;
-/// assert_eq!(EmailRule.read(&locale, " ada@example.com "), Ok(Some("ada@example.com".to_owned())));
-/// assert_eq!(EmailRule.read(&locale, "ada@").unwrap_err().code, Code::InvalidEmail);
+/// let en = &Locale::ENGLISH;
+/// let address = EmailRule.read(en, " Ada+news@example.com ").unwrap();
+/// assert_eq!(address.as_deref(), Some("Ada+news@example.com"));
+/// assert_eq!(EmailRule.read(en, "ada@local").unwrap_err().code, Code::InvalidEmail);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct EmailRule;

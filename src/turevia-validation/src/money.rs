@@ -6,19 +6,26 @@ use turevia_locale::{Currency, Locale};
 
 use crate::{Error, Input, NumberRule, Rule};
 
-/// Birimi ve sınırları belli tutar. Değer en küçük birimle, tam sayı olarak saklanır.\
-/// An amount with a known currency and limits. It is stored as a whole number of the smallest unit.
+/// Para tutarını seçilen para biriminin en küçük birimine çevirir.\
+/// Reads a monetary amount in the smallest unit of the chosen currency.
 ///
-/// Liranın en küçük birimi kuruştur: `₺1.234,50` değeri `123450` olarak saklanır.\
-/// The smallest unit of the lira is one hundredth of it: 1,234.50 lira is stored as `123450`.
+/// Lira için sonuç kuruştur. Tutarın başında veya sonunda `₺` ya da `TRY` bulunabilir.
+/// Para birimini siz seçersiniz. Dil ayarı yalnızca sayının nasıl yazıldığını belirler.
+/// Kur dönüşümü yapılmaz.\
+/// For Turkish lira the result is in kuruş. The amount may start or end with `₺` or `TRY`.
+/// You choose the currency. The language determines the number format. Changing the language
+/// never converts the amount to another currency.
 ///
 /// ```
 /// use turevia_locale::{Currency, Locale};
-/// use turevia_validation::{MoneyRule, Rule};
+/// use turevia_validation::{Code, MoneyRule, Rule};
 ///
-/// let price = MoneyRule::new(Currency::LIRA).min(0);
-/// assert_eq!(price.read(&Locale::TURKISH, "₺1.234,50"), Ok(Some(123_450)));
-/// assert_eq!(price.tidy(&Locale::TURKISH, "1234,5"), "1.234,50");
+/// let fare = MoneyRule::new(Currency::LIRA).min(0);
+/// let tr = &Locale::TURKISH;
+/// assert_eq!(fare.read(tr, "₺12,50"), Ok(Some(1_250)));
+/// assert_eq!(fare.read(tr, "12,50 TRY"), Ok(Some(1_250)));
+/// assert_eq!(fare.tidy(tr, "1234,5"), "1.234,50");
+/// assert_eq!(fare.read(tr, "$12,50").unwrap_err().code, Code::InvalidNumber);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MoneyRule {
@@ -27,8 +34,22 @@ pub struct MoneyRule {
 }
 
 impl MoneyRule {
-    /// Sınırı olmayan tutar.\
-    /// An amount without limits.
+    /// Ondalık basamak sayısını para biriminden alır.\
+    /// Uses the number of decimal places defined by the currency.
+    ///
+    /// # Panics
+    ///
+    /// Para biriminde 18’den fazla ondalık basamak varsa kural oluşturulamaz.\
+    /// Panics if the number of decimal places exceeds 18.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::{Currency, Locale};
+    /// use turevia_validation::{MoneyRule, Rule};
+    ///
+    /// let price = MoneyRule::new(Currency::DOLLAR);
+    /// assert_eq!(price.read(&Locale::ENGLISH, "$2.50"), Ok(Some(250)));
+    /// ```
     #[must_use]
     pub const fn new(currency: Currency) -> Self {
         Self {
@@ -37,13 +58,22 @@ impl MoneyRule {
         }
     }
 
-    /// Kabul edilen en küçük tutar: 10 lira için `1000`.\
-    /// The smallest amount accepted: `1000` for 10 lira.
+    /// En düşük tutarı en küçük para birimiyle belirler. Örneğin 10 lira için `1000` verin.\
+    /// Sets the minimum in the smallest currency unit. For 10 lira, pass `1000`.
     ///
     /// # Panics
     ///
-    /// En büyük tutardan büyükse durur.\
-    /// Stops if it is larger than the largest amount.
+    /// `min` değeri `max` değerini aşarsa kural oluşturulamaz.\
+    /// Panics if `min` exceeds `max`.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::{Currency, Locale};
+    /// use turevia_validation::{MoneyRule, Rule};
+    ///
+    /// let fare = MoneyRule::new(Currency::LIRA).min(1_000);
+    /// assert!(fare.read(&Locale::TURKISH, "9,99").is_err());
+    /// ```
     #[must_use]
     pub const fn min(self, min: i64) -> Self {
         Self {
@@ -52,13 +82,22 @@ impl MoneyRule {
         }
     }
 
-    /// Kabul edilen en büyük tutar.\
-    /// The largest amount accepted.
+    /// En yüksek tutarı en küçük para birimiyle belirler.\
+    /// Sets the maximum in the smallest currency unit.
     ///
     /// # Panics
     ///
-    /// En küçük tutardan küçükse durur.\
-    /// Stops if it is smaller than the smallest amount.
+    /// `min` değeri `max` değerini aşarsa kural oluşturulamaz.\
+    /// Panics if `min` exceeds `max`.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::{Currency, Locale};
+    /// use turevia_validation::{MoneyRule, Rule};
+    ///
+    /// let price = MoneyRule::new(Currency::DOLLAR).max(250);
+    /// assert_eq!(price.read(&Locale::ENGLISH, "$2.50"), Ok(Some(250)));
+    /// ```
     #[must_use]
     pub const fn max(self, max: i64) -> Self {
         Self {
@@ -67,15 +106,30 @@ impl MoneyRule {
         }
     }
 
-    /// Para birimi.\
-    /// The currency.
+    /// Kuralın para birimini verir. İşaretini tutarın yanında gösterebilirsiniz.\
+    /// Returns the currency so you can display its symbol beside the amount.
+    ///
+    /// ```
+    /// use turevia_locale::Currency;
+    /// use turevia_validation::MoneyRule;
+    ///
+    /// assert_eq!(MoneyRule::new(Currency::LIRA).currency().symbol, "₺");
+    /// ```
     #[must_use]
     pub const fn currency(&self) -> Currency {
         self.currency
     }
 
-    /// Eksi tutar kabul ediliyor mu?\
-    /// Are negative amounts accepted?
+    /// İade gibi işlemlerde eksi tutara izin verilip verilmediğini bildirir.\
+    /// Reports whether negative amounts, such as refunds, are allowed.
+    ///
+    /// ```
+    /// use turevia_locale::Currency;
+    /// use turevia_validation::MoneyRule;
+    ///
+    /// let payment = MoneyRule::new(Currency::EURO).min(0);
+    /// assert!(!payment.allows_negative());
+    /// ```
     #[must_use]
     pub const fn allows_negative(&self) -> bool {
         self.number.allows_negative()

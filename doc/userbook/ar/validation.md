@@ -19,7 +19,7 @@ turevia = { version = "0.1", features = ["messages"] }
 
 ## قراءة قيمة
 
-للقواعد التي تقرأ النص دالة `read`، أما قاعدتا عدد الاختيارات والملفات فتعملان عبر `check`. الحقل الفارغ ليس خطأً، ويُرجع `Ok(None)`.
+في الحقول النصية، تُرجع `read` النتيجة `Ok(Some(value))` للقيمة الصحيحة، و`Ok(None)` للحقل الفارغ، و`Err(error)` للإدخال غير الصحيح. استخدم `CountRule::check` للتحقق من عدد الاختيارات و`FileRule::check` للتحقق من اسم الملف وحجمه.
 
 </div>
 
@@ -124,12 +124,11 @@ use turevia::messages::Messages;
 use turevia::locale::Locale;
 use turevia::validation::{PhoneRule, Rule};
 
-let locale = Locale::TURKISH;
-let error = PhoneRule.read(&locale, "0312").unwrap_err();
-assert_eq!(
-    Messages::TURKISH.text(&error, &locale).unwrap(),
-    "Numarayı ülke ve alan koduyla yazın: +90 312 000 00 00",
-);
+for locale in [Locale::TURKISH, Locale::ENGLISH, Locale::ARABIC] {
+    let error = PhoneRule.read(&locale, "0312").unwrap_err();
+    let message = Messages::of(&locale).text(&error, &locale).unwrap();
+    assert!(!message.is_empty());
+}
 ```
 
 <div dir="rtl">

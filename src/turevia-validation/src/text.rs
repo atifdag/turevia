@@ -6,21 +6,28 @@ use turevia_locale::letters::trim;
 
 use crate::{Code, Error, Limit, Rule};
 
-/// Uzunluğu denetlenen metin.\
-/// Text whose length is checked.
+/// Metnin başındaki ve sonundaki boşlukları temizler, ardından karakterleri sayar.\
+/// Trims spaces from both ends before counting characters.
 ///
-/// Uzunluk karakter sayısıdır; baştaki ve sondaki boşluklar sayılmaz. Birkaç karakterden oluşan
-/// işaretler parça parça sayılır.\
-/// The length is the number of characters; spaces at the start and end do not count. Signs made of
-/// several characters are counted piece by piece.
+/// Ad alanında `min(3)` kullanırsanız ` Ada ` kabul edilir. Yalnızca boşluk içeren bir alan
+/// boş sayılır. Boşlukların önemli olduğu parolalar için [`keep_spaces`](Self::keep_spaces)
+/// kullanın. Uzunluk `chars().count()` ile ölçülür. Bir harf ve ona sonradan eklenen aksan
+/// ayrı sayılır.\
+/// With `min(3)`, a name such as ` Ada ` passes. A field containing only spaces counts as empty.
+/// Use [`keep_spaces`](Self::keep_spaces) for passwords where spaces matter. Length follows
+/// `chars().count()`, so a letter and a separate accent mark count as two characters.
 ///
 /// ```
 /// use turevia_locale::Locale;
-/// use turevia_validation::{Code, Rule, TextRule};
+/// use turevia_validation::{Code, Limit, Rule, TextRule};
 ///
-/// let rule = TextRule::new().min(3).max(40);
-/// assert_eq!(rule.read(&Locale::TURKISH, " Ada "), Ok(Some("Ada".to_owned())));
-/// assert_eq!(rule.read(&Locale::TURKISH, "Al").unwrap_err().code, Code::TooShort);
+/// let name = TextRule::new().min(3).max(30);
+/// let tr = &Locale::TURKISH;
+/// assert_eq!(name.read(tr, " Ada "), Ok(Some("Ada".to_owned())));
+/// assert_eq!(name.read(tr, "   "), Ok(None));
+/// let error = name.read(tr, "Al").unwrap_err();
+/// assert_eq!(error.code, Code::TooShort);
+/// assert_eq!(error.limit, Some(Limit::Length(3)));
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TextRule {
@@ -30,8 +37,15 @@ pub struct TextRule {
 }
 
 impl TextRule {
-    /// Uzunluk sınırı olmayan metin.\
-    /// Text without a length limit.
+    /// Uzunluk sınırı koymadan baştaki ve sondaki boşlukları temizler.\
+    /// Trims surrounding spaces without imposing a length limit.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{Rule, TextRule};
+    ///
+    /// assert_eq!(TextRule::new().tidy(&Locale::TURKISH, " Ada "), "Ada");
+    /// ```
     #[must_use]
     pub const fn new() -> Self {
         Self {
@@ -41,25 +55,44 @@ impl TextRule {
         }
     }
 
-    /// En az karakter sayısı.\
-    /// The smallest number of characters.
+    /// Boş olmayan metin için gereken en az karakter sayısını belirler.\
+    /// Sets the minimum length for nonempty text.
     ///
     /// # Panics
     ///
-    /// En çok uzunluktan büyükse durur.\
-    /// Stops if it is larger than the largest length.
+    /// `min` değeri `max` değerini aşarsa kural oluşturulamaz.\
+    /// Panics if `min` exceeds `max`.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{Code, Rule, TextRule};
+    ///
+    /// let name = TextRule::new().min(3);
+    /// assert_eq!(name.read(&Locale::ENGLISH, "Al").unwrap_err().code, Code::TooShort);
+    /// ```
     #[must_use]
     pub const fn min(self, min: usize) -> Self {
         Self { min, ..self }.checked()
     }
 
-    /// En çok karakter sayısı.\
-    /// The largest number of characters.
+    /// Sınırdaki metni kabul eder. Uzun metni kesmeden hata verir.\
+    /// Accepts text at the limit and reports longer input without cutting it short.
     ///
     /// # Panics
     ///
-    /// En az uzunluktan küçükse durur.\
-    /// Stops if it is smaller than the smallest length.
+    /// `min` değeri `max` değerini aşarsa kural oluşturulamaz.\
+    /// Panics if `min` exceeds `max`.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{Code, Rule, TextRule};
+    ///
+    /// let tag = TextRule::new().max(3);
+    /// assert!(tag.read(&Locale::TURKISH, "Göl").is_ok());
+    /// assert_eq!(tag.read(&Locale::TURKISH, "Göle").unwrap_err().code, Code::TooLong);
+    /// ```
     #[must_use]
     pub const fn max(self, max: usize) -> Self {
         Self {
@@ -69,10 +102,17 @@ impl TextRule {
         .checked()
     }
 
-    /// Baştaki ve sondaki boşlukları metnin parçası sayar; parolada kullanılır. Yalnız boşluktan
-    /// oluşan metin yine boştur.\
-    /// Counts the spaces at the start and end as part of the text; it is used for passwords. Text
-    /// made only of spaces is still empty.
+    /// Baştaki ve sondaki boşlukları korur ve uzunluğa dahil eder. Sadece boşluk yazılırsa alan boş sayılır.\
+    /// Keeps surrounding spaces and counts them toward the length. Spaces alone still mean an empty field.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{Rule, TextRule};
+    ///
+    /// let rule = TextRule::new().keep_spaces().min(3);
+    /// assert_eq!(rule.read(&Locale::ENGLISH, " A "), Ok(Some(" A ".to_owned())));
+    /// assert_eq!(rule.read(&Locale::ENGLISH, "   "), Ok(None));
+    /// ```
     #[must_use]
     pub const fn keep_spaces(self) -> Self {
         Self {

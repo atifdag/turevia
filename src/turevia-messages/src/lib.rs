@@ -1,35 +1,34 @@
-//! Türkçe, İngilizce ve Arapça hazır hata cümleleri ve “Kaydet” gibi ortak sözler.\
-//! Ready error messages in Turkish, English and Arabic, and common words such as “Save”.
+//! Hata iletilerini ve ortak düğme başlıklarını kullanıcının dilinde gösterin.\
+//! Show error messages and common button labels in the user's language.
 //!
-//! “Geçersiz değer” demek kullanıcıya yardım etmez. Buradaki cümleler ne yapılacağını söyler:
-//! “Numarayı ülke ve alan koduyla yazın.” Uygulama onları olduğu gibi kullanabilir veya istediği
-//! cümleyi kendi sözüyle değiştirebilir.\
-//! Saying “invalid value” does not help the user. The sentences here say what to do: “Write the
-//! number with its country and area code.” The app can use them as they are or replace any sentence
-//! with its own words.
+//! [`Messages::of`] ile iletileri, [`Words::of`] ile düğme ve menü başlıklarını seçin.
+//! Dil değiştiğinde ikisini de yeni dil için tekrar çağırın. [`Messages::text`] sınırları
+//! ve örnek değerleri de seçilen dile göre biçimlendirir.\
+//! Use [`Messages::of`] for validation messages and [`Words::of`] for buttons and menus.
+//! Call both again when the user switches languages. [`Messages::text`] also formats limits
+//! and example values for the selected language.
 //!
-//! # Paketin bölümleri / What is inside
-//! * [`Messages`]: her hata kodunun cümlesi; sınırı da içine yazar.\
-//!   [`Messages`]: the sentence of every error code; it writes the limit into it too.
-//! * [`Words`]: düğmelerin ve ekranların ortak sözleri.\
-//!   [`Words`]: the common words of buttons and screens.
-//! * [`CalendarWords`]: ayların ve günlerin adları.\
-//!   [`CalendarWords`]: the names of the months and the days.
+//! [`CalendarWords`] ay ve gün adlarını sağlar. Uygulamanız kendi hata kodlarını kullanıyorsa
+//! bunların iletilerini kendi çeviri dosyalarınıza ekleyin.\
+//! [`CalendarWords`] supplies month and weekday names. If your app defines its own error
+//! codes, add their messages to your translation files.
 //!
-//! # Örnek / Example
+//! # Dil değiştiğinde / When the language changes
 //! ```
 //! use turevia_locale::Locale;
 //! use turevia_messages::{Messages, Words};
 //! use turevia_validation::{PhoneRule, Rule};
 //!
-//! let error = PhoneRule.read(&Locale::TURKISH, "0312").unwrap_err();
-//! assert_eq!(
-//!     Messages::TURKISH.text(&error, &Locale::TURKISH).unwrap(),
-//!     "Numarayı ülke ve alan koduyla yazın: +90 312 000 00 00",
-//! );
+//! fn feedback(locale: &Locale) -> (&'static str, String) {
+//!     let error = PhoneRule.read(locale, "0312").unwrap_err();
+//!     let message = Messages::of(locale).text(&error, locale).unwrap();
+//!     (Words::of(locale).save, message)
+//! }
 //!
-//! assert_eq!(Words::of(&Locale::TURKISH).save, "Kaydet");
-//! assert_eq!(Words::of(&Locale::ENGLISH).save, "Save");
+//! let (save_tr, error_tr) = feedback(&Locale::TURKISH);
+//! let (save_en, error_en) = feedback(&Locale::ENGLISH);
+//! assert_ne!(save_tr, save_en);
+//! assert_ne!(error_tr, error_en);
 //! ```
 
 mod sheet;

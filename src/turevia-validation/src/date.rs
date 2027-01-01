@@ -7,17 +7,24 @@ use turevia_locale::{Date, Locale};
 use crate::caret::{date_groups, separate};
 use crate::{Code, Error, Input, Limit, Rule};
 
-/// İlk ve son günü belli tarih. Bugünün tarihini kendisi okumaz, uygulama verir.\
-/// A date with a known first and last day. It does not read today's date itself, the app gives it.
+/// Tarihin takvimde yer aldığını ve belirlediğiniz günler arasında kaldığını denetler.\
+/// Checks that a calendar date exists and falls within the allowed range.
+///
+/// İlk ve son gün de kabul edilir. Örneğin başvurular bugün sona eriyorsa bugünün tarihini
+/// uygulamanızdan [`last`](Self::last) ile verin. Kural bilgisayarın saatini okumaz.\
+/// Both endpoints are included. If applications close today, supply today’s date with
+/// [`last`](Self::last). The rule never reads the system clock.
 ///
 /// ```
 /// use turevia_locale::{Date, Locale};
 /// use turevia_validation::{Code, DateRule, Rule};
 ///
-/// let today = Date::new(2026, 12, 25).unwrap();
-/// let birthday = DateRule::new().last(today);
-/// assert_eq!(birthday.read(&Locale::TURKISH, "25.12.2026"), Ok(Some(today)));
-/// assert_eq!(birthday.read(&Locale::TURKISH, "26.12.2026").unwrap_err().code, Code::TooLate);
+/// let deadline = Date::new(2028, 2, 29).unwrap();
+/// let application = DateRule::new().last(deadline);
+/// let tr = &Locale::TURKISH;
+/// assert_eq!(application.read(tr, "29.02.2028"), Ok(Some(deadline)));
+/// assert_eq!(application.read(tr, "29.02.2027").unwrap_err().code, Code::InvalidDate);
+/// assert_eq!(application.read(tr, "01.03.2028").unwrap_err().code, Code::TooLate);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct DateRule {
@@ -26,8 +33,16 @@ pub struct DateRule {
 }
 
 impl DateRule {
-    /// Sınırı olmayan tarih.\
-    /// A date without limits.
+    /// Başlangıç ve bitiş sınırı olmadan günü denetler.\
+    /// Checks a date without imposing a range.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{DateRule, Rule};
+    ///
+    /// let rule = DateRule::new();
+    /// assert!(rule.read(&Locale::TURKISH, "05.01.2026").is_ok());
+    /// ```
     #[must_use]
     pub const fn new() -> Self {
         Self {
@@ -36,13 +51,23 @@ impl DateRule {
         }
     }
 
-    /// Kabul edilen ilk gün.\
-    /// The first day accepted.
+    /// Kabul edilen ilk günü belirler. Sınırın kendisi de geçerlidir.\
+    /// Sets the earliest allowed date. The endpoint is included.
     ///
     /// # Panics
     ///
-    /// Son günden sonraysa durur.\
-    /// Stops if it is after the last day.
+    /// Başlangıç bitişten sonra olursa kural oluşturulamaz.\
+    /// Panics if the start is later than the end.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::{Date, Locale};
+    /// use turevia_validation::{DateRule, Rule};
+    ///
+    /// let limit = Date::new(2026, 1, 5).unwrap();
+    /// let rule = DateRule::new().first(limit);
+    /// assert_eq!(rule.read(&Locale::TURKISH, "05.01.2026"), Ok(Some(limit)));
+    /// ```
     #[must_use]
     pub const fn first(self, date: Date) -> Self {
         Self {
@@ -52,13 +77,23 @@ impl DateRule {
         .checked()
     }
 
-    /// Kabul edilen son gün.\
-    /// The last day accepted.
+    /// Kabul edilen son günü belirler. Sınırın kendisi de geçerlidir.\
+    /// Sets the latest allowed date. The endpoint is included.
     ///
     /// # Panics
     ///
-    /// İlk günden önceyse durur.\
-    /// Stops if it is before the first day.
+    /// Başlangıç bitişten sonra olursa kural oluşturulamaz.\
+    /// Panics if the start is later than the end.
+    ///
+    /// # Örnek / Example
+    /// ```
+    /// use turevia_locale::{Date, Locale};
+    /// use turevia_validation::{DateRule, Rule};
+    ///
+    /// let limit = Date::new(2026, 1, 5).unwrap();
+    /// let rule = DateRule::new().last(limit);
+    /// assert_eq!(rule.read(&Locale::TURKISH, "05.01.2026"), Ok(Some(limit)));
+    /// ```
     #[must_use]
     pub const fn last(self, date: Date) -> Self {
         Self {
@@ -68,8 +103,17 @@ impl DateRule {
         .checked()
     }
 
-    /// Kabul edilen ilk ve son gün; takvim yalnız bu günleri seçtirir.\
-    /// The first and last day accepted; the calendar lets only these days be chosen.
+    /// Takvimde seçilebilecek ilk ve son günü verir. Belirtilmeyen sınır için `None` döner.\
+    /// Returns the first and last selectable dates. An unset endpoint is `None`.
+    ///
+    /// ```
+    /// use turevia_locale::Date;
+    /// use turevia_validation::DateRule;
+    ///
+    /// let day = Date::new(2026, 1, 5).unwrap();
+    /// let rule = DateRule::new().first(day);
+    /// assert_eq!(rule.days(), (Some(day), None));
+    /// ```
     #[must_use]
     pub const fn days(&self) -> (Option<Date>, Option<Date>) {
         (self.first, self.last)

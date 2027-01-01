@@ -10,13 +10,19 @@ use turevia_locale::{Date, DateTime, Time};
 /// forgotten.
 macro_rules! codes {
     ($($(#[$doc:meta])* $name:ident = $id:literal,)*) => {
-        /// Yazılanın neden kabul edilmediği.\
-        /// Why the text was not accepted.
+        /// Hatanın nedenini belirtir. Kullanıcıya hangi iletiyi göstereceğinizi bu koda göre seçin.
+        /// Yeni kodlar eklenebileceği için `match` içinde diğer durumları da karşılayın.\
+        /// Identifies the reason a field failed validation. Use it to choose a message. Include a
+        /// fallback in `match` so your code also handles future additions.
         ///
-        /// Adları ve [`id`](Code::id) değerleri değişmez. Yeni kod eklenebildiği için `match`
-        /// ifadesinde `_` kolu bulunur.\
-        /// The names and [`id`](Code::id) values do not change. Since new codes can be added, a
-        /// `match` expression has a `_` arm.
+        /// ```
+        /// use turevia_locale::Locale;
+        /// use turevia_validation::{Code, EmailRule, Rule};
+        ///
+        /// let error = EmailRule.read(&Locale::ENGLISH, "ada@").unwrap_err();
+        /// let field_needs_attention = matches!(error.code, Code::Required | Code::InvalidEmail);
+        /// assert!(field_needs_attention);
+        /// ```
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
         #[non_exhaustive]
         pub enum Code {
@@ -27,12 +33,26 @@ macro_rules! codes {
         }
 
         impl Code {
-            /// Hazır kodların hepsi; uygulamanın kendi kodları içinde değildir.\
-            /// All ready codes; the app's own codes are not among them.
+            /// Hazır hata kodlarını listeler. Uygulamanın eklediği özel kodlar listede yer almaz.\
+            /// Lists the built-in codes. Application-specific codes are excluded.
+            ///
+            /// ```
+            /// use turevia_validation::Code;
+            ///
+            /// assert!(Code::ALL.contains(&Code::Required));
+            /// assert!(!Code::ALL.contains(&Code::Custom("name_taken")));
+            /// ```
             pub const ALL: &'static [Self] = &[$(Self::$name),*];
 
-            /// Kayda ve sunucuya yazılabilen kısa ad.\
-            /// A short name that can be written to logs and sent to the server.
+            /// Kayıtlarda ve sunucu yanıtlarında kullanabileceğiniz, dile göre değişmeyen kısa adı verir.\
+            /// Returns a language-independent name for use in logs and server responses.
+            ///
+            /// ```
+            /// use turevia_validation::Code;
+            ///
+            /// assert_eq!(Code::TooShort.id(), "too_short");
+            /// assert_eq!(Code::Custom("name_taken").id(), "name_taken");
+            /// ```
             #[must_use]
             pub const fn id(self) -> &'static str {
                 match self {
@@ -48,79 +68,89 @@ codes! {
     /// Zorunlu alan boş.\
     /// A required field is empty.
     Required = "required",
-    /// Metin en az uzunluktan kısa.\
-    /// The text is shorter than the smallest length.
+    /// Metin gereken uzunluktan kısa.\
+    /// The text is too short.
     TooShort = "too_short",
-    /// Metin en çok uzunluktan uzun.\
-    /// The text is longer than the largest length.
+    /// Metin izin verilen uzunluğu aşıyor.\
+    /// The text is too long.
     TooLong = "too_long",
-    /// E-posta adresi doğru yazılmamış.\
-    /// The email address is not written correctly.
+    /// E-posta adresinin biçimi geçersiz.\
+    /// The email address has an invalid format.
     InvalidEmail = "invalid_email",
-    /// Telefon numarası doğru yazılmamış.\
-    /// The phone number is not written correctly.
+    /// Telefon numarasının biçimi geçersiz.\
+    /// The phone number has an invalid format.
     InvalidPhone = "invalid_phone",
-    /// T.C. kimlik numarasının rakamları birbirini tutmuyor.\
-    /// The digits of the Turkish identity number do not agree with each other.
+    /// T.C. kimlik numarasının uzunluğu veya rakamları hatalı.\
+    /// The Turkish identity number has the wrong length or invalid digits.
     InvalidIdentityNumber = "invalid_identity_number",
-    /// Yazılan, dilin yazımına uyan bir sayı değil.\
-    /// What was written is not a number in the form of the language.
+    /// Sayı, seçili dilin yazımına veya ondalık basamak sınırına uymuyor.\
+    /// The number uses the wrong separators or exceeds the allowed decimal places.
     InvalidNumber = "invalid_number",
-    /// Sayı en küçük değerin altında.\
-    /// The number is below the smallest value.
+    /// Sayı alt sınırın altında.\
+    /// The number is below the minimum.
     TooSmall = "too_small",
-    /// Sayı en büyük değerin üstünde.\
-    /// The number is above the largest value.
+    /// Sayı üst sınırı aşıyor.\
+    /// The number exceeds the maximum.
     TooLarge = "too_large",
-    /// Yazılan, takvimde bulunan bir gün değil.\
-    /// What was written is not a day in the calendar.
+    /// Tarih yanlış yazılmış veya takvimde böyle bir gün yok.\
+    /// The date is malformed or does not exist.
     InvalidDate = "invalid_date",
-    /// Yazılan, günün bir saati değil.\
-    /// What was written is not a time of the day.
+    /// Saat geçersiz.\
+    /// The time is invalid.
     InvalidTime = "invalid_time",
-    /// Yazılan, bir tarih ve saat değil.\
-    /// What was written is not a date with a time.
+    /// Tarih ve saat birlikte okunamadı.\
+    /// The date and time could not be read together.
     InvalidDateTime = "invalid_date_time",
-    /// Tarih veya saat ilk sınırdan önce.\
-    /// The date or time is before the first limit.
+    /// Tarih veya saat başlangıçtan önce.\
+    /// The date or time is earlier than allowed.
     TooEarly = "too_early",
-    /// Tarih veya saat son sınırdan sonra.\
-    /// The date or time is after the last limit.
+    /// Tarih veya saat bitişten sonra.\
+    /// The date or time is later than allowed.
     TooLate = "too_late",
-    /// Yazılan bir renk değil.\
-    /// What was written is not a color.
+    /// Renk kodu geçersiz.\
+    /// The color code is invalid.
     InvalidColor = "invalid_color",
     /// Gerekenden az seçim yapıldı.\
-    /// Fewer were chosen than needed.
+    /// Too few items were selected.
     TooFew = "too_few",
-    /// İzin verilenden çok seçim yapıldı.\
-    /// More were chosen than allowed.
+    /// İzin verilenden fazla seçim yapıldı.\
+    /// Too many items were selected.
     TooMany = "too_many",
-    /// Dosya en büyük boyuttan büyük.\
-    /// The file is larger than the largest size.
+    /// Dosya boyutu izin verilen sınırı aşıyor.\
+    /// The file exceeds the size limit.
     FileTooLarge = "file_too_large",
-    /// Dosyanın türü kabul edilmiyor.\
-    /// The kind of the file is not accepted.
+    /// Dosya uzantısına izin verilmiyor.\
+    /// The file extension is not allowed.
     WrongFileType = "wrong_file_type",
 }
 
-/// Aşılan sınır. Hata cümlesi bu değeri gösterir.\
-/// The limit that was crossed. The error message shows this value.
+/// Hata iletisinde gösterebileceğiniz sınırı verir. Örneğin metin fazla uzunsa izin verilen
+/// karakter sayısını öğrenirsiniz.\
+/// Describes a constraint you can include in a message. For example, when the input is too
+/// long, the error tells you how many characters are allowed.
+///
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Limit, Rule, TextRule};
+///
+/// let tag = TextRule::new().max(3);
+/// let error = tag.read(&Locale::ENGLISH, "blue").unwrap_err();
+/// assert_eq!(error.limit, Some(Limit::Length(3)));
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Limit {
     /// Karakter, seçenek veya dosya sayısı.\
     /// Number of characters, options or files.
     Length(usize),
-    /// Yazılabilen kesir basamaklarının sayısı; okunamayan sayının cümlesi buna göre örnek verir.\
-    /// The number of decimal places that can be written; the message for an unreadable number gives
-    /// its example accordingly.
+    /// İzin verilen ondalık basamak sayısı. Hata iletisindeki örneği buna göre yazın.\
+    /// Use the allowed number of decimal places to format an example in the error message.
     Decimals(u8),
     /// Tam sayı olarak saklanan sayı ve kesir basamaklarının sayısı.\
     /// A number stored as a whole number, and its number of decimal places.
     Number {
-        /// Basamaklar dahil tam sayı: iki basamakta `10,00` için `1000`.\
-        /// The whole number including the decimals: `1000` for `10,00` with two decimals.
+        /// İki ondalık basamakla `10,00` sayısı `1000` olarak saklanır.\
+        /// With two decimal places, `10.00` is stored as `1000`.
         value: i64,
         /// Kesir basamaklarının sayısı.\
         /// The number of decimal places.
@@ -140,32 +170,55 @@ pub enum Limit {
     Bytes(u64),
 }
 
-/// Kod ve varsa aşılan sınır.\
-/// The code and the limit that was crossed, if any.
+/// Hata kodunu ve varsa ilgili sınırı taşır. Kullanıcının yazdığı metni içermez.
+/// `to_string()` ile hatanın kısa adını alabilirsiniz.\
+/// Contains the error code and any relevant limit. It omits the entered text.
+/// Use `to_string()` to get the short name of the error.
 ///
-/// Kullanıcının yazdığını taşımaz; bu yüzden hata kaydına kişisel bilgi girmez.\
-/// It does not carry what the user wrote, so no personal information enters the error log.
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Code, Limit, Rule, TextRule};
+///
+/// let error = TextRule::new().min(3).read(&Locale::ENGLISH, "Al").unwrap_err();
+/// assert_eq!(error.code, Code::TooShort);
+/// assert_eq!(error.limit, Some(Limit::Length(3)));
+/// assert_eq!(error.to_string(), "too_short");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Error {
     /// Neden kabul edilmediği.\
     /// Why it was not accepted.
     pub code: Code,
-    /// Aşılan sınır; sınırı olmayan hatada `None`.\
-    /// The limit that was crossed; `None` for an error without a limit.
+    /// Hatayla ilgili sınır. Böyle bir sınır yoksa `None` döner.\
+    /// The relevant limit, or `None` if no limit applies.
     pub limit: Option<Limit>,
 }
 
 impl Error {
-    /// Sınırı olmayan hata.\
-    /// An error without a limit.
+    /// Belirli bir sınırla ilgisi olmayan hataları yalnızca kodla bildirir.\
+    /// Creates an error for a problem that has no associated limit.
+    ///
+    /// ```
+    /// use turevia_validation::{Code, Error};
+    ///
+    /// let error = Error::new(Code::Required);
+    /// assert_eq!(error.limit, None);
+    /// ```
     #[must_use]
     pub const fn new(code: Code) -> Self {
         Self { code, limit: None }
     }
 
-    /// Bir sınırı aşan değerin hatası.\
-    /// The error of a value that crosses a limit.
+    /// Hataya izin verilen sınırı ekler. Örneğin dosya boyutu sınırını bayt cinsinden verin.\
+    /// Attaches the allowed limit to the error. For a file size, specify the maximum in bytes.
+    ///
+    /// ```
+    /// use turevia_validation::{Code, Error, Limit};
+    ///
+    /// let error = Error::with_limit(Code::FileTooLarge, Limit::Bytes(1024));
+    /// assert_eq!(error.limit, Some(Limit::Bytes(1024)));
+    /// ```
     #[must_use]
     pub const fn with_limit(code: Code, limit: Limit) -> Self {
         Self {

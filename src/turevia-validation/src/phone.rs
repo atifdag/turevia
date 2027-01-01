@@ -14,22 +14,26 @@ const SEPARATORS: [char; 6] = [' ', '-', '.', '(', ')', '/'];
 const SHORTEST: usize = 7;
 const LONGEST: usize = 15;
 
-/// Telefon numarası. Ülke kodu yazılmayan numara Türkiye'nindir.\
-/// Phone number. A number written without a country code belongs to Türkiye.
+/// Telefon numarasını ülke koduyla birlikte, boşluksuz olarak saklamaya hazırlar.\
+/// Returns a phone number with its country code and no spaces.
 ///
-/// Türkiye ve Kuzey Amerika dışındaki ülkelerde yalnız rakam sayısı denetlenir.\
-/// In countries other than Türkiye and North America only the number of digits is checked.
-///
-/// Değer ülke koduyla ve boşluksuz saklanır.\
-/// The value is stored with the country code and without spaces.
+/// Ülke kodu yoksa Türkiye için `+90` eklenir. Başka bir ülkenin numarasını `+` veya `00`
+/// ile başlatın. `+90` ve `+1` dışındaki numaralarda ülkeye özgü kurallar uygulanmaz.
+/// Ülke koduyla birlikte 7 ila 15 rakam gerekir. İlk rakam sıfır olamaz.\
+/// Numbers without a country code default to Türkiye (`+90`). Start international numbers with
+/// `+` or `00`. Outside `+90` and `+1`, the rule checks for 7 to 15 digits including the country
+/// code, with a nonzero first digit. It does not check each country’s numbering rules.
 ///
 /// ```
 /// use turevia_locale::Locale;
-/// use turevia_validation::{PhoneRule, Rule};
+/// use turevia_validation::{Code, PhoneRule, Rule};
 ///
-/// let locale = Locale::TURKISH;
-/// assert_eq!(PhoneRule.read(&locale, "0312 000 00 00"), Ok(Some("+903120000000".to_owned())));
-/// assert_eq!(PhoneRule.tidy(&locale, "3120000000"), "+90 312 000 00 00");
+/// let tr = &Locale::TURKISH;
+/// let local = PhoneRule.read(tr, "(0312) 000 00 00").unwrap();
+/// assert_eq!(local.as_deref(), Some("+903120000000"));
+/// assert_eq!(PhoneRule.read(tr, "0090 312 000 00 00").unwrap(), local);
+/// assert_eq!(PhoneRule.tidy(tr, "3120000000"), "+90 312 000 00 00");
+/// assert_eq!(PhoneRule.read(tr, "0312").unwrap_err().code, Code::InvalidPhone);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct PhoneRule;
