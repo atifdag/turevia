@@ -84,6 +84,44 @@ impl fmt::Debug for Input {
 ///
 /// Uygulama kendi alanı için bu arayüzü uygulayabilir.
 /// The app can implement this interface for its own field.
+///
+/// Yalnız [`read`](Self::read) ve [`tidy`](Self::tidy) yazılması gerekir; ötekilerin hazır hâli
+/// yazıya dokunmaz. Örnekteki kural üç harf ve üç rakamdan oluşan bir ürün kodunu okur:\
+/// Only [`read`](Self::read) and [`tidy`](Self::tidy) have to be written; the ready form of the
+/// others leaves the text alone. The rule in the example reads a product code of three letters and
+/// three digits:
+///
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Code, Error, Rule};
+///
+/// struct ProductCode;
+///
+/// impl Rule for ProductCode {
+///     type Value = String;
+///
+///     fn read(&self, _: &Locale, text: &str) -> Result<Option<String>, Error> {
+///         let code = text.trim().to_ascii_uppercase();
+///         let (letters, digits) = code.split_at_checked(3).unwrap_or((&code, ""));
+///         let right = letters.bytes().all(|one| one.is_ascii_uppercase())
+///             && digits.len() == 3
+///             && digits.bytes().all(|one| one.is_ascii_digit());
+///         match code.as_str() {
+///             "" => Ok(None),
+///             _ if right => Ok(Some(code)),
+///             _ => Err(Error::new(Code::Custom("wrong_product_code"))),
+///         }
+///     }
+///
+///     fn tidy(&self, locale: &Locale, text: &str) -> String {
+///         self.read(locale, text).ok().flatten().unwrap_or_else(|| text.to_owned())
+///     }
+/// }
+///
+/// let locale = Locale::ENGLISH;
+/// assert_eq!(ProductCode.read(&locale, "abc123"), Ok(Some("ABC123".to_owned())));
+/// assert_eq!(ProductCode.read(&locale, "12").unwrap_err().code.id(), "wrong_product_code");
+/// ```
 pub trait Rule {
     /// Saklanacak değer.
     /// The value to store.
@@ -138,6 +176,13 @@ pub trait Rule {
 ///
 /// Değer yoksa [`Code::Required`] döner.
 /// [`Code::Required`] comes back if there is no value.
+///
+/// ```
+/// use turevia_validation::{Code, require};
+///
+/// assert_eq!(require(Some(5)), Ok(5));
+/// assert_eq!(require::<i64>(None).unwrap_err().code, Code::Required);
+/// ```
 pub fn require<T>(value: Option<T>) -> Result<T, Error> {
     value.ok_or(Error::new(Code::Required))
 }

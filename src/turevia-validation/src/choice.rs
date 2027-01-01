@@ -5,6 +5,20 @@ use crate::{Code, Error, Limit};
 
 /// Kaç seçenek veya dosya seçilebileceği. Hiç seçilmemesini zorunlu alan denetler.
 /// How many options or files can be chosen. Choosing none is checked by the required field.
+///
+/// Okunacak bir yazı olmadığı için [`Rule`](crate::Rule) arayüzünü uygulamaz;
+/// [`check`](Self::check) ile çalışır.\
+/// Since there is no text to read, it does not implement the [`Rule`](crate::Rule) interface; it
+/// works with [`check`](Self::check).
+///
+/// ```
+/// use turevia_validation::{Code, CountRule};
+///
+/// let rule = CountRule::new().min(2).max(3);
+/// assert_eq!(rule.check(2), Ok(()));
+/// assert_eq!(rule.check(4).unwrap_err().code, Code::TooMany);
+/// assert_eq!(rule.check(0), Ok(()));
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct CountRule {
     min: usize,
@@ -81,6 +95,19 @@ impl CountRule {
 
 /// Tek bir dosyanın boyutu ve türü.
 /// The size and kind of a single file.
+///
+/// Okunacak bir yazı olmadığı için [`Rule`](crate::Rule) arayüzünü uygulamaz;
+/// [`check`](Self::check) ile çalışır.\
+/// Since there is no text to read, it does not implement the [`Rule`](crate::Rule) interface; it
+/// works with [`check`](Self::check).
+///
+/// ```
+/// use turevia_validation::{Code, FileRule};
+///
+/// let rule = FileRule::new().max_size(5_000_000).kinds(&["pdf", "png"]);
+/// assert_eq!(rule.check("offer.PDF", 120_000), Ok(()));
+/// assert_eq!(rule.check("offer.pdf", 6_000_000).unwrap_err().code, Code::FileTooLarge);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct FileRule {
     max_size: Option<u64>,

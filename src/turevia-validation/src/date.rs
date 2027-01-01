@@ -9,6 +9,16 @@ use crate::{Code, Error, Input, Limit, Rule};
 
 /// İlk ve son günü belli tarih. Bugünün tarihini kendisi okumaz, uygulama verir.
 /// A date with a known first and last day. It does not read today's date itself, the app gives it.
+///
+/// ```
+/// use turevia_locale::{Date, Locale};
+/// use turevia_validation::{Code, DateRule, Rule};
+///
+/// let today = Date::new(2026, 12, 25).unwrap();
+/// let birthday = DateRule::new().last(today);
+/// assert_eq!(birthday.read(&Locale::TURKISH, "25.12.2026"), Ok(Some(today)));
+/// assert_eq!(birthday.read(&Locale::TURKISH, "26.12.2026").unwrap_err().code, Code::TooLate);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct DateRule {
     first: Option<Date>,

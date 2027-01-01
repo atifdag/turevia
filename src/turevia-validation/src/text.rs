@@ -13,6 +13,15 @@ use crate::{Code, Error, Limit, Rule};
 /// işaretler parça parça sayılır.
 /// The length is the number of characters; spaces at the start and end do not count. Signs made of
 /// several characters are counted piece by piece.
+///
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Code, Rule, TextRule};
+///
+/// let rule = TextRule::new().min(3).max(40);
+/// assert_eq!(rule.read(&Locale::TURKISH, " Ada "), Ok(Some("Ada".to_owned())));
+/// assert_eq!(rule.read(&Locale::TURKISH, "Al").unwrap_err().code, Code::TooShort);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TextRule {
     min: usize,

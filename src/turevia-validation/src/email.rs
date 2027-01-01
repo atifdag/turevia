@@ -18,6 +18,15 @@ const LONGEST_LABEL: usize = 63;
 
 /// E-posta adresi. Yalnız yazımı denetler, adresin var olduğunu bilemez.
 /// Email address. It only checks how the address is written, it cannot know that it exists.
+///
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Code, EmailRule, Rule};
+///
+/// let locale = Locale::ENGLISH;
+/// assert_eq!(EmailRule.read(&locale, " ada@example.com "), Ok(Some("ada@example.com".to_owned())));
+/// assert_eq!(EmailRule.read(&locale, "ada@").unwrap_err().code, Code::InvalidEmail);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct EmailRule;
 

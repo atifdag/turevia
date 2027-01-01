@@ -1,10 +1,72 @@
-//! Bilgisayar uygulamaları için Iced ile yazılan ekran parçaları.
-//! Screen parts for computer apps, written with Iced.
+//! Windows, macOS ve Linux uygulamaları için hazır ekran parçaları; Iced ile yazılmıştır.\
+//! Ready screen parts for Windows, macOS and Linux apps, written with Iced.
 //!
-//! Uygulama görünümü [`Ui`] ile bir kez kurar ve her parçaya verir. Iced klavye odağını ve ekran
-//! okuyucuyu bilmediği için parçalar kendilerini [`Part`] ile tanıtır.
-//! The app sets up the look once with [`Ui`] and gives it to every part. Iced does not know about
-//! keyboard focus or screen readers, so the parts introduce themselves with [`Part`].
+//! Düğme, form, tablo, grafik, menü ve hazır ekranlar web'deki parçalarla aynı kurallarla
+//! çalışır; görünüşleri ve alışkanlıkları çalıştıkları işletim sistemine uyar. Iced klavyeyle
+//! gezinmeyi ve ekran okuyucuyu kendisi bilmez; bu paket ikisini de ekler.\
+//! Buttons, forms, tables, charts, menus and ready screens work by the same rules as the parts for
+//! the web; their look and habits follow the operating system they run on. Iced itself does not
+//! know about moving with the keyboard or about screen readers; this package adds both.
+//!
+//! # Nasıl kullanılır / How to use it
+//! * [`Ui`] ile görünümü bir kez kurun: tema, açık veya koyu görünüm ve dil. Her parça onu alır.\
+//!   Set up the look once with [`Ui`]: the theme, the light or dark look and the language. Every
+//!   part takes it.
+//! * Pencereyi [`window_settings`] ayarlarıyla açın ve ekranın tamamını [`Reader::screen`] ile
+//!   sarın; ekran okuyucu parçaları böyle tanır.\
+//!   Open the window with the [`window_settings`] and wrap the whole screen with
+//!   [`Reader::screen`]; this is how a screen reader gets to know the parts.
+//! * [`tabs`] ile Tab tuşunu dinleyin, gelen değeri [`tab`] işlevine verin.\
+//!   Listen to the Tab key with [`tabs`] and give the value that arrives to [`tab`].
+//! * Kendi çizdiğiniz bir parçayı [`Part`] ile sarın; adını ekran okuyucu okur, klavye onu bulur.\
+//!   Wrap a part you draw yourself with [`Part`]; the screen reader reads its name and the keyboard
+//!   finds it.
+//!
+//! ```
+//! use iced::Element;
+//! use turevia_desktop::{Button, Ui};
+//! use turevia_messages::Words;
+//! use turevia_theme::{ButtonKind, Icon, Theme};
+//!
+//! #[derive(Clone)]
+//! enum Message {
+//!     Save,
+//! }
+//!
+//! fn view<'a>(saving: bool) -> Element<'a, Message> {
+//!     let ui = Ui::new(Theme::TUREVIA, false);
+//!     let save = Button::new(&ui, Words::of(&ui.locale).save)
+//!         .kind(ButtonKind::Primary)
+//!         .icon(Icon::Save)
+//!         .busy(saving)
+//!         .on_press(Message::Save);
+//!     ui.card(save).into()
+//! }
+//! # let _ = view(false);
+//! ```
+//!
+//! # Paketin bölümleri / What is inside
+//! * Temel parçalar: [`Button`], [`Segments`], [`Tabs`], [`Dialog`], [`Notices`].\
+//!   Basic parts: [`Button`], [`Segments`], [`Tabs`], [`Dialog`], [`Notices`].
+//! * Form: [`FormView`], [`TextBox`], [`PasswordBox`], [`Select`], [`DateBox`], [`FilePicker`].\
+//!   Forms: [`FormView`], [`TextBox`], [`PasswordBox`], [`Select`], [`DateBox`], [`FilePicker`].
+//! * Veri: [`TableView`], [`FilterBar`], [`ChartView`], [`TreeView`], [`SheetView`],
+//!   [`BoardView`].\
+//!   Data: [`TableView`], [`FilterBar`], [`ChartView`], [`TreeView`], [`SheetView`], [`BoardView`].
+//! * Uygulama çerçevesi: [`AppFrame`], [`MenuButton`], [`EntryScreen`], [`SplashScreen`].\
+//!   Application frame: [`AppFrame`], [`MenuButton`], [`EntryScreen`], [`SplashScreen`].
+//! * Hazır ekranlar: [`AgendaView`], [`TaskBoardView`], [`ChatView`], [`MailView`],
+//!   [`NotesView`], [`CodeEditor`].\
+//!   Ready screens: [`AgendaView`], [`TaskBoardView`], [`ChatView`], [`MailView`], [`NotesView`],
+//!   [`CodeEditor`].
+//!
+//! # Seçmeli özellikler / Optional features
+//! * `gpu`: ekranı ekran kartıyla çizer; kart kullanılamazsa işlemci çizer. Açılmazsa çizim
+//!   yöntemini uygulama Iced'in özelliklerinden seçer.\
+//!   `gpu`: draws the screen with the graphics card; if the card cannot be used, the processor
+//!   draws. If it is off, the app chooses how to draw from the features of Iced.
+//! * `export`: Excel'e aktarma ve yazdırma menüsünü ekler.\
+//!   `export`: adds the menu for exporting to Excel and printing.
 
 mod agenda;
 mod app_frame;

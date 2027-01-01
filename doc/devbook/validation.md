@@ -1,10 +1,12 @@
 # Doğrulama
 
-Her kuralın üç işi vardır:
+Yazı okuyan her kuralın üç işi vardır:
 
 1. **Yazarken düzeltme:** Alana girmeyecek karakteri ayıklar ve rakamları gruplar.
 2. **Okuma:** Yazılanı saklanacak değere çevirir veya hata kodu döndürür.
 3. **Düzgün yazma:** Kullanıcı alandan çıkınca doğru değeri alışılmış biçimde gösterir.
+
+Seçim sayısında ve dosyada okunacak yazı yoktur; bu iki kural yalnız `check` ile sınırları denetler.
 
 | Kural | Doğru sayılan | Saklanan değer |
 | --- | --- | --- |

@@ -9,6 +9,21 @@ use crate::{Code, Error, Input, Limit, Rule};
 
 /// Kesir basamağı ve sınırları belli sayı. Değer tam sayı olarak saklanır.
 /// A number with known decimal places and limits. The value is stored as a whole number.
+///
+/// Kesirli sayılar bilgisayarda küçük yuvarlama hataları getirir. Bu yüzden `12,50` değeri, iki
+/// basamaklı kuralda `1250` olarak saklanır; sınırlar da böyle verilir.\
+/// Numbers with decimals bring small rounding errors on a computer. That is why, with a rule of two
+/// decimals, `12.50` is stored as `1250`; the limits are given the same way.
+///
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Code, NumberRule, Rule};
+///
+/// let weight = NumberRule::new(2).min(0).max(100_000);
+/// assert_eq!(weight.read(&Locale::TURKISH, "1.234,50").unwrap_err().code, Code::TooLarge);
+/// assert_eq!(weight.read(&Locale::TURKISH, "12,5"), Ok(Some(1_250)));
+/// assert_eq!(weight.read(&Locale::ENGLISH, "12.5"), Ok(Some(1_250)));
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NumberRule {
     decimals: u8,

@@ -13,7 +13,7 @@ Yalnız kurallar gerekiyorsa `messages` yerine `validation` yazın. İkisi de ba
 
 ## Bir değeri okumak
 
-Her kuralın `read` işlevi vardır. Boş alan hata değildir, `Ok(None)` döner.
+Yazıyı okuyan kuralların `read` işlevi vardır; seçim sayısı ve dosya kuralları bunun yerine `check` ile çalışır. Boş alan hata değildir, `Ok(None)` döner.
 
 ```rust
 use turevia::locale::Locale;

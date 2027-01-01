@@ -6,9 +6,18 @@ use turevia_locale::letters::trim;
 
 use crate::{Code, Error, Rule};
 
-/// Opak renk. `#1A2B3C` biçiminde saklanır; `#` işareti yazılmayabilir, `#abc` kısa yazımdır.
-/// An opaque color. It is stored in the form `#1A2B3C`; the `#` sign may be left out and `#abc` is
+/// Saydam olmayan renk. `#1A2B3C` biçiminde saklanır; `#` işareti yazılmayabilir, `#abc` kısa yazımdır.
+/// A color that is not see-through. It is stored in the form `#1A2B3C`; the `#` sign may be left out and `#abc` is
 /// the short form.
+///
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{ColorRule, Rule};
+///
+/// let locale = Locale::ENGLISH;
+/// assert_eq!(ColorRule.read(&locale, "#1a2b3c"), Ok(Some("#1A2B3C".to_owned())));
+/// assert_eq!(ColorRule.read(&locale, "abc"), Ok(Some("#AABBCC".to_owned())));
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct ColorRule;
 

@@ -1,12 +1,80 @@
-//! Web için ekran parçaları.
-//! Screen parts for the web.
+//! Web sayfası için hazır ekran parçaları; Leptos ile yazılmıştır.\
+//! Ready screen parts for web pages, written with Leptos.
 //!
-//! Aynı parça sunucuda ve tarayıcıda çizilir. Uygulama Leptos'un `csr`, `ssr` veya `hydrate`
-//! özelliğini kendisi seçer, [`style`] metnini sayfaya ekler ve parçaları [`ThemeRoot`] içine
-//! koyar.
-//! The same part is drawn on the server and in the browser. The app itself chooses Leptos's `csr`,
-//! `ssr` or `hydrate` feature, adds the [`style`] text to the page and puts the parts into
-//! [`ThemeRoot`].
+//! Düğmeden veri tablosuna, giriş ekranından iş panosuna kadar bir uygulamanın sayfasını kuran
+//! parçalar buradadır. Hepsi klavyeyle ve ekran okuyucuyla kullanılır; Türkçe, İngilizce ve
+//! Arapça hazır gelir, sağdan sola yazılan dillerde yerleşim kendiliğinden döner. Aynı parça
+//! sunucuda da tarayıcıda da çizilir.\
+//! The parts that make up the pages of an app are here, from a button to a data table and from a
+//! sign-in screen to a task board. All of them work with a keyboard and a screen reader; Turkish,
+//! English and Arabic are ready, and the layout turns around by itself in right-to-left languages.
+//! The same part is drawn both on the server and in the browser.
+//!
+//! # Nasıl kullanılır / How to use it
+//! * Uygulamada Leptos'un `csr`, `ssr` veya `hydrate` özelliğini seçin. `csr` yalnız tarayıcıda
+//!   çizer; sunucuda hazırlanan sayfada sunucu `ssr`, tarayıcı `hydrate` ister.\
+//!   Choose the `csr`, `ssr` or `hydrate` feature of Leptos in your app. `csr` draws only in the
+//!   browser; for a page prepared on the server, the server needs `ssr` and the browser needs
+//!   `hydrate`.
+//! * [`style`] ile gelen stil yazısını sayfaya bir kez ekleyin.\
+//!   Add the style text that [`style`] gives to the page once.
+//! * Bütün parçaları [`ThemeRoot`] içine koyun. Temayı, açık veya koyu görünümü ve dili o
+//!   belirler; bunlar değişince sayfa yeniden yüklenmez.\
+//!   Put all parts into [`ThemeRoot`]. It decides the theme, the light or dark look and the
+//!   language; the page is not loaded again when they change.
+//! * Etiketleri [`text`] ile verin; dil değişince yazı da değişir.\
+//!   Give the labels with [`text`]; when the language changes, the text changes too.
+//!
+//! ```
+//! use leptos::prelude::*;
+//! use turevia_messages::Words;
+//! use turevia_theme::{ButtonKind, Icon, Look, Theme};
+//! use turevia_web::{Button, Card, ThemeRoot, style, text};
+//!
+//! #[component]
+//! fn App() -> impl IntoView {
+//!     let look = RwSignal::new(Look::System);
+//!     let saving = RwSignal::new(false);
+//!     view! {
+//!         <style inner_html=style(&Theme::ALL)></style>
+//!         <ThemeRoot theme=Theme::TUREVIA look>
+//!             <Card>
+//!                 <Button
+//!                     label=text(|w: &Words| w.save)
+//!                     kind=ButtonKind::Primary
+//!                     icon=Icon::Save
+//!                     busy=saving
+//!                     on_press=move || saving.set(true)
+//!                 />
+//!             </Card>
+//!         </ThemeRoot>
+//!     }
+//! }
+//! ```
+//!
+//! # Paketin bölümleri / What is inside
+//! * Temel parçalar: [`Button`](fn@Button), [`IconButton`](fn@IconButton), [`Card`](fn@Card),
+//!   [`Tabs`](fn@Tabs), [`Tooltip`](fn@Tooltip), [`Dialog`](fn@Dialog).\
+//!   Basic parts: [`Button`](fn@Button), [`IconButton`](fn@IconButton), [`Card`](fn@Card),
+//!   [`Tabs`](fn@Tabs), [`Tooltip`](fn@Tooltip), [`Dialog`](fn@Dialog).
+//! * Form: [`FormView`](fn@FormView), [`FormField`](fn@FormField), [`TextBox`](fn@TextBox),
+//!   [`Select`](fn@Select), [`Calendar`](fn@Calendar), [`FilePicker`](fn@FilePicker).\
+//!   Forms: [`FormView`](fn@FormView), [`FormField`](fn@FormField), [`TextBox`](fn@TextBox),
+//!   [`Select`](fn@Select), [`Calendar`](fn@Calendar), [`FilePicker`](fn@FilePicker).
+//! * Veri: [`TableView`](fn@TableView), [`FilterBar`](fn@FilterBar), [`ChartView`](fn@ChartView),
+//!   [`TreeView`](fn@TreeView), [`SheetView`](fn@SheetView), [`BoardView`](fn@BoardView).\
+//!   Data: [`TableView`](fn@TableView), [`FilterBar`](fn@FilterBar), [`ChartView`](fn@ChartView),
+//!   [`TreeView`](fn@TreeView), [`SheetView`](fn@SheetView), [`BoardView`](fn@BoardView).
+//! * Uygulama çerçevesi: [`AppFrame`](fn@AppFrame), [`MenuButton`](fn@MenuButton),
+//!   [`CommandPalette`](fn@CommandPalette), [`EntryScreen`](fn@EntryScreen), [`use_notices`].\
+//!   Application frame: [`AppFrame`](fn@AppFrame), [`MenuButton`](fn@MenuButton),
+//!   [`CommandPalette`](fn@CommandPalette), [`EntryScreen`](fn@EntryScreen), [`use_notices`].
+//! * Hazır ekranlar: [`AgendaView`](fn@AgendaView), [`TaskBoardView`](fn@TaskBoardView),
+//!   [`ChatView`](fn@ChatView), [`MailView`](fn@MailView), [`NotesView`](fn@NotesView),
+//!   [`Timeline`](fn@Timeline).\
+//!   Ready screens: [`AgendaView`](fn@AgendaView), [`TaskBoardView`](fn@TaskBoardView),
+//!   [`ChatView`](fn@ChatView), [`MailView`](fn@MailView), [`NotesView`](fn@NotesView),
+//!   [`Timeline`](fn@Timeline).
 
 mod agenda;
 mod app;

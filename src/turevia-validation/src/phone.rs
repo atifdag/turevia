@@ -19,6 +19,18 @@ const LONGEST: usize = 15;
 ///
 /// Türkiye ve Kuzey Amerika dışındaki ülkelerde yalnız rakam sayısı denetlenir.
 /// In countries other than Türkiye and North America only the number of digits is checked.
+///
+/// Değer ülke koduyla ve boşluksuz saklanır.\
+/// The value is stored with the country code and without spaces.
+///
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{PhoneRule, Rule};
+///
+/// let locale = Locale::TURKISH;
+/// assert_eq!(PhoneRule.read(&locale, "0312 000 00 00"), Ok(Some("+903120000000".to_owned())));
+/// assert_eq!(PhoneRule.tidy(&locale, "3120000000"), "+90 312 000 00 00");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct PhoneRule;
 

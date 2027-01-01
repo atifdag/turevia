@@ -9,6 +9,16 @@ use crate::{Code, Error, Input, Limit, Rule};
 
 /// İlk ve son dakikası belli saat.
 /// A time with a known first and last minute.
+///
+/// ```
+/// use turevia_locale::{Locale, Time};
+/// use turevia_validation::{Code, Rule, TimeRule};
+///
+/// let opening = Time::new(9, 0).unwrap();
+/// let visit = TimeRule::new().first(opening);
+/// assert_eq!(visit.read(&Locale::TURKISH, "09:00"), Ok(Some(opening)));
+/// assert_eq!(visit.read(&Locale::TURKISH, "08:30").unwrap_err().code, Code::TooEarly);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TimeRule {
     first: Option<Time>,
@@ -120,6 +130,14 @@ impl Rule for TimeRule {
 
 /// İlk ve son anı belli tarih ve saat.
 /// A date with time, with a known first and last moment.
+///
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{DateTimeRule, Rule};
+///
+/// let meeting = DateTimeRule::new().read(&Locale::TURKISH, "25.12.2026 14:30");
+/// assert_eq!(meeting, Ok(Some("2026-12-25T14:30".parse().unwrap())));
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct DateTimeRule {
     first: Option<DateTime>,

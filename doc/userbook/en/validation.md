@@ -13,7 +13,7 @@ If you only need the rules, write `validation` instead of `messages`. Neither br
 
 ## Read a value
 
-Every rule has a `read` method. An empty field is not an error; it returns `Ok(None)`.
+Rules that read text have a `read` method; the rules for the number of choices and for files work with `check` instead. An empty field is not an error; it returns `Ok(None)`.
 
 ```rust
 use turevia::locale::Locale;

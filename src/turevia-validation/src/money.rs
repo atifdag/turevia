@@ -8,6 +8,18 @@ use crate::{Error, Input, NumberRule, Rule};
 
 /// Birimi ve sınırları belli tutar. Değer en küçük birimle, tam sayı olarak saklanır.
 /// An amount with a known currency and limits. It is stored as a whole number of the smallest unit.
+///
+/// Liranın en küçük birimi kuruştur: `₺1.234,50` değeri `123450` olarak saklanır.\
+/// The smallest unit of the lira is one hundredth of it: 1,234.50 lira is stored as `123450`.
+///
+/// ```
+/// use turevia_locale::{Currency, Locale};
+/// use turevia_validation::{MoneyRule, Rule};
+///
+/// let price = MoneyRule::new(Currency::LIRA).min(0);
+/// assert_eq!(price.read(&Locale::TURKISH, "₺1.234,50"), Ok(Some(123_450)));
+/// assert_eq!(price.tidy(&Locale::TURKISH, "1234,5"), "1.234,50");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MoneyRule {
     currency: Currency,

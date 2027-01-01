@@ -38,6 +38,38 @@ fn current() -> Current {
 ///
 /// Son adımda değilse gönderme düğmesi sonraki adıma geçer.
 /// If it is not on the last step, the submit button goes to the next one.
+///
+/// Gönderilince alanlar denetlenir. Hata varsa klavye odağı ilk hatalı alana gider, yoksa
+/// `on_submit` değerleri alır. Kayıt bitince sonucu `Form::finish` ile bildirin; form o zamana
+/// kadar kilitli kalır.\
+/// The fields are checked when the form is submitted. If there is an error, the keyboard focus goes
+/// to the first wrong field; otherwise `on_submit` receives the values. When saving ends, report
+/// the result with `Form::finish`; the form stays locked until then.
+///
+/// ```
+/// use leptos::prelude::*;
+/// use turevia_form::{Field, Form, Values};
+/// use turevia_locale::Locale;
+/// use turevia_messages::Words;
+/// use turevia_theme::ButtonKind;
+/// use turevia_web::{Actions, Button, FormField, FormView, text};
+///
+/// #[component]
+/// fn Join() -> impl IntoView {
+///     let form = RwSignal::new(Form::new(Locale::ENGLISH, [Field::email("email").required()]));
+///     view! {
+///         <FormView id="join" form on_submit=move |values: Values| {
+///             let _email = values.text("email");
+///             form.update(|form| form.finish(true));
+///         }>
+///             <FormField name="email" label=text(|w: &Words| w.email) />
+///             <Actions>
+///                 <Button label=text(|w: &Words| w.save) kind=ButtonKind::Primary submit=true />
+///             </Actions>
+///         </FormView>
+///     }
+/// }
+/// ```
 #[component]
 pub fn FormView(
     /// Formun sayfada tek olan kimliği. Kutunun kimliği `kimlik-alan` olur.

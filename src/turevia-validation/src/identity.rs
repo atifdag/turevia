@@ -13,6 +13,15 @@ const LENGTH: usize = 11;
 /// T.C. kimlik numarası. Rakamların birbirini tuttuğunu denetler, kişinin var olduğunu bilemez.
 /// Turkish identity number. It checks that the digits agree with each other, it cannot know that
 /// the person exists.
+///
+/// ```
+/// use turevia_locale::Locale;
+/// use turevia_validation::{Code, IdentityNumberRule, Rule};
+///
+/// let locale = Locale::TURKISH;
+/// let wrong = IdentityNumberRule.read(&locale, "12345678901").unwrap_err();
+/// assert_eq!(wrong.code, Code::InvalidIdentityNumber);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct IdentityNumberRule;
 

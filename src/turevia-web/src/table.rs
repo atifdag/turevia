@@ -36,6 +36,30 @@ pub type DrawCell = Callback<(&'static str, Row), Option<AnyView>>;
 /// Sütunları sıralanan, gizlenen ve genişliği değişen, satırları seçilen ve sayfalara bölünen tablo.
 /// A table whose columns are sorted, hidden and resized, and whose rows are chosen and split into
 /// pages.
+///
+/// Dar ekranda satırlar kendiliğinden alt alta yazılan bir listeye dönüşür.\
+/// On a narrow screen the rows turn into a list by themselves.
+///
+/// ```
+/// use leptos::prelude::*;
+/// use turevia_data::{Cell, Column, Row, Table};
+/// use turevia_messages::Words;
+/// use turevia_web::{TableView, text, use_locale};
+///
+/// #[component]
+/// fn Folders() -> impl IntoView {
+///     let locale = use_locale();
+///     let table = RwSignal::new(Table::new([Column::text("title"), Column::number("messages", 0)]));
+///     let rows = RwSignal::new(vec![
+///         Row::new("1", [Cell::from("2026"), Cell::from(12)]),
+///     ]);
+///     let heading = move |column| {
+///         let words = Words::of(&locale.get());
+///         if column == "messages" { words.messages } else { words.title }.to_owned()
+///     };
+///     view! { <TableView label=text(|w: &Words| w.folders) table rows heading pickable=true /> }
+/// }
+/// ```
 #[component]
 pub fn TableView(
     /// Tablonun ekran okuyucuda okunan adı.
