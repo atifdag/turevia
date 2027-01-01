@@ -1,38 +1,51 @@
 import SwiftUI
 
-/// Açılan listeden tek seçim. Zorunlu olmayan kutuda seçim kaldırılabilir.
-/// Single choice from a list that opens. In a box that is not required the choice can be removed.
+/// Açılan listeden tek seçim.
+/// Single choice from a list that opens.
+///
+/// - `emptyRow`: listenin başında seçimi kaldıran boş satır bulunsun mu? Verilmezse yalnız zorunlu
+///   olmayan kutuda bulunur.
+///   Should the list start with an empty row that removes the choice? If not given, only a box that
+///   is not required has it.
+/// - `emptyText`: seçim yokken görünen metin ve boş satırın yazısı. Verilmezse “Seçin” yazar.
+///   The text shown while nothing is chosen, also written on the empty row. “Choose” if not given.
 public struct TureviaSelect: View {
     @Environment(\.turevia) private var turevia
     private let naming: TureviaNaming
     private let options: [(value: String, name: String)]
+    private let emptyRow: Bool?
+    private let emptyText: String?
     @Binding private var selection: String?
 
     public init(
         _ naming: TureviaNaming,
         options: [(value: String, name: String)],
-        selection: Binding<String?>
+        selection: Binding<String?>,
+        emptyRow: Bool? = nil,
+        emptyText: String? = nil
     ) {
         self.naming = naming
         self.options = options
+        self.emptyRow = emptyRow
+        self.emptyText = emptyText
         _selection = selection
     }
 
     public var body: some View {
-        let words = turevia.words
+        let empty = emptyText ?? turevia.words.choose
         let now = options.first { $0.value == selection }?.name ?? ""
         Noted(naming: naming) {
             Menu {
                 Picker(naming.label, selection: $selection) {
-                    if !naming.required { Text(words.choose).tag(String?.none) }
+                    if emptyRow ?? !naming.required { Text(empty).tag(String?.none) }
                     ForEach(options, id: \.value) { Text($0.name).tag(Optional($0.value)) }
                 }
             } label: {
-                PickFace(naming: naming, text: now, icon: .chevronDown)
+                PickFace(naming: naming, text: now, icon: .chevronDown, emptyText: emptyText ?? "")
             }
             .buttonStyle(.plain)
             .told(naming)
-            .accessibilityValue(now.isEmpty ? words.choose : now)
+            .accessibilityValue(now.isEmpty ? empty : now)
             .reached()
         }
     }

@@ -458,7 +458,7 @@ impl<'a, Message: Clone + 'a> FlowEditor<'a, Message> {
         let kinds = StepKind::ALL.map(|kind| (kind.id().to_owned(), kind.name(words).to_owned()));
         let naming = Naming::new(words.flow_kind);
         let kind = Some(step.kind.id());
-        let kind = Select::new(ui, &naming, kinds.to_vec(), kind, Event::Kind);
+        let kind = Select::new(ui, &naming, kinds.to_vec(), kind, Event::Kind).empty_row(false);
         let people = PeopleFilter::new(
             ui,
             words.flow_people,
@@ -495,7 +495,8 @@ impl<'a, Message: Clone + 'a> FlowEditor<'a, Message> {
             backs.extend(before.map(|one| (one.id.clone(), one.name(words).to_owned())));
             let naming = Naming::new(words.flow_back);
             let back = Some(step.back.as_deref().unwrap_or(AUTHOR));
-            lines.push(Select::new(ui, &naming, backs, back, Event::Back).into());
+            let back = Select::new(ui, &naming, backs, back, Event::Back);
+            lines.push(back.empty_row(false).into());
         }
         lines.push(self.tools(step));
         lines

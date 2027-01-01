@@ -218,6 +218,12 @@ enum class TureviaWidget {
  * is clear enough.
  * @param autofill telefonda kayıtlı bilgiden neyin önerileceği.
  * What is suggested from the information stored on the phone.
+ * @param emptyRow açılan seçim listesinin başında seçimi kaldıran boş satır bulunsun mu? Verilmezse
+ * yalnız zorunlu olmayan alanda bulunur.
+ * Should the drop-down list start with an empty row that removes the choice? If not given, only a field
+ * that is not required has it.
+ * @param emptyText açılan seçim listesinde seçim yokken görünen metin. Verilmezse “Seçin” yazar.
+ * The text shown in the drop-down list while nothing is chosen. “Choose” if not given.
  */
 @Composable
 fun TureviaField(
@@ -231,6 +237,8 @@ fun TureviaField(
     wide: Boolean? = null,
     marked: Boolean = true,
     autofill: ContentType? = null,
+    emptyRow: Boolean? = null,
+    emptyText: String? = null,
 ) {
     val shown = LocalForm.current
     val form = shown.form
@@ -267,7 +275,10 @@ fun TureviaField(
             is FieldKind.Checkbox -> TureviaCheckbox(naming, state.on, switch = widget == TureviaWidget.Switch) { on ->
                 form.change { tick(name, on) }
             }
-            is FieldKind.Choice -> Single(form, name, naming, options, state.chosen.firstOrNull(), widget)
+            is FieldKind.Choice -> {
+                val chosen = state.chosen.firstOrNull()
+                Single(form, name, naming, options, chosen, widget, emptyRow, emptyText)
+            }
             is FieldKind.Choices -> Several(form, name, naming, options, state.chosen, widget)
             is FieldKind.Files -> TureviaFilePicker(
                 naming,
@@ -300,12 +311,21 @@ private fun Single(
     options: List<Pair<String, String>>,
     chosen: String?,
     widget: TureviaWidget,
+    emptyRow: Boolean?,
+    emptyText: String?,
 ) {
     val choose = { id: String? -> form.change { choose(name, id) } }
     when (widget) {
         TureviaWidget.Radios -> TureviaRadios(naming, options, chosen, onSelect = choose)
         TureviaWidget.Search -> TureviaSearchSelect(naming, options, chosen, onSelect = choose)
-        else -> TureviaSelect(naming, options, chosen, onSelect = choose)
+        else -> TureviaSelect(
+            naming,
+            options,
+            chosen,
+            emptyRow = emptyRow,
+            emptyText = emptyText,
+            onSelect = choose,
+        )
     }
 }
 

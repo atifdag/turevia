@@ -377,17 +377,21 @@ struct PickFace: View {
     let naming: TureviaNaming
     let text: String
     let icon: TureviaIcon
+    /// Seçim yokken kutuda görünen metin; boşsa kutuda yalnız etiket durur.
+    /// The text seen in the box while nothing is chosen; if it is empty only the label is there.
+    var emptyText = ""
 
     var body: some View {
-        EntryFrame(naming: naming, raised: !text.isEmpty) {
+        let shown = text.isEmpty ? emptyText : text
+        EntryFrame(naming: naming, raised: !shown.isEmpty) {
             EmptyView()
         } trailing: {
             TureviaSymbol(icon)
                 .foregroundStyle(turevia.colors.muted)
                 .padding(.trailing, TureviaSize.gap * 1.5)
         } box: {
-            Text(text.isEmpty ? " " : text)
-                .foregroundStyle(turevia.colors.text)
+            Text(shown.isEmpty ? " " : shown)
+                .foregroundStyle(text.isEmpty ? turevia.colors.muted : turevia.colors.text)
                 .multilineTextAlignment(.leading)
         }
     }

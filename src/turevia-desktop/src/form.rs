@@ -391,6 +391,8 @@ pub(crate) struct Shape<'a, Message> {
     widget: Widget,
     unit: Option<String>,
     marked: bool,
+    empty_row: bool,
+    empty_text: Option<String>,
 }
 
 impl<Message> FormField<'_, Message> {
@@ -415,6 +417,23 @@ impl<Message> FormField<'_, Message> {
     #[must_use]
     pub fn widget(mut self, widget: Widget) -> Self {
         self.own.widget = widget;
+        self
+    }
+
+    /// Açılan seçim listesinin başında seçimi kaldıran boş satır bulunsun mu? Verilmezse bulunur.\
+    /// Should the drop-down list start with an empty row that removes the choice? It does if this is
+    /// not given.
+    #[must_use]
+    pub fn empty_row(mut self, shown: bool) -> Self {
+        self.own.empty_row = shown;
+        self
+    }
+
+    /// Açılan seçim listesinde seçim yokken görünen metin. Verilmezse “Seçin” yazar.\
+    /// The text shown in the drop-down list while nothing is chosen. “Choose” if it is not given.
+    #[must_use]
+    pub fn empty_text(mut self, text: impl Into<String>) -> Self {
+        self.own.empty_text = Some(text.into());
         self
     }
 
@@ -479,6 +498,8 @@ impl<'a, Message: Clone + 'a> Shape<'a, Message> {
             widget: Widget::default(),
             unit: None,
             marked: !matches!(form.field(name).kind(), Kind::Slider(_)),
+            empty_row: true,
+            empty_text: None,
         }
     }
 
@@ -535,7 +556,14 @@ impl<'a, Message: Clone + 'a> Shape<'a, Message> {
                 Widget::Search => SearchSelect::new(ui, &naming, options, one, choose)
                     .on_submit(submit)
                     .into(),
-                _ => Select::new(ui, &naming, options, one, choose).into(),
+                _ => {
+                    let list = Select::new(ui, &naming, options, one, choose);
+                    let list = list.empty_row(own.empty_row);
+                    match own.empty_text {
+                        Some(text) => list.empty_text(text).into(),
+                        None => list.into(),
+                    }
+                }
             },
             Kind::Choices(_) => {
                 let every = send.clone();

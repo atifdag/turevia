@@ -20,6 +20,7 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.InputChip
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,8 +44,14 @@ import androidx.compose.ui.text.input.TextFieldValue
  * Açılan listeden tek seçim.
  * Single choice from a list that opens.
  *
- * @param onSelect seçim kaldırılınca `null` alır; bu yalnız zorunlu olmayan kutuda olur.
- * Takes `null` when the choice is removed; this happens only in a box that is not required.
+ * @param emptyRow seçim varken listenin başında onu kaldıran boş satır bulunsun mu? Verilmezse yalnız
+ * zorunlu olmayan kutuda bulunur.
+ * While there is a choice, should the list start with an empty row that removes it? If not given, only
+ * a box that is not required has it.
+ * @param emptyText seçim yokken görünen metin ve boş satırın yazısı. Verilmezse “Seçin” yazar.
+ * The text shown while nothing is chosen, also written on the empty row. “Choose” if not given.
+ * @param onSelect boş satıra basılınca `null` alır.
+ * Takes `null` when the empty row is pressed.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,19 +60,27 @@ fun TureviaSelect(
     options: List<Pair<String, String>>,
     selected: String?,
     modifier: Modifier = Modifier,
+    emptyRow: Boolean? = null,
+    emptyText: String? = null,
     onSelect: (String?) -> Unit,
 ) {
-    val words = Turevia.words
+    val empty = emptyText ?: Turevia.words.choose
+    val muted = Turevia.colors.muted
+    val now = options.firstOrNull { it.first == selected }?.second
     var open by remember { mutableStateOf(false) }
     val set = { now: Boolean -> open = now && !naming.locked }
     ExposedDropdownMenuBox(open, set, modifier) {
         EntryBox(
             naming,
-            TextFieldValue(options.firstOrNull { it.first == selected }?.second.orEmpty()),
+            // Verilen boş metin odak beklemeden görünür; yer tutucu yazı yalnız odaklanınca çıkar.
+            // A given empty text is seen without waiting for the focus; a placeholder only appears
+            // with the focus.
+            TextFieldValue(now ?: emptyText.orEmpty()),
             {},
             Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, !naming.locked),
             plain(KeyboardType.Text),
-            placeholder = { Text(words.choose, color = Turevia.colors.muted) },
+            if (now == null) LocalTextStyle.current.copy(color = muted) else LocalTextStyle.current,
+            placeholder = { Text(empty, color = muted) },
             trailing = {
                 TureviaIcon(if (open) TureviaIcon.ChevronUp else TureviaIcon.ChevronDown, color = Turevia.colors.muted)
             },
@@ -76,8 +91,8 @@ fun TureviaSelect(
                 open = false
                 onSelect(id)
             }
-            if (!naming.required && selected != null) {
-                DropdownMenuItem({ Text(words.choose, color = Turevia.colors.muted) }, { pick(null) })
+            if ((emptyRow ?: !naming.required) && selected != null) {
+                DropdownMenuItem({ Text(empty, color = muted) }, { pick(null) })
             }
             for ((id, label) in options) {
                 val chosen = id == selected

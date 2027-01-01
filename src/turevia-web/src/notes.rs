@@ -189,6 +189,7 @@ pub fn NotesView(
                             Some(state.with(|state| state.label.clone().unwrap_or_else(|| ALL.to_owned())))
                         })
                         on_select=narrow
+                        empty_row=false
                     />
                 </FieldFrame>
                 <Segments

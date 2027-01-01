@@ -173,6 +173,7 @@ impl<'a, Message: Clone + 'a> NotesView<'a, Message> {
             let chosen = state.list.label.as_deref().unwrap_or(ALL);
             let naming = Naming::new(words.labels).bare();
             let labels = Select::new(ui, &naming, options, Some(chosen), Event::Label);
+            let labels = labels.empty_row(false);
             tools.push(container(labels).width(LABELS).into());
         }
         let places = [(false, words.notes), (true, words.archive)];

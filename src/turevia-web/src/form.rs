@@ -176,6 +176,14 @@ pub fn FormField(
     /// The part of a choice field.
     #[prop(optional)]
     widget: Widget,
+    /// Açılan seçim listesinin başında seçimi kaldıran boş satır bulunsun mu?\
+    /// Should the drop-down list start with an empty row that removes the choice?
+    #[prop(default = true)]
+    empty_row: bool,
+    /// Açılan seçim listesinde seçim yokken görünen metin. Verilmezse “Seçin” yazar.\
+    /// The text shown in the drop-down list while nothing is chosen. “Choose” if it is not given.
+    #[prop(optional, into)]
+    empty_text: MaybeProp<String>,
     /// Yazının veya sürgü değerinin yanında duran birim. Parada kendiliğinden yazılır.\
     /// The unit next to the text or the slider's value. It is written by itself for money.
     #[prop(optional, into)]
@@ -262,7 +270,10 @@ pub fn FormField(
                 view! { <SearchSelect id=list_id options selected=one on_select=choose locked /> }
                     .into_any()
             }
-            _ => view! { <Select options selected=one on_select=choose locked /> }.into_any(),
+            _ => view! {
+                <Select options selected=one on_select=choose locked empty_row empty_text />
+            }
+            .into_any(),
         },
         Kind::Choices(_) => match widget {
             Widget::Search => {

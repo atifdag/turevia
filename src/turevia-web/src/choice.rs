@@ -261,10 +261,21 @@ pub fn Select(
     /// The short name of the chosen option.
     #[prop(into)]
     selected: Signal<Option<String>>,
-    /// Seçim değişince yapılacak iş; “Seçin” satırı `None` verir.\
-    /// What to do when the choice changes; the “Choose” row gives `None`.
+    /// Seçim değişince yapılacak iş; boş satır `None` verir.\
+    /// What to do when the choice changes; the empty row gives `None`.
     #[prop(into)]
     on_select: Callback<Option<String>>,
+    /// Listenin başında seçimi kaldıran boş satır bulunsun mu? Bulunmazsa boş metin yalnız seçim
+    /// yokken kapalı kutuda görünür.\
+    /// Should the list start with an empty row that removes the choice? If not, the empty text is
+    /// only seen in the closed box while nothing is chosen.
+    #[prop(default = true)]
+    empty_row: bool,
+    /// Seçim yokken görünen metin ve boş satırın yazısı. Verilmezse “Seçin” yazar.\
+    /// The text shown while nothing is chosen, also written on the empty row. “Choose” if it is not
+    /// given.
+    #[prop(optional, into)]
+    empty_text: MaybeProp<String>,
     /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
@@ -272,6 +283,8 @@ pub fn Select(
 ) -> impl IntoView {
     let naming = Naming::new(label);
     let choose = text(|w: &Words| w.choose);
+    let empty = move || empty_text.get().unwrap_or_else(|| choose.get());
+    let none_chosen = selected.with_untracked(Option::is_none);
     let node = NodeRef::<SelectTag>::new();
     let put = move |value: Option<String>| {
         if let Some(node) = node.get_untracked() {
@@ -301,7 +314,13 @@ pub fn Select(
                     put(selected.get_untracked());
                 }
             >
-                <option value="">{move || choose.get()}</option>
+                // Gizli satır listede görünmez ama seçim yokken kutuda yazar; olmasaydı tarayıcı ilk
+                // seçeneği seçilmiş gibi gösterirdi.
+                // A hidden row is not seen in the list but is written in the box while nothing is
+                // chosen; without it the browser would show the first option as if it were chosen.
+                <option value="" selected=none_chosen disabled=!empty_row hidden=!empty_row>
+                    {empty}
+                </option>
                 {move || {
                     let now = selected.get_untracked();
                     options

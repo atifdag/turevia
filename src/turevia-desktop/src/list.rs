@@ -33,8 +33,9 @@ const HEIGHT: f32 = 288.0;
 const ROWS: usize = 60;
 const EDGE: f32 = size::GAP / 2.0;
 
-/// Seçim listesi. Kapalıyken seçileni, seçim yoksa “Seçin” yazar.\
-/// A list to choose from. When closed it shows the chosen option, or “Choose” if there is none.
+/// Seçim listesi. Kapalıyken seçileni, seçim yoksa “Seçin” veya verilen boş metni yazar.\
+/// A list to choose from. When closed it shows the chosen option; if there is none, “Choose” or the
+/// given empty text.
 pub struct Select<'a, Message>(List<'a, Message>);
 
 /// Yazınca daralan tek seçim listesi.\
@@ -57,6 +58,13 @@ struct List<'a, Message> {
     /// Verilirse liste bu aramayla açık başlar.\
     /// If it is given, the list starts open with this search.
     opened: Option<String>,
+    /// Seçimi kaldıran ilk satır bulunsun mu? Yalnız arama kutusu olmayan listede kullanılır.\
+    /// Should there be a first row that removes the choice? Used only in a list without a search
+    /// box.
+    empty_row: bool,
+    /// Seçim yokken görünen metin; verilmezse “Seçin”.\
+    /// The text shown while nothing is chosen; “Choose” if it is not given.
+    empty_text: Option<String>,
 }
 
 macro_rules! single {
@@ -82,6 +90,8 @@ macro_rules! single {
                     on_change: Box::new(move |all| on_select(all.into_iter().next())),
                     on_submit: None,
                     opened: None,
+                    empty_row: true,
+                    empty_text: None,
                 })
             }
 
@@ -98,6 +108,27 @@ macro_rules! single {
 
 single!(Select, false);
 single!(SearchSelect, true);
+
+impl<Message> Select<'_, Message> {
+    /// Listenin başında seçimi kaldıran boş satır bulunsun mu? Verilmezse bulunur. Bulunmazsa boş
+    /// metin yalnız seçim yokken kapalı kutuda görünür.\
+    /// Should the list start with an empty row that removes the choice? It does if this is not
+    /// given. Without it, the empty text is only seen in the closed box while nothing is chosen.
+    #[must_use]
+    pub fn empty_row(mut self, shown: bool) -> Self {
+        self.0.empty_row = shown;
+        self
+    }
+
+    /// Seçim yokken görünen metin ve boş satırın yazısı. Verilmezse “Seçin” yazar.\
+    /// The text shown while nothing is chosen, also written on the empty row. “Choose” if it is not
+    /// given.
+    #[must_use]
+    pub fn empty_text(mut self, text: impl Into<String>) -> Self {
+        self.0.empty_text = Some(text.into());
+        self
+    }
+}
 
 impl<Message> SearchSelect<'_, Message> {
     /// Liste, verilen aramayla açık başlar.\
@@ -129,6 +160,8 @@ impl<'a, Message: Clone + 'a> SearchChecks<'a, Message> {
             on_change: Box::new(on_change),
             on_submit: None,
             opened: None,
+            empty_row: true,
+            empty_text: None,
         })
     }
 }
@@ -177,17 +210,20 @@ fn key(named: Named) -> Option<Key> {
 struct Shown<'a, Message> {
     own: List<'a, Message>,
     labels: Vec<String>,
+    empty: String,
 }
 
 impl<'a, Message: Clone + 'a> Shown<'a, Message> {
     fn new(mut own: List<'a, Message>) -> Self {
-        // Arama kutusu olmayan listede seçim, ilk satırdaki “Seçin” ile kaldırılır.
-        // In a list without a search box the choice is removed with “Choose” in the first row.
-        if !own.search {
-            let choose = Words::of(&own.ui.locale).choose.to_owned();
-            own.options.insert(0, (String::new(), choose));
+        let empty = own.empty_text.take();
+        let empty = empty.unwrap_or_else(|| Words::of(&own.ui.locale).choose.to_owned());
+        // Arama kutusu olmayan listede seçim, ilk satırdaki boş metinle kaldırılır.
+        // In a list without a search box the choice is removed with the empty text in the first row.
+        if !own.search && own.empty_row {
+            own.options.insert(0, (String::new(), empty.clone()));
         }
         Self {
+            empty,
             labels: own.options.iter().map(|(_, label)| label.clone()).collect(),
             own,
         }
@@ -268,7 +304,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         let open = state.picker.is_open();
         let (ui, naming) = (&self.own.ui, &self.own.naming);
         let colors = *ui.colors();
-        let value = self.chosen().map_or(&self.labels[0], |at| &self.labels[at]);
+        let value = self.chosen().map_or(&self.empty, |at| &self.labels[at]);
         let (label, wrong) = (naming.written(ui), naming.is_wrong());
         let mut lines = Vec::new();
         if !label.is_empty() {
@@ -325,7 +361,6 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
 
     fn search_box(&self, state: &State) -> Element<'a, Event> {
         let (ui, open) = (&self.own.ui, state.picker.is_open());
-        let words = Words::of(&ui.locale);
         let chosen = self.chosen().map(|at| self.labels[at].clone());
         let value = if open {
             state.picker.query().to_owned()
@@ -337,7 +372,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         let mut naming = self.own.naming.clone();
         naming = naming.id(self.id(state)).told_outside();
         TextBox::new(ui, &naming, Input::at_end(value), Event::Typed)
-            .placeholder(chosen.unwrap_or_else(|| words.choose.to_owned()))
+            .placeholder(chosen.unwrap_or_else(|| self.empty.clone()))
             .tail(
                 container(ui.icon(Icon::ChevronDown, ui.colors().muted)).padding([0.0, EDGE * 2.0]),
             )

@@ -162,3 +162,49 @@ fn the_chosen_option_is_already_chosen_on_the_page() {
         "{page}"
     );
 }
+
+/// Neyi: boş satırın kapatılması ve metninin değişmesi. Niçin: biri hep seçili olan listede “Seçin”
+/// satırı yanlış bir seçenek gibi durur; satır bütünüyle kalksaydı da seçim yokken ilk şehir seçilmiş
+/// görünürdü. Nasıl: liste boş satırlı ve boş satırsız çizilir, ilk satırın yazısı ve nitelikleri
+/// okunur.
+/// What: the empty row can be turned off and its text changed. Why: in a list where one is always
+/// chosen, a “Choose” row looks like a wrong option; and if the row were gone altogether, the first
+/// city would look chosen while nothing is. How: the list is drawn with and without the empty row,
+/// and the text and attributes of the first row are read.
+#[test]
+fn the_empty_row_is_optional_and_its_text_is_given() {
+    let first = |empty_row: bool| {
+        let page = html(move || {
+            let form = Form::new(Locale::TURKISH, [Field::choice("branch")]);
+            let options = vec![("06".to_owned(), "Ankara".to_owned())];
+            view! {
+                <ThemeRoot theme=Theme::TUREVIA look=Look::Light locale=Locale::TURKISH>
+                    <FormView id="move" form=RwSignal::new(form) on_submit=|_| ()>
+                        <FormField
+                            name="branch"
+                            label="Şube"
+                            options=options
+                            empty_row=empty_row
+                            empty_text="Bütün şubeler"
+                        />
+                    </FormView>
+                </ThemeRoot>
+            }
+        });
+        let row = page.split("<option").nth(1).expect("satır yok").to_owned();
+        assert!(
+            row.contains("Bütün şubeler") && row.contains(" selected"),
+            "{row}"
+        );
+        row
+    };
+    let (shown, hidden) = (first(true), first(false));
+    assert!(
+        !shown.contains(" hidden") && !shown.contains(" disabled"),
+        "{shown}"
+    );
+    assert!(
+        hidden.contains(" hidden") && hidden.contains(" disabled"),
+        "{hidden}"
+    );
+}

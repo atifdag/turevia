@@ -2,6 +2,16 @@
 
 Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananın ne yapması gerektiğini anlatır. En yeni sürüm üsttedir.
 
+## Sonraki sürüm
+
+### Eklenenler
+
+- Açılan seçim listesinin başındaki boş satır web, masaüstü, Android ve iPhone'da kapatılabilir, “Seçin” yerine kendi metniniz yazılabilir: web ve masaüstünde `empty_row` ve `empty_text`, Android ve iPhone'da `emptyRow` ve `emptyText`. İkisi hem `Select` kutusunda hem form alanında bulunur. Verilmezse liste eskisi gibi çalışır.
+
+### Değişenler
+
+- Onay akışındaki adım türü ve geri dönüş listesi ile notların etiket süzgecinde işe yaramayan “Seçin” satırı kalktı.
+
 ## 0.1.1
 
 Bütün paketler aynı sürüme geçer. Birini güncelliyorsanız ötekileri de 0.1.1 yapın.

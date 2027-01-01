@@ -123,6 +123,8 @@ Seçim alanlarının görünüşünü `widget` belirler:
 | `Transfer` | Çoklu seçimde iki liste arasında taşıma |
 | `Switch` | Onay kutusu yerine açma kapama |
 
+Açılan listenin başındaki boş satır seçimi kaldırır. Seçeneklerden biri hep seçiliyse onu `empty_row` ile kapatın. Seçim yokken yazan “Seçin” yerine “Bütün şubeler” gibi kendi metninizi `empty_text` ile verin. Android ve iPhone'da adları `emptyRow` ve `emptyText`tir; orada boş satır siz söylemezseniz yalnız zorunlu olmayan alanda bulunur.
+
 ## Dil değişince
 
 `change_locale` doğru okunan sayıyı, tarihi ve saati yeni dilin yazımına çevirir. Okunamayan yazı aynı kalır ve hatası, kullanıcı onu değiştirene kadar durur.

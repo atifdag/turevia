@@ -209,7 +209,7 @@ Alan çerçevesi ve kutular tek başına da kullanılır. Forma bağlı alan, [a
 | Saat listesi | Saatler on beş dakika arayla dizilir, aradaki dakikalar elle yazılır. Seçili saatten, yoksa şimdiki saatten başlar. |
 | Onay kutusu, açma kapama | Etikete dokununca ve boşluk tuşuyla değişir. |
 | Tek seçim, onay listesi | Seçeneklerin hepsi görünür ve yan yana dizilir. Tek seçimde Tab bir kez durur, oklar seçer. |
-| Seçim listesi | Kapalıyken seçileni, seçim yoksa “Seçin” yazar. |
+| Seçim listesi | Kapalıyken seçileni, seçim yoksa “Seçin” veya uygulamanın verdiği metni yazar. Listenin başındaki boş satır seçimi kaldırır ve aynı metni taşır; uygulama onu kapatabilir. Biri hep seçili olan listede boş satır bulunmaz. |
 | Aranan liste | Yazınca daralır. Çoklu seçimde liste açık kalır; seçilenler kutunun altında durur ve tek tek veya “Temizle” ile hep birlikte kaldırılır. Listenin altındaki “Tümünü seç” görünen seçenekleri ekler. Sonuç yoksa bunu söyler. |
 | İki liste arasında taşıma | Seçenekler ve seçilenler ayrı karttadır. Her kartta arama kutusu, hepsini işaretleyen kutu ve işaretli sayısı bulunur. İşaretlenenler ortadaki düğmelerle, çift tıklayarak veya sürükleyerek taşınır; telefonda yalnız düğmeler kullanılır. Seçilenlerin sırası yukarı ve aşağı düğmesiyle de değişir. |
 | Açılan pencere | Takvim, saat, seçenek listesi ve düğmenin küçük penceresi kutunun altında, yer yoksa üstünde açılır; içinde durduğu kart veya pencere onu kesmez. |

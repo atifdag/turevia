@@ -101,6 +101,44 @@ fn escape_on_a_closed_list_closes_the_window() {
     assert_eq!(screen.key(editing(), Named::Escape), [4]);
 }
 
+/// Neyi: boş satırı kapatılan listenin ilk seçenekten başlaması ve seçim yokken verilen metni
+/// yazması. Niçin: biri hep seçili olan listede “Seçin” satırı yanlış bir seçenek gibi durur. Nasıl:
+/// kutu boş satırlı ve boş satırsız açılır, kutunun değeri ve listenin satırları okunur.
+/// What: a list whose empty row is turned off starts with the first option and writes the given text
+/// while nothing is chosen. Why: in a list where one is always chosen, a “Choose” row looks like a
+/// wrong option. How: the box is opened with and without the empty row, and the value of the box and
+/// the rows of the list are read.
+#[test]
+fn the_empty_row_of_a_list_is_optional() {
+    for (row, expected) in [
+        (true, vec!["Bütün şubeler", "Ankara"]),
+        (false, vec!["Ankara"]),
+    ] {
+        let branches = || {
+            let ui = ui(Locale::TURKISH);
+            let options = vec![("06".to_owned(), "Ankara".to_owned())];
+            let list = Select::new(&ui, &Naming::new("Şube"), options, None, |_| 5);
+            let list = list.empty_row(row).empty_text("Bütün şubeler");
+            ui.with_dialog(page(&ui), Some(Dialog::new(&ui, "Kaydı düzenle", list, 4)))
+        };
+        let mut screen = Screen::new();
+        screen.send(branches(), draw(Instant::now()));
+        screen.key(branches(), Named::ArrowDown);
+        let tree = screen.read(branches());
+        let nodes = || tree.nodes.iter().map(|(_, node)| node);
+        let mut boxes = nodes().filter(|node| node.role() == Role::ComboBox);
+        assert_eq!(
+            boxes.next().and_then(|one| one.value()),
+            Some("Bütün şubeler")
+        );
+        let rows = nodes().filter(|node| node.role() == Role::ListBoxOption);
+        assert_eq!(
+            rows.filter_map(|one| one.label()).collect::<Vec<_>>(),
+            expected
+        );
+    }
+}
+
 /// Neyi: iş sürerken pencerenin kapanmaması. Niçin: silme sürerken kapanan pencere, işin durduğunu
 /// sandırır. Nasıl: bekleyen pencerede Esc'e basılır ve pencerenin dışına tıklanır.
 /// What: the window does not close while work is in progress. Why: a window that closes while

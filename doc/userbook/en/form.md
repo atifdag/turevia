@@ -123,6 +123,8 @@ assert_eq!(form.error("papers").unwrap().code, Code::WrongFileType);
 | `Transfer` | Moving between two lists for a multiple choice |
 | `Switch` | A switch instead of a checkbox |
 
+The empty row at the start of the drop-down list removes the choice. If one of the options is always chosen, turn it off with `empty_row`. To write your own text, such as “All branches”, in place of the “Choose” shown while nothing is chosen, use `empty_text`. On Android and iPhone they are called `emptyRow` and `emptyText`; there, unless you say otherwise, only a field that is not required has the empty row.
+
 ## When the language changes
 
 `change_locale` rewrites the numbers, dates and times it can read for the new language. Text that cannot be read stays the same, and its error stays until the user changes it.

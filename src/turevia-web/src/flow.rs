@@ -511,6 +511,7 @@ fn StepForm(
             options=kinds
             selected=Signal::derive(move || Some(step.with(|step| step.kind.id().to_owned())))
             on_select=pick
+            empty_row=false
         />
         </div>
         <div class="tv-flow-set">
@@ -579,6 +580,7 @@ fn StepForm(
                     Some(back.unwrap_or_else(|| AUTHOR.to_owned()))
                 })
                 on_select=turn
+                empty_row=false
             />
             </div>
         </Show>

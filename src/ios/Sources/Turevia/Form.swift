@@ -202,6 +202,12 @@ public enum TureviaWidget {
 ///   that is clear enough.
 /// - `autofill`: telefonda kayıtlı bilgiden neyin önerileceği.
 ///   What is suggested from the information stored on the phone.
+/// - `emptyRow`: açılan seçim listesinin başında seçimi kaldıran boş satır bulunsun mu? Verilmezse
+///   yalnız zorunlu olmayan alanda bulunur.
+///   Should the drop-down list start with an empty row that removes the choice? If not given, only a
+///   field that is not required has it.
+/// - `emptyText`: açılan seçim listesinde seçim yokken görünen metin. Verilmezse “Seçin” yazar.
+///   The text shown in the drop-down list while nothing is chosen. “Choose” if not given.
 public struct TureviaField: View {
     @Environment(\.shown) private var around
     private let name: String
@@ -213,6 +219,8 @@ public struct TureviaField: View {
     private let wide: Bool?
     private let marked: Bool
     private let autofill: UITextContentType?
+    private let emptyRow: Bool?
+    private let emptyText: String?
 
     public init(
         _ name: String,
@@ -223,7 +231,9 @@ public struct TureviaField: View {
         widget: TureviaWidget = .auto,
         wide: Bool? = nil,
         marked: Bool = true,
-        autofill: UITextContentType? = nil
+        autofill: UITextContentType? = nil,
+        emptyRow: Bool? = nil,
+        emptyText: String? = nil
     ) {
         self.name = name
         self.label = label
@@ -234,6 +244,8 @@ public struct TureviaField: View {
         self.wide = wide
         self.marked = marked
         self.autofill = autofill
+        self.emptyRow = emptyRow
+        self.emptyText = emptyText
     }
 
     public var body: some View {
@@ -303,7 +315,9 @@ public struct TureviaField: View {
         switch widget {
         case .radios: TureviaRadios(naming, options: options, selection: chosen)
         case .search: TureviaSearchSelect(naming, options: options, selection: chosen)
-        default: TureviaSelect(naming, options: options, selection: chosen)
+        default:
+            TureviaSelect(
+                naming, options: options, selection: chosen, emptyRow: emptyRow, emptyText: emptyText)
         }
     }
 
