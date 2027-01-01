@@ -6,7 +6,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 ### Değişenler
 
-- `turevia-locale`: `ParseDateError` ve `ParseTimeError` yazıya çevrilince Türkçe cümle yerine `invalid_date` ve `invalid_time` kısa kodunu verir. Kullanıcıya göstereceğiniz cümleyi çeviri dosyanızdan seçin.
+- `turevia-locale`: `ParseDateError` ve `ParseTimeError` yazıya çevrilince Türkçe cümle yerine `invalid_date` ve `invalid_time` kısa kodunu verir. `DateTime` okunamayınca `ParseTimeError` yerine yeni `ParseDateTimeError` döner; kodu `invalid_date_time`, tarih de saat de yanlış olsa aynıdır. `DateTime` okuyan kodunuzda hata türünün adını değiştirin. Kullanıcıya göstereceğiniz cümleyi çeviri dosyanızdan seçin.
 - Paketlerin belgeleri ne işe yaradıklarını, bölümlerini ve çalışan örnekleri Türkçe ve İngilizce anlatır. Seçim sayısının ve dosyanın `Rule` ile değil doğrudan `check` ile denetlendiği düzeltildi.
 
 ## 0.1.0

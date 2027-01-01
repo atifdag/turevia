@@ -53,12 +53,11 @@ impl DayName {
 /// use turevia_locale::{DateTime, Locale};
 /// use turevia_screens::short_moment;
 ///
-/// let at: DateTime = "2026-05-06T14:30".parse()?;
+/// let at: DateTime = "2026-05-06T14:30".parse().unwrap();
 /// let day = |days| at.date.add_days(days);
 /// assert_eq!(short_moment(at, day(0), &Locale::TURKISH), "14:30");
 /// assert_eq!(short_moment(at, day(1), &Locale::TURKISH), "Dün");
 /// assert_eq!(short_moment(at, day(2), &Locale::TURKISH), "06.05.2026");
-/// # Ok::<(), turevia_locale::ParseTimeError>(())
 /// ```
 #[must_use]
 pub fn short_moment(at: DateTime, today: Option<Date>, locale: &Locale) -> String {

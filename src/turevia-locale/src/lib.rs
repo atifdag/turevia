@@ -75,4 +75,4 @@ pub use sort::SortKey;
 pub use texts::Texts;
 #[doc(hidden)]
 pub use texts::{check_known, find_text, read_texts, text_or};
-pub use time::{DateTime, ParseTimeError, Time, TimeStyle};
+pub use time::{DateTime, ParseDateTimeError, ParseTimeError, Time, TimeStyle};

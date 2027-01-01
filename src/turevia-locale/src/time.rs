@@ -67,10 +67,10 @@ impl fmt::Display for Time {
     }
 }
 
-/// Yazı, saklanan `14:30` veya `2026-12-25T14:30` biçiminde değil. Yazısı çevrilmiş bir cümle
-/// değil, `invalid_time` kısa kodudur; kullanıcıya gösterilecek cümleyi uygulama seçer.\
-/// The text is not in the stored form `14:30` or `2026-12-25T14:30`. Its text is not a translated
-/// sentence but the short code `invalid_time`; the app chooses the sentence shown to the user.
+/// Yazı, saklanan `14:30` biçiminde değil. Yazısı çevrilmiş bir cümle değil, `invalid_time` kısa
+/// kodudur; kullanıcıya gösterilecek cümleyi uygulama seçer.\
+/// The text is not in the stored form `14:30`. Its text is not a translated sentence but the short
+/// code `invalid_time`; the app chooses the sentence shown to the user.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ParseTimeError;
 
@@ -192,15 +192,33 @@ impl fmt::Display for DateTime {
     }
 }
 
+/// Yazı, saklanan `2026-12-25T14:30` biçiminde değil; tarihi, saati veya ikisi birden yanlıştır.
+/// Yazısı çevrilmiş bir cümle değil, `invalid_date_time` kısa kodudur; kullanıcıya gösterilecek
+/// cümleyi uygulama seçer.\
+/// The text is not in the stored form `2026-12-25T14:30`; its date, its time or both are wrong. Its
+/// text is not a translated sentence but the short code `invalid_date_time`; the app chooses the
+/// sentence shown to the user.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ParseDateTimeError;
+
+impl fmt::Display for ParseDateTimeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("invalid_date_time")
+    }
+}
+
+impl std::error::Error for ParseDateTimeError {}
+
 impl FromStr for DateTime {
-    type Err = ParseTimeError;
+    type Err = ParseDateTimeError;
 
     /// Yalnız saklanan biçimi okur: `2026-12-25T14:30`.\
     /// Reads only the stored form: `2026-12-25T14:30`.
-    fn from_str(text: &str) -> Result<Self, ParseTimeError> {
-        let (date, time) = text.split_once('T').ok_or(ParseTimeError)?;
-        let date = date.parse().map_err(|_| ParseTimeError)?;
-        Ok(Self::new(date, time.parse()?))
+    fn from_str(text: &str) -> Result<Self, ParseDateTimeError> {
+        let (date, time) = text.split_once('T').ok_or(ParseDateTimeError)?;
+        let date = date.parse().map_err(|_| ParseDateTimeError)?;
+        let time = time.parse().map_err(|_| ParseDateTimeError)?;
+        Ok(Self::new(date, time))
     }
 }
 
@@ -298,7 +316,11 @@ mod tests {
         assert_eq!(turkish.parse_date_time("05.12.2026"), None);
         assert_eq!(moment.to_string(), "2026-12-05T14:30");
         assert_eq!("2026-12-05T14:30".parse(), Ok(moment));
-        assert_eq!("2026-12-05T9:30".parse::<DateTime>(), Err(ParseTimeError));
+        for wrong in ["2026-12-05T9:30", "2026-02-30T14:30", "2026-12-05"] {
+            let error = wrong.parse::<DateTime>().unwrap_err();
+            assert_eq!(error.to_string(), "invalid_date_time", "{wrong}");
+        }
+        assert_eq!("9:30".parse::<Time>(), Err(ParseTimeError));
         assert!(moment.is_after(DateTime::new(moment.date, time(14, 29))));
         assert!(!moment.is_after(moment));
     }
