@@ -496,6 +496,12 @@ turevia_locale::texts! {
         /// Kayıtları dosyaya aktaran menünün düğmesi.\
         /// The button of the menu that exports the records to a file.
         export,
+        /// Excel dosyası olarak kaydetme seçeneği.\
+        /// Menu option for saving an Excel file.
+        export_excel,
+        /// Yazdırma penceresinden PDF olarak kaydetme seçeneği.\
+        /// Menu option for saving a PDF from the print dialog.
+        export_pdf,
         /// Dosyanın kaydedildiği.\
         /// That the file has been saved.
         file_saved,
@@ -1191,6 +1197,26 @@ fn example_number(locale: &Locale, decimals: u8) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Dil değişince iki dosya türünün adı da değişmeli ve uzantılar aynı kalmalı.
+    /// Üç dilin menü seçeneklerini karşılaştırır.\
+    /// Changing the language should update both labels and keep the file extensions.
+    /// Compare the menu options in all three languages.
+    #[test]
+    fn export_labels_follow_the_language() {
+        let labels = [Locale::TURKISH, Locale::ENGLISH, Locale::ARABIC].map(|locale| {
+            let words = Words::of(&locale);
+            assert!(words.export_excel.contains(".xlsx"));
+            assert!(words.export_pdf.contains(".pdf"));
+            (words.export_excel, words.export_pdf)
+        });
+        for (index, (excel, pdf)) in labels.iter().enumerate() {
+            for (other_excel, other_pdf) in &labels[..index] {
+                assert_ne!(excel, other_excel);
+                assert_ne!(pdf, other_pdf);
+            }
+        }
+    }
 
     /// Karşılığı olmayan hata kullanıcıya boş veya kalıp olarak görünür. Her dilde her hata kodu
     /// sınır değeriyle yazdırılır; cümlenin dolu olduğuna ve sınırı söylediğine bakılır.

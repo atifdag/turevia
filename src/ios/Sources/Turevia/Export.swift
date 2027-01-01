@@ -24,8 +24,8 @@ public struct TureviaExport: View {
         let words = turevia.words
         let saving = Binding(get: { file != nil }, set: { if !$0 { file = nil } })
         Menu {
-            Button("Excel (.xlsx)") { file = ExcelFile(report: report()) }
-            Button("PDF (.pdf)") { printer.print(report()) }
+            Button(words.exportExcel) { file = ExcelFile(report: report()) }
+            Button(words.exportPdf) { printer.print(report()) }
         } label: {
             TureviaSymbol(.download)
                 .foregroundStyle(turevia.colors.text)

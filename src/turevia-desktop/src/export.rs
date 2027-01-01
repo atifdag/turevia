@@ -22,10 +22,11 @@ impl<Message: Clone> MenuButton<Message> {
     /// ```
     pub fn export(ui: &Ui, on_choose: impl Fn(Export) -> Message) -> Self {
         let row = |name: &str, export| MenuItem::new(name).on_press(on_choose(export));
+        let words = Words::of(&ui.locale);
         let items = vec![
-            row("Excel (.xlsx)", Export::Excel),
-            row("PDF (.pdf)", Export::Pdf),
+            row(words.export_excel, Export::Excel),
+            row(words.export_pdf, Export::Pdf),
         ];
-        Self::only_icon(ui, Icon::Download, Words::of(&ui.locale).export, items)
+        Self::only_icon(ui, Icon::Download, words.export, items)
     }
 }

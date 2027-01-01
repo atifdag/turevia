@@ -43,7 +43,7 @@ pub fn ExportMenu(
         };
         view! {
             <button type="button" class="tv-row" on:click=press>
-                <bdi dir="ltr">{name}</bdi>
+                <bdi dir="auto">{name}</bdi>
             </button>
         }
     };
@@ -57,9 +57,10 @@ pub fn ExportMenu(
             disabled
         >
             {move || {
+                let words = Words::of(&locale.get());
                 view! {
                     <div class="tv-options">
-                        {row("Excel (.xlsx)", download)} {row("PDF (.pdf)", print)}
+                        {row(words.export_excel, download)} {row(words.export_pdf, print)}
                     </div>
                 }
             }}

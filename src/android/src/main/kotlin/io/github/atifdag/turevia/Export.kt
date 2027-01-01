@@ -68,14 +68,14 @@ fun TureviaExport(modifier: Modifier = Modifier, report: () -> PhoneReport) {
                 },
             ) { Text(name) }
         }
-        row("Excel (.xlsx)") {
+        row(words.exportExcel) {
             try {
                 place.launch(report())
             } catch (_: ActivityNotFoundException) {
                 fail()
             }
         }
-        row("PDF (.pdf)") { printed = print(context, report()) }
+        row(words.exportPdf) { printed = print(context, report()) }
     }
 }
 
