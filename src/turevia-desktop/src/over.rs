@@ -1,22 +1,22 @@
-//! Bir içeriğin üstünde duran küçük içerik.
+//! Bir içeriğin üstünde duran küçük içerik.\
 //! A small content that stands over another one.
 
 use iced::advanced::widget::{Operation, Tree};
 use iced::advanced::{Clipboard, Layout, Renderer as _, Shell, Widget, layout, overlay, renderer};
 use iced::{Element, Event, Length, Rectangle, Size, Theme, Vector, mouse};
 
-/// Üsttekini alttakinin boyuna göre yerine koyar.
+/// Üsttekini alttakinin boyuna göre yerine koyar.\
 /// Puts the upper one in its place by the size of the lower one.
 type Place = Box<dyn Fn(Size, layout::Node, bool) -> layout::Node>;
 
 /// Üstteki, alttakinin boyunu değiştirmez ve dışına taşabilir. Farenin altında üstteki varsa
-/// alttaki fareyi görmez.
+/// alttaki fareyi görmez.\
 /// The upper one does not change the size of the lower one and can go outside it. If the upper one
 /// is under the mouse, the lower one does not see the mouse.
 pub(crate) struct Over<'a, Message> {
     below: Element<'a, Message>,
     above: Element<'a, Message>,
-    /// Üsttekinin en çok boyu, alttakinin boyundan.
+    /// Üsttekinin en çok boyu, alttakinin boyundan.\
     /// The largest size of the upper one, from the size of the lower one.
     room: fn(Size) -> Size,
     place: Place,
@@ -41,7 +41,7 @@ impl<'a, Message> Over<'a, Message> {
     }
 }
 
-/// İki içeriğin yerleri.
+/// İki içeriğin yerleri.\
 /// The places of the two contents.
 fn two(layout: Layout<'_>) -> (Layout<'_>, Layout<'_>) {
     let mut children = layout.children();
@@ -209,7 +209,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Over<'_, Message> {
 }
 
 impl<Message> Over<'_, Message> {
-    /// Alttakinin gördüğü fare.
+    /// Alttakinin gördüğü fare.\
     /// The mouse the lower one sees.
     fn free(
         &self,

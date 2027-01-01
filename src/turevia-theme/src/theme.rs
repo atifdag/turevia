@@ -1,47 +1,47 @@
-//! Tema, renklerin görevleri ve okunurluk denetimi.
+//! Tema, renklerin görevleri ve okunurluk denetimi.\
 //! The theme, the roles of colors and the readability check.
 
 use std::fmt;
 
 use crate::Color;
 
-/// Web'de sayfanın üstünde duran cam çubuğun örtücülüğü. Bu değerde yazı, arkadaki görüntü ne olursa
-/// olsun okunur. Masaüstünde pencerenin camı [`Theme::glass_cover`] kadar örter.
+/// Web'de sayfanın üstünde duran cam çubuğun örtücülüğü. Bu değerde yazı, arkadaki görüntü ne
+/// olursa olsun okunur. Masaüstünde pencerenin camı [`Theme::glass_cover`] kadar örter.\
 /// How much the glass bar that stays over the page covers on the web. At this value text can be
 /// read whatever the picture behind is. On the desktop the glass of the window covers as much as
 /// [`Theme::glass_cover`].
 pub const GLASS_COVER: f32 = 0.8;
 
-/// Koyu görünümde zemindeki küçük çizimlere katılan ana rengin payı.
+/// Koyu görünümde zemindeki küçük çizimlere katılan ana rengin payı.\
 /// The share of the accent color mixed into the small drawings on the ground in the dark look.
 const MOTIF_COVER: f32 = 0.16;
 
 const TEXT: f64 = 4.5;
 const CONTROL: f64 = 3.0;
-/// Kaydırma çubuğunda ana rengin payı.
+/// Kaydırma çubuğunda ana rengin payı.\
 /// The share of the accent color in the scroll bar.
 const SCROLL_COVER: f32 = 0.8;
-/// Menüdeki manzaranın örtücülüğü; açık ve koyu görünümde.
+/// Menüdeki manzaranın örtücülüğü; açık ve koyu görünümde.\
 /// How much the scene in the menu covers, in the light and dark looks.
 pub const SCENE_COVER: [f32; 2] = [0.55, 0.38];
-/// Üst çubuktaki ışığın örtücülüğü.
+/// Üst çubuktaki ışığın örtücülüğü.\
 /// How much the light in the top bar covers.
 pub const BAR_GLOW: f32 = 0.2;
-/// Boyalı üst çubukta düğmelerin arkasındaki beyazın payı.
+/// Boyalı üst çubukta düğmelerin arkasındaki beyazın payı.\
 /// The share of white behind the buttons in a painted top bar.
 pub const BAR_TINT: f32 = 0.1;
 
-/// Sistemin vurgu rengini izleyen temada seçili satırın zeminindeki ana rengin payı.
+/// Sistemin vurgu rengini izleyen temada seçili satırın zeminindeki ana rengin payı.\
 /// The share of the accent color in the ground of a chosen row, in a theme that follows the accent
 /// color of the system.
 pub(crate) const SELECTED_COVER: f32 = 0.1;
-/// Büyük yazı, örneğin sayfanın başlığı.
+/// Büyük yazı, örneğin sayfanın başlığı.\
 /// Large text, such as the page heading.
 const LARGE: f64 = 3.0;
 
 macro_rules! colors {
     ($($(#[doc = $about:literal])+ $name:ident,)*) => {
-        /// Bir görünümün renkleri, görevlerine göre.
+        /// Bir görünümün renkleri, görevlerine göre.\
         /// The colors of a look, by their roles.
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub struct Colors {
@@ -49,14 +49,14 @@ macro_rules! colors {
         }
 
         impl Colors {
-            /// Görevlerin adları ve renkleri.
+            /// Görevlerin adları ve renkleri.\
             /// The names of the roles and their colors.
             #[must_use]
             pub const fn named(&self) -> [(&'static str, Color); Self::COUNT] {
                 [$((stringify!($name), self.$name),)*]
             }
 
-            /// Her görevi ayrı renkte olan, yalnız görevleri ayırt etmeye yarayan renkler.
+            /// Her görevi ayrı renkte olan, yalnız görevleri ayırt etmeye yarayan renkler.\
             /// Colors in which every role has a different color, only for telling the roles apart.
             pub(crate) fn distinct() -> Self {
                 let mut count = 0;
@@ -73,129 +73,130 @@ macro_rules! colors {
 }
 
 colors! {
-    /// Pencerenin ve sayfanın zemini.
+    /// Pencerenin ve sayfanın zemini.\
     /// The ground of the window and the page.
     background,
-    /// Kart, panel ve açılan pencere.
+    /// Kart, panel ve açılan pencere.\
     /// Card, panel and a window that opens.
     surface,
-    /// Yazı kutusu.
+    /// Yazı kutusu.\
     /// Text box.
     field,
-    /// Seçili satır.
+    /// Seçili satır.\
     /// Selected row.
     selected,
-    /// İnce ayırma çizgisi, kartın ve yazı kutusunun çerçevesi.
+    /// İnce ayırma çizgisi, kartın ve yazı kutusunun çerçevesi.\
     /// Thin dividing line, the border of a card and a text box.
     line,
-    /// Ana yazı.
+    /// Ana yazı.\
     /// Main text.
     text,
-    /// İkincil yazı.
+    /// İkincil yazı.\
     /// Secondary text.
     muted,
-    /// Onay kutusunun, seçeneğin ve çerçeveli düğmenin çizgisi.
+    /// Onay kutusunun, seçeneğin ve çerçeveli düğmenin çizgisi.\
     /// The line of a checkbox, an option and a button with a border.
     control,
-    /// Ana düğme, odak ve etkin denetim.
+    /// Ana düğme, odak ve etkin denetim.\
     /// The main button, the focus and an active control.
     accent,
-    /// Vurgu üstündeki yazı.
+    /// Vurgu üstündeki yazı.\
     /// Text on the accent.
     on_accent,
-    /// Olumlu sonuç.
+    /// Olumlu sonuç.\
     /// Successful result.
     success,
-    /// Uyarı.
+    /// Uyarı.\
     /// Warning.
     warning,
-    /// Bilgi.
+    /// Bilgi.\
     /// Information.
     info,
-    /// Hata ve silme.
+    /// Hata ve silme.\
     /// Error and deletion.
     danger,
-    /// Silme düğmesinin yazısı.
+    /// Silme düğmesinin yazısı.\
     /// The text of the delete button.
     on_danger,
 }
 
-/// Açık ve koyu hâliyle bir tema.
+/// Açık ve koyu hâliyle bir tema.\
 /// A theme with its light and dark looks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Theme {
-    /// Değişmeyen kısa adı; küçük harf, rakam ve tire içerir.
+    /// Değişmeyen kısa adı; küçük harf, rakam ve tire içerir.\
     /// Its short name, which never changes; it has lowercase letters, digits and hyphens.
     pub id: &'static str,
     /// Ana renk kullanıcının işletim sisteminde seçtiği vurgu renginden mi gelir? Masaüstünde
-    /// [`Theme::with_accent`] ile verilir, web'de tarayıcı bildirir.
+    /// [`Theme::with_accent`] ile verilir, web'de tarayıcı bildirir.\
     /// Does the accent color come from the one the user chose in the operating system? On the
     /// desktop it is given with [`Theme::with_accent`]; on the web the browser tells it.
     pub follows_accent: bool,
     /// [`Theme::with_accent`] ile verilen sistem rengi. Rengi izlemeyen tema da onu hatırlar; tema
-    /// menüsü, izleyen temaları o seçiliyken de doğru renkle gösterir.
+    /// menüsü, izleyen temaları o seçiliyken de doğru renkle gösterir.\
     /// The system color given with [`Theme::with_accent`]. A theme that does not follow it remembers
     /// it too, so the theme menu shows the ones that do in the right color while it is chosen.
     pub accent: Option<Color>,
-    /// Yazı tipi ailesinin adı; yoksa sistemin yazı tipi kullanılır.
+    /// Yazı tipi ailesinin adı; yoksa sistemin yazı tipi kullanılır.\
     /// The name of the font family; if there is none, the system font is used.
     pub font: Option<&'static str>,
-    /// Açık görünümün renkleri.
+    /// Açık görünümün renkleri.\
     /// The colors of the light look.
     pub light: Colors,
-    /// Koyu görünümün renkleri.
+    /// Koyu görünümün renkleri.\
     /// The colors of the dark look.
     pub dark: Colors,
     /// Zemine seyrek ve soluk serpilen küçük çizimlerin yolları, 24 birimlik karede ve SVG'nin `d`
-    /// yazımıyla. Boşsa zemin düzdür.
+    /// yazımıyla. Boşsa zemin düzdür.\
     /// The paths of the small drawings scattered sparsely and faintly on the ground, on a 24-unit
     /// square and written like the `d` of SVG. If it is empty the ground is plain.
     pub motifs: &'static [&'static str],
-    /// Gezinme menüsünün altında duran manzara, SVG metni. Yoksa menünün zemini düzdür.
+    /// Gezinme menüsünün altında duran manzara, SVG metni. Yoksa menünün zemini düzdür.\
     /// The scene at the bottom of the navigation menu, as SVG text. If there is none, the ground of
     /// the menu is plain.
     pub scene: Option<&'static str>,
-    /// Uygulamanın üst çubuğu. Yoksa çubuk pencerenin zemininde durur, yazısı ana yazı rengindedir.
+    /// Uygulamanın üst çubuğu. Yoksa çubuk pencerenin zemininde durur, yazısı ana yazı
+    /// rengindedir.\
     /// The top bar of the app. If there is none, the bar stands on the ground of the window and its
     /// text has the main text color.
     pub bar: Option<Bar>,
 }
 
-/// Uygulama, giriş ve tanıtım sayfalarının üst çubuğu. Yazısı iki görünümde de beyazdır.
+/// Uygulama, giriş ve tanıtım sayfalarının üst çubuğu. Yazısı iki görünümde de beyazdır.\
 /// The top bar of the app, sign-in and welcome pages. Its text is white in both looks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Bar {
-    /// Açık görünümün renkleri.
+    /// Açık görünümün renkleri.\
     /// The colors of the light look.
     pub light: BarColors,
-    /// Koyu görünümün renkleri.
+    /// Koyu görünümün renkleri.\
     /// The colors of the dark look.
     pub dark: BarColors,
-    /// Uygulamanın adının yanındaki hafif ışık.
+    /// Uygulamanın adının yanındaki hafif ışık.\
     /// The faint light beside the name of the app.
     pub glow: Color,
-    /// Geniş ekranda adın yanında duran çizim, SVG metni. Yoksa çubuk düzdür.
+    /// Geniş ekranda adın yanında duran çizim, SVG metni. Yoksa çubuk düzdür.\
     /// The drawing beside the name on a wide screen, as SVG text. If there is none, the bar is plain.
     pub picture: Option<&'static str>,
 }
 
-/// Çubukta soldan sağa birbirine geçen renkler.
+/// Çubukta soldan sağa birbirine geçen renkler.\
 /// The colors that turn into each other along the bar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BarColors {
-    /// Baştaki renk.
+    /// Baştaki renk.\
     /// The color at the start.
     pub start: Color,
-    /// Ortadaki renk.
+    /// Ortadaki renk.\
     /// The color in the middle.
     pub middle: Color,
-    /// Sondaki renk.
+    /// Sondaki renk.\
     /// The color at the end.
     pub end: Color,
 }
 
 impl Bar {
-    /// Çubuktaki renklerin yerleri: 0 çubuğun başı, 1 sonu. Hafif ışık adın yanına düşer.
+    /// Çubuktaki renklerin yerleri: 0 çubuğun başı, 1 sonu. Hafif ışık adın yanına düşer.\
     /// The places of the colors in the bar: 0 is the start of the bar, 1 the end. The faint light
     /// falls beside the name.
     #[must_use]
@@ -212,7 +213,7 @@ impl Bar {
 }
 
 impl Theme {
-    /// Üst çubuğun yazı rengi: boyalı çubukta beyaz, boyasız çubukta ana yazı rengi.
+    /// Üst çubuğun yazı rengi: boyalı çubukta beyaz, boyasız çubukta ana yazı rengi.\
     /// The text color of the top bar: white on a painted bar, the main text color on one without
     /// paint.
     #[must_use]
@@ -225,7 +226,7 @@ impl Theme {
     }
 
     /// Üst çubukta düğmelerin arkasına serilen yazı renginin payı. Boyasız çubukta yarıya iner;
-    /// yoksa açık zeminde koyu bir leke gibi durur.
+    /// yoksa açık zeminde koyu bir leke gibi durur.\
     /// The share of the text color laid behind the buttons in the top bar. It is halved on a bar
     /// without paint; otherwise it looks like a dark stain on a light ground.
     #[must_use]
@@ -237,7 +238,7 @@ impl Theme {
         }
     }
 
-    /// Üst çubuktaki renkler ve yerleri. Boyasız çubuk sayfanın zemini rengindedir.
+    /// Üst çubuktaki renkler ve yerleri. Boyasız çubuk sayfanın zemini rengindedir.\
     /// The colors in the top bar and their places. A bar without paint has the color of the page
     /// ground.
     #[must_use]
@@ -247,7 +248,7 @@ impl Theme {
         self.bar.map_or(plain, |bar| bar.stops(dark))
     }
 
-    /// Başlıkların rengi: boyalı temada ana renk, sade temada ana yazı rengi.
+    /// Başlıkların rengi: boyalı temada ana renk, sade temada ana yazı rengi.\
     /// The color of the headings: the accent color in a painted theme, the main text color in a
     /// plain one.
     #[must_use]
@@ -260,7 +261,7 @@ impl Theme {
         }
     }
 
-    /// Gezinme panelinin zemini: boyalı temada ana renge çalar, sade temada düzdür.
+    /// Gezinme panelinin zemini: boyalı temada ana renge çalar, sade temada düzdür.\
     /// The ground of the navigation pane: close to the accent color in a painted theme, flat in a
     /// plain one.
     #[must_use]
@@ -275,7 +276,7 @@ impl Theme {
 
     /// Ana rengi kullanıcının sistemde seçtiği vurgu renginden alır. Renk olduğu gibi okunmuyorsa
     /// açık görünümde koyulaştırılır, koyu görünümde açılır. Vurgu rengini izlemeyen temanın
-    /// renkleri değişmez, verileni yalnız hatırlar.
+    /// renkleri değişmez, verileni yalnız hatırlar.\
     /// Takes the accent color from the one the user chose in the system. If the color cannot be
     /// read as it is, it is made darker in the light look and lighter in the dark one. The
     /// colors of a theme that does not follow the system do not change, it only remembers the one
@@ -320,7 +321,7 @@ impl Theme {
     /// Masaüstünde pencere zeminindeki camın örtücülüğü: ana yazının, camın arkasındaki görüntü
     /// simsiyah da bembeyaz da olsa okunduğu en düşük değer. Temanın kendi renklerinden bulunur;
     /// uygulamanın yazdığı tema da kendi değerini alır. Yüzde adımlarıyla, opaktan saydama doğru
-    /// aranır; yazı zemininde zaten okunmuyorsa cam arkasını göstermez.
+    /// aranır; yazı zemininde zaten okunmuyorsa cam arkasını göstermez.\
     /// How much the glass on the window ground covers on the desktop: the lowest value at which the
     /// main text can be read whether the picture behind the glass is pure black or pure white. It
     /// is found from the theme's own colors; a theme written by the app gets its own value too. It
@@ -338,7 +339,7 @@ impl Theme {
         f32::from(lowest.unwrap_or(100)) / 100.0
     }
 
-    /// Kaydırma çubuğunun rengi: ana renge çalan zemin.
+    /// Kaydırma çubuğunun rengi: ana renge çalan zemin.\
     /// The color of the scroll bar: a ground close to the accent color.
     #[must_use]
     pub fn scroll(&self, dark: bool) -> Color {
@@ -346,7 +347,7 @@ impl Theme {
         colors.background.mix(colors.accent, SCROLL_COVER)
     }
 
-    /// Zemindeki çizimlerin rengi: açıkta kartın zemini, koyuda ana renge çalan zemin.
+    /// Zemindeki çizimlerin rengi: açıkta kartın zemini, koyuda ana renge çalan zemin.\
     /// The color of the drawings on the ground: the ground of a card when light, a ground close to
     /// the accent color when dark.
     #[must_use]
@@ -361,7 +362,7 @@ impl Theme {
 
     /// Fotoğrafın üstündeki yazı okunsun diye konan sınır: açık görünümde fotoğrafın hiçbir noktası
     /// bu griden koyu, koyu görünümde açık olmaz. Ana renk fotoğrafın üstünde yalnız büyük başlıkta
-    /// kullanılır.
+    /// kullanılır.\
     /// The limit set so that text over a photo can be read: when light no point of the photo is
     /// darker than this gray, when dark none is lighter. Over a photo the accent color is used only
     /// for a large heading.
@@ -381,19 +382,19 @@ impl Theme {
         }
     }
 
-    /// Görünümün renkleri.
+    /// Görünümün renkleri.\
     /// The colors of the look.
     #[must_use]
     pub const fn colors(&self, dark: bool) -> &Colors {
         if dark { &self.dark } else { &self.light }
     }
 
-    /// Bütün yazıların ve çerçevelerin okunur olduğunu denetler.
+    /// Bütün yazıların ve çerçevelerin okunur olduğunu denetler.\
     /// Checks that all texts and borders are readable.
     ///
     /// # Errors
     ///
-    /// Zemininden yeterince ayrılmayan her renk için bir kayıt döner.
+    /// Zemininden yeterince ayrılmayan her renk için bir kayıt döner.\
     /// Returns one record for every color that does not stand out enough from its ground.
     pub fn check(&self) -> Result<(), Vec<Unreadable>> {
         let mut found = Vec::new();
@@ -467,27 +468,27 @@ impl Theme {
     }
 }
 
-/// Zemininden yeterince ayrılmayan renk.
+/// Zemininden yeterince ayrılmayan renk.\
 /// A color that does not stand out enough from its ground.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 pub struct Unreadable {
-    /// Temanın kısa adı.
+    /// Temanın kısa adı.\
     /// The short name of the theme.
     pub theme: &'static str,
-    /// Koyu görünümde mi?
+    /// Koyu görünümde mi?\
     /// Is it in the dark look?
     pub dark: bool,
-    /// Rengin görevi.
+    /// Rengin görevi.\
     /// The role of the color.
     pub color: &'static str,
-    /// Zeminin görevi. `black` ve `white`, camın arkasındaki görüntüdür.
+    /// Zeminin görevi. `black` ve `white`, camın arkasındaki görüntüdür.\
     /// The role of the ground. `black` and `white` are the picture behind the glass.
     pub on: &'static str,
-    /// Ölçülen karşıtlık.
+    /// Ölçülen karşıtlık.\
     /// The contrast that was measured.
     pub contrast: f64,
-    /// Gereken karşıtlık.
+    /// Gereken karşıtlık.\
     /// The contrast that is needed.
     pub needed: f64,
 }
@@ -505,28 +506,28 @@ impl fmt::Display for Unreadable {
 
 impl std::error::Error for Unreadable {}
 
-/// Kullanıcının açık veya koyu seçimi.
+/// Kullanıcının açık veya koyu seçimi.\
 /// The user's choice of light or dark.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Look {
-    /// İşletim sisteminin seçimi.
+    /// İşletim sisteminin seçimi.\
     /// The operating system's choice.
     #[default]
     System,
-    /// Hep açık.
+    /// Hep açık.\
     /// Always light.
     Light,
-    /// Hep koyu.
+    /// Hep koyu.\
     /// Always dark.
     Dark,
 }
 
 impl Look {
-    /// Bütün seçenekler, ekrandaki sırayla.
+    /// Bütün seçenekler, ekrandaki sırayla.\
     /// All options, in their order on the screen.
     pub const ALL: [Self; 3] = [Self::System, Self::Light, Self::Dark];
 
-    /// Saklanacak kısa ad.
+    /// Saklanacak kısa ad.\
     /// The short name to store.
     #[must_use]
     pub const fn id(self) -> &'static str {
@@ -537,14 +538,14 @@ impl Look {
         }
     }
 
-    /// Saklanan addan seçimi bulur.
+    /// Saklanan addan seçimi bulur.\
     /// Finds the choice from the stored name.
     #[must_use]
     pub fn from_id(id: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|look| look.id() == id)
     }
 
-    /// Koyu mu çizilecek? Sistemin seçimi bilinmiyorsa açık çizilir.
+    /// Koyu mu çizilecek? Sistemin seçimi bilinmiyorsa açık çizilir.\
     /// Is it drawn dark? If the system's choice is not known, it is drawn light.
     #[must_use]
     pub fn is_dark(self, system: Option<bool>) -> bool {

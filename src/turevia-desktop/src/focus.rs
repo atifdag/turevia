@@ -1,4 +1,4 @@
-//! Tab ile gezinme ve odağı görünür tutma.
+//! Tab ile gezinme ve odağı görünür tutma.\
 //! Moving with Tab and keeping the focus visible.
 
 use std::any::Any;
@@ -10,7 +10,7 @@ use iced::keyboard::{self, Key, key::Named};
 use iced::{Rectangle, Subscription, Task, Vector};
 
 /// Tab tuşuna basılınca haber verir; Shift ile basılmışsa `true` gelir. Gelen değer [`tab`]
-/// işlevine verilir.
+/// işlevine verilir.\
 /// Tells when the Tab key is pressed; `true` arrives if Shift was held. The value is passed to the
 /// [`tab`] function.
 pub fn tabs() -> Subscription<bool> {
@@ -25,7 +25,7 @@ pub fn tabs() -> Subscription<bool> {
 }
 
 /// Odağı sıradaki öğeye, `back` doğruysa öncekine verir ve öğeyi görünür kılar. Son öğeden sonra
-/// ilkine dönülür.
+/// ilkine dönülür.\
 /// Gives the focus to the next item, or to the previous one if `back` is true, and makes the item
 /// visible. After the last item it goes back to the first one.
 pub fn tab<T: Send + 'static>(back: bool) -> Task<T> {
@@ -36,27 +36,27 @@ pub fn tab<T: Send + 'static>(back: bool) -> Task<T> {
     step.chain(operate(show())).discard()
 }
 
-/// Klavye odağını verilen kimlikteki öğeye götürür ve onu görünür kılar.
+/// Klavye odağını verilen kimlikteki öğeye götürür ve onu görünür kılar.\
 /// Takes the keyboard focus to the item with the given identity and makes it visible.
 pub fn focus<T: Send + 'static>(id: impl Into<Id>) -> Task<T> {
     let go: Task<()> = operate(focusable::focus(id.into()));
     go.chain(operate(show())).discard()
 }
 
-/// Odaktaki öğeyi, içinde bulunduğu kaydırma alanlarında görünür kılan iş.
+/// Odaktaki öğeyi, içinde bulunduğu kaydırma alanlarında görünür kılan iş.\
 /// The operation that makes the focused item visible inside the scroll areas around it.
 pub(crate) fn show() -> impl Operation {
     Find::default()
 }
 
-/// Bir kaydırma alanının sırası ve odağın görünmesi için gereken kayma.
+/// Bir kaydırma alanının sırası ve odağın görünmesi için gereken kayma.\
 /// The order of a scroll area and the shift needed for the focus to be seen.
 type Move = (usize, Vector);
 
 #[derive(Default)]
 struct Find {
     count: usize,
-    /// İçinde bulunulan alanlar, dıştan içe: sırası ve görünen yeri.
+    /// İçinde bulunulan alanlar, dıştan içe: sırası ve görünen yeri.\
     /// The areas we are in, from the outside in: their order and visible place.
     inside: Vec<(usize, Rectangle)>,
     entered: Option<(usize, Rectangle)>,
@@ -117,7 +117,7 @@ impl Operation for Find {
     }
 }
 
-/// Öğenin tamamının görünmesi için gereken kayma; sığmayan öğenin başı görünür.
+/// Öğenin tamamının görünmesi için gereken kayma; sığmayan öğenin başı görünür.\
 /// The shift needed for the whole item to be seen; an item that does not fit shows its beginning.
 fn missing(start: f32, length: f32, seen: f32, room: f32) -> f32 {
     if start < seen || length > room {
@@ -152,7 +152,7 @@ impl Operation for Scroll {
     }
 }
 
-/// Odağın yerini bulup bir adım götüren iş.
+/// Odağın yerini bulup bir adım götüren iş.\
 /// The operation that finds where the focus is and takes it one step.
 struct Step {
     back: bool,
@@ -181,15 +181,15 @@ impl Operation for Step {
     }
 }
 
-/// Odağı verilen sıradaki öğeye götüren iş; öteki öğeler odağı bırakır.
+/// Odağı verilen sıradaki öğeye götüren iş; öteki öğeler odağı bırakır.\
 /// The operation that takes the focus to the item in the given order; the other items let go of the
 /// focus.
 pub(crate) struct Go {
     to: Option<usize>,
-    /// Gezilen öğe sayısı.
+    /// Gezilen öğe sayısı.\
     /// The number of items walked.
     pub count: usize,
-    /// Odağın bulunduğu sıra.
+    /// Odağın bulunduğu sıra.\
     /// The order the focus was at.
     pub was: Option<usize>,
 }
@@ -203,7 +203,7 @@ impl Go {
         }
     }
 
-    /// Odağı bütün öğelerden kaldırır.
+    /// Odağı bütün öğelerden kaldırır.\
     /// Takes the focus away from all items.
     pub(crate) const fn away() -> Self {
         Self {
@@ -232,7 +232,7 @@ impl Operation for Go {
     }
 }
 
-/// Odaktaki kaydırma alanını tuşla kaydıran iş. Yalnız ilk alan kayar.
+/// Odaktaki kaydırma alanını tuşla kaydıran iş. Yalnız ilk alan kayar.\
 /// The operation that scrolls the focused scroll area by key. Only the first area scrolls.
 pub(crate) struct Push {
     pub key: Named,
@@ -240,7 +240,7 @@ pub(crate) struct Push {
 }
 
 impl Push {
-    /// Tuş kaydırma tuşu mu?
+    /// Tuş kaydırma tuşu mu?\
     /// Is the key a scrolling key?
     pub(crate) fn accepts(key: Named) -> bool {
         matches!(
@@ -290,12 +290,12 @@ impl Operation for Push {
 }
 
 /// Odağı, verilen kimlikteki öğenin içinde gelen ilk durağa götüren iş; içinde durak yoksa odak
-/// yerinde kalır.
+/// yerinde kalır.\
 /// The operation that takes the focus to the first stop inside the item with the given identity; if
 /// there is no stop inside, the focus stays where it is.
 pub(crate) struct Enter {
     id: Id,
-    /// Sıradaki gezinti bu öğenin içidir.
+    /// Sıradaki gezinti bu öğenin içidir.\
     /// The next walk is the inside of this item.
     found: bool,
     inside: bool,
@@ -314,7 +314,7 @@ impl Enter {
         }
     }
 
-    /// Bulunan sıra.
+    /// Bulunan sıra.\
     /// The order that was found.
     pub(crate) const fn to(&self) -> Option<usize> {
         self.to
@@ -341,7 +341,7 @@ impl Operation for Enter {
     }
 }
 
-/// Odaktaki öğenin sırasını ve penceredeki yerini bulan iş.
+/// Odaktaki öğenin sırasını ve penceredeki yerini bulan iş.\
 /// The operation that finds the order of the focused item and its place in the window.
 #[derive(Default)]
 pub(crate) struct Where {
@@ -380,7 +380,7 @@ impl Operation for Where {
     }
 }
 
-/// Kaydırılan listede bir satırı görünür kılan iş.
+/// Kaydırılan listede bir satırı görünür kılan iş.\
 /// The operation that makes a row visible in a list that scrolls.
 pub(crate) struct Reveal {
     pub id: Id,

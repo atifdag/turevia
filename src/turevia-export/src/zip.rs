@@ -1,7 +1,7 @@
-//! Sıkıştırmasız zip: Excel dosyasının kabı.
+//! Sıkıştırmasız zip: Excel dosyasının kabı.\
 //! A zip without compression: the container of an Excel file.
 
-/// Dosyaları adlarıyla tek zip'e koyar.
+/// Dosyaları adlarıyla tek zip'e koyar.\
 /// Puts the files into one zip with their names.
 pub(crate) fn zip(files: &[(&str, String)]) -> Vec<u8> {
     let (mut out, mut list) = (Vec::new(), Vec::new());
@@ -49,7 +49,7 @@ fn count(length: usize) -> [u8; 2] {
     u16::try_from(length).unwrap_or(u16::MAX).to_le_bytes()
 }
 
-/// Zip'in istediği CRC-32 sağlaması.
+/// Zip'in istediği CRC-32 sağlaması.\
 /// The CRC-32 checksum the zip asks for.
 fn checksum(bytes: &[u8]) -> u32 {
     let table: [u32; 256] = std::array::from_fn(|at| {

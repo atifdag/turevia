@@ -1,4 +1,4 @@
-//! İşletim sistemiyle konuşan bölüm. Elle yazılmış `unsafe` yalnız bu klasördedir.
+//! İşletim sistemiyle konuşan bölüm. Elle yazılmış `unsafe` yalnız bu klasördedir.\
 //! The section that talks to the operating system. Hand-written `unsafe` is only in this folder.
 
 mod clock;

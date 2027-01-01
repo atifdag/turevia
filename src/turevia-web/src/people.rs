@@ -1,4 +1,4 @@
-//! Etiketler, kişiler ve arama kutusu.
+//! Etiketler, kişiler ve arama kutusu.\
 //! Labels, people and the search box.
 
 use leptos::prelude::*;
@@ -7,17 +7,17 @@ use turevia_screens::{Person, Tag};
 
 use crate::{Avatar, text};
 
-/// Zemin renginin stili.
+/// Zemin renginin stili.\
 /// The style of the ground color.
 pub(crate) fn tint(color: u8) -> String {
     format!("--tint:var(--tv-series-{})", color % 6 + 1)
 }
 
-/// Etiketlerin satırı.
+/// Etiketlerin satırı.\
 /// The row of labels.
 #[component]
 pub fn Tags(
-    /// Etiketler.
+    /// Etiketler.\
     /// The labels.
     tags: Vec<Tag>,
 ) -> impl IntoView {
@@ -31,7 +31,7 @@ pub fn Tags(
     view! { <span class="tv-tags">{tags.into_iter().map(tag).collect_view()}</span> }
 }
 
-/// Kişinin resmi veya baş harfleri.
+/// Kişinin resmi veya baş harfleri.\
 /// The picture or the initials of a person.
 pub(crate) fn face(person: &Person) -> AnyView {
     let name = person.name.clone();
@@ -41,14 +41,14 @@ pub(crate) fn face(person: &Person) -> AnyView {
     }
 }
 
-/// Üst üste binen kişi resimleri; sığmayanların sayısı sonda yazar.
+/// Üst üste binen kişi resimleri; sığmayanların sayısı sonda yazar.\
 /// Overlapping pictures of people; the number of the ones that do not fit is at the end.
 #[component]
 pub fn People(
-    /// Kişiler.
+    /// Kişiler.\
     /// The people.
     people: Vec<Person>,
-    /// En çok kaç resim görünür?
+    /// En çok kaç resim görünür?\
     /// How many pictures are seen at most?
     #[prop(default = 3)]
     most: usize,
@@ -77,24 +77,24 @@ pub fn People(
 }
 
 /// Listeyi kişilere göre süzen resimler. Basılan kişi seçilir, yeniden basılınca bırakılır; birkaç
-/// kişi birlikte seçilebilir.
+/// kişi birlikte seçilebilir.\
 /// The pictures that filter a list by people. A pressed person is chosen and let go when pressed
 /// again; several people can be chosen together.
 #[component]
 pub fn PeopleFilter(
-    /// Ekran okuyucuda okunan adı.
+    /// Ekran okuyucuda okunan adı.\
     /// The name read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Seçilebilen kişiler.
+    /// Seçilebilen kişiler.\
     /// The people that can be chosen.
     #[prop(into)]
     people: Signal<Vec<Person>>,
-    /// Seçilenlerin adları. Boşsa süzme yoktur.
+    /// Seçilenlerin adları. Boşsa süzme yoktur.\
     /// The names of the chosen ones. If it is empty there is no filter.
     #[prop(into)]
     chosen: Signal<Vec<String>>,
-    /// Seçim değişince yapılacak iş; yeni adları alır.
+    /// Seçim değişince yapılacak iş; yeni adları alır.\
     /// What to do when the choice changes; takes the new names.
     #[prop(into)]
     on_change: Callback<Vec<String>>,
@@ -132,23 +132,23 @@ pub fn PeopleFilter(
     .into_any()
 }
 
-/// Kişinin resmi, adı, kısa bilgisi ve sonunda düğmeleri.
+/// Kişinin resmi, adı, kısa bilgisi ve sonunda düğmeleri.\
 /// The picture, the name and a short detail of a person with buttons at the end.
 #[component]
 pub fn PersonCard(
-    /// Adı.
+    /// Adı.\
     /// The name.
     #[prop(into)]
     name: String,
-    /// Kısa bilgisi, örneğin görevi.
+    /// Kısa bilgisi, örneğin görevi.\
     /// A short detail, for example the job.
     #[prop(optional, into)]
     detail: MaybeProp<String>,
-    /// Resmin adresi.
+    /// Resmin adresi.\
     /// The address of the picture.
     #[prop(optional, into)]
     picture: Option<String>,
-    /// Düğmeleri.
+    /// Düğmeleri.\
     /// The buttons.
     #[prop(optional)]
     children: Option<Children>,
@@ -167,15 +167,15 @@ pub fn PersonCard(
     }
 }
 
-/// Arama kutusu.
+/// Arama kutusu.\
 /// The search box.
 #[component]
 pub fn SearchBox(
-    /// Aranan.
+    /// Aranan.\
     /// What is searched for.
     #[prop(into)]
     value: Signal<String>,
-    /// Yazılanı alır.
+    /// Yazılanı alır.\
     /// Takes what was typed.
     #[prop(into)]
     on_search: Callback<String>,

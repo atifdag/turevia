@@ -1,4 +1,4 @@
-//! E-posta kutusu.
+//! E-posta kutusu.\
 //! The mailbox.
 
 use turevia_locale::DateTime;
@@ -6,24 +6,24 @@ use turevia_locale::search::find;
 use turevia_messages::Words;
 use turevia_theme::Icon;
 
-/// E-postanın durduğu klasör.
+/// E-postanın durduğu klasör.\
 /// The folder an email is in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Folder {
-    /// Gelenler.
+    /// Gelenler.\
     /// Inbox.
     #[default]
     Inbox,
-    /// Gönderilenler.
+    /// Gönderilenler.\
     /// Sent.
     Sent,
-    /// Silinenler.
+    /// Silinenler.\
     /// Deleted.
     Trash,
 }
 
 impl Folder {
-    /// Simgesi.
+    /// Simgesi.\
     /// Its icon.
     #[must_use]
     pub const fn icon(self) -> Icon {
@@ -35,41 +35,41 @@ impl Folder {
     }
 }
 
-/// Bir e-posta.
+/// Bir e-posta.\
 /// An email.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Mail {
-    /// Değişmeyen kısa adı.
+    /// Değişmeyen kısa adı.\
     /// Its short name that never changes.
     pub id: String,
-    /// Klasörü.
+    /// Klasörü.\
     /// Its folder.
     pub folder: Folder,
-    /// Gönderenin adı; gönderilen e-postada alıcının adı.
+    /// Gönderenin adı; gönderilen e-postada alıcının adı.\
     /// The name of the sender; in a sent email the name of the receiver.
     pub person: String,
-    /// Konusu.
+    /// Konusu.\
     /// Its subject.
     pub subject: String,
-    /// Metni.
+    /// Metni.\
     /// Its text.
     pub text: String,
-    /// Geldiği veya gittiği an.
+    /// Geldiği veya gittiği an.\
     /// The moment it came or went.
     pub at: DateTime,
-    /// Okunmadı mı?
+    /// Okunmadı mı?\
     /// Is it unread?
     pub unread: bool,
-    /// Yıldızlı mı?
+    /// Yıldızlı mı?\
     /// Is it starred?
     pub starred: bool,
-    /// Ekli dosyaların adları.
+    /// Ekli dosyaların adları.\
     /// The names of the attached files.
     pub files: Vec<String>,
 }
 
 impl Mail {
-    /// Silinirken söylenecek adı: konusu, yoksa kişisi.
+    /// Silinirken söylenecek adı: konusu, yoksa kişisi.\
     /// The name told when it is deleted: its subject, or its person if there is none.
     #[must_use]
     pub fn name(&self) -> &str {
@@ -80,23 +80,23 @@ impl Mail {
     }
 }
 
-/// Listede gösterilenler.
+/// Listede gösterilenler.\
 /// What is shown in the list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum MailShow {
-    /// Hepsi.
+    /// Hepsi.\
     /// All.
     #[default]
     All,
-    /// Okunmamışlar.
+    /// Okunmamışlar.\
     /// The unread ones.
     Unread,
-    /// Yıldızlılar.
+    /// Yıldızlılar.\
     /// The starred ones.
     Starred,
 }
 
-/// Kutunun açık klasörü, araması, süzgeci ve açık e-postası.
+/// Kutunun açık klasörü, araması, süzgeci ve açık e-postası.\
 /// The open folder, the search, the filter and the open email of the box.
 ///
 /// ```
@@ -120,22 +120,22 @@ pub enum MailShow {
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Mailbox {
-    /// Açık klasör.
+    /// Açık klasör.\
     /// The open folder.
     pub folder: Folder,
-    /// Listede gösterilenler.
+    /// Listede gösterilenler.\
     /// What is shown in the list.
     pub show: MailShow,
-    /// Aranan.
+    /// Aranan.\
     /// What is searched for.
     pub query: String,
-    /// Açık e-postanın kısa adı.
+    /// Açık e-postanın kısa adı.\
     /// The short name of the open email.
     pub open: Option<String>,
 }
 
 impl Mailbox {
-    /// Klasörler ve adları. “Gelen”in yanında okunmamışların sayısı yazar.
+    /// Klasörler ve adları. “Gelen”in yanında okunmamışların sayısı yazar.\
     /// The folders and their names. The number of unread ones is written beside “Inbox”.
     #[must_use]
     pub fn folders(mails: &[Mail], words: &Words) -> [(Folder, String); 3] {
@@ -151,7 +151,7 @@ impl Mailbox {
         ]
     }
 
-    /// Klasörü açar; açık e-posta ve süzgeç kapanır.
+    /// Klasörü açar; açık e-posta ve süzgeç kapanır.\
     /// Opens the folder; the open email and the filter are closed.
     pub fn go(&mut self, folder: Folder) {
         *self = Self {
@@ -160,7 +160,7 @@ impl Mailbox {
         };
     }
 
-    /// Listede görünen e-postalar, yeni olan üstte. Açık e-posta okununca listeden düşmez.
+    /// Listede görünen e-postalar, yeni olan üstte. Açık e-posta okununca listeden düşmez.\
     /// The emails seen in the list with the newest on top. The open one does not leave the list
     /// when it is read.
     #[must_use]
@@ -184,32 +184,32 @@ impl Mailbox {
     }
 }
 
-/// Kullanıcının e-postaya yaptığı.
+/// Kullanıcının e-postaya yaptığı.\
 /// What the user did to an email.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MailAct {
-    /// Yeni e-posta yazar.
+    /// Yeni e-posta yazar.\
     /// Writes a new email.
     Write,
-    /// Açtı; okunmuş sayılır.
+    /// Açtı; okunmuş sayılır.\
     /// Opened it; it counts as read.
     Open(String),
-    /// Yıldızlar veya yıldızını kaldırır.
+    /// Yıldızlar veya yıldızını kaldırır.\
     /// Stars it or removes the star.
     Star(String),
-    /// Yanıtlar.
+    /// Yanıtlar.\
     /// Replies to it.
     Reply(String),
-    /// İletir.
+    /// İletir.\
     /// Forwards it.
     Forward(String),
-    /// Silinenlere taşır; oradakini bütünüyle siler.
+    /// Silinenlere taşır; oradakini bütünüyle siler.\
     /// Moves it to the deleted ones; deletes it completely if it is already there.
     Delete(String),
 }
 
 impl MailAct {
-    /// Yapılanı bellekteki e-postalara uygular. Yazma, yanıtlama ve iletme uygulamanındır.
+    /// Yapılanı bellekteki e-postalara uygular. Yazma, yanıtlama ve iletme uygulamanındır.\
     /// Applies what was done to the emails in memory. Writing, replying and forwarding belong to
     /// the app.
     pub fn apply(&self, mails: &mut Vec<Mail>) {

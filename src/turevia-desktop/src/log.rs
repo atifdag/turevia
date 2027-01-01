@@ -1,4 +1,4 @@
-//! Günlük listesi. Yalnız görünen satırlar çizilir; satır sayısı ekranı yavaşlatmaz.
+//! Günlük listesi. Yalnız görünen satırlar çizilir; satır sayısı ekranı yavaşlatmaz.\
 //! The log. Only the lines that are seen are drawn; the number of lines does not slow the screen.
 
 use std::ops::Range;
@@ -19,11 +19,11 @@ use crate::part::Part;
 use crate::stay::Stay;
 use crate::ui::{Ui, paint};
 
-/// Sütunların arasındaki harf boşluğu.
+/// Sütunların arasındaki harf boşluğu.\
 /// The letters of space between the columns.
 const SPACE: usize = 2;
 
-/// Zamanı, düzeyi ve iletisiyle günlüğün satırları. Satırları uygulama [`Log`] içinde saklar.
+/// Zamanı, düzeyi ve iletisiyle günlüğün satırları. Satırları uygulama [`Log`] içinde saklar.\
 /// The lines of a log with their time, level and message. The app stores the lines in a [`Log`].
 ///
 /// ```
@@ -44,7 +44,7 @@ pub struct LogView<'a> {
 }
 
 impl<'a> LogView<'a> {
-    /// `label` ekran okuyucuda okunan addır.
+    /// `label` ekran okuyucuda okunan addır.\
     /// `label` is the name read by the screen reader.
     pub fn new(ui: &Ui, label: impl Into<String>, log: &'a Log) -> Self {
         Self {
@@ -55,7 +55,7 @@ impl<'a> LogView<'a> {
         }
     }
 
-    /// Alanın boyu.
+    /// Alanın boyu.\
     /// The height of the area.
     #[must_use]
     pub fn height(mut self, height: f32) -> Self {
@@ -94,7 +94,7 @@ fn told(line: &LogLine, words: &Words) -> String {
     }
 }
 
-/// Alanın bu bölümünde görünen satırlar.
+/// Alanın bu bölümünde görünen satırlar.\
 /// The lines that are seen in this part of the area.
 #[expect(
     clippy::cast_possible_truncation,
@@ -114,7 +114,7 @@ struct Rows<'a> {
 }
 
 impl Rows<'_> {
-    /// Düzeyin ve iletinin başladığı yer, harf olarak.
+    /// Düzeyin ve iletinin başladığı yer, harf olarak.\
     /// Where the level and the message begin, in letters.
     fn columns(&self) -> (usize, usize) {
         let levels = LogLevel::ALL.map(|level| level.name(self.words).chars().count());

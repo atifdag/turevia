@@ -1,4 +1,4 @@
-//! Fareyle bir yerden başka yere taşınan öğeler: panodaki kartlar ve akıştaki noktalar.
+//! Fareyle bir yerden başka yere taşınan öğeler: panodaki kartlar ve akıştaki noktalar.\
 //! Items carried from one place to another with the mouse: the cards of a board and the steps of a
 //! flow.
 
@@ -15,26 +15,26 @@ use crate::shade::shade;
 use crate::ui::{Ui, paint};
 use crate::wrap::passes;
 
-/// Tıklamanın taşımaya dönüştüğü uzaklık.
+/// Tıklamanın taşımaya dönüştüğü uzaklık.\
 /// The distance after which a click becomes carrying.
 const FAR: f32 = 6.0;
 
-/// Bırakılacak yeri gösteren çizginin kalınlığı.
+/// Bırakılacak yeri gösteren çizginin kalınlığı.\
 /// The thickness of the line that shows where the item will go.
 const MARK: f32 = 3.0;
 
-/// Öğenin yeri: şeridi ve şeritteki sırası.
+/// Öğenin yeri: şeridi ve şeritteki sırası.\
 /// The place of an item: its lane and its order in the lane.
 pub(crate) type Place = (usize, usize);
 
-/// Öğelerin alt alta durduğu şerit.
+/// Öğelerin alt alta durduğu şerit.\
 /// A lane in which the items are below each other.
 pub(crate) struct Lane {
     pub id: Id,
-    /// Öğeler ve taşınıp taşınamadıkları.
+    /// Öğeler ve taşınıp taşınamadıkları.\
     /// The items and whether they can be carried.
     pub items: Vec<(Id, bool)>,
-    /// İlk öğenin üstüne ve son öğenin altına bırakılabilen ilk sıra.
+    /// İlk öğenin üstüne ve son öğenin altına bırakılabilen ilk sıra.\
     /// The first place where an item can be dropped.
     pub first: usize,
 }
@@ -42,7 +42,7 @@ pub(crate) struct Lane {
 type OnDrop<'a, Message> = Box<dyn Fn(Place, Place) -> Message + 'a>;
 
 /// İçindeki öğeleri taşıtan parça. Öğeler ve şeritler kimlikleriyle bulunur. Taşınan öğe farenin
-/// altında gider, bırakılacağı yer bir çizgiyle görünür; Escape vazgeçer.
+/// altında gider, bırakılacağı yer bir çizgiyle görünür; Escape vazgeçer.\
 /// A part that lets the items inside be carried. Items and lanes are found by their identity. The
 /// carried item goes with the mouse and a line shows where it will be dropped; Escape gives up.
 pub(crate) struct Carry<'a, Message> {
@@ -55,7 +55,7 @@ pub(crate) struct Carry<'a, Message> {
 
 impl<'a, Message> Carry<'a, Message> {
     /// `on_drop` öğenin eski ve yeni yerini alır; yeni yer, öğe eski yerinden kalktıktan sonraki
-    /// sıradır.
+    /// sıradır.\
     /// `on_drop` takes the old and the new place of the item; the new place is the order after the
     /// item has left its old one.
     pub(crate) fn new(
@@ -74,11 +74,11 @@ impl<'a, Message> Carry<'a, Message> {
     }
 }
 
-/// Şeritlerin ve öğelerin ekrandaki yerleri.
+/// Şeritlerin ve öğelerin ekrandaki yerleri.\
 /// The places of the lanes and the items on the screen.
 type Seen = Vec<(Rectangle, Vec<Rectangle>)>;
 
-/// Tutulan öğe.
+/// Tutulan öğe.\
 /// The item that is held.
 struct Held {
     from: Place,
@@ -94,7 +94,7 @@ struct State {
     seen: Seen,
 }
 
-/// Kimliği olan parçaların yerlerini toplayan iş.
+/// Kimliği olan parçaların yerlerini toplayan iş.\
 /// The operation that gathers the places of the parts with an identity.
 #[derive(Default)]
 struct Gather(HashMap<Id, Rectangle>);
@@ -124,7 +124,7 @@ impl<Message> Carry<'_, Message> {
         self.lanes.iter().map(lane).collect()
     }
 
-    /// Bu noktada bırakılırsa öğenin gireceği yer; sırası, kendisi de yerindeyken sayılır.
+    /// Bu noktada bırakılırsa öğenin gireceği yer; sırası, kendisi de yerindeyken sayılır.\
     /// The place the item enters if it is dropped at this point, counted while it is still in its
     /// old place.
     fn target(&self, seen: &Seen, at: Point) -> Option<Place> {
@@ -137,7 +137,7 @@ impl<Message> Carry<'_, Message> {
     }
 }
 
-/// Öğe eski yerinden kalkınca yeni yerinin sırası.
+/// Öğe eski yerinden kalkınca yeni yerinin sırası.\
 /// The order of the new place once the item has left its old one.
 fn settled(from: Place, to: Place) -> Place {
     let shift = from.0 == to.0 && from.1 < to.1;

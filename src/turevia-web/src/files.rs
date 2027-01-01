@@ -10,41 +10,41 @@ use crate::frame::Naming;
 use crate::status::{Line, percent};
 use crate::{IconButton, IconView, text, use_locale};
 
-/// Dosya seçme düğmesi, bırakma alanı ve seçilenlerin listesi. Dosyaları uygulama gönderir.
+/// Dosya seçme düğmesi, bırakma alanı ve seçilenlerin listesi. Dosyaları uygulama gönderir.\
 /// The button for choosing files, the drop area and the list of the chosen ones. The app sends the
 /// files.
 #[component]
 pub fn FilePicker(
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
+    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.\
     /// The name read by the screen reader when used outside a frame.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Seçilen dosyalar.
+    /// Seçilen dosyalar.\
     /// The chosen files.
     #[prop(into)]
     files: Signal<Vec<File>>,
-    /// Kabul edilen uzantılar; boşsa hepsi.
+    /// Kabul edilen uzantılar; boşsa hepsi.\
     /// The extensions accepted; all if it is empty.
     #[prop(optional)]
     kinds: &'static [&'static str],
-    /// Birden çok dosya seçilebilir mi?
+    /// Birden çok dosya seçilebilir mi?\
     /// Can more than one file be chosen?
     #[prop(optional)]
     many: bool,
-    /// Dosyalar seçilince veya bırakılınca yapılacak iş.
+    /// Dosyalar seçilince veya bırakılınca yapılacak iş.\
     /// What to do when files are chosen or dropped.
     #[prop(into)]
     on_add: Callback<Vec<web_sys::File>>,
-    /// Dosya kaldırılınca yapılacak iş.
+    /// Dosya kaldırılınca yapılacak iş.\
     /// What to do when a file is removed.
     #[prop(into)]
     on_remove: Callback<u64>,
-    /// Gönderilemeyen dosya yeniden denenince yapılacak iş. Verilmezse düğmesi görünmez.
+    /// Gönderilemeyen dosya yeniden denenince yapılacak iş. Verilmezse düğmesi görünmez.\
     /// What to do when a file that could not be sent is tried again. Its button is not shown if
     /// this is not given.
     #[prop(optional, into)]
     on_retry: Option<Callback<u64>>,
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
     locked: Signal<bool>,

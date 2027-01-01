@@ -8,15 +8,15 @@ use crate::part::Part;
 use crate::shade::shade;
 use crate::ui::{Ui, paint};
 
-/// Şeridin kenarı ile seçenek arasındaki boşluk.
+/// Şeridin kenarı ile seçenek arasındaki boşluk.\
 /// The space between the edge of the strip and an option.
 const EDGE: f32 = 3.0;
 
-/// Şeritteki yazı renginin payı.
+/// Şeritteki yazı renginin payı.\
 /// The share of the text color in the strip.
 const STRIP: f32 = 0.08;
 
-/// Yan yana duran, biri hep seçili olan seçenekler. Tab grupta bir kez durur, ok tuşları seçer.
+/// Yan yana duran, biri hep seçili olan seçenekler. Tab grupta bir kez durur, ok tuşları seçer.\
 /// Options side by side, one of which is always selected. Tab stops once in the group and the arrow
 /// keys select.
 pub struct Segments<'a, Message> {
@@ -27,7 +27,7 @@ pub struct Segments<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> Segments<'a, Message> {
-    /// Seçenekleri kurar. `label` ekran okuyucuda okunan addır.
+    /// Seçenekleri kurar. `label` ekran okuyucuda okunan addır.\
     /// Sets up the options. `label` is the name read by the screen reader.
     pub fn new<T: PartialEq>(
         ui: &Ui,
@@ -48,7 +48,7 @@ impl<'a, Message: Clone + 'a> Segments<'a, Message> {
     }
 }
 
-/// Ok tuşunun kaç seçenek ilerlettiği. Sağdan sola dilde sağ ve sol yer değiştirir.
+/// Ok tuşunun kaç seçenek ilerlettiği. Sağdan sola dilde sağ ve sol yer değiştirir.\
 /// How many options an arrow key moves. In a right-to-left language right and left change places.
 pub(crate) fn step(key: Named, rtl: bool) -> Option<isize> {
     match key {

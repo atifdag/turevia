@@ -1,4 +1,4 @@
-//! Alan çerçevesi: etiketi, açıklamayı ve hatayı kutuya bağlar.
+//! Alan çerçevesi: etiketi, açıklamayı ve hatayı kutuya bağlar.\
 //! The field frame: it ties the label, the explanation and the error to the box.
 
 use std::cell::RefCell;
@@ -20,17 +20,17 @@ use crate::ui::{Ui, paint};
 
 type Paragraph = <iced::Renderer as text::Renderer>::Paragraph;
 
-/// Satır yüksekliğinin yazı boyutuna oranı.
+/// Satır yüksekliğinin yazı boyutuna oranı.\
 /// The share of the line height to the text size.
 pub(crate) const LINE: f32 = 1.3;
-/// Kutunun içinde, yazının başındaki ve sonundaki boşluk.
+/// Kutunun içinde, yazının başındaki ve sonundaki boşluk.\
 /// The space at the start and end of the text inside a box.
 pub(crate) const INSET: f32 = size::GAP * 1.5 + 1.0;
-/// Etiket yukarıdayken yazının kutudaki yeri.
+/// Etiket yukarıdayken yazının kutudaki yeri.\
 /// The place of the text in the box while the label is at the top.
 pub(crate) const UNDER_LABEL: f32 = size::GAP / 2.0 + 1.0 + size::SMALL_TEXT * LINE;
 
-/// Alanın adı, açıklaması, hatası ve durumu. Kutuların hepsi bunu alır; çerçeveyi kendileri çizer.
+/// Alanın adı, açıklaması, hatası ve durumu. Kutuların hepsi bunu alır; çerçeveyi kendileri çizer.\
 /// The name, explanation, error and state of a field. Every box takes it and draws the frame
 /// itself.
 ///
@@ -50,17 +50,17 @@ pub struct Naming {
     error: Option<String>,
     required: Option<bool>,
     bare: bool,
-    /// Açıklamayı ve hatayı dıştaki çerçeve yazar.
+    /// Açıklamayı ve hatayı dıştaki çerçeve yazar.\
     /// The explanation and the error are written by the frame outside.
     outside: bool,
-    /// Kutu tablo hücresini doldurur; köşeleri düzdür.
+    /// Kutu tablo hücresini doldurur; köşeleri düzdür.\
     /// The box fills a table cell; its corners are straight.
     snug: bool,
     pub(crate) locked: bool,
 }
 
 impl Naming {
-    /// Etiketiyle bir alan.
+    /// Etiketiyle bir alan.\
     /// A field with its label.
     pub fn new(label: impl Into<String>) -> Self {
         Self {
@@ -69,7 +69,7 @@ impl Naming {
         }
     }
 
-    /// Kutunun altındaki açıklama.
+    /// Kutunun altındaki açıklama.\
     /// The explanation below the box.
     #[must_use]
     pub fn help(mut self, text: impl Into<String>) -> Self {
@@ -77,7 +77,7 @@ impl Naming {
         self
     }
 
-    /// Hata cümlesi; varsa açıklamanın yerini alır.
+    /// Hata cümlesi; varsa açıklamanın yerini alır.\
     /// The error sentence; if there is one it takes the place of the explanation.
     #[must_use]
     pub fn error(mut self, error: Option<String>) -> Self {
@@ -85,7 +85,7 @@ impl Naming {
         self
     }
 
-    /// Alan zorunlu mu? `false` verilirse etiketin yanında “isteğe bağlı” yazar.
+    /// Alan zorunlu mu? `false` verilirse etiketin yanında “isteğe bağlı” yazar.\
     /// Is the field required? If `false` is given, “optional” is written next to the label.
     #[must_use]
     pub fn required(mut self, required: bool) -> Self {
@@ -93,7 +93,7 @@ impl Naming {
         self
     }
 
-    /// Etiket yazılmaz, yalnız ekran okuyucuda okunur; arama kutusu ve tablo hücresi içindir.
+    /// Etiket yazılmaz, yalnız ekran okuyucuda okunur; arama kutusu ve tablo hücresi içindir.\
     /// The label is not written and only read by the screen reader; it is for a search box and a
     /// table cell.
     #[must_use]
@@ -102,7 +102,7 @@ impl Naming {
         self
     }
 
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[must_use]
     pub fn locked(mut self, locked: bool) -> Self {
@@ -110,7 +110,7 @@ impl Naming {
         self
     }
 
-    /// Klavye odağını [`focus`](crate::focus()) ile buraya getirmek için kullanılan kimlik.
+    /// Klavye odağını [`focus`](crate::focus()) ile buraya getirmek için kullanılan kimlik.\
     /// The identity used to bring the keyboard focus here with [`focus`](crate::focus()).
     #[must_use]
     pub fn id(mut self, id: impl Into<Id>) -> Self {
@@ -118,7 +118,7 @@ impl Naming {
         self
     }
 
-    /// Açıklama ve hata yalnız ekran okuyucuya verilir; dıştaki çerçeve onları yazar.
+    /// Açıklama ve hata yalnız ekran okuyucuya verilir; dıştaki çerçeve onları yazar.\
     /// The explanation and the error are only given to the screen reader; the frame outside writes
     /// them.
     pub(crate) fn told_outside(mut self) -> Self {
@@ -126,7 +126,7 @@ impl Naming {
         self
     }
 
-    /// Kutu tablo hücresini doldurur.
+    /// Kutu tablo hücresini doldurur.\
     /// The box fills a table cell.
     pub(crate) fn snug(mut self) -> Self {
         self.snug = true;
@@ -141,7 +141,7 @@ impl Naming {
         self.error.is_some()
     }
 
-    /// Yazılacak etiket.
+    /// Yazılacak etiket.\
     /// The label to write.
     pub(crate) fn written(&self, ui: &Ui) -> String {
         match self.required {
@@ -166,7 +166,7 @@ impl Naming {
     }
 
     /// Kutunun altına açıklamayı veya hatayı koyar. `inset`, yazının kutunun yazısıyla hizalanıp
-    /// hizalanmayacağıdır.
+    /// hizalanmayacağıdır.\
     /// Puts the explanation or the error under the box. `inset` is whether the text lines up with
     /// the text of the box.
     pub(crate) fn noted<'a, Message: Clone + 'a>(
@@ -203,7 +203,7 @@ impl Naming {
         })
     }
 
-    /// Kutusu olmayan parçanın etiketi üstünde durur.
+    /// Kutusu olmayan parçanın etiketi üstünde durur.\
     /// The label of a part without a box stands above it.
     pub(crate) fn headed<'a, Message: Clone + 'a>(
         &self,
@@ -225,7 +225,7 @@ impl Naming {
     }
 }
 
-/// Kutu ve altındaki yazı. Tek satırlık hata satır arasındaki boşluğa sığar, alttaki kutu kaymaz.
+/// Kutu ve altındaki yazı. Tek satırlık hata satır arasındaki boşluğa sığar, alttaki kutu kaymaz.\
 /// The box and the text under it. An error of one line fits in the space between the rows, so the
 /// box below does not move.
 struct Noted<'a, Message> {
@@ -369,11 +369,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Noted<'_, Message> {
     }
 }
 
-/// Kutunun zemini, kenarı ve içindeki etiket.
+/// Kutunun zemini, kenarı ve içindeki etiket.\
 /// The ground and edge of a box, and the label inside it.
 pub(crate) struct Casing {
     label: String,
-    /// Kutu boşken de etiket yukarıda mı?
+    /// Kutu boşken de etiket yukarıda mı?\
     /// Is the label at the top even while the box is empty?
     pub up: bool,
     font: Font,
@@ -382,7 +382,7 @@ pub(crate) struct Casing {
     wrong: bool,
     locked: bool,
     radius: f32,
-    /// Çizilen etiket; çizici ona ekran gösterilene kadar bakar.
+    /// Çizilen etiket; çizici ona ekran gösterilene kadar bakar.\
     /// The drawn label; the renderer looks at it until the screen is shown.
     drawn: RefCell<Option<Paragraph>>,
 }
@@ -414,7 +414,7 @@ impl Casing {
         !self.label.is_empty()
     }
 
-    /// Yazının üstündeki boşluk; altındaki, kutuyu `height` yüksekliğine tamamlar.
+    /// Yazının üstündeki boşluk; altındaki, kutuyu `height` yüksekliğine tamamlar.\
     /// The space above the text; the one below completes the box to the given `height`.
     pub(crate) fn above(&self, height: f32) -> f32 {
         let line = size::TEXT * LINE;

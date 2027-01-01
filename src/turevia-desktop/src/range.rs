@@ -1,4 +1,4 @@
-//! Sürgü ve fareyle sürüklenen alan.
+//! Sürgü ve fareyle sürüklenen alan.\
 //! The slider and the area dragged with the mouse.
 
 use accesskit::Role;
@@ -14,7 +14,7 @@ use crate::frame::Naming;
 use crate::part::Part;
 use crate::ui::{Ui, paint};
 
-/// Sürgünün düğmesi ve çizgisi.
+/// Sürgünün düğmesi ve çizgisi.\
 /// The knob and the line of the slider.
 const KNOB: f32 = 18.0;
 const LINE: f32 = 4.0;
@@ -23,12 +23,12 @@ type OnMove<'a, Message> = Box<dyn Fn(f32, f32) -> Message + 'a>;
 type Paint<'a> = Box<dyn Fn(&mut iced::Renderer, Rectangle) + 'a>;
 
 /// Basılan veya sürüklenen yeri, soldan ve yukarıdan 0 ile 1 arasında bildiren alan. Fare alanın
-/// dışına çıksa da bırakılana kadar izlenir.
+/// dışına çıksa da bırakılana kadar izlenir.\
 /// An area that tells the place pressed or dragged to, between 0 and 1 from the left and the top.
 /// The mouse is followed until it is let go, even outside the area.
 pub(crate) struct Track<'a, Message> {
     height: f32,
-    /// İki uçta, düğmenin yarısı kadar boşluk.
+    /// İki uçta, düğmenin yarısı kadar boşluk.\
     /// Half a knob of space at both ends.
     edge: f32,
     on_move: Option<OnMove<'a, Message>>,
@@ -157,7 +157,7 @@ impl<'a, Message: 'a> From<Track<'a, Message>> for Element<'a, Message> {
     }
 }
 
-/// Sürgü; değeri yanında yazar.
+/// Sürgü; değeri yanında yazar.\
 /// Slider; its value is written next to it.
 pub struct Range<'a, Message> {
     ui: Ui,
@@ -169,7 +169,7 @@ pub struct Range<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> Range<'a, Message> {
-    /// Uçları ve değeriyle bir sürgü.
+    /// Uçları ve değeriyle bir sürgü.\
     /// A slider with its ends and its value.
     pub fn new(
         ui: &Ui,
@@ -188,7 +188,7 @@ impl<'a, Message: Clone + 'a> Range<'a, Message> {
         }
     }
 
-    /// Değerin yanında duran birim, örneğin `%`.
+    /// Değerin yanında duran birim, örneğin `%`.\
     /// The unit next to the value, for example `%`.
     #[must_use]
     pub fn unit(mut self, unit: impl Into<String>) -> Self {
@@ -197,7 +197,7 @@ impl<'a, Message: Clone + 'a> Range<'a, Message> {
     }
 }
 
-/// Sürgüde iş gören tuş.
+/// Sürgüde iş gören tuş.\
 /// A key that works on a slider.
 pub(crate) fn slide_key(named: Named) -> Option<Key> {
     Some(match named {

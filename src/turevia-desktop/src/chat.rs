@@ -1,4 +1,4 @@
-//! Yazışma.
+//! Yazışma.\
 //! Chat.
 
 use std::collections::BTreeMap;
@@ -23,11 +23,11 @@ use crate::timeline::day_mark;
 use crate::ui::{Ui, paint};
 use crate::{Button, LongText, Naming, Segments};
 
-/// İletinin en çok eni.
+/// İletinin en çok eni.\
 /// The greatest width of a message.
 const BUBBLE: f32 = 544.0;
 
-/// Yazma kutusunun en çok kaç satır büyüdüğü.
+/// Yazma kutusunun en çok kaç satır büyüdüğü.\
 /// How many lines the writing box grows to at most.
 const LINES: usize = 5;
 
@@ -35,7 +35,7 @@ type OnTwo<'a, Message> = Box<dyn Fn(String, String) -> Message + 'a>;
 
 /// Sohbetler, açık olanın iletileri ve yazma kutusu. Kayıtları uygulama saklar: `on_open` açılan
 /// sohbetin, `on_send` sohbetin ve yazılanın, `on_retry` sohbetin ve gönderilemeyen iletinin kısa
-/// adını alır.
+/// adını alır.\
 /// The chats, the messages of the open one and the writing box. The app stores the records:
 /// `on_open` takes the short name of the opened chat, `on_send` that of the chat and what was
 /// written, and `on_retry` those of the chat and of the message that could not be sent.
@@ -62,7 +62,7 @@ pub struct ChatView<'a, Message> {
 }
 
 impl<'a, Message> ChatView<'a, Message> {
-    /// Sohbetleri gösterir; sıraları önemsizdir.
+    /// Sohbetleri gösterir; sıraları önemsizdir.\
     /// Shows the chats; their order does not matter.
     pub fn new(
         ui: &Ui,
@@ -82,7 +82,7 @@ impl<'a, Message> ChatView<'a, Message> {
         }
     }
 
-    /// Bugün; verilmezse cihazın günüdür.
+    /// Bugün; verilmezse cihazın günüdür.\
     /// Today; it is the day of the device if it is not given.
     #[must_use]
     pub fn today(mut self, today: Date) -> Self {
@@ -90,7 +90,7 @@ impl<'a, Message> ChatView<'a, Message> {
         self
     }
 
-    /// Ekranın boyu.
+    /// Ekranın boyu.\
     /// The height of the screen.
     #[must_use]
     pub fn height(mut self, height: f32) -> Self {
@@ -283,7 +283,7 @@ impl<'a, Message: Clone + 'a> ChatView<'a, Message> {
     }
 }
 
-/// Bir kişinin art arda yazdıkları.
+/// Bir kişinin art arda yazdıkları.\
 /// What one person wrote one after another.
 fn said<'a>(ui: &Ui, group: &ChatGroup<'_>) -> Element<'a, Event> {
     // Kullanıcının kendi yazdıkları okuma yönünün sonunda durur.

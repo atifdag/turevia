@@ -1,11 +1,11 @@
-//! Gün seçilen takvim.
+//! Gün seçilen takvim.\
 //! The calendar for choosing a day.
 
 use turevia_locale::{Date, Weekday};
 
 use crate::Key;
 
-/// Takvimin üstünde durduğu gün ve seçilebilen günler.
+/// Takvimin üstünde durduğu gün ve seçilebilen günler.\
 /// The day the calendar is on and the days that can be chosen.
 ///
 /// ```
@@ -28,7 +28,7 @@ pub struct Calendar {
 }
 
 impl Calendar {
-    /// Takvimi verilen günde açar; gün sınırın dışındaysa en yakın sınırda açılır.
+    /// Takvimi verilen günde açar; gün sınırın dışındaysa en yakın sınırda açılır.\
     /// Opens the calendar on the given day, or on the nearest limit if the day is outside.
     #[must_use]
     pub fn new(day: Date, (first, last): (Option<Date>, Option<Date>), start: Weekday) -> Self {
@@ -42,41 +42,41 @@ impl Calendar {
         calendar
     }
 
-    /// Klavyenin üstünde durduğu gün; görünen ay da onunkidir.
+    /// Klavyenin üstünde durduğu gün; görünen ay da onunkidir.\
     /// The day the keyboard is on; the month shown is its month.
     #[must_use]
     pub fn day(&self) -> Date {
         self.day
     }
 
-    /// Görünen ayın haftaları.
+    /// Görünen ayın haftaları.\
     /// The weeks of the month shown.
     #[must_use]
     pub fn weeks(&self) -> Vec<[Option<Date>; 7]> {
         self.day.month_weeks(self.start)
     }
 
-    /// Haftanın günleri, dilin ilk gününden başlayarak.
+    /// Haftanın günleri, dilin ilk gününden başlayarak.\
     /// The days of the week, starting from the language's first day.
     #[must_use]
     pub fn weekdays(&self) -> [Weekday; 7] {
         self.start.week()
     }
 
-    /// Gün seçilebilir mi?
+    /// Gün seçilebilir mi?\
     /// Can the day be chosen?
     #[must_use]
     pub fn allows(&self, day: Date) -> bool {
         self.first.is_none_or(|first| day >= first) && self.last.is_none_or(|last| day <= last)
     }
 
-    /// Verilen ay kadar ileri, eksi sayıda geri gider.
+    /// Verilen ay kadar ileri, eksi sayıda geri gider.\
     /// Goes that many months forward, or back for a negative count.
     pub fn turn(&mut self, months: i32) {
         self.go(self.day.add_months(months));
     }
 
-    /// Verilen yöndeki ayda seçilebilen gün var mı? Yoksa ay düğmesi pasiftir.
+    /// Verilen yöndeki ayda seçilebilen gün var mı? Yoksa ay düğmesi pasiftir.\
     /// Does the month in the given direction have a day that can be chosen? If not, its button is
     /// disabled.
     #[must_use]
@@ -86,7 +86,7 @@ impl Calendar {
         (there.day.year(), there.day.month()) != (self.day.year(), self.day.month())
     }
 
-    /// Tuşa basıldı. Seçilen günü verir; oklar gün ve hafta, sayfa tuşları ay değiştirir.
+    /// Tuşa basıldı. Seçilen günü verir; oklar gün ve hafta, sayfa tuşları ay değiştirir.\
     /// A key was pressed. Gives the chosen day; arrows change the day and week, page keys the month.
     pub fn press(&mut self, key: Key, rtl: bool) -> Option<Date> {
         let column = (self.day.weekday() as i32 - self.start as i32).rem_euclid(7);

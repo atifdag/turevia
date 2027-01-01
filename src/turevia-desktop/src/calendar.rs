@@ -1,4 +1,4 @@
-//! Tarih ve saat kutusu, takvimi ve saat listesi.
+//! Tarih ve saat kutusu, takvimi ve saat listesi.\
 //! The date and time box, its calendar and its list of times.
 
 use std::rc::Rc;
@@ -25,41 +25,41 @@ use crate::ui::{Ui, paint};
 use crate::watch::Watch;
 use crate::{Button, TextBox};
 
-/// Seçilebilen ilk ve son gün.
+/// Seçilebilen ilk ve son gün.\
 /// The first and last day that can be chosen.
 pub type DayLimits = (Option<Date>, Option<Date>);
 
-/// Sayfa tuşlarının atladığı saat sayısı.
+/// Sayfa tuşlarının atladığı saat sayısı.\
 /// How many times the page keys jump over.
 const PAGE: usize = 8;
 const EDGE: f32 = size::GAP / 2.0;
-/// Takvimin ve saat listesinin yüksekliği.
+/// Takvimin ve saat listesinin yüksekliği.\
 /// The height of the calendar and of the list of times.
 const HEIGHT: f32 = 288.0;
-/// Takvimin genişliği: yedi gün ve araları.
+/// Takvimin genişliği: yedi gün ve araları.\
 /// The width of the calendar: seven days and the spaces between them.
 const WIDTH: f32 = 7.0 * (size::BUTTON + 2.0);
 const TIMES: f32 = 144.0;
 
-/// Tarih ve saat kutusunda olan.
+/// Tarih ve saat kutusunda olan.\
 /// What happened in the date and time box.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Moment {
-    /// Kullanıcı yazdı.
+    /// Kullanıcı yazdı.\
     /// The user typed.
     Typed(Input),
-    /// Takvimden gün seçildi.
+    /// Takvimden gün seçildi.\
     /// A day was chosen in the calendar.
     Day(Date),
-    /// Listeden saat seçildi.
+    /// Listeden saat seçildi.\
     /// A time was chosen in the list.
     Time(Time),
-    /// Kutu boşaltıldı.
+    /// Kutu boşaltıldı.\
     /// The box was emptied.
     Clear,
 }
 
-/// Yazılabilen tarih ve saat kutusu. Sonundaki düğme takvimi, saat listesini veya ikisini açar.
+/// Yazılabilen tarih ve saat kutusu. Sonundaki düğme takvimi, saat listesini veya ikisini açar.\
 /// A date and time box that can be typed in. The button at its end opens the calendar, the list of
 /// times or both.
 pub struct DateBox<'a, Message> {
@@ -74,7 +74,7 @@ pub struct DateBox<'a, Message> {
 
 impl<'a, Message: Clone + 'a> DateBox<'a, Message> {
     /// Adı ve içindeki yazıyla bir kutu. Takvimi [`day`](Self::day), saat listesini
-    /// [`time`](Self::time) ekler.
+    /// [`time`](Self::time) ekler.\
     /// A box with its name and the text inside. [`day`](Self::day) adds the calendar and
     /// [`time`](Self::time) the list of times.
     pub fn new(
@@ -94,7 +94,7 @@ impl<'a, Message: Clone + 'a> DateBox<'a, Message> {
         }
     }
 
-    /// Takvim açılır; `day` kutudaki gündür.
+    /// Takvim açılır; `day` kutudaki gündür.\
     /// A calendar opens; `day` is the day in the box.
     #[must_use]
     pub fn day(mut self, day: Option<Date>, limits: DayLimits) -> Self {
@@ -102,7 +102,7 @@ impl<'a, Message: Clone + 'a> DateBox<'a, Message> {
         self
     }
 
-    /// Saat listesi açılır; `time` kutudaki saattir.
+    /// Saat listesi açılır; `time` kutudaki saattir.\
     /// A list of times opens; `time` is the time in the box.
     #[must_use]
     pub fn time(mut self, time: Option<Time>) -> Self {
@@ -110,7 +110,7 @@ impl<'a, Message: Clone + 'a> DateBox<'a, Message> {
         self
     }
 
-    /// Kutuda Enter basılınca gönderilecek ileti.
+    /// Kutuda Enter basılınca gönderilecek ileti.\
     /// The message to send when Enter is pressed in the box.
     #[must_use]
     pub fn on_submit(mut self, message: Message) -> Self {
@@ -119,7 +119,7 @@ impl<'a, Message: Clone + 'a> DateBox<'a, Message> {
     }
 }
 
-/// Açık pencere: takvimin durduğu gün ve saat listesinde klavyenin durduğu satır.
+/// Açık pencere: takvimin durduğu gün ve saat listesinde klavyenin durduğu satır.\
 /// The open window: the day the calendar is on and the row the keyboard is on in the list of times.
 #[derive(Clone, Copy)]
 struct Open {
@@ -145,11 +145,11 @@ enum Event {
     Submit,
     Toggle,
     Close,
-    /// Dışarıya basıldı.
+    /// Dışarıya basıldı.\
     /// The outside was pressed.
     Away,
     Focus(bool),
-    /// Boş yere basıldı; odak pencerede kalır.
+    /// Boş yere basıldı; odak pencerede kalır.\
     /// An empty place was pressed; the focus stays in the window.
     Blank,
     DayKey(Key),
@@ -161,7 +161,7 @@ enum Event {
     Now,
 }
 
-/// Tuşun takvimdeki karşılığı.
+/// Tuşun takvimdeki karşılığı.\
 /// What a key means in the calendar.
 fn key(named: Named) -> Option<Key> {
     Some(match named {
@@ -392,7 +392,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         .into()
     }
 
-    /// Sınırların izin verdiği bugün.
+    /// Sınırların izin verdiği bugün.\
     /// Today, if the limits allow it.
     fn today(&self) -> Option<Date> {
         let (_, (first, last)) = self.own.day?;
@@ -413,7 +413,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         }
     }
 
-    /// Saat listesinde klavyenin durduğu satırı görünür kılar.
+    /// Saat listesinde klavyenin durduğu satırı görünür kılar.\
     /// Makes the row the keyboard is on in the list of times visible.
     fn see(&self, list: &Id, row: usize, around: f32) -> Option<(Id, Rectangle)> {
         self.own.time?;

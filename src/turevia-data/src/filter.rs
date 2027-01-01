@@ -4,7 +4,7 @@ use turevia_validation::{DateRule, MoneyRule, NumberRule};
 
 use crate::{Cell, ColumnKind};
 
-/// Bir sütunun filtresi. Değeri seçilmemiş filtre bütün kayıtları geçirir.
+/// Bir sütunun filtresi. Değeri seçilmemiş filtre bütün kayıtları geçirir.\
 /// The filter of a column. A filter without a chosen value lets every record through.
 ///
 /// ```
@@ -16,19 +16,19 @@ use crate::{Cell, ColumnKind};
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Filter {
-    /// Verilen seçeneklerden biri; kısa adlarıyla.
+    /// Verilen seçeneklerden biri; kısa adlarıyla.\
     /// One of the given options, by their short names.
     OneOf(Vec<String>),
-    /// En az ve en çok, ikisi de dahil.
+    /// En az ve en çok, ikisi de dahil.\
     /// The smallest and the largest, both included.
     Between(Option<i64>, Option<i64>),
-    /// İlk ve son gün, ikisi de dahil.
+    /// İlk ve son gün, ikisi de dahil.\
     /// The first and the last day, both included.
     Days(Option<Date>, Option<Date>),
 }
 
 impl Filter {
-    /// Sütunun türüne uyan, değeri seçilmemiş filtre.
+    /// Sütunun türüne uyan, değeri seçilmemiş filtre.\
     /// The filter that fits the kind of the column, without a chosen value.
     pub(crate) fn empty(kind: ColumnKind) -> Self {
         match kind {
@@ -38,7 +38,7 @@ impl Filter {
         }
     }
 
-    /// Değeri seçilmemiş mi?
+    /// Değeri seçilmemiş mi?\
     /// Is no value chosen?
     #[must_use]
     pub fn is_empty(&self) -> bool {
@@ -49,7 +49,7 @@ impl Filter {
         }
     }
 
-    /// Hücre filtreden geçer mi?
+    /// Hücre filtreden geçer mi?\
     /// Does the cell pass the filter?
     #[must_use]
     pub fn passes(&self, cell: &Cell) -> bool {
@@ -70,7 +70,7 @@ impl Filter {
     }
 
     /// Filtrenin değeri, etikette göründüğü gibi: “İzmir, Konya” veya “≥ 1.000”. `options` seçenek
-    /// sütununun kısa adları ve yazılarıdır. Değeri seçilmemişse `None` verir.
+    /// sütununun kısa adları ve yazılarıdır. Değeri seçilmemişse `None` verir.\
     /// The value of the filter as seen in its tag: “İzmir, Konya” or “≥ 1.000”. `options` are the
     /// short names and the texts of a choice column. It gives `None` if no value is chosen.
     #[must_use]
@@ -111,7 +111,7 @@ impl Filter {
     }
 
     /// Alt ve üst sınırın yazıldığı form, filtrenin değerleriyle dolu. Alanları `first` ve
-    /// `last` adını taşır; seçenek filtresinin formu yoktur.
+    /// `last` adını taşır; seçenek filtresinin formu yoktur.\
     /// The form the lower and the upper limit are typed into, filled with the values of the filter.
     /// Its fields are named `first` and `last`; a filter of options has no form.
     #[must_use]
@@ -140,7 +140,7 @@ impl Filter {
         Some(form)
     }
 
-    /// [`Filter::form`] ile açılan forma yazılan filtre. Kuralına uymayan sınır boş sayılır.
+    /// [`Filter::form`] ile açılan forma yazılan filtre. Kuralına uymayan sınır boş sayılır.\
     /// The filter typed into a form opened with [`Filter::form`]. A limit that breaks its rule
     /// counts as empty.
     #[must_use]

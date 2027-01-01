@@ -1,4 +1,4 @@
-//! Para kuralı.
+//! Para kuralı.\
 //! The money rule.
 
 use turevia_locale::letters::trim;
@@ -6,7 +6,7 @@ use turevia_locale::{Currency, Locale};
 
 use crate::{Error, Input, NumberRule, Rule};
 
-/// Birimi ve sınırları belli tutar. Değer en küçük birimle, tam sayı olarak saklanır.
+/// Birimi ve sınırları belli tutar. Değer en küçük birimle, tam sayı olarak saklanır.\
 /// An amount with a known currency and limits. It is stored as a whole number of the smallest unit.
 ///
 /// Liranın en küçük birimi kuruştur: `₺1.234,50` değeri `123450` olarak saklanır.\
@@ -27,7 +27,7 @@ pub struct MoneyRule {
 }
 
 impl MoneyRule {
-    /// Sınırı olmayan tutar.
+    /// Sınırı olmayan tutar.\
     /// An amount without limits.
     #[must_use]
     pub const fn new(currency: Currency) -> Self {
@@ -37,12 +37,12 @@ impl MoneyRule {
         }
     }
 
-    /// Kabul edilen en küçük tutar: 10 lira için `1000`.
+    /// Kabul edilen en küçük tutar: 10 lira için `1000`.\
     /// The smallest amount accepted: `1000` for 10 lira.
     ///
     /// # Panics
     ///
-    /// En büyük tutardan büyükse durur.
+    /// En büyük tutardan büyükse durur.\
     /// Stops if it is larger than the largest amount.
     #[must_use]
     pub const fn min(self, min: i64) -> Self {
@@ -52,12 +52,12 @@ impl MoneyRule {
         }
     }
 
-    /// Kabul edilen en büyük tutar.
+    /// Kabul edilen en büyük tutar.\
     /// The largest amount accepted.
     ///
     /// # Panics
     ///
-    /// En küçük tutardan küçükse durur.
+    /// En küçük tutardan küçükse durur.\
     /// Stops if it is smaller than the smallest amount.
     #[must_use]
     pub const fn max(self, max: i64) -> Self {
@@ -67,21 +67,21 @@ impl MoneyRule {
         }
     }
 
-    /// Para birimi.
+    /// Para birimi.\
     /// The currency.
     #[must_use]
     pub const fn currency(&self) -> Currency {
         self.currency
     }
 
-    /// Eksi tutar kabul ediliyor mu?
+    /// Eksi tutar kabul ediliyor mu?\
     /// Are negative amounts accepted?
     #[must_use]
     pub const fn allows_negative(&self) -> bool {
         self.number.allows_negative()
     }
 
-    /// Yazıdaki bu birime ait işareti atar. Başka birimin işareti kalır ve hata alır.
+    /// Yazıdaki bu birime ait işareti atar. Başka birimin işareti kalır ve hata alır.\
     /// Removes this currency's sign from the text. The sign of another currency stays and is an
     /// error.
     fn plain(&self, text: &str) -> String {
@@ -117,7 +117,7 @@ impl Rule for MoneyRule {
         self.rewrite(text, locale, locale)
     }
 
-    /// Kutuda yalnız sayı durur; birimin işaretini ekran kutunun yanında gösterir.
+    /// Kutuda yalnız sayı durur; birimin işaretini ekran kutunun yanında gösterir.\
     /// Only the number stands in the box; the screen shows the currency sign next to it.
     fn rewrite(&self, text: &str, from: &Locale, to: &Locale) -> String {
         let plain = self.plain(text);

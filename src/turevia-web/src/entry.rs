@@ -7,32 +7,32 @@ use turevia_validation::TextRule;
 use crate::{Alert, Button, Checkbox, FormField, FormView, IconView, Progress, text, use_locale};
 
 /// Uygulamanın dışındaki sayfaların düzeni: başta logo, ad ve ortada kart, yanda tanıtım yazısı.
-/// Dar ekranda tanıtım yazısı görünmez.
+/// Dar ekranda tanıtım yazısı görünmez.\
 /// The layout of the pages outside the app: the logo, the name and a card in the middle at the
 /// start and an introduction beside it. The introduction is not seen on a narrow screen.
 #[component]
 pub fn EntryScreen(
-    /// Uygulamanın adı.
+    /// Uygulamanın adı.\
     /// The name of the app.
     #[prop(into)]
     name: Signal<String>,
-    /// Adın önünde duran logo.
+    /// Adın önünde duran logo.\
     /// The logo in front of the name.
     #[prop(optional, into)]
     logo: Option<ViewFn>,
-    /// Üstte sonda duran düğmeler, örneğin dil seçimi.
+    /// Üstte sonda duran düğmeler, örneğin dil seçimi.\
     /// The buttons at the top end, for example the choice of language.
     #[prop(optional, into)]
     tools: Option<ViewFn>,
-    /// Tanıtımın başlığı.
+    /// Tanıtımın başlığı.\
     /// The heading of the introduction.
     #[prop(optional, into)]
     title: MaybeProp<String>,
-    /// Tanıtımın cümlesi.
+    /// Tanıtımın cümlesi.\
     /// The sentence of the introduction.
     #[prop(optional, into)]
     detail: MaybeProp<String>,
-    /// Ortadaki bölüm; `SignInForm`, `SignUpForm` veya `ResetForm`.
+    /// Ortadaki bölüm; `SignInForm`, `SignUpForm` veya `ResetForm`.\
     /// The part in the middle; `SignInForm`, `SignUpForm` or `ResetForm`.
     children: Children,
 ) -> impl IntoView {
@@ -63,32 +63,32 @@ pub fn EntryScreen(
     .into_any()
 }
 
-/// Giriş formuna yazılanlar.
+/// Giriş formuna yazılanlar.\
 /// What was written in the sign in form.
 #[derive(Clone, PartialEq, Eq)]
 pub struct SignIn {
-    /// E-posta adresi.
+    /// E-posta adresi.\
     /// The email address.
     pub email: String,
-    /// Parola.
+    /// Parola.\
     /// The password.
     pub password: String,
-    /// Oturum açık kalsın mı?
+    /// Oturum açık kalsın mı?\
     /// Should the session stay open?
     pub stay: bool,
 }
 
-/// Kayıt formuna yazılanlar.
+/// Kayıt formuna yazılanlar.\
 /// What was written in the sign up form.
 #[derive(Clone, PartialEq, Eq)]
 pub struct SignUp {
-    /// Ad ve soyad.
+    /// Ad ve soyad.\
     /// The full name.
     pub name: String,
-    /// E-posta adresi.
+    /// E-posta adresi.\
     /// The email address.
     pub email: String,
-    /// Parola.
+    /// Parola.\
     /// The password.
     pub password: String,
 }
@@ -111,7 +111,7 @@ impl std::fmt::Debug for SignUp {
     }
 }
 
-/// Üç formun ortak kartı: başlık, uyarı, alanlar, düğme ve altındaki bağlantı.
+/// Üç formun ortak kartı: başlık, uyarı, alanlar, düğme ve altındaki bağlantı.\
 /// The card shared by the three forms: heading, warning, fields, button and the link below.
 #[component]
 fn EntryCard(
@@ -123,10 +123,10 @@ fn EntryCard(
     error: MaybeProp<String>,
     busy: Signal<bool>,
     on_submit: Callback<Values>,
-    /// Kartın altındaki soru ve bağlantı.
+    /// Kartın altındaki soru ve bağlantı.\
     /// The question and the link below the card.
     after: Option<(Signal<String>, Signal<String>, String)>,
-    /// Düğmenin altında duran öteki yollar.
+    /// Düğmenin altında duran öteki yollar.\
     /// The other ways below the button.
     more: AnyView,
     children: Children,
@@ -177,31 +177,31 @@ fn EntryCard(
     .into_any()
 }
 
-/// Giriş formu.
+/// Giriş formu.\
 /// The sign in form.
 #[component]
 pub fn SignInForm(
-    /// Yazılanlar uygun olunca yapılacak iş.
+    /// Yazılanlar uygun olunca yapılacak iş.\
     /// What to do when what was written is fine.
     #[prop(into)]
     on_submit: Callback<SignIn>,
-    /// Giriş sürüyor mu?
+    /// Giriş sürüyor mu?\
     /// Is signing in going on?
     #[prop(optional, into)]
     busy: Signal<bool>,
-    /// Girişin neden olmadığı. Adresin kayıtlı olup olmadığını belli etmeyen bir cümle yazın.
+    /// Girişin neden olmadığı. Adresin kayıtlı olup olmadığını belli etmeyen bir cümle yazın.\
     /// Why signing in failed. Write a sentence that does not reveal whether the address is known.
     #[prop(optional, into)]
     error: MaybeProp<String>,
-    /// Parola yenileme sayfasının adresi.
+    /// Parola yenileme sayfasının adresi.\
     /// The address of the password reset page.
     #[prop(optional, into)]
     reset: Option<String>,
-    /// Kayıt sayfasının adresi.
+    /// Kayıt sayfasının adresi.\
     /// The address of the sign up page.
     #[prop(optional, into)]
     sign_up: Option<String>,
-    /// Öteki giriş yollarının düğmeleri, örneğin kurum hesabı.
+    /// Öteki giriş yollarının düğmeleri, örneğin kurum hesabı.\
     /// The buttons of the other ways to sign in, for example a company account.
     #[prop(optional)]
     children: Option<Children>,
@@ -263,39 +263,39 @@ pub fn SignInForm(
     .into_any()
 }
 
-/// Parolada istenen en az karakter sayısı.
+/// Parolada istenen en az karakter sayısı.\
 /// The least number of characters asked for in a password.
 const LEAST: usize = 12;
 
-/// Kayıt formu.
+/// Kayıt formu.\
 /// The sign up form.
 #[component]
 pub fn SignUpForm(
-    /// Yazılanlar uygun olunca yapılacak iş.
+    /// Yazılanlar uygun olunca yapılacak iş.\
     /// What to do when what was written is fine.
     #[prop(into)]
     on_submit: Callback<SignUp>,
-    /// Kayıt sürüyor mu?
+    /// Kayıt sürüyor mu?\
     /// Is signing up going on?
     #[prop(optional, into)]
     busy: Signal<bool>,
-    /// Kaydın neden olmadığı.
+    /// Kaydın neden olmadığı.\
     /// Why signing up failed.
     #[prop(optional, into)]
     error: MaybeProp<String>,
-    /// Başlığın altındaki cümle.
+    /// Başlığın altındaki cümle.\
     /// The sentence below the heading.
     #[prop(optional, into)]
     detail: MaybeProp<String>,
-    /// Giriş sayfasının adresi.
+    /// Giriş sayfasının adresi.\
     /// The address of the sign in page.
     #[prop(into)]
     sign_in: String,
-    /// Kullanım koşullarının adresi.
+    /// Kullanım koşullarının adresi.\
     /// The address of the terms of use.
     #[prop(into)]
     terms: String,
-    /// Aydınlatma metninin adresi.
+    /// Aydınlatma metninin adresi.\
     /// The address of the privacy notice.
     #[prop(into)]
     privacy: String,
@@ -355,28 +355,28 @@ pub fn SignUpForm(
     .into_any()
 }
 
-/// Parola yenileme bağlantısı isteyen form. Gönderince adresin kayıtlı olup olmadığını söylemez.
+/// Parola yenileme bağlantısı isteyen form. Gönderince adresin kayıtlı olup olmadığını söylemez.\
 /// The form that asks for a password reset link. After sending it does not tell whether the address
 /// is known.
 #[component]
 pub fn ResetForm(
-    /// Adres uygun olunca yapılacak iş.
+    /// Adres uygun olunca yapılacak iş.\
     /// What to do when the address is fine.
     #[prop(into)]
     on_submit: Callback<String>,
-    /// Gönderiliyor mu?
+    /// Gönderiliyor mu?\
     /// Is it being sent?
     #[prop(optional, into)]
     busy: Signal<bool>,
-    /// Gönderildi mi?
+    /// Gönderildi mi?\
     /// Has it been sent?
     #[prop(into)]
     sent: Signal<bool>,
-    /// Neden gönderilemediği.
+    /// Neden gönderilemediği.\
     /// Why it could not be sent.
     #[prop(optional, into)]
     error: MaybeProp<String>,
-    /// Giriş sayfasının adresi.
+    /// Giriş sayfasının adresi.\
     /// The address of the sign in page.
     #[prop(into)]
     sign_in: String,
@@ -422,32 +422,32 @@ pub fn ResetForm(
 }
 
 /// Uygulama hazırlanırken görünen ekran. Hazırlık olmazsa nedenini ve yeniden deneme düğmesini
-/// gösterir.
+/// gösterir.\
 /// The screen seen while the app gets ready. If getting ready fails it shows the reason and a
 /// button to try again.
 #[component]
 pub fn SplashScreen(
-    /// Uygulamanın adı.
+    /// Uygulamanın adı.\
     /// The name of the app.
     #[prop(into)]
     name: Signal<String>,
-    /// Logo.
+    /// Logo.\
     /// The logo.
     #[prop(optional, into)]
     logo: Option<ViewFn>,
-    /// 0 ile 100 arasında yüzde; bilinmiyorsa `None`.
+    /// 0 ile 100 arasında yüzde; bilinmiyorsa `None`.\
     /// The percentage from 0 to 100; `None` if it is not known.
     #[prop(optional, into)]
     progress: Signal<Option<u8>>,
-    /// Neden hazırlanamadığı.
+    /// Neden hazırlanamadığı.\
     /// Why it could not get ready.
     #[prop(optional, into)]
     error: MaybeProp<String>,
-    /// Yeniden deneme.
+    /// Yeniden deneme.\
     /// Trying again.
     #[prop(optional, into)]
     on_retry: Option<Callback<()>>,
-    /// En altta duran satır, örneğin sürüm.
+    /// En altta duran satır, örneğin sürüm.\
     /// The line at the very bottom, for example the version.
     #[prop(optional, into)]
     note: MaybeProp<String>,
@@ -481,31 +481,31 @@ pub fn SplashScreen(
     .into_any()
 }
 
-/// Alt alta ayarların kartı. Seçim hemen uygulanır, “Kaydet” düğmesi yoktur.
+/// Alt alta ayarların kartı. Seçim hemen uygulanır, “Kaydet” düğmesi yoktur.\
 /// The card of settings one below the other. A choice is applied at once and there is no save
 /// button.
 #[component]
 pub fn SettingsCard(
-    /// `SettingRow` satırları.
+    /// `SettingRow` satırları.\
     /// `SettingRow` rows.
     children: Children,
 ) -> impl IntoView {
     view! { <div class="tv-card tv-settings">{children()}</div> }
 }
 
-/// Bir ayar: başta adı ve açıklaması, sonda seçimi.
+/// Bir ayar: başta adı ve açıklaması, sonda seçimi.\
 /// One setting: its name and explanation at the start and its choice at the end.
 #[component]
 pub fn SettingRow(
-    /// Adı.
+    /// Adı.\
     /// Its name.
     #[prop(into)]
     label: Signal<String>,
-    /// Kısa açıklaması.
+    /// Kısa açıklaması.\
     /// Its short explanation.
     #[prop(optional, into)]
     help: MaybeProp<String>,
-    /// Seçimi.
+    /// Seçimi.\
     /// Its choice.
     children: Children,
 ) -> impl IntoView {
@@ -520,27 +520,27 @@ pub fn SettingRow(
     }
 }
 
-/// Uygulamanın logosu, adı, sürümü ve kullandıklarının lisansları.
+/// Uygulamanın logosu, adı, sürümü ve kullandıklarının lisansları.\
 /// The logo, name and version of the app and the licenses of what it uses.
 #[component]
 pub fn AboutCard(
-    /// Uygulamanın adı.
+    /// Uygulamanın adı.\
     /// The name of the app.
     #[prop(into)]
     name: Signal<String>,
-    /// Sürümü.
+    /// Sürümü.\
     /// Its version.
     #[prop(into)]
     version: String,
-    /// Logo.
+    /// Logo.\
     /// The logo.
     #[prop(optional, into)]
     logo: Option<ViewFn>,
-    /// Telif satırı.
+    /// Telif satırı.\
     /// The copyright line.
     #[prop(optional, into)]
     copyright: MaybeProp<String>,
-    /// Lisansların adı ve metni.
+    /// Lisansların adı ve metni.\
     /// The names and texts of the licenses.
     #[prop(optional)]
     licenses: Vec<(String, String)>,
@@ -576,11 +576,11 @@ pub fn AboutCard(
     .into_any()
 }
 
-/// Tanıtım sayfasının zeminindeki çizgi sayısı.
+/// Tanıtım sayfasının zeminindeki çizgi sayısı.\
 /// The number of lines on the ground of the welcome page.
 const WAVES: u8 = 26;
 
-/// Zemindeki çizginin bir noktası; zemin 1440 birim genişliktedir.
+/// Zemindeki çizginin bir noktası; zemin 1440 birim genişliktedir.\
 /// A point of a line on the ground; the ground is 1440 units wide.
 fn wave(line: u8, step: u8) -> (f32, f32) {
     let (line, x) = (f32::from(line), f32::from(step) * 60.0);
@@ -589,7 +589,7 @@ fn wave(line: u8, step: u8) -> (f32, f32) {
     (x, 330.0 + line * 17.0 + swell + ripple)
 }
 
-/// Zemindeki dalgalı çizgiler.
+/// Zemindeki dalgalı çizgiler.\
 /// The wavy lines of the ground.
 fn waves() -> String {
     let mut path = String::new();
@@ -607,7 +607,7 @@ fn waves() -> String {
     path
 }
 
-/// Çizgilerin üstüne serpilen ışık noktaları.
+/// Çizgilerin üstüne serpilen ışık noktaları.\
 /// The points of light scattered on the lines.
 fn lights() -> String {
     // Çarpanlar noktaları düzensiz görünecek kadar dağıtır.
@@ -619,22 +619,23 @@ fn lights() -> String {
     (0..32).map(place).collect()
 }
 
-/// Tanıtımın arkasında dönen sessiz video. Dosyaları uygulama kendi adresinden sunar.
+/// Tanıtımın arkasında dönen sessiz video. Dosyaları uygulama kendi adresinden sunar.\
 /// The silent video that repeats behind the introduction. The app serves the files itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Film {
     /// MP4 dosyasının adresi. Sunucu dosyanın parçasını isteyen `Range` başlığını yanıtlar;
-    /// yanıtlamazsa Safari videoyu oynatmaz.
+    /// yanıtlamazsa Safari videoyu oynatmaz.\
     /// The address of the MP4 file. The server answers the `Range` header that asks for a part of
     /// the file; Safari does not play the video otherwise.
     pub video: String,
-    /// Videonun ilk karesi. Video inene kadar, kapatılınca ve az hareket isteyen kullanıcıda görünür.
+    /// Videonun ilk karesi. Video inene kadar, kapatılınca ve az hareket isteyen kullanıcıda
+    /// görünür.\
     /// The first frame of the video. It is seen until the video arrives, when it is turned off and
     /// for a user who asked for less motion.
     pub picture: String,
 }
 
-/// Video ve altındaki ilk karesi. Az hareket isteyen kullanıcıda video hiç indirilmez.
+/// Video ve altındaki ilk karesi. Az hareket isteyen kullanıcıda video hiç indirilmez.\
 /// The video and its first frame below it. The video is not downloaded for a user who asked for
 /// less motion.
 #[component]
@@ -666,48 +667,48 @@ fn FilmView(film: Film, running: Signal<bool>) -> impl IntoView {
 }
 
 /// Ürünün tanıtım sayfası: üstte bağlantılar, başta büyük başlık ve düğmeler, yanda örnek. İlk
-/// ekranın zemini her görünümde koyudur.
+/// ekranın zemini her görünümde koyudur.\
 /// The welcome page of the product: links on top, a large heading and buttons at the start and a
 /// sample beside them. The ground of the first screen is dark in every look.
 #[component]
 pub fn WelcomeScreen(
-    /// Uygulamanın adı.
+    /// Uygulamanın adı.\
     /// The name of the app.
     #[prop(into)]
     name: Signal<String>,
-    /// Adın önünde duran logo.
+    /// Adın önünde duran logo.\
     /// The logo in front of the name.
     #[prop(optional, into)]
     logo: Option<ViewFn>,
-    /// Sayfadaki bölümlerin adresi ve adı.
+    /// Sayfadaki bölümlerin adresi ve adı.\
     /// The addresses and names of the parts of the page.
     #[prop(optional, into)]
     links: Signal<Vec<(String, String)>>,
-    /// Üst çubuğun sonundaki düğmeler.
+    /// Üst çubuğun sonundaki düğmeler.\
     /// The buttons at the end of the top bar.
     #[prop(optional, into)]
     tools: Option<ViewFn>,
-    /// Büyük başlık.
+    /// Büyük başlık.\
     /// The large heading.
     #[prop(into)]
     title: Signal<String>,
-    /// Başlığın altındaki bir iki cümle.
+    /// Başlığın altındaki bir iki cümle.\
     /// One or two sentences below the heading.
     #[prop(into)]
     detail: Signal<String>,
-    /// Cümlelerin altındaki düğmeler.
+    /// Cümlelerin altındaki düğmeler.\
     /// The buttons below the sentences.
     #[prop(into)]
     actions: ViewFn,
-    /// Yandaki kartta duran örnek.
+    /// Yandaki kartta duran örnek.\
     /// The sample in the card beside them.
     #[prop(optional, into)]
     sample: Option<ViewFn>,
-    /// İlk ekranın arkasında dönen sessiz video. Verilmezse dalga çizgileri durur.
+    /// İlk ekranın arkasında dönen sessiz video. Verilmezse dalga çizgileri durur.\
     /// The silent video that repeats behind the first screen. Without it there are wave lines.
     #[prop(optional, into)]
     film: Option<Film>,
-    /// İlk ekranın altındaki bölümler.
+    /// İlk ekranın altındaki bölümler.\
     /// The parts below the first screen.
     #[prop(optional)]
     children: Option<Children>,
@@ -783,19 +784,19 @@ pub fn WelcomeScreen(
     .into_any()
 }
 
-/// Düğme görünümlü bağlantı.
+/// Düğme görünümlü bağlantı.\
 /// A link that looks like a button.
 #[component]
 pub fn ButtonLink(
-    /// Yazısı.
+    /// Yazısı.\
     /// Its text.
     #[prop(into)]
     label: Signal<String>,
-    /// Gidilecek adres.
+    /// Gidilecek adres.\
     /// The address to go to.
     #[prop(into)]
     href: Signal<String>,
-    /// Türü.
+    /// Türü.\
     /// Its kind.
     #[prop(optional)]
     kind: ButtonKind,

@@ -2,7 +2,7 @@ use turevia_messages::Words;
 
 use crate::Shortcut;
 
-/// Uygulama çerçevesinin bölgeleri. Kimlikleri bütün platformlarda aynıdır ve değişmez.
+/// Uygulama çerçevesinin bölgeleri. Kimlikleri bütün platformlarda aynıdır ve değişmez.\
 /// The regions of the app frame. Their identities are the same on every platform and never change.
 ///
 /// ```
@@ -13,28 +13,28 @@ use crate::Shortcut;
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Region {
-    /// Üst çubuk: ad, komut araması ve düğmeler.
+    /// Üst çubuk: ad, komut araması ve düğmeler.\
     /// The title bar: the name, the command search and the buttons.
     TitleBar,
-    /// Gezinme paneli: gidilecek yerler, başta.
+    /// Gezinme paneli: gidilecek yerler, başta.\
     /// The navigation pane: the places to go to, at the start.
     Navigation,
-    /// Çalışma alanı: sayfa.
+    /// Çalışma alanı: sayfa.\
     /// The workspace: the page.
     Workspace,
-    /// Ayrıntı paneli: seçili kaydın bilgileri, sonda.
+    /// Ayrıntı paneli: seçili kaydın bilgileri, sonda.\
     /// The details pane: the information of the chosen record, at the end.
     Details,
-    /// Alt panel: yapılan işin sonucu, çalışma alanının altında.
+    /// Alt panel: yapılan işin sonucu, çalışma alanının altında.\
     /// The bottom pane: the result of the work done, below the workspace.
     Bottom,
-    /// Durum çubuğu: kısa bilgiler, en altta.
+    /// Durum çubuğu: kısa bilgiler, en altta.\
     /// The status bar: short information, at the very bottom.
     StatusBar,
 }
 
 impl Region {
-    /// Bütün bölgeler, okunma sırasıyla.
+    /// Bütün bölgeler, okunma sırasıyla.\
     /// All regions, in reading order.
     pub const ALL: [Self; 6] = [
         Self::TitleBar,
@@ -45,11 +45,11 @@ impl Region {
         Self::StatusBar,
     ];
 
-    /// Gösterilip gizlenen, inceltilen ve boyutlanan bölgeler.
+    /// Gösterilip gizlenen, inceltilen ve boyutlanan bölgeler.\
     /// The regions that are shown, hidden, shrunk and resized.
     pub const PANES: [Self; 3] = [Self::Navigation, Self::Details, Self::Bottom];
 
-    /// Değişmeyen kimliği.
+    /// Değişmeyen kimliği.\
     /// Its identity, which never changes.
     #[must_use]
     pub const fn id(self) -> &'static str {
@@ -63,14 +63,14 @@ impl Region {
         }
     }
 
-    /// Kimliğinden bulur.
+    /// Kimliğinden bulur.\
     /// Finds it from its identity.
     #[must_use]
     pub fn from_id(id: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|region| region.id() == id)
     }
 
-    /// Paneli gösterip gizleyen kısayol; öteki bölgelerin kısayolu yoktur.
+    /// Paneli gösterip gizleyen kısayol; öteki bölgelerin kısayolu yoktur.\
     /// The shortcut that shows and hides the pane; the other regions have none.
     #[must_use]
     pub const fn shortcut(self) -> Option<Shortcut> {
@@ -82,7 +82,7 @@ impl Region {
         }
     }
 
-    /// Ekranda ve ekran okuyucuda geçen adı.
+    /// Ekranda ve ekran okuyucuda geçen adı.\
     /// Its name on the screen and for the screen reader.
     #[must_use]
     pub const fn name(self, words: &Words) -> &'static str {
@@ -96,7 +96,7 @@ impl Region {
         }
     }
 
-    /// Paneli gösteren veya gizleyen düğmenin adı; `shown` panelin göründüğünü söyler.
+    /// Paneli gösteren veya gizleyen düğmenin adı; `shown` panelin göründüğünü söyler.\
     /// The name of the button that shows or hides the pane; `shown` tells that the pane is seen.
     #[must_use]
     pub const fn toggle_name(self, words: &Words, shown: bool) -> &'static str {
@@ -111,7 +111,7 @@ impl Region {
         }
     }
 
-    /// Paneli inceltip genişleten düğmenin adı; `thin` panelin ince olduğunu söyler.
+    /// Paneli inceltip genişleten düğmenin adı; `thin` panelin ince olduğunu söyler.\
     /// The name of the button that shrinks and widens the pane; `thin` tells that it is thin.
     #[must_use]
     pub const fn shrink_name(self, words: &Words, thin: bool) -> &'static str {

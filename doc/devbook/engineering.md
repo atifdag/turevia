@@ -46,8 +46,9 @@ Aynı görünen iki işlem farklı nedenlerle değişecekse birleştirilmez. Ort
 
 - README ve `doc/devbook` sade Türkçeyle, Türkçe karakterlerle yazılır. Gereksiz teknik terim kullanılmaz.
 - Kod açıklamaları iki dillidir: önce sade Türkçesi, hemen alt satırında İngilizcesi yazılır. Birkaç paragraflık açıklamada her paragrafın ve her liste maddesinin İngilizcesi kendi altındadır. İki dil aynı şeyi söyler; biri değişince öteki de aynı commit'te değişir. Kural testleri, betikleri, ayar ve çeviri dosyalarını ve belgelerdeki kod örneklerini de kapsar.
-- Her paketin giriş yazısı ne işe yaradığını, ne zaman gerektiğini, bölümlerini ve çalışan bir örneği anlatır; belli başlı türlerin de örneği olur. Bu yazılarda Türkçe paragraf `\` ile biter, belge sayfasında İngilizcesi ayrı satırda görünür. Örneklerde tek dilde sabit başlık veya ileti yazılmaz; hazır sözler, yıl, kod ve kişi adı kullanılır.
+- Her paketin giriş yazısı ne işe yaradığını, ne zaman gerektiğini, bölümlerini ve çalışan bir örneği anlatır; belli başlı türlerin de örneği olur. Örneklerde tek dilde sabit başlık veya ileti yazılmaz; hazır sözler, yıl, kod ve kişi adı kullanılır.
 - Kullanıcının göreceği başlık, etiket ve ileti koda yazılmaz, çeviri dosyasından gelir. Kişi, şirket ve ürün adı ile dosya türü çevrilmez. Hata türü kendi yazısı olarak çevrilmiş cümle değil, `invalid_date` gibi kısa kod verir.
+- Yayımlanan paketlerin `///` ve `//!` açıklamalarında Türkçe bölüm `\` ile biter; belge sayfasında İngilizcesi ayrı satırda görünür.
 - Açıklama anlattığı satırın üstünde durur, sonuna eklenmez. Açıklamanın içindeki kod örneği, `# Panics` gibi başlık ve yalnız dosya adı veya kod içeren satır yinelenmez.
 - Koddaki adlar, dosya ve klasör adları İngilizcedir.
 - Kod açıklaması nedeni ve sınırı anlatır, koddan anlaşılanı yinelemez. Tek başına okunur. Kodda hiçbir belgeye, konuşmaya veya iş planına gönderme bulunmaz; yalnız paket tanımı ile kitap örneklerini derleyen araç belge yolunu işi gereği taşır.

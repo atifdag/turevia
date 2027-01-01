@@ -1,4 +1,4 @@
-//! Konsol: komut satırı ve üstünde çıktısı.
+//! Konsol: komut satırı ve üstünde çıktısı.\
 //! The console: a command line and its output above it.
 
 use std::cell::RefCell;
@@ -23,7 +23,7 @@ use crate::ui::{Ui, paint};
 use crate::{Naming, TextBox};
 
 /// Komutun yazıldığı ve çıktısının okunduğu alan. Yazılanları uygulama saklar: `on_run` komutu
-/// alır, uygulama onu [`Console::run`] ile ekler ve çıktısını yazar.
+/// alır, uygulama onu [`Console::run`] ile ekler ve çıktısını yazar.\
 /// The area where commands are typed and their output is read. The app stores what is written:
 /// `on_run` takes the command; the app adds it with [`Console::run`] and writes its output.
 ///
@@ -47,7 +47,7 @@ pub struct ConsoleView<'a, Message> {
 }
 
 impl<'a, Message> ConsoleView<'a, Message> {
-    /// `label` çıktının ekran okuyucuda okunan adıdır.
+    /// `label` çıktının ekran okuyucuda okunan adıdır.\
     /// `label` is the name of the output read by the screen reader.
     pub fn new(
         ui: &Ui,
@@ -65,7 +65,7 @@ impl<'a, Message> ConsoleView<'a, Message> {
         }
     }
 
-    /// Komut sürerken yenisi yazılmaz.
+    /// Komut sürerken yenisi yazılmaz.\
     /// While a command is running no other can be typed.
     #[must_use]
     pub fn running(mut self, running: bool) -> Self {
@@ -73,7 +73,7 @@ impl<'a, Message> ConsoleView<'a, Message> {
         self
     }
 
-    /// Alanın boyu.
+    /// Alanın boyu.\
     /// The height of the area.
     #[must_use]
     pub fn height(mut self, height: f32) -> Self {
@@ -82,7 +82,7 @@ impl<'a, Message> ConsoleView<'a, Message> {
     }
 }
 
-/// Ekrandaki çıktı.
+/// Ekrandaki çıktı.\
 /// The output on the screen.
 #[derive(Default)]
 struct Output {
@@ -92,7 +92,7 @@ struct Output {
 }
 
 impl Output {
-    /// Yeni satırları sona ekler, böylece seçim kalır; baştan silinen varsa yeniden kurulur.
+    /// Yeni satırları sona ekler, böylece seçim kalır; baştan silinen varsa yeniden kurulur.\
     /// Adds the new lines at the end, so the selection stays; if some were removed from the start
     /// it is set up again.
     fn follow(&mut self, console: &Console) {
@@ -205,7 +205,7 @@ impl<'a, Message: Clone + 'a> ConsoleView<'a, Message> {
     }
 }
 
-/// Ekran okuyucu bütün çıktıyı değil, son satırları okur.
+/// Ekran okuyucu bütün çıktıyı değil, son satırları okur.\
 /// The screen reader reads the last lines, not the whole output.
 fn last_lines(console: &Console) -> String {
     let lines = console.lines();

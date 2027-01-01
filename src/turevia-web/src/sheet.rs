@@ -15,7 +15,7 @@ use crate::popup::focus_first;
 use crate::search_list::left;
 use crate::{Button, CalendarButton, IconView, SearchSelect, TextBox, text, use_locale};
 
-/// Hücrenin ekrandaki hâli.
+/// Hücrenin ekrandaki hâli.\
 /// How a cell looks on the screen.
 #[derive(Clone, PartialEq, Eq, Default)]
 struct Look {
@@ -29,32 +29,32 @@ struct Look {
     locked: bool,
 }
 
-/// Hücreleri yerinde düzenlenen, değişiklikleri topluca kaydedilen tablo.
+/// Hücreleri yerinde düzenlenen, değişiklikleri topluca kaydedilen tablo.\
 /// A table whose cells are edited in place and whose changes are saved together.
 #[component]
 pub fn SheetView(
-    /// Tablonun ekran okuyucuda okunan adı.
+    /// Tablonun ekran okuyucuda okunan adı.\
     /// The name of the table read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Tablonun durumu.
+    /// Tablonun durumu.\
     /// The state of the table.
     sheet: RwSignal<Sheet>,
-    /// Sütunun başlığı.
+    /// Sütunun başlığı.\
     /// The heading of the column.
     #[prop(into)]
     heading: Callback<&'static str, String>,
     /// Kaydet düğmesinin işi. Hatalı hücre varken çalışmaz, o hücreye gidilir. Kaydettikten sonra
-    /// kayıtlar `Sheet::set_rows` ile yenilenir.
+    /// kayıtlar `Sheet::set_rows` ile yenilenir.\
     /// What the save button does. While a cell has an error it does not run and that cell is shown.
     /// After saving, the records are renewed with `Sheet::set_rows`.
     #[prop(into)]
     on_save: Callback<SheetChanges>,
-    /// Kaydediliyor mu?
+    /// Kaydediliyor mu?\
     /// Is it being saved?
     #[prop(optional, into)]
     busy: Signal<bool>,
-    /// Tablonun üstündeki düğmeler.
+    /// Tablonun üstündeki düğmeler.\
     /// The buttons above the table.
     #[prop(optional)]
     children: Option<Children>,
@@ -264,7 +264,7 @@ pub fn SheetView(
 }
 
 /// Üzerinde durulan hücreye, hücre açıksa kutusunun sonuna odaklanır; seçenekli hücrenin listesi
-/// de açılır.
+/// de açılır.\
 /// Focuses the current cell or, if the cell is open, the end of its box; the list of a cell with
 /// options opens too.
 fn focus_cell(table: &Element, open: Option<&str>) {
@@ -310,7 +310,7 @@ const fn align(kind: &SheetKind) -> &'static str {
     }
 }
 
-/// Basılan tuşun tabloda yaptığı iş; `None` ise tuş tarayıcıya kalır.
+/// Basılan tuşun tabloda yaptığı iş; `None` ise tuş tarayıcıya kalır.\
 /// What the pressed key does in the table; if it is `None`, the key is left to the browser.
 fn work_of(
     event: &KeyboardEvent,
@@ -333,7 +333,7 @@ fn work_of(
     })
 }
 
-/// Tablonun bir satırı.
+/// Tablonun bir satırı.\
 /// A row of the table.
 #[component]
 fn SheetRow(
@@ -531,7 +531,7 @@ fn SheetCell(
     .into_any()
 }
 
-/// Açık hücrenin kutusu, takvimi veya listesi.
+/// Açık hücrenin kutusu, takvimi veya listesi.\
 /// The box, the calendar or the list of the open cell.
 #[component]
 fn Editor(

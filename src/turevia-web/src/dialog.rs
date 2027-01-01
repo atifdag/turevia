@@ -9,7 +9,7 @@ use web_sys::{Event, HtmlElement};
 use crate::{Actions, Button, IconButton, text};
 
 /// Öne açılan pencere. Açıkken arkası kullanılamaz; Esc ve çarpı kapatır. İçeriği yalnız açıkken
-/// kurulur.
+/// kurulur.\
 /// A window that opens in front. What is behind cannot be used while it is open; Esc and the cross
 /// close it. Its content is built only while it is open.
 ///
@@ -31,27 +31,27 @@ use crate::{Actions, Button, IconButton, text};
 /// ```
 #[component]
 pub fn Dialog(
-    /// Açık mı?
+    /// Açık mı?\
     /// Is it open?
     #[prop(into)]
     open: Signal<bool>,
-    /// Başlığı.
+    /// Başlığı.\
     /// Its title.
     #[prop(into)]
     title: Signal<String>,
-    /// Kullanıcı kapatmak isteyince yapılacak iş; `open` değerini uygulama değiştirir.
+    /// Kullanıcı kapatmak isteyince yapılacak iş; `open` değerini uygulama değiştirir.\
     /// What to do when the user wants to close it; the app changes `open`.
     #[prop(into)]
     on_close: Callback<()>,
-    /// İş sürüyor mu? Sürerken pencere kapanmaz.
+    /// İş sürüyor mu? Sürerken pencere kapanmaz.\
     /// Is work in progress? The window does not close while it is.
     #[prop(optional, into)]
     busy: Signal<bool>,
-    /// Sütunlu form gibi geniş içerik için.
+    /// Sütunlu form gibi geniş içerik için.\
     /// For wide content such as a form with columns.
     #[prop(optional)]
     wide: bool,
-    /// İçeriği.
+    /// İçeriği.\
     /// Its content.
     children: ChildrenFn,
 ) -> impl IntoView {
@@ -131,43 +131,43 @@ pub fn Dialog(
     }
 }
 
-/// Sonucu ağır bir işten önce sorulan soru. Açılınca odak “Vazgeç” düğmesindedir.
+/// Sonucu ağır bir işten önce sorulan soru. Açılınca odak “Vazgeç” düğmesindedir.\
 /// The question asked before an action with heavy results. When it opens the focus is on “Cancel”.
 ///
-/// Başlık işi ve kaydı söyler, `action` işin adını taşır: “Ada Brook silinsin mi?” ve “Sil”.
+/// Başlık işi ve kaydı söyler, `action` işin adını taşır: “Ada Brook silinsin mi?” ve “Sil”.\
 /// The title tells the action and the record, `action` carries the name of the action: “Delete Ada
 /// Brook?” and “Delete”.
 #[component]
 pub fn Confirm(
-    /// Açık mı?
+    /// Açık mı?\
     /// Is it open?
     #[prop(into)]
     open: Signal<bool>,
-    /// Başlığı.
+    /// Başlığı.\
     /// Its title.
     #[prop(into)]
     title: Signal<String>,
-    /// Sonucu ve geri dönüş yolunu anlatan metin.
+    /// Sonucu ve geri dönüş yolunu anlatan metin.\
     /// The text that explains the result and the way back.
     #[prop(into)]
     text: Signal<String>,
-    /// İşin düğmesindeki ad.
+    /// İşin düğmesindeki ad.\
     /// The name on the button of the action.
     #[prop(into)]
     action: Signal<String>,
-    /// İşin düğmesinin türü.
+    /// İşin düğmesinin türü.\
     /// The kind of the button of the action.
     #[prop(default = ButtonKind::Danger)]
     kind: ButtonKind,
-    /// İş sürüyor mu?
+    /// İş sürüyor mu?\
     /// Is work in progress?
     #[prop(optional, into)]
     busy: Signal<bool>,
-    /// İş onaylanınca.
+    /// İş onaylanınca.\
     /// When the action is confirmed.
     #[prop(into)]
     on_confirm: Callback<()>,
-    /// Vazgeçilince.
+    /// Vazgeçilince.\
     /// When it is cancelled.
     #[prop(into)]
     on_close: Callback<()>,
@@ -190,15 +190,16 @@ pub fn Confirm(
     }
 }
 
-/// Geri gelmeyecek kayıt silinmeden önce soran pencere.
+/// Geri gelmeyecek kayıt silinmeden önce soran pencere.\
 /// The window that asks before deleting a record that will not come back.
 #[component]
 pub fn ConfirmDelete(
-    /// Silinecek kaydın kısa adı ve ekranda görünen adı; pencere bununla açılır, kapanınca boşalır.
+    /// Silinecek kaydın kısa adı ve ekranda görünen adı; pencere bununla açılır, kapanınca
+    /// boşalır.\
     /// The short name of the record to delete and its name on the screen; the window opens with
     /// this and it is emptied when the window closes.
     asked: RwSignal<Option<(String, String)>>,
-    /// Onaylanınca kaydın kısa adını alır.
+    /// Onaylanınca kaydın kısa adını alır.\
     /// Takes the short name of the record when it is confirmed.
     #[prop(into)]
     on_delete: Callback<String>,

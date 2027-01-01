@@ -2,26 +2,26 @@ use turevia_locale::search::find;
 
 use crate::{MenuKey, Shortcut};
 
-/// Komut paletinde bulunan iş.
+/// Komut paletinde bulunan iş.\
 /// An action found in the command palette.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Command {
-    /// Değişmeyen tek adı.
+    /// Değişmeyen tek adı.\
     /// Its unique name, which never changes.
     pub id: String,
-    /// Görünen adı.
+    /// Görünen adı.\
     /// Its name on the screen.
     pub label: String,
-    /// Adının yanında duran bölümü, örneğin “Satış”.
+    /// Adının yanında duran bölümü, örneğin “Satış”.\
     /// Its section next to its name, for example “Sales”.
     pub group: String,
-    /// Kısayolu.
+    /// Kısayolu.\
     /// Its shortcut.
     pub shortcut: Option<Shortcut>,
 }
 
 impl Command {
-    /// Bölümü ve kısayolu olmayan iş.
+    /// Bölümü ve kısayolu olmayan iş.\
     /// An action with no section and no shortcut.
     pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
         Self {
@@ -32,7 +32,7 @@ impl Command {
         }
     }
 
-    /// Bölümü.
+    /// Bölümü.\
     /// Its section.
     #[must_use]
     pub fn group(mut self, group: impl Into<String>) -> Self {
@@ -40,7 +40,7 @@ impl Command {
         self
     }
 
-    /// Kısayolu.
+    /// Kısayolu.\
     /// Its shortcut.
     #[must_use]
     pub const fn shortcut(mut self, shortcut: Shortcut) -> Self {
@@ -49,11 +49,11 @@ impl Command {
     }
 }
 
-/// Son kullanılanlardan hatırlanan iş sayısı.
+/// Son kullanılanlardan hatırlanan iş sayısı.\
 /// The number of recent actions that are remembered.
 const MOST_RECENT: usize = 5;
 
-/// Komut paletinin araması, üzerinde durulan işi ve son kullanılanlar.
+/// Komut paletinin araması, üzerinde durulan işi ve son kullanılanlar.\
 /// The search, the current action and the recent ones of the command palette.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Palette {
@@ -63,14 +63,14 @@ pub struct Palette {
 }
 
 impl Palette {
-    /// Aranan.
+    /// Aranan.\
     /// What is searched for.
     #[must_use]
     pub fn query(&self) -> &str {
         &self.query
     }
 
-    /// Arar; üzerinde durulan, ilk iş olur.
+    /// Arar; üzerinde durulan, ilk iş olur.\
     /// Searches; the first action becomes the current one.
     pub fn search(&mut self, query: impl Into<String>) {
         self.query = query.into();
@@ -78,7 +78,7 @@ impl Palette {
     }
 
     /// Bulunan işler. Aranan her kelime adda veya bölümde geçer; adı arananla başlayan önce gelir.
-    /// Arama boşken son kullanılanlar üsttedir.
+    /// Arama boşken son kullanılanlar üsttedir.\
     /// The found actions. Every searched word is in the name or in the section; a name that starts
     /// with what is searched for comes first. When the search is empty the recent ones are on top.
     #[must_use]
@@ -108,20 +108,20 @@ impl Palette {
         found
     }
 
-    /// Üzerinde durulan satır.
+    /// Üzerinde durulan satır.\
     /// The current row.
     #[must_use]
     pub const fn at(&self) -> usize {
         self.at
     }
 
-    /// Fareyle üzerine gelinen satıra geçer.
+    /// Fareyle üzerine gelinen satıra geçer.\
     /// Goes to the row the pointer is over.
     pub const fn point(&mut self, at: usize) {
         self.at = at;
     }
 
-    /// Tuşla `count` satır arasında gezer.
+    /// Tuşla `count` satır arasında gezer.\
     /// Walks among `count` rows with a key.
     pub const fn press(&mut self, key: MenuKey, count: usize) {
         if count == 0 {
@@ -136,7 +136,7 @@ impl Palette {
         };
     }
 
-    /// İşi son kullanılanlara yazar ve aramayı temizler.
+    /// İşi son kullanılanlara yazar ve aramayı temizler.\
     /// Writes the action to the recent ones and clears the search.
     pub fn choose(&mut self, id: &str) {
         self.recent.retain(|one| one != id);

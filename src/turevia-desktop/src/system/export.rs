@@ -1,4 +1,4 @@
-//! Raporu kullanıcının bilgisayarına verme: İndirilenler klasörü ve yazdırma sayfası.
+//! Raporu kullanıcının bilgisayarına verme: İndirilenler klasörü ve yazdırma sayfası.\
 //! Giving the report to the user's computer: the Downloads folder and the page to print.
 
 use std::fs::{File, OpenOptions};
@@ -12,18 +12,18 @@ use std::{env, fs, process, thread};
 use turevia_export::Report;
 use turevia_locale::Locale;
 
-/// Yazdırma sayfasının diskte kaldığı süre; tarayıcı onu bu sürede açar.
+/// Yazdırma sayfasının diskte kaldığı süre; tarayıcı onu bu sürede açar.\
 /// How long the page to print stays on the disk; the browser opens it in this time.
 const KEPT: Duration = Duration::from_mins(1);
 
-/// Raporun verileceği biçim.
+/// Raporun verileceği biçim.\
 /// The form the report is given in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Export {
-    /// Excel dosyası.
+    /// Excel dosyası.\
     /// An Excel file.
     Excel,
-    /// Tarayıcının yazdırma penceresinden saklanan PDF.
+    /// Tarayıcının yazdırma penceresinden saklanan PDF.\
     /// A PDF kept from the print window of the browser.
     Pdf,
 }
@@ -31,14 +31,14 @@ pub enum Export {
 impl Export {
     /// Excel dosyasını kullanıcının İndirilenler klasörüne yazar ve yerini verir; aynı adda dosya
     /// varsa ada sayı ekler. PDF için yazdırma sayfasını tarayıcıda açar ve `None` verir; sayfa
-    /// diskten bir dakika sonra silinir.
+    /// diskten bir dakika sonra silinir.\
     /// Writes the Excel file into the user's Downloads folder and gives its place; if there is a
     /// file with the same name, a number is added to the name. For a PDF it opens the page to print
     /// in the browser and gives `None`; the page is deleted from the disk after a minute.
     ///
     /// # Errors
     ///
-    /// Dosya yazılamazsa veya tarayıcı açılamazsa.
+    /// Dosya yazılamazsa veya tarayıcı açılamazsa.\
     /// If the file cannot be written or the browser cannot be opened.
     pub fn give(self, report: &Report, locale: &Locale) -> io::Result<Option<PathBuf>> {
         match self {
@@ -63,7 +63,7 @@ impl Export {
     }
 }
 
-/// Var olan dosyanın üstüne yazmaz; `Stok (1).xlsx` gibi boş bir ad bulur.
+/// Var olan dosyanın üstüne yazmaz; `Stok (1).xlsx` gibi boş bir ad bulur.\
 /// Does not write over an existing file; it finds a free name such as `Stok (1).xlsx`.
 fn save(folder: &Path, name: &str, bytes: &[u8]) -> io::Result<PathBuf> {
     let (stem, extension) = name.rsplit_once('.').unwrap_or((name, ""));
@@ -82,7 +82,7 @@ fn save(folder: &Path, name: &str, bytes: &[u8]) -> io::Result<PathBuf> {
     }
 }
 
-/// Yazdırma sayfasını, yalnız kullanıcının okuyabildiği geçici bir dosyaya yazar.
+/// Yazdırma sayfasını, yalnız kullanıcının okuyabildiği geçici bir dosyaya yazar.\
 /// Writes the page to print into a temporary file only the user can read.
 fn page(bytes: &[u8]) -> io::Result<PathBuf> {
     let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH);
@@ -96,7 +96,7 @@ fn page(bytes: &[u8]) -> io::Result<PathBuf> {
     Ok(path)
 }
 
-/// Kullanıcının İndirilenler klasörü; bulunamazsa ev klasörü.
+/// Kullanıcının İndirilenler klasörü; bulunamazsa ev klasörü.\
 /// The user's Downloads folder; if it is not found, the home folder.
 fn downloads() -> io::Result<PathBuf> {
     let home = env::home_dir();
@@ -143,7 +143,7 @@ fn known() -> Option<PathBuf> {
     None
 }
 
-/// Klasörün adı dile göre değişir; yerini masaüstü bilir.
+/// Klasörün adı dile göre değişir; yerini masaüstü bilir.\
 /// The name of the folder changes with the language; the desktop knows where it is.
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 fn known() -> Option<PathBuf> {
@@ -154,7 +154,7 @@ fn known() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// Dosyayı, onu açan programa verir.
+/// Dosyayı, onu açan programa verir.\
 /// Gives the file to the program that opens it.
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]

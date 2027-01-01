@@ -4,26 +4,26 @@ use turevia_theme::Color;
 use turevia_theme::size::text_scale;
 
 /// Kullanıcının bilgisayarında seçtikleri. Koyu veya açık seçimini Iced'in `system::theme`
-/// işlevi verir.
+/// işlevi verir.\
 /// What the user has chosen on the computer. Iced's `system::theme` function gives the dark or
 /// light choice.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 pub struct Settings {
-    /// Yazı boyutu; Iced'in `scale_factor` ayarına verilir. macOS bu ayarı bildirmez.
+    /// Yazı boyutu; Iced'in `scale_factor` ayarına verilir. macOS bu ayarı bildirmez.\
     /// The text size; given to Iced's `scale_factor` setting. macOS does not report this setting.
     pub text_scale: f32,
-    /// Hareket azaltılmış mı?
+    /// Hareket azaltılmış mı?\
     /// Is motion reduced?
     pub still: bool,
     /// Sistemde seçilen vurgu rengi; [`Theme::with_accent`](turevia_theme::Theme::with_accent)
-    /// işlevine verilir.
+    /// işlevine verilir.\
     /// The accent color chosen in the system; it is given to
     /// [`Theme::with_accent`](turevia_theme::Theme::with_accent).
     pub accent: Option<Color>,
 }
 
-/// Ayarları okur. Pencere açılınca ve kullanıcı pencereye dönünce çağrılır.
+/// Ayarları okur. Pencere açılınca ve kullanıcı pencereye dönünce çağrılır.\
 /// Reads the settings. It is called when the window opens and when the user returns to it.
 pub fn settings(window: Id) -> Task<Settings> {
     window::run(window, |_| {
@@ -36,7 +36,7 @@ pub fn settings(window: Id) -> Task<Settings> {
     })
 }
 
-/// Windows vurgu rengini mavi, yeşil, kırmızı sırasıyla saklar.
+/// Windows vurgu rengini mavi, yeşil, kırmızı sırasıyla saklar.\
 /// Windows keeps the accent color in the order blue, green, red.
 #[cfg(target_os = "windows")]
 fn accent() -> Option<Color> {
@@ -47,7 +47,7 @@ fn accent() -> Option<Color> {
     Some(Color { red, green, blue })
 }
 
-/// macOS vurgu rengini sırasıyla saklar; seçilmemişse mavidir.
+/// macOS vurgu rengini sırasıyla saklar; seçilmemişse mavidir.\
 /// macOS keeps the accent color as a number; it is blue if none was chosen.
 #[cfg(target_os = "macos")]
 fn accent() -> Option<Color> {
@@ -64,7 +64,7 @@ fn accent() -> Option<Color> {
     }))
 }
 
-/// GNOME vurgu rengini adıyla saklar; eski sürümlerinde ve başka masaüstünde yoktur.
+/// GNOME vurgu rengini adıyla saklar; eski sürümlerinde ve başka masaüstünde yoktur.\
 /// GNOME keeps the accent color by name; its older versions and other desktops have none.
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 fn accent() -> Option<Color> {
@@ -84,7 +84,7 @@ fn accent() -> Option<Color> {
     Some(Color::hex(color))
 }
 
-/// Programın yazdığı tek satır; program yoksa veya ayar bulunmazsa `None` döner.
+/// Programın yazdığı tek satır; program yoksa veya ayar bulunmazsa `None` döner.\
 /// The single line written by the program; `None` if there is no such program or setting.
 #[cfg(not(target_os = "windows"))]
 pub(super) fn told(program: &str, words: &[&str]) -> Option<String> {
@@ -118,7 +118,7 @@ fn found() -> (f32, bool) {
     (scale, known != 0 && moving == 0)
 }
 
-/// Windows'un kullanıcıya özel ayarlarından bir sayı. Hiç değiştirilmemiş ayar bulunmayabilir.
+/// Windows'un kullanıcıya özel ayarlarından bir sayı. Hiç değiştirilmemiş ayar bulunmayabilir.\
 /// A number from the user's own Windows settings. A setting that was never changed may not exist.
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
@@ -154,7 +154,7 @@ fn found() -> (f32, bool) {
     (1.0, workspace.accessibilityDisplayShouldReduceMotion())
 }
 
-/// GNOME'un ayarları. Başka masaüstünde olağan değerler kullanılır.
+/// GNOME'un ayarları. Başka masaüstünde olağan değerler kullanılır.\
 /// The settings of GNOME. On another desktop the usual values are used.
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 fn found() -> (f32, bool) {

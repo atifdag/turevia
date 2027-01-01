@@ -1,4 +1,4 @@
-/// Klavye kısayolu. Komut tuşu Windows ve Linux'ta Ctrl, Apple'da Cmd olur.
+/// Klavye kısayolu. Komut tuşu Windows ve Linux'ta Ctrl, Apple'da Cmd olur.\
 /// A keyboard shortcut. The command key is Ctrl on Windows and Linux and Cmd on Apple.
 ///
 /// ```
@@ -18,7 +18,7 @@ pub struct Shortcut {
 }
 
 impl Shortcut {
-    /// Tek tuş: `F2`, `Delete`, `?`.
+    /// Tek tuş: `F2`, `Delete`, `?`.\
     /// A single key: `F2`, `Delete`, `?`.
     #[must_use]
     pub const fn new(key: &'static str) -> Self {
@@ -30,7 +30,7 @@ impl Shortcut {
         }
     }
 
-    /// Komut tuşuyla birlikte basılan tuş.
+    /// Komut tuşuyla birlikte basılan tuş.\
     /// A key pressed together with the command key.
     #[must_use]
     pub const fn command(key: &'static str) -> Self {
@@ -40,7 +40,7 @@ impl Shortcut {
         }
     }
 
-    /// Shift de basılır.
+    /// Shift de basılır.\
     /// Shift is pressed too.
     #[must_use]
     pub const fn shift(self) -> Self {
@@ -50,21 +50,21 @@ impl Shortcut {
         }
     }
 
-    /// Alt de basılır; Apple'da Option.
+    /// Alt de basılır; Apple'da Option.\
     /// Alt is pressed too; Option on Apple.
     #[must_use]
     pub const fn alt(self) -> Self {
         Self { alt: true, ..self }
     }
 
-    /// Yazı yazılırken de çalışır mı? Tek başına harf, yazı kutusunundur.
+    /// Yazı yazılırken de çalışır mı? Tek başına harf, yazı kutusunundur.\
     /// Does it also work while typing? A letter alone belongs to the text box.
     #[must_use]
     pub fn works_in_text(&self) -> bool {
         self.command || self.alt || self.key.starts_with('F') && self.key.len() > 1
     }
 
-    /// Basılan tuşlar bu kısayol mu?
+    /// Basılan tuşlar bu kısayol mu?\
     /// Are the pressed keys this shortcut?
     #[must_use]
     pub fn is(&self, key: &str, command: bool, shift: bool, alt: bool) -> bool {
@@ -77,7 +77,7 @@ impl Shortcut {
             && (sign || self.shift == shift)
     }
 
-    /// Menüde ve ipucunda görünen yazısı.
+    /// Menüde ve ipucunda görünen yazısı.\
     /// Its text in the menu and in the tooltip.
     #[must_use]
     pub fn label(&self, apple: bool) -> String {
@@ -105,7 +105,7 @@ impl Shortcut {
     }
 }
 
-/// Tek harfli tuşun büyük yazılışı.
+/// Tek harfli tuşun büyük yazılışı.\
 /// The capital form of a key with a single letter.
 trait UppercaseKey {
     fn to_uppercase_key(&self) -> String;

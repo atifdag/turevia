@@ -1,4 +1,4 @@
-//! Ekranın ağacını işletim sistemine veren bağ. Pencerenin iş parçacığında durur.
+//! Ekranın ağacını işletim sistemine veren bağ. Pencerenin iş parçacığında durur.\
 //! The link that gives the tree of the screen to the operating system. It lives on the window's
 //! thread.
 
@@ -22,7 +22,7 @@ thread_local! {
     static LINKS: RefCell<HashMap<usize, Adapter>> = RefCell::default();
 }
 
-/// Sistemin çağırdığı işler; başka bir iş parçacığından gelebilir.
+/// Sistemin çağırdığı işler; başka bir iş parçacığından gelebilir.\
 /// The work the system calls for; it may come from another thread.
 struct Calls(Weak<Shared>);
 
@@ -54,7 +54,7 @@ impl accesskit::DeactivationHandler for Calls {
     }
 }
 
-/// Pencereyi bağlar. Bağlanamayan pencere ekran okuyucusuz çalışır.
+/// Pencereyi bağlar. Bağlanamayan pencere ekran okuyucusuz çalışır.\
 /// Connects the window. A window that cannot be connected works without a screen reader.
 pub(crate) fn open(key: usize, window: &dyn Window, shared: &Arc<Shared>) {
     // Aynı pencere iki kez bağlanamaz.
@@ -111,7 +111,7 @@ fn adapter(_window: &dyn Window, calls: impl Fn() -> Calls) -> Option<Adapter> {
     Some(Adapter::new(calls(), calls(), calls()))
 }
 
-/// Ekranın yeni ağacını verir.
+/// Ekranın yeni ağacını verir.\
 /// Gives the new tree of the screen.
 pub(crate) fn publish(key: usize, screen: TreeUpdate) {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -133,7 +133,7 @@ pub(crate) fn publish(key: usize, screen: TreeUpdate) {
     });
 }
 
-/// Pencerenin öne gelip gittiğini bildirir. Windows bunu kendisi izler.
+/// Pencerenin öne gelip gittiğini bildirir. Windows bunu kendisi izler.\
 /// Reports that the window came to the front or left it. Windows follows this itself.
 #[cfg_attr(target_os = "windows", allow(unused_variables))]
 pub(crate) fn focus(key: usize, focused: bool) {
@@ -153,7 +153,7 @@ pub(crate) fn focus(key: usize, focused: bool) {
     });
 }
 
-/// Bağı bırakır.
+/// Bağı bırakır.\
 /// Drops the link.
 pub(crate) fn close(key: usize) {
     // Program kapanırken bağlar daha önce silinmiş olabilir.

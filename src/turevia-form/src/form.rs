@@ -1,4 +1,4 @@
-//! Formun durumu.
+//! Formun durumu.\
 //! The state of the form.
 
 use std::{fmt, mem};
@@ -11,7 +11,7 @@ use crate::{Field, File, FileState, Kind, Value, Values};
 type Reading = Result<Option<Value>, Error>;
 type FormCheck = fn(&Values) -> Option<Code>;
 
-/// Kutunun içi. Kişisel bilgi olabilir; hata ayıklama çıktısında görünmez.
+/// Kutunun içi. Kişisel bilgi olabilir; hata ayıklama çıktısında görünmez.\
 /// The content of the box. It may be personal; it does not appear in debug output.
 #[derive(Clone)]
 enum Content {
@@ -33,17 +33,17 @@ impl fmt::Debug for Content {
 struct Slot {
     field: Field,
     content: Content,
-    /// Son kaydedilen değer; kaydedilmemiş değişiklik bununla bulunur.
+    /// Son kaydedilen değer; kaydedilmemiş değişiklik bununla bulunur.\
     /// The last value saved; unsaved changes are found with it.
     saved: Reading,
-    /// Alanın hatası görünür mü?
+    /// Alanın hatası görünür mü?\
     /// Is the error of the field visible?
     shown: bool,
-    /// Kullanıcı alanı değiştirene kadar kalan hata: sunucudan dönen veya eski dilde okunamayan.
+    /// Kullanıcı alanı değiştirene kadar kalan hata: sunucudan dönen veya eski dilde okunamayan.\
     /// An error that stays until the user changes the field: one from the server, or one that could
     /// not be read in the old language.
     fixed: Option<Error>,
-    /// Listeye alınmayan son dosyanın nedeni; göndermeyi engellemez.
+    /// Listeye alınmayan son dosyanın nedeni; göndermeyi engellemez.\
     /// Why the last file was not taken into the list; it does not stop submitting.
     refused: Option<Error>,
 }
@@ -71,7 +71,7 @@ impl Slot {
         }
     }
 
-    /// Alanın kendi hatası; birkaç alana bakan kurallar bunun dışındadır.
+    /// Alanın kendi hatası; birkaç alana bakan kurallar bunun dışındadır.\
     /// The field's own error; the rules that look at several fields are not part of it.
     fn problem(&self, locale: &Locale) -> Option<Error> {
         if self.fixed.is_some() {
@@ -99,22 +99,22 @@ impl Slot {
     }
 }
 
-/// Gönderme isteğinin sonucu.
+/// Gönderme isteğinin sonucu.\
 /// The result of asking to submit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Submit {
-    /// Form doğru; değerler kaydedilir ve sonucu [`Form::finish`] ile bildirilir.
+    /// Form doğru; değerler kaydedilir ve sonucu [`Form::finish`] ile bildirilir.\
     /// The form is right; the values are saved and the result is told with [`Form::finish`].
     Ready(Values),
-    /// Hata var; odak bu alana gider.
+    /// Hata var; odak bu alana gider.\
     /// There is an error; the focus goes to this field.
     Wrong(&'static str),
-    /// Önceki gönderim sürüyor.
+    /// Önceki gönderim sürüyor.\
     /// The previous submission is still going on.
     Busy,
 }
 
-/// Alanlar, yazılanlar, görünen hatalar ve gönderme durumu.
+/// Alanlar, yazılanlar, görünen hatalar ve gönderme durumu.\
 /// The fields, what was written, the errors shown and the state of submitting.
 ///
 /// Uzun bir form [`steps`](Self::steps) ile adımlara bölünür. [`next_step`](Self::next_step)
@@ -146,12 +146,12 @@ pub struct Form {
 }
 
 impl Form {
-    /// Alanları boş, tek adımlı form.
+    /// Alanları boş, tek adımlı form.\
     /// A form of one step with empty fields.
     ///
     /// # Panics
     ///
-    /// İki alanın adı aynıysa durur.
+    /// İki alanın adı aynıysa durur.\
     /// Stops if two fields have the same name.
     #[must_use]
     pub fn new(locale: Locale, fields: impl IntoIterator<Item = Field>) -> Self {
@@ -192,12 +192,12 @@ impl Form {
         }
     }
 
-    /// Birkaç alana birden bakan kural ekler; hatası adı verilen alanda görünür.
+    /// Birkaç alana birden bakan kural ekler; hatası adı verilen alanda görünür.\
     /// Adds a rule that looks at several fields; its error appears on the named field.
     ///
     /// # Panics
     ///
-    /// Formda bu adda bir alan yoksa durur.
+    /// Formda bu adda bir alan yoksa durur.\
     /// Stops if the form has no field with this name.
     #[must_use]
     pub fn check(mut self, name: &'static str, rule: fn(&Values) -> Option<Code>) -> Self {
@@ -206,12 +206,12 @@ impl Form {
         self
     }
 
-    /// Formu adımlara böler.
+    /// Formu adımlara böler.\
     /// Divides the form into steps.
     ///
     /// # Panics
     ///
-    /// Bir alan hiçbir adımda değilse veya iki kez geçiyorsa durur.
+    /// Bir alan hiçbir adımda değilse veya iki kez geçiyorsa durur.\
     /// Stops if a field is in no step or appears twice.
     #[must_use]
     pub fn steps<S>(mut self, steps: impl IntoIterator<Item = S>) -> Self
@@ -251,32 +251,32 @@ impl Form {
             .unwrap_or_else(|| panic!("formda `{name}` alanı yok"))
     }
 
-    /// Formun dili.
+    /// Formun dili.\
     /// The language of the form.
     #[must_use]
     pub const fn locale(&self) -> &Locale {
         &self.locale
     }
 
-    /// Alanlar, verildikleri sırayla.
+    /// Alanlar, verildikleri sırayla.\
     /// The fields, in the order given.
     pub fn fields(&self) -> impl Iterator<Item = &Field> {
         self.slots.iter().map(|slot| &slot.field)
     }
 
-    /// Alanın tanımı.
+    /// Alanın tanımı.\
     /// The description of the field.
     ///
     /// # Panics
     ///
-    /// Formda bu adda bir alan yoksa durur; alan adı alan öteki işlevler de böyledir.
+    /// Formda bu adda bir alan yoksa durur; alan adı alan öteki işlevler de böyledir.\
     /// Stops if the form has no field with this name; so do the other functions that take a name.
     #[must_use]
     pub fn field(&self, name: &str) -> &Field {
         &self.slot(name).field
     }
 
-    /// Kutudaki yazı; seçilen alanlarda boştur.
+    /// Kutudaki yazı; seçilen alanlarda boştur.\
     /// The text in the box; empty for fields that are chosen from.
     #[must_use]
     pub fn text(&self, name: &str) -> &str {
@@ -286,7 +286,7 @@ impl Form {
         }
     }
 
-    /// Kutudaki yazı ve imlecin yeri; seçilen alanlarda boştur.
+    /// Kutudaki yazı ve imlecin yeri; seçilen alanlarda boştur.\
     /// The text in the box and the place of the caret; empty for fields that are chosen from.
     #[must_use]
     pub fn input(&self, name: &str) -> Input {
@@ -296,7 +296,7 @@ impl Form {
         }
     }
 
-    /// Alanın değeri. Boşsa veya yazılan kabul edilmiyorsa `None`.
+    /// Alanın değeri. Boşsa veya yazılan kabul edilmiyorsa `None`.\
     /// The value of the field. `None` if it is empty or the text is not accepted.
     #[must_use]
     pub fn value(&self, name: &str) -> Option<Value> {
@@ -307,21 +307,21 @@ impl Form {
         slot.read(&self.locale).ok().flatten()
     }
 
-    /// Onay kutusu işaretli mi?
+    /// Onay kutusu işaretli mi?\
     /// Is the checkbox ticked?
     #[must_use]
     pub fn is_on(&self, name: &str) -> bool {
         matches!(self.slot(name).content, Content::Flag(true))
     }
 
-    /// Tek veya çoklu seçimde bu seçenek seçili mi?
+    /// Tek veya çoklu seçimde bu seçenek seçili mi?\
     /// Is this option chosen in a single or multiple choice?
     #[must_use]
     pub fn is_chosen(&self, name: &str, option: &str) -> bool {
         self.chosen(name).iter().any(|one| one == option)
     }
 
-    /// Seçilen seçenekler; tek seçimde en çok bir tane. Sayı sınırı aşılmış olsa da hepsi döner.
+    /// Seçilen seçenekler; tek seçimde en çok bir tane. Sayı sınırı aşılmış olsa da hepsi döner.\
     /// The chosen options; at most one in a single choice. All are given even if there are too many.
     #[must_use]
     pub fn chosen(&self, name: &str) -> &[String] {
@@ -332,7 +332,7 @@ impl Form {
         }
     }
 
-    /// Seçilen dosyalar.
+    /// Seçilen dosyalar.\
     /// The chosen files.
     #[must_use]
     pub fn files(&self, name: &str) -> &[File] {
@@ -342,7 +342,7 @@ impl Form {
         }
     }
 
-    /// Sürgünün değeri; başka alanda 0.
+    /// Sürgünün değeri; başka alanda 0.\
     /// The value of the slider; 0 for another field.
     #[must_use]
     pub fn position(&self, name: &str) -> i64 {
@@ -352,7 +352,7 @@ impl Form {
         }
     }
 
-    /// Alanda görünecek hata.
+    /// Alanda görünecek hata.\
     /// The error to show on the field.
     #[must_use]
     pub fn error(&self, name: &str) -> Option<Error> {
@@ -373,7 +373,7 @@ impl Form {
         checks.find_map(|(_, check)| check(&values)).map(Error::new)
     }
 
-    /// Okunabilen değerler; kabul edilmeyen alan boş sayılır.
+    /// Okunabilen değerler; kabul edilmeyen alan boş sayılır.\
     /// The values that can be read; a field that is not accepted counts as empty.
     #[must_use]
     pub fn values(&self) -> Values {
@@ -385,7 +385,7 @@ impl Form {
         )
     }
 
-    /// Kaydedilmemiş değişiklik var mı?
+    /// Kaydedilmemiş değişiklik var mı?\
     /// Are there unsaved changes?
     #[must_use]
     pub fn is_changed(&self) -> bool {
@@ -393,18 +393,18 @@ impl Form {
         slots.any(|slot| slot.read(&self.locale) != slot.saved)
     }
 
-    /// Uygulamanın bildiği değeri kutuya koyar. Değişiklik sayılmaz, hata göstermez.
+    /// Uygulamanın bildiği değeri kutuya koyar. Değişiklik sayılmaz, hata göstermez.\
     /// Puts a value the app knows into the box. It does not count as a change and shows no error.
     ///
     /// # Panics
     ///
-    /// Değerin türü alana uymuyorsa durur.
+    /// Değerin türü alana uymuyorsa durur.\
     /// Stops if the type of the value does not fit the field.
     pub fn set(&mut self, name: &str, value: impl Into<Value>) {
         self.put(name, Some(value.into()));
     }
 
-    /// Alanı boşaltır. Değişiklik sayılmaz, hata göstermez.
+    /// Alanı boşaltır. Değişiklik sayılmaz, hata göstermez.\
     /// Empties the field. It does not count as a change and shows no error.
     pub fn clear(&mut self, name: &str) {
         self.put(name, None);
@@ -419,7 +419,7 @@ impl Form {
         slot.saved = slot.read(&locale);
     }
 
-    /// Kullanıcı alana girdi: sayının binlik işaretleri kalkar.
+    /// Kullanıcı alana girdi: sayının binlik işaretleri kalkar.\
     /// The user entered the field: the thousands marks of a number go away.
     pub fn enter(&mut self, name: &str) {
         self.retype(name, |field, locale, text| {
@@ -428,7 +428,7 @@ impl Form {
         });
     }
 
-    /// Kullanıcı alandan çıktı: yazı düzene girer ve alan denetlenir.
+    /// Kullanıcı alandan çıktı: yazı düzene girer ve alan denetlenir.\
     /// The user left the field: the text is tidied and the field is checked.
     pub fn leave(&mut self, name: &str) {
         self.retype(name, |field, locale, text| {
@@ -455,14 +455,14 @@ impl Form {
         }
     }
 
-    /// Kullanıcı yazdı; imleç yazının sonundadır.
+    /// Kullanıcı yazdı; imleç yazının sonundadır.\
     /// The user typed; the caret is at the end of the text.
     pub fn write(&mut self, name: &str, text: impl Into<String>) {
         self.edit(name, Input::at_end(text));
     }
 
     /// Kullanıcı yazdı; kutunun yeni hali ve imleci verilir. Kutuda gösterilecek düzeltilmiş hali
-    /// döner.
+    /// döner.\
     /// The user typed; the new state of the box and its caret are given. The corrected state to show
     /// in the box comes back.
     pub fn edit(&mut self, name: &str, after: Input) -> Input {
@@ -485,7 +485,7 @@ impl Form {
         now
     }
 
-    /// Alandaki gün; okunamıyorsa veya alan tarih değilse `None`.
+    /// Alandaki gün; okunamıyorsa veya alan tarih değilse `None`.\
     /// The day in the field; `None` if it cannot be read or the field is not a date.
     #[must_use]
     pub fn day(&self, name: &str) -> Option<Date> {
@@ -501,7 +501,7 @@ impl Form {
         }
     }
 
-    /// Alandaki saat; okunamıyorsa veya alanda saat yoksa `None`.
+    /// Alandaki saat; okunamıyorsa veya alanda saat yoksa `None`.\
     /// The time in the field; `None` if it cannot be read or the field has no time.
     #[must_use]
     pub fn time(&self, name: &str) -> Option<Time> {
@@ -513,7 +513,7 @@ impl Form {
     }
 
     /// Takvimden seçilen günü kutuya yazar. Yazılmış saat korunur; saat yoksa uydurulmaz, kutuda
-    /// yeri açılır.
+    /// yeri açılır.\
     /// Writes the day chosen from the calendar into the box. A time already written is kept; if
     /// there is none it is not made up, its place is opened in the box.
     pub fn pick_day(&mut self, name: &str, day: Date) {
@@ -529,7 +529,7 @@ impl Form {
     }
 
     /// Listeden seçilen saati kutuya yazar. Tarih ve saat alanında gün yazılmamışsa saat yalnız
-    /// başına yazılmaz.
+    /// başına yazılmaz.\
     /// Writes the time chosen from the list into the box. In a date and time field the time is not
     /// written by itself when there is no day.
     pub fn pick_time(&mut self, name: &str, time: Time) {
@@ -551,7 +551,7 @@ impl Form {
         slot.changed();
     }
 
-    /// Onay kutusunu değiştirir.
+    /// Onay kutusunu değiştirir.\
     /// Changes the checkbox.
     pub fn tick(&mut self, name: &str, on: bool) {
         self.choose_in(name, |content| {
@@ -561,7 +561,7 @@ impl Form {
         });
     }
 
-    /// Tek seçimde bir seçeneği seçer; `None` seçimi kaldırır.
+    /// Tek seçimde bir seçeneği seçer; `None` seçimi kaldırır.\
     /// Chooses an option in a single choice; `None` removes the choice.
     pub fn choose(&mut self, name: &str, option: Option<&str>) {
         self.choose_in(name, |content| {
@@ -571,7 +571,7 @@ impl Form {
         });
     }
 
-    /// Çoklu seçimde bir seçeneği ekler veya çıkarır.
+    /// Çoklu seçimde bir seçeneği ekler veya çıkarır.\
     /// Adds or removes an option in a multiple choice.
     pub fn toggle(&mut self, name: &str, option: &str) {
         self.choose_in(name, |content| {
@@ -586,7 +586,7 @@ impl Form {
         });
     }
 
-    /// Çoklu seçimin hepsini birden değiştirir.
+    /// Çoklu seçimin hepsini birden değiştirir.\
     /// Changes the whole multiple choice at once.
     pub fn choose_all<S: Into<String>>(
         &mut self,
@@ -600,7 +600,7 @@ impl Form {
         });
     }
 
-    /// Sürgüyü verilen değere götürür; uçları aşan değer uçta kalır.
+    /// Sürgüyü verilen değere götürür; uçları aşan değer uçta kalır.\
     /// Moves the slider to the given value; a value past the ends stays at the end.
     pub fn slide(&mut self, name: &str, value: i64) {
         let Kind::Slider(slider) = self.field(name).kind else {
@@ -612,7 +612,7 @@ impl Form {
     }
 
     /// Dosyayı listeye ekler ve sırasını verir. Boyutu veya türü uygun değilse eklemez, nedeni
-    /// alanda görünür. Tek dosya alan alanda eskisinin yerine geçer.
+    /// alanda görünür. Tek dosya alan alanda eskisinin yerine geçer.\
     /// Adds the file to the list and gives its number. If its size or kind does not fit it is not
     /// added and the reason appears on the field. In a field that takes one file it replaces the old
     /// one.
@@ -647,13 +647,13 @@ impl Form {
         Some(id)
     }
 
-    /// Yeni dosyalar seçilirken önceki seçimin kalan hatasını siler.
+    /// Yeni dosyalar seçilirken önceki seçimin kalan hatasını siler.\
     /// Clears the error left from the previous choice when new files are being chosen.
     pub fn clear_refused(&mut self, name: &str) {
         self.slot_mut(name).refused = None;
     }
 
-    /// Dosyayı listeden çıkarır.
+    /// Dosyayı listeden çıkarır.\
     /// Removes the file from the list.
     pub fn remove_file(&mut self, name: &str, id: u64) {
         self.choose_in(name, |content| {
@@ -663,7 +663,7 @@ impl Form {
         });
     }
 
-    /// Dosyanın gönderilme durumunu yazar. Kayıt sürerken de çalışır.
+    /// Dosyanın gönderilme durumunu yazar. Kayıt sürerken de çalışır.\
     /// Writes how far the file has been sent. It works while saving too.
     pub fn set_file(&mut self, name: &str, id: u64, state: FileState) {
         if let Content::Files(all) = &mut self.slot_mut(name).content
@@ -673,33 +673,33 @@ impl Form {
         }
     }
 
-    /// Adımların sayısı; bölünmemiş formda 1.
+    /// Adımların sayısı; bölünmemiş formda 1.\
     /// The number of steps; 1 for a form that is not divided.
     #[must_use]
     pub fn step_count(&self) -> usize {
         self.steps.len().max(1)
     }
 
-    /// Bulunulan adım, 0'dan başlar.
+    /// Bulunulan adım, 0'dan başlar.\
     /// The current step, starting from 0.
     #[must_use]
     pub const fn step(&self) -> usize {
         self.step
     }
 
-    /// Son adımda mı?
+    /// Son adımda mı?\
     /// Is it on the last step?
     #[must_use]
     pub fn is_last_step(&self) -> bool {
         self.step + 1 == self.step_count()
     }
 
-    /// Bulunulan adımın alanlarını denetler ve sonrakine geçer.
+    /// Bulunulan adımın alanlarını denetler ve sonrakine geçer.\
     /// Checks the fields of the current step and goes to the next.
     ///
     /// # Errors
     ///
-    /// Adımda hata varsa ilk hatalı alanın adını verir ve adım değişmez.
+    /// Adımda hata varsa ilk hatalı alanın adını verir ve adım değişmez.\
     /// If the step has an error it gives the name of the first wrong field and the step stays.
     pub fn next_step(&mut self) -> Result<(), &'static str> {
         let names = self.steps.get(self.step).cloned().unwrap_or_default();
@@ -710,7 +710,7 @@ impl Form {
         Ok(())
     }
 
-    /// Önceki adıma döner; yazılanlar durur.
+    /// Önceki adıma döner; yazılanlar durur.\
     /// Goes back to the previous step; what was written stays.
     pub fn back(&mut self) {
         if !self.sending {
@@ -718,7 +718,7 @@ impl Form {
         }
     }
 
-    /// Alanların hatalarını görünür yapar; ilk hatalı alanı verir.
+    /// Alanların hatalarını görünür yapar; ilk hatalı alanı verir.\
     /// Makes the errors of the fields visible; gives the first wrong field.
     fn show(&mut self, names: &[&'static str]) -> Result<(), &'static str> {
         for name in names {
@@ -741,7 +741,7 @@ impl Form {
     }
 
     /// Bütün alanları denetler. Hata yoksa değerleri verir ve [`finish`](Self::finish) çağrılana
-    /// kadar formu kilitler.
+    /// kadar formu kilitler.\
     /// Checks all fields. If there is no error it gives the values and locks the form until
     /// [`finish`](Self::finish) is called.
     pub fn submit(&mut self) -> Submit {
@@ -761,14 +761,14 @@ impl Form {
         Submit::Ready(self.values())
     }
 
-    /// Kayıt sürüyor mu?
+    /// Kayıt sürüyor mu?\
     /// Is it being saved?
     #[must_use]
     pub const fn is_sending(&self) -> bool {
         self.sending
     }
 
-    /// Kaydın bittiğini bildirir. Yazılanlar her durumda korunur.
+    /// Kaydın bittiğini bildirir. Yazılanlar her durumda korunur.\
     /// Tells that saving has finished. What was written is kept either way.
     pub fn finish(&mut self, saved: bool) {
         if mem::take(&mut self.sending) && saved {
@@ -779,7 +779,7 @@ impl Form {
     }
 
     /// Sunucunun kabul etmediği alana hata yazar; kullanıcı alanı değiştirince kalkar. Adımlı form,
-    /// ilk hatalı alanın adımına döner.
+    /// ilk hatalı alanın adımına döner.\
     /// Writes an error on a field the server did not accept; it goes away when the user changes the
     /// field. A form with steps returns to the step of the first wrong field.
     pub fn reject(&mut self, name: &str, code: Code) {
@@ -792,7 +792,7 @@ impl Form {
     }
 
     /// Dili değiştirir. Okunabilen yazı yeni dilin yazımına çevrilir; okunamayan yazının hatası
-    /// kullanıcı alanı değiştirene kadar kalır.
+    /// kullanıcı alanı değiştirene kadar kalır.\
     /// Changes the language. Text that can be read is rewritten for the new language; the error of
     /// text that cannot be read stays until the user changes the field.
     pub fn change_locale(&mut self, locale: Locale) {
@@ -817,7 +817,7 @@ impl Form {
     }
 }
 
-/// Yazının okunması dile bağlı olan hatalar.
+/// Yazının okunması dile bağlı olan hatalar.\
 /// The errors of text whose reading depends on the language.
 fn is_unreadable(error: Error) -> bool {
     matches!(
@@ -826,7 +826,7 @@ fn is_unreadable(error: Error) -> bool {
     )
 }
 
-/// Uygulamanın verdiği değerin kutudaki hali.
+/// Uygulamanın verdiği değerin kutudaki hali.\
 /// How a value given by the app stands in the box.
 fn content(field: &Field, value: Option<Value>, locale: &Locale) -> Content {
     let text = |text: String| Content::Text(Input::at_end(text));

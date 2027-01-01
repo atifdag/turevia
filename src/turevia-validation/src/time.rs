@@ -1,4 +1,4 @@
-//! Saat ile tarih ve saat kuralları.
+//! Saat ile tarih ve saat kuralları.\
 //! The rules for a time and for a date with time.
 
 use turevia_locale::letters::{is_invisible, plain_digits, trim};
@@ -7,7 +7,7 @@ use turevia_locale::{DateTime, Locale, Time};
 use crate::caret::{date_groups, separate};
 use crate::{Code, Error, Input, Limit, Rule};
 
-/// İlk ve son dakikası belli saat.
+/// İlk ve son dakikası belli saat.\
 /// A time with a known first and last minute.
 ///
 /// ```
@@ -26,7 +26,7 @@ pub struct TimeRule {
 }
 
 impl TimeRule {
-    /// Sınırı olmayan saat.
+    /// Sınırı olmayan saat.\
     /// A time without limits.
     #[must_use]
     pub const fn new() -> Self {
@@ -36,12 +36,12 @@ impl TimeRule {
         }
     }
 
-    /// Kabul edilen ilk saat.
+    /// Kabul edilen ilk saat.\
     /// The first time accepted.
     ///
     /// # Panics
     ///
-    /// Son saatten sonraysa durur.
+    /// Son saatten sonraysa durur.\
     /// Stops if it is after the last time.
     #[must_use]
     pub const fn first(self, time: Time) -> Self {
@@ -52,12 +52,12 @@ impl TimeRule {
         .checked()
     }
 
-    /// Kabul edilen son saat.
+    /// Kabul edilen son saat.\
     /// The last time accepted.
     ///
     /// # Panics
     ///
-    /// İlk saatten önceyse durur.
+    /// İlk saatten önceyse durur.\
     /// Stops if it is before the first time.
     #[must_use]
     pub const fn last(self, time: Time) -> Self {
@@ -77,7 +77,7 @@ impl TimeRule {
 }
 
 /// Rakamları sadeleştirir, görünmeyen karakterleri atar. Harfe dokunmaz; `PM` işaretini atmak saati
-/// sessizce değiştirirdi.
+/// sessizce değiştirirdi.\
 /// Simplifies the digits and removes invisible characters. It leaves letters alone; removing the
 /// `PM` sign would silently change the time.
 fn clean(text: &str) -> String {
@@ -128,7 +128,7 @@ impl Rule for TimeRule {
     }
 }
 
-/// İlk ve son anı belli tarih ve saat.
+/// İlk ve son anı belli tarih ve saat.\
 /// A date with time, with a known first and last moment.
 ///
 /// ```
@@ -145,7 +145,7 @@ pub struct DateTimeRule {
 }
 
 impl DateTimeRule {
-    /// Sınırı olmayan tarih ve saat.
+    /// Sınırı olmayan tarih ve saat.\
     /// A date with time, without limits.
     #[must_use]
     pub const fn new() -> Self {
@@ -155,12 +155,12 @@ impl DateTimeRule {
         }
     }
 
-    /// Kabul edilen ilk an.
+    /// Kabul edilen ilk an.\
     /// The first moment accepted.
     ///
     /// # Panics
     ///
-    /// Son andan sonraysa durur.
+    /// Son andan sonraysa durur.\
     /// Stops if it is after the last moment.
     #[must_use]
     pub const fn first(self, moment: DateTime) -> Self {
@@ -171,12 +171,12 @@ impl DateTimeRule {
         .checked()
     }
 
-    /// Kabul edilen son an.
+    /// Kabul edilen son an.\
     /// The last moment accepted.
     ///
     /// # Panics
     ///
-    /// İlk andan önceyse durur.
+    /// İlk andan önceyse durur.\
     /// Stops if it is before the first moment.
     #[must_use]
     pub const fn last(self, moment: DateTime) -> Self {
@@ -194,7 +194,7 @@ impl DateTimeRule {
         self
     }
 
-    /// Kabul edilen ilk ve son gün; takvim yalnız bu günleri seçtirir.
+    /// Kabul edilen ilk ve son gün; takvim yalnız bu günleri seçtirir.\
     /// The first and last day accepted; the calendar lets only these days be chosen.
     #[must_use]
     pub fn days(&self) -> (Option<turevia_locale::Date>, Option<turevia_locale::Date>) {

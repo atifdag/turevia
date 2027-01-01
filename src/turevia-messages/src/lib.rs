@@ -39,75 +39,75 @@ use turevia_locale::{Date, DateTime, Locale, Texts, Time, Value, Weekday, fill};
 use turevia_validation::{Code, Error, Limit};
 
 turevia_locale::texts! {
-    /// Bir dilin hata cümleleri. Uygulama istediği cümleyi değiştirebilir.
+    /// Bir dilin hata cümleleri. Uygulama istediği cümleyi değiştirebilir.\
     /// The error messages of a language. The app can change any message it wants.
     ///
-    /// Cümledeki `{ $limit }` aşılan sınırla, `{ $example }` doğru yazılmış bir örnekle doldurulur; ikisi
-    /// de dilin yazımıyla görünür.
+    /// Cümledeki `{ $limit }` aşılan sınırla, `{ $example }` doğru yazılmış bir örnekle
+    /// doldurulur; ikisi de dilin yazımıyla görünür.\
     /// In a message `{ $limit }` is filled with the limit that was crossed and `{ $example }` with
     /// a correctly written example; both are written the way the language does.
     pub struct Messages {
-        /// Zorunlu alan boş.
+        /// Zorunlu alan boş.\
         /// A required field is empty.
         required,
-        /// Metin kısa; `{ $limit }` en az karakter sayısıdır.
+        /// Metin kısa; `{ $limit }` en az karakter sayısıdır.\
         /// The text is short; `{ $limit }` is the smallest number of characters.
         too_short,
-        /// Metin uzun; `{ $limit }` en çok karakter sayısıdır.
+        /// Metin uzun; `{ $limit }` en çok karakter sayısıdır.\
         /// The text is long; `{ $limit }` is the largest number of characters.
         too_long,
-        /// E-posta adresi yanlış; `{ $example }` örnek adrestir.
+        /// E-posta adresi yanlış; `{ $example }` örnek adrestir.\
         /// The email address is wrong; `{ $example }` is an example address.
         invalid_email,
-        /// Telefon numarası yanlış; `{ $example }` örnek numaradır.
+        /// Telefon numarası yanlış; `{ $example }` örnek numaradır.\
         /// The phone number is wrong; `{ $example }` is an example number.
         invalid_phone,
-        /// T.C. kimlik numarası yanlış.
+        /// T.C. kimlik numarası yanlış.\
         /// The Turkish identity number is wrong.
         invalid_identity_number,
-        /// Sayı okunamadı; `{ $example }` dilin yazımıyla örnek bir sayıdır.
+        /// Sayı okunamadı; `{ $example }` dilin yazımıyla örnek bir sayıdır.\
         /// The number could not be read; `{ $example }` is an example number written the way the
         /// language does.
         invalid_number,
-        /// Sayı küçük; `{ $limit }` en küçük değerdir.
+        /// Sayı küçük; `{ $limit }` en küçük değerdir.\
         /// The number is small; `{ $limit }` is the smallest value.
         too_small,
-        /// Sayı büyük; `{ $limit }` en büyük değerdir.
+        /// Sayı büyük; `{ $limit }` en büyük değerdir.\
         /// The number is large; `{ $limit }` is the largest value.
         too_large,
-        /// Tarih okunamadı; `{ $example }` dilin yazımıyla örnek bir gündür.
+        /// Tarih okunamadı; `{ $example }` dilin yazımıyla örnek bir gündür.\
         /// The date could not be read; `{ $example }` is an example day written the way the
         /// language does.
         invalid_date,
-        /// Saat okunamadı; `{ $example }` dilin yazımıyla örnek bir saattir.
+        /// Saat okunamadı; `{ $example }` dilin yazımıyla örnek bir saattir.\
         /// The time could not be read; `{ $example }` is an example time as the language writes it.
         invalid_time,
-        /// Tarih ve saat okunamadı; `{ $example }` dilin yazımıyla bir örnektir.
+        /// Tarih ve saat okunamadı; `{ $example }` dilin yazımıyla bir örnektir.\
         /// The date and time could not be read; `{ $example }` is an example as the language writes
         /// it.
         invalid_date_time,
-        /// Tarih veya saat erken; `{ $limit }` ilk sınırdır.
+        /// Tarih veya saat erken; `{ $limit }` ilk sınırdır.\
         /// The date or time is early; `{ $limit }` is the first limit.
         too_early,
-        /// Tarih veya saat geç; `{ $limit }` son sınırdır.
+        /// Tarih veya saat geç; `{ $limit }` son sınırdır.\
         /// The date or time is late; `{ $limit }` is the last limit.
         too_late,
-        /// Renk okunamadı; `{ $example }` örnek bir renktir.
+        /// Renk okunamadı; `{ $example }` örnek bir renktir.\
         /// The color could not be read; `{ $example }` is an example color.
         invalid_color,
-        /// Az seçim yapıldı; `{ $limit }` en az sayıdır.
+        /// Az seçim yapıldı; `{ $limit }` en az sayıdır.\
         /// Too few were chosen; `{ $limit }` is the smallest number.
         too_few,
-        /// Çok seçim yapıldı; `{ $limit }` en çok sayıdır.
+        /// Çok seçim yapıldı; `{ $limit }` en çok sayıdır.\
         /// Too many were chosen; `{ $limit }` is the largest number.
         too_many,
-        /// Dosya büyük; `{ $limit }` en büyük boyuttur.
+        /// Dosya büyük; `{ $limit }` en büyük boyuttur.\
         /// The file is large; `{ $limit }` is the largest size.
         file_too_large,
-        /// Dosyanın türü kabul edilmiyor.
+        /// Dosyanın türü kabul edilmiyor.\
         /// The kind of the file is not accepted.
         wrong_file_type,
-        /// Örnek e-posta adresi.
+        /// Örnek e-posta adresi.\
         /// Example email address.
         email_example,
     }
@@ -117,7 +117,7 @@ turevia_locale::texts! {
 }
 
 turevia_locale::texts! {
-    /// Düğmelerde, menülerde ve ayarlarda geçen ortak sözler.
+    /// Düğmelerde, menülerde ve ayarlarda geçen ortak sözler.\
     /// Common words used in buttons, menus and settings.
     ///
     /// ```
@@ -128,790 +128,790 @@ turevia_locale::texts! {
     /// assert_eq!(Words::of(&Locale::ENGLISH).save, "Save");
     /// ```
     pub struct Words {
-        /// Kaydet.
+        /// Kaydet.\
         /// Save.
         save,
-        /// Vazgeç.
+        /// Vazgeç.\
         /// Cancel.
         cancel,
-        /// Sil.
+        /// Sil.\
         /// Delete.
         delete,
-        /// Düzenle.
+        /// Düzenle.\
         /// Edit.
         edit,
-        /// Ekle.
+        /// Ekle.\
         /// Add.
         add,
-        /// Kaldır.
+        /// Kaldır.\
         /// Remove.
         remove,
-        /// Uygula.
+        /// Uygula.\
         /// Apply.
         apply,
-        /// Geri al.
+        /// Geri al.\
         /// Undo.
         undo,
-        /// Tamam.
+        /// Tamam.\
         /// OK.
         ok,
-        /// Evet.
+        /// Evet.\
         /// Yes.
         yes,
-        /// Hayır.
+        /// Hayır.\
         /// No.
         no,
-        /// Aç.
+        /// Aç.\
         /// Open.
         open,
-        /// Kapat.
+        /// Kapat.\
         /// Close.
         close,
-        /// Geri.
+        /// Geri.\
         /// Back.
         back,
-        /// İleri.
+        /// İleri.\
         /// Next.
         next,
-        /// Önceki.
+        /// Önceki.\
         /// Previous.
         previous,
-        /// Bitir.
+        /// Bitir.\
         /// Finish.
         finish,
-        /// Yeniden dene.
+        /// Yeniden dene.\
         /// Retry.
         retry,
-        /// Yenile.
+        /// Yenile.\
         /// Refresh.
         refresh,
-        /// Yükleniyor.
+        /// Yükleniyor.\
         /// Loading.
         loading,
-        /// Ara.
+        /// Ara.\
         /// Search.
         search,
-        /// Filtrele.
+        /// Filtrele.\
         /// Filter.
         filter,
-        /// Sırala.
+        /// Sırala.\
         /// Sort.
         sort,
-        /// Küçükten büyüğe sıralı.
+        /// Küçükten büyüğe sıralı.\
         /// Sorted from small to large.
         ascending,
-        /// Büyükten küçüğe sıralı.
+        /// Büyükten küçüğe sıralı.\
         /// Sorted from large to small.
         descending,
-        /// Temizle.
+        /// Temizle.\
         /// Clear.
         clear,
-        /// Tümünü seç.
+        /// Tümünü seç.\
         /// Select all.
         select_all,
-        /// Kopyala.
+        /// Kopyala.\
         /// Copy.
         copy,
-        /// İndir.
+        /// İndir.\
         /// Download.
         download,
-        /// Yükle.
+        /// Yükle.\
         /// Upload.
         upload,
-        /// Yazdır.
+        /// Yazdır.\
         /// Print.
         print,
-        /// Daha fazla.
+        /// Daha fazla.\
         /// More.
         more,
-        /// Ayrıntılar.
+        /// Ayrıntılar.\
         /// Details.
         details,
-        /// Yardım.
+        /// Yardım.\
         /// Help.
         help,
-        /// Ayarlar.
+        /// Ayarlar.\
         /// Settings.
         settings,
-        /// Giriş yap.
+        /// Giriş yap.\
         /// Sign in.
         sign_in,
-        /// Çıkış yap.
+        /// Çıkış yap.\
         /// Sign out.
         sign_out,
-        /// Bugün.
+        /// Bugün.\
         /// Today.
         today,
-        /// Dil.
+        /// Dil.\
         /// Language.
         language,
-        /// Tema.
+        /// Tema.\
         /// Theme.
         theme,
-        /// Bahar.
+        /// Bahar.\
         /// Spring.
         spring,
-        /// Sade tema.
+        /// Sade tema.\
         /// The plain theme.
         plain,
-        /// Yaz.
+        /// Yaz.\
         /// Summer.
         summer,
-        /// Güz.
+        /// Güz.\
         /// Autumn.
         autumn,
-        /// Kış.
+        /// Kış.\
         /// Winter.
         winter,
-        /// Görünüm.
+        /// Görünüm.\
         /// Look.
         look,
-        /// Sistem.
+        /// Sistem.\
         /// System.
         system,
-        /// Açık.
+        /// Açık.\
         /// Light.
         light,
-        /// Koyu.
+        /// Koyu.\
         /// Dark.
         dark,
-        /// Parolayı göster.
+        /// Parolayı göster.\
         /// Show password.
         show_password,
-        /// Parolayı gizle.
+        /// Parolayı gizle.\
         /// Hide password.
         hide_password,
-        /// Seçin.
+        /// Seçin.\
         /// Choose.
         choose,
-        /// Tarih seç.
+        /// Tarih seç.\
         /// Choose a date.
         choose_date,
-        /// Saat seç.
+        /// Saat seç.\
         /// Choose a time.
         choose_time,
-        /// Renk seç.
+        /// Renk seç.\
         /// Choose a color.
         choose_color,
-        /// Renk tonu.
+        /// Renk tonu.\
         /// Hue.
         color_tone,
-        /// Açıklık ve canlılık.
+        /// Açıklık ve canlılık.\
         /// Lightness and vividness.
         color_shade,
-        /// Hazır renkler.
+        /// Hazır renkler.\
         /// Ready colors.
         ready_colors,
-        /// Dosya seç.
+        /// Dosya seç.\
         /// Choose files.
         choose_files,
-        /// Dosyaları buraya bırakabilirsiniz.
+        /// Dosyaları buraya bırakabilirsiniz.\
         /// You can drop files here.
         drop_files,
-        /// Sonuç yok.
+        /// Sonuç yok.\
         /// No results.
         no_results,
-        /// Aramanın bulduğu satır sayısı; `{ $count }` sayıdır.
+        /// Aramanın bulduğu satır sayısı; `{ $count }` sayıdır.\
         /// The number of rows a search found; `{ $count }` is the number.
         results,
-        /// Seçenekler.
+        /// Seçenekler.\
         /// Options.
         options,
-        /// Seçilenler.
+        /// Seçilenler.\
         /// Chosen.
         chosen,
-        /// Önceki ay.
+        /// Önceki ay.\
         /// Previous month.
         previous_month,
-        /// Sonraki ay.
+        /// Sonraki ay.\
         /// Next month.
         next_month,
-        /// Zorunlu olmayan alanın işareti.
+        /// Zorunlu olmayan alanın işareti.\
         /// The mark of a field that is not required.
         optional,
-        /// Şimdiki saat.
+        /// Şimdiki saat.\
         /// The present time.
         now,
-        /// Yukarı taşıma.
+        /// Yukarı taşıma.\
         /// Moving up.
         move_up,
-        /// Aşağı taşıma.
+        /// Aşağı taşıma.\
         /// Moving down.
         move_down,
-        /// Bekliyor.
+        /// Bekliyor.\
         /// Waiting.
         waiting,
-        /// Yüklendi.
+        /// Yüklendi.\
         /// Uploaded.
         uploaded,
-        /// Yüklenemedi.
+        /// Yüklenemedi.\
         /// Could not be uploaded.
         failed,
-        /// Boş.
+        /// Boş.\
         /// Empty.
         empty,
-        /// Adım { $step } / { $count }.
+        /// Adım { $step } / { $count }.\
         /// Step { $step } of { $count }.
         step,
-        /// Tamamlandı.
+        /// Tamamlandı.\
         /// Completed.
         done,
-        /// Bilgi türü.
+        /// Bilgi türü.\
         /// The kind for information.
         info,
-        /// Başarı türü.
+        /// Başarı türü.\
         /// The kind for success.
         success,
-        /// Uyarı türü.
+        /// Uyarı türü.\
         /// The kind for a warning.
         warning,
-        /// Hata türü.
+        /// Hata türü.\
         /// The kind for an error.
         error,
-        /// Bildirimlerin alanı.
+        /// Bildirimlerin alanı.\
         /// The area of the notices.
         notices,
-        /// `{ $value }` yüzdesi.
+        /// `{ $value }` yüzdesi.\
         /// The percentage `{ $value }`.
         percent,
-        /// Tablonun sütun ayarları.
+        /// Tablonun sütun ayarları.\
         /// The column settings of a table.
         columns,
-        /// Gizlenemeyen sütun; `{ $name }` adıdır.
+        /// Gizlenemeyen sütun; `{ $name }` adıdır.\
         /// The column that cannot be hidden; `{ $name }` is its name.
         always_shown,
-        /// Sütun genişliği tutamacı; `{ $name }` sütunun adıdır.
+        /// Sütun genişliği tutamacı; `{ $name }` sütunun adıdır.\
         /// The handle for the width of a column; `{ $name }` is the name of the column.
         column_width,
-        /// Filtre ekleme.
+        /// Filtre ekleme.\
         /// Adding a filter.
         add_filter,
-        /// Sayı filtresinin alt sınırı.
+        /// Sayı filtresinin alt sınırı.\
         /// The lower limit of a number filter.
         at_least,
-        /// Sayı filtresinin üst sınırı.
+        /// Sayı filtresinin üst sınırı.\
         /// The upper limit of a number filter.
         at_most,
-        /// Tarih filtresinin ilk günü.
+        /// Tarih filtresinin ilk günü.\
         /// The first day of a date filter.
         first_day,
-        /// Tarih filtresinin son günü.
+        /// Tarih filtresinin son günü.\
         /// The last day of a date filter.
         last_day,
-        /// Seçilen satır sayısı; `{ $count }` sayıdır.
+        /// Seçilen satır sayısı; `{ $count }` sayıdır.\
         /// The number of chosen rows; `{ $count }` is the number.
         picked,
-        /// Açık sayfanın bütün satırlarını seçme.
+        /// Açık sayfanın bütün satırlarını seçme.\
         /// Choosing all rows of the open page.
         pick_page,
-        /// Bir satırı seçme; `{ $name }` satırın adıdır.
+        /// Bir satırı seçme; `{ $name }` satırın adıdır.\
         /// Choosing a row; `{ $name }` is the name of the row.
         pick_row,
-        /// Bir satırı taşıma tutamacı; `{ $name }` satırın adıdır.
+        /// Bir satırı taşıma tutamacı; `{ $name }` satırın adıdır.\
         /// The handle for moving a row; `{ $name }` is the name of the row.
         move_row,
-        /// Tabloda kayıt yok.
+        /// Tabloda kayıt yok.\
         /// There is no record in the table.
         no_records,
-        /// Sayfadaki satır sayısı.
+        /// Sayfadaki satır sayısı.\
         /// The number of rows on a page.
         rows_per_page,
-        /// İlk sayfa.
+        /// İlk sayfa.\
         /// The first page.
         first_page,
-        /// Önceki sayfa.
+        /// Önceki sayfa.\
         /// The previous page.
         previous_page,
-        /// Sonraki sayfa.
+        /// Sonraki sayfa.\
         /// The next page.
         next_page,
-        /// Son sayfa.
+        /// Son sayfa.\
         /// The last page.
         last_page,
-        /// Grafiğin değerlerini tablo olarak gösteren düğme.
+        /// Grafiğin değerlerini tablo olarak gösteren düğme.\
         /// The button that shows the values of a chart as a table.
         show_table,
-        /// Tablodan grafiğe dönen düğme.
+        /// Tablodan grafiğe dönen düğme.\
         /// The button that goes back from the table to the chart.
         show_chart,
-        /// Değerin arttığı.
+        /// Değerin arttığı.\
         /// That the value went up.
         increase,
-        /// Değerin azaldığı.
+        /// Değerin azaldığı.\
         /// That the value went down.
         decrease,
-        /// Bulunulan yerin yolu.
+        /// Bulunulan yerin yolu.\
         /// The path of the current place.
         path,
-        /// Yolun sığmayan adımlarını açan düğme.
+        /// Yolun sığmayan adımlarını açan düğme.\
         /// The button that opens the steps of the path that do not fit.
         middle_steps,
-        /// Panoya gizli bir kutuyu ekleyen düğme.
+        /// Panoya gizli bir kutuyu ekleyen düğme.\
         /// The button that adds a hidden box to the board.
         add_box,
-        /// Bir öğenin menüsünü açan düğme.
+        /// Bir öğenin menüsünü açan düğme.\
         /// The button that opens the menu of an item.
         options_of,
-        /// Bir sütun başa taşır.
+        /// Bir sütun başa taşır.\
         /// Moves one column to the start.
         move_back,
-        /// Bir sütun sona taşır.
+        /// Bir sütun sona taşır.\
         /// Moves one column to the end.
         move_forward,
-        /// Bir sütun genişletir.
+        /// Bir sütun genişletir.\
         /// Makes it one column wider.
         wider,
-        /// Bir sütun daraltır.
+        /// Bir sütun daraltır.\
         /// Makes it one column narrower.
         narrower,
-        /// Bir satır uzatır.
+        /// Bir satır uzatır.\
         /// Makes it one row taller.
         taller,
-        /// Bir satır kısaltır.
+        /// Bir satır kısaltır.\
         /// Makes it one row shorter.
         shorter,
-        /// Öğeyi gizler.
+        /// Öğeyi gizler.\
         /// Hides the item.
         hide,
-        /// Satırı silen düğme.
+        /// Satırı silen düğme.\
         /// The button that removes the row.
         remove_row,
-        /// Silinecek satırı geri getiren düğme.
+        /// Silinecek satırı geri getiren düğme.\
         /// The button that brings back a row to be removed.
         keep_row,
-        /// Kaydedilmemiş her şeyi bırakan düğme.
+        /// Kaydedilmemiş her şeyi bırakan düğme.\
         /// The button that drops everything that is not saved.
         drop_changes,
-        /// Hücrenin kaydedilmiş değeri.
+        /// Hücrenin kaydedilmiş değeri.\
         /// The saved value of the cell.
         old_value,
-        /// Kaydedilmemiş satırların sayısı.
+        /// Kaydedilmemiş satırların sayısı.\
         /// The number of unsaved rows.
         changed_rows,
-        /// Yapıştırılamayan hücrelerin sayısı.
+        /// Yapıştırılamayan hücrelerin sayısı.\
         /// The number of cells that could not be pasted.
         not_pasted,
-        /// Sondaki boş satırın adı.
+        /// Sondaki boş satırın adı.\
         /// The name of the empty row at the end.
         new_record,
-        /// Kayıtları dosyaya aktaran menünün düğmesi.
+        /// Kayıtları dosyaya aktaran menünün düğmesi.\
         /// The button of the menu that exports the records to a file.
         export,
-        /// Dosyanın kaydedildiği.
+        /// Dosyanın kaydedildiği.\
         /// That the file has been saved.
         file_saved,
-        /// Dosyanın kaydedilemediği ve ne yapılacağı.
+        /// Dosyanın kaydedilemediği ve ne yapılacağı.\
         /// That the file could not be saved, and what to do.
         file_not_saved,
-        /// Dal açık.
+        /// Dal açık.\
         /// The branch is open.
         expanded,
-        /// Dal kapalı.
+        /// Dal kapalı.\
         /// The branch is closed.
         collapsed,
-        /// Seçili satır veya açık sayfa; ekran okuyucu için.
+        /// Seçili satır veya açık sayfa; ekran okuyucu için.\
         /// A chosen row or the open page; for the screen reader.
         selected,
-        /// Gezinme menüsü.
+        /// Gezinme menüsü.\
         /// The navigation menu.
         menu,
-        /// Menüdeki arama.
+        /// Menüdeki arama.\
         /// The search in the menu.
         search_menu,
-        /// Komut araması.
+        /// Komut araması.\
         /// The command search.
         search_commands,
-        /// Klavyeyle menüyü atlayan bağlantı.
+        /// Klavyeyle menüyü atlayan bağlantı.\
         /// The link that skips the menu with the keyboard.
         skip_to_page,
-        /// Panelin sürüklenen kenarı.
+        /// Panelin sürüklenen kenarı.\
         /// The dragged edge of a panel.
         panel_size,
-        /// Pencereyi görev çubuğuna indirme.
+        /// Pencereyi görev çubuğuna indirme.\
         /// Sending the window to the taskbar.
         minimize,
-        /// Pencereyi ekranı kaplayacak kadar büyütme.
+        /// Pencereyi ekranı kaplayacak kadar büyütme.\
         /// Growing the window to cover the screen.
         maximize,
-        /// Ekranı kaplayan pencereyi eski boyuna döndürme.
+        /// Ekranı kaplayan pencereyi eski boyuna döndürme.\
         /// Taking a window that covers the screen back to its old size.
         restore,
-        /// Ayarların genel bölümü.
+        /// Ayarların genel bölümü.\
         /// The general part of the settings.
         general,
-        /// Uygulamanın hakkında bölümü.
+        /// Uygulamanın hakkında bölümü.\
         /// The about part of the app.
         about,
-        /// Uygulamanın sürümü.
+        /// Uygulamanın sürümü.\
         /// The version of the app.
         version,
-        /// Kullanılanların lisansları.
+        /// Kullanılanların lisansları.\
         /// The licenses of what is used.
         licenses,
-        /// E-posta alanı.
+        /// E-posta alanı.\
         /// The email field.
         email,
-        /// Parola alanı.
+        /// Parola alanı.\
         /// The password field.
         password,
-        /// Ad ve soyad alanı.
+        /// Ad ve soyad alanı.\
         /// The full name field.
         full_name,
-        /// Parolada istenen en az uzunluk.
+        /// Parolada istenen en az uzunluk.\
         /// The least length asked for in a password.
         password_length,
-        /// Giriş başlığının altındaki cümle.
+        /// Giriş başlığının altındaki cümle.\
         /// The sentence below the sign in heading.
         sign_in_detail,
-        /// Oturumu açık tutan kutu.
+        /// Oturumu açık tutan kutu.\
         /// The box that keeps the session open.
         stay_signed_in,
-        /// Parola yenileme bağlantısı.
+        /// Parola yenileme bağlantısı.\
         /// The password reset link.
         forgot_password,
-        /// İki yolun arasındaki söz.
+        /// İki yolun arasındaki söz.\
         /// The word between two ways.
         or,
-        /// Kayıt bağlantısının sorusu.
+        /// Kayıt bağlantısının sorusu.\
         /// The question of the sign up link.
         no_account,
-        /// Giriş bağlantısının sorusu.
+        /// Giriş bağlantısının sorusu.\
         /// The question of the sign in link.
         have_account,
-        /// Kayıt.
+        /// Kayıt.\
         /// Signing up.
         sign_up,
-        /// Koşulları kabul kutusu.
+        /// Koşulları kabul kutusu.\
         /// The box that accepts the terms.
         accept_terms,
-        /// Kullanım koşulları bağlantısı.
+        /// Kullanım koşulları bağlantısı.\
         /// The terms of use link.
         terms,
-        /// Aydınlatma metni bağlantısı.
+        /// Aydınlatma metni bağlantısı.\
         /// The privacy notice link.
         privacy,
-        /// Parola yenileme.
+        /// Parola yenileme.\
         /// Resetting the password.
         reset_password,
-        /// Parola yenileme başlığının altındaki cümle.
+        /// Parola yenileme başlığının altındaki cümle.\
         /// The sentence below the password reset heading.
         reset_detail,
-        /// Bağlantı gönderen düğme.
+        /// Bağlantı gönderen düğme.\
         /// The button that sends the link.
         send_link,
-        /// Bağlantı istendikten sonra görünen cümle.
+        /// Bağlantı istendikten sonra görünen cümle.\
         /// The sentence seen after the link was asked for.
         reset_sent,
-        /// Parola yenilemede giriş bağlantısının sorusu.
+        /// Parola yenilemede giriş bağlantısının sorusu.\
         /// The question of the sign in link while resetting the password.
         remembered_password,
-        /// Dün.
+        /// Dün.\
         /// Yesterday.
         yesterday,
-        /// Saati olmayan olay.
+        /// Saati olmayan olay.\
         /// An event without a time.
         all_day,
-        /// Günün olayı yok.
+        /// Günün olayı yok.\
         /// The day has no events.
         no_events,
-        /// Günün olay sayısı.
+        /// Günün olay sayısı.\
         /// How many events the day has.
         event_count,
-        /// Güne sığmayan olay sayısı.
+        /// Güne sığmayan olay sayısı.\
         /// How many events did not fit in the day.
         more_events,
-        /// Kartı sütuna taşıma.
+        /// Kartı sütuna taşıma.\
         /// Moving a card to a column.
         move_to,
-        /// Kayan kartın sırası.
+        /// Kayan kartın sırası.\
         /// The place of a sliding card.
         slide,
-        /// Hepsi.
+        /// Hepsi.\
         /// All of them.
         all,
-        /// Okunmamış.
+        /// Okunmamış.\
         /// Unread.
         unread,
-        /// Açık sohbet yok.
+        /// Açık sohbet yok.\
         /// No chat is open.
         choose_chat,
-        /// Sohbetin iletileri.
+        /// Sohbetin iletileri.\
         /// The messages of a chat.
         messages,
-        /// İleti yazma kutusu.
+        /// İleti yazma kutusu.\
         /// The box for writing a message.
         write_message,
-        /// Gönderme.
+        /// Gönderme.\
         /// Sending.
         send,
-        /// İleti yolda.
+        /// İleti yolda.\
         /// The message is on its way.
         sending,
-        /// İleti gitti.
+        /// İleti gitti.\
         /// The message has gone.
         sent,
-        /// İleti okundu.
+        /// İleti okundu.\
         /// The message was read.
         read,
-        /// İleti gitmedi.
+        /// İleti gitmedi.\
         /// The message did not go.
         not_sent,
-        /// Listede e-posta yok.
+        /// Listede e-posta yok.\
         /// There are no emails in the list.
         no_messages,
-        /// Açık e-posta yok.
+        /// Açık e-posta yok.\
         /// No email is open.
         choose_mail,
-        /// E-posta klasörleri.
+        /// E-posta klasörleri.\
         /// The mail folders.
         folders,
-        /// Gelen e-postalar.
+        /// Gelen e-postalar.\
         /// Received emails.
         inbox,
-        /// Gönderilen e-postalar.
+        /// Gönderilen e-postalar.\
         /// Sent emails.
         sent_mail,
-        /// Silinen e-postalar.
+        /// Silinen e-postalar.\
         /// Deleted emails.
         trash,
-        /// Yıldızlı e-postalar.
+        /// Yıldızlı e-postalar.\
         /// Starred emails.
         starred,
-        /// Yıldızlama.
+        /// Yıldızlama.\
         /// Starring.
         star,
-        /// Yanıtlama.
+        /// Yanıtlama.\
         /// Replying.
         reply,
-        /// İletme.
+        /// İletme.\
         /// Forwarding.
         forward,
-        /// Yeni e-posta.
+        /// Yeni e-posta.\
         /// A new email.
         write_mail,
-        /// Tek not.
+        /// Tek not.\
         /// A single note.
         note,
-        /// Notlar.
+        /// Notlar.\
         /// Notes.
         notes,
-        /// Not ekleme.
+        /// Not ekleme.\
         /// Adding a note.
         add_note,
-        /// Not yok.
+        /// Not yok.\
         /// There are no notes.
         no_notes,
-        /// Sabitlenen notlar.
+        /// Sabitlenen notlar.\
         /// Pinned notes.
         pinned,
-        /// Sabitlenmeyen notlar.
+        /// Sabitlenmeyen notlar.\
         /// Notes that are not pinned.
         other_notes,
-        /// Üstte sabitleme.
+        /// Üstte sabitleme.\
         /// Pinning to the top.
         pin,
-        /// Arşiv.
+        /// Arşiv.\
         /// The archive.
         archive,
-        /// Arşive kaldırma.
+        /// Arşive kaldırma.\
         /// Putting into the archive.
         to_archive,
-        /// Arşivden çıkarma.
+        /// Arşivden çıkarma.\
         /// Taking out of the archive.
         bring_back,
-        /// Etiketler.
+        /// Etiketler.\
         /// Labels.
         labels,
-        /// Etikete göre süzülmeyen.
+        /// Etikete göre süzülmeyen.\
         /// Not filtered by label.
         all_labels,
-        /// Başlık.
+        /// Başlık.\
         /// The title.
         title,
-        /// Yapılacaklar.
+        /// Yapılacaklar.\
         /// Things to do.
         todos,
-        /// Yapılacakların nasıl yazıldığı.
+        /// Yapılacakların nasıl yazıldığı.\
         /// How things to do are written.
         one_per_line,
-        /// Silme penceresinin başlığı.
+        /// Silme penceresinin başlığı.\
         /// The title of the window that asks before deleting.
         delete_question,
-        /// Silinenin geri gelmeyeceği.
+        /// Silinenin geri gelmeyeceği.\
         /// That what is deleted does not come back.
         delete_forever,
-        /// Kendiliğinden geçen kartları durduran düğme.
+        /// Kendiliğinden geçen kartları durduran düğme.\
         /// The button that stops the cards that move by themselves.
         stop_cards,
-        /// Durmuş kartları yeniden geçiren düğme.
+        /// Durmuş kartları yeniden geçiren düğme.\
         /// The button that moves the stopped cards again.
         play_cards,
-        /// Tanıtımın arkasındaki videoyu açıp kapatan düğme.
+        /// Tanıtımın arkasındaki videoyu açıp kapatan düğme.\
         /// The switch of the video behind the introduction.
         background_video,
-        /// Düşük öncelik.
+        /// Düşük öncelik.\
         /// Low priority.
         priority_low,
-        /// Orta öncelik.
+        /// Orta öncelik.\
         /// Normal priority.
         priority_normal,
-        /// Yüksek öncelik.
+        /// Yüksek öncelik.\
         /// High priority.
         priority_high,
-        /// En yüksek öncelik.
+        /// En yüksek öncelik.\
         /// The highest priority.
         priority_urgent,
-        /// Kartta yapılanların sayısı; `$done` biten, `$all` hepsidir.
+        /// Kartta yapılanların sayısı; `$done` biten, `$all` hepsidir.\
         /// The number of finished steps on a card; `$done` is the finished ones, `$all` all of them.
         steps_done,
-        /// Karttaki yorumların sayısı.
+        /// Karttaki yorumların sayısı.\
         /// The number of comments on a card.
         comment_count,
-        /// Listenin devamını getiren düğme.
+        /// Listenin devamını getiren düğme.\
         /// The button that brings the rest of a list.
         show_more,
-        /// Değişen değerin eskisi; ekran okuyucuda okunur.
+        /// Değişen değerin eskisi; ekran okuyucuda okunur.\
         /// The old one of a changed value; read by the screen reader.
         changed_from,
-        /// Değişen değerin yenisi; ekran okuyucuda okunur.
+        /// Değişen değerin yenisi; ekran okuyucuda okunur.\
         /// The new one of a changed value; read by the screen reader.
         changed_to,
-        /// Akış noktasının türü.
+        /// Akış noktasının türü.\
         /// A kind of flow step.
         step_approve,
-        /// Akış noktasının türü.
+        /// Akış noktasının türü.\
         /// A kind of flow step.
         step_sign,
-        /// Akış noktasının türü.
+        /// Akış noktasının türü.\
         /// A kind of flow step.
         step_review,
-        /// Akış noktasının türü.
+        /// Akış noktasının türü.\
         /// A kind of flow step.
         step_inform,
-        /// Akışın başı.
+        /// Akışın başı.\
         /// The start of a flow.
         flow_start,
-        /// Akışın sonu.
+        /// Akışın sonu.\
         /// The end of a flow.
         flow_end,
-        /// İki noktanın arasındaki düğme.
+        /// İki noktanın arasındaki düğme.\
         /// The button between two steps.
         flow_add,
-        /// Seçili nokta yokken panelde yazar.
+        /// Seçili nokta yokken panelde yazar.\
         /// Written in the panel while no step is chosen.
         flow_pick,
-        /// Panelin başlığı.
+        /// Panelin başlığı.\
         /// The title of the panel.
         flow_edit,
-        /// Geçilen noktanın panelinde yazar.
+        /// Geçilen noktanın panelinde yazar.\
         /// Written in the panel of a passed step.
         flow_locked,
-        /// Noktanın durumu.
+        /// Noktanın durumu.\
         /// The state of a step.
         flow_done,
-        /// Belgenin beklediği nokta.
+        /// Belgenin beklediği nokta.\
         /// The step where the document waits.
         flow_current,
-        /// Noktanın durumu.
+        /// Noktanın durumu.\
         /// The state of a step.
         flow_waiting,
-        /// Panelin yazı kutusu.
+        /// Panelin yazı kutusu.\
         /// The text box of the panel.
         flow_name,
-        /// Noktanın türü.
+        /// Noktanın türü.\
         /// The kind of the step.
         flow_kind,
-        /// Noktadaki kişiler.
+        /// Noktadaki kişiler.\
         /// The people at the step.
         flow_people,
-        /// Kişisi olmayan nokta.
+        /// Kişisi olmayan nokta.\
         /// A step without people.
         flow_no_people,
-        /// Birkaç kişili noktanın kuralı.
+        /// Birkaç kişili noktanın kuralı.\
         /// The rule of a step with several people.
         flow_answer,
-        /// Birinin yanıtı yeter.
+        /// Birinin yanıtı yeter.\
         /// One answer is enough.
         flow_anyone,
-        /// Herkesin yanıtı gerekir.
+        /// Herkesin yanıtı gerekir.\
         /// Everyone has to answer.
         flow_everyone,
-        /// Kaç günde yanıtlanacağı.
+        /// Kaç günde yanıtlanacağı.\
         /// In how many days an answer is expected.
         flow_days,
-        /// Sayının birimi.
+        /// Sayının birimi.\
         /// The unit of the number.
         day_unit,
-        /// Gün sayısı.
+        /// Gün sayısı.\
         /// A number of days.
         day_count,
-        /// Belgenin döneceği yer.
+        /// Belgenin döneceği yer.\
         /// Where the document goes back to.
         flow_back,
-        /// Dönülecek nokta seçilmemiş.
+        /// Dönülecek nokta seçilmemiş.\
         /// No step to go back to is chosen.
         flow_author,
-        /// Dönülecek nokta.
+        /// Dönülecek nokta.\
         /// The step to go back to.
         flow_back_to,
-        /// Konsolun komut kutusu.
+        /// Konsolun komut kutusu.\
         /// The command box of a console.
         write_command,
-        /// Günlükte yalnız geliştiriciyi ilgilendiren satırın düzeyi.
+        /// Günlükte yalnız geliştiriciyi ilgilendiren satırın düzeyi.\
         /// The level of a log line that concerns only the developer.
         level_debug,
-        /// Üst çubuk.
+        /// Üst çubuk.\
         /// The title bar.
         title_bar,
-        /// Gezinme paneli.
+        /// Gezinme paneli.\
         /// The navigation pane.
         navigation_pane,
-        /// Çalışma alanı.
+        /// Çalışma alanı.\
         /// The workspace.
         workspace,
-        /// Ayrıntı paneli.
+        /// Ayrıntı paneli.\
         /// The details pane.
         details_pane,
-        /// Alt panel.
+        /// Alt panel.\
         /// The bottom pane.
         bottom_pane,
-        /// Durum çubuğu.
+        /// Durum çubuğu.\
         /// The status bar.
         status_bar,
-        /// Gizli gezinme panelini gösteren düğme.
+        /// Gizli gezinme panelini gösteren düğme.\
         /// The button that shows the hidden navigation pane.
         show_navigation,
-        /// Gezinme panelini gizleyen düğme.
+        /// Gezinme panelini gizleyen düğme.\
         /// The button that hides the navigation pane.
         hide_navigation,
-        /// Gezinme panelini ince şeride indiren düğme.
+        /// Gezinme panelini ince şeride indiren düğme.\
         /// The button that shrinks the navigation pane to a thin strip.
         shrink_navigation,
-        /// İnce gezinme panelini genişleten düğme.
+        /// İnce gezinme panelini genişleten düğme.\
         /// The button that widens the thin navigation pane.
         widen_navigation,
-        /// Gizli ayrıntı panelini gösteren düğme.
+        /// Gizli ayrıntı panelini gösteren düğme.\
         /// The button that shows the hidden details pane.
         show_details,
-        /// Ayrıntı panelini gizleyen düğme.
+        /// Ayrıntı panelini gizleyen düğme.\
         /// The button that hides the details pane.
         hide_details,
-        /// Ayrıntı panelini ince şeride indiren düğme.
+        /// Ayrıntı panelini ince şeride indiren düğme.\
         /// The button that shrinks the details pane to a thin strip.
         shrink_details,
-        /// İnce ayrıntı panelini genişleten düğme.
+        /// İnce ayrıntı panelini genişleten düğme.\
         /// The button that widens the thin details pane.
         widen_details,
-        /// Gizli alt paneli gösteren düğme.
+        /// Gizli alt paneli gösteren düğme.\
         /// The button that shows the hidden bottom pane.
         show_bottom,
-        /// Alt paneli gizleyen düğme.
+        /// Alt paneli gizleyen düğme.\
         /// The button that hides the bottom pane.
         hide_bottom,
-        /// Alt paneli ince şeride indiren düğme.
+        /// Alt paneli ince şeride indiren düğme.\
         /// The button that shrinks the bottom pane to a thin strip.
         shrink_bottom,
-        /// İnce alt paneli genişleten düğme.
+        /// İnce alt paneli genişleten düğme.\
         /// The button that widens the thin bottom pane.
         widen_bottom,
     }
@@ -921,85 +921,85 @@ turevia_locale::texts! {
 }
 
 turevia_locale::texts! {
-    /// Ay ve gün adları.
+    /// Ay ve gün adları.\
     /// Names of months and days.
     pub struct CalendarWords {
-        /// Ocak.
+        /// Ocak.\
         /// January.
         january,
-        /// Şubat.
+        /// Şubat.\
         /// February.
         february,
-        /// Mart.
+        /// Mart.\
         /// March.
         march,
-        /// Nisan.
+        /// Nisan.\
         /// April.
         april,
-        /// Mayıs.
+        /// Mayıs.\
         /// May.
         may,
-        /// Haziran.
+        /// Haziran.\
         /// June.
         june,
-        /// Temmuz.
+        /// Temmuz.\
         /// July.
         july,
-        /// Ağustos.
+        /// Ağustos.\
         /// August.
         august,
-        /// Eylül.
+        /// Eylül.\
         /// September.
         september,
-        /// Ekim.
+        /// Ekim.\
         /// October.
         october,
-        /// Kasım.
+        /// Kasım.\
         /// November.
         november,
-        /// Aralık.
+        /// Aralık.\
         /// December.
         december,
-        /// Pazartesi.
+        /// Pazartesi.\
         /// Monday.
         monday,
-        /// Salı.
+        /// Salı.\
         /// Tuesday.
         tuesday,
-        /// Çarşamba.
+        /// Çarşamba.\
         /// Wednesday.
         wednesday,
-        /// Perşembe.
+        /// Perşembe.\
         /// Thursday.
         thursday,
-        /// Cuma.
+        /// Cuma.\
         /// Friday.
         friday,
-        /// Cumartesi.
+        /// Cumartesi.\
         /// Saturday.
         saturday,
-        /// Pazar.
+        /// Pazar.\
         /// Sunday.
         sunday,
-        /// Pzt.
+        /// Pzt.\
         /// Mon.
         mon,
-        /// Sal.
+        /// Sal.\
         /// Tue.
         tue,
-        /// Çar.
+        /// Çar.\
         /// Wed.
         wed,
-        /// Per.
+        /// Per.\
         /// Thu.
         thu,
-        /// Cum.
+        /// Cum.\
         /// Fri.
         fri,
-        /// Cmt.
+        /// Cmt.\
         /// Sat.
         sat,
-        /// Paz.
+        /// Paz.\
         /// Sun.
         sun,
     }
@@ -1009,17 +1009,17 @@ turevia_locale::texts! {
 }
 
 impl CalendarWords {
-    /// Türkçe adlar.
+    /// Türkçe adlar.\
     /// Turkish names.
     pub const TURKISH: Self = <Self as Texts>::ALL[0].1;
-    /// İngilizce adlar.
+    /// İngilizce adlar.\
     /// English names.
     pub const ENGLISH: Self = <Self as Texts>::ALL[1].1;
-    /// Arapça adlar.
+    /// Arapça adlar.\
     /// Arabic names.
     pub const ARABIC: Self = <Self as Texts>::ALL[2].1;
 
-    /// Ayın adı ve yılı: “Aralık 2026”.
+    /// Ayın adı ve yılı: “Aralık 2026”.\
     /// Name of the month and the year: “December 2026”.
     #[must_use]
     pub fn month(&self, date: Date) -> String {
@@ -1027,7 +1027,7 @@ impl CalendarWords {
         format!("{name} {}", date.year())
     }
 
-    /// Ayların adları, ocaktan aralığa.
+    /// Ayların adları, ocaktan aralığa.\
     /// The names of the months, from January to December.
     #[must_use]
     pub const fn months(&self) -> [&'static str; 12] {
@@ -1047,7 +1047,7 @@ impl CalendarWords {
         ]
     }
 
-    /// Günün adı.
+    /// Günün adı.\
     /// Name of the day.
     #[must_use]
     pub const fn day(&self, day: Weekday) -> &'static str {
@@ -1062,7 +1062,7 @@ impl CalendarWords {
         }
     }
 
-    /// Günün kısa adı.
+    /// Günün kısa adı.\
     /// Short name of the day.
     #[must_use]
     pub const fn short_day(&self, day: Weekday) -> &'static str {
@@ -1077,7 +1077,7 @@ impl CalendarWords {
         }
     }
 
-    /// Takvimde bir günün ekran okuyucuda okunan adı: “25 Aralık 2026, Cuma”.
+    /// Takvimde bir günün ekran okuyucuda okunan adı: “25 Aralık 2026, Cuma”.\
     /// The name of a day in the calendar as read by the screen reader: “25 December 2026, Friday”.
     #[must_use]
     pub fn full_day(&self, date: Date) -> String {
@@ -1087,25 +1087,25 @@ impl CalendarWords {
 }
 
 impl Words {
-    /// Türkçe sözler.
+    /// Türkçe sözler.\
     /// Turkish words.
     pub const TURKISH: Self = <Self as Texts>::ALL[0].1;
-    /// İngilizce sözler.
+    /// İngilizce sözler.\
     /// English words.
     pub const ENGLISH: Self = <Self as Texts>::ALL[1].1;
-    /// Arapça sözler.
+    /// Arapça sözler.\
     /// Arabic words.
     pub const ARABIC: Self = <Self as Texts>::ALL[2].1;
 }
 
 impl Messages {
-    /// Türkçe cümleler.
+    /// Türkçe cümleler.\
     /// Turkish messages.
     pub const TURKISH: Self = <Self as Texts>::ALL[0].1;
-    /// İngilizce cümleler.
+    /// İngilizce cümleler.\
     /// English messages.
     pub const ENGLISH: Self = <Self as Texts>::ALL[1].1;
-    /// Arapça cümleler.
+    /// Arapça cümleler.\
     /// Arabic messages.
     pub const ARABIC: Self = <Self as Texts>::ALL[2].1;
 
@@ -1134,7 +1134,7 @@ impl Messages {
         })
     }
 
-    /// Hatanın cümlesi. Uygulamanın kendi kodunda `None` döner; onun cümlesini uygulama yazar.
+    /// Hatanın cümlesi. Uygulamanın kendi kodunda `None` döner; onun cümlesini uygulama yazar.\
     /// The message of the error. `None` comes back for the app's own code; the app writes that
     /// message.
     #[must_use]
@@ -1166,7 +1166,7 @@ impl Messages {
     }
 }
 
-/// Örnek bir gün, saat veya ikisi.
+/// Örnek bir gün, saat veya ikisi.\
 /// An example day, time or both.
 fn example_moment(locale: &Locale, code: Code) -> String {
     let (Some(date), Some(time)) = (Date::new(2026, 12, 25), Time::new(14, 30)) else {
@@ -1179,7 +1179,7 @@ fn example_moment(locale: &Locale, code: Code) -> String {
     }
 }
 
-/// İki işareti de gösteren örnek sayı: `1.234,50`, basamaksız sayıda `1.234`.
+/// İki işareti de gösteren örnek sayı: `1.234,50`, basamaksız sayıda `1.234`.\
 /// An example number that shows both marks: `1.234,50`, or `1.234` for a number without decimals.
 fn example_number(locale: &Locale, decimals: u8) -> String {
     // On beşten çok basamak `i64` içine sığmaz; örnek için o kadarı yeter.

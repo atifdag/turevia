@@ -1,4 +1,4 @@
-//! Düğmenin altında ve basılan yerde açılan menü.
+//! Düğmenin altında ve basılan yerde açılan menü.\
 //! The menu that opens under a button and where it was pressed.
 
 use std::rc::Rc;
@@ -26,15 +26,15 @@ use crate::ui::{Ui, paint};
 use crate::watch::Watch;
 use crate::wrap::passes;
 
-/// Menünün en dar ve en geniş hâli.
+/// Menünün en dar ve en geniş hâli.\
 /// The narrowest and the widest a menu gets.
 const WIDTH: [f32; 2] = [192.0, 384.0];
 
-/// Menünün kenar boşluğu.
+/// Menünün kenar boşluğu.\
 /// The space at the edge of the menu.
 const EDGE: f32 = size::GAP / 2.0;
 
-/// Menünün satırı.
+/// Menünün satırı.\
 /// A row of a menu.
 ///
 /// ```
@@ -62,7 +62,7 @@ pub struct MenuItem<Message> {
 }
 
 impl<Message> MenuItem<Message> {
-    /// Yazısı. İleti verilmezse satır görünür ama basılamaz.
+    /// Yazısı. İleti verilmezse satır görünür ama basılamaz.\
     /// Its text. If no message is given the row is seen but cannot be pressed.
     #[must_use]
     pub fn new(label: impl Into<String>) -> Self {
@@ -78,7 +78,7 @@ impl<Message> MenuItem<Message> {
         }
     }
 
-    /// Seçilince gönderilecek ileti.
+    /// Seçilince gönderilecek ileti.\
     /// The message to send when it is chosen.
     #[must_use]
     pub fn on_press(mut self, message: Message) -> Self {
@@ -86,7 +86,7 @@ impl<Message> MenuItem<Message> {
         self
     }
 
-    /// Başındaki simge.
+    /// Başındaki simge.\
     /// The icon at its start.
     #[must_use]
     pub fn icon(mut self, icon: Icon) -> Self {
@@ -94,7 +94,7 @@ impl<Message> MenuItem<Message> {
         self
     }
 
-    /// Başında temanın ana renginden bir daire durur; tema seçilen satır içindir.
+    /// Başında temanın ana renginden bir daire durur; tema seçilen satır içindir.\
     /// A disc in the accent color of the theme stands at its start; it is for a row that chooses a
     /// theme.
     #[must_use]
@@ -103,7 +103,7 @@ impl<Message> MenuItem<Message> {
         self
     }
 
-    /// Sonunda yazan kısayol. Tuşu uygulama dinler.
+    /// Sonunda yazan kısayol. Tuşu uygulama dinler.\
     /// The shortcut written at its end. The app listens to the keys.
     #[must_use]
     pub fn shortcut(mut self, shortcut: Shortcut) -> Self {
@@ -111,7 +111,7 @@ impl<Message> MenuItem<Message> {
         self
     }
 
-    /// Biri seçili olan satırlardan; seçiliyse sonunda işaret durur.
+    /// Biri seçili olan satırlardan; seçiliyse sonunda işaret durur.\
     /// One of the rows of which one is chosen; if it is the chosen one, it has a mark at its end.
     #[must_use]
     pub fn checked(mut self, checked: bool) -> Self {
@@ -119,7 +119,7 @@ impl<Message> MenuItem<Message> {
         self
     }
 
-    /// Silen iş; kırmızı yazılır.
+    /// Silen iş; kırmızı yazılır.\
     /// An action that deletes; it is written in red.
     #[must_use]
     pub fn danger(mut self) -> Self {
@@ -127,7 +127,7 @@ impl<Message> MenuItem<Message> {
         self
     }
 
-    /// Öncekilerden bir çizgiyle ayrılır.
+    /// Öncekilerden bir çizgiyle ayrılır.\
     /// It is separated from the previous ones with a line.
     #[must_use]
     pub fn separated(mut self) -> Self {
@@ -136,7 +136,7 @@ impl<Message> MenuItem<Message> {
     }
 }
 
-/// Menüde olan. Satırları olan her parça bunu [`Rows::step`] ile işler.
+/// Menüde olan. Satırları olan her parça bunu [`Rows::step`] ile işler.\
 /// What happens in a menu. Every part that has rows works it in with [`Rows::step`].
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Step {
@@ -145,7 +145,7 @@ pub(crate) enum Step {
     Pick(Option<usize>),
 }
 
-/// Açılan menünün satırları.
+/// Açılan menünün satırları.\
 /// The rows of a menu that opens.
 #[derive(Clone)]
 pub(crate) struct Rows<Message> {
@@ -169,13 +169,13 @@ impl<Message: Clone> Rows<Message> {
         rows.map(|item| (item.label.as_str(), name(item))).collect()
     }
 
-    /// Yeni açılan menü.
+    /// Yeni açılan menü.\
     /// A menu that has just opened.
     pub(crate) fn open(&self) -> Menu {
         Menu::new(&self.names())
     }
 
-    /// Menünün içi; klavye odağını `id` ile alır.
+    /// Menünün içi; klavye odağını `id` ile alır.\
     /// The inside of the menu; it takes the keyboard focus with `id`.
     pub(crate) fn panel<'a>(&self, menu: Menu, id: Id) -> Element<'a, Step> {
         let ui = &self.ui;
@@ -209,7 +209,7 @@ impl<Message: Clone> Rows<Message> {
             .into()
     }
 
-    /// En geniş satırın, kenar boşluklarıyla birlikte eni.
+    /// En geniş satırın, kenar boşluklarıyla birlikte eni.\
     /// The width of the widest row, together with the space at the edges.
     fn width(&self) -> f32 {
         let long = |words: &str, size| write(words, self.ui.font(), size).min_width().ceil();
@@ -275,7 +275,7 @@ impl<Message: Clone> Rows<Message> {
         }
     }
 
-    /// Olanı menüye işler; satır seçildiyse iletisini verir.
+    /// Olanı menüye işler; satır seçildiyse iletisini verir.\
     /// Works what happened into the menu; if a row was chosen it gives its message.
     pub(crate) fn step(&self, menu: &mut Menu, step: Step) -> Option<Message> {
         match step {
@@ -287,7 +287,7 @@ impl<Message: Clone> Rows<Message> {
     }
 }
 
-/// Temanın ana renginden küçük bir daire.
+/// Temanın ana renginden küçük bir daire.\
 /// A small disc in the accent color of the theme.
 fn swatch<'a, Message: 'a>(color: Color) -> Element<'a, Message> {
     let side = size::GAP * 2.0;
@@ -301,7 +301,7 @@ fn swatch<'a, Message: 'a>(color: Color) -> Element<'a, Message> {
 }
 
 /// Basınca altında menü açan düğme. Oklar, Home, End ve harflerle gezilir; Esc ve seçim odağı
-/// düğmeye döndürür.
+/// düğmeye döndürür.\
 /// A button that opens a menu under it when pressed. It is walked through with the arrows, Home,
 /// End and letters; Esc and choosing return the focus to the button.
 #[derive(Clone)]
@@ -309,7 +309,7 @@ pub struct MenuButton<Message> {
     rows: Rows<Message>,
     icon: Option<Icon>,
     only_icon: bool,
-    /// Düğme yerine kişinin baş harfleri durur.
+    /// Düğme yerine kişinin baş harfleri durur.\
     /// The initials of the person stand in place of the button.
     person: bool,
     kind: ButtonKind,
@@ -323,7 +323,7 @@ pub struct MenuButton<Message> {
 }
 
 impl<Message: Clone> MenuButton<Message> {
-    /// Yazısının sonunda aşağı ok duran düğme.
+    /// Yazısının sonunda aşağı ok duran düğme.\
     /// A button with a down arrow at the end of its text.
     pub fn new(ui: &Ui, label: impl Into<String>, items: Vec<MenuItem<Message>>) -> Self {
         Self {
@@ -342,7 +342,7 @@ impl<Message: Clone> MenuButton<Message> {
         }
     }
 
-    /// Yalnız simgesi görünen düğme. `label` ekran okuyucuda okunur ve ipucu olur.
+    /// Yalnız simgesi görünen düğme. `label` ekran okuyucuda okunur ve ipucu olur.\
     /// A button that shows only its icon. `label` is read by the screen reader and becomes the
     /// tooltip.
     pub fn only_icon(
@@ -358,7 +358,7 @@ impl<Message: Clone> MenuButton<Message> {
         }
     }
 
-    /// Kullanıcının kendi menüsü: düğme, adının baş harfleridir.
+    /// Kullanıcının kendi menüsü: düğme, adının baş harfleridir.\
     /// The user's own menu: the button is the initials of the name.
     pub fn person(ui: &Ui, name: impl Into<String>, items: Vec<MenuItem<Message>>) -> Self {
         Self {
@@ -368,7 +368,7 @@ impl<Message: Clone> MenuButton<Message> {
         }
     }
 
-    /// Yazının başındaki simge.
+    /// Yazının başındaki simge.\
     /// The icon at the start of the text.
     #[must_use]
     pub fn icon(mut self, icon: Icon) -> Self {
@@ -376,7 +376,7 @@ impl<Message: Clone> MenuButton<Message> {
         self
     }
 
-    /// Düğmenin görünüşü.
+    /// Düğmenin görünüşü.\
     /// How the button looks.
     #[must_use]
     pub fn kind(mut self, kind: ButtonKind) -> Self {
@@ -384,14 +384,14 @@ impl<Message: Clone> MenuButton<Message> {
         self
     }
 
-    /// Ekran okuyucuda yazısının yerine okunan ad.
+    /// Ekran okuyucuda yazısının yerine okunan ad.\
     /// The name read by the screen reader instead of its text.
     pub(crate) fn told(mut self, name: String) -> Self {
         self.told = Some(name);
         self
     }
 
-    /// Dolu renkli zeminin üstünde durur.
+    /// Dolu renkli zeminin üstünde durur.\
     /// It stands on a ground filled with a color.
     pub(crate) fn ink(mut self, color: Color) -> Self {
         self.ink = Some(color);
@@ -408,7 +408,7 @@ impl<Message: Clone> MenuButton<Message> {
         self
     }
 
-    /// Menü düğmenin yanında açılır.
+    /// Menü düğmenin yanında açılır.\
     /// The menu opens beside the button.
     pub(crate) fn beside(mut self) -> Self {
         self.beside = true;
@@ -452,7 +452,7 @@ impl<Message: Clone> MenuButton<Message> {
         }
     }
 
-    /// Simgesi olan düğmenin yazısı kalkar; dar yer içindir.
+    /// Simgesi olan düğmenin yazısı kalkar; dar yer içindir.\
     /// The text of a button with an icon goes away; it is for a narrow place.
     pub(crate) fn short(mut self) -> Self {
         self.only_icon = self.icon.is_some();
@@ -569,7 +569,7 @@ impl<'a, Message: Clone + 'a> From<MenuButton<Message>> for Element<'a, Message>
     }
 }
 
-/// Asıl işi yapan düğme ve yanında öteki seçenekleri açan ok.
+/// Asıl işi yapan düğme ve yanında öteki seçenekleri açan ok.\
 /// The button that does the main action and the arrow beside it that opens the other options.
 ///
 /// ```
@@ -591,7 +591,7 @@ pub struct SplitButton<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> SplitButton<'a, Message> {
-    /// Asıl düğme ve ok basılınca açılan satırlar. Düğme pasifse veya bekliyorsa ok da pasiftir.
+    /// Asıl düğme ve ok basılınca açılan satırlar. Düğme pasifse veya bekliyorsa ok da pasiftir.\
     /// The main button and the rows that open when the arrow is pressed. If the button is disabled
     /// or waiting, the arrow is disabled too.
     pub fn new(ui: &Ui, button: Button<'a, Message>, items: Vec<MenuItem<Message>>) -> Self {
@@ -626,7 +626,7 @@ impl<'a, Message: Clone + 'a> From<SplitButton<'a, Message>> for Element<'a, Mes
 }
 
 /// İçeriğe sağ tıklanınca basılan yerde, klavyenin menü tuşuyla odaktaki öğenin üstünde açılan
-/// menü. Kapanınca odak eski yerine döner.
+/// menü. Kapanınca odak eski yerine döner.\
 /// The menu that opens where the content is right-clicked, or over the focused item with the menu
 /// key of the keyboard. When it closes the focus returns to its old place.
 ///
@@ -646,7 +646,7 @@ pub struct ContextMenu<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> ContextMenu<'a, Message> {
-    /// `label` menünün ekran okuyucuda okunan adıdır.
+    /// `label` menünün ekran okuyucuda okunan adıdır.\
     /// `label` is the name of the menu read by the screen reader.
     pub fn new(
         ui: &Ui,
@@ -709,10 +709,10 @@ impl<'a, Message: Clone + 'a> ContextMenu<'a, Message> {
 
 struct Called {
     panel: Id,
-    /// Açık menü ve içerikteki yeri.
+    /// Açık menü ve içerikteki yeri.\
     /// The open menu and its place in the content.
     open: Option<(Menu, Vector)>,
-    /// Menü açılmadan önce odağın içerikteki sırası.
+    /// Menü açılmadan önce odağın içerikteki sırası.\
     /// The order of the focus in the content before the menu opened.
     back: Option<usize>,
 }
@@ -745,7 +745,7 @@ impl<'a, Message: Clone + 'a> From<ContextMenu<'a, Message>> for Element<'a, Mes
     }
 }
 
-/// Menüsünün istendiği yeri bildiren içerik.
+/// Menüsünün istendiği yeri bildiren içerik.\
 /// Content that tells where its menu was asked for.
 struct Caller<'a, Message> {
     content: Element<'a, Message>,
@@ -810,7 +810,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Caller<'_, Message> {
     }
 }
 
-/// İçeriği istenen ende tutan sarmal; en, menünün sınırlarına ve pencereye sığdırılır.
+/// İçeriği istenen ende tutan sarmal; en, menünün sınırlarına ve pencereye sığdırılır.\
 /// A wrapper that keeps the content at the wanted width; the width is fitted into the limits of the
 /// menu and into the window.
 struct Snug<'a, Message> {

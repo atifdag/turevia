@@ -1,4 +1,4 @@
-//! Formun ekrandaki hâli: her alan için uygun kutu, adımlar ve düğmeler.
+//! Formun ekrandaki hâli: her alan için uygun kutu, adımlar ve düğmeler.\
 //! How the form looks on the screen: the box that fits each field, the steps and the buttons.
 
 use std::path::PathBuf;
@@ -31,7 +31,7 @@ use crate::ui::{Ui, paint};
 use crate::watch::Watch;
 use crate::{Button, focus};
 
-/// Formdaki bir olay. Uygulama onu [`apply`](Self::apply) ile formuna işler.
+/// Formdaki bir olay. Uygulama onu [`apply`](Self::apply) ile formuna işler.\
 /// An event in the form. The app works it into its form with [`apply`](Self::apply).
 #[derive(Debug, Clone)]
 pub struct FormEvent {
@@ -55,38 +55,38 @@ enum What {
     Back,
 }
 
-/// Olaydan sonra uygulamaya kalan iş.
+/// Olaydan sonra uygulamaya kalan iş.\
 /// The work left to the app after an event.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum FormAnswer {
-    /// Bütün alanlar doğru; değerler kaydedilir. Kayıt bitince `Form::finish` çağrılır.
+    /// Bütün alanlar doğru; değerler kaydedilir. Kayıt bitince `Form::finish` çağrılır.\
     /// All fields are right; the values are saved. `Form::finish` is called when saving ends.
     Save(Values),
-    /// Dosya seçme penceresi açılır; seçilenler [`add_files`] ile forma eklenir.
+    /// Dosya seçme penceresi açılır; seçilenler [`add_files`] ile forma eklenir.\
     /// The window for choosing files opens; the chosen ones are added to the form with
     /// [`add_files`].
     Choose {
-        /// Dosya alanının adı.
+        /// Dosya alanının adı.\
         /// The name of the file field.
         name: &'static str,
-        /// Birden çok dosya seçilebilir mi?
+        /// Birden çok dosya seçilebilir mi?\
         /// Can more than one file be chosen?
         many: bool,
-        /// Kabul edilen uzantılar; boşsa hepsi.
+        /// Kabul edilen uzantılar; boşsa hepsi.\
         /// The extensions accepted; all if it is empty.
         kinds: &'static [&'static str],
     },
-    /// Dosyalar listeye girdi: sıra numaraları ve yerleri. Göndermek uygulamanın işidir.
+    /// Dosyalar listeye girdi: sıra numaraları ve yerleri. Göndermek uygulamanın işidir.\
     /// The files entered the list: their numbers and places. Sending them is the app's job.
     Added(Vec<(u64, PathBuf)>),
-    /// Gönderilemeyen dosya yeniden denensin.
+    /// Gönderilemeyen dosya yeniden denensin.\
     /// A file that could not be sent is to be tried again.
     Retry(u64),
 }
 
 /// Diskteki dosyaları forma ekler; listeye girenlerin sıra numaralarını ve yerlerini verir. Kurala
-/// uymayan dosya listeye girmez, hatası alanın altında görünür.
+/// uymayan dosya listeye girmez, hatası alanın altında görünür.\
 /// Adds files on the disk to the form; gives the numbers and places of the ones that entered the
 /// list. A file that breaks the rule does not enter the list and its error is shown under the
 /// field.
@@ -114,7 +114,7 @@ pub fn add_files(
 
 impl FormEvent {
     /// Olayı forma işler. Uygulamaya kalan işi ve çalıştırılacak görevi verir; görev, odağı hatalı
-    /// alana götürür.
+    /// alana götürür.\
     /// Works the event into the form. Gives the work left to the app and the task to run; the task
     /// takes the focus to the wrong field.
     pub fn apply<T: Send + 'static>(self, form: &mut Form) -> (Option<FormAnswer>, Task<T>) {
@@ -182,7 +182,7 @@ type OnEvent<'a, Message> = Rc<dyn Fn(FormEvent) -> Message + 'a>;
 type Explain<'a> = Rc<dyn Fn(Error) -> Option<String> + 'a>;
 
 /// Formu ekrana çizer. Formu uygulama tutar; olaylar `on_event` ile gelir ve
-/// [`FormEvent::apply`] ile işlenir.
+/// [`FormEvent::apply`] ile işlenir.\
 /// Draws the form on the screen. The app holds the form; events come through `on_event` and are
 /// worked in with [`FormEvent::apply`].
 ///
@@ -226,7 +226,7 @@ pub struct FormView<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> FormView<'a, Message> {
-    /// Formu, pencerede tek olan kimliğiyle kurar.
+    /// Formu, pencerede tek olan kimliğiyle kurar.\
     /// Sets up the form with its identity, unique in the window.
     pub fn new(
         ui: &Ui,
@@ -243,7 +243,7 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
         }
     }
 
-    /// Uygulamanın kendi hata kodlarının cümlesi; `None` verirse hazır cümle kullanılır.
+    /// Uygulamanın kendi hata kodlarının cümlesi; `None` verirse hazır cümle kullanılır.\
     /// The sentence for the app's own error codes; the ready one is used if it gives `None`.
     #[must_use]
     pub fn explain(mut self, explain: impl Fn(Error) -> Option<String> + 'a) -> Self {
@@ -258,7 +258,7 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
         })
     }
 
-    /// Formun bir alanı: türüne uygun kutusu, açıklaması ve hatasıyla.
+    /// Formun bir alanı: türüne uygun kutusu, açıklaması ve hatasıyla.\
     /// A field of the form with the box that fits its kind, its explanation and its error.
     pub fn field(&self, name: &'static str, label: impl Into<String>) -> FormField<'a, Message> {
         let kind = self.form.field(name).kind();
@@ -273,7 +273,7 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
         }
     }
 
-    /// Alanları genişliğe göre sütunlara dizer.
+    /// Alanları genişliğe göre sütunlara dizer.\
     /// Lays the fields out in columns that depend on the width.
     pub fn fields(
         &self,
@@ -286,7 +286,7 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
         })
     }
 
-    /// Adımların listesi; bulunulan ve biten adım belli olur.
+    /// Adımların listesi; bulunulan ve biten adım belli olur.\
     /// The list of steps; the current and the finished ones can be told apart.
     #[must_use]
     pub fn steps(&self, names: &[String]) -> Element<'a, Message> {
@@ -342,7 +342,7 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
         .into()
     }
 
-    /// Gönderme düğmesi. Son adımda değilse sonraki adıma geçer; `label` son adımda yazar.
+    /// Gönderme düğmesi. Son adımda değilse sonraki adıma geçer; `label` son adımda yazar.\
     /// The submit button. If it is not on the last step, it goes to the next one; `label` is
     /// written on the last step.
     pub fn submit(&self, label: impl Into<String>) -> Element<'a, Message> {
@@ -361,7 +361,7 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
             .on_press(self.message(What::Submit))
     }
 
-    /// Önceki adıma dönen düğme; ilk adımda görünmez.
+    /// Önceki adıma dönen düğme; ilk adımda görünmez.\
     /// The button that goes back to the step before; it is not shown on the first step.
     #[must_use]
     pub fn back(&self) -> Option<Element<'a, Message>> {
@@ -371,7 +371,7 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
     }
 }
 
-/// Formun bir alanı. [`FormView::field`] ile kurulur.
+/// Formun bir alanı. [`FormView::field`] ile kurulur.\
 /// A field of the form. It is made with [`FormView::field`].
 pub struct FormField<'a, Message> {
     form: &'a Form,
@@ -379,7 +379,7 @@ pub struct FormField<'a, Message> {
     wide: bool,
 }
 
-/// Alanın, formdan ayrı duran bilgileri; formu yalnız çizerken gerekir.
+/// Alanın, formdan ayrı duran bilgileri; formu yalnız çizerken gerekir.\
 /// What a field knows apart from the form; the form is needed only while drawing.
 pub(crate) struct Shape<'a, Message> {
     ui: Ui,
@@ -394,7 +394,7 @@ pub(crate) struct Shape<'a, Message> {
 }
 
 impl<Message> FormField<'_, Message> {
-    /// Kutunun altındaki açıklama.
+    /// Kutunun altındaki açıklama.\
     /// The explanation below the box.
     #[must_use]
     pub fn help(mut self, text: impl Into<String>) -> Self {
@@ -402,7 +402,7 @@ impl<Message> FormField<'_, Message> {
         self
     }
 
-    /// Seçim alanının seçenekleri: kısa adı ve ekrandaki yazısı.
+    /// Seçim alanının seçenekleri: kısa adı ve ekrandaki yazısı.\
     /// The options of a choice field: the short name and the text on the screen.
     #[must_use]
     pub fn options(mut self, options: Options) -> Self {
@@ -410,7 +410,7 @@ impl<Message> FormField<'_, Message> {
         self
     }
 
-    /// Seçim alanının parçası; verilmezse türüne göre seçilir.
+    /// Seçim alanının parçası; verilmezse türüne göre seçilir.\
     /// The part of a choice field; if it is not given it is chosen by the kind.
     #[must_use]
     pub fn widget(mut self, widget: Widget) -> Self {
@@ -418,7 +418,7 @@ impl<Message> FormField<'_, Message> {
         self
     }
 
-    /// Değerin yanında duran birim, örneğin `%`.
+    /// Değerin yanında duran birim, örneğin `%`.\
     /// The unit next to the value, for example `%`.
     #[must_use]
     pub fn unit(mut self, unit: impl Into<String>) -> Self {
@@ -426,7 +426,7 @@ impl<Message> FormField<'_, Message> {
         self
     }
 
-    /// Zorunlu değilse etiketinde “isteğe bağlı” yazsın mı?
+    /// Zorunlu değilse etiketinde “isteğe bağlı” yazsın mı?\
     /// If it is not required, should “optional” be written in its label?
     #[must_use]
     pub fn marked(mut self, marked: bool) -> Self {
@@ -434,7 +434,7 @@ impl<Message> FormField<'_, Message> {
         self
     }
 
-    /// Bütün satırı kaplasın mı? Verilmezse uzun metin, dosya ve çoklu seçim kaplar.
+    /// Bütün satırı kaplasın mı? Verilmezse uzun metin, dosya ve çoklu seçim kaplar.\
     /// Should it take the whole row? If it is not given, long text, files and a multiple choice
     /// do.
     #[must_use]
@@ -482,7 +482,7 @@ impl<'a, Message: Clone + 'a> Shape<'a, Message> {
         }
     }
 
-    /// Zorunlu olup olmadığı yazılmaz.
+    /// Zorunlu olup olmadığı yazılmaz.\
     /// Whether it is required is not written.
     pub(crate) fn unmarked(mut self) -> Self {
         self.marked = false;
@@ -615,7 +615,7 @@ impl<'a, Message: Clone + 'a> Shape<'a, Message> {
 }
 
 impl Ui {
-    /// Salt okunur bölüm: etiketler ve değerleri. Boş değerin yerinde “Boş” yazar.
+    /// Salt okunur bölüm: etiketler ve değerleri. Boş değerin yerinde “Boş” yazar.\
     /// A read-only section: labels and their values. “Empty” is written in place of an empty
     /// value.
     #[must_use]

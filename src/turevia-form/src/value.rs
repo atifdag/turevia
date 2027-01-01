@@ -1,4 +1,4 @@
-//! Alanların saklanan değerleri.
+//! Alanların saklanan değerleri.\
 //! The stored values of the fields.
 
 use std::fmt;
@@ -7,36 +7,36 @@ use turevia_locale::{Date, DateTime, Time};
 
 use crate::File;
 
-/// Bir alanın okunmuş değeri. Kişisel bilgi olabilir; hata ayıklama çıktısında görünmez.
+/// Bir alanın okunmuş değeri. Kişisel bilgi olabilir; hata ayıklama çıktısında görünmez.\
 /// The value read from a field. It may be personal; it does not appear in debug output.
 #[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Value {
-    /// Metin, e-posta, telefon, kimlik numarası veya renk.
+    /// Metin, e-posta, telefon, kimlik numarası veya renk.\
     /// Text, email, phone, identity number or color.
     Text(String),
-    /// Kesir basamakları dahil tam sayı; parada en küçük birim.
+    /// Kesir basamakları dahil tam sayı; parada en küçük birim.\
     /// A whole number including the decimals; the smallest unit for money.
     Number(i64),
-    /// Gün.
+    /// Gün.\
     /// Day.
     Date(Date),
-    /// Saat.
+    /// Saat.\
     /// Time.
     Time(Time),
-    /// Tarih ve saat.
+    /// Tarih ve saat.\
     /// Date with time.
     DateTime(DateTime),
-    /// Onay kutusu ve açma kapama.
+    /// Onay kutusu ve açma kapama.\
     /// Checkbox and switch.
     Flag(bool),
-    /// Tek seçimde seçilen seçeneğin kısa adı.
+    /// Tek seçimde seçilen seçeneğin kısa adı.\
     /// The short name of the option chosen in a single choice.
     Choice(String),
-    /// Çoklu seçimde seçilenlerin kısa adları.
+    /// Çoklu seçimde seçilenlerin kısa adları.\
     /// The short names of the options chosen in a multiple choice.
     Choices(Vec<String>),
-    /// Seçilen dosyalar.
+    /// Seçilen dosyalar.\
     /// The chosen files.
     Files(Vec<File>),
 }
@@ -78,7 +78,7 @@ impl fmt::Debug for Value {
     }
 }
 
-/// Formun okunmuş değerleri. Boş bırakılan alan `None` verir.
+/// Formun okunmuş değerleri. Boş bırakılan alan `None` verir.\
 /// The values read from the form. A field left empty gives `None`.
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct Values(pub(crate) Vec<(&'static str, Option<Value>)>);
@@ -97,7 +97,7 @@ macro_rules! getters {
 }
 
 impl Values {
-    /// Alanın değeri; boşsa veya böyle bir alan yoksa `None`.
+    /// Alanın değeri; boşsa veya böyle bir alan yoksa `None`.\
     /// The value of the field; `None` if it is empty or there is no such field.
     #[must_use]
     pub fn get(&self, name: &str) -> Option<&Value> {
@@ -105,40 +105,40 @@ impl Values {
         value.as_ref()
     }
 
-    /// Alanların adları ve değerleri, formdaki sırayla.
+    /// Alanların adları ve değerleri, formdaki sırayla.\
     /// The names and values of the fields, in the order of the form.
     pub fn iter(&self) -> impl Iterator<Item = (&'static str, Option<&Value>)> {
         self.0.iter().map(|(name, value)| (*name, value.as_ref()))
     }
 
     getters! {
-        /// Metin, e-posta, telefon, kimlik numarası veya renk.
+        /// Metin, e-posta, telefon, kimlik numarası veya renk.\
         /// Text, email, phone, identity number or color.
         text Text &str = value => value.as_str();
-        /// Sayı veya tutar.
+        /// Sayı veya tutar.\
         /// Number or amount.
         number Number i64 = value => *value;
-        /// Gün.
+        /// Gün.\
         /// Day.
         date Date Date = value => *value;
-        /// Saat.
+        /// Saat.\
         /// Time.
         time Time Time = value => *value;
-        /// Tarih ve saat.
+        /// Tarih ve saat.\
         /// Date with time.
         date_time DateTime DateTime = value => *value;
-        /// Seçilen seçenek.
+        /// Seçilen seçenek.\
         /// The option chosen.
         choice Choice &str = value => value.as_str();
-        /// Seçilen seçenekler.
+        /// Seçilen seçenekler.\
         /// The options chosen.
         choices Choices &[String] = value => value.as_slice();
-        /// Seçilen dosyalar.
+        /// Seçilen dosyalar.\
         /// The files chosen.
         files Files &[File] = value => value.as_slice();
     }
 
-    /// Kutu işaretli mi?
+    /// Kutu işaretli mi?\
     /// Is the box ticked?
     #[must_use]
     pub fn flag(&self, name: &str) -> bool {

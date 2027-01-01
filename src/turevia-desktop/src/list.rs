@@ -1,4 +1,4 @@
-//! Açılan seçim listesi: tek seçim, aranan tek seçim ve aranan çoklu seçim.
+//! Açılan seçim listesi: tek seçim, aranan tek seçim ve aranan çoklu seçim.\
 //! The list that opens for choosing: single choice, searched single choice and searched multiple
 //! choice.
 
@@ -25,23 +25,23 @@ use crate::ui::{Ui, paint};
 use crate::watch::Watch;
 use crate::{Button, TextBox};
 
-/// Listenin en çok yüksekliği.
+/// Listenin en çok yüksekliği.\
 /// The largest height of the list.
 const HEIGHT: f32 = 288.0;
-/// Bir seferde çizilen satır sayısı; aşağı kaydıkça artar.
+/// Bir seferde çizilen satır sayısı; aşağı kaydıkça artar.\
 /// How many rows are drawn at once; it grows while scrolling down.
 const ROWS: usize = 60;
 const EDGE: f32 = size::GAP / 2.0;
 
-/// Seçim listesi. Kapalıyken seçileni, seçim yoksa “Seçin” yazar.
+/// Seçim listesi. Kapalıyken seçileni, seçim yoksa “Seçin” yazar.\
 /// A list to choose from. When closed it shows the chosen option, or “Choose” if there is none.
 pub struct Select<'a, Message>(List<'a, Message>);
 
-/// Yazınca daralan tek seçim listesi.
+/// Yazınca daralan tek seçim listesi.\
 /// A single choice list that narrows while typing.
 pub struct SearchSelect<'a, Message>(List<'a, Message>);
 
-/// Yazınca daralan çoklu seçim listesi. Seçilenler kutunun altında durur.
+/// Yazınca daralan çoklu seçim listesi. Seçilenler kutunun altında durur.\
 /// A multiple choice list that narrows while typing. The chosen ones stand under the box.
 pub struct SearchChecks<'a, Message>(List<'a, Message>);
 
@@ -54,7 +54,7 @@ struct List<'a, Message> {
     many: bool,
     on_change: Box<dyn Fn(Vec<String>) -> Message + 'a>,
     on_submit: Option<Message>,
-    /// Verilirse liste bu aramayla açık başlar.
+    /// Verilirse liste bu aramayla açık başlar.\
     /// If it is given, the list starts open with this search.
     opened: Option<String>,
 }
@@ -62,7 +62,7 @@ struct List<'a, Message> {
 macro_rules! single {
     ($name:ident, $search:expr) => {
         impl<'a, Message: Clone + 'a> $name<'a, Message> {
-            /// Seçenekleri ve seçili olanla kurar; seçim kaldırılınca `on_select` `None` alır.
+            /// Seçenekleri ve seçili olanla kurar; seçim kaldırılınca `on_select` `None` alır.\
             /// Sets up the options with the chosen one; `on_select` takes `None` when the choice is
             /// removed.
             pub fn new(
@@ -85,7 +85,7 @@ macro_rules! single {
                 })
             }
 
-            /// Liste kapalıyken Enter basılınca gönderilecek ileti.
+            /// Liste kapalıyken Enter basılınca gönderilecek ileti.\
             /// The message to send when Enter is pressed while the list is closed.
             #[must_use]
             pub fn on_submit(mut self, message: Message) -> Self {
@@ -100,7 +100,7 @@ single!(Select, false);
 single!(SearchSelect, true);
 
 impl<Message> SearchSelect<'_, Message> {
-    /// Liste, verilen aramayla açık başlar.
+    /// Liste, verilen aramayla açık başlar.\
     /// The list starts open with the given search.
     pub(crate) fn opened(mut self, query: String) -> Self {
         self.0.opened = Some(query);
@@ -109,7 +109,7 @@ impl<Message> SearchSelect<'_, Message> {
 }
 
 impl<'a, Message: Clone + 'a> SearchChecks<'a, Message> {
-    /// Seçenekleri ve seçili olanlarla kurar; `on_change` seçilenlerin yeni listesini alır.
+    /// Seçenekleri ve seçili olanlarla kurar; `on_change` seçilenlerin yeni listesini alır.\
     /// Sets up the options with the chosen ones; `on_change` takes the new list of the chosen
     /// ones.
     pub fn new(
@@ -133,7 +133,7 @@ impl<'a, Message: Clone + 'a> SearchChecks<'a, Message> {
     }
 }
 
-/// Listenin kendi durumu.
+/// Listenin kendi durumu.\
 /// The list's own state.
 struct State {
     id: Id,
@@ -160,7 +160,7 @@ enum Event {
     Submit,
 }
 
-/// Listede iş gören tuş.
+/// Listede iş gören tuş.\
 /// A key that works in the list.
 fn key(named: Named) -> Option<Key> {
     Some(match named {
@@ -223,7 +223,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         }
     }
 
-    /// Seçili olanın yeri; çoklu seçimde liste baştan açılır.
+    /// Seçili olanın yeri; çoklu seçimde liste baştan açılır.\
     /// The place of the chosen one; a multiple choice opens from the start.
     fn chosen(&self) -> Option<usize> {
         let mut all = 0..self.own.options.len();
@@ -262,7 +262,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         Watch::new(self.id(state), content, Event::Focus).into()
     }
 
-    /// Arama kutusu olmayan listenin kutusu: etiketi üstte, seçileni altında yazar.
+    /// Arama kutusu olmayan listenin kutusu: etiketi üstte, seçileni altında yazar.\
     /// The box of a list without a search box: the label on top and the chosen one under it.
     fn closed_box(&self, state: &State) -> Element<'a, Event> {
         let open = state.picker.is_open();
@@ -418,7 +418,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         ui.column(parts).spacing(0).into()
     }
 
-    /// Seçilenler: her biri tek tek veya “Temizle” ile hep birlikte kaldırılır.
+    /// Seçilenler: her biri tek tek veya “Temizle” ile hep birlikte kaldırılır.\
     /// The chosen ones: each is removed one by one, or all together with “Clear”.
     fn tags(&self) -> Element<'a, Event> {
         let ui = &self.own.ui;
@@ -476,7 +476,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         self.change(all, out);
     }
 
-    /// Klavyenin durduğu satırı görünür kılar.
+    /// Klavyenin durduğu satırı görünür kılar.\
     /// Makes the row the keyboard is on visible.
     fn see(&self, state: &mut State) -> Wish {
         let shown = state.picker.shown(&self.labels);

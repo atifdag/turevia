@@ -1,4 +1,4 @@
-//! Pencere başlığını kendi çizen uygulamanın penceresi.
+//! Pencere başlığını kendi çizen uygulamanın penceresi.\
 //! The window of an app that draws its own title bar.
 
 use std::rc::Rc;
@@ -11,35 +11,35 @@ use iced::{Element, Event, Point, Rectangle, Size, Task, Theme, mouse};
 use crate::app_layout::BAR;
 use crate::wrap::passes;
 
-/// Pencereye yapılanı uygulamanın iletisine çevirir.
+/// Pencereye yapılanı uygulamanın iletisine çevirir.\
 /// Turns what is done to the window into the message of the app.
 pub(crate) type OnWork<'a, Message> = Rc<dyn Fn(WindowWork) -> Message + 'a>;
 
-/// Pencerenin çerçevesini işletim sistemi mi çizer?
+/// Pencerenin çerçevesini işletim sistemi mi çizer?\
 /// Does the operating system draw the frame of the window?
 pub(crate) const SYSTEM_FRAME: bool = cfg!(target_os = "macos");
 
 /// Bu sistemde cam zemin olabilir mi? Olamazsa pencere saydam açılmaz: Linux'ta işlemcinin çizdiği
-/// saydam pencere X11 altında hiç görünmez.
+/// saydam pencere X11 altında hiç görünmez.\
 /// Can there be a glass background on this system? If not, the window opens solid: on Linux a
 /// transparent window drawn by the processor is not seen at all under X11.
 const GLASS: bool = cfg!(any(target_os = "windows", target_os = "macos"));
 
-/// Kenarın ve köşenin tutulduğu pay.
+/// Kenarın ve köşenin tutulduğu pay.\
 /// The room by which an edge and a corner is held.
 const HOLD: [f32; 2] = [5.0, 14.0];
 
-/// Çerçevesini [`AppFrame`](crate::AppFrame) çizen pencerenin ayarları. macOS'te pencere düğmelerini
-/// ve kenarı sistem çizer, öteki sistemlerde uygulama.
+/// Çerçevesini [`AppFrame`](crate::AppFrame) çizen pencerenin ayarları. macOS'te pencere
+/// düğmelerini ve kenarı sistem çizer, öteki sistemlerde uygulama.\
 /// The settings of a window whose frame is drawn by [`AppFrame`](crate::AppFrame). On macOS the
 /// system draws the window buttons and the edge; on the other systems the app does.
 ///
 /// Pencere gizli açılır; uygulama onu [`Reader`](crate::Reader) bağlandıktan sonra gösterir. Cam
-/// zemin için Windows'ta ve macOS'te saydamdır.
+/// zemin için Windows'ta ve macOS'te saydamdır.\
 /// The window opens hidden; the app shows it after the [`Reader`](crate::Reader) is attached. For
 /// the glass background it is transparent on Windows and macOS.
 ///
-/// Linux'ta sistemde seçilen yazı tipini de burada okur; yazı tipi vermeyen tema onu kullanır.
+/// Linux'ta sistemde seçilen yazı tipini de burada okur; yazı tipi vermeyen tema onu kullanır.\
 /// On Linux it also reads the font chosen in the system here; a theme that gives no font uses it.
 #[must_use]
 pub fn window_settings() -> window::Settings {
@@ -73,30 +73,30 @@ pub fn window_settings() -> window::Settings {
     }
 }
 
-/// Kullanıcının pencereye yaptığı.
+/// Kullanıcının pencereye yaptığı.\
 /// What the user does to the window.
 #[derive(Debug, Clone, Copy)]
 #[non_exhaustive]
 pub enum WindowWork {
-    /// Başlığından taşıyor.
+    /// Başlığından taşıyor.\
     /// Moving it by its title bar.
     Drag,
-    /// Görev çubuğuna indiriyor.
+    /// Görev çubuğuna indiriyor.\
     /// Sending it to the taskbar.
     Minimize,
-    /// Ekranı kaplatıyor veya eski boyuna döndürüyor.
+    /// Ekranı kaplatıyor veya eski boyuna döndürüyor.\
     /// Making it cover the screen or taking it back to its old size.
     Maximize,
-    /// Kapatıyor. Uygulama isterse önce sorar.
+    /// Kapatıyor. Uygulama isterse önce sorar.\
     /// Closing it. The app asks first if it wants to.
     Close,
-    /// Kenarından veya köşesinden boyutlandırıyor.
+    /// Kenarından veya köşesinden boyutlandırıyor.\
     /// Resizing it by an edge or a corner.
     Resize(Direction),
 }
 
 impl WindowWork {
-    /// İşi pencerede yapar.
+    /// İşi pencerede yapar.\
     /// Does the work on the window.
     pub fn run<T: Send + 'static>(self, window: Id) -> Task<T> {
         match self {
@@ -110,18 +110,18 @@ impl WindowWork {
 }
 
 /// Pencerenin kenarlarını ve başlığını tutulur kılan sarmal. İçeriğin üstünde bir yüzey açıkken de
-/// çalışır.
+/// çalışır.\
 /// A wrapper that makes the edges and the title bar of the window held. It works while a surface is
 /// open over the content too.
 pub(crate) struct Grips<'a, Message> {
     pub content: Element<'a, Message>,
-    /// Pencere ekranı kaplamıyorsa kenarları tutulur.
+    /// Pencere ekranı kaplamıyorsa kenarları tutulur.\
     /// The edges can be held if the window does not cover the screen.
     pub edges: bool,
     pub on_work: Box<dyn Fn(WindowWork) -> Message + 'a>,
 }
 
-/// Verilen noktada tutulan kenar veya köşe.
+/// Verilen noktada tutulan kenar veya köşe.\
 /// The edge or corner held at the given point.
 fn edge(place: Point, window: Rectangle) -> Option<Direction> {
     let (left, top) = (place.x - window.x, place.y - window.y);

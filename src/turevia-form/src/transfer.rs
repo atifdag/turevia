@@ -1,7 +1,7 @@
-//! İki liste arasında taşıma ve seçilenleri sıralama.
+//! İki liste arasında taşıma ve seçilenleri sıralama.\
 //! Moving between two lists and ordering the chosen ones.
 
-/// Verilenleri `before` satırının önüne, o yoksa sona yerleştirir.
+/// Verilenleri `before` satırının önüne, o yoksa sona yerleştirir.\
 /// Places the given ones before the row `before`, or at the end if there is none.
 #[must_use]
 pub fn place(now: Vec<String>, ids: &[String], before: Option<&str>) -> Vec<String> {
@@ -17,7 +17,7 @@ pub fn place(now: Vec<String>, ids: &[String], before: Option<&str>) -> Vec<Stri
     next
 }
 
-/// İşaretlileri bir sıra yukarı veya aşağı taşır; uçtakiler ve arkalarındakiler yerinde kalır.
+/// İşaretlileri bir sıra yukarı veya aşağı taşır; uçtakiler ve arkalarındakiler yerinde kalır.\
 /// Moves the marked ones one place up or down; the ones at the end and those behind them stay.
 #[must_use]
 pub fn move_marked(mut all: Vec<String>, marked: &[String], up: bool) -> Vec<String> {

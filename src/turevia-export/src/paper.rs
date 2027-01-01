@@ -1,4 +1,4 @@
-//! Yazdırılan rapor: kâğıda sığan tablo. Her ortam PDF'i bundan üretir.
+//! Yazdırılan rapor: kâğıda sığan tablo. Her ortam PDF'i bundan üretir.\
 //! The printed report: a table that fits on paper. Every environment makes the PDF from it.
 
 use std::fmt::Write;
@@ -9,14 +9,14 @@ use turevia_messages::Words;
 
 use crate::Report;
 
-/// Dik sayfaya yan yana sığan harf sayısı; daha genişi yan sayfaya yazılır.
+/// Dik sayfaya yan yana sığan harf sayısı; daha genişi yan sayfaya yazılır.\
 /// The number of letters that fit side by side on an upright page; a wider one goes on a sideways
 /// page.
 const UPRIGHT: usize = 95;
 
 const STYLE: &str = include_str!("paper.css");
 
-/// HTML'de anlamı olan karakterleri yazı olarak verir.
+/// HTML'de anlamı olan karakterleri yazı olarak verir.\
 /// Gives the characters that have a meaning in HTML as text.
 fn escaped(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -34,7 +34,7 @@ fn escaped(text: &str) -> String {
 
 impl Report {
     /// Yazdırılacak başlık ve tablo, HTML olarak. Web sayfasında `tv-print` sınıflı bir öğenin
-    /// içine konur; yazdırırken yalnız o görünür.
+    /// içine konur; yazdırırken yalnız o görünür.\
     /// The heading and the table to print, as HTML. On a web page it goes inside an element with
     /// the class `tv-print`; only that is seen while printing.
     #[must_use]
@@ -74,7 +74,7 @@ impl Report {
         )
     }
 
-    /// Tek başına duran yazdırma sayfası; tarayıcıda açılınca yazdırma penceresini kendisi açar.
+    /// Tek başına duran yazdırma sayfası; tarayıcıda açılınca yazdırma penceresini kendisi açar.\
     /// A page to print that stands on its own; when it is opened in a browser it opens the print
     /// window by itself.
     #[must_use]

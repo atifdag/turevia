@@ -1,9 +1,9 @@
-//! Renk ve karşıtlık hesabı.
+//! Renk ve karşıtlık hesabı.\
 //! Color and contrast calculation.
 
 use std::fmt;
 
-/// Saydam olmayan bir renk.
+/// Saydam olmayan bir renk.\
 /// A color that is not see-through.
 ///
 /// ```
@@ -15,31 +15,31 @@ use std::fmt;
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Color {
-    /// Kırmızı.
+    /// Kırmızı.\
     /// Red.
     pub red: u8,
-    /// Yeşil.
+    /// Yeşil.\
     /// Green.
     pub green: u8,
-    /// Mavi.
+    /// Mavi.\
     /// Blue.
     pub blue: u8,
 }
 
 impl Color {
-    /// Siyah.
+    /// Siyah.\
     /// Black.
     pub const BLACK: Self = Self::hex("#000000");
-    /// Beyaz.
+    /// Beyaz.\
     /// White.
     pub const WHITE: Self = Self::hex("#FFFFFF");
 
-    /// `#RRGGBB` biçimindeki renk.
+    /// `#RRGGBB` biçimindeki renk.\
     /// A color in the form `#RRGGBB`.
     ///
     /// # Panics
     ///
-    /// Yazım yanlışsa durur; sabitlerde bu, derlemeyi durdurur:
+    /// Yazım yanlışsa durur; sabitlerde bu, derlemeyi durdurur:\
     /// Stops if the form is wrong; in constants this stops the build:
     ///
     /// ```compile_fail
@@ -59,7 +59,7 @@ impl Color {
         }
     }
 
-    /// İki rengin WCAG 2 karşıtlığı: 1 ile 21 arasında.
+    /// İki rengin WCAG 2 karşıtlığı: 1 ile 21 arasında.\
     /// The WCAG 2 contrast of two colors: between 1 and 21.
     #[must_use]
     pub fn contrast(self, other: Self) -> f64 {
@@ -67,7 +67,7 @@ impl Color {
         (one.max(two) + 0.05) / (one.min(two) + 0.05)
     }
 
-    /// İki rengin karışımı. `amount` 0 ise bu renk, 1 ise `other` olur.
+    /// İki rengin karışımı. `amount` 0 ise bu renk, 1 ise `other` olur.\
     /// The mix of two colors. If `amount` is 0 the result is this color, if it is 1 the result is
     /// `other`.
     #[must_use]

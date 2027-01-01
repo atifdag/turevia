@@ -1,13 +1,13 @@
 use std::fmt::Write;
 
-/// Panonun sütun sayısı.
+/// Panonun sütun sayısı.\
 /// The number of columns of the board.
 pub const BOARD_COLUMNS: u16 = 12;
 
 const TALLEST: u16 = 60;
 const LOWEST: u16 = 6_000;
 
-/// Panodaki bir kutunun yeri ve boyu; birimi sütun ve satırdır.
+/// Panodaki bir kutunun yeri ve boyu; birimi sütun ve satırdır.\
 /// The place and the size of a box on the board; the units are columns and rows.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tile {
@@ -22,7 +22,7 @@ pub struct Tile {
 }
 
 impl Tile {
-    /// Yeri ve boyu verilen kutu.
+    /// Yeri ve boyu verilen kutu.\
     /// A box with the given place and size.
     pub fn new(id: impl Into<String>, x: u16, y: u16, width: u16, height: u16) -> Self {
         let tile = Self {
@@ -38,7 +38,7 @@ impl Tile {
         tile.fit()
     }
 
-    /// Kutunun küçülebileceği en küçük boy; verilmezse iki sütun ve iki satırdır.
+    /// Kutunun küçülebileceği en küçük boy; verilmezse iki sütun ve iki satırdır.\
     /// The smallest size the box can shrink to; two columns and two rows if it is not given.
     #[must_use]
     pub fn least(mut self, width: u16, height: u16) -> Self {
@@ -46,7 +46,7 @@ impl Tile {
         self.fit()
     }
 
-    /// Kullanıcı ekleyene kadar gizli durur.
+    /// Kullanıcı ekleyene kadar gizli durur.\
     /// Stays hidden until the user adds it.
     #[must_use]
     pub const fn hidden(mut self) -> Self {
@@ -62,35 +62,35 @@ impl Tile {
         self
     }
 
-    /// Tek adı.
+    /// Tek adı.\
     /// Its unique name.
     #[must_use]
     pub fn id(&self) -> &str {
         &self.id
     }
 
-    /// Baştan ve üstten uzaklığı.
+    /// Baştan ve üstten uzaklığı.\
     /// Its distance from the start and from the top.
     #[must_use]
     pub const fn place(&self) -> (u16, u16) {
         (self.x, self.y)
     }
 
-    /// Eni ve boyu. Kapalı kutunun boyu bir satırdır.
+    /// Eni ve boyu. Kapalı kutunun boyu bir satırdır.\
     /// Its width and height. A folded box is one row high.
     #[must_use]
     pub const fn size(&self) -> (u16, u16) {
         (self.width, if self.folded { 1 } else { self.height })
     }
 
-    /// Yalnız başlığı mı görünüyor?
+    /// Yalnız başlığı mı görünüyor?\
     /// Is only its title seen?
     #[must_use]
     pub const fn is_folded(&self) -> bool {
         self.folded
     }
 
-    /// Gizli mi?
+    /// Gizli mi?\
     /// Is it hidden?
     #[must_use]
     pub const fn is_hidden(&self) -> bool {
@@ -110,26 +110,26 @@ impl Tile {
     }
 }
 
-/// Kutunun tutulan kenarları; komşu iki kenar köşedir.
+/// Kutunun tutulan kenarları; komşu iki kenar köşedir.\
 /// The held edges of a box; two neighboring edges make a corner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TileEdges {
-    /// Baştaki kenar; Türkçede sol.
+    /// Baştaki kenar; Türkçede sol.\
     /// The start edge; the left one in English.
     pub start: bool,
-    /// Sondaki kenar; Türkçede sağ.
+    /// Sondaki kenar; Türkçede sağ.\
     /// The end edge; the right one in English.
     pub end: bool,
-    /// Üst kenar.
+    /// Üst kenar.\
     /// The top edge.
     pub top: bool,
-    /// Alt kenar.
+    /// Alt kenar.\
     /// The bottom edge.
     pub bottom: bool,
 }
 
 impl TileEdges {
-    /// Dört kenar ve dört köşe.
+    /// Dört kenar ve dört köşe.\
     /// The four edges and the four corners.
     pub const ALL: [Self; 8] = {
         const fn edges(start: bool, end: bool, top: bool, bottom: bool) -> TileEdges {
@@ -153,49 +153,49 @@ impl TileEdges {
     };
 }
 
-/// Kutunun tutulduğu yer.
+/// Kutunun tutulduğu yer.\
 /// Where a box is held.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TileGrip {
-    /// Başlığı; kutu taşınır.
+    /// Başlığı; kutu taşınır.\
     /// Its title; the box is moved.
     Title,
-    /// Kenarı veya köşesi; kutu boyutlanır.
+    /// Kenarı veya köşesi; kutu boyutlanır.\
     /// Its edge or corner; the box is resized.
     Edges(TileEdges),
 }
 
-/// Kutuya menüden verilen iş.
+/// Kutuya menüden verilen iş.\
 /// The work given to a box from its menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TileStep {
-    /// Üstündeki kutunun yerine geçer.
+    /// Üstündeki kutunun yerine geçer.\
     /// Takes the place of the box above.
     Up,
-    /// Altındaki kutunun altına iner.
+    /// Altındaki kutunun altına iner.\
     /// Goes below the box under it.
     Down,
-    /// Bir sütun başa gider.
+    /// Bir sütun başa gider.\
     /// Moves one column to the start.
     Back,
-    /// Bir sütun sona gider.
+    /// Bir sütun sona gider.\
     /// Moves one column to the end.
     Forward,
-    /// Bir sütun genişler.
+    /// Bir sütun genişler.\
     /// Gets one column wider.
     Wider,
-    /// Bir sütun daralır.
+    /// Bir sütun daralır.\
     /// Gets one column narrower.
     Narrower,
-    /// Bir satır uzar.
+    /// Bir satır uzar.\
     /// Gets one row taller.
     Taller,
-    /// Bir satır kısalır.
+    /// Bir satır kısalır.\
     /// Gets one row shorter.
     Shorter,
 }
 
-/// Kutuları taşınan, boyu değişen, kapanan ve gizlenen on iki sütunlu pano.
+/// Kutuları taşınan, boyu değişen, kapanan ve gizlenen on iki sütunlu pano.\
 /// A board of twelve columns whose boxes are moved, resized, folded and hidden.
 ///
 /// Bir kutu başka kutunun üstüne gelirse alttaki aşağı kayar; kutular hiçbir zaman üst üste
@@ -216,7 +216,7 @@ pub struct Board {
 }
 
 impl Board {
-    /// Kutuları verilen pano. Üst üste gelen kutular aşağı kayar.
+    /// Kutuları verilen pano. Üst üste gelen kutular aşağı kayar.\
     /// A board with the given boxes. Boxes that overlap slide down.
     pub fn new(tiles: impl IntoIterator<Item = Tile>) -> Self {
         let mut board = Self {
@@ -226,7 +226,7 @@ impl Board {
         board
     }
 
-    /// Görünen kutular, okuma sırasıyla.
+    /// Görünen kutular, okuma sırasıyla.\
     /// The visible boxes, in reading order.
     #[must_use]
     pub fn shown(&self) -> Vec<&Tile> {
@@ -235,14 +235,14 @@ impl Board {
         shown
     }
 
-    /// Eklenebilecek gizli kutuların adları.
+    /// Eklenebilecek gizli kutuların adları.\
     /// The names of the hidden boxes that can be added.
     pub fn hidden(&self) -> impl Iterator<Item = &str> {
         let hidden = self.tiles.iter().filter(|tile| tile.hidden);
         hidden.map(Tile::id)
     }
 
-    /// Adı verilen kutu.
+    /// Adı verilen kutu.\
     /// The box with the given name.
     #[must_use]
     pub fn tile(&self, id: &str) -> Option<&Tile> {
@@ -258,13 +258,13 @@ impl Board {
         }
     }
 
-    /// Kutuyu verilen sütuna ve satıra taşır; ötekiler yer açar.
+    /// Kutuyu verilen sütuna ve satıra taşır; ötekiler yer açar.\
     /// Moves a box to the given column and row; the others make room.
     pub fn move_to(&mut self, id: &str, x: u16, y: u16) {
         self.change(id, |tile| (tile.x, tile.y) = (x, y));
     }
 
-    /// Kutunun enini ve boyunu değiştirir. Kapalı kutunun boyu değişmez.
+    /// Kutunun enini ve boyunu değiştirir. Kapalı kutunun boyu değişmez.\
     /// Changes the width and the height of a box. The height of a folded box does not change.
     pub fn resize(&mut self, id: &str, width: u16, height: u16) {
         self.change(id, |tile| {
@@ -276,7 +276,7 @@ impl Board {
     }
 
     /// Kutuyu tutulan kenarlarından çeker; `by` sütun ve satırdır, sona ve aşağı doğru artar. Karşı
-    /// kenar yerinde kalır. Kapalı kutunun boyu değişmez.
+    /// kenar yerinde kalır. Kapalı kutunun boyu değişmez.\
     /// Pulls a box from the held edges; `by` is in columns and rows and grows to the end and
     /// downwards. The opposite edge stays in place. The height of a folded box does not change.
     pub fn stretch(&mut self, id: &str, edges: TileEdges, by: (i32, i32)) {
@@ -307,7 +307,7 @@ impl Board {
     }
 
     /// Tutulan kutu verilen sütun ve satır kadar çekilince panonun alacağı hâl. `by` okuma yönünde
-    /// ve aşağı doğru artar; en yakın sütuna ve satıra yuvarlanır.
+    /// ve aşağı doğru artar; en yakın sütuna ve satıra yuvarlanır.\
     /// What the board becomes when a held box is pulled by the given columns and rows. `by` grows in
     /// the reading direction and downwards; it is rounded to the nearest column and row.
     #[must_use]
@@ -328,7 +328,7 @@ impl Board {
         next
     }
 
-    /// Panonun satır sayısı.
+    /// Panonun satır sayısı.\
     /// The number of rows of the board.
     #[must_use]
     pub fn rows(&self) -> u16 {
@@ -336,19 +336,19 @@ impl Board {
         shown.map(Tile::bottom).max().unwrap_or(0)
     }
 
-    /// Kutunun yalnız başlığını bırakır veya yeniden açar.
+    /// Kutunun yalnız başlığını bırakır veya yeniden açar.\
     /// Leaves only the title of a box, or opens it again.
     pub fn fold(&mut self, id: &str) {
         self.change(id, |tile| tile.folded = !tile.folded);
     }
 
-    /// Kutuyu gizler.
+    /// Kutuyu gizler.\
     /// Hides a box.
     pub fn hide(&mut self, id: &str) {
         self.change(id, |tile| tile.hidden = true);
     }
 
-    /// Gizli kutuyu en alta ekler.
+    /// Gizli kutuyu en alta ekler.\
     /// Adds a hidden box at the bottom.
     pub fn show(&mut self, id: &str) {
         let bottom = self.shown().iter().map(|tile| tile.bottom()).max();
@@ -358,7 +358,7 @@ impl Board {
         });
     }
 
-    /// Menüden verilen işi yapar.
+    /// Menüden verilen işi yapar.\
     /// Does the work given from the menu.
     pub fn step(&mut self, id: &str, step: TileStep) {
         let Some(own) = self.tile(id).cloned() else {
@@ -394,7 +394,7 @@ impl Board {
         }
     }
 
-    /// Kutuların tek sütuna dizildiği dar ekranda kutuyu bir öncekiyle veya sonrakiyle değiştirir.
+    /// Kutuların tek sütuna dizildiği dar ekranda kutuyu bir öncekiyle veya sonrakiyle değiştirir.\
     /// On a narrow screen, where the boxes are in one column, swaps a box with the one before or
     /// after it.
     pub fn swap(&mut self, id: &str, forward: bool) {
@@ -426,7 +426,7 @@ impl Board {
         self.settle(None);
     }
 
-    /// Çakışan kutuları `held` olanın altına iter, sonra hepsini yukarı toplar.
+    /// Çakışan kutuları `held` olanın altına iter, sonra hepsini yukarı toplar.\
     /// Pushes the boxes that overlap below the `held` one, then gathers all of them upwards.
     fn settle(&mut self, held: Option<usize>) {
         let mut order: Vec<usize> = (0..self.tiles.len()).collect();
@@ -460,7 +460,7 @@ impl Board {
         }
     }
 
-    /// Yerleşim, saklanacak tek satır yazı olarak.
+    /// Yerleşim, saklanacak tek satır yazı olarak.\
     /// The layout, as one line of text to keep.
     #[must_use]
     pub fn layout(&self) -> String {
@@ -482,7 +482,7 @@ impl Board {
     }
 
     /// `layout` ile alınan yazıyı geri okur. Tanınmayan kutu ve okunamayan yer yok sayılır, yazıda
-    /// bulunmayan kutu kendi yerinde kalır.
+    /// bulunmayan kutu kendi yerinde kalır.\
     /// Reads back the text taken with `layout`. An unknown box and a place that cannot be read are
     /// ignored, and a box that is not in the text stays in its own place.
     pub fn set_layout(&mut self, text: &str) {

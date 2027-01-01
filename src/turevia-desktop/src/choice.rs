@@ -10,26 +10,26 @@ use crate::part::Part;
 use crate::segments::step;
 use crate::ui::{Ui, paint};
 
-/// Seçim alanının seçenekleri: kısa adı ve ekrandaki yazısı.
+/// Seçim alanının seçenekleri: kısa adı ve ekrandaki yazısı.\
 /// The options of a choice field: the short name and the text on the screen.
 pub type Options = Vec<(String, String)>;
 
-/// Onay kutusunun kenarı.
+/// Onay kutusunun kenarı.\
 /// The side of a checkbox.
 const TICK: f32 = 18.0;
-/// Yan yana seçeneklerin arası.
+/// Yan yana seçeneklerin arası.\
 /// The space between options side by side.
 const APART: f32 = size::GAP * 2.5;
-/// Onay listesindeki bir sütunun en dar hâli.
+/// Onay listesindeki bir sütunun en dar hâli.\
 /// The narrowest a column of a list of checkboxes gets.
 const COLUMN: f32 = 176.0;
 
-/// Seçeneğin önündeki işaretin biçimi.
+/// Seçeneğin önündeki işaretin biçimi.\
 /// The shape of the mark in front of an option.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mark {
     Tick,
-    /// Listenin yalnız bir bölümü işaretli.
+    /// Listenin yalnız bir bölümü işaretli.\
     /// Only some of the list is ticked.
     Some,
     Dot,
@@ -37,7 +37,7 @@ pub(crate) enum Mark {
 }
 
 impl Ui {
-    /// Onay kutusunun, yuvarlak seçeneğin veya anahtarın çizimi.
+    /// Onay kutusunun, yuvarlak seçeneğin veya anahtarın çizimi.\
     /// The drawing of a checkbox, a round option or a switch.
     pub(crate) fn mark<'a, Message: 'a>(
         &self,
@@ -102,7 +102,7 @@ impl Ui {
             .into()
     }
 
-    /// İşareti ve yazısıyla basılabilen seçenek.
+    /// İşareti ve yazısıyla basılabilen seçenek.\
     /// An option that can be pressed, with its mark and text.
     fn option<'a, Message: Clone + 'a>(
         &self,
@@ -114,7 +114,7 @@ impl Ui {
         self.written_option(mark, self.text(label.to_owned()).into(), height, message)
     }
 
-    /// Yazısını çağıranın çizdiği seçenek.
+    /// Yazısını çağıranın çizdiği seçenek.\
     /// An option whose text is drawn by the caller.
     fn written_option<'a, Message: Clone + 'a>(
         &self,
@@ -136,7 +136,7 @@ impl Ui {
     }
 }
 
-/// Onay kutusu veya açma kapama. Etiketine basınca ve boşluk tuşuyla değişir.
+/// Onay kutusu veya açma kapama. Etiketine basınca ve boşluk tuşuyla değişir.\
 /// A checkbox or a switch. It changes with a press on its label and with the space key.
 pub struct Checkbox<Message> {
     ui: Ui,
@@ -148,7 +148,7 @@ pub struct Checkbox<Message> {
 }
 
 impl<Message: Clone> Checkbox<Message> {
-    /// Adı ve işaretiyle bir kutu; `on_change` yeni hâlini alır.
+    /// Adı ve işaretiyle bir kutu; `on_change` yeni hâlini alır.\
     /// A box with its name and tick; `on_change` takes its new state.
     pub fn new(
         ui: &Ui,
@@ -166,7 +166,7 @@ impl<Message: Clone> Checkbox<Message> {
         }
     }
 
-    /// Onay kutusu yerine açma kapama çizilir.
+    /// Onay kutusu yerine açma kapama çizilir.\
     /// A switch is drawn instead of a checkbox.
     #[must_use]
     pub fn switch(mut self) -> Self {
@@ -174,7 +174,7 @@ impl<Message: Clone> Checkbox<Message> {
         self
     }
 
-    /// Biten iş gibi, işaretlenince yazısının üstü çizilir.
+    /// Biten iş gibi, işaretlenince yazısının üstü çizilir.\
     /// Like a finished task, its text is struck through when it is ticked.
     pub(crate) fn crossed(mut self) -> Self {
         self.crossed = true;
@@ -208,7 +208,7 @@ impl<'a, Message: Clone + 'a> From<Checkbox<Message>> for Element<'a, Message> {
     }
 }
 
-/// Boşluk tuşuyla değişen parça.
+/// Boşluk tuşuyla değişen parça.\
 /// A part that changes with the space key.
 pub(crate) fn tick<'a, Message: Clone + 'a>(
     ui: &Ui,
@@ -232,7 +232,7 @@ pub(crate) fn tick<'a, Message: Clone + 'a>(
     part
 }
 
-/// Hepsi görünen seçeneklerden biri. Tab bir kez durur, oklar seçer.
+/// Hepsi görünen seçeneklerden biri. Tab bir kez durur, oklar seçer.\
 /// One of the options, all of which are visible. Tab stops once and the arrows choose.
 pub struct Radios<'a, Message> {
     ui: Ui,
@@ -243,7 +243,7 @@ pub struct Radios<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> Radios<'a, Message> {
-    /// Seçenekleri ve seçili olanla kurar.
+    /// Seçenekleri ve seçili olanla kurar.\
     /// Sets up the options with the chosen one.
     pub fn new(
         ui: &Ui,
@@ -305,7 +305,7 @@ impl<'a, Message: Clone + 'a> From<Radios<'a, Message>> for Element<'a, Message>
     }
 }
 
-/// Hepsi görünen onay kutularından oluşan çoklu seçim.
+/// Hepsi görünen onay kutularından oluşan çoklu seçim.\
 /// A multiple choice made of checkboxes, all of which are visible.
 pub struct Checks<'a, Message> {
     ui: Ui,
@@ -316,7 +316,7 @@ pub struct Checks<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> Checks<'a, Message> {
-    /// Seçenekleri ve seçili olanlarla kurar; `on_toggle` hâli değişen seçeneği alır.
+    /// Seçenekleri ve seçili olanlarla kurar; `on_toggle` hâli değişen seçeneği alır.\
     /// Sets up the options with the chosen ones; `on_toggle` takes the option whose state changes.
     pub fn new(
         ui: &Ui,
@@ -360,12 +360,12 @@ impl<'a, Message: Clone + 'a> From<Checks<'a, Message>> for Element<'a, Message>
     }
 }
 
-/// Açılan listedeki bir satır.
+/// Açılan listedeki bir satır.\
 /// A row in a list that opens.
 pub(crate) struct Line<'a, Message> {
     pub content: Element<'a, Message>,
     pub chosen: bool,
-    /// Klavyenin üstünde durduğu satır mı?
+    /// Klavyenin üstünde durduğu satır mı?\
     /// Is it the row the keyboard is on?
     pub current: bool,
     pub message: Option<Message>,

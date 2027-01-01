@@ -1,4 +1,4 @@
-//! Çerçevenin ayrıntı paneli ve alt paneli: başlık, inceltme düğmesi ve kendi içinde kayan içerik.
+//! Çerçevenin ayrıntı paneli ve alt paneli: başlık, inceltme düğmesi ve kendi içinde kayan içerik.\
 //! The details pane and the bottom pane of the frame: the heading, the shrinking button and the
 //! content that scrolls on its own.
 
@@ -18,7 +18,7 @@ use crate::ui::{Ui, paint};
 
 pub(crate) type OnPanel<'a, Message> = Box<dyn Fn(Panel) -> Message + 'a>;
 
-/// Uygulamanın çerçeveye verdiği panel.
+/// Uygulamanın çerçeveye verdiği panel.\
 /// The pane the app gives to the frame.
 pub(crate) struct Pane<'a, Message> {
     pub panel: Panel,
@@ -26,7 +26,7 @@ pub(crate) struct Pane<'a, Message> {
     pub content: Once<Option<Element<'a, Message>>>,
 }
 
-/// Paneli ince şeride indiren veya genişleten düğme. Oku, panelin gideceği yönü gösterir.
+/// Paneli ince şeride indiren veya genişleten düğme. Oku, panelin gideceği yönü gösterir.\
 /// The button that takes the pane down to a thin strip or widens it. Its arrow shows where the
 /// pane will go.
 pub(crate) fn shrink_button<'a, Message: Clone + 'a>(
@@ -52,7 +52,7 @@ pub(crate) fn shrink_button<'a, Message: Clone + 'a>(
     Button::only_icon(ui, icon, name).on_press(press).id(id)
 }
 
-/// Panelin çizimi.
+/// Panelin çizimi.\
 /// The drawing of the pane.
 pub(crate) fn pane<'a, Message: Clone + 'a>(
     ui: &Ui,

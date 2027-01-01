@@ -20,7 +20,7 @@ use crate::ui::{Ui, paint};
 type Inner = text_input::State<<iced::Renderer as text::Renderer>::Paragraph>;
 type OnKey<'a, Message> = Box<dyn Fn(Named) -> Option<Message> + 'a>;
 
-/// Kutunun içinde olan.
+/// Kutunun içinde olan.\
 /// What happened inside the box.
 #[derive(Debug, Clone)]
 enum Typed {
@@ -28,11 +28,11 @@ enum Typed {
     Submit,
 }
 
-/// Tek satırlık yazı kutusu.
+/// Tek satırlık yazı kutusu.\
 /// A one-line text box.
 ///
 /// Kutudaki yazı uygulamanındır: `on_edit` yeni yazıyı ve imlecin yerini verir, uygulamanın geri
-/// verdiği yazıda imleç söylenen yerde durur.
+/// verdiği yazıda imleç söylenen yerde durur.\
 /// The text belongs to the app: `on_edit` gives the new text and the place of the caret, and in the
 /// text the app gives back the caret stands where it is told.
 ///
@@ -67,18 +67,18 @@ pub struct TextBox<'a, Message> {
     on_key: Option<OnKey<'a, Message>>,
 }
 
-/// Kutunun başında veya sonunda duran öğe.
+/// Kutunun başında veya sonunda duran öğe.\
 /// An item at the start or end of the box.
 struct Side<'a, Message> {
     item: Element<'a, Message>,
     start: bool,
-    /// Yazının yanında durur ve kutu boşken görünmez.
+    /// Yazının yanında durur ve kutu boşken görünmez.\
     /// It stands next to the text and is not seen while the box is empty.
     beside: bool,
 }
 
 impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
-    /// Adı ve içindeki yazıyla bir kutu.
+    /// Adı ve içindeki yazıyla bir kutu.\
     /// A box with its name and the text inside.
     pub fn new(
         ui: &Ui,
@@ -103,7 +103,7 @@ impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
         }
     }
 
-    /// Yazılanı gizler; parola içindir.
+    /// Yazılanı gizler; parola içindir.\
     /// Hides what is typed; for passwords.
     #[must_use]
     pub fn secret(mut self, secret: bool) -> Self {
@@ -111,7 +111,7 @@ impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
         self
     }
 
-    /// Kutu boşken görünen yazı.
+    /// Kutu boşken görünen yazı.\
     /// The text shown while the box is empty.
     #[must_use]
     pub fn placeholder(mut self, text: impl Into<String>) -> Self {
@@ -119,7 +119,7 @@ impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
         self
     }
 
-    /// Sayı ve para sona yaslanır.
+    /// Sayı ve para sona yaslanır.\
     /// Numbers and money lean on the end.
     #[must_use]
     pub fn number(mut self) -> Self {
@@ -127,7 +127,7 @@ impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
         self
     }
 
-    /// Yazının sonunda duran birim, örneğin `%`.
+    /// Yazının sonunda duran birim, örneğin `%`.\
     /// The unit at the end of the text, for example `%`.
     #[must_use]
     pub fn unit(self, unit: impl Into<String>) -> Self {
@@ -139,7 +139,7 @@ impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
         )
     }
 
-    /// Yazının başında duran işaret, örneğin `₺`.
+    /// Yazının başında duran işaret, örneğin `₺`.\
     /// The sign at the start of the text, for example `₺`.
     #[must_use]
     pub fn sign(self, sign: impl Into<String>) -> Self {
@@ -147,7 +147,7 @@ impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
         self.side(words, true, true)
     }
 
-    /// Kutunun başında duran simge.
+    /// Kutunun başında duran simge.\
     /// The icon at the start of the box.
     #[must_use]
     pub fn icon(self, icon: Icon) -> Self {
@@ -155,7 +155,7 @@ impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
         self.side(drawing, true, false)
     }
 
-    /// Kutunun sonunda duran düğme.
+    /// Kutunun sonunda duran düğme.\
     /// The button at the end of the box.
     #[must_use]
     pub fn tail(self, item: impl Into<Element<'a, Message>>) -> Self {
@@ -176,7 +176,7 @@ impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
         self
     }
 
-    /// Enter basılınca gönderilecek ileti.
+    /// Enter basılınca gönderilecek ileti.\
     /// The message to send when Enter is pressed.
     #[must_use]
     pub fn on_submit(mut self, message: Message) -> Self {
@@ -184,21 +184,21 @@ impl<'a, Message: Clone + 'a> TextBox<'a, Message> {
         self
     }
 
-    /// Kutuya basılınca gönderilecek ileti.
+    /// Kutuya basılınca gönderilecek ileti.\
     /// The message to send when the box is pressed.
     pub(crate) fn on_click(mut self, message: Message) -> Self {
         self.on_click = Some(message);
         self
     }
 
-    /// `on_key` tuşu kutudan önce görür.
+    /// `on_key` tuşu kutudan önce görür.\
     /// `on_key` sees the key before the box does.
     pub(crate) fn on_key(mut self, on_key: impl Fn(Named) -> Option<Message> + 'a) -> Self {
         self.on_key = Some(Box::new(on_key));
         self
     }
 
-    /// Altında liste açılan kutu.
+    /// Altında liste açılan kutu.\
     /// A box under which a list opens.
     pub(crate) fn list(mut self, open: bool) -> Self {
         self.role = Role::EditableComboBox;
@@ -284,7 +284,7 @@ impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message
     }
 }
 
-/// Parola kutusu; sonundaki düğme yazılanı gösterir ve gizler.
+/// Parola kutusu; sonundaki düğme yazılanı gösterir ve gizler.\
 /// Password box; the button at its end shows and hides what is written.
 pub struct PasswordBox<'a, Message> {
     ui: Ui,
@@ -295,7 +295,7 @@ pub struct PasswordBox<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> PasswordBox<'a, Message> {
-    /// Adı ve içindeki yazıyla bir kutu.
+    /// Adı ve içindeki yazıyla bir kutu.\
     /// A box with its name and the text inside.
     pub fn new(
         ui: &Ui,
@@ -312,7 +312,7 @@ impl<'a, Message: Clone + 'a> PasswordBox<'a, Message> {
         }
     }
 
-    /// Enter basılınca gönderilecek ileti.
+    /// Enter basılınca gönderilecek ileti.\
     /// The message to send when Enter is pressed.
     #[must_use]
     pub fn on_submit(mut self, message: Message) -> Self {
@@ -362,7 +362,7 @@ impl<'a, Message: Clone + 'a> From<PasswordBox<'a, Message>> for Element<'a, Mes
     }
 }
 
-/// Yazı kutusunun çerçevesi: imleci yerinde tutar ve kutuyu ekran okuyucuya tanıtır.
+/// Yazı kutusunun çerçevesi: imleci yerinde tutar ve kutuyu ekran okuyucuya tanıtır.\
 /// The frame of the text box: it keeps the caret in place and introduces the box to the screen
 /// reader.
 struct Frame<'a, Message> {
@@ -380,11 +380,11 @@ struct Frame<'a, Message> {
 
 struct State {
     given: Input,
-    /// Uygulamaya yeni yazı gönderildi; geri verdiği yazıda imleç yeniden konur.
+    /// Uygulamaya yeni yazı gönderildi; geri verdiği yazıda imleç yeniden konur.\
     /// A new text was sent to the app; the caret is put again in the text it gives back.
     sent: bool,
     /// Yazı değişti; süren fareyle seçim bırakılır. Iced, seçimin başını eski yazıya göre tutar ve
-    /// yeni yazı kısaysa program durur.
+    /// yeni yazı kısaysa program durur.\
     /// The text changed; a selection going on with the mouse is let go. Iced keeps the start of the
     /// selection by the old text, and the program stops if the new one is shorter.
     changed: bool,
@@ -679,7 +679,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
 }
 
 /// Yazı ve imleç. Iced imleci görünen harf sayısıyla verir; birkaç karakterden oluşan harf tek
-/// sayılır.
+/// sayılır.\
 /// The text and the caret. Iced gives the caret as a number of visible letters; a letter made of
 /// several characters counts as one.
 fn written(text: String, caret: text_input::Cursor) -> Input {

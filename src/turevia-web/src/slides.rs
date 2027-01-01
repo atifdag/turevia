@@ -1,4 +1,4 @@
-//! Yana kayan kartlar.
+//! Yana kayan kartlar.\
 //! Cards that slide sideways.
 
 use std::time::Duration;
@@ -17,31 +17,31 @@ use crate::search_list::left;
 use crate::status::number;
 use crate::{IconButton, text, use_locale};
 
-/// Yan yana duran kartların arası, piksel.
+/// Yan yana duran kartların arası, piksel.\
 /// The space between cards that stand side by side, in pixels.
 const GAP: f32 = size::GAP * 2.0;
 
-/// Yana kayan kartlar. Parmakla, düğmelerle ve noktalarla gezilir; istenirse kendiliğinden geçer.
+/// Yana kayan kartlar. Parmakla, düğmelerle ve noktalarla gezilir; istenirse kendiliğinden geçer.\
 /// Cards that slide sideways. They are walked with a finger, with the buttons and with the dots,
 /// and move by themselves if asked.
 #[component]
 pub fn Carousel(
-    /// Ekran okuyucuda okunan adı.
+    /// Ekran okuyucuda okunan adı.\
     /// The name read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Kart sayısı.
+    /// Kart sayısı.\
     /// The number of cards.
     count: usize,
-    /// Sırası verilen kart.
+    /// Sırası verilen kart.\
     /// The card at the given place.
     #[prop(into)]
     slide: Callback<usize, AnyView>,
-    /// Sığdığı kadar kart yan yana dursun mu?
+    /// Sığdığı kadar kart yan yana dursun mu?\
     /// Do as many cards as fit stand side by side?
     #[prop(optional)]
     beside: bool,
-    /// Kartların kendiliğinden geçme aralığı. Verilmezse kartlar yalnız kullanıcıyla geçer.
+    /// Kartların kendiliğinden geçme aralığı. Verilmezse kartlar yalnız kullanıcıyla geçer.\
     /// The time after which the cards move by themselves. Without it only the user moves them.
     #[prop(optional, into)]
     every: Option<Duration>,

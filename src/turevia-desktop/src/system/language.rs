@@ -5,7 +5,7 @@ use turevia_locale::Locale;
 static LANGUAGES: LazyLock<String> = LazyLock::new(languages);
 
 /// İşletim sisteminin dil listesinden uygulamanın sunduğu ilk dil; yoksa İngilizce. Liste program
-/// açılınca bir kez okunur.
+/// açılınca bir kez okunur.\
 /// The first language offered by the app from the operating system's language list; otherwise
 /// English. The list is read once, when the program starts.
 #[must_use]

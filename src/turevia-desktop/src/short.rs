@@ -1,4 +1,4 @@
-//! Tek satırlık yazı. Sığmayanı üç noktayla kısalır, tamamı ipucunda okunur.
+//! Tek satırlık yazı. Sığmayanı üç noktayla kısalır, tamamı ipucunda okunur.\
 //! A text of one line. One that does not fit is shortened with an ellipsis and the whole of it is
 //! read in the tooltip.
 
@@ -21,7 +21,7 @@ use crate::ui::{Ui, paint};
 
 pub(crate) type Paragraph = <iced::Renderer as iced::advanced::text::Renderer>::Paragraph;
 
-/// Satırın kalan yerini kaplayan tek satırlık yazı.
+/// Satırın kalan yerini kaplayan tek satırlık yazı.\
 /// A text of one line that takes the room left in the row.
 pub(crate) struct Short<'a, Message> {
     words: String,
@@ -29,7 +29,7 @@ pub(crate) struct Short<'a, Message> {
     strong: Font,
     color: iced::Color,
     size: f32,
-    /// Yazı sağa mı yaslanır?
+    /// Yazı sağa mı yaslanır?\
     /// Does the text lean on the right?
     right: bool,
     tip: Element<'a, Message>,
@@ -63,14 +63,14 @@ impl<'a, Message: 'a> Short<'a, Message> {
         self
     }
 
-    /// Yazıyı okuma yönünün sonuna yaslar; sayılar içindir.
+    /// Yazıyı okuma yönünün sonuna yaslar; sayılar içindir.\
     /// Leans the text on the end of the reading direction; it is for numbers.
     pub(crate) fn at_end(mut self) -> Self {
         self.right = !self.right;
         self
     }
 
-    /// Küçük yazı.
+    /// Küçük yazı.\
     /// Small text.
     pub(crate) fn small(mut self) -> Self {
         self.size = size::SMALL_TEXT;
@@ -81,14 +81,14 @@ impl<'a, Message: 'a> Short<'a, Message> {
         write(words, self.font, self.size)
     }
 
-    /// Verilen ene sığan en uzun başlangıç.
+    /// Verilen ene sığan en uzun başlangıç.\
     /// The longest beginning that fits into the given width.
     fn cut(&self, room: f32) -> Paragraph {
         cut(&self.words, self.font, self.size, room)
     }
 }
 
-/// Tek satıra yazılmış söz.
+/// Tek satıra yazılmış söz.\
 /// Words written on one line.
 pub(crate) fn write(words: &str, font: Font, size: f32) -> Paragraph {
     Paragraph::with_text(Text {
@@ -104,7 +104,7 @@ pub(crate) fn write(words: &str, font: Font, size: f32) -> Paragraph {
     })
 }
 
-/// Sözün, verilen ene üç noktayla sığan en uzun başlangıcı.
+/// Sözün, verilen ene üç noktayla sığan en uzun başlangıcı.\
 /// The longest beginning of the words that fits into the given width with an ellipsis.
 pub(crate) fn cut(words: &str, font: Font, size: f32, room: f32) -> Paragraph {
     let ends: Vec<usize> = words.char_indices().map(|(at, _)| at).collect();
@@ -124,7 +124,7 @@ pub(crate) fn cut(words: &str, font: Font, size: f32, room: f32) -> Paragraph {
     part(fits)
 }
 
-/// Yazılmış satır. Yazı ve yer değişmedikçe yeniden ölçülmez.
+/// Yazılmış satır. Yazı ve yer değişmedikçe yeniden ölçülmez.\
 /// The written line. It is not measured again unless the text or the room changes.
 #[derive(Default)]
 struct State {

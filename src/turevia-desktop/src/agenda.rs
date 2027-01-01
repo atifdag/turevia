@@ -1,4 +1,4 @@
-//! Takvim: ayın haftaları ve günlerin olayları.
+//! Takvim: ayın haftaları ve günlerin olayları.\
 //! The calendar: the weeks of a month and the events of its days.
 
 use std::rc::Rc;
@@ -20,11 +20,11 @@ use crate::short::Short;
 use crate::ui::{Ui, paint};
 use crate::{Button, Dialog};
 
-/// Bir günde en çok kaç olay yazar?
+/// Bir günde en çok kaç olay yazar?\
 /// How many events are written in a day at most?
 const MOST: usize = 3;
 
-/// Hafta satırının bölümleri: günün sayısı, olay çizgisi, çizgilerin arası ve altı.
+/// Hafta satırının bölümleri: günün sayısı, olay çizgisi, çizgilerin arası ve altı.\
 /// The parts of a week row: the number of the day, an event line, the space between the lines and
 /// the foot.
 const HEAD: f32 = 32.0;
@@ -32,12 +32,12 @@ const LINE: f32 = 24.0;
 const BETWEEN: f32 = 2.0;
 const FOOT: f32 = 24.0;
 
-/// Dar takvimde çizgiler yazısızdır.
+/// Dar takvimde çizgiler yazısızdır.\
 /// In a narrow calendar the lines have no text.
 const NARROW: f32 = 640.0;
 const THIN: f32 = 5.0;
 
-/// Olayın başındaki renkli çizginin eni.
+/// Olayın başındaki renkli çizginin eni.\
 /// The width of the colored line at the start of an event.
 const EDGE: f32 = 3.0;
 
@@ -46,7 +46,7 @@ pub(crate) type OnOpen<'a, Message> = Rc<dyn Fn(&str) -> Message + 'a>;
 
 /// Olayları ayda gösteren takvim. Güne basılınca o günün bütün olayları açılır. Oklar günler,
 /// Page Up ve Page Down aylar arasında gezer, Home bugüne döner. Dar yerde günün olayları takvimin
-/// altında yazar.
+/// altında yazar.\
 /// A calendar that shows events in a month. Pressing a day opens all the events of that day. The
 /// arrows walk between the days, Page Up and Page Down between the months, and Home goes back to
 /// today. In a narrow place the events of the day are written below the calendar.
@@ -70,7 +70,7 @@ pub struct AgendaView<'a, Message> {
 }
 
 impl<'a, Message> AgendaView<'a, Message> {
-    /// `day` ilk açılışta seçili gündür.
+    /// `day` ilk açılışta seçili gündür.\
     /// `day` is the chosen day when it is first opened.
     pub fn new(ui: &Ui, events: &[Event], day: Date) -> Self {
         Self {
@@ -83,7 +83,7 @@ impl<'a, Message> AgendaView<'a, Message> {
         }
     }
 
-    /// Bugün; verilmezse cihazın günüdür.
+    /// Bugün; verilmezse cihazın günüdür.\
     /// Today; it is the day of the device if it is not given.
     #[must_use]
     pub fn today(mut self, today: Date) -> Self {
@@ -91,7 +91,7 @@ impl<'a, Message> AgendaView<'a, Message> {
         self
     }
 
-    /// Olayın rengi, 0 ile 5 arasında bir sıra; olayın kısa adını alır.
+    /// Olayın rengi, 0 ile 5 arasında bir sıra; olayın kısa adını alır.\
     /// The color of an event, a place from 0 to 5; takes the short name of the event.
     #[must_use]
     pub fn color(mut self, color: impl Fn(&str) -> u8 + 'a) -> Self {
@@ -99,7 +99,7 @@ impl<'a, Message> AgendaView<'a, Message> {
         self
     }
 
-    /// Olaya basılınca gönderilecek ileti; olayın kısa adını alır.
+    /// Olaya basılınca gönderilecek ileti; olayın kısa adını alır.\
     /// The message to send when an event is pressed; takes the short name of the event.
     #[must_use]
     pub fn on_open(mut self, on_open: impl Fn(&str) -> Message + 'a) -> Self {
@@ -343,7 +343,7 @@ impl<'a, Message: Clone + 'a> AgendaView<'a, Message> {
             .into()
     }
 
-    /// Günün bütün olayları.
+    /// Günün bütün olayları.\
     /// All the events of a day.
     fn list(&self, day: Date) -> Element<'a, Act<Message>> {
         let ui = &self.ui;
@@ -416,7 +416,7 @@ impl<'a, Message: Clone + 'a> AgendaView<'a, Message> {
     }
 }
 
-/// Olayın rengi, başında dik bir çizgi olarak.
+/// Olayın rengi, başında dik bir çizgi olarak.\
 /// The color of an event as an upright line at its start.
 fn bar<'a, Message: 'a>(tint: iced::Color) -> Element<'a, Message> {
     let bar = container("").width(EDGE).height(Length::Fill);

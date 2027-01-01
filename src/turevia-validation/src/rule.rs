@@ -1,4 +1,4 @@
-//! Bütün kuralların ortak arayüzü.
+//! Bütün kuralların ortak arayüzü.\
 //! The interface shared by all rules.
 
 use std::fmt;
@@ -8,24 +8,24 @@ use turevia_locale::Locale;
 use crate::caret::{caret_by, one_letter_more};
 use crate::{Code, Error};
 
-/// Yazı kutusunun içi ve imlecin yeri.
+/// Yazı kutusunun içi ve imlecin yeri.\
 /// The content of the text box and the place of the caret.
 ///
-/// Yazı kişisel bilgi olabilir; hata ayıklama çıktısında görünmez.
+/// Yazı kişisel bilgi olabilir; hata ayıklama çıktısında görünmez.\
 /// The text may be personal information; it does not appear in debug output.
 #[derive(Clone, PartialEq, Eq, Default)]
 #[non_exhaustive]
 pub struct Input {
-    /// Kutudaki yazı.
+    /// Kutudaki yazı.\
     /// The text in the box.
     pub text: String,
-    /// İmlecin solundaki karakterlerin sayısı.
+    /// İmlecin solundaki karakterlerin sayısı.\
     /// The number of characters to the left of the caret.
     pub caret: usize,
 }
 
 impl Input {
-    /// İmleci belli bir yerde duran kutu. Yazının sonunu aşan yer sona çekilir.
+    /// İmleci belli bir yerde duran kutu. Yazının sonunu aşan yer sona çekilir.\
     /// A box whose caret is at a given place. A place past the end of the text is moved to the end.
     #[must_use]
     pub fn new(text: impl Into<String>, caret: usize) -> Self {
@@ -34,7 +34,7 @@ impl Input {
         Self { text, caret }
     }
 
-    /// İmleci sonda duran kutu. İmlecin yerini bildirmeyen ekranlar da bunu kullanır.
+    /// İmleci sonda duran kutu. İmlecin yerini bildirmeyen ekranlar da bunu kullanır.\
     /// A box whose caret is at the end. Screens that do not report the place of the caret use this
     /// too.
     #[must_use]
@@ -42,7 +42,7 @@ impl Input {
         Self::new(text, usize::MAX)
     }
 
-    /// Yazıyı düzeltir ve imleci, kullanıcının bıraktığı `own` karakterinin yanında tutar.
+    /// Yazıyı düzeltir ve imleci, kullanıcının bıraktığı `own` karakterinin yanında tutar.\
     /// Corrects the text and keeps the caret next to the `own` character where the user left it.
     pub(crate) fn corrected(&self, before: &Self, text: String, own: fn(char) -> bool) -> Self {
         let mut caret = caret_by(&self.text, self.caret, &text, own);
@@ -63,7 +63,7 @@ impl Input {
         Self::new(text, caret)
     }
 
-    /// Dolu kutuya tek bir karakter daha yazıldıysa önceki durum; yapıştırmada `None`.
+    /// Dolu kutuya tek bir karakter daha yazıldıysa önceki durum; yapıştırmada `None`.\
     /// The previous state if a single character was typed into a full box; `None` when pasting.
     pub(crate) fn unchanged(&self, before: &Self) -> Option<Self> {
         one_letter_more(&before.text, &self.text)
@@ -79,10 +79,10 @@ impl fmt::Debug for Input {
     }
 }
 
-/// Bir alanın kuralı: yazarken düzeltir, okur ve düzgün biçimde yazar.
+/// Bir alanın kuralı: yazarken düzeltir, okur ve düzgün biçimde yazar.\
 /// The rule of a field: corrects while typing, reads and writes neatly.
 ///
-/// Uygulama kendi alanı için bu arayüzü uygulayabilir.
+/// Uygulama kendi alanı için bu arayüzü uygulayabilir.\
 /// The app can implement this interface for its own field.
 ///
 /// Yalnız [`read`](Self::read) ve [`tidy`](Self::tidy) yazılması gerekir; ötekilerin hazır hâli
@@ -123,11 +123,11 @@ impl fmt::Debug for Input {
 /// assert_eq!(ProductCode.read(&locale, "12").unwrap_err().code.id(), "wrong_product_code");
 /// ```
 pub trait Rule {
-    /// Saklanacak değer.
+    /// Saklanacak değer.\
     /// The value to store.
     type Value;
 
-    /// Kullanıcı alana girince kutuda duracak yazı. Yazmayı zorlaştıran işaretler burada kalkar.
+    /// Kullanıcı alana girince kutuda duracak yazı. Yazmayı zorlaştıran işaretler burada kalkar.\
     /// The text that stands in the box when the user enters the field. Marks that make typing
     /// harder are removed here.
     fn focus(&self, locale: &Locale, text: &str) -> String {
@@ -135,11 +135,11 @@ pub trait Rule {
         text.to_owned()
     }
 
-    /// Bir tuştan veya yapıştırmadan sonra kutunun durumu.
+    /// Bir tuştan veya yapıştırmadan sonra kutunun durumu.\
     /// The state of the box after a key press or a paste.
     ///
     /// `before` önceki, `after` kullanıcının değiştirdiği durumdur. Kural hiçbir yazıyı sessizce
-    /// başka bir değere çevirmez; okunamayan yazı kutuda kalır.
+    /// başka bir değere çevirmez; okunamayan yazı kutuda kalır.\
     /// `before` is the previous state, `after` the one the user changed. The rule never silently
     /// turns a text into another value; text that cannot be read stays in the box.
     fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
@@ -147,20 +147,20 @@ pub trait Rule {
         after
     }
 
-    /// Yazılanı saklanacak değere çevirir. Boş kutu hata değildir, `Ok(None)` döner.
+    /// Yazılanı saklanacak değere çevirir. Boş kutu hata değildir, `Ok(None)` döner.\
     /// Turns the text into the value to store. An empty box is not an error, `Ok(None)` comes back.
     ///
     /// # Errors
     ///
-    /// Yazılan okunamıyorsa veya bir sınırı aşıyorsa nedenini döndürür.
+    /// Yazılan okunamıyorsa veya bir sınırı aşıyorsa nedenini döndürür.\
     /// If the text cannot be read or crosses a limit, returns the reason.
     fn read(&self, locale: &Locale, text: &str) -> Result<Option<Self::Value>, Error>;
 
-    /// Kullanıcı alandan çıkınca görünecek yazı. Okunamayan yazı değişmez.
+    /// Kullanıcı alandan çıkınca görünecek yazı. Okunamayan yazı değişmez.\
     /// The text to show when the user leaves the field. Text that cannot be read does not change.
     fn tidy(&self, locale: &Locale, text: &str) -> String;
 
-    /// Dil değişince görünecek yazı. Yazımı dile bağlı olmayan alanda aynı kalır.
+    /// Dil değişince görünecek yazı. Yazımı dile bağlı olmayan alanda aynı kalır.\
     /// The text to show when the language changes. It stays the same in a field whose form does not
     /// depend on the language.
     fn rewrite(&self, text: &str, from: &Locale, to: &Locale) -> String {
@@ -169,12 +169,12 @@ pub trait Rule {
     }
 }
 
-/// Zorunlu alanın değeri.
+/// Zorunlu alanın değeri.\
 /// The value of a required field.
 ///
 /// # Errors
 ///
-/// Değer yoksa [`Code::Required`] döner.
+/// Değer yoksa [`Code::Required`] döner.\
 /// [`Code::Required`] comes back if there is no value.
 ///
 /// ```

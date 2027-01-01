@@ -1,4 +1,4 @@
-/// Kenarı sürüklenen ve kapatılan panel. Boyutun birimi ekranındır.
+/// Kenarı sürüklenen ve kapatılan panel. Boyutun birimi ekranındır.\
 /// A panel whose edge is dragged and which is closed. The unit of the size is the screen's.
 ///
 /// ```
@@ -17,26 +17,26 @@ pub struct Panel {
     least: u32,
     most: u32,
     open: bool,
-    /// İnce şeridin boyutu; sıfırsa panel incelmez.
+    /// İnce şeridin boyutu; sıfırsa panel incelmez.\
     /// The size of the thin strip; the panel does not get thin if it is zero.
     strip: u32,
     thin: bool,
 }
 
 impl Panel {
-    /// Gezinme panelinin olağan ölçüleri.
+    /// Gezinme panelinin olağan ölçüleri.\
     /// The usual measures of the navigation pane.
     pub const NAVIGATION: Self = Self::new(264, 208, 360).with_strip(60);
 
-    /// Ayrıntı panelinin olağan ölçüleri.
+    /// Ayrıntı panelinin olağan ölçüleri.\
     /// The usual measures of the details pane.
     pub const DETAILS: Self = Self::new(300, 240, 480).with_strip(52);
 
-    /// Alt panelin olağan ölçüleri.
+    /// Alt panelin olağan ölçüleri.\
     /// The usual measures of the bottom pane.
     pub const BOTTOM: Self = Self::new(168, 120, 420).with_strip(52);
 
-    /// Açık panel: ilk, en küçük ve en büyük boyutu.
+    /// Açık panel: ilk, en küçük ve en büyük boyutu.\
     /// An open panel: its first, smallest and largest size.
     #[must_use]
     pub const fn new(size: u32, least: u32, most: u32) -> Self {
@@ -51,7 +51,7 @@ impl Panel {
         }
     }
 
-    /// Verilen boyutta bir şeride inceltilebilir.
+    /// Verilen boyutta bir şeride inceltilebilir.\
     /// It can be shrunk to a strip of the given size.
     #[must_use]
     pub const fn with_strip(mut self, strip: u32) -> Self {
@@ -59,7 +59,7 @@ impl Panel {
         self
     }
 
-    /// Kapalı başlar.
+    /// Kapalı başlar.\
     /// It starts closed.
     #[must_use]
     pub const fn closed(mut self) -> Self {
@@ -67,21 +67,21 @@ impl Panel {
         self
     }
 
-    /// Açık mı?
+    /// Açık mı?\
     /// Is it open?
     #[must_use]
     pub const fn is_open(&self) -> bool {
         self.open
     }
 
-    /// Açık ve ince şerit hâlinde mi?
+    /// Açık ve ince şerit hâlinde mi?\
     /// Is it open as a thin strip?
     #[must_use]
     pub const fn is_thin(&self) -> bool {
         self.open && self.thin && self.strip > 0
     }
 
-    /// Şeride inceltir veya eski boyutuna getirir. Şeridi olmayan panel incelmez.
+    /// Şeride inceltir veya eski boyutuna getirir. Şeridi olmayan panel incelmez.\
     /// Shrinks it to its strip or brings it back to its old size. A panel without a strip does not
     /// get thin.
     pub const fn set_thin(&mut self, thin: bool) {
@@ -89,7 +89,7 @@ impl Panel {
         self.open = true;
     }
 
-    /// Ekranda kapladığı boyut: kapalıyken sıfır, inceyken şeridin boyutu.
+    /// Ekranda kapladığı boyut: kapalıyken sıfır, inceyken şeridin boyutu.\
     /// The size it takes on the screen: zero while closed, the size of the strip while thin.
     #[must_use]
     pub const fn extent(&self) -> u32 {
@@ -102,35 +102,35 @@ impl Panel {
         }
     }
 
-    /// Şeridin boyutu; incelmeyen panelde sıfırdır.
+    /// Şeridin boyutu; incelmeyen panelde sıfırdır.\
     /// The size of the strip; zero in a panel that does not get thin.
     #[must_use]
     pub const fn strip(&self) -> u32 {
         self.strip
     }
 
-    /// Boyutu; kapalıyken ve inceyken de hatırlanır.
+    /// Boyutu; kapalıyken ve inceyken de hatırlanır.\
     /// Its size; it is remembered while closed and while thin too.
     #[must_use]
     pub const fn size(&self) -> u32 {
         self.size
     }
 
-    /// En küçük ve en büyük boyutu.
+    /// En küçük ve en büyük boyutu.\
     /// Its smallest and largest size.
     #[must_use]
     pub const fn limits(&self) -> (u32, u32) {
         (self.least, self.most)
     }
 
-    /// Açar veya kapatır.
+    /// Açar veya kapatır.\
     /// Opens or closes it.
     pub const fn toggle(&mut self) {
         self.open = !self.open;
     }
 
     /// Boyutunu değiştirir. En küçüğünün yarısından dar olursa kapanır. Şeridi olan panel önce
-    /// incelir, şeridin yarısından dar olursa kapanır.
+    /// incelir, şeridin yarısından dar olursa kapanır.\
     /// Changes its size. If it gets narrower than half of the smallest, it closes. A panel with a
     /// strip gets thin first, and closes when it gets narrower than half of the strip.
     pub fn resize(&mut self, size: u32) {
@@ -146,7 +146,7 @@ impl Panel {
         }
     }
 
-    /// Klavyeyle bir adım büyütür. İnce panel en küçük boyutuna gelir.
+    /// Klavyeyle bir adım büyütür. İnce panel en küçük boyutuna gelir.\
     /// Grows it one step by keyboard. A thin panel comes to its smallest size.
     pub fn grow(&mut self, step: u32) {
         let size = if self.is_thin() {
@@ -157,7 +157,7 @@ impl Panel {
         self.resize(size);
     }
 
-    /// Klavyeyle bir adım küçültür. En küçük boyutundan sonra şeride iner; kapanmaz.
+    /// Klavyeyle bir adım küçültür. En küçük boyutundan sonra şeride iner; kapanmaz.\
     /// Makes it one step smaller by keyboard. After its smallest size it goes down to the strip; it
     /// does not close.
     pub fn lessen(&mut self, step: u32) {
@@ -171,7 +171,7 @@ impl Panel {
         }
     }
 
-    /// İlk boyutuna döner.
+    /// İlk boyutuna döner.\
     /// Goes back to its first size.
     pub const fn reset(&mut self) {
         self.size = self.first;
@@ -179,7 +179,7 @@ impl Panel {
         self.thin = false;
     }
 
-    /// Saklanacak yazı.
+    /// Saklanacak yazı.\
     /// The text to keep.
     #[must_use]
     pub fn layout(&self) -> String {
@@ -188,7 +188,7 @@ impl Panel {
         format!("{closed}{thin}{}", self.size)
     }
 
-    /// `layout` ile alınan yazıyı geri okur; okunamayan yazı yok sayılır.
+    /// `layout` ile alınan yazıyı geri okur; okunamayan yazı yok sayılır.\
     /// Reads back the text taken with `layout`; a text that cannot be read is ignored.
     pub fn set_layout(&mut self, text: &str) {
         let closed = text.strip_prefix('-');

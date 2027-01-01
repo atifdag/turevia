@@ -1,9 +1,9 @@
-//! Sürgü.
+//! Sürgü.\
 //! Slider.
 
 use crate::Key;
 
-/// Sürgünün iki ucu ve adımı.
+/// Sürgünün iki ucu ve adımı.\
 /// The two ends of a slider and its step.
 ///
 /// ```
@@ -15,24 +15,24 @@ use crate::Key;
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Slider {
-    /// En küçük değer.
+    /// En küçük değer.\
     /// The smallest value.
     pub min: i64,
-    /// En büyük değer.
+    /// En büyük değer.\
     /// The largest value.
     pub max: i64,
-    /// Bir ok tuşunun değiştirdiği miktar.
+    /// Bir ok tuşunun değiştirdiği miktar.\
     /// How much one arrow key changes.
     pub step: i64,
 }
 
 impl Slider {
-    /// Sürgüyü kurar; adımı 1'dir.
+    /// Sürgüyü kurar; adımı 1'dir.\
     /// Sets up the slider; its step is 1.
     ///
     /// # Panics
     ///
-    /// En küçük değer en büyüğünden küçük değilse durur.
+    /// En küçük değer en büyüğünden küçük değilse durur.\
     /// Stops if the smallest value is not below the largest.
     #[must_use]
     pub const fn new(min: i64, max: i64) -> Self {
@@ -43,12 +43,12 @@ impl Slider {
         Self { min, max, step: 1 }
     }
 
-    /// Adımı değiştirir.
+    /// Adımı değiştirir.\
     /// Changes the step.
     ///
     /// # Panics
     ///
-    /// Adım sıfırdan büyük değilse durur.
+    /// Adım sıfırdan büyük değilse durur.\
     /// Stops if the step is not above zero.
     #[must_use]
     pub const fn step(self, step: i64) -> Self {
@@ -56,7 +56,7 @@ impl Slider {
         Self { step, ..self }
     }
 
-    /// Değerin sürgüdeki yeri, 0 ile 1 arasında.
+    /// Değerin sürgüdeki yeri, 0 ile 1 arasında.\
     /// The place of the value on the slider, between 0 and 1.
     #[must_use]
     pub fn share(&self, value: i64) -> f64 {
@@ -64,7 +64,7 @@ impl Slider {
         (value as f64 - self.min as f64) / (self.max as f64 - self.min as f64)
     }
 
-    /// Sürgünün verilen yerine en yakın değer.
+    /// Sürgünün verilen yerine en yakın değer.\
     /// The value nearest to the given place on the slider.
     #[must_use]
     pub fn at(&self, share: f64) -> i64 {
@@ -77,7 +77,7 @@ impl Slider {
         value.min(self.max.into()) as i64
     }
 
-    /// Tuşun götürdüğü değer; sürgüde işi olmayan tuşta `None`. Sayfa tuşu on adım gider.
+    /// Tuşun götürdüğü değer; sürgüde işi olmayan tuşta `None`. Sayfa tuşu on adım gider.\
     /// The value a key leads to; `None` for a key with no use on a slider. A page key moves ten
     /// steps.
     #[must_use]

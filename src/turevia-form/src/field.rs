@@ -1,4 +1,4 @@
-//! Alanın türü ve kuralı.
+//! Alanın türü ve kuralı.\
 //! The kind of a field and its rule.
 
 use std::fmt;
@@ -12,7 +12,7 @@ use turevia_validation::{
 
 use crate::{Slider, Value};
 
-/// Değer türü ne olursa olsun aynı çağrılan kural.
+/// Değer türü ne olursa olsun aynı çağrılan kural.\
 /// A rule that is called the same way whatever its value type is.
 pub(crate) trait AnyRule {
     fn focus(&self, locale: &Locale, text: &str) -> String;
@@ -47,7 +47,7 @@ where
     }
 }
 
-/// Uygulamanın kendi kuralı.
+/// Uygulamanın kendi kuralı.\
 /// The app's own rule.
 #[derive(Clone)]
 pub struct OwnRule(Arc<dyn AnyRule + Send + Sync>);
@@ -58,69 +58,69 @@ impl fmt::Debug for OwnRule {
     }
 }
 
-/// Alanın türü; doğrulama kuralını ve ekranda çizilecek kutuyu belirler.
+/// Alanın türü; doğrulama kuralını ve ekranda çizilecek kutuyu belirler.\
 /// The kind of a field; it decides the validation rule and the box drawn on the screen.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum Kind {
-    /// Tek satırlık metin.
+    /// Tek satırlık metin.\
     /// Text on one line.
     Text(TextRule),
-    /// Çok satırlı metin.
+    /// Çok satırlı metin.\
     /// Text on several lines.
     LongText(TextRule),
-    /// Parola.
+    /// Parola.\
     /// Password.
     Password(TextRule),
-    /// E-posta adresi.
+    /// E-posta adresi.\
     /// Email address.
     Email,
-    /// Telefon numarası.
+    /// Telefon numarası.\
     /// Phone number.
     Phone,
-    /// T.C. kimlik numarası.
+    /// T.C. kimlik numarası.\
     /// Turkish ID number.
     IdentityNumber,
-    /// Sayı.
+    /// Sayı.\
     /// Number.
     Number(NumberRule),
-    /// Para.
+    /// Para.\
     /// Money.
     Money(MoneyRule),
-    /// Gün.
+    /// Gün.\
     /// Day.
     Date(DateRule),
-    /// Saat.
+    /// Saat.\
     /// Time.
     Time(TimeRule),
-    /// Tarih ve saat.
+    /// Tarih ve saat.\
     /// Date with time.
     DateTime(DateTimeRule),
-    /// Renk.
+    /// Renk.\
     /// Color.
     Color,
-    /// Uygulamanın kendi kuralıyla okunan yazı.
+    /// Uygulamanın kendi kuralıyla okunan yazı.\
     /// Text read with the app's own rule.
     Own(OwnRule),
-    /// Onay kutusu veya açma kapama.
+    /// Onay kutusu veya açma kapama.\
     /// Checkbox or switch.
     Checkbox,
-    /// Tek seçim.
+    /// Tek seçim.\
     /// Single choice.
     Choice,
-    /// Çoklu seçim.
+    /// Çoklu seçim.\
     /// Multiple choice.
     Choices(CountRule),
-    /// Dosyalar: tek dosyanın kuralı ve kaç dosya seçilebileceği.
+    /// Dosyalar: tek dosyanın kuralı ve kaç dosya seçilebileceği.\
     /// Files: the rule of a single file and how many can be chosen.
     Files(FileRule, CountRule),
-    /// Sürgü.
+    /// Sürgü.\
     /// Slider.
     Slider(Slider),
 }
 
 impl Kind {
-    /// Yazılan alanın kuralı; seçilen alanda `None`.
+    /// Yazılan alanın kuralı; seçilen alanda `None`.\
     /// The rule of a field that is typed into; `None` for a field that is chosen from.
     pub(crate) fn rule(&self) -> Option<&dyn AnyRule> {
         Some(match self {
@@ -143,7 +143,7 @@ impl Kind {
         })
     }
 
-    /// Kutuya uygun ekran klavyesi.
+    /// Kutuya uygun ekran klavyesi.\
     /// The on-screen keyboard that fits the box.
     #[must_use]
     pub fn keyboard(&self) -> Keyboard {
@@ -161,7 +161,7 @@ impl Kind {
     }
 
     /// Yazı her dilde soldan sağa mı durur? E-posta, telefon, kimlik numarası, parola ve renk için
-    /// evet.
+    /// evet.\
     /// Does the text run left to right in every language? Yes for email, phone, ID number, password
     /// and color.
     #[must_use]
@@ -172,7 +172,7 @@ impl Kind {
         )
     }
 
-    /// Takvimde seçilebilen ilk ve son gün; takvimi olmayan alanda `None`.
+    /// Takvimde seçilebilen ilk ve son gün; takvimi olmayan alanda `None`.\
     /// The first and last day that can be chosen in the calendar; `None` for a field without one.
     #[must_use]
     pub fn days(&self) -> Option<(Option<Date>, Option<Date>)> {
@@ -184,29 +184,30 @@ impl Kind {
     }
 }
 
-/// Ekran klavyesi.
+/// Ekran klavyesi.\
 /// On-screen keyboard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum Keyboard {
-    /// Bütün harfler. Eksi sayı da bununla yazılır; bazı telefonların sayı klavyesinde eksi yoktur.
+    /// Bütün harfler. Eksi sayı da bununla yazılır; bazı telefonların sayı klavyesinde eksi
+    /// yoktur.\
     /// All letters. Negative numbers use it too; the number keyboard of some phones has no minus.
     Text,
-    /// `@` işareti önde.
+    /// `@` işareti önde.\
     /// With the `@` sign in front.
     Email,
-    /// Telefon tuşları.
+    /// Telefon tuşları.\
     /// Phone keys.
     Phone,
-    /// Yalnız rakam.
+    /// Yalnız rakam.\
     /// Only digits.
     Digits,
-    /// Rakam ve kesir işareti.
+    /// Rakam ve kesir işareti.\
     /// Digits and the decimal mark.
     Decimal,
 }
 
-/// Formun bir alanı: adı, türü ve zorunlu olup olmadığı.
+/// Formun bir alanı: adı, türü ve zorunlu olup olmadığı.\
 /// A field of the form: its name, its kind and whether it is required.
 #[derive(Debug, Clone)]
 pub struct Field {
@@ -227,7 +228,7 @@ macro_rules! fields {
 }
 
 impl Field {
-    /// Verilen türde bir alan.
+    /// Verilen türde bir alan.\
     /// A field of the given kind.
     #[must_use]
     pub const fn new(name: &'static str, kind: Kind) -> Self {
@@ -240,63 +241,63 @@ impl Field {
     }
 
     fields! {
-        /// Tek satırlık metin; uzunluğu [`text_with`](Self::text_with) ile sınırlanır.
+        /// Tek satırlık metin; uzunluğu [`text_with`](Self::text_with) ile sınırlanır.\
         /// Text on one line; its length is limited with [`text_with`](Self::text_with).
         text() = Kind::Text(TextRule::new());
-        /// Uzunluğu sınırlı, tek satırlık metin.
+        /// Uzunluğu sınırlı, tek satırlık metin.\
         /// Text on one line with a limited length.
         text_with(rule: TextRule) = Kind::Text(rule);
-        /// Çok satırlı metin.
+        /// Çok satırlı metin.\
         /// Text on several lines.
         long_text(rule: TextRule) = Kind::LongText(rule);
-        /// Parola. Baştaki ve sondaki boşluk da parolanın parçasıdır.
+        /// Parola. Baştaki ve sondaki boşluk da parolanın parçasıdır.\
         /// Password. The spaces at the start and end are part of it too.
         password(rule: TextRule) = Kind::Password(rule.keep_spaces());
-        /// E-posta adresi.
+        /// E-posta adresi.\
         /// Email address.
         email() = Kind::Email;
-        /// Telefon numarası.
+        /// Telefon numarası.\
         /// Phone number.
         phone() = Kind::Phone;
-        /// T.C. kimlik numarası.
+        /// T.C. kimlik numarası.\
         /// Turkish ID number.
         identity_number() = Kind::IdentityNumber;
-        /// Sayı.
+        /// Sayı.\
         /// Number.
         number(rule: NumberRule) = Kind::Number(rule);
-        /// Para.
+        /// Para.\
         /// Money.
         money(rule: MoneyRule) = Kind::Money(rule);
-        /// Gün.
+        /// Gün.\
         /// Day.
         date(rule: DateRule) = Kind::Date(rule);
-        /// Saat.
+        /// Saat.\
         /// Time.
         time(rule: TimeRule) = Kind::Time(rule);
-        /// Tarih ve saat.
+        /// Tarih ve saat.\
         /// Date with time.
         date_time(rule: DateTimeRule) = Kind::DateTime(rule);
-        /// Renk.
+        /// Renk.\
         /// Color.
         color() = Kind::Color;
-        /// Onay kutusu veya açma kapama. Zorunluysa işaretlenmesi gerekir.
+        /// Onay kutusu veya açma kapama. Zorunluysa işaretlenmesi gerekir.\
         /// Checkbox or switch. If it is required it must be ticked.
         checkbox() = Kind::Checkbox;
-        /// Tek seçim.
+        /// Tek seçim.\
         /// Single choice.
         choice() = Kind::Choice;
-        /// Çoklu seçim.
+        /// Çoklu seçim.\
         /// Multiple choice.
         choices(count: CountRule) = Kind::Choices(count);
-        /// Dosyalar.
+        /// Dosyalar.\
         /// Files.
         files(rule: FileRule, count: CountRule) = Kind::Files(rule, count);
-        /// Sürgü; en küçük değerinden başlar.
+        /// Sürgü; en küçük değerinden başlar.\
         /// Slider; it starts from its smallest value.
         slider(slider: Slider) = Kind::Slider(slider);
     }
 
-    /// Uygulamanın kendi kuralıyla okunan yazı.
+    /// Uygulamanın kendi kuralıyla okunan yazı.\
     /// Text read with the app's own rule.
     #[must_use]
     pub fn own<R>(name: &'static str, rule: R) -> Self
@@ -307,7 +308,7 @@ impl Field {
         Self::new(name, Kind::Own(OwnRule(Arc::new(rule))))
     }
 
-    /// Alanı zorunlu yapar.
+    /// Alanı zorunlu yapar.\
     /// Makes the field required.
     #[must_use]
     pub fn required(self) -> Self {
@@ -317,7 +318,7 @@ impl Field {
         }
     }
 
-    /// Okunan değere uygulamanın kuralını ekler. Boş alanda çalışmaz.
+    /// Okunan değere uygulamanın kuralını ekler. Boş alanda çalışmaz.\
     /// Adds the app's rule to the value read. It does not run on an empty field.
     #[must_use]
     pub fn check(mut self, rule: fn(&Value) -> Option<Code>) -> Self {
@@ -325,21 +326,21 @@ impl Field {
         self
     }
 
-    /// Alanın adı.
+    /// Alanın adı.\
     /// The name of the field.
     #[must_use]
     pub const fn name(&self) -> &'static str {
         self.name
     }
 
-    /// Alanın türü.
+    /// Alanın türü.\
     /// The kind of the field.
     #[must_use]
     pub const fn kind(&self) -> &Kind {
         &self.kind
     }
 
-    /// Alan zorunlu mu?
+    /// Alan zorunlu mu?\
     /// Is the field required?
     #[must_use]
     pub const fn is_required(&self) -> bool {

@@ -1,32 +1,32 @@
-//! Olayların bir ayda gösterilmesi.
+//! Olayların bir ayda gösterilmesi.\
 //! Showing events in a month.
 
 use turevia_locale::{Date, DateTime, Locale, Time, Weekday};
 use turevia_messages::Words;
 
-/// Takvimdeki bir olay.
+/// Takvimdeki bir olay.\
 /// An event in the calendar.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Event {
-    /// Değişmeyen kısa adı.
+    /// Değişmeyen kısa adı.\
     /// Its short name that never changes.
     pub id: String,
-    /// Başlığı.
+    /// Başlığı.\
     /// Its title.
     pub title: String,
-    /// Başladığı gün.
+    /// Başladığı gün.\
     /// The day it starts.
     pub first: Date,
-    /// Bittiği gün.
+    /// Bittiği gün.\
     /// The day it ends.
     pub last: Date,
-    /// Başladığı ve bittiği saat; bütün gün sürüyorsa yoktur.
+    /// Başladığı ve bittiği saat; bütün gün sürüyorsa yoktur.\
     /// The times it starts and ends; none if it lasts the whole day.
     pub times: Option<(Time, Time)>,
 }
 
 impl Event {
-    /// Bir veya birkaç gün süren olay. Günler ters verilirse yerleri değişir.
+    /// Bir veya birkaç gün süren olay. Günler ters verilirse yerleri değişir.\
     /// An event that lasts one or more days. Days given in reverse are swapped.
     pub fn days(id: impl Into<String>, title: impl Into<String>, first: Date, last: Date) -> Self {
         Self {
@@ -38,7 +38,7 @@ impl Event {
         }
     }
 
-    /// Saatleri belli olay.
+    /// Saatleri belli olay.\
     /// An event with known times.
     pub fn at(
         id: impl Into<String>,
@@ -53,14 +53,14 @@ impl Event {
         }
     }
 
-    /// Olay o gün sürüyor mu?
+    /// Olay o gün sürüyor mu?\
     /// Does the event go on that day?
     #[must_use]
     pub fn is_on(&self, day: Date) -> bool {
         self.first <= day && day <= self.last
     }
 
-    /// Ne zaman olduğu: saatleri veya “Tüm gün”.
+    /// Ne zaman olduğu: saatleri veya “Tüm gün”.\
     /// When it is: its times or “All day”.
     #[must_use]
     pub fn when(&self, locale: &Locale) -> String {
@@ -72,46 +72,46 @@ impl Event {
     }
 }
 
-/// Olayın bir haftadaki parçası.
+/// Olayın bir haftadaki parçası.\
 /// The part of an event in one week.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Strip<'a> {
-    /// Olay.
+    /// Olay.\
     /// The event.
     pub event: &'a Event,
-    /// Haftanın başladığı günü, 0 ile 6 arasında.
+    /// Haftanın başladığı günü, 0 ile 6 arasında.\
     /// The day of the week it starts on, from 0 to 6.
     pub from: usize,
-    /// Haftanın bittiği günü.
+    /// Haftanın bittiği günü.\
     /// The day of the week it ends on.
     pub to: usize,
-    /// Günün altındaki sırası.
+    /// Günün altındaki sırası.\
     /// Its row below the day.
     pub lane: usize,
-    /// Olay bu haftada mı başlıyor?
+    /// Olay bu haftada mı başlıyor?\
     /// Does the event start in this week?
     pub starts: bool,
-    /// Olay bu haftada mı bitiyor?
+    /// Olay bu haftada mı bitiyor?\
     /// Does the event end in this week?
     pub ends: bool,
 }
 
-/// Takvimin bir haftası.
+/// Takvimin bir haftası.\
 /// A week of the calendar.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Week<'a> {
-    /// Günleri; komşu ayın günleri de içindedir.
+    /// Günleri; komşu ayın günleri de içindedir.\
     /// Its days, with the days of the neighbor months.
     pub days: [Date; 7],
-    /// Görünen olaylar.
+    /// Görünen olaylar.\
     /// The events seen.
     pub strips: Vec<Strip<'a>>,
-    /// Her günde sığmayan olay sayısı.
+    /// Her günde sığmayan olay sayısı.\
     /// The number of events that do not fit on each day.
     pub more: [usize; 7],
 }
 
-/// Olay takviminin üstünde durduğu gün.
+/// Olay takviminin üstünde durduğu gün.\
 /// The day the event calendar is on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Agenda {
@@ -120,53 +120,53 @@ pub struct Agenda {
 }
 
 impl Agenda {
-    /// Takvimi verilen günde, haftanın verilen ilk gününe göre açar.
+    /// Takvimi verilen günde, haftanın verilen ilk gününe göre açar.\
     /// Opens the calendar on the given day with the given first day of the week.
     #[must_use]
     pub const fn new(day: Date, start: Weekday) -> Self {
         Self { day, start }
     }
 
-    /// Üstünde durulan gün; görünen ay onundur.
+    /// Üstünde durulan gün; görünen ay onundur.\
     /// The day it is on; the month shown is its month.
     #[must_use]
     pub const fn day(&self) -> Date {
         self.day
     }
 
-    /// Güne gider.
+    /// Güne gider.\
     /// Goes to the day.
     pub const fn go(&mut self, day: Date) {
         self.day = day;
     }
 
-    /// Verilen gün kadar ileri, eksi sayıda geri gider.
+    /// Verilen gün kadar ileri, eksi sayıda geri gider.\
     /// Goes that many days forward, or back for a negative count.
     pub fn step(&mut self, days: i32) {
         self.day = self.day.add_days(days).unwrap_or(self.day);
     }
 
-    /// Verilen ay kadar ileri, eksi sayıda geri gider.
+    /// Verilen ay kadar ileri, eksi sayıda geri gider.\
     /// Goes that many months forward, or back for a negative count.
     pub fn turn(&mut self, months: i32) {
         self.day = self.day.add_months(months).unwrap_or(self.day);
     }
 
-    /// Haftanın günleri, dilin ilk gününden başlayarak.
+    /// Haftanın günleri, dilin ilk gününden başlayarak.\
     /// The days of the week, starting from the first day of the language.
     #[must_use]
     pub fn weekdays(&self) -> [Weekday; 7] {
         self.start.week()
     }
 
-    /// Gün görünen ayda mı?
+    /// Gün görünen ayda mı?\
     /// Is the day in the month shown?
     #[must_use]
     pub const fn holds(&self, day: Date) -> bool {
         self.day.year() == day.year() && self.day.month() == day.month()
     }
 
-    /// Ayın haftaları. Bir günde en çok `most` olay görünür, kalanlar sayılır.
+    /// Ayın haftaları. Bir günde en çok `most` olay görünür, kalanlar sayılır.\
     /// The weeks of the month. At most `most` events are seen on a day and the rest are counted.
     #[must_use]
     pub fn weeks<'a>(&self, events: &'a [Event], most: usize) -> Vec<Week<'a>> {
@@ -230,7 +230,7 @@ impl Agenda {
         Week { days, strips, more }
     }
 
-    /// O gün süren olaylar; bütün gün sürenler başta, ötekiler saatine göre.
+    /// O gün süren olaylar; bütün gün sürenler başta, ötekiler saatine göre.\
     /// The events of that day; the ones lasting the whole day first, the others by time.
     #[must_use]
     pub fn on(events: &[Event], day: Date) -> Vec<&Event> {

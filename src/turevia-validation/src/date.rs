@@ -1,4 +1,4 @@
-//! Tarih kuralı.
+//! Tarih kuralı.\
 //! The date rule.
 
 use turevia_locale::letters::{is_invisible, plain_digits, trim};
@@ -7,7 +7,7 @@ use turevia_locale::{Date, Locale};
 use crate::caret::{date_groups, separate};
 use crate::{Code, Error, Input, Limit, Rule};
 
-/// İlk ve son günü belli tarih. Bugünün tarihini kendisi okumaz, uygulama verir.
+/// İlk ve son günü belli tarih. Bugünün tarihini kendisi okumaz, uygulama verir.\
 /// A date with a known first and last day. It does not read today's date itself, the app gives it.
 ///
 /// ```
@@ -26,7 +26,7 @@ pub struct DateRule {
 }
 
 impl DateRule {
-    /// Sınırı olmayan tarih.
+    /// Sınırı olmayan tarih.\
     /// A date without limits.
     #[must_use]
     pub const fn new() -> Self {
@@ -36,12 +36,12 @@ impl DateRule {
         }
     }
 
-    /// Kabul edilen ilk gün.
+    /// Kabul edilen ilk gün.\
     /// The first day accepted.
     ///
     /// # Panics
     ///
-    /// Son günden sonraysa durur.
+    /// Son günden sonraysa durur.\
     /// Stops if it is after the last day.
     #[must_use]
     pub const fn first(self, date: Date) -> Self {
@@ -52,12 +52,12 @@ impl DateRule {
         .checked()
     }
 
-    /// Kabul edilen son gün.
+    /// Kabul edilen son gün.\
     /// The last day accepted.
     ///
     /// # Panics
     ///
-    /// İlk günden önceyse durur.
+    /// İlk günden önceyse durur.\
     /// Stops if it is before the first day.
     #[must_use]
     pub const fn last(self, date: Date) -> Self {
@@ -68,7 +68,7 @@ impl DateRule {
         .checked()
     }
 
-    /// Kabul edilen ilk ve son gün; takvim yalnız bu günleri seçtirir.
+    /// Kabul edilen ilk ve son gün; takvim yalnız bu günleri seçtirir.\
     /// The first and last day accepted; the calendar lets only these days be chosen.
     #[must_use]
     pub const fn days(&self) -> (Option<Date>, Option<Date>) {
@@ -86,7 +86,7 @@ impl DateRule {
 impl Rule for DateRule {
     type Value = Date;
 
-    /// Rakam ve ayırıcı dışındakileri atar, dolan günün ve ayın ardına ayırıcı koyar.
+    /// Rakam ve ayırıcı dışındakileri atar, dolan günün ve ayın ardına ayırıcı koyar.\
     /// Removes everything except digits and separators, and adds a separator after a full day and
     /// month.
     fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
@@ -123,7 +123,7 @@ impl Rule for DateRule {
         self.rewrite(text, locale, locale)
     }
 
-    /// Sınırın dışındaki günü de çevirir; okunamayan yazı aynı kalır.
+    /// Sınırın dışındaki günü de çevirir; okunamayan yazı aynı kalır.\
     /// Rewrites a day outside the limits too; text that cannot be read stays the same.
     fn rewrite(&self, text: &str, from: &Locale, to: &Locale) -> String {
         match from.dates.parse(text) {

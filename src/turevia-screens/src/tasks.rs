@@ -1,4 +1,4 @@
-//! Kartları sütunlar arasında taşınan iş panosu.
+//! Kartları sütunlar arasında taşınan iş panosu.\
 //! The task board whose cards move between columns.
 
 use turevia_locale::Date;
@@ -7,42 +7,42 @@ use turevia_theme::Tone;
 
 use crate::{Person, Tag};
 
-/// Panonun sütunu.
+/// Panonun sütunu.\
 /// A column of the board.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct TaskColumn {
-    /// Değişmeyen kısa adı.
+    /// Değişmeyen kısa adı.\
     /// Its short name that never changes.
     pub id: String,
-    /// Kartların kısa adları, yukarıdan aşağıya.
+    /// Kartların kısa adları, yukarıdan aşağıya.\
     /// The short names of the cards, from top to bottom.
     pub cards: Vec<String>,
 }
 
-/// İşin önceliği, düşükten yükseğe sıralı.
+/// İşin önceliği, düşükten yükseğe sıralı.\
 /// The priority of a task, ordered from low to high.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Priority {
-    /// Düşük.
+    /// Düşük.\
     /// Low.
     Low,
-    /// Orta.
+    /// Orta.\
     /// Normal.
     Normal,
-    /// Yüksek.
+    /// Yüksek.\
     /// High.
     High,
-    /// Acil.
+    /// Acil.\
     /// Urgent.
     Urgent,
 }
 
 impl Priority {
-    /// Hepsi, düşükten yükseğe.
+    /// Hepsi, düşükten yükseğe.\
     /// All of them, from low to high.
     pub const ALL: [Self; 4] = [Self::Low, Self::Normal, Self::High, Self::Urgent];
 
-    /// Değişmeyen kısa adı.
+    /// Değişmeyen kısa adı.\
     /// Its short name that never changes.
     #[must_use]
     pub const fn id(self) -> &'static str {
@@ -54,7 +54,7 @@ impl Priority {
         }
     }
 
-    /// Kullanıcının gördüğü adı.
+    /// Kullanıcının gördüğü adı.\
     /// The name the user sees.
     #[must_use]
     pub const fn name(self, words: &Words) -> &'static str {
@@ -66,7 +66,7 @@ impl Priority {
         }
     }
 
-    /// Noktasının rengi.
+    /// Noktasının rengi.\
     /// The color of its dot.
     #[must_use]
     pub const fn tone(self) -> Tone {
@@ -79,55 +79,55 @@ impl Priority {
     }
 }
 
-/// İş kartında yazanlar.
+/// İş kartında yazanlar.\
 /// What is written on a task card.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct TaskCard {
-    /// Başlığı.
+    /// Başlığı.\
     /// Its title.
     pub title: String,
-    /// Etiketleri.
+    /// Etiketleri.\
     /// Its labels.
     pub tags: Vec<Tag>,
-    /// Bitiş günü.
+    /// Bitiş günü.\
     /// The day it is due.
     pub due: Option<Date>,
-    /// Üstlenen kişiler.
+    /// Üstlenen kişiler.\
     /// The people who took it on.
     pub people: Vec<Person>,
-    /// Kullanıcının gördüğü numarası, örneğin `İŞ-104`.
+    /// Kullanıcının gördüğü numarası, örneğin `İŞ-104`.\
     /// The number the user sees, for example `TASK-104`.
     pub code: Option<String>,
-    /// Önceliği.
+    /// Önceliği.\
     /// Its priority.
     pub priority: Option<Priority>,
-    /// İşin adımlarından bitenlerin ve hepsinin sayısı.
+    /// İşin adımlarından bitenlerin ve hepsinin sayısı.\
     /// The number of the finished steps of the task and of all of them.
     pub steps: Option<(u32, u32)>,
-    /// Yorumların sayısı.
+    /// Yorumların sayısı.\
     /// The number of comments.
     pub comments: u32,
 }
 
-/// Kartın klavyeyle bir adımı.
+/// Kartın klavyeyle bir adımı.\
 /// One step of a card with the keyboard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TaskStep {
-    /// Yukarı.
+    /// Yukarı.\
     /// Up.
     Up,
-    /// Aşağı.
+    /// Aşağı.\
     /// Down.
     Down,
-    /// Önceki sütun.
+    /// Önceki sütun.\
     /// The previous column.
     Back,
-    /// Sonraki sütun.
+    /// Sonraki sütun.\
     /// The next column.
     Forward,
 }
 
-/// Kartların sütunu ve sırası.
+/// Kartların sütunu ve sırası.\
 /// The columns and the order of the cards.
 ///
 /// ```
@@ -145,7 +145,7 @@ pub struct TaskBoard {
 }
 
 impl TaskBoard {
-    /// Sütunları ve kartlarıyla kurar.
+    /// Sütunları ve kartlarıyla kurar.\
     /// Builds it with its columns and their cards.
     pub fn new<I: Into<String>, C: Into<String>>(
         columns: impl IntoIterator<Item = (I, Vec<C>)>,
@@ -159,14 +159,14 @@ impl TaskBoard {
         }
     }
 
-    /// Sütunlar.
+    /// Sütunlar.\
     /// The columns.
     #[must_use]
     pub fn columns(&self) -> &[TaskColumn] {
         &self.columns
     }
 
-    /// Kartın sütunu ve o sütundaki sırası.
+    /// Kartın sütunu ve o sütundaki sırası.\
     /// The column of the card and its place in that column.
     #[must_use]
     pub fn place(&self, card: &str) -> Option<(usize, usize)> {
@@ -176,7 +176,7 @@ impl TaskBoard {
         })
     }
 
-    /// Kartı sütunun verilen sırasına koyar; yer değiştiyse `true`. Bilinmeyen ad bir şey yapmaz.
+    /// Kartı sütunun verilen sırasına koyar; yer değiştiyse `true`. Bilinmeyen ad bir şey yapmaz.\
     /// Puts the card at the given place of the column; `true` if it moved. An unknown name does
     /// nothing.
     pub fn move_to(&mut self, card: &str, column: &str, at: usize) -> bool {
@@ -190,7 +190,7 @@ impl TaskBoard {
         (from, row) != (to, at)
     }
 
-    /// Sütunun başına yeni kart koyar. Kart panodaysa veya sütun yoksa bir şey yapmaz.
+    /// Sütunun başına yeni kart koyar. Kart panodaysa veya sütun yoksa bir şey yapmaz.\
     /// Puts a new card at the top of the column. Does nothing if the card is already on the board or
     /// there is no such column.
     pub fn add(&mut self, card: &str, column: &str) {
@@ -201,7 +201,7 @@ impl TaskBoard {
         }
     }
 
-    /// Kartı panodan kaldırır.
+    /// Kartı panodan kaldırır.\
     /// Takes the card off the board.
     pub fn remove(&mut self, card: &str) {
         for column in &mut self.columns {
@@ -209,7 +209,7 @@ impl TaskBoard {
         }
     }
 
-    /// Yalnız verilen koşula uyan kartların panosu; sütunların hepsi kalır.
+    /// Yalnız verilen koşula uyan kartların panosu; sütunların hepsi kalır.\
     /// The board of only the cards that meet the condition; all columns stay.
     #[must_use]
     pub fn only(&self, keep: impl Fn(&str) -> bool) -> Self {
@@ -221,7 +221,7 @@ impl TaskBoard {
     }
 
     /// Süzülmüş panoda yeri değişen kartı bu panoda da taşır; yer değiştiyse `true`. Kart, orada
-    /// altında duran kartın önüne, altında kart yoksa üstündekinin arkasına girer.
+    /// altında duran kartın önüne, altında kart yoksa üstündekinin arkasına girer.\
     /// Moves a card that moved in the filtered board in this board too; `true` if it moved. The
     /// card goes before the card below it there, or after the one above it if there is none below.
     ///
@@ -255,7 +255,7 @@ impl TaskBoard {
         self.move_to(card, &column, at)
     }
 
-    /// Kartı bir adım taşır; yer değiştiyse `true`. Komşu sütunda aynı sıraya, yoksa sona gider.
+    /// Kartı bir adım taşır; yer değiştiyse `true`. Komşu sütunda aynı sıraya, yoksa sona gider.\
     /// Moves the card one step; `true` if it moved. In the neighbor column it goes to the same
     /// place, or to the end if there is none.
     pub fn step(&mut self, card: &str, step: TaskStep) -> bool {
@@ -277,7 +277,7 @@ impl TaskBoard {
         self.move_to(card, &id, row)
     }
 
-    /// Okun gösterdiği komşu kart.
+    /// Okun gösterdiği komşu kart.\
     /// The neighbor card the arrow points to.
     #[must_use]
     pub fn neighbor(&self, card: &str, step: TaskStep) -> Option<&str> {

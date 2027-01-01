@@ -1,4 +1,4 @@
-//! Odağın bir alana girdiğini ve alandan çıktığını izler.
+//! Odağın bir alana girdiğini ve alandan çıktığını izler.\
 //! Follows the focus entering a field and leaving it.
 
 use iced::advanced::widget::operation::Focusable;
@@ -11,7 +11,7 @@ use crate::wrap::passes;
 type OnChange<'a, Message> = Box<dyn Fn(bool) -> Message + 'a>;
 
 /// Odak içeriğe veya onun açtığı pencereye girince ve ikisinden de çıkınca haber verir. Kimliği
-/// değişen içerik baştan kurulur; aynı yere gelen başka alan öncekinin odağını devralmaz.
+/// değişen içerik baştan kurulur; aynı yere gelen başka alan öncekinin odağını devralmaz.\
 /// Tells when the focus enters the content or the window it opened, and when it leaves both. A
 /// content whose identity changes is set up from the start; another field that comes to the same
 /// place does not take over the focus of the one before.
@@ -40,7 +40,7 @@ struct State {
     inside: bool,
 }
 
-/// Odaktaki öğeyi arayan iş.
+/// Odaktaki öğeyi arayan iş.\
 /// The operation that looks for the focused item.
 #[derive(Default)]
 pub(crate) struct Inside(pub bool);
@@ -57,7 +57,7 @@ impl Operation for Inside {
     }
 }
 
-/// İşi içerikte ve onun üstünde açılan yüzeylerde çalıştırır.
+/// İşi içerikte ve onun üstünde açılan yüzeylerde çalıştırır.\
 /// Runs the operation in the content and in the surfaces open above it.
 pub(crate) fn walk<Message>(
     content: &mut Element<'_, Message>,

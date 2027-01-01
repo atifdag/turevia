@@ -1,4 +1,4 @@
-//! İçinde kutu ve düğme bulunan küçük pencereyi açan düğme.
+//! İçinde kutu ve düğme bulunan küçük pencereyi açan düğme.\
 //! The button that opens a small window with boxes and buttons in it.
 
 use std::rc::Rc;
@@ -19,19 +19,19 @@ use crate::short::Short;
 use crate::ui::Ui;
 use crate::watch::Watch;
 
-/// Açılan pencerenin eni ve en çok yüksekliği.
+/// Açılan pencerenin eni ve en çok yüksekliği.\
 /// The width and the largest height of the window that opens.
 const PANEL: [f32; 2] = [300.0, 400.0];
 
 type Draw<'a, Message> = Box<dyn Fn() -> Element<'a, Message> + 'a>;
 
-/// Menüden farkı, içinde basmanın pencereyi kapatmamasıdır.
+/// Menüden farkı, içinde basmanın pencereyi kapatmamasıdır.\
 /// It differs from a menu in that a press inside does not close the window.
 pub(crate) struct Opener<'a, Message> {
     ui: Ui,
     icon: Option<Icon>,
     label: String,
-    /// Simgenin yanında yazısı da görünür mü?
+    /// Simgenin yanında yazısı da görünür mü?\
     /// Is the text seen too, next to the icon?
     labeled: bool,
     on: bool,
@@ -42,7 +42,7 @@ pub(crate) struct Opener<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> Opener<'a, Message> {
-    /// Simgesi verilen düğmenin yazısı ipucunda görünür.
+    /// Simgesi verilen düğmenin yazısı ipucunda görünür.\
     /// The text of a button with a given icon is seen in the tooltip.
     pub(crate) fn new(
         ui: &Ui,
@@ -63,7 +63,7 @@ impl<'a, Message: Clone + 'a> Opener<'a, Message> {
         }
     }
 
-    /// Düğmenin kimliği. Aynı yere gelen başka düğme öncekinin açık penceresini devralmaz.
+    /// Düğmenin kimliği. Aynı yere gelen başka düğme öncekinin açık penceresini devralmaz.\
     /// The identity of the button. Another button that comes to the same place does not take over
     /// the open window of the one before.
     pub(crate) fn id(mut self, id: Id) -> Self {
@@ -71,28 +71,28 @@ impl<'a, Message: Clone + 'a> Opener<'a, Message> {
         self
     }
 
-    /// Simgenin yanında yazı, sonunda aşağı ok durur.
+    /// Simgenin yanında yazı, sonunda aşağı ok durur.\
     /// The text stands next to the icon and a down arrow at the end.
     pub(crate) fn labeled(mut self) -> Self {
         self.labeled = true;
         self
     }
 
-    /// `false` ise düğmeye basılamaz.
+    /// `false` ise düğmeye basılamaz.\
     /// If it is `false` the button cannot be pressed.
     pub(crate) fn enabled(mut self, on: bool) -> Self {
         self.on = on;
         self
     }
 
-    /// Pencerenin eni.
+    /// Pencerenin eni.\
     /// The width of the window.
     pub(crate) fn width(mut self, width: f32) -> Self {
         self.width = width;
         self
     }
 
-    /// İlk kez görününce penceresi açıktır; pencere verilen kimliği alır.
+    /// İlk kez görününce penceresi açıktır; pencere verilen kimliği alır.\
     /// Its window is open when it is first seen; the window takes the given identity.
     pub(crate) fn open(mut self, panel: Option<Id>) -> Self {
         self.open = panel;
@@ -188,7 +188,7 @@ impl<'a, Message: Clone + 'a> From<Opener<'a, Message>> for Element<'a, Message>
     }
 }
 
-/// Pencerenin, basınca işini yapan satırı. `tail` sonunda duran işaretlerdir.
+/// Pencerenin, basınca işini yapan satırı. `tail` sonunda duran işaretlerdir.\
 /// A row of the window that does its work when pressed. `tail` is the marks at its end.
 pub(crate) fn line<'a, Message: Clone + 'a>(
     ui: &Ui,

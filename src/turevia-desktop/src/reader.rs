@@ -1,4 +1,4 @@
-//! Ekrandaki parçaları ekran okuyucunun ağacına çevirir.
+//! Ekrandaki parçaları ekran okuyucunun ağacına çevirir.\
 //! Turns the parts on the screen into the screen reader's tree.
 
 use std::any::Any;
@@ -18,11 +18,11 @@ use crate::typed::runs;
 
 const WINDOW: u64 = 1;
 
-/// Ekranı ekran okuyucunun göreceği biçimde okur; testler içindir.
+/// Ekranı ekran okuyucunun göreceği biçimde okur; testler içindir.\
 /// Reads the screen the way a screen reader sees it; for tests.
 ///
 /// `scale` bir birimin kaç piksel olduğudur. `operate`, verilen işi ekranda çalıştırır:
-/// `|operation| ui.operate(&renderer, operation)`.
+/// `|operation| ui.operate(&renderer, operation)`.\
 /// `scale` is how many pixels one unit is. `operate` runs the given operation on the screen:
 /// `|operation| ui.operate(&renderer, operation)`.
 pub fn read(
@@ -36,11 +36,11 @@ pub fn read(
     walk.finish(title, scale, Link::Whole)
 }
 
-/// İşletim sistemine giden bağın iletemediği bilgilerin nereye yazılacağı.
+/// İşletim sistemine giden bağın iletemediği bilgilerin nereye yazılacağı.\
 /// Where the information that the link to the operating system cannot pass on is written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Link {
-    /// Her bilgi kendi alanıyla iletilir.
+    /// Her bilgi kendi alanıyla iletilir.\
     /// Everything is passed on in its own field.
     Whole,
     MacOs,
@@ -58,7 +58,7 @@ const HERE: Link = if cfg!(target_os = "macos") {
     Link::Whole
 };
 
-/// Ekranı bu işletim sisteminin iletebileceği biçimde okur.
+/// Ekranı bu işletim sisteminin iletebileceği biçimde okur.\
 /// Reads the screen in the form this operating system can pass on.
 pub(crate) fn read_here(
     title: &str,
@@ -72,7 +72,7 @@ pub(crate) fn read_here(
 }
 
 /// Ekran okuyucunun isteğini ekrana iletir. Basma isteği, ekran bir sonraki olayı alınca
-/// uygulamanın iletisine dönüşür.
+/// uygulamanın iletisine dönüşür.\
 /// Passes the screen reader's request to the screen. A press request becomes the app's message when
 /// the screen receives its next event.
 pub fn answer(request: &ActionRequest, size: Size, operate: impl FnOnce(&mut dyn Operation)) {
@@ -89,26 +89,26 @@ pub fn answer(request: &ActionRequest, size: Size, operate: impl FnOnce(&mut dyn
 struct Item {
     id: u64,
     facts: Facts,
-    /// Pencerede görünen bölümü.
+    /// Pencerede görünen bölümü.\
     /// The section visible in the window.
     bounds: Option<Rectangle>,
     texts: Vec<String>,
     children: Vec<usize>,
 }
 
-/// Ekranı gezen iş.
+/// Ekranı gezen iş.\
 /// The operation that walks the screen.
 struct Walk {
-    /// İlki penceredir.
+    /// İlki penceredir.\
     /// The first one is the window.
     items: Vec<Item>,
-    /// İçinde bulunulan öğeler, dıştan içe.
+    /// İçinde bulunulan öğeler, dıştan içe.\
     /// The items we are in, from the outside in.
     inside: Vec<usize>,
-    /// Tanıtılan son öğe; hemen ardından içeriği gezilir.
+    /// Tanıtılan son öğe; hemen ardından içeriği gezilir.\
     /// The last item introduced; its content is walked right after it.
     next: Option<usize>,
-    /// Kaydırılan içeriğin kayması ve görünen bölüm; bir sonraki alanınki `scrolled` içindedir.
+    /// Kaydırılan içeriğin kayması ve görünen bölüm; bir sonraki alanınki `scrolled` içindedir.\
     /// The shift of the scrolled content and its visible section; those of the next area are in
     /// `scrolled`.
     shift: Vector,
@@ -149,7 +149,7 @@ impl Walk {
         *self.inside.last().expect("pencere hep içindedir")
     }
 
-    /// Kimlik yerden, türden ve addan gelir; aynı öğe her çizimde aynı kimliği alır.
+    /// Kimlik yerden, türden ve addan gelir; aynı öğe her çizimde aynı kimliği alır.\
     /// The identity comes from the place, kind and name; the same item gets the same identity in
     /// every drawing.
     fn add(&mut self, facts: Facts, bounds: Rectangle, texts: Vec<String>) -> usize {
@@ -244,7 +244,7 @@ impl Walk {
 impl Walk {
     /// `accesskit_macos` tablonun satırlarını macOS'e vermez; VoiceOver tabloyu boş sanır ve içine
     /// girmez. Tablo bu yüzden adlı satır gruplarına çevrilir: satırın adı içindeki yazılardır,
-    /// hücrenin yazısının önünde sütunun adı durur, basılan hücre düğme olur.
+    /// hücrenin yazısının önünde sütunun adı durur, basılan hücre düğme olur.\
     /// `accesskit_macos` does not give the rows of a table to macOS; VoiceOver takes the table for
     /// an empty one and does not enter it. So the table is turned into named groups of rows: the
     /// name of a row is the texts in it, the name of the column stands before the text of a cell,
@@ -252,7 +252,7 @@ impl Walk {
     ///
     /// Linux'a giden bağda tablo gezilemez, yalnız odaktaki öğe okunur; satır grubu odak satıra
     /// girince satırı okutur. Takvim ve hesap tablosu olduğu gibi kalır, çünkü odak zaten
-    /// hücrededir.
+    /// hücrededir.\
     /// The link to Linux has no way to walk a table, and only the focused item is read; the group
     /// of a row has the row read when the focus enters it. The calendar and the sheet stay as they
     /// are, because the focus is already on the cell.
@@ -331,7 +331,7 @@ impl Walk {
         self.items[index].facts.role == Role::Label
     }
 
-    /// Satırdaki yazılar; yazısı olmayan hücrenin değeri okunur.
+    /// Satırdaki yazılar; yazısı olmayan hücrenin değeri okunur.\
     /// The texts in a row; for a cell without a text its value is read.
     fn texts(&self, index: usize, texts: &mut Vec<String>) {
         for &one in &self.items[index].children {
@@ -357,7 +357,7 @@ impl Walk {
         }
     }
 
-    /// Odak listedeyken okunacak satır. Açılan liste pencerenin üstünde, ağacın sonundadır.
+    /// Odak listedeyken okunacak satır. Açılan liste pencerenin üstünde, ağacın sonundadır.\
     /// The row to read while the focus is on a list. A list that opens is above the window, at the
     /// end of the tree.
     fn active(&self, focus: usize) -> Option<usize> {
@@ -368,7 +368,7 @@ impl Walk {
         })
     }
 
-    /// İçindekilerden, satırların içindeki hücreler dahil, aranan ilk öğe.
+    /// İçindekilerden, satırların içindeki hücreler dahil, aranan ilk öğe.\
     /// The first wanted item among what is inside, the cells in the rows included.
     fn inner(&self, index: usize, wanted: &impl Fn(&usize) -> bool) -> Option<usize> {
         let mut own = self.items[index].children.iter().copied();
@@ -381,8 +381,8 @@ impl Walk {
 }
 
 impl Item {
-    /// `accesskit_macos` durumların çoğunu macOS'e iletmez ve başlığı tanınmayan bir türle bildirir.
-    /// Durum bu yüzden değerin yerine, değeri olan parçada açıklamanın başına yazılır.
+    /// `accesskit_macos` durumların çoğunu macOS'e iletmez ve başlığı tanınmayan bir türle
+    /// bildirir. Durum bu yüzden değerin yerine, değeri olan parçada açıklamanın başına yazılır.\
     /// `accesskit_macos` does not pass most of the states to macOS, and reports a heading with a
     /// role that is not known. So the state is written in place of the value, or at the start of
     /// the description of a part that has a value.
@@ -421,7 +421,7 @@ impl Item {
     }
 
     /// `accesskit_unix` seçili değeri ve durumların çoğunu Linux'a iletmez. İkisi de açıklamanın
-    /// başına yazılır; Orca açıklamayı addan sonra okur.
+    /// başına yazılır; Orca açıklamayı addan sonra okur.\
     /// `accesskit_unix` does not pass the chosen value and most of the states to Linux. Both are
     /// written at the start of the description, which Orca reads after the name.
     fn describe(&self, node: &mut Node) {
@@ -452,7 +452,7 @@ impl Item {
 
     /// `accesskit_windows` alanın hatalı, bağlantının veya düğmenin seçili, hücrenin açık olduğunu
     /// Windows'a iletmez. Seçili olmak ada, hata açıklamanın başına, hücreninki değere yazılır;
-    /// iletilen durumlar iki kez okunmasın diye eklenmez.
+    /// iletilen durumlar iki kez okunmasın diye eklenmez.\
     /// `accesskit_windows` does not pass on to Windows that a field is wrong, that a link or a
     /// button is chosen, or that a cell is on. Being chosen is written in the name, the error at
     /// the start of the description, and that of the cell in the value; the states that are passed
@@ -566,7 +566,7 @@ impl Item {
     }
 }
 
-/// Düğmenin, bağlantının veya satırın içindeki yazı zaten onun adıdır.
+/// Düğmenin, bağlantının veya satırın içindeki yazı zaten onun adıdır.\
 /// The text inside a button, a link or a row is already its name.
 fn names_itself(role: Role) -> bool {
     matches!(

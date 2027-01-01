@@ -7,26 +7,26 @@ use turevia_validation::Input;
 use crate::frame::Naming;
 use crate::{IconView, TextBox, text, use_locale};
 
-/// Sürgü; değeri yanında yazar.
+/// Sürgü; değeri yanında yazar.\
 /// Slider; its value is written next to it.
 #[component]
 pub fn Range(
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
+    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.\
     /// The name read by the screen reader when used outside a frame.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Uçları ve adımı.
+    /// Uçları ve adımı.\
     /// Its ends and step.
     slider: Slider,
-    /// Değeri.
+    /// Değeri.\
     /// Its value.
     #[prop(into)]
     value: Signal<i64>,
-    /// Değeri değişince yapılacak iş.
+    /// Değeri değişince yapılacak iş.\
     /// What to do when its value changes.
     #[prop(into)]
     on_change: Callback<i64>,
-    /// Değerin yanında duran birim, örneğin `%`.
+    /// Değerin yanında duran birim, örneğin `%`.\
     /// The unit next to the value, for example `%`.
     #[prop(optional, into)]
     unit: MaybeProp<String>,
@@ -68,32 +68,32 @@ pub fn Range(
     }
 }
 
-/// Hazır renkler listesinin kimliği. Bütün renk kutuları aynı listeyi taşır.
+/// Hazır renkler listesinin kimliği. Bütün renk kutuları aynı listeyi taşır.\
 /// The identity of the list of ready colors. All color boxes carry the same list.
 const READY: &str = "tv-ready-colors";
 
-/// Renk kutusu: rengin yazısı ve hazır renkleri de gösteren tarayıcının renk seçicisi.
+/// Renk kutusu: rengin yazısı ve hazır renkleri de gösteren tarayıcının renk seçicisi.\
 /// Color box: the text of the color and the browser's color picker, which shows the ready colors
 /// too.
 #[component]
 pub fn ColorBox(
-    /// Kutudaki yazı.
+    /// Kutudaki yazı.\
     /// The text in the box.
     #[prop(into)]
     value: Signal<String>,
-    /// Okunan renk, `#1A2B3C` biçiminde.
+    /// Okunan renk, `#1A2B3C` biçiminde.\
     /// The color read, in the form `#1A2B3C`.
     #[prop(into)]
     color: Signal<Option<String>>,
-    /// Kullanıcı yazınca veya renk seçince kutunun yeni halini alır, gösterilecek halini verir.
+    /// Kullanıcı yazınca veya renk seçince kutunun yeni halini alır, gösterilecek halini verir.\
     /// Takes the new state of the box when the user types or picks and gives the state to show.
     #[prop(into)]
     on_edit: Callback<Input, Input>,
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
+    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.\
     /// The name read by the screen reader when used outside a frame.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
     locked: Signal<bool>,

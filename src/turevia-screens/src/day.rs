@@ -1,26 +1,26 @@
-//! Kayıtların günlere bölünmesi.
+//! Kayıtların günlere bölünmesi.\
 //! Dividing records into days.
 
 use turevia_locale::{Date, DateTime, Locale};
 use turevia_messages::{CalendarWords, Words};
 
-/// Günün başlıkta yazan adı.
+/// Günün başlıkta yazan adı.\
 /// The name of a day written in a heading.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DayName {
-    /// Bugün.
+    /// Bugün.\
     /// Today.
     Today,
-    /// Dün.
+    /// Dün.\
     /// Yesterday.
     Yesterday,
-    /// Başka bir gün.
+    /// Başka bir gün.\
     /// Another day.
     On(Date),
 }
 
 impl DayName {
-    /// Günün bugüne göre adı.
+    /// Günün bugüne göre adı.\
     /// The name of the day as seen from today.
     #[must_use]
     pub fn of(day: Date, today: Date) -> Self {
@@ -31,7 +31,7 @@ impl DayName {
         }
     }
 
-    /// Kullanıcının gördüğü adı, örneğin “Dün” veya “6 Haziran 2026”.
+    /// Kullanıcının gördüğü adı, örneğin “Dün” veya “6 Haziran 2026”.\
     /// The name the user sees, for example “Yesterday” or “6 June 2026”.
     #[must_use]
     pub fn text(self, locale: &Locale) -> String {
@@ -46,7 +46,7 @@ impl DayName {
     }
 }
 
-/// Listede yazan zaman: bugünse saat, dünse “Dün”, daha eskiyse tarih.
+/// Listede yazan zaman: bugünse saat, dünse “Dün”, daha eskiyse tarih.\
 /// The time written in a list: the hour if today, “Yesterday” if so, otherwise the date.
 ///
 /// ```
@@ -69,7 +69,7 @@ pub fn short_moment(at: DateTime, today: Option<Date>, locale: &Locale) -> Strin
     }
 }
 
-/// Kayıtları günlere böler; yeni gün ve yeni kayıt üsttedir.
+/// Kayıtları günlere böler; yeni gün ve yeni kayıt üsttedir.\
 /// Divides the records into days with the new day and the new record on top.
 ///
 /// ```

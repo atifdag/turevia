@@ -22,24 +22,24 @@
 //! assert!(style.contains("Turevia Sans") && style.contains("/fonts/"));
 //! ```
 
-/// Normal ve yarı kalın hâliyle bir yazı tipi ailesi.
+/// Normal ve yarı kalın hâliyle bir yazı tipi ailesi.\
 /// A font family in regular and semibold.
 #[derive(Clone, Copy)]
 #[non_exhaustive]
 pub struct Family {
-    /// Ailenin adı; temada bu ad yazar.
+    /// Ailenin adı; temada bu ad yazar.\
     /// The name of the family; the theme carries this name.
     pub name: &'static str,
-    /// Olağan yazı, TTF.
+    /// Olağan yazı, TTF.\
     /// Regular text, TTF.
     pub regular: &'static [u8],
-    /// Yarı kalın yazı, TTF.
+    /// Yarı kalın yazı, TTF.\
     /// Semibold text, TTF.
     pub semibold: &'static [u8],
-    /// Web için dosyalar, WOFF2: dosya adı ve içeriği. Önce olağan, sonra yarı kalın yazı.
+    /// Web için dosyalar, WOFF2: dosya adı ve içeriği. Önce olağan, sonra yarı kalın yazı.\
     /// Files for the web, WOFF2: file name and content. Regular first, then semibold.
     pub web: [(&'static str, &'static [u8]); 2],
-    /// Lisans metni. Yazı tipini dağıtan uygulama bu metni de gösterir.
+    /// Lisans metni. Yazı tipini dağıtan uygulama bu metni de gösterir.\
     /// The license text. An app that distributes the font shows this text too.
     pub license: &'static str,
 }
@@ -65,19 +65,19 @@ macro_rules! family {
     };
 }
 
-/// Turevia, Bahar ve Kış temalarının yazı tipi; Helvetica'ya benzer.
+/// Turevia, Bahar ve Kış temalarının yazı tipi; Helvetica'ya benzer.\
 /// The font of the Turevia, Spring and Winter themes; similar to Helvetica.
 pub const TUREVIA_SANS: Family = family!("Turevia Sans", "TureviaSans");
-/// Yaz ve Güz temalarının tırnaklı yazı tipi.
+/// Yaz ve Güz temalarının tırnaklı yazı tipi.\
 /// The serif font of the Summer and Autumn themes.
 pub const TUREVIA_SERIF: Family = family!("Turevia Serif", "TureviaSerif");
 
-/// Bütün aileler.
+/// Bütün aileler.\
 /// All families.
 pub const ALL: [Family; 2] = [TUREVIA_SANS, TUREVIA_SERIF];
 
 /// Yazı tiplerini web sayfasına tanıtan stil. `folder`, [`Family::web`] dosyalarının sunulduğu
-/// adrestir. Tarayıcı yalnız seçili temanın dosyalarını indirir.
+/// adrestir. Tarayıcı yalnız seçili temanın dosyalarını indirir.\
 /// The style that introduces the fonts to the web page. `folder` is the address where the
 /// [`Family::web`] files are served. The browser downloads only the files of the chosen theme.
 ///
@@ -88,7 +88,7 @@ pub const ALL: [Family; 2] = [TUREVIA_SANS, TUREVIA_SERIF];
 ///
 /// # Panics
 ///
-/// Adreste tırnak, ters bölü, `<` veya satır sonu varsa durur.
+/// Adreste tırnak, ters bölü, `<` veya satır sonu varsa durur.\
 /// Stops if the address has a quotation mark, a backslash, `<` or a line break.
 #[must_use]
 pub fn css(families: &[Family], folder: &str) -> String {

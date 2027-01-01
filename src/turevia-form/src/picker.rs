@@ -1,15 +1,15 @@
-//! Açılan seçim listesi: arama, gezinme ve seçme.
+//! Açılan seçim listesi: arama, gezinme ve seçme.\
 //! The list that opens for choosing: searching, moving and choosing.
 
 use turevia_locale::search;
 
 use crate::Key;
 
-/// Sayfa tuşunun atladığı satır sayısı.
+/// Sayfa tuşunun atladığı satır sayısı.\
 /// How many rows a page key jumps.
 const PAGE: usize = 8;
 
-/// Listenin açık olup olmadığı, aranan yazı ve klavyenin durduğu satır.
+/// Listenin açık olup olmadığı, aranan yazı ve klavyenin durduğu satır.\
 /// Whether the list is open, the text searched for and the row the keyboard is on.
 ///
 /// ```
@@ -28,37 +28,37 @@ pub struct Picker {
     row: usize,
 }
 
-/// Bir tuşun sonucu.
+/// Bir tuşun sonucu.\
 /// The result of a key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Pick {
-    /// Tuşun listede işi yok; uygulamaya kalır.
+    /// Tuşun listede işi yok; uygulamaya kalır.\
     /// The key has no use in the list; it is left to the app.
     Ignored,
-    /// Liste açıldı, kapandı veya satır değişti.
+    /// Liste açıldı, kapandı veya satır değişti.\
     /// The list opened or closed, or the row changed.
     Moved,
-    /// Verilen sıradaki seçenek seçildi.
+    /// Verilen sıradaki seçenek seçildi.\
     /// The option at the given place was chosen.
     Chosen(usize),
 }
 
 impl Picker {
-    /// Liste açık mı?
+    /// Liste açık mı?\
     /// Is the list open?
     #[must_use]
     pub fn is_open(&self) -> bool {
         self.open
     }
 
-    /// Aranan yazı.
+    /// Aranan yazı.\
     /// The text searched for.
     #[must_use]
     pub fn query(&self) -> &str {
         &self.query
     }
 
-    /// Listeyi, seçili olan seçeneğin üstünde açar.
+    /// Listeyi, seçili olan seçeneğin üstünde açar.\
     /// Opens the list on the chosen option.
     pub fn open(&mut self, chosen: Option<usize>) {
         *self = Self {
@@ -68,13 +68,13 @@ impl Picker {
         };
     }
 
-    /// Listeyi kapatır, aramayı siler.
+    /// Listeyi kapatır, aramayı siler.\
     /// Closes the list and clears the search.
     pub fn close(&mut self) {
         *self = Self::default();
     }
 
-    /// Aranan yazıyı değiştirir; ilk sonuca gider, kapalıysa listeyi açar.
+    /// Aranan yazıyı değiştirir; ilk sonuca gider, kapalıysa listeyi açar.\
     /// Changes the text searched for; goes to the first result and opens the list if it is closed.
     pub fn search(&mut self, query: impl Into<String>) {
         *self = Self {
@@ -84,7 +84,7 @@ impl Picker {
         };
     }
 
-    /// Görünen seçeneklerin sırası. Arama boşsa hepsi görünür.
+    /// Görünen seçeneklerin sırası. Arama boşsa hepsi görünür.\
     /// The places of the options shown. All are shown if the search is empty.
     #[must_use]
     pub fn shown<T: AsRef<str>>(&self, labels: &[T]) -> Vec<usize> {
@@ -96,7 +96,7 @@ impl Picker {
             .collect()
     }
 
-    /// Klavyenin üstünde durduğu seçenek.
+    /// Klavyenin üstünde durduğu seçenek.\
     /// The option the keyboard is on.
     #[must_use]
     pub fn current<T: AsRef<str>>(&self, labels: &[T]) -> Option<usize> {
@@ -104,7 +104,7 @@ impl Picker {
         shown.get(self.row).or(shown.last()).copied()
     }
 
-    /// Fare bir seçeneğin üstüne geldi.
+    /// Fare bir seçeneğin üstüne geldi.\
     /// The mouse came over an option.
     pub fn hover<T: AsRef<str>>(&mut self, labels: &[T], option: usize) {
         if let Some(row) = self.shown(labels).iter().position(|one| *one == option) {
@@ -112,7 +112,7 @@ impl Picker {
         }
     }
 
-    /// Yazılan harfle başlayan sıradaki seçenek. Arama kutusu olmayan listede kullanılır.
+    /// Yazılan harfle başlayan sıradaki seçenek. Arama kutusu olmayan listede kullanılır.\
     /// The next option that starts with the typed letter. It is used in a list without a search
     /// box.
     #[must_use]
@@ -130,7 +130,7 @@ impl Picker {
         })
     }
 
-    /// Tuşa basıldı. Kapalı listeyi aşağı, yukarı ve Enter açar; `chosen` seçili seçenektir.
+    /// Tuşa basıldı. Kapalı listeyi aşağı, yukarı ve Enter açar; `chosen` seçili seçenektir.\
     /// A key was pressed. Down, up and Enter open a closed list; `chosen` is the chosen option.
     pub fn press<T: AsRef<str>>(&mut self, labels: &[T], key: Key, chosen: Option<usize>) -> Pick {
         if !self.open {

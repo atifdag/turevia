@@ -10,7 +10,7 @@ use web_sys::{HtmlInputElement, HtmlTextAreaElement, InputEvent};
 use crate::frame::Naming;
 use crate::{IconButton, use_locale};
 
-/// Yazı kutusu. Yazılanı düzelten uygulamada imleç yerinde kalır.
+/// Yazı kutusu. Yazılanı düzelten uygulamada imleç yerinde kalır.\
 /// Text box. The caret stays in place in an app that corrects what is typed.
 ///
 /// ```
@@ -37,51 +37,51 @@ use crate::{IconButton, use_locale};
 /// ```
 #[component]
 pub fn TextBox(
-    /// Kutudaki yazı.
+    /// Kutudaki yazı.\
     /// The text in the box.
     #[prop(into)]
     value: Signal<String>,
-    /// Kullanıcı yazınca kutunun yeni halini alır, gösterilecek halini verir.
+    /// Kullanıcı yazınca kutunun yeni halini alır, gösterilecek halini verir.\
     /// Takes the new state of the box when the user types and gives the state to show.
     #[prop(into)]
     on_edit: Callback<Input, Input>,
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
+    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.\
     /// The name read by the screen reader when used outside a frame.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Ekran klavyesi.
+    /// Ekran klavyesi.\
     /// The on-screen keyboard.
     #[prop(default = Keyboard::Text)]
     keyboard: Keyboard,
-    /// Yazı her dilde soldan sağa mı durur?
+    /// Yazı her dilde soldan sağa mı durur?\
     /// Does the text run left to right in every language?
     #[prop(optional)]
     left_to_right: bool,
-    /// Parola mı? Göster ve gizle düğmesi eklenir.
+    /// Parola mı? Göster ve gizle düğmesi eklenir.\
     /// Is it a password? A show and hide button is added.
     #[prop(optional)]
     secret: bool,
-    /// Çok satırlı mı?
+    /// Çok satırlı mı?\
     /// Does it have several lines?
     #[prop(optional)]
     long: bool,
-    /// Tarayıcının kendiliğinden dolduracağı bilgi: `email`, `given-name`, `new-password`.
+    /// Tarayıcının kendiliğinden dolduracağı bilgi: `email`, `given-name`, `new-password`.\
     /// What the browser fills in by itself: `email`, `given-name`, `new-password`.
     #[prop(optional, into)]
     autocomplete: MaybeProp<String>,
-    /// Yazının sonunda duran birim, örneğin `%`.
+    /// Yazının sonunda duran birim, örneğin `%`.\
     /// The unit at the end of the text, for example `%`.
     #[prop(optional, into)]
     unit: MaybeProp<String>,
-    /// Yazının başında duran işaret, örneğin `₺`.
+    /// Yazının başında duran işaret, örneğin `₺`.\
     /// The sign at the start of the text, for example `₺`.
     #[prop(optional, into)]
     sign: MaybeProp<String>,
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
     locked: Signal<bool>,
-    /// Kutunun sonunda duran düğme.
+    /// Kutunun sonunda duran düğme.\
     /// The button at the end of the box.
     #[prop(optional)]
     children: Option<Children>,
@@ -184,7 +184,7 @@ pub fn TextBox(
     }
 }
 
-/// Olayın geldiği yazı öğesi.
+/// Olayın geldiği yazı öğesi.\
 /// The text element the event came from.
 enum Typed {
     Line(HtmlInputElement),
@@ -226,7 +226,7 @@ impl Typed {
     }
 }
 
-/// Tarayıcı imleci UTF-16 birimiyle sayar; kurallar karakterle.
+/// Tarayıcı imleci UTF-16 birimiyle sayar; kurallar karakterle.\
 /// The browser counts the caret in UTF-16 units; the rules count characters.
 fn letters(text: &str, units: usize) -> usize {
     let mut seen = 0;

@@ -55,6 +55,6 @@ mod zip;
 
 pub use report::Report;
 
-/// Excel dosyasının türü; indirirken tarayıcıya verilir.
+/// Excel dosyasının türü; indirirken tarayıcıya verilir.\
 /// The type of an Excel file; given to the browser when downloading.
 pub const EXCEL_TYPE: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";

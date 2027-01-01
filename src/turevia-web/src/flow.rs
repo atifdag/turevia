@@ -1,4 +1,4 @@
-//! Onay akışı: bağlı noktalar ve seçilen noktanın ayarları.
+//! Onay akışı: bağlı noktalar ve seçilen noktanın ayarları.\
 //! The approval flow: the connected steps and the settings of the chosen step.
 
 use leptos::ev::{DragEvent, KeyboardEvent};
@@ -18,12 +18,13 @@ use crate::{
     text, use_locale,
 };
 
-/// Dönüş yeri listesinde hazırlayanın kısa adı; noktaların kısa adıyla karışmaz.
+/// Dönüş yeri listesinde hazırlayanın kısa adı; noktaların kısa adıyla karışmaz.\
 /// The short name of the author in the list of places to go back to; it does not clash with the
 /// short names of the steps.
 const AUTHOR: &str = "-";
 
-/// Belgenin geçtiği noktalar ve seçilen noktanın ayarları. Değişiklik hemen `flow` değerine işlenir.
+/// Belgenin geçtiği noktalar ve seçilen noktanın ayarları. Değişiklik hemen `flow` değerine
+/// işlenir.\
 /// The steps a document goes through and the settings of the chosen step. A change is applied to
 /// `flow` at once.
 ///
@@ -36,22 +37,22 @@ const AUTHOR: &str = "-";
 /// ```
 #[component]
 pub fn FlowEditor(
-    /// Ekran okuyucuda okunan adı.
+    /// Ekran okuyucuda okunan adı.\
     /// The name read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Akış.
+    /// Akış.\
     /// The flow.
     flow: RwSignal<Flow>,
-    /// Noktalara konabilecek kişiler.
+    /// Noktalara konabilecek kişiler.\
     /// The people who can be put at the steps.
     #[prop(into)]
     people: Signal<Vec<Person>>,
-    /// Akışın başında yazan ad, örneğin belgenin adı.
+    /// Akışın başında yazan ad, örneğin belgenin adı.\
     /// The name written at the start of the flow, for example that of the document.
     #[prop(optional, into)]
     start: MaybeProp<String>,
-    /// Yalnız görüntülensin mi?
+    /// Yalnız görüntülensin mi?\
     /// Is it only shown?
     #[prop(optional, into)]
     locked: Signal<bool>,
@@ -300,7 +301,7 @@ pub fn FlowEditor(
     .into_any()
 }
 
-/// Farenin üstünde olduğu yerden önceki nokta sayısı.
+/// Farenin üstünde olduğu yerden önceki nokta sayısı.\
 /// The number of steps before the place of the mouse.
 fn place_at(event: &DragEvent) -> usize {
     let target = event
@@ -321,7 +322,7 @@ fn place_at(event: &DragEvent) -> usize {
     (0..steps.length()).filter(above).count()
 }
 
-/// Noktanın çizimdeki yüzü: simgesi, adı, kişileri, süresi ve durumu.
+/// Noktanın çizimdeki yüzü: simgesi, adı, kişileri, süresi ve durumu.\
 /// The face of the step in the drawing: its icon, name, people, time limit and state.
 #[component]
 fn StepFace(id: String, flow: RwSignal<Flow>, people: Signal<Vec<Person>>) -> impl IntoView {
@@ -385,7 +386,7 @@ fn StepFace(id: String, flow: RwSignal<Flow>, people: Signal<Vec<Person>>) -> im
     }
 }
 
-/// Değişmeyen noktanın bilgileri.
+/// Değişmeyen noktanın bilgileri.\
 /// The details of a step that does not change.
 #[component]
 fn StepFacts(id: String, flow: RwSignal<Flow>, locked: Signal<bool>) -> impl IntoView {
@@ -417,7 +418,7 @@ fn StepFacts(id: String, flow: RwSignal<Flow>, locked: Signal<bool>) -> impl Int
     }
 }
 
-/// Noktanın ayarları; değişen hemen işlenir.
+/// Noktanın ayarları; değişen hemen işlenir.\
 /// The settings of the step; a change is applied at once.
 #[component]
 fn StepForm(

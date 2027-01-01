@@ -1,4 +1,4 @@
-//! E-posta adresi kuralı.
+//! E-posta adresi kuralı.\
 //! The email address rule.
 
 use turevia_locale::Locale;
@@ -6,17 +6,17 @@ use turevia_locale::letters::{is_blank, is_invisible, trim};
 
 use crate::{Code, Error, Input, Rule};
 
-/// Adresin en çok karakter sayısı.
+/// Adresin en çok karakter sayısı.\
 /// The largest number of characters in the address.
 const LONGEST: usize = 254;
-/// `@` işaretinden önceki adın en çok karakter sayısı.
+/// `@` işaretinden önceki adın en çok karakter sayısı.\
 /// The largest number of characters in the name before the `@` sign.
 const LONGEST_NAME: usize = 64;
-/// Alan adında iki nokta arasının en çok karakter sayısı.
+/// Alan adında iki nokta arasının en çok karakter sayısı.\
 /// The largest number of characters between two dots in the domain name.
 const LONGEST_LABEL: usize = 63;
 
-/// E-posta adresi. Yalnız yazımı denetler, adresin var olduğunu bilemez.
+/// E-posta adresi. Yalnız yazımı denetler, adresin var olduğunu bilemez.\
 /// Email address. It only checks how the address is written, it cannot know that it exists.
 ///
 /// ```
@@ -35,7 +35,7 @@ impl Rule for EmailRule {
 
     /// Boşluk tuşunu yok sayar, baştaki ve sondaki boşlukları atar. Yapıştırılan yazının
     /// ortasındaki boşluk ve uzun adres olduğu gibi kalır; birleştirilen veya kesilen adres başka
-    /// birinin adresi olabilir.
+    /// birinin adresi olabilir.\
     /// Ignores the space key and removes spaces at the start and end. A space in the middle of
     /// pasted text and a long address stay as they are; a joined or cut address could be someone
     /// else's.
@@ -105,7 +105,7 @@ fn is_label(label: &str) -> bool {
 }
 
 /// Her alfabenin harfi ve rakamı. `ö` gibi harfler, harf ve ayrı bir işaret olarak da gelebilir.
-/// Hint ve Güneydoğu Asya alfabelerinde sözcüğün parçası olan bazı işaretler harf sayılmaz.
+/// Hint ve Güneydoğu Asya alfabelerinde sözcüğün parçası olan bazı işaretler harf sayılmaz.\
 /// The letters and digits of every alphabet. Letters such as `ö` can also arrive as a letter and a
 /// separate mark. In the alphabets of India and Southeast Asia some marks that are part of a word
 /// do not count as letters.

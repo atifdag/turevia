@@ -1,5 +1,5 @@
 //! Excel dosyası. Sayı, tutar ve tarih yazı olarak değil kendi türüyle yazılır; Excel'de toplanır,
-//! sıralanır ve okuyanın bilgisayarındaki biçimde görünür.
+//! sıralanır ve okuyanın bilgisayarındaki biçimde görünür.\
 //! The Excel file. Numbers, amounts and dates are written as their own kind and not as text; Excel
 //! adds them up, sorts them and shows them in the form of the reader's computer.
 
@@ -12,25 +12,25 @@ use crate::Report;
 use crate::report::cleaned;
 use crate::zip::zip;
 
-/// Excel'in sınırları: satır sayısı, bir hücrenin ve sayfa adının uzunluğu.
+/// Excel'in sınırları: satır sayısı, bir hücrenin ve sayfa adının uzunluğu.\
 /// The limits of Excel: the number of rows, the length of a cell and of the name of a page.
 const MOST_ROWS: usize = 1_048_575;
 const LONGEST_TEXT: usize = 32_767;
 const LONGEST_NAME: usize = 31;
 
-/// Sütunun en geniş hâli, harf olarak.
+/// Sütunun en geniş hâli, harf olarak.\
 /// The widest a column can be, in letters.
 const WIDEST: usize = 60;
 
-/// 1 Ocak 0001'den Excel'in ilk gününe kadar geçen gün sayısı.
+/// 1 Ocak 0001'den Excel'in ilk gününe kadar geçen gün sayısı.\
 /// The number of days from 1 January 0001 to the first day of Excel.
 const FIRST_DAY: i32 = 693_593;
 
-/// Excel 1900'ü artık yıl sayar; 1 Mart 1900'den önceki gün kayar ve yazı olarak verilir.
+/// Excel 1900'ü artık yıl sayar; 1 Mart 1900'den önceki gün kayar ve yazı olarak verilir.\
 /// Excel counts 1900 as a leap year; a day before 1 March 1900 shifts and is given as text.
 const FIRST_RIGHT_DAY: i32 = 61;
 
-/// Hazır görünüşler: düz ve başlık. Sütunların görünüşü bunlardan sonra gelir.
+/// Hazır görünüşler: düz ve başlık. Sütunların görünüşü bunlardan sonra gelir.\
 /// The fixed looks: plain and heading. The looks of the columns come after them.
 const PLAIN: usize = 0;
 const HEADING: usize = 1;
@@ -43,7 +43,7 @@ const KIND: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml"
 
 impl Report {
     /// Excel dosyasının içeriği. Başlık satırı yerinde durur ve süzülebilir; `=` ile başlayan yazı
-    /// formül olmaz.
+    /// formül olmaz.\
     /// The content of the Excel file. The heading row stays in place and can be filtered; a text
     /// that starts with `=` does not become a formula.
     #[must_use]
@@ -99,7 +99,7 @@ impl Report {
         ])
     }
 
-    /// Her sütunun sayı biçimi, iki hazır görünüşten sonra.
+    /// Her sütunun sayı biçimi, iki hazır görünüşten sonra.\
     /// The number format of every column, after the two fixed looks.
     fn styles(&self) -> String {
         let (mut formats, mut looks) = (String::new(), String::new());
@@ -221,7 +221,7 @@ fn look(format: usize, font: u8) -> String {
     )
 }
 
-/// Excel'in sayı biçimi. İşaretlerini okuyanın bilgisayarı seçer.
+/// Excel'in sayı biçimi. İşaretlerini okuyanın bilgisayarı seçer.\
 /// The number format of Excel. The reader's computer chooses its marks.
 fn pattern(kind: ColumnKind) -> String {
     let number = |decimals: u8| match decimals {
@@ -274,7 +274,7 @@ fn write_cell(
     }
 }
 
-/// Dosyadaki sayı: kesir işareti hep noktadır.
+/// Dosyadaki sayı: kesir işareti hep noktadır.\
 /// The number in the file: its decimal mark is always a point.
 fn plain(value: i64, decimals: u8) -> String {
     let digits = format!(
@@ -300,7 +300,7 @@ fn write_text(out: &mut String, place: &str, look: usize, text: &str) {
     );
 }
 
-/// Sütunun harfleri: A, B … Z, AA.
+/// Sütunun harfleri: A, B … Z, AA.\
 /// The letters of a column: A, B … Z, AA.
 fn letters(column: usize) -> String {
     let last = char::from(b'A' + (column % 26) as u8);
@@ -310,7 +310,7 @@ fn letters(column: usize) -> String {
     }
 }
 
-/// Yazının, Excel'in saydığı birimle en çok `most` uzunluktaki başı.
+/// Yazının, Excel'in saydığı birimle en çok `most` uzunluktaki başı.\
 /// The start of a text, at most `most` long in the unit Excel counts.
 fn cut(text: &str, most: usize) -> &str {
     let mut length = 0;

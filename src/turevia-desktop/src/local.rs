@@ -1,4 +1,4 @@
-//! Açık liste ve aranan yazı gibi, uygulamayı ilgilendirmeyen durumu kendi tutan parça.
+//! Açık liste ve aranan yazı gibi, uygulamayı ilgilendirmeyen durumu kendi tutan parça.\
 //! A part that keeps its own state, such as an open list or a typed search, which does not concern
 //! the app.
 
@@ -15,26 +15,26 @@ type Start<'a, S> = Box<dyn Fn() -> S + 'a>;
 type View<'a, S, E> = Box<dyn Fn(&S) -> Element<'a, E> + 'a>;
 type Update<'a, S, E, M> = dyn Fn(&mut S, E, &mut Vec<M>) -> Wish + 'a;
 
-/// Ekran yeniden çizilince yapılacak iş.
+/// Ekran yeniden çizilince yapılacak iş.\
 /// What to do once the screen has been drawn again.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Wish {
-    /// Odağın gideceği yer.
+    /// Odağın gideceği yer.\
     /// Where the focus goes.
     pub focus: Option<Id>,
-    /// Kaydırma alanı ve onun içinde görünmesi gereken satırın yeri ile yüksekliği.
+    /// Kaydırma alanı ve onun içinde görünmesi gereken satırın yeri ile yüksekliği.\
     /// The scroll area, and the place and height of the row that must be seen inside it.
     pub show: Option<(Id, Rectangle)>,
-    /// Odağın gittiği yer, içindeki kaydırma alanlarında görünür kılınsın mı?
+    /// Odağın gittiği yer, içindeki kaydırma alanlarında görünür kılınsın mı?\
     /// Is the place the focus goes to made visible in the scroll areas inside?
     pub see: bool,
-    /// Odağın gideceği yerin, içerikteki odaklanabilen öğeler arasındaki sırası.
+    /// Odağın gideceği yerin, içerikteki odaklanabilen öğeler arasındaki sırası.\
     /// The order of the place the focus goes to among the focusable items of the content.
     pub order: Option<usize>,
-    /// Odak, bu kimlikteki öğenin içindeki ilk durağa gider.
+    /// Odak, bu kimlikteki öğenin içindeki ilk durağa gider.\
     /// The focus goes to the first stop inside the item with this identity.
     pub enter: Option<Id>,
-    /// Panoya kopyalanacak yazı.
+    /// Panoya kopyalanacak yazı.\
     /// The text to copy to the clipboard.
     pub copy: Option<String>,
 }
@@ -56,7 +56,7 @@ impl Wish {
         }
     }
 
-    /// Odağı verir ve odaklananı görünür kılar.
+    /// Odağı verir ve odaklananı görünür kılar.\
     /// Gives the focus and makes what is focused visible.
     pub(crate) fn seen(id: Id) -> Self {
         Self {
@@ -66,7 +66,7 @@ impl Wish {
         }
     }
 
-    /// Odağı, daha önce bulunduğu sıraya geri verir.
+    /// Odağı, daha önce bulunduğu sıraya geri verir.\
     /// Gives the focus back to the order it was at before.
     pub(crate) fn back(order: Option<usize>) -> Self {
         Self {
@@ -75,7 +75,7 @@ impl Wish {
         }
     }
 
-    /// Odağı öğenin içine sokar.
+    /// Odağı öğenin içine sokar.\
     /// Takes the focus into the item.
     pub(crate) fn enter(id: Id) -> Self {
         Self {
@@ -93,7 +93,7 @@ impl Wish {
         Self::reveal(id, place)
     }
 
-    /// Kayan alanın içindeki bu yeri görünür kılar.
+    /// Kayan alanın içindeki bu yeri görünür kılar.\
     /// Makes this place inside the scrolling area visible.
     pub(crate) fn reveal(id: Id, place: Rectangle) -> Self {
         Self {
@@ -145,7 +145,7 @@ impl Wish {
 }
 
 /// Bir kez çizilen içerik. Durumunu kendi tutan parça, uygulamanın verdiği hazır içeriği buradan
-/// alır; ekran her kurulduğunda içerik yeniden verilir.
+/// alır; ekran her kurulduğunda içerik yeniden verilir.\
 /// Content that is drawn once. A part that keeps its own state takes the ready content given by the
 /// app from here; the content is given again each time the screen is built.
 pub(crate) struct Once<T>(RefCell<Option<T>>);
@@ -162,7 +162,7 @@ impl<T> Once<T> {
 }
 
 impl<M> Once<Element<'_, M>> {
-    /// İçeriğin satırda tuttuğu en.
+    /// İçeriğin satırda tuttuğu en.\
     /// The width the content takes in a row.
     pub(crate) fn width(&self) -> Length {
         let content = self.0.borrow();
@@ -176,14 +176,14 @@ struct Slot<S> {
     state: S,
     wish: Wish,
     /// Durum, içerik kurulduktan sonra değişti mi? Odağın gideceği yer daha kurulmamış olabilir;
-    /// istek, içerik yeniden kurulana kadar bekler.
+    /// istek, içerik yeniden kurulana kadar bekler.\
     /// Did the state change after the content was built? The place the focus goes to may not have
     /// been built yet; the wish waits until the content is built again.
     stale: bool,
 }
 
 /// `start` ilk durumu, `view` o durumun görünüşünü, `update` olayın durumda ve uygulamada yaptığını
-/// verir.
+/// verir.\
 /// `start` gives the first state, `view` how that state looks, and `update` what an event does to
 /// the state and to the app.
 pub(crate) struct Local<'a, S, E, M> {
@@ -197,7 +197,7 @@ pub(crate) struct Local<'a, S, E, M> {
 
 impl<'a, S, E, M> Local<'a, S, E, M> {
     /// Kimliği değişen parça ilk durumundan başlar; aynı yere gelen başka alan öncekinin
-    /// durumunu devralmaz.
+    /// durumunu devralmaz.\
     /// A part whose identity changes begins from its first state; another field that comes to the
     /// same place does not take over the state of the one before.
     pub(crate) fn new(
@@ -216,14 +216,14 @@ impl<'a, S, E, M> Local<'a, S, E, M> {
         }
     }
 
-    /// Satırda bu eni tutar.
+    /// Satırda bu eni tutar.\
     /// It takes this width in a row.
     pub(crate) fn width(mut self, width: Length) -> Self {
         self.width = width;
         self
     }
 
-    /// Satırda içeriği kadar yer tutar.
+    /// Satırda içeriği kadar yer tutar.\
     /// It takes as much room in a row as its content.
     pub(crate) fn hug(mut self) -> Self {
         self.width = Length::Shrink;
@@ -231,7 +231,7 @@ impl<'a, S, E, M> Local<'a, S, E, M> {
     }
 }
 
-/// Olayları duruma işler; uygulamanın iletilerini yollar ve ekranı yeniden kurdurur.
+/// Olayları duruma işler; uygulamanın iletilerini yollar ve ekranı yeniden kurdurur.\
 /// Works the events into the state, sends the app's messages and has the screen built again.
 fn carry<S, E, M>(
     slot: &mut Slot<S>,
@@ -260,7 +260,7 @@ fn carry<S, E, M>(
     shell.request_redraw();
 }
 
-/// İçerideki öğenin isteklerini dışarıya aktarır.
+/// İçerideki öğenin isteklerini dışarıya aktarır.\
 /// Passes the requests of the item inside to the outside.
 fn pass<E, M>(own: &Shell<'_, E>, shell: &mut Shell<'_, M>) {
     if own.is_event_captured() {
@@ -450,7 +450,7 @@ fn draws(event: &Event) -> bool {
     matches!(event, Event::Window(window::Event::RedrawRequested(_)))
 }
 
-/// İçeriğin üstünde açılan yüzey.
+/// İçeriğin üstünde açılan yüzey.\
 /// The surface that opens above the content.
 struct Above<'b, S, E, M> {
     inner: overlay::Element<'b, E, Theme, iced::Renderer>,

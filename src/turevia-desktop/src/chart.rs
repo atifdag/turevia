@@ -1,4 +1,4 @@
-//! Grafik ve özet kartı. Yerleri ortak hesap verir; burada yalnız çizilir ve gezilir.
+//! Grafik ve özet kartı. Yerleri ortak hesap verir; burada yalnız çizilir ve gezilir.\
 //! The chart and the summary card. The shared math gives the places; here they are only drawn and
 //! walked through.
 
@@ -24,28 +24,28 @@ use crate::status::percent;
 use crate::ui::{Ui, paint};
 use crate::{Role, Row};
 
-/// Çizim alanının yüksekliği.
+/// Çizim alanının yüksekliği.\
 /// The height of the drawing area.
 const HEIGHT: f32 = 224.0;
 
-/// Yatay çubuklarda bir satırın yüksekliği.
+/// Yatay çubuklarda bir satırın yüksekliği.\
 /// The height of one row of horizontal bars.
 const ACROSS: f32 = 40.0;
 
-/// Halkanın en büyük genişliği.
+/// Halkanın en büyük genişliği.\
 /// The largest width of the ring.
 const RING: f32 = 256.0;
 
-/// Çizginin taşan ucu kesilmesin diye bırakılan pay.
+/// Çizginin taşan ucu kesilmesin diye bırakılan pay.\
 /// The room left so that the end of a line that sticks out is not cut.
 const SPILL: f32 = 4.0;
 
-/// Çizginin altındaki boyada serinin renginin payı.
+/// Çizginin altındaki boyada serinin renginin payı.\
 /// The share of the color of the series in the paint under a line.
 const WASH: f32 = 0.1;
 
 /// Üstünde gezilince ve ok tuşlarıyla değerleri okunan grafik. Düğmesi aynı değerleri tablo olarak
-/// gösterir.
+/// gösterir.\
 /// A chart whose values are read on hovering and with the arrow keys. Its button shows the same
 /// values as a table.
 pub struct ChartView {
@@ -56,7 +56,7 @@ pub struct ChartView {
 }
 
 impl ChartView {
-    /// `label` grafiğin ekran okuyucuda okunan adıdır.
+    /// `label` grafiğin ekran okuyucuda okunan adıdır.\
     /// `label` is the name of the chart read by the screen reader.
     pub fn new(ui: &Ui, label: impl Into<String>, chart: Chart) -> Self {
         Self {
@@ -67,7 +67,7 @@ impl ChartView {
         }
     }
 
-    /// Bulunduğu alanın yüksekliğini kaplar.
+    /// Bulunduğu alanın yüksekliğini kaplar.\
     /// Takes the whole height of the area it is in.
     #[must_use]
     pub const fn fill(mut self) -> Self {
@@ -107,7 +107,7 @@ pub(crate) fn series(color: usize, dark: bool) -> turevia_theme::Color {
     if dark { pair.dark } else { pair.light }
 }
 
-/// Serinin renkli karesi, adı ve varsa değeri.
+/// Serinin renkli karesi, adı ve varsa değeri.\
 /// The colored square of the series, its name and its value if there is one.
 fn entry<'a, Message: 'a>(ui: &Ui, one: Entry) -> Row<'a, Message> {
     let ground = paint(series(one.color, ui.dark));
@@ -152,7 +152,7 @@ fn view<'a>(own: &ChartView, state: &State) -> Element<'a, Act> {
     .into()
 }
 
-/// Aynı değerlerin tablosu.
+/// Aynı değerlerin tablosu.\
 /// The table of the same values.
 fn table<'a>(ui: &Ui, label: &str, chart: &Chart) -> Element<'a, Act> {
     let line = |name: Element<'a, Act>, values: Vec<Element<'a, Act>>| {
@@ -220,23 +220,23 @@ fn plot<'a>(own: &ChartView, active: Option<usize>) -> Element<'a, Act> {
     part.into()
 }
 
-/// Yazının veya kutunun grafikteki yeri.
+/// Yazının veya kutunun grafikteki yeri.\
 /// The place of a text or a box in the chart.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Spot {
-    /// Değer çizgisinin yazısı.
+    /// Değer çizgisinin yazısı.\
     /// The text of a line of the value axis.
     Tick(f32),
-    /// Başlık.
+    /// Başlık.\
     /// A label.
     Label(usize),
-    /// Çubuğun ucundaki değer.
+    /// Çubuğun ucundaki değer.\
     /// The value at the end of a bar.
     End(usize, f32),
-    /// Gezilen yerin değerleri.
+    /// Gezilen yerin değerleri.\
     /// The values of the place being read.
     Tip(usize),
-    /// Halkanın ortası.
+    /// Halkanın ortası.\
     /// The middle of the ring.
     Middle,
 }
@@ -246,7 +246,7 @@ struct Plot<'a> {
     chart: Rc<Chart>,
     active: Option<usize>,
     fill: bool,
-    /// Tek serili yatay çubuk: değeri ucunda yazar, eksene gerek kalmaz.
+    /// Tek serili yatay çubuk: değeri ucunda yazar, eksene gerek kalmaz.\
     /// A horizontal bar with one series: its value is written at its end, no axis is needed.
     tips: bool,
     kids: Vec<(Spot, Element<'a, Act>)>,
@@ -298,7 +298,7 @@ impl<'a> Plot<'a> {
         self.chart.kind() == ChartKind::Bars
     }
 
-    /// Baştan uzaklığın yatay yeri; sağdan sola dilde sağdan sayılır.
+    /// Baştan uzaklığın yatay yeri; sağdan sola dilde sağdan sayılır.\
     /// The horizontal place of a distance from the start; counted from the right in a right to left
     /// language.
     fn x(&self, canvas: Rectangle, part: f32) -> f32 {
@@ -306,7 +306,7 @@ impl<'a> Plot<'a> {
         canvas.x + canvas.width * part
     }
 
-    /// Farenin altındaki yer.
+    /// Farenin altındaki yer.\
     /// The place under the mouse.
     fn at(&self, canvas: Rectangle, point: Point) -> Option<usize> {
         if self.chart.kind() == ChartKind::Ring {
@@ -337,7 +337,7 @@ impl<'a> Plot<'a> {
         Some(((part * count as f32) as usize).min(count - 1))
     }
 
-    /// Yazıların ölçülerine göre çizim alanı.
+    /// Yazıların ölçülerine göre çizim alanı.\
     /// The drawing area by the sizes of the texts.
     fn canvas(&self, room: Size, nodes: &[layout::Node]) -> Rectangle {
         // Aynı türden yazıların en genişi ve en yükseği.
@@ -390,7 +390,7 @@ impl<'a> Plot<'a> {
         }
     }
 
-    /// Yan yana sığması için kaç başlıktan birinin yazılacağı.
+    /// Yan yana sığması için kaç başlıktan birinin yazılacağı.\
     /// One of how many labels is written so that they fit side by side.
     fn step(&self, canvas: Rectangle, nodes: &[layout::Node]) -> usize {
         let kids = self.kids.iter().zip(nodes);
@@ -653,7 +653,7 @@ impl<'a> Plot<'a> {
     }
 }
 
-/// Dilimin yolu. Tam tur tek yayla çizilemediği için her dilim iki yaydan oluşur.
+/// Dilimin yolu. Tam tur tek yayla çizilemediği için her dilim iki yaydan oluşur.\
 /// The path of a slice. A full turn cannot be drawn with one arc, so each slice has two.
 fn turn(start: f64, end: f64) -> String {
     const OUTER: f64 = 49.0;
@@ -689,7 +689,7 @@ fn fill(renderer: &mut iced::Renderer, bounds: Rectangle, radius: Radius, color:
     renderer.fill_quad(quad, color);
 }
 
-/// Çizginin noktası; zeminden ayrılsın diye kart renginde bir halkası vardır.
+/// Çizginin noktası; zeminden ayrılsın diye kart renginde bir halkası vardır.\
 /// The dot of a line; it has a ring in the color of the card to stand apart from the ground.
 fn dot(renderer: &mut iced::Renderer, ui: &Ui, place: Point, color: turevia_theme::Color) {
     let quad = renderer::Quad {
@@ -704,7 +704,7 @@ fn dot(renderer: &mut iced::Renderer, ui: &Ui, place: Point, color: turevia_them
     renderer.fill_quad(quad, paint(color));
 }
 
-/// Noktaları verilen alanda çizgiye çevirir.
+/// Noktaları verilen alanda çizgiye çevirir.\
 /// Turns points into lines in the given area.
 struct Sketch {
     area: Rectangle,
@@ -741,7 +741,7 @@ impl Sketch {
         );
     }
 
-    /// Çizginin `base` yüksekliğine kadar altı.
+    /// Çizginin `base` yüksekliğine kadar altı.\
     /// The lower side of the line down to the height `base`.
     fn wash(&mut self, points: &[(f64, f64)], base: f64, color: turevia_theme::Color) {
         let ends = [points.last(), points.first()].into_iter().flatten();
@@ -761,7 +761,7 @@ impl Sketch {
     }
 }
 
-/// Gezilen yerin başlığı ve bütün değerleri.
+/// Gezilen yerin başlığı ve bütün değerleri.\
 /// The label and all the values of the place being read.
 fn tip<'a>(ui: &Ui, chart: &Chart, at: usize) -> Element<'a, Act> {
     let (label, entries) = chart.read(at, &ui.locale);
@@ -788,7 +788,7 @@ fn tip<'a>(ui: &Ui, chart: &Chart, at: usize) -> Element<'a, Act> {
     .into()
 }
 
-/// Halkanın ortası: toplam, gezilirken dilimin değeri ve adı.
+/// Halkanın ortası: toplam, gezilirken dilimin değeri ve adı.\
 /// The middle of the ring: the total, and the value and name of the slice while walking.
 fn middle<'a>(ui: &Ui, chart: &Chart, active: Option<usize>) -> Element<'a, Act> {
     let own = active.and_then(|at| chart.read(at, &ui.locale).1.pop());
@@ -976,7 +976,7 @@ impl<'a> From<Plot<'a>> for Element<'a, Act> {
     }
 }
 
-/// Küçük eğilim çizgisi.
+/// Küçük eğilim çizgisi.\
 /// The small trend line.
 struct Trend {
     ui: Ui,
@@ -1026,7 +1026,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Trend {
 
 impl Ui {
     /// Kart zeminine az miktarda katılmış renk. Yarı saydam boya koyu zeminde olduğundan parlak
-    /// görünür; bu yüzden renk önceden karıştırılır.
+    /// görünür; bu yüzden renk önceden karıştırılır.\
     /// The color mixed into the ground of the card in a small amount. Half transparent paint looks
     /// brighter than it is on a dark ground, so the color is mixed beforehand.
     fn washed(&self, color: turevia_theme::Color) -> turevia_theme::Color {
@@ -1034,7 +1034,7 @@ impl Ui {
     }
 
     /// Tek bir değeri, öncekine göre değişimini ve eğilimini gösteren kart. `values` eğilimin
-    /// değerleridir, eskiden yeniye.
+    /// değerleridir, eskiden yeniye.\
     /// A card that shows one value, its change compared with the one before and its trend. `values`
     /// are the values of the trend, from old to new.
     pub fn summary<'a, Message: Clone + 'a>(
@@ -1066,7 +1066,7 @@ impl Ui {
         self.card(Part::new(Role::Status, told, content))
     }
 
-    /// Değişimin satırı ve ekran okuyucuda okunan yazısı.
+    /// Değişimin satırı ve ekran okuyucuda okunan yazısı.\
     /// The line of the change and its text read by the screen reader.
     fn change<'a, Message: 'a>(&self, change: &Change) -> (Element<'a, Message>, String) {
         let (words, colors) = (Words::of(&self.locale), self.colors());

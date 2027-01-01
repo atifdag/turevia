@@ -1,4 +1,4 @@
-//! Yazışmanın ve e-posta kutusunun ortak çerçevesi: yanda liste, ortada açılan kayıt.
+//! Yazışmanın ve e-posta kutusunun ortak çerçevesi: yanda liste, ortada açılan kayıt.\
 //! The shared frame of chat and the mailbox: the list at the side and the opened record in the
 //! middle.
 
@@ -15,28 +15,28 @@ use crate::part::Part;
 use crate::short::Short;
 use crate::ui::{Ui, paint};
 
-/// Uygulama başka bir boy vermezse çerçevenin boyu.
+/// Uygulama başka bir boy vermezse çerçevenin boyu.\
 /// The height of the frame if the app gives no other.
 pub(crate) const HEIGHT: f32 = 640.0;
 
-/// Listenin en az ve en çok eni; çerçeve bundan darsa yalnız biri görünür.
+/// Listenin en az ve en çok eni; çerçeve bundan darsa yalnız biri görünür.\
 /// The least and the greatest width of the list; if the frame is narrower than this, only one of
 /// them is seen.
 const LEAST: f32 = 224.0;
 const MOST: f32 = 352.0;
 const NARROW: f32 = 640.0;
 
-/// Listede bir satır.
+/// Listede bir satır.\
 /// A row in the list.
 pub(crate) struct Entry<'a, Message> {
     pub id: Id,
     pub name: String,
     pub time: String,
-    /// Adın altındaki koyu satır, örneğin konu.
+    /// Adın altındaki koyu satır, örneğin konu.\
     /// The dark line below the name, for example the subject.
     pub subject: Option<String>,
     pub text: String,
-    /// Yazının sonundaki işaretler ve ekran okuyucudaki karşılıkları.
+    /// Yazının sonundaki işaretler ve ekran okuyucudaki karşılıkları.\
     /// The marks at the end of the text and what they are for the screen reader.
     pub marks: Vec<Element<'a, Message>>,
     pub told: Vec<String>,
@@ -47,7 +47,7 @@ pub(crate) struct Entry<'a, Message> {
 
 impl Ui {
     /// `is_open` doğruysa dar yerde listenin yerini `page` alır. İkisi de geri düğmesinin görünüp
-    /// görünmediğini alır.
+    /// görünmediğini alır.\
     /// If `is_open` is true, `page` takes the place of the list in a narrow place. Both take
     /// whether the back button is seen.
     pub(crate) fn inbox<'a, Message: 'a>(
@@ -84,7 +84,7 @@ impl Ui {
             .into()
     }
 
-    /// Üstte arama ve daraltma, altında kayan satırlar.
+    /// Üstte arama ve daraltma, altında kayan satırlar.\
     /// Search and narrowing at the top, the scrolling rows below.
     pub(crate) fn inbox_list<'a, Message: Clone + 'a>(
         &self,
@@ -162,7 +162,7 @@ impl Ui {
         part.into()
     }
 
-    /// Açılan kaydın üstü: dar yerde geri düğmesi, başlık ve düğmeler.
+    /// Açılan kaydın üstü: dar yerde geri düğmesi, başlık ve düğmeler.\
     /// The top of the opened record: the back button in a narrow place, the title and the buttons.
     pub(crate) fn inbox_top<'a, Message: Clone + 'a>(
         &self,

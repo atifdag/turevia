@@ -1,31 +1,31 @@
-//! Yazışma: sohbetlerin listesi ve iletilerin öbekleri.
+//! Yazışma: sohbetlerin listesi ve iletilerin öbekleri.\
 //! Chat: the list of the chats and the groups of messages.
 
 use turevia_locale::search::find;
 use turevia_locale::{Date, DateTime};
 use turevia_messages::Words;
 
-/// İletinin gidişi.
+/// İletinin gidişi.\
 /// The delivery of a message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Delivery {
-    /// Gönderiliyor.
+    /// Gönderiliyor.\
     /// Being sent.
     Sending,
-    /// Gitti.
+    /// Gitti.\
     /// Sent.
     #[default]
     Sent,
-    /// Okundu.
+    /// Okundu.\
     /// Read.
     Read,
-    /// Gönderilemedi.
+    /// Gönderilemedi.\
     /// Could not be sent.
     Failed,
 }
 
 impl Delivery {
-    /// Kullanıcının gördüğü adı.
+    /// Kullanıcının gördüğü adı.\
     /// The name the user sees.
     #[must_use]
     pub const fn name(self, words: &Words) -> &'static str {
@@ -38,62 +38,62 @@ impl Delivery {
     }
 }
 
-/// Bir ileti.
+/// Bir ileti.\
 /// A message.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ChatMessage {
-    /// Değişmeyen kısa adı.
+    /// Değişmeyen kısa adı.\
     /// Its short name that never changes.
     pub id: String,
-    /// Yazanın adı; kullanıcının kendisiyse yoktur.
+    /// Yazanın adı; kullanıcının kendisiyse yoktur.\
     /// The name of the writer; none if it is the user.
     pub from: Option<String>,
-    /// Yazılan.
+    /// Yazılan.\
     /// What was written.
     pub text: String,
-    /// Yazıldığı an.
+    /// Yazıldığı an.\
     /// The moment it was written.
     pub at: DateTime,
-    /// Gidişi.
+    /// Gidişi.\
     /// Its delivery.
     pub delivery: Delivery,
 }
 
-/// Art arda gelen, aynı kişinin aynı gün yazdığı iletiler.
+/// Art arda gelen, aynı kişinin aynı gün yazdığı iletiler.\
 /// Messages one after the other that the same person wrote on the same day.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatGroup<'a> {
-    /// Öbek yeni bir gün başlatıyorsa o gün.
+    /// Öbek yeni bir gün başlatıyorsa o gün.\
     /// The day if the group starts a new one.
     pub day: Option<Date>,
-    /// Yazanın adı; kullanıcının kendisiyse yoktur.
+    /// Yazanın adı; kullanıcının kendisiyse yoktur.\
     /// The name of the writer; none if it is the user.
     pub from: Option<&'a str>,
-    /// İletiler.
+    /// İletiler.\
     /// The messages.
     pub messages: Vec<&'a ChatMessage>,
 }
 
-/// Bir sohbet.
+/// Bir sohbet.\
 /// A chat.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Chat {
-    /// Değişmeyen kısa adı.
+    /// Değişmeyen kısa adı.\
     /// Its short name that never changes.
     pub id: String,
-    /// Kişinin veya topluluğun adı.
+    /// Kişinin veya topluluğun adı.\
     /// The name of the person or the group.
     pub name: String,
-    /// İletiler, eskiden yeniye.
+    /// İletiler, eskiden yeniye.\
     /// The messages from old to new.
     pub messages: Vec<ChatMessage>,
-    /// Okunmamış ileti sayısı.
+    /// Okunmamış ileti sayısı.\
     /// The number of unread messages.
     pub unread: u32,
 }
 
 impl Chat {
-    /// İletilerin öbekleri. Gün değişince veya yazan değişince yeni öbek başlar.
+    /// İletilerin öbekleri. Gün değişince veya yazan değişince yeni öbek başlar.\
     /// The groups of the messages. A new group starts when the day or the writer changes.
     #[must_use]
     pub fn groups(&self) -> Vec<ChatGroup<'_>> {
@@ -116,23 +116,23 @@ impl Chat {
     }
 }
 
-/// Sohbet listesinin araması, süzgeci ve açık sohbeti.
+/// Sohbet listesinin araması, süzgeci ve açık sohbeti.\
 /// The search and the filter of the chat list and the open chat.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ChatList {
-    /// Aranan.
+    /// Aranan.\
     /// What is searched for.
     pub query: String,
-    /// Yalnız okunmamışlar mı?
+    /// Yalnız okunmamışlar mı?\
     /// Only the unread ones?
     pub unread: bool,
-    /// Açık sohbetin kısa adı.
+    /// Açık sohbetin kısa adı.\
     /// The short name of the open chat.
     pub open: Option<String>,
 }
 
 impl ChatList {
-    /// Aramaya uyan sohbetler, son iletisi yeni olan üstte. Arama ada ve iletilere bakar.
+    /// Aramaya uyan sohbetler, son iletisi yeni olan üstte. Arama ada ve iletilere bakar.\
     /// The chats that match the search with the newest last message on top. The search looks at
     /// the name and the messages.
     #[must_use]

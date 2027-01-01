@@ -11,27 +11,27 @@ use crate::choice::Options;
 use crate::frame::Naming;
 use crate::{IconButton, IconView, text};
 
-/// Seçenekleri iki liste arasında taşır. Seçilenlerin sırası da değiştirilir.
+/// Seçenekleri iki liste arasında taşır. Seçilenlerin sırası da değiştirilir.\
 /// Moves options between two lists. The order of the chosen ones can be changed too.
 #[component]
 pub fn Transfer(
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
+    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.\
     /// The name read by the screen reader when used outside a frame.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Seçenekler.
+    /// Seçenekler.\
     /// The options.
     #[prop(into)]
     options: Signal<Options>,
-    /// Seçili olanların kısa adları, sırasıyla.
+    /// Seçili olanların kısa adları, sırasıyla.\
     /// The short names of the chosen ones, in order.
     #[prop(into)]
     selected: Signal<Vec<String>>,
-    /// Seçilenler veya sıraları değişince yapılacak iş; hepsini alır.
+    /// Seçilenler veya sıraları değişince yapılacak iş; hepsini alır.\
     /// What to do when the chosen ones or their order change; takes all of them.
     #[prop(into)]
     on_change: Callback<Vec<String>>,
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
     locked: Signal<bool>,
@@ -85,7 +85,7 @@ pub fn Transfer(
     }
 }
 
-/// İki listeden biri.
+/// İki listeden biri.\
 /// One of the two lists.
 #[derive(Clone, Copy)]
 struct Side {
@@ -98,7 +98,7 @@ struct Side {
 }
 
 impl Side {
-    /// Listedekiler; seçilenler kendi sırasında durur.
+    /// Listedekiler; seçilenler kendi sırasında durur.\
     /// What is in the list; the chosen ones keep their own order.
     fn all(self) -> Options {
         let selected = self.selected.get();
@@ -112,7 +112,7 @@ impl Side {
         })
     }
 
-    /// Verilenleri öteki listeye geçirir.
+    /// Verilenleri öteki listeye geçirir.\
     /// Takes the given ones to the other list.
     fn carry(self, ids: Vec<String>) {
         let now = self.selected.get_untracked();
@@ -134,7 +134,7 @@ impl Side {
             });
     }
 
-    /// Sürüklenenler bu listeye bırakıldı; `before`, üstüne bırakıldıkları satırdır.
+    /// Sürüklenenler bu listeye bırakıldı; `before`, üstüne bırakıldıkları satırdır.\
     /// The dragged ones were dropped on this list; `before` is the row they were dropped on.
     fn drop(self, event: &DragEvent, before: Option<&str>) {
         let ids = self.dragged.get_untracked();

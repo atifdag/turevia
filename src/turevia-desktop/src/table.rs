@@ -1,4 +1,4 @@
-//! Tablo: üst şeridi, sütun ve sıralama menüleri, satırları ve sayfaları.
+//! Tablo: üst şeridi, sütun ve sıralama menüleri, satırları ve sayfaları.\
 //! The table: its top bar, the column and sorting menus, its rows and its pages.
 
 use std::borrow::Cow;
@@ -26,7 +26,7 @@ use crate::ui::{Ui, paint};
 use crate::wrap::passes;
 use crate::{Button, MenuButton, MenuItem, Naming};
 
-/// Bir tuş basışının sütuna kattığı en.
+/// Bir tuş basışının sütuna kattığı en.\
 /// The width one key press adds to a column.
 const STEP: f32 = 16.0;
 
@@ -37,7 +37,7 @@ pub(crate) type OnMove<'a, Message> = Rc<dyn Fn(&str, &str) -> Message + 'a>;
 type OnChange<'a, Message> = Rc<dyn Fn(Table) -> Message + 'a>;
 
 /// Sütunları sıralanan, gizlenen ve genişliği değişen, satırları seçilen ve sayfalara bölünen
-/// tablo. Durumunu uygulama tutar, `on_change` yeni hâlini alır.
+/// tablo. Durumunu uygulama tutar, `on_change` yeni hâlini alır.\
 /// A table whose columns are sorted, hidden and resized, and whose rows are chosen and split into
 /// pages. The app keeps its state; `on_change` takes the new one.
 pub struct TableView<'a, Message> {
@@ -59,7 +59,7 @@ pub struct TableView<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> TableView<'a, Message> {
-    /// `label` ekran okuyucuda okunan addır, `heading` sütunun başlığını verir.
+    /// `label` ekran okuyucuda okunan addır, `heading` sütunun başlığını verir.\
     /// `label` is the name read by the screen reader; `heading` gives the heading of a column.
     pub fn new(
         ui: &Ui,
@@ -89,7 +89,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
     }
 
     /// Kayıtlar sunucudan sayfa sayfa geliyorsa hepsinin sayısı. Verilirse tablo süzmez ve
-    /// sıralamaz, verilen kayıtlar açık sayfadır.
+    /// sıralamaz, verilen kayıtlar açık sayfadır.\
     /// The number of all records, if they come from a server page by page. If it is given, the
     /// table does not filter or sort and the given records are the open page.
     #[must_use]
@@ -99,7 +99,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
     }
 
     /// Rozet gibi, uygulamanın çizdiği hücreler. Sütunun adını ve satırı alır; `None` verirse değer
-    /// yazıyla görünür.
+    /// yazıyla görünür.\
     /// Cells drawn by the app, such as a badge. It takes the name of the column and the row; if it
     /// gives `None`, the value is seen as text.
     #[must_use]
@@ -111,7 +111,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
         self
     }
 
-    /// Satırlar işaretlenerek seçilir.
+    /// Satırlar işaretlenerek seçilir.\
     /// Rows are chosen by ticking them.
     #[must_use]
     pub fn pickable(mut self) -> Self {
@@ -119,7 +119,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
         self
     }
 
-    /// Satırın sonunda duran düğme; satırın kısa adını alır.
+    /// Satırın sonunda duran düğme; satırın kısa adını alır.\
     /// A button at the end of a row; it takes the short name of the row.
     #[must_use]
     pub fn action(
@@ -133,7 +133,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
     }
 
     /// Satırın adına basılınca veya satıra çift tıklanınca gönderilecek ileti; satırın kısa adını
-    /// alır.
+    /// alır.\
     /// The message to send when the name of a row is pressed or the row is double-clicked; takes the
     /// short name of the row.
     #[must_use]
@@ -142,7 +142,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
         self
     }
 
-    /// Satırlar taşınabilir. İleti, taşınanın ve yerine geçtiği satırın kısa adını alır.
+    /// Satırlar taşınabilir. İleti, taşınanın ve yerine geçtiği satırın kısa adını alır.\
     /// Rows can be moved. The message takes the short names of the moved row and of the row whose
     /// place it takes.
     #[must_use]
@@ -151,7 +151,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
         self
     }
 
-    /// Kayıtlar bekleniyor mu?
+    /// Kayıtlar bekleniyor mu?\
     /// Are the records awaited?
     #[must_use]
     pub fn busy(mut self, busy: bool) -> Self {
@@ -159,7 +159,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
         self
     }
 
-    /// Hiç kayıt yokken görünen yazı.
+    /// Hiç kayıt yokken görünen yazı.\
     /// The text seen when there is no record at all.
     #[must_use]
     pub fn empty(mut self, text: impl Into<String>) -> Self {
@@ -167,7 +167,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
         self
     }
 
-    /// Üst şeridin sonuna uygulamanın düğmesini koyar.
+    /// Üst şeridin sonuna uygulamanın düğmesini koyar.\
     /// Puts a button of the app at the end of the top bar.
     #[must_use]
     pub fn tool(mut self, tool: impl Into<Element<'a, Message>>) -> Self {
@@ -313,7 +313,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
         }
     }
 
-    /// Bütün sayfayı seçen kutu.
+    /// Bütün sayfayı seçen kutu.\
     /// The box that chooses the whole page.
     fn page_tick(&self, open: &Rc<[String]>) -> Element<'a, Message> {
         let ui = &self.ui;
@@ -426,7 +426,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
         }
     }
 
-    /// Değeri yazıyla gösteren hücre.
+    /// Değeri yazıyla gösteren hücre.\
     /// A cell that shows the value as text.
     fn written(&self, row: &Row, at: usize, column: &Column, picked: bool) -> Element<'a, Message> {
         let cell = row.cells.get(at).unwrap_or(&Value::Empty);
@@ -444,7 +444,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
         short.into()
     }
 
-    /// Satırı açan düğme.
+    /// Satırı açan düğme.\
     /// The button that opens the row.
     fn opening(
         &self,
@@ -466,7 +466,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
             .into()
     }
 
-    /// Sıralı tabloda satırın yeri sıralamadan gelir; taşınmaz.
+    /// Sıralı tabloda satırın yeri sıralamadan gelir; taşınmaz.\
     /// In a sorted table the place of a row comes from the sorting; it is not moved.
     fn can_move(&self) -> bool {
         self.on_move.is_some() && self.table.query().sort.is_empty()
@@ -601,7 +601,7 @@ impl<'a, Message: Clone + 'a> From<TableView<'a, Message>> for Element<'a, Messa
     }
 }
 
-/// Tablonun kartı: içindekiler üst üste, aralıksız durur.
+/// Tablonun kartı: içindekiler üst üste, aralıksız durur.\
 /// The card of a table: what is inside stands one under the other without a gap.
 pub(crate) fn framed<'a, Message: 'a>(
     ui: &Ui,
@@ -621,7 +621,7 @@ pub(crate) fn framed<'a, Message: 'a>(
         .into()
 }
 
-/// Tablonun yeni hâlini kurup iletiye çevirir.
+/// Tablonun yeni hâlini kurup iletiye çevirir.\
 /// Builds the new state of the table and turns it into a message.
 #[derive(Clone)]
 pub(crate) struct Change<'a, Message> {
@@ -637,7 +637,7 @@ impl<Message> Change<'_, Message> {
     }
 }
 
-/// Sıralamanın yönü ve önceliği.
+/// Sıralamanın yönü ve önceliği.\
 /// The direction and the priority of sorting.
 fn sort_mark<'a, Message: 'a>(ui: &Ui, table: &Table, id: &str) -> Vec<Element<'a, Message>> {
     let accent = ui.colors().accent;
@@ -660,7 +660,7 @@ fn sort_mark<'a, Message: 'a>(ui: &Ui, table: &Table, id: &str) -> Vec<Element<'
 
 type Names = Rc<[(&'static str, String)]>;
 
-/// Sütunları gizleme ve sıralarını değiştirme.
+/// Sütunları gizleme ve sıralarını değiştirme.\
 /// Hiding the columns and changing their order.
 fn column_menu<'a, Message: Clone + 'a>(
     ui: &Ui,
@@ -707,7 +707,7 @@ fn column_menu<'a, Message: Clone + 'a>(
     ui.column(rows).spacing(0).into()
 }
 
-/// Birden çok sütuna göre sıralama.
+/// Birden çok sütuna göre sıralama.\
 /// Sorting by more than one column.
 fn sort_menu<'a, Message: Clone + 'a>(
     ui: &Ui,
@@ -726,7 +726,7 @@ fn sort_menu<'a, Message: Clone + 'a>(
     ui.column(rows).spacing(0).into()
 }
 
-/// Kendi görünüşü olmayan, satırı kaplayan düğme.
+/// Kendi görünüşü olmayan, satırı kaplayan düğme.\
 /// A button that has no look of its own and takes the whole row.
 fn plain<'a, Message: Clone + 'a>(
     content: impl Into<Element<'a, Message>>,
@@ -737,7 +737,7 @@ fn plain<'a, Message: Clone + 'a>(
     button.style(|_, _| button::Style::default()).into()
 }
 
-/// Basıldığında Shift tuşunun basılı olup olmadığını da bildiren alan.
+/// Basıldığında Shift tuşunun basılı olup olmadığını da bildiren alan.\
 /// An area that also tells whether the Shift key was held when it was pressed.
 struct Press<'a, Message> {
     content: Element<'a, Message>,

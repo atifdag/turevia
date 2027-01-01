@@ -1,4 +1,4 @@
-//! Yazışma ve e-posta kutusu.
+//! Yazışma ve e-posta kutusu.\
 //! Chat and the mailbox.
 
 use leptos::ev::KeyboardEvent;
@@ -20,7 +20,7 @@ use crate::{
     Avatar, Button, ConfirmDelete, EmptyState, IconButton, IconView, Segments, text, use_locale,
 };
 
-/// Başta liste, sonda açık olan. Dar yerde ikisi aynı yerde açılır.
+/// Başta liste, sonda açık olan. Dar yerde ikisi aynı yerde açılır.\
 /// The list at the start and the open one at the end. In a narrow place both open in one spot.
 fn sides(is_open: Signal<bool>, node: NodeRef<Div>, list: AnyView, open: AnyView) -> AnyView {
     view! {
@@ -32,7 +32,7 @@ fn sides(is_open: Signal<bool>, node: NodeRef<Div>, list: AnyView, open: AnyView
     .into_any()
 }
 
-/// Metni panoya kopyalar; kopyalanınca simgesi onay işaretine döner.
+/// Metni panoya kopyalar; kopyalanınca simgesi onay işaretine döner.\
 /// Copies the text to the clipboard; its icon turns into a check mark when it is copied.
 #[component]
 fn CopyButton(#[prop(into)] value: String) -> impl IntoView {
@@ -66,32 +66,32 @@ fn CopyButton(#[prop(into)] value: String) -> impl IntoView {
 }
 
 /// Sohbetlerin listesi ve açık sohbet. İletileri uygulama saklar ve gönderir; parça kullanıcının
-/// ne istediğini bildirir.
+/// ne istediğini bildirir.\
 /// The list of the chats and the open chat. The app keeps and sends the messages; the part tells
 /// what the user wants.
 #[component]
 pub fn ChatView(
-    /// Parçanın sayfada tek olan kimliği.
+    /// Parçanın sayfada tek olan kimliği.\
     /// The identity of the part, unique on the page.
     #[prop(into)]
     id: String,
-    /// Sohbetler.
+    /// Sohbetler.\
     /// The chats.
     #[prop(into)]
     chats: Signal<Vec<Chat>>,
-    /// Sohbet açılınca kısa adını alır; okunmamış sayısını uygulama sıfırlar.
+    /// Sohbet açılınca kısa adını alır; okunmamış sayısını uygulama sıfırlar.\
     /// Takes the short name of a chat when it is opened; the app clears its unread count.
     #[prop(into)]
     on_open: Callback<String>,
-    /// Sohbetin kısa adını ve yazılan iletiyi alır.
+    /// Sohbetin kısa adını ve yazılan iletiyi alır.\
     /// Takes the short name of the chat and the message written.
     #[prop(into)]
     on_send: Callback<(String, String)>,
-    /// Gönderilemeyen iletiyi yeniden gönderir: sohbetin ve iletinin kısa adı.
+    /// Gönderilemeyen iletiyi yeniden gönderir: sohbetin ve iletinin kısa adı.\
     /// Sends a message that failed again: the short names of the chat and the message.
     #[prop(into)]
     on_retry: Callback<(String, String)>,
-    /// Bugün; verilmezse tarayıcının günüdür.
+    /// Bugün; verilmezse tarayıcının günüdür.\
     /// Today; the day of the browser if not given.
     #[prop(optional, into)]
     today: Option<Date>,
@@ -225,7 +225,7 @@ pub fn ChatView(
 }
 
 /// Açık sohbetin iletileri. En sondayken yeni ileti kendiliğinden görünür; kullanıcı yukarı
-/// kaydırdıysa okuduğu yer değişmez.
+/// kaydırdıysa okuduğu yer değişmez.\
 /// The messages of the open chat. At the very end a new message is seen by itself; if the user
 /// scrolled up the place being read does not change.
 #[component]
@@ -340,7 +340,7 @@ fn Talk(
 }
 
 /// İleti yazma kutusu. Enter gönderir, Shift ile Enter alt satıra geçer. Yarım kalan yazı sohbet
-/// değişince saklanır.
+/// değişince saklanır.\
 /// The box for writing a message. Enter sends it and Shift with Enter goes to the next line. What
 /// is half written is kept when the chat changes.
 #[component]
@@ -397,24 +397,24 @@ fn WriteBox(chat: Memo<Option<String>>, send: Callback<String>) -> impl IntoView
 }
 
 /// E-posta kutusu: klasörler, arama, liste ve açık e-posta. E-postaları uygulama saklar; parça
-/// kullanıcının ne istediğini bildirir.
+/// kullanıcının ne istediğini bildirir.\
 /// The mailbox: folders, search, the list and the open email. The app keeps the emails; the part
 /// tells what the user wants.
 #[component]
 pub fn MailView(
-    /// Parçanın sayfada tek olan kimliği.
+    /// Parçanın sayfada tek olan kimliği.\
     /// The identity of the part, unique on the page.
     #[prop(into)]
     id: String,
-    /// E-postalar.
+    /// E-postalar.\
     /// The emails.
     #[prop(into)]
     mails: Signal<Vec<Mail>>,
-    /// Kullanıcının yaptığını alır.
+    /// Kullanıcının yaptığını alır.\
     /// Takes what the user did.
     #[prop(into)]
     on_act: Callback<MailAct>,
-    /// Bugün; verilmezse tarayıcının günüdür.
+    /// Bugün; verilmezse tarayıcının günüdür.\
     /// Today; the day of the browser if not given.
     #[prop(optional, into)]
     today: Option<Date>,

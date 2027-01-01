@@ -1,4 +1,4 @@
-//! İş panosu.
+//! İş panosu.\
 //! The task board.
 
 use std::rc::Rc;
@@ -20,12 +20,12 @@ use crate::shade::shade;
 use crate::ui::{Ui, paint};
 use crate::{Button, MenuButton, MenuItem};
 
-/// Sütunun en az eni ve sütunlar arasındaki boşluk.
+/// Sütunun en az eni ve sütunlar arasındaki boşluk.\
 /// The least width of a column and the space between the columns.
 const LEAST: f32 = 256.0;
 const SPACE: f32 = size::GAP * 2.0;
 
-/// Boş sütunda da kart bırakılabilen yükseklik.
+/// Boş sütunda da kart bırakılabilen yükseklik.\
 /// The height on which a card can be dropped even in an empty column.
 const ROOM: f32 = 64.0;
 
@@ -33,7 +33,7 @@ type ById<'a, T> = Box<dyn Fn(&str) -> T + 'a>;
 
 /// İş panosu. Kart fareyle taşınır; odaktayken oklarla gezilir, Ctrl veya Cmd ile birlikte oklarla
 /// taşınır. Kartın menüsü aynı işleri yapar ve onu başka sütuna taşır. Panoyu uygulama tutar,
-/// `on_change` yeni hâlini alır.
+/// `on_change` yeni hâlini alır.\
 /// The task board. A card is carried with the mouse; with the focus on it the arrows walk between
 /// the cards and move the card together with Ctrl or Cmd. The menu of a card does the same and
 /// moves it to another column. The app keeps the board; `on_change` takes its new state.
@@ -65,7 +65,7 @@ pub struct TaskBoardView<'a, Message> {
 
 impl<'a, Message: Clone + 'a> TaskBoardView<'a, Message> {
     /// `label` ekran okuyucuda okunan addır. `title` sütunun başlığını, `card` kartta yazanları
-    /// verir; ikisi de kısa adı alır.
+    /// verir; ikisi de kısa adı alır.\
     /// `label` is the name read by the screen reader. `title` gives the title of a column and
     /// `card` what is written on a card; both take the short name.
     pub fn new(
@@ -89,7 +89,7 @@ impl<'a, Message: Clone + 'a> TaskBoardView<'a, Message> {
         }
     }
 
-    /// Yalnız koşula uyan kartları gösterir; ötekiler yerinde kalır.
+    /// Yalnız koşula uyan kartları gösterir; ötekiler yerinde kalır.\
     /// Shows only the cards that meet the condition; the others keep their place.
     #[must_use]
     pub fn filter(mut self, keep: impl Fn(&str) -> bool) -> Self {
@@ -97,7 +97,7 @@ impl<'a, Message: Clone + 'a> TaskBoardView<'a, Message> {
         self
     }
 
-    /// Kartın başlığına basılınca gönderilecek ileti; kartın kısa adını alır.
+    /// Kartın başlığına basılınca gönderilecek ileti; kartın kısa adını alır.\
     /// The message to send when the title of a card is pressed; takes the short name of the card.
     #[must_use]
     pub fn on_open(mut self, on_open: impl Fn(&str) -> Message + 'a) -> Self {
@@ -105,7 +105,7 @@ impl<'a, Message: Clone + 'a> TaskBoardView<'a, Message> {
         self
     }
 
-    /// Sütunun başına ekleme düğmesi koyar; ileti sütunun kısa adını alır.
+    /// Sütunun başına ekleme düğmesi koyar; ileti sütunun kısa adını alır.\
     /// Puts an add button at the head of a column; the message takes the short name of the column.
     #[must_use]
     pub fn on_add(mut self, on_add: impl Fn(&str) -> Message + 'a) -> Self {
@@ -208,7 +208,7 @@ impl<'a, Message: Clone + 'a> TaskBoardView<'a, Message> {
         part.id(self.card_id(id)).into()
     }
 
-    /// Kartın altı: kişiler ve bitiş günü, sonda biten adımlar ve yorumlar.
+    /// Kartın altı: kişiler ve bitiş günü, sonda biten adımlar ve yorumlar.\
     /// The foot of a card: the people and the day it is due, then the finished steps and the
     /// comments at the end.
     fn foot(&self, card: &TaskCard) -> Option<Element<'a, Event<Message>>> {
@@ -307,7 +307,7 @@ impl<'a, Message: Clone + 'a> TaskBoardView<'a, Message> {
         MenuButton::only_icon(ui, Icon::More, name, items).into()
     }
 
-    /// Görünen panodaki değişikliği bütün panoya işler; kart taşındıysa odak ona gider.
+    /// Görünen panodaki değişikliği bütün panoya işler; kart taşındıysa odak ona gider.\
     /// Applies a change of the seen board to the whole board; if the card moved, the focus goes to
     /// it.
     fn change(
@@ -354,7 +354,7 @@ impl<'a, Message: Clone + 'a> TaskBoardView<'a, Message> {
 enum Event<Message> {
     Own(Message),
     Drop(Place, Place),
-    /// Kartı bu sütunun başına taşır.
+    /// Kartı bu sütunun başına taşır.\
     /// Moves the card to the top of this column.
     Put(String, String),
     Step(String, TaskStep),
@@ -382,7 +382,7 @@ fn small<'a, Message: 'a>(
     text.color(paint(color)).into()
 }
 
-/// Önceliğin renkli noktası; adı ekran okuyucuda ve ipucunda okunur.
+/// Önceliğin renkli noktası; adı ekran okuyucuda ve ipucunda okunur.\
 /// The colored dot of a priority; its name is read by the screen reader and in the tooltip.
 fn dot<'a, Message: Clone + 'a>(ui: &Ui, priority: Priority) -> Element<'a, Message> {
     let color = paint(priority.tone().color(ui.colors()));

@@ -1,7 +1,7 @@
-//! Temaların, ölçülerin ve simgelerin CSS, Kotlin ve Swift karşılıkları.
+//! Temaların, ölçülerin ve simgelerin CSS, Kotlin ve Swift karşılıkları.\
 //! The CSS, Kotlin and Swift versions of the themes, sizes and icons.
 //!
-//! Listedeki ilk tema, seçim yapılmamışsa kullanılan temadır.
+//! Listedeki ilk tema, seçim yapılmamışsa kullanılan temadır.\
 //! The first theme in the list is the one used when no choice was made.
 
 use std::fmt::Write;
@@ -12,17 +12,17 @@ use crate::{
     SCENE_COVER, SERIES, SeriesColor, Theme, Tone, size,
 };
 
-/// Web'in değişkenleri. Tema `data-theme`, görünüm `data-look` özelliğinden okunur.
+/// Web'in değişkenleri. Tema `data-theme`, görünüm `data-look` özelliğinden okunur.\
 /// The variables of the web. The theme is read from the `data-theme` attribute, the look from
 /// `data-look`.
 ///
-/// Ölçüler `rem` ile yazılır; kullanıcı yazıyı büyütünce parçalar da büyür.
+/// Ölçüler `rem` ile yazılır; kullanıcı yazıyı büyütünce parçalar da büyür.\
 /// Sizes are written in `rem`; when the user enlarges the text, the parts grow too.
 ///
 /// # Panics
 ///
 /// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
-/// tireden başka karakter varsa durur.
+/// tireden başka karakter varsa durur.\
 /// Stops if the short name of the theme has a character other than lowercase letters, digits and
 /// hyphens, or the font name one other than letters, digits, spaces and hyphens.
 #[must_use]
@@ -131,13 +131,13 @@ pub fn css(themes: &[Theme]) -> String {
     out
 }
 
-/// Tarayıcının bildirdiği vurgu rengi; açık görünümde koyulaştırılır, koyu görünümde açılır.
+/// Tarayıcının bildirdiği vurgu rengi; açık görünümde koyulaştırılır, koyu görünümde açılır.\
 /// The accent color the browser tells; it is made darker in the light look, lighter in the dark one.
 const SYSTEM_ACCENT: &str =
     "light-dark(oklch(from AccentColor .48 min(c,.17) h),oklch(from AccentColor .82 min(c,.13) h))";
 
 /// Tema menüsündeki renk dairesinin stili: temanın ana rengi. Sistemin vurgu rengini izleyen temada
-/// tarayıcının bildirdiği renktir; onu tanımayan tarayıcı temanın kendi rengini gösterir.
+/// tarayıcının bildirdiği renktir; onu tanımayan tarayıcı temanın kendi rengini gösterir.\
 /// The style of the color disc in the theme menu: the accent color of the theme. In a theme that
 /// follows the accent color of the system it is the one the browser tells; a browser that does not
 /// know it shows the theme's own.
@@ -159,7 +159,7 @@ pub fn swatch(theme: &Theme) -> String {
 }
 
 /// Temanın sayfa zeminini kaplayan fotoğraf. `address` fotoğrafın sunulduğu adrestir; metin,
-/// [`css`] metninden sonra yazılır.
+/// [`css`] metninden sonra yazılır.\
 /// The photo that covers the page ground of the theme. `address` is where the photo is served; the
 /// text is written after that of [`css`].
 ///
@@ -172,7 +172,7 @@ pub fn swatch(theme: &Theme) -> String {
 ///
 /// # Panics
 ///
-/// Adreste tırnak, ters bölü, `<` veya satır sonu varsa durur.
+/// Adreste tırnak, ters bölü, `<` veya satır sonu varsa durur.\
 /// Stops if the address has a quotation mark, a backslash, `<` or a line break.
 #[must_use]
 pub fn picture(theme: &Theme, address: &str) -> String {
@@ -190,7 +190,7 @@ pub fn picture(theme: &Theme, address: &str) -> String {
 }
 
 /// Desenin bir karesindeki çizimler: yeri, boyu ve dönüşü. Kareler yan yana gelince dizi belli
-/// olmasın diye düzensiz durur; kenara değmez.
+/// olmasın diye düzensiz durur; kenara değmez.\
 /// The drawings in one square of the pattern: place, size and turn. They are placed unevenly so that
 /// no rows are seen when the squares repeat; they do not touch the edges.
 const SCATTER: [(u16, u16, f32, i16); 9] = [
@@ -205,7 +205,7 @@ const SCATTER: [(u16, u16, f32, i16); 9] = [
     (268, 292, 1.1, 30),
 ];
 
-/// Desenin karesi, CSS'te maske olarak kullanılan SVG. Çizim yoksa boş maskedir.
+/// Desenin karesi, CSS'te maske olarak kullanılan SVG. Çizim yoksa boş maskedir.\
 /// The square of the pattern, an SVG used as a mask in CSS. Without drawings it is an empty mask.
 fn motifs(paths: &[&str]) -> String {
     if paths.is_empty() {
@@ -223,7 +223,7 @@ fn motifs(paths: &[&str]) -> String {
     out + "%3C/svg%3E\")"
 }
 
-/// SVG metninin CSS adresi.
+/// SVG metninin CSS adresi.\
 /// The CSS address of an SVG text.
 fn drawing(svg: &str) -> String {
     let mut out = String::from("url(\"data:image/svg+xml,");
@@ -238,13 +238,13 @@ fn drawing(svg: &str) -> String {
     out + "\")"
 }
 
-/// Android'in Kotlin dosyası.
+/// Android'in Kotlin dosyası.\
 /// The Kotlin file for Android.
 ///
 /// # Panics
 ///
 /// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
-/// tireden başka karakter varsa durur.
+/// tireden başka karakter varsa durur.\
 /// Stops if the short name of the theme has a character other than lowercase letters, digits and
 /// hyphens, or the font name one other than letters, digits, spaces and hyphens.
 #[must_use]
@@ -356,13 +356,13 @@ pub fn kotlin(themes: &[Theme], package: &str) -> String {
     out
 }
 
-/// iPhone'un Swift dosyası. Simgelerin çizimi ayrıca SVG olarak yazılır.
+/// iPhone'un Swift dosyası. Simgelerin çizimi ayrıca SVG olarak yazılır.\
 /// The Swift file for the iPhone. The drawings of the icons are written separately as SVG.
 ///
 /// # Panics
 ///
 /// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
-/// tireden başka karakter varsa durur.
+/// tireden başka karakter varsa durur.\
 /// Stops if the short name of the theme has a character other than lowercase letters, digits and
 /// hyphens, or the font name one other than letters, digits, spaces and hyphens.
 #[must_use]
@@ -489,7 +489,7 @@ pub fn swift(themes: &[Theme]) -> String {
     out
 }
 
-/// Üst çubuğun renkleri ve yerleri, araları virgüllü.
+/// Üst çubuğun renkleri ve yerleri, araları virgüllü.\
 /// The colors of the top bar and their places, separated by commas.
 fn stops(theme: &Theme, dark: bool, write: impl Fn(f32, String) -> String) -> String {
     let stops = theme.bar_stops(dark).into_iter();
@@ -499,7 +499,7 @@ fn stops(theme: &Theme, dark: bool, write: impl Fn(f32, String) -> String) -> St
     stops.map(stop).collect::<Vec<_>>().join(", ")
 }
 
-/// Grafik serilerinin renkleri, araları virgüllü.
+/// Grafik serilerinin renkleri, araları virgüllü.\
 /// The colors of the chart series, separated by commas.
 fn series(dark: bool, write: impl Fn(String) -> String) -> String {
     let color = |one: &SeriesColor| {
@@ -509,7 +509,7 @@ fn series(dark: bool, write: impl Fn(String) -> String) -> String {
     SERIES.iter().map(color).collect::<Vec<_>>().join(", ")
 }
 
-/// Swift'te saklanan değeri kısa adı olan seçenekler. Türün sonunu çağıran kapatır.
+/// Swift'te saklanan değeri kısa adı olan seçenekler. Türün sonunu çağıran kapatır.\
 /// Options in Swift whose stored value is their short name. The caller closes the type.
 fn swift_cases(out: &mut String, name: &str, ids: impl Iterator<Item = &'static str>) {
     let _ = writeln!(
@@ -522,7 +522,7 @@ fn swift_cases(out: &mut String, name: &str, ids: impl Iterator<Item = &'static 
     out.push_str("\n    public var id: String { rawValue }\n");
 }
 
-/// Swift'te her seçeneğin değerini veren özellik veya işlev.
+/// Swift'te her seçeneğin değerini veren özellik veya işlev.\
 /// The Swift property or function that gives the value of each option.
 fn swift_switch(
     out: &mut String,
@@ -553,7 +553,7 @@ fn checked(theme: &Theme) {
     );
 }
 
-/// Düğmenin yazısında, zemininde ve çerçevesinde kullanılan renklerin görevleri.
+/// Düğmenin yazısında, zemininde ve çerçevesinde kullanılan renklerin görevleri.\
 /// The roles of the colors used in a button's text, ground and border.
 fn button_roles(kind: ButtonKind) -> [Option<&'static str>; 3] {
     let probe = Colors::distinct();
@@ -561,14 +561,14 @@ fn button_roles(kind: ButtonKind) -> [Option<&'static str>; 3] {
     [Some(colors.text), colors.ground, colors.border].map(|color| role(&probe, color?))
 }
 
-/// Türün renginin görevi.
+/// Türün renginin görevi.\
 /// The role of the color of the kind.
 fn tone_role(tone: Tone) -> &'static str {
     let probe = Colors::distinct();
     role(&probe, tone.color(&probe)).expect("türün rengi temadan gelir")
 }
 
-/// Her rengi ayrı olan temada `color` renginin görevi.
+/// Her rengi ayrı olan temada `color` renginin görevi.\
 /// The role of `color` in a theme where every color is different.
 fn role(probe: &Colors, color: Color) -> Option<&'static str> {
     let mut named = probe.named().into_iter();
@@ -585,7 +585,7 @@ fn pascal(name: &str) -> String {
         .collect()
 }
 
-/// Alanın Kotlin ve Swift'teki adı: `on_accent`, `onAccent` olur.
+/// Alanın Kotlin ve Swift'teki adı: `on_accent`, `onAccent` olur.\
 /// The name of the field in Kotlin and Swift: `on_accent` becomes `onAccent`.
 #[doc(hidden)]
 #[must_use]

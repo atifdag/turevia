@@ -5,11 +5,11 @@ use turevia_shell::Panel;
 
 use crate::{text, use_locale};
 
-/// Oklarla bir basışta değişen boyut.
+/// Oklarla bir basışta değişen boyut.\
 /// How much the size changes with one press of an arrow.
 const STEP: u32 = 16;
 
-/// Panelin, yanında durduğu sayfaya göre yeri.
+/// Panelin, yanında durduğu sayfaya göre yeri.\
 /// The place of the panel relative to the page it stands beside.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Side {
@@ -19,7 +19,7 @@ pub(crate) enum Side {
 }
 
 impl Side {
-    /// Fare bu kadar gidince panel ne kadar büyür?
+    /// Fare bu kadar gidince panel ne kadar büyür?\
     /// How much does the panel grow when the mouse moves this far?
     fn growth(self, across: i32, down: i32, rtl: bool) -> i32 {
         match (self, rtl) {
@@ -29,7 +29,7 @@ impl Side {
         }
     }
 
-    /// Paneli büyüten ve küçülten tuşlar.
+    /// Paneli büyüten ve küçülten tuşlar.\
     /// The keys that grow the panel and make it smaller.
     const fn keys(self, rtl: bool) -> [&'static str; 2] {
         match (self, rtl) {
@@ -41,23 +41,23 @@ impl Side {
 }
 
 /// Panelin tutulan kenarı: fareyle ve parmakla sürüklenir, oklarla yürür, çift tıklayınca ilk
-/// boyutuna döner. Enter şeridi olan paneli inceltir, olmayanı kapatır.
+/// boyutuna döner. Enter şeridi olan paneli inceltir, olmayanı kapatır.\
 /// The edge a panel is held by: it is dragged with the mouse and the finger, walks with the arrows
 /// and goes back to its first size with a double click. Enter shrinks a panel with a strip and
 /// closes one without it.
 #[component]
 pub(crate) fn Edge(
     side: Side,
-    /// Panelin adı.
+    /// Panelin adı.\
     /// The name of the panel.
     #[prop(into)]
     label: Signal<String>,
     panel: RwSignal<Panel>,
-    /// Panelin boyutu yazı boyutuyla büyür mü?
+    /// Panelin boyutu yazı boyutuyla büyür mü?\
     /// Does the size of the panel grow with the text size?
     #[prop(optional)]
     scales: bool,
-    /// Sürüklenirken doğrudur; o sırada ara hareket yapılmaz.
+    /// Sürüklenirken doğrudur; o sırada ara hareket yapılmaz.\
     /// True while it is dragged; there is no movement in between then.
     #[prop(optional)]
     held: RwSignal<bool>,
@@ -154,7 +154,7 @@ pub(crate) fn Edge(
     }
 }
 
-/// Sayfanın yazı boyutu, piksel olarak.
+/// Sayfanın yazı boyutu, piksel olarak.\
 /// The text size of the page, in pixels.
 fn root_size() -> f64 {
     let root = document().document_element();

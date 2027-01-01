@@ -9,23 +9,23 @@ use crate::{
     Button, Checks, FormField, FormView, IconButton, IconView, PopupButton, text, use_locale,
 };
 
-/// Tablonun üstündeki arama kutusu ve filtreler. Yazılan ve işaretlenen listeyi hemen süzer.
+/// Tablonun üstündeki arama kutusu ve filtreler. Yazılan ve işaretlenen listeyi hemen süzer.\
 /// The search box and the filters above a table. What is typed and ticked narrows the list at
 /// once.
 #[component]
 pub fn FilterBar(
-    /// Tablonun durumu.
+    /// Tablonun durumu.\
     /// The state of the table.
     table: RwSignal<Table>,
-    /// Sütunun başlığı.
+    /// Sütunun başlığı.\
     /// The heading of the column.
     #[prop(into)]
     heading: Callback<&'static str, String>,
-    /// Seçenek sütununun seçenekleri.
+    /// Seçenek sütununun seçenekleri.\
     /// The options of a choice column.
     #[prop(optional, into)]
     options: Option<Callback<&'static str, Options>>,
-    /// Filtre ekleme düğmesinde yalnız simgeyi gösterir.
+    /// Filtre ekleme düğmesinde yalnız simgeyi gösterir.\
     /// Shows only the icon on the add-filter button.
     #[prop(optional)]
     only_icon: bool,
@@ -124,7 +124,7 @@ pub fn FilterBar(
     .into_any()
 }
 
-/// “Şehir: Konya” gibi bir etiket; basınca değerleri açılır, çarpısı filtreyi kaldırır.
+/// “Şehir: Konya” gibi bir etiket; basınca değerleri açılır, çarpısı filtreyi kaldırır.\
 /// A tag such as “City: Konya”; pressing it opens the values and its cross removes the filter.
 #[component]
 fn FilterTag(
@@ -185,7 +185,7 @@ fn FilterTag(
     .into_any()
 }
 
-/// Alt ve üst sınırın yazıldığı iki kutu.
+/// Alt ve üst sınırın yazıldığı iki kutu.\
 /// The two boxes for the lower and the upper limit.
 #[component]
 fn Limits(table: RwSignal<Table>, column: Column, filter: Option<Filter>) -> impl IntoView {

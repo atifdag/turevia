@@ -1,36 +1,36 @@
-//! Konsolun satırları ve yazılan komutlar.
+//! Konsolun satırları ve yazılan komutlar.\
 //! The lines of a console and the commands typed.
 
 use std::collections::VecDeque;
 
-/// Saklanan satırların ve komutların en çok sayısı.
+/// Saklanan satırların ve komutların en çok sayısı.\
 /// The greatest number of lines and commands kept.
 const LINES: usize = 5000;
 const COMMANDS: usize = 200;
 
 /// Sınır aşılınca birden silinen satırlar. Tek tek silinseydi ekran her yeni satırda baştan
-/// kurulurdu.
+/// kurulurdu.\
 /// The lines removed at once when the limit is passed. If they were removed one by one, the screen
 /// would be set up again at every new line.
 const DROP: usize = LINES / 10;
 
-/// Satırın ne olduğu.
+/// Satırın ne olduğu.\
 /// What a line is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ConsoleKind {
-    /// Kullanıcının çalıştırdığı komut.
+    /// Kullanıcının çalıştırdığı komut.\
     /// A command the user ran.
     Command,
-    /// Komutun çıktısı.
+    /// Komutun çıktısı.\
     /// The output of a command.
     Output,
-    /// Hata.
+    /// Hata.\
     /// An error.
     Error,
 }
 
 /// Konsolda yazanlar. Uygulama saklar; komutu [`Console::run`] ile ekler, çıktısını
-/// [`Console::write`] ile yazar.
+/// [`Console::write`] ile yazar.\
 /// What is written in a console. The app stores it; it adds a command with [`Console::run`] and
 /// writes its output with [`Console::write`].
 ///
@@ -51,27 +51,27 @@ pub struct Console {
 }
 
 impl Console {
-    /// Satırlar, baştan sona.
+    /// Satırlar, baştan sona.\
     /// The lines from the start to the end.
     pub fn lines(&self) -> impl ExactSizeIterator<Item = (ConsoleKind, &str)> {
         self.lines.iter().map(|(kind, text)| (*kind, &**text))
     }
 
-    /// Şimdiye kadar baştan silinen satırların sayısı.
+    /// Şimdiye kadar baştan silinen satırların sayısı.\
     /// How many lines have been removed from the start so far.
     #[must_use]
     pub const fn removed(&self) -> u64 {
         self.removed
     }
 
-    /// Daha önce çalıştırılan komutlar; sonuncusu en yenisidir.
+    /// Daha önce çalıştırılan komutlar; sonuncusu en yenisidir.\
     /// The commands run before; the last one is the newest.
     #[must_use]
     pub fn commands(&self) -> &[String] {
         &self.commands
     }
 
-    /// Komutu yazar ve hatırlar; boşsa bir şey yapmaz ve `false` döner.
+    /// Komutu yazar ve hatırlar; boşsa bir şey yapmaz ve `false` döner.\
     /// Writes and remembers the command; if it is empty it does nothing and returns `false`.
     pub fn run(&mut self, command: &str) -> bool {
         let command = command.trim();
@@ -87,7 +87,7 @@ impl Console {
         true
     }
 
-    /// Sona satır satır yazar. Sekme boşluk olur; renk kodu gibi görünmeyen işaretler atılır.
+    /// Sona satır satır yazar. Sekme boşluk olur; renk kodu gibi görünmeyen işaretler atılır.\
     /// Writes at the end line by line. A tab becomes a space; marks that are not seen, such as
     /// color codes, are left out.
     pub fn write(&mut self, kind: ConsoleKind, text: &str) {
@@ -107,7 +107,7 @@ impl Console {
         }
     }
 
-    /// Bütün satırları siler; komutlar kalır.
+    /// Bütün satırları siler; komutlar kalır.\
     /// Removes all lines; the commands stay.
     pub fn clear(&mut self) {
         self.drop_first(self.lines.len());
@@ -119,7 +119,7 @@ impl Console {
     }
 }
 
-/// Önceki komutlarda gezinme. Yarım kalan komut kaybolmaz.
+/// Önceki komutlarda gezinme. Yarım kalan komut kaybolmaz.\
 /// Walking through the earlier commands. A half-written command is not lost.
 #[derive(Debug, Clone, Default)]
 pub struct Recall {
@@ -129,7 +129,7 @@ pub struct Recall {
 
 impl Recall {
     /// Öncekine veya sonrakine geçer ve kutuda yazacak komutu verir; o yönde komut yoksa `None`.
-    /// `typed` kutuda o an yazandır.
+    /// `typed` kutuda o an yazandır.\
     /// Goes to the one before or after and gives the command to write in the box, or `None` if
     /// there is none in that direction. `typed` is what the box holds at the moment.
     pub fn step(&mut self, commands: &[String], back: bool, typed: &str) -> Option<String> {

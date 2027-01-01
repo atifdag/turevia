@@ -1,4 +1,4 @@
-//! T.C. kimlik numarası kuralı.
+//! T.C. kimlik numarası kuralı.\
 //! The Turkish identity number rule.
 
 use turevia_locale::Locale;
@@ -6,11 +6,11 @@ use turevia_locale::letters::{is_blank, is_digit, plain_digits};
 
 use crate::{Code, Error, Input, Rule};
 
-/// Numaranın rakam sayısı.
+/// Numaranın rakam sayısı.\
 /// The number of digits.
 const LENGTH: usize = 11;
 
-/// T.C. kimlik numarası. Rakamların birbirini tuttuğunu denetler, kişinin var olduğunu bilemez.
+/// T.C. kimlik numarası. Rakamların birbirini tuttuğunu denetler, kişinin var olduğunu bilemez.\
 /// Turkish identity number. It checks that the digits agree with each other, it cannot know that
 /// the person exists.
 ///
@@ -28,7 +28,7 @@ pub struct IdentityNumberRule;
 impl Rule for IdentityNumberRule {
     type Value = String;
 
-    /// Rakam dışındakileri atar. Dolu kutuya bir rakam daha yazılınca kutu değişmez.
+    /// Rakam dışındakileri atar. Dolu kutuya bir rakam daha yazılınca kutu değişmez.\
     /// Removes everything except digits. When one more digit is typed into a full box, the box does
     /// not change.
     fn edit(&self, _: &Locale, before: &Input, after: Input) -> Input {
@@ -62,7 +62,7 @@ impl Rule for IdentityNumberRule {
     }
 }
 
-/// Onuncu rakam ilk dokuzundan, on birinci rakam ilk onundan hesaplanır.
+/// Onuncu rakam ilk dokuzundan, on birinci rakam ilk onundan hesaplanır.\
 /// The tenth digit is calculated from the first nine, the eleventh from the first ten.
 fn is_identity_number(text: &str) -> bool {
     let digits: Option<Vec<u32>> = text.chars().map(|letter| letter.to_digit(10)).collect();

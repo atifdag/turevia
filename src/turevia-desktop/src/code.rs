@@ -1,4 +1,4 @@
-//! Kod düzenleyicisi.
+//! Kod düzenleyicisi.\
 //! The code editor.
 
 use std::cell::RefCell;
@@ -25,28 +25,28 @@ use crate::pad::{EDGE, MONO, Pad, Paints, Palette, ROW, TEXT, advance, measure};
 use crate::ui::{Ui, paint};
 use crate::{Button, Naming, TextBox};
 
-/// Geri alınabilen en çok adım.
+/// Geri alınabilen en çok adım.\
 /// The greatest number of steps that can be undone.
 const HISTORY: usize = 200;
 
-/// Page Up ve Page Down'ın geçtiği satır.
+/// Page Up ve Page Down'ın geçtiği satır.\
 /// The lines that Page Up and Page Down pass.
 const PAGE: usize = 20;
 
-/// Uygulama başka bir boy vermezse alanın boyu.
+/// Uygulama başka bir boy vermezse alanın boyu.\
 /// The height of the area if the app gives no other.
 pub(crate) const HEIGHT: f32 = 320.0;
 
-/// Konsolda ve günlükte ekran okuyucunun değer olarak okuduğu son satırlar.
+/// Konsolda ve günlükte ekran okuyucunun değer olarak okuduğu son satırlar.\
 /// The last lines that the screen reader reads as the value in a console and a log.
 pub(crate) const TOLD: usize = 20;
 
-/// Arama kutusunun en çok eni.
+/// Arama kutusunun en çok eni.\
 /// The greatest width of the search box.
 const SEARCH: f32 = 320.0;
 
 /// Satır numaralı ve renkli kod düzenleyicisi; geri alması ve araması kendindedir. Kod
-/// uygulamanındır; `on_edit` her değişiklikte yeni kodu alır.
+/// uygulamanındır; `on_edit` her değişiklikte yeni kodu alır.\
 /// A code editor with line numbers and colors, with its own undo and search. The code belongs to
 /// the app; `on_edit` takes the new code at every change.
 ///
@@ -70,7 +70,7 @@ pub struct CodeEditor<'a, Message> {
 }
 
 impl<'a, Message> CodeEditor<'a, Message> {
-    /// `label` ekran okuyucuda okunan addır.
+    /// `label` ekran okuyucuda okunan addır.\
     /// `label` is the name read by the screen reader.
     pub fn new(
         ui: &Ui,
@@ -89,7 +89,7 @@ impl<'a, Message> CodeEditor<'a, Message> {
         }
     }
 
-    /// Alanın boyu.
+    /// Alanın boyu.\
     /// The height of the area.
     #[must_use]
     pub fn height(mut self, height: f32) -> Self {
@@ -98,14 +98,14 @@ impl<'a, Message> CodeEditor<'a, Message> {
     }
 }
 
-/// Geri dönülebilen an.
+/// Geri dönülebilen an.\
 /// A moment that can be gone back to.
 struct Moment {
     text: String,
     at: Position,
 }
 
-/// Süren iş; aynı işin harfleri tek adımda geri alınır.
+/// Süren iş; aynı işin harfleri tek adımda geri alınır.\
 /// The work going on; the letters of the same work are undone in one step.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Run {
@@ -115,13 +115,13 @@ enum Run {
 
 struct State {
     text: Rc<RefCell<Content>>,
-    /// Uygulamanın en son bildiği kod.
+    /// Uygulamanın en son bildiği kod.\
     /// The code the app knew last.
     given: RefCell<String>,
     undo: Vec<Moment>,
     redo: Vec<Moment>,
     run: Option<Run>,
-    /// Arama açıksa aranan söz.
+    /// Arama açıksa aranan söz.\
     /// The searched words if the search is open.
     query: Option<Input>,
     editor: Id,
@@ -141,7 +141,7 @@ enum Event {
     Close,
 }
 
-/// Seçimin başı ve sonu, satır ve sütun olarak.
+/// Seçimin başı ve sonu, satır ve sütun olarak.\
 /// The start and the end of the selection as line and column.
 fn ends(cursor: Cursor) -> [(usize, usize); 2] {
     let place = |at: Position| (at.line, at.column);
@@ -150,7 +150,7 @@ fn ends(cursor: Cursor) -> [(usize, usize); 2] {
     [one.min(other), one.max(other)]
 }
 
-/// Yazının sonuna Iced'in eklediği satır sonu olmadan kod.
+/// Yazının sonuna Iced'in eklediği satır sonu olmadan kod.\
 /// The code without the line end that Iced adds after the text.
 fn written(content: &Content) -> String {
     let mut text = content.text();
@@ -236,7 +236,7 @@ impl State {
         }
     }
 
-    /// Aranan sözün geçtiği yerler: satır ve satırdaki yeri.
+    /// Aranan sözün geçtiği yerler: satır ve satırdaki yeri.\
     /// Where the searched words occur: the line and the place in it.
     fn matches(&self) -> Vec<(usize, Range<usize>)> {
         let Some(query) = &self.query else {
@@ -257,7 +257,7 @@ impl State {
         all
     }
 
-    /// Seçili olan sonuç.
+    /// Seçili olan sonuç.\
     /// The match that is selected.
     fn current(&self, matches: &[(usize, Range<usize>)]) -> Option<usize> {
         let [start, end] = ends(self.text.borrow().cursor());
@@ -289,7 +289,7 @@ impl State {
         }
     }
 
-    /// İmlecin kayan alandaki yeri.
+    /// İmlecin kayan alandaki yeri.\
     /// The place of the caret in the scrolling area.
     #[expect(clippy::cast_precision_loss, reason = "satır sayısı küçüktür")]
     fn caret(&self) -> Rectangle {
@@ -443,7 +443,7 @@ impl<'a, Message: Clone + 'a> CodeEditor<'a, Message> {
     }
 }
 
-/// Satır numaraları ve kod.
+/// Satır numaraları ve kod.\
 /// The line numbers and the code.
 fn pad<'a>(
     ui: &Ui,

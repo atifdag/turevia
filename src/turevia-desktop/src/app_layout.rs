@@ -1,4 +1,4 @@
-//! Çerçevenin bölgelerinin yerleri ve panellerin açılıp kapanırkenki hareketi.
+//! Çerçevenin bölgelerinin yerleri ve panellerin açılıp kapanırkenki hareketi.\
 //! The places of the regions of the frame, and the movement of the panes while they open and close.
 
 use std::time::Instant;
@@ -15,19 +15,19 @@ use turevia_shell::{FrameLayout, PaneLook, Panel, Region, Room};
 use crate::bar::Workspace;
 use crate::edge::{Grab, Place, Side};
 
-/// Üst çubuğun yüksekliği.
+/// Üst çubuğun yüksekliği.\
 /// The height of the top bar.
 pub(crate) const BAR: f32 = 64.0;
 
-/// Kenarın arkasındaki sayfa bu paydan daha küçük kalmaz.
+/// Kenarın arkasındaki sayfa bu paydan daha küçük kalmaz.\
 /// The page behind the edge does not get smaller than this share.
 const MOST: f32 = 0.5;
 
-/// Hareketin hızı: kalan yolun üçte ikisi bu kadar saniyede alınır.
+/// Hareketin hızı: kalan yolun üçte ikisi bu kadar saniyede alınır.\
 /// The speed of the movement: two thirds of the way left is covered in this many seconds.
 const PACE: f32 = 0.055;
 
-/// Bölümlerin sırası; Tab ve ekran okuyucu da bu sırayı izler.
+/// Bölümlerin sırası; Tab ve ekran okuyucu da bu sırayı izler.\
 /// The order of the parts; Tab and the screen reader follow this order too.
 const SKIP: usize = 0;
 const TOP: usize = 1;
@@ -41,7 +41,7 @@ const DETAILS: usize = 8;
 const STATUS: usize = 9;
 const COUNT: usize = 10;
 
-/// Panelin `Region::PANES` içindeki sırasıyla kendisi, kenarı ve yönü.
+/// Panelin `Region::PANES` içindeki sırasıyla kendisi, kenarı ve yönü.\
 /// The pane itself, its edge and its side, by its order in `Region::PANES`.
 const PANES: [(usize, usize, Side); 3] = [
     (NAV, NAV_EDGE, Side::Start),
@@ -51,35 +51,35 @@ const PANES: [(usize, usize, Side); 3] = [
 
 pub(crate) struct Areas<'a, Message> {
     /// Menüyü atlayan düğme, üst çubuk, gezinme paneli ve kenarı, sayfa, alt panelin kenarı ve
-    /// kendisi, ayrıntı panelinin kenarı ve kendisi, durum çubuğu.
+    /// kendisi, ayrıntı panelinin kenarı ve kendisi, durum çubuğu.\
     /// The button that skips the menu, the top bar, the navigation pane and its edge, the page, the
     /// edge of the bottom pane and the pane, the edge of the details pane and the pane, the status
     /// bar.
     pub parts: [Element<'a, Message>; COUNT],
     pub frame: FrameLayout,
-    /// Üst çubuk çalışma alanının yerini buradan öğrenir.
+    /// Üst çubuk çalışma alanının yerini buradan öğrenir.\
     /// The top bar learns the place of the workspace from here.
     pub workspace: Workspace,
-    /// Bölgelerin arasında ve çevresinde kalan boşluk; kenar da burada tutulur.
+    /// Bölgelerin arasında ve çevresinde kalan boşluk; kenar da burada tutulur.\
     /// The space between and around the regions; the edge is held here too.
     pub gap: f32,
-    /// Hareket azaltılmış mı?
+    /// Hareket azaltılmış mı?\
     /// Is motion reduced?
     pub still: bool,
-    /// Menüyü atlayan düğme görünüyor mu?
+    /// Menüyü atlayan düğme görünüyor mu?\
     /// Is the button that skips the menu seen?
     pub skipping: bool,
     pub rtl: bool,
     pub mark: Color,
     pub on_room: fn(Room) -> Message,
     pub on_panel: fn(Region, Panel) -> Message,
-    /// İçinde odak varken gizlenen bölge.
+    /// İçinde odak varken gizlenen bölge.\
     /// The region that was hidden while the focus was in it.
     pub on_lost: fn(Region) -> Message,
-    /// Bulunulan yer değiştiyse çizimden sonra gönderilen ileti.
+    /// Bulunulan yer değiştiyse çizimden sonra gönderilen ileti.\
     /// The message sent after drawing if the current place has changed.
     pub moved: Option<Message>,
-    /// Sayfanın üstündeki paneli kapatan ileti.
+    /// Sayfanın üstündeki paneli kapatan ileti.\
     /// The message that closes the pane over the page.
     pub on_close: Message,
 }
@@ -87,21 +87,21 @@ pub(crate) struct Areas<'a, Message> {
 #[derive(Default)]
 struct State {
     grabs: [Grab; 3],
-    /// Panellerin o anda kapladığı ve varacağı boyut.
+    /// Panellerin o anda kapladığı ve varacağı boyut.\
     /// The size the panes take at the moment and the size they will reach.
     now: [f32; 3],
     ends: [f32; 3],
-    /// Gizlenen panel, kayarken son boyutunda durur.
+    /// Gizlenen panel, kayarken son boyutunda durur.\
     /// A pane that is being hidden keeps its last size while it slides.
     last: [f32; 3],
-    /// Üstte açılan panelin ne kadarı geldi; birde tamdır.
+    /// Üstte açılan panelin ne kadarı geldi; birde tamdır.\
     /// How much of the pane opening over the page has come; it is whole at one.
     came: f32,
     begun: bool,
-    /// Son hareketin anı.
+    /// Son hareketin anı.\
     /// The moment of the last movement.
     moved: Option<Instant>,
-    /// Paneller son çizimde kullanılıyor muydu?
+    /// Paneller son çizimde kullanılıyor muydu?\
     /// Were the panes in use in the last drawing?
     used: [bool; 3],
 }
@@ -111,7 +111,7 @@ impl State {
         self.now != self.ends || covers && self.came < 1.0
     }
 
-    /// Panelleri varacakları yere bir çizim kadar yaklaştırır.
+    /// Panelleri varacakları yere bir çizim kadar yaklaştırır.\
     /// Brings the panes closer to where they will be, by one drawing.
     fn step(&mut self, at: Instant) {
         let passed = self.moved.replace(at).map_or(0.016, |before| {
@@ -132,7 +132,7 @@ impl State {
 }
 
 impl<Message> Areas<'_, Message> {
-    /// Bölüm bu hâlde kullanılır mı? Panel sayfanın üstündeyken yalnız o ve üst çubuk kullanılır.
+    /// Bölüm bu hâlde kullanılır mı? Panel sayfanın üstündeyken yalnız o ve üst çubuk kullanılır.\
     /// Is the part used in this state? While a pane is over the page only it and the top bar are.
     fn is_used(&self, part: usize) -> bool {
         let over = self.frame.over();
@@ -151,7 +151,7 @@ impl<Message> Areas<'_, Message> {
         self.frame.look(region) != PaneLook::Hidden
     }
 
-    /// Panellerin çalışma alanının yanında kaplayacağı boyutlar.
+    /// Panellerin çalışma alanının yanında kaplayacağı boyutlar.\
     /// The sizes the panes will take beside the workspace.
     #[expect(
         clippy::cast_precision_loss,
@@ -180,7 +180,7 @@ impl<Message> Areas<'_, Message> {
         }
     }
 
-    /// Üst çubukla durum çubuğunun arasında, boşlukların içinde kalan alan.
+    /// Üst çubukla durum çubuğunun arasında, boşlukların içinde kalan alan.\
     /// The area between the top bar and the status bar, inside the spaces.
     fn inner(&self, layout: Layout<'_>) -> Rectangle {
         let (all, status) = (layout.bounds(), layout.children().nth(STATUS));
@@ -618,7 +618,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Areas<'_, Messag
     }
 }
 
-/// Odağı bıraktıran ve orada odak olup olmadığını öğrenen iş.
+/// Odağı bıraktıran ve orada odak olup olmadığını öğrenen iş.\
 /// The operation that lets go of the focus and finds out whether there was any.
 #[derive(Default)]
 struct Leave {

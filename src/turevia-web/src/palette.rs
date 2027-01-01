@@ -11,7 +11,7 @@ use crate::menu::is_apple;
 use crate::{IconView, text};
 
 /// Sayfanın kısayollarını dinler; parça sayfadan kalkınca bırakır. Pencere açıkken kısayollar
-/// çalışmaz; tek harfli kısayol yazı yazılırken de çalışmaz.
+/// çalışmaz; tek harfli kısayol yazı yazılırken de çalışmaz.\
 /// Listens to the shortcuts of the page and lets go when the part leaves the page. The shortcuts do
 /// not work while a window is open, and one with a single letter does not work while typing.
 ///
@@ -70,22 +70,22 @@ pub fn use_shortcuts(shortcuts: impl IntoIterator<Item = (Shortcut, Callback<()>
     });
 }
 
-/// Bir kerede gösterilen en çok iş.
+/// Bir kerede gösterilen en çok iş.\
 /// The most actions shown at once.
 const MOST: usize = 50;
 
-/// Uygulamanın bütün sayfalarını ve işlerini arayan pencere.
+/// Uygulamanın bütün sayfalarını ve işlerini arayan pencere.\
 /// The window that searches all pages and actions of the app.
 #[component]
 pub fn CommandPalette(
-    /// Açık mı?
+    /// Açık mı?\
     /// Is it open?
     open: RwSignal<bool>,
-    /// Aranacak işler.
+    /// Aranacak işler.\
     /// The actions to search.
     #[prop(into)]
     commands: Signal<Vec<Command>>,
-    /// Seçilen işin kısa adını alır.
+    /// Seçilen işin kısa adını alır.\
     /// Takes the short name of the chosen action.
     #[prop(into)]
     on_run: Callback<String>,

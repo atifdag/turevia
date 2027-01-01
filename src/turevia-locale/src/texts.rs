@@ -1,27 +1,27 @@
-//! Çeviri dosyaları.
+//! Çeviri dosyaları.\
 //! Translation files.
 
 use std::sync::{PoisonError, RwLock};
 
 use crate::Locale;
 
-/// Çeviri dosyalarından gelen yazılar. [`texts!`](crate::texts!) kurar.
+/// Çeviri dosyalarından gelen yazılar. [`texts!`](crate::texts!) kurar.\
 /// Texts that come from translation files. [`texts!`](crate::texts!) sets them up.
 pub trait Texts: Sized + 'static {
-    /// Dillerin kısa adları ve yazıları, dosyaların sırasıyla.
+    /// Dillerin kısa adları ve yazıları, dosyaların sırasıyla.\
     /// The short names of the languages and their texts, in the order of the files.
     const ALL: &'static [(&'static str, Self)];
 
-    /// Uygulamanın değiştirdiği veya eklediği diller.
+    /// Uygulamanın değiştirdiği veya eklediği diller.\
     /// The languages the app has changed or added.
     #[doc(hidden)]
     fn own() -> &'static RwLock<&'static [(&'static str, Self)]>;
 
-    /// Yazıların anahtarları ve kendileri.
+    /// Yazıların anahtarları ve kendileri.\
     /// The keys of the texts and the texts themselves.
     fn named(&self) -> Vec<(&'static str, &'static str)>;
 
-    /// Dilin yazıları. O dil yoksa İngilizce, o da yoksa ilk dil kullanılır.
+    /// Dilin yazıları. O dil yoksa İngilizce, o da yoksa ilk dil kullanılır.\
     /// The texts of the language. If that language is missing English is used, and if that is
     /// missing too, the first language.
     #[must_use]
@@ -35,12 +35,12 @@ pub trait Texts: Sized + 'static {
     }
 }
 
-/// Çeviri dosyalarını derlenirken okur ve her yazıyı bir alan yapar.
+/// Çeviri dosyalarını derlenirken okur ve her yazıyı bir alan yapar.\
 /// Reads the translation files at compile time and turns every text into a field.
 ///
 /// Dosyalar Fluent biçimindedir (`.ftl`): `anahtar = yazı`. Yolu paketin klasöründen başlar. Bir
 /// dilde eksik veya fazla yazı derlemeyi durdurur. İçinde `{ $ad }` bulunan yazı
-/// [`fill`](crate::fill) ile doldurulur.
+/// [`fill`](crate::fill) ile doldurulur.\
 /// The files are in Fluent form (`.ftl`): `key = text`. The path starts from the package's folder.
 /// A missing or extra text in a language stops the build. A text containing `{ $name }` is filled
 /// with [`fill`](crate::fill).
@@ -70,7 +70,7 @@ macro_rules! texts {
 
         #[allow(dead_code)]
         impl $name {
-            /// Dilin yazıları. O dil yoksa İngilizce, o da yoksa ilk dil kullanılır.
+            /// Dilin yazıları. O dil yoksa İngilizce, o da yoksa ilk dil kullanılır.\
             /// The texts of the language. If that language is missing English is used, and if that
             /// is missing too, the first language.
             #[must_use]
@@ -93,7 +93,7 @@ macro_rules! texts {
             }
 
             /// Yazıları çeviri dosyasındakilerle değiştirir. Dosyada yalnız değişen satırlar
-            /// bulunur; bilinmeyen anahtar derlemeyi durdurur.
+            /// bulunur; bilinmeyen anahtar derlemeyi durdurur.\
             /// Replaces the texts with those in the translation file. The file holds only the lines
             /// that change; an unknown key stops the build.
             #[must_use]
@@ -111,7 +111,7 @@ macro_rules! texts {
             }
 
             /// Verilen dillerin yazılarını programın her yerinde değiştirir veya ekler. Program
-            /// açılırken bir kez çağrılır.
+            /// açılırken bir kez çağrılır.\
             /// Replaces or adds the texts of the given languages everywhere in the program. It is
             /// called once, when the program starts.
             $see fn replace(texts: &'static [(&'static str, Self)]) {
@@ -146,12 +146,12 @@ macro_rules! texts {
     };
 }
 
-/// Dosyadaki bir yazının anahtarı ve kendisi.
+/// Dosyadaki bir yazının anahtarı ve kendisi.\
 /// The key of a text in the file, and the text itself.
 type Entry = (&'static str, &'static str);
 
-/// Dosyayı bir kez okur; her anahtar için baştan okumak derlemeyi yavaşlatırdı. Yazılar `N` sayısından
-/// çoksa derleme `extra` ile durur, azsa kalan yerler boştur.
+/// Dosyayı bir kez okur; her anahtar için baştan okumak derlemeyi yavaşlatırdı. Yazılar `N`
+/// sayısından çoksa derleme `extra` ile durur, azsa kalan yerler boştur.\
 /// Reads the file once; reading it again for every key would slow the build down. If there are more
 /// than `N` texts the build stops with `extra`; if there are fewer, the remaining places are empty.
 #[doc(hidden)]
@@ -170,7 +170,7 @@ pub const fn read_texts<const N: usize>(file: &'static str, extra: &str) -> [Ent
     entries
 }
 
-/// `texts!` için: anahtarın yazısı. Yoksa derleme `missing` ile durur.
+/// `texts!` için: anahtarın yazısı. Yoksa derleme `missing` ile durur.\
 /// For `texts!`: the text of the key. If it is missing, the build stops with `missing`.
 #[doc(hidden)]
 #[must_use]
@@ -186,7 +186,7 @@ pub const fn find_text(
     }
 }
 
-/// `with` için: anahtarın yazısı, dosyada yoksa eskisi.
+/// `with` için: anahtarın yazısı, dosyada yoksa eskisi.\
 /// For `with`: the text of the key, or the old one if the file does not have it.
 #[doc(hidden)]
 #[must_use]
@@ -202,7 +202,7 @@ pub const fn text_or(
     }
 }
 
-/// `with` için: dosyada bilinmeyen anahtar varsa derleme onun adıyla durur.
+/// `with` için: dosyada bilinmeyen anahtar varsa derleme onun adıyla durur.\
 /// For `with`: if the file has an unknown key, the build stops with its name.
 #[doc(hidden)]
 pub const fn check_known(entries: &[Entry], keys: &[&str]) {
@@ -220,7 +220,7 @@ pub const fn check_known(entries: &[Entry], keys: &[&str]) {
 }
 
 /// Aramaya son bulunandan sonraki yazıdan başlar: dosya alanların sırasındaysa her yazı ilk bakışta
-/// bulunur.
+/// bulunur.\
 /// Starts looking at the text after the one found last: if the file is in the order of the fields,
 /// every text is found at the first look.
 const fn lookup(entries: &[Entry], next: &mut usize, key: &str) -> Option<&'static str> {
@@ -236,7 +236,7 @@ const fn lookup(entries: &[Entry], next: &mut usize, key: &str) -> Option<&'stat
     None
 }
 
-/// İlk yazının anahtarı, kendisi ve dosyanın kalanı. Boş satırı ve açıklamayı atlar.
+/// İlk yazının anahtarı, kendisi ve dosyanın kalanı. Boş satırı ve açıklamayı atlar.\
 /// The key of the first text, the text itself and the rest of the file. Skips empty lines and
 /// comments.
 const fn entry(file: &'static str) -> Option<(&'static str, &'static str, &'static str)> {
@@ -258,7 +258,7 @@ const fn entry(file: &'static str) -> Option<(&'static str, &'static str, &'stat
     None
 }
 
-/// Yazının dosyadaki uzunluğu: girintili satırlar ve `{ }` içindeki satırlar ona aittir.
+/// Yazının dosyadaki uzunluğu: girintili satırlar ve `{ }` içindeki satırlar ona aittir.\
 /// The length of the text in the file: indented lines and the lines inside `{ }` belong to it.
 const fn value_length(from: &str) -> usize {
     let bytes = from.as_bytes();
@@ -276,7 +276,7 @@ const fn value_length(from: &str) -> usize {
 }
 
 /// Okunamayan yazıda derlemeyi anahtarın adıyla durdurur. `{ $ad }` ve sayıya göre seçim
-/// okunur; Fluent'in öteki özellikleri ve çok satırlı düz yazı okunmaz.
+/// okunur; Fluent'in öteki özellikleri ve çok satırlı düz yazı okunmaz.\
 /// Stops the build with the name of the key if a text cannot be read. `{ $name }` and selection by
 /// number are read; Fluent's other features and plain text over several lines are not.
 const fn check_value(name: &str, text: &str) {
@@ -309,7 +309,7 @@ const fn check_value(name: &str, text: &str) {
     }
 }
 
-/// Yazıyı ilk `mark` işaretinden böler; işaret yoksa ikinci parça boştur.
+/// Yazıyı ilk `mark` işaretinden böler; işaret yoksa ikinci parça boştur.\
 /// Splits the text at the first `mark`; if there is none, the second part is empty.
 const fn cut(text: &'static str, mark: u8) -> (&'static str, &'static str) {
     let bytes = text.as_bytes();

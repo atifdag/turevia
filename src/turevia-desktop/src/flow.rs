@@ -1,4 +1,4 @@
-//! Onay akışı: bağlı noktalar ve seçilen noktanın ayarları.
+//! Onay akışı: bağlı noktalar ve seçilen noktanın ayarları.\
 //! The approval flow: the connected steps and the settings of the chosen step.
 
 use std::rc::Rc;
@@ -20,30 +20,30 @@ use crate::part::Part;
 use crate::ui::{Ui, paint};
 use crate::{Button, Naming, PeopleFilter, Segments, Select, TextBox};
 
-/// Reddedilen belgenin hazırlayana döndüğünü anlatan seçenek.
+/// Reddedilen belgenin hazırlayana döndüğünü anlatan seçenek.\
 /// The option that says a rejected document goes back to its author.
 const AUTHOR: &str = "-";
 
-/// Noktanın ve ayarların en çok eni; bundan dar yerde ayarlar noktaların altına iner.
+/// Noktanın ve ayarların en çok eni; bundan dar yerde ayarlar noktaların altına iner.\
 /// The greatest width of a step and of the settings; in a place narrower than this the settings go
 /// below the steps.
 const STEP: f32 = 384.0;
 const PANEL: f32 = 336.0;
 const NARROW: f32 = 704.0;
 
-/// İki nokta arasındaki okun boyu, ekleme düğmesi varken ve yokken.
+/// İki nokta arasındaki okun boyu, ekleme düğmesi varken ve yokken.\
 /// The length of the arrow between two steps, with and without the add button.
 const GAP_ADD: f32 = 64.0;
 const GAP: f32 = 44.0;
 const ADD: f32 = 28.0;
 const ARROW: f32 = 18.0;
 
-/// Noktanın simgesinin durduğu yuvarlak.
+/// Noktanın simgesinin durduğu yuvarlak.\
 /// The circle the icon of a step is in.
 const MARK: f32 = 40.0;
 
 /// Onay akışını düzenler. Nokta fareyle veya Ctrl ya da Cmd ile yukarı ve aşağı okla taşınır,
-/// basılınca ayarları açılır. Akışı uygulama tutar; `on_change` yeni hâlini alır.
+/// basılınca ayarları açılır. Akışı uygulama tutar; `on_change` yeni hâlini alır.\
 /// Edits an approval flow. A step is moved with the mouse, or with the up and down arrows together
 /// with Ctrl or Cmd, and its settings open when it is pressed. The app keeps the flow; `on_change`
 /// takes its new state.
@@ -69,7 +69,7 @@ pub struct FlowEditor<'a, Message> {
 }
 
 impl<'a, Message> FlowEditor<'a, Message> {
-    /// `label` ekran okuyucuda okunan addır, `people` noktalara seçilebilen kişilerdir.
+    /// `label` ekran okuyucuda okunan addır, `people` noktalara seçilebilen kişilerdir.\
     /// `label` is the name read by the screen reader; `people` are those who can be chosen for the
     /// steps.
     pub fn new(
@@ -90,7 +90,7 @@ impl<'a, Message> FlowEditor<'a, Message> {
         }
     }
 
-    /// Akışın başında yazan ad, örneğin belgenin adı.
+    /// Akışın başında yazan ad, örneğin belgenin adı.\
     /// The name at the start of the flow, for example that of the document.
     #[must_use]
     pub fn start(mut self, name: impl Into<String>) -> Self {
@@ -98,7 +98,7 @@ impl<'a, Message> FlowEditor<'a, Message> {
         self
     }
 
-    /// Akış yalnız okunur.
+    /// Akış yalnız okunur.\
     /// The flow can only be read.
     #[must_use]
     pub fn locked(mut self, locked: bool) -> Self {
@@ -121,7 +121,7 @@ impl State {
         self.days = Input::at_end(days(step.days));
     }
 
-    /// Kutudaki yazı; akış başka yerden değiştiyse onun yazısı.
+    /// Kutudaki yazı; akış başka yerden değiştiyse onun yazısı.\
     /// The text in the box, or that of the flow if it was changed elsewhere.
     fn written(typed: &Input, own: String) -> Input {
         if typed.text == own {
@@ -146,7 +146,7 @@ enum Event {
     Close,
     Add(usize),
     Drop(Place, Place),
-    /// Odağı komşu noktaya götürür.
+    /// Odağı komşu noktaya götürür.\
     /// Takes the focus to a neighboring step.
     Walk(String, isize),
     Move(String, isize),
@@ -224,7 +224,7 @@ impl<'a, Message: Clone + 'a> FlowEditor<'a, Message> {
         Carry::new(ui, area, vec![lane], Event::Drop).into()
     }
 
-    /// Akışın başı ve sonu.
+    /// Akışın başı ve sonu.\
     /// The start and the end of the flow.
     fn end(&self, name: &str) -> Element<'a, Event> {
         let (ui, colors) = (&self.ui, *self.ui.colors());
@@ -240,7 +240,7 @@ impl<'a, Message: Clone + 'a> FlowEditor<'a, Message> {
             .into()
     }
 
-    /// Noktanın önündeki ok; oraya nokta eklenebiliyorsa düğmesiyle.
+    /// Noktanın önündeki ok; oraya nokta eklenebiliyorsa düğmesiyle.\
     /// The arrow before a step, with a button if a step can be added there.
     fn gap(&self, place: usize) -> Element<'a, Event> {
         let (ui, colors) = (&self.ui, *self.ui.colors());
@@ -621,7 +621,7 @@ impl<'a, Message: Clone + 'a> FlowEditor<'a, Message> {
     }
 }
 
-/// Görünüşün durumdan aldığı kadarı.
+/// Görünüşün durumdan aldığı kadarı.\
 /// As much of the state as the view needs.
 struct Seen {
     chosen: Option<String>,

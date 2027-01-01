@@ -1,4 +1,4 @@
-//! Kutuları taşınan, boyu değişen, kapanan ve gizlenen özet panosu.
+//! Kutuları taşınan, boyu değişen, kapanan ve gizlenen özet panosu.\
 //! A summary board whose boxes are moved, resized, folded and hidden.
 
 use std::cell::RefCell;
@@ -22,14 +22,14 @@ use crate::short::Short;
 use crate::tiles::{Item, Tiles};
 use crate::ui::Ui;
 
-/// Kutunun menüsünün eni.
+/// Kutunun menüsünün eni.\
 /// The width of the menu of a box.
 const MENU: f32 = 224.0;
 
 type Draw<'a, Message> = Box<dyn Fn(&str) -> Element<'a, Message> + 'a>;
 
 /// Kullanıcının düzenlediği özet panosu. Kutu başlığından taşınır, kenarından ve köşesinden
-/// boyutlanır; menüsü aynı işleri klavyeyle yapar. Dar yerde kutular alt alta iner.
+/// boyutlanır; menüsü aynı işleri klavyeyle yapar. Dar yerde kutular alt alta iner.\
 /// A summary board the user arranges. A box is moved by its title and resized by its edges and
 /// corners; its menu does the same with the keyboard. In a narrow place the boxes go below each
 /// other.
@@ -58,8 +58,8 @@ pub struct BoardView<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> BoardView<'a, Message> {
-    /// `label` ekran okuyucuda okunan addır. `title` kutunun başlığını, `draw` içini verir; ikisi de
-    /// kutunun kısa adını alır. `on_change` panonun yeni hâlini alır.
+    /// `label` ekran okuyucuda okunan addır. `title` kutunun başlığını, `draw` içini verir; ikisi
+    /// de kutunun kısa adını alır. `on_change` panonun yeni hâlini alır.\
     /// `label` is the name read by the screen reader. `title` gives the title of a box and `draw`
     /// what is inside; both take the short name of the box. `on_change` takes the new state of the
     /// board.
@@ -97,7 +97,7 @@ impl<'a, Message: Clone + 'a> BoardView<'a, Message> {
         Part::new(Role::Group, self.label.clone(), content).into()
     }
 
-    /// Gizlenen kutuları geri getiren düğme.
+    /// Gizlenen kutuları geri getiren düğme.\
     /// The button that brings back the hidden boxes.
     fn add(&self, state: &State) -> Opener<'a, Event<Message>> {
         let ui = self.ui;
@@ -146,7 +146,7 @@ impl<'a, Message: Clone + 'a> BoardView<'a, Message> {
     }
 
     /// Taşımayı ve boyutlamayı klavyeyle de yapan menü. İş görülünce açık kalır; kutu birkaç kez
-    /// yürütülebilir.
+    /// yürütülebilir.\
     /// The menu that also moves and resizes with the keyboard. It stays open after the work, so
     /// that the box can be walked several times.
     fn menu(&self, id: &str, name: &str, state: &State) -> Opener<'a, Event<Message>> {
@@ -216,7 +216,7 @@ impl<'a, Message: Clone + 'a> BoardView<'a, Message> {
 }
 
 struct State {
-    /// Kutular alt alta mı?
+    /// Kutular alt alta mı?\
     /// Are the boxes below each other?
     stacked: bool,
     add: Id,
@@ -224,7 +224,7 @@ struct State {
 }
 
 impl State {
-    /// Kutunun kapatma düğmesinin kimliği; geri gelen kutuda odak ona gider.
+    /// Kutunun kapatma düğmesinin kimliği; geri gelen kutuda odak ona gider.\
     /// The identity of the fold button of a box; the focus goes to it on a box that comes back.
     fn fold(&self, id: &str) -> Id {
         let mut folds = self.folds.borrow_mut();
@@ -238,7 +238,7 @@ impl State {
 #[derive(Debug, Clone)]
 pub(crate) enum Event<Message> {
     Own(Message),
-    /// Sürüklenirken panonun yeni hâli.
+    /// Sürüklenirken panonun yeni hâli.\
     /// The new state of the board while dragging.
     Board(Board),
     Stacked(bool),

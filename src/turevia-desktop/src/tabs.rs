@@ -1,4 +1,4 @@
-//! Sayfa içindeki sekmeler.
+//! Sayfa içindeki sekmeler.\
 //! Tabs inside a page.
 
 use std::rc::Rc;
@@ -16,16 +16,16 @@ use crate::part::Part;
 use crate::segments::step;
 use crate::ui::{Ui, paint};
 
-/// Ana ve alt sekmenin yüksekliği.
+/// Ana ve alt sekmenin yüksekliği.\
 /// The height of a main tab and of a sub tab.
 const HEIGHT: [f32; 2] = [44.0, 36.0];
 
-/// Seçili ana sekmenin altındaki çizginin kalınlığı.
+/// Seçili ana sekmenin altındaki çizginin kalınlığı.\
 /// The thickness of the line under the chosen main tab.
 const MARK: f32 = 3.0;
 
 /// Uzun sayfayı bölümlere ayıran sekmeler. Tab bir kez durur; oklar komşu sekmeyi, Home ve End ilk
-/// ve son sekmeyi açar.
+/// ve son sekmeyi açar.\
 /// Tabs that divide a long page into parts. Tab stops once; the arrows open the neighbor tab, Home
 /// and End the first and the last one.
 ///
@@ -57,7 +57,7 @@ pub struct Tabs<'a, Message> {
     label: String,
     options: Vec<(String, Message)>,
     selected: usize,
-    /// Başka bir sekmenin içinde mi?
+    /// Başka bir sekmenin içinde mi?\
     /// Is it inside another tab?
     inner: bool,
     flush: bool,
@@ -65,7 +65,7 @@ pub struct Tabs<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> Tabs<'a, Message> {
-    /// Sekmeleri ve seçili olanın içeriğini kurar. `label` ekran okuyucuda okunan addır.
+    /// Sekmeleri ve seçili olanın içeriğini kurar. `label` ekran okuyucuda okunan addır.\
     /// Sets up the tabs and the content of the selected one. `label` is the name read by the screen
     /// reader.
     pub fn new<T: PartialEq>(
@@ -95,7 +95,7 @@ impl<'a, Message: Clone + 'a> Tabs<'a, Message> {
         }
     }
 
-    /// Başka bir sekmenin içinde duran alt sekmeler. Çizgileri yoktur, seçilisi zeminlidir.
+    /// Başka bir sekmenin içinde duran alt sekmeler. Çizgileri yoktur, seçilisi zeminlidir.\
     /// Sub tabs inside another tab. They have no line and the chosen one has a ground.
     #[must_use]
     pub fn inner(mut self) -> Self {
@@ -103,7 +103,7 @@ impl<'a, Message: Clone + 'a> Tabs<'a, Message> {
         self
     }
 
-    /// İçerik sekmelerin hemen altında başlar, arada boşluk kalmaz.
+    /// İçerik sekmelerin hemen altında başlar, arada boşluk kalmaz.\
     /// The content starts right under the tabs, with no space between.
     #[must_use]
     pub fn flush(mut self) -> Self {

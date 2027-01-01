@@ -1,38 +1,38 @@
 use turevia_locale::Currency;
 
-/// Sütundaki değerlerin türü.
+/// Sütundaki değerlerin türü.\
 /// The kind of the values in a column.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ColumnKind {
-    /// Metin.
+    /// Metin.\
     /// Text.
     Text,
-    /// Seçeneklerden biri.
+    /// Seçeneklerden biri.\
     /// One of the options.
     Choice,
-    /// Verilen kadar kesir basamağı olan sayı.
+    /// Verilen kadar kesir basamağı olan sayı.\
     /// A number with the given number of decimals.
     Number(u8),
-    /// Para.
+    /// Para.\
     /// Money.
     Money(Currency),
-    /// Gün.
+    /// Gün.\
     /// Day.
     Date,
-    /// Saat.
+    /// Saat.\
     /// Time.
     Time,
-    /// Gün ve saat.
+    /// Gün ve saat.\
     /// Day and time.
     DateTime,
-    /// Açık veya kapalı; açık olan `1` yazılır.
+    /// Açık veya kapalı; açık olan `1` yazılır.\
     /// On or off; on is written as `1`.
     Switch,
 }
 
 impl ColumnKind {
-    /// Sayı gibi sona mı yaslanır?
+    /// Sayı gibi sona mı yaslanır?\
     /// Is it aligned to the end, like a number?
     #[must_use]
     pub const fn is_number(self) -> bool {
@@ -40,7 +40,7 @@ impl ColumnKind {
     }
 }
 
-/// Tablonun bir sütunu.
+/// Tablonun bir sütunu.\
 /// A column of the table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Column {
@@ -73,38 +73,38 @@ impl Column {
     }
 
     kinds! {
-        /// Metin sütunu.
+        /// Metin sütunu.\
         /// Text column.
         text => ColumnKind::Text;
-        /// Seçenek sütunu: şehir veya durum gibi.
+        /// Seçenek sütunu: şehir veya durum gibi.\
         /// Option column, such as a city or a state.
         choice => ColumnKind::Choice;
-        /// Gün sütunu.
+        /// Gün sütunu.\
         /// Day column.
         date => ColumnKind::Date;
-        /// Saat sütunu.
+        /// Saat sütunu.\
         /// Time column.
         time => ColumnKind::Time;
-        /// Gün ve saat sütunu.
+        /// Gün ve saat sütunu.\
         /// Day and time column.
         date_time => ColumnKind::DateTime;
     }
 
-    /// Verilen kadar kesir basamağı olan sayı sütunu.
+    /// Verilen kadar kesir basamağı olan sayı sütunu.\
     /// Number column with the given number of decimals.
     #[must_use]
     pub const fn number(id: &'static str, decimals: u8) -> Self {
         Self::new(id, ColumnKind::Number(decimals))
     }
 
-    /// Para sütunu.
+    /// Para sütunu.\
     /// Money column.
     #[must_use]
     pub const fn money(id: &'static str, currency: Currency) -> Self {
         Self::new(id, ColumnKind::Money(currency))
     }
 
-    /// Kullanıcı açana kadar gizli durur.
+    /// Kullanıcı açana kadar gizli durur.\
     /// Stays hidden until the user shows it.
     #[must_use]
     pub const fn hidden(mut self) -> Self {
@@ -112,7 +112,7 @@ impl Column {
         self
     }
 
-    /// Başlığına basılınca sıralanmaz.
+    /// Başlığına basılınca sıralanmaz.\
     /// It is not sorted when its heading is pressed.
     #[must_use]
     pub const fn unsorted(mut self) -> Self {
@@ -120,12 +120,12 @@ impl Column {
         self
     }
 
-    /// Filtre çubuğunda bulunur.
+    /// Filtre çubuğunda bulunur.\
     /// It is in the filter bar.
     ///
     /// # Panics
     ///
-    /// Seçenek, sayı, para ve gün dışındaki sütunun filtresi yoktur; onlarda durur.
+    /// Seçenek, sayı, para ve gün dışındaki sütunun filtresi yoktur; onlarda durur.\
     /// Columns other than options, numbers, money and days have no filter; stops on them.
     #[must_use]
     pub const fn filtered(mut self) -> Self {
@@ -135,34 +135,34 @@ impl Column {
         self
     }
 
-    /// Tek adı.
+    /// Tek adı.\
     /// Its unique name.
     #[must_use]
     pub const fn id(&self) -> &'static str {
         self.id
     }
 
-    /// Türü.
+    /// Türü.\
     /// Its kind.
     #[must_use]
     pub const fn kind(&self) -> ColumnKind {
         self.kind
     }
 
-    /// Başlangıçta gizli mi?
+    /// Başlangıçta gizli mi?\
     /// Is it hidden at the start?
     pub(crate) const fn starts_hidden(&self) -> bool {
         self.hidden
     }
 
-    /// Sıralanabilir mi?
+    /// Sıralanabilir mi?\
     /// Can it be sorted?
     #[must_use]
     pub const fn is_sortable(&self) -> bool {
         self.sorts
     }
 
-    /// Filtre çubuğunda mı?
+    /// Filtre çubuğunda mı?\
     /// Is it in the filter bar?
     #[must_use]
     pub const fn is_filtered(&self) -> bool {

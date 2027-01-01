@@ -2,47 +2,47 @@ use turevia_locale::Locale;
 
 use crate::ColumnKind;
 
-/// Grafikte ayırt edilebilen en çok seri sayısı.
+/// Grafikte ayırt edilebilen en çok seri sayısı.\
 /// The most series that can be told apart in a chart.
 pub const MOST_SERIES: usize = 8;
 
 const UNKNOWN: &str = "-";
 
-/// Grafiğin türü.
+/// Grafiğin türü.\
 /// The kind of the chart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChartKind {
-    /// Yan yana sütunlar.
+    /// Yan yana sütunlar.\
     /// Columns side by side.
     Columns,
-    /// Üst üste sütunlar; bütünü ve bölümlerini gösterir.
+    /// Üst üste sütunlar; bütünü ve bölümlerini gösterir.\
     /// Columns on top of each other; shows the whole and its parts.
     Stacked,
-    /// Yatay çubuklar; adları uzun olan şeyleri karşılaştırır.
+    /// Yatay çubuklar; adları uzun olan şeyleri karşılaştırır.\
     /// Horizontal bars; compares things with long names.
     Bars,
-    /// Zamanla değişen değerler.
+    /// Zamanla değişen değerler.\
     /// Values that change over time.
     Lines,
-    /// Altı boyanan çizgi.
+    /// Altı boyanan çizgi.\
     /// A line whose lower side is filled.
     Areas,
-    /// Bir bütünün bölümleri. Her serinin değerlerinin toplamı bir dilimdir.
+    /// Bir bütünün bölümleri. Her serinin değerlerinin toplamı bir dilimdir.\
     /// The parts of a whole. The total of the values of each series is one slice.
     Ring,
 }
 
-/// Grafikte aynı renkle çizilen değerler.
+/// Grafikte aynı renkle çizilen değerler.\
 /// The values drawn with the same color in a chart.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Series {
-    /// Görünen adı.
+    /// Görünen adı.\
     /// Its name on the screen.
     pub name: String,
-    /// Başlıkların sırasıyla değerleri; bilinmeyen değer `None` olur.
+    /// Başlıkların sırasıyla değerleri; bilinmeyen değer `None` olur.\
     /// Its values in the order of the labels; an unknown value is `None`.
     pub values: Vec<Option<i64>>,
-    /// Renginin sırası, 0 ile 7 arasında.
+    /// Renginin sırası, 0 ile 7 arasında.\
     /// The place of its color, between 0 and 7.
     pub color: usize,
 }
@@ -54,7 +54,7 @@ impl Series {
     }
 }
 
-/// Grafiğin değerleri. Çizilecek yerleri 0 ile 1 arasında verir; ekran kendi ölçüsüne çevirir.
+/// Grafiğin değerleri. Çizilecek yerleri 0 ile 1 arasında verir; ekran kendi ölçüsüne çevirir.\
 /// The values of a chart. It gives the places to draw between 0 and 1; the screen turns them into
 /// its own sizes.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,92 +66,92 @@ pub struct Chart {
     series: Vec<Series>,
 }
 
-/// Değer çizgisi.
+/// Değer çizgisi.\
 /// A line of the value axis.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Tick {
-    /// Yeri, 0 ile 1 arasında.
+    /// Yeri, 0 ile 1 arasında.\
     /// Its place, between 0 and 1.
     pub place: f64,
-    /// Yazısı.
+    /// Yazısı.\
     /// Its text.
     pub text: String,
-    /// Sıfır çizgisi mi?
+    /// Sıfır çizgisi mi?\
     /// Is it the line of zero?
     pub zero: bool,
 }
 
-/// Bir sütun veya çubuk.
+/// Bir sütun veya çubuk.\
 /// A column or a bar.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Bar {
-    /// Başlığın sırası.
+    /// Başlığın sırası.\
     /// The place of the label.
     pub label: usize,
-    /// Serinin sırası.
+    /// Serinin sırası.\
     /// The place of the series.
     pub series: usize,
-    /// Değer ekseninde başladığı yer.
+    /// Değer ekseninde başladığı yer.\
     /// Where it starts on the value axis.
     pub start: f64,
-    /// Değer ekseninde bittiği yer; eksi değerde başladığı yerden küçüktür.
+    /// Değer ekseninde bittiği yer; eksi değerde başladığı yerden küçüktür.\
     /// Where it ends on the value axis; smaller than its start for a negative value.
     pub end: f64,
-    /// Ucu yuvarlak mı? Üst üste sütunlarda yalnız en dıştaki parçanın ucu yuvarlaktır.
+    /// Ucu yuvarlak mı? Üst üste sütunlarda yalnız en dıştaki parçanın ucu yuvarlaktır.\
     /// Is its end round? In stacked columns only the outermost part has a round end.
     pub outer: bool,
 }
 
-/// Aralıksız bir çizgi parçası.
+/// Aralıksız bir çizgi parçası.\
 /// A part of a line without a gap.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Run {
-    /// Serinin sırası.
+    /// Serinin sırası.\
     /// The place of the series.
     pub series: usize,
-    /// Noktaları: başından uzaklığı ve değer eksenindeki yeri.
+    /// Noktaları: başından uzaklığı ve değer eksenindeki yeri.\
     /// Its points: the distance from the start and the place on the value axis.
     pub points: Vec<(f64, f64)>,
 }
 
-/// Halkanın bir dilimi; uçları tam turun 0 ile 1 arasındaki yerleridir.
+/// Halkanın bir dilimi; uçları tam turun 0 ile 1 arasındaki yerleridir.\
 /// A slice of the ring; its ends are places between 0 and 1 of a full turn.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Slice {
-    /// Serinin sırası.
+    /// Serinin sırası.\
     /// The place of the series.
     pub series: usize,
-    /// Başladığı yer.
+    /// Başladığı yer.\
     /// Where it starts.
     pub start: f64,
-    /// Bittiği yer.
+    /// Bittiği yer.\
     /// Where it ends.
     pub end: f64,
 }
 
-/// Bir serinin adı, rengi ve yazılmış değeri.
+/// Bir serinin adı, rengi ve yazılmış değeri.\
 /// The name, the color and the written value of a series.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
-    /// Renginin sırası.
+    /// Renginin sırası.\
     /// The place of its color.
     pub color: usize,
-    /// Adı.
+    /// Adı.\
     /// Its name.
     pub name: String,
-    /// Değeri; bilinmiyorsa “-”.
+    /// Değeri; bilinmiyorsa “-”.\
     /// Its value; “-” if it is not known.
     pub value: String,
 }
 
 impl Chart {
-    /// Değerlerinin türü verilen, serisi olmayan grafik. Halkada `labels` boş bırakılır.
+    /// Değerlerinin türü verilen, serisi olmayan grafik. Halkada `labels` boş bırakılır.\
     /// A chart without series whose values are of the given kind. For a ring `labels` is left
     /// empty.
     ///
     /// # Panics
     ///
-    /// `values` sayı veya para değilse durur.
+    /// `values` sayı veya para değilse durur.\
     /// Stops if `values` is not a number or money.
     #[must_use]
     pub fn new<Label: Into<String>>(
@@ -169,7 +169,7 @@ impl Chart {
         }
     }
 
-    /// Değerin arkasına yazılan birim: `kg`.
+    /// Değerin arkasına yazılan birim: `kg`.\
     /// The unit written after the value: `kg`.
     #[must_use]
     pub fn unit(mut self, unit: impl Into<String>) -> Self {
@@ -177,7 +177,7 @@ impl Chart {
         self
     }
 
-    /// Bir seri ekler; rengi, eklenme sırasına göredir.
+    /// Bir seri ekler; rengi, eklenme sırasına göredir.\
     /// Adds a series; its color follows the order of adding.
     #[must_use]
     pub fn with<Value: Into<Option<i64>>>(
@@ -189,12 +189,12 @@ impl Chart {
         self.with_color(color, name, values)
     }
 
-    /// Rengi verilen bir seri ekler. Serileri değişen grafikte her seri kendi rengini korur.
+    /// Rengi verilen bir seri ekler. Serileri değişen grafikte her seri kendi rengini korur.\
     /// Adds a series with the given color. In a chart whose series change, each keeps its color.
     ///
     /// # Panics
     ///
-    /// Sekizden çok seride veya 7'den büyük renkte durur; kalanlar “Diğer” adıyla toplanmalıdır.
+    /// Sekizden çok seride veya 7'den büyük renkte durur; kalanlar “Diğer” adıyla toplanmalıdır.\
     /// Stops with more than eight series or a color above 7; the rest must be added up as “Other”.
     #[must_use]
     pub fn with_color<Value: Into<Option<i64>>>(
@@ -215,28 +215,28 @@ impl Chart {
         self
     }
 
-    /// Türü.
+    /// Türü.\
     /// Its kind.
     #[must_use]
     pub const fn kind(&self) -> ChartKind {
         self.kind
     }
 
-    /// Başlıkları.
+    /// Başlıkları.\
     /// Its labels.
     #[must_use]
     pub fn labels(&self) -> &[String] {
         &self.labels
     }
 
-    /// Serileri.
+    /// Serileri.\
     /// Its series.
     #[must_use]
     pub fn series(&self) -> &[Series] {
         &self.series
     }
 
-    /// Gezilen yerlerin sayısı: halkada dilimler, ötekilerde başlıklar.
+    /// Gezilen yerlerin sayısı: halkada dilimler, ötekilerde başlıklar.\
     /// The number of places to walk through: slices in a ring, labels in the others.
     #[must_use]
     pub fn count(&self) -> usize {
@@ -247,7 +247,7 @@ impl Chart {
         }
     }
 
-    /// Çizilecek değer yok mu?
+    /// Çizilecek değer yok mu?\
     /// Is there no value to draw?
     #[must_use]
     pub fn is_empty(&self) -> bool {
@@ -257,7 +257,7 @@ impl Chart {
         }
     }
 
-    /// Değerin yazımı.
+    /// Değerin yazımı.\
     /// The value as written.
     #[must_use]
     pub fn write(&self, value: i64, locale: &Locale) -> String {
@@ -310,7 +310,7 @@ impl Chart {
         }
     }
 
-    /// Değer çizgileri. Yuvarlak sayılarda durur; hepsi tam sayıysa kesir yazılmaz.
+    /// Değer çizgileri. Yuvarlak sayılarda durur; hepsi tam sayıysa kesir yazılmaz.\
     /// The lines of the value axis. They stand at round numbers; if all of them are whole numbers,
     /// decimals are not written.
     #[must_use]
@@ -341,7 +341,7 @@ impl Chart {
         scale.steps().map(tick).collect()
     }
 
-    /// Sütunlar ve çubuklar.
+    /// Sütunlar ve çubuklar.\
     /// The columns and bars.
     #[must_use]
     pub fn bars(&self) -> Vec<Bar> {
@@ -375,7 +375,7 @@ impl Chart {
         bars
     }
 
-    /// Bilinmeyen değerlerde kesilen çizgiler. Tek noktalı parça yalnız nokta olarak çizilir.
+    /// Bilinmeyen değerlerde kesilen çizgiler. Tek noktalı parça yalnız nokta olarak çizilir.\
     /// The lines, cut at unknown values. A part with one point is drawn only as a dot.
     #[must_use]
     pub fn runs(&self) -> Vec<Run> {
@@ -397,14 +397,14 @@ impl Chart {
         runs
     }
 
-    /// Başlığın ortasının baştan uzaklığı.
+    /// Başlığın ortasının baştan uzaklığı.\
     /// The distance of the middle of a label from the start.
     #[must_use]
     pub fn middle(&self, label: usize) -> f64 {
         (label as f64 + 0.5) / self.labels.len().max(1) as f64
     }
 
-    /// Bu başlıkta noktası olan seriler ve noktanın değer eksenindeki yeri.
+    /// Bu başlıkta noktası olan seriler ve noktanın değer eksenindeki yeri.\
     /// The series that have a point at this label and the place of the point on the value axis.
     #[must_use]
     pub fn points(&self, label: usize) -> Vec<(usize, f64)> {
@@ -416,7 +416,7 @@ impl Chart {
         (0..self.series.len()).filter_map(point).collect()
     }
 
-    /// Halkanın dilimleri. Sıfır ve eksi değerin dilimi olmaz.
+    /// Halkanın dilimleri. Sıfır ve eksi değerin dilimi olmaz.\
     /// The slices of the ring. A zero or negative value has no slice.
     #[must_use]
     pub fn slices(&self) -> Vec<Slice> {
@@ -433,7 +433,7 @@ impl Chart {
         shown.map(slice).collect()
     }
 
-    /// Halkanın ortasında yazan toplam.
+    /// Halkanın ortasında yazan toplam.\
     /// The total written in the middle of the ring.
     #[must_use]
     pub fn total(&self, locale: &Locale) -> String {
@@ -442,7 +442,7 @@ impl Chart {
     }
 
     /// Serilerin adları ve renkleri; halkada değerleri de yazar. Tek serili grafikte boştur, onu
-    /// grafiğin başlığı anlatır.
+    /// grafiğin başlığı anlatır.\
     /// The names and colors of the series; in a ring also their values. It is empty in a chart
     /// with one series, which the title of the chart explains.
     #[must_use]
@@ -463,7 +463,7 @@ impl Chart {
         self.series.iter().map(entry).collect()
     }
 
-    /// Bir yerde okunan başlık ve değerler. Halkada başlık boştur.
+    /// Bir yerde okunan başlık ve değerler. Halkada başlık boştur.\
     /// The label and the values read at a place. In a ring the label is empty.
     #[must_use]
     pub fn read(&self, at: usize, locale: &Locale) -> (String, Vec<Entry>) {
@@ -483,7 +483,7 @@ impl Chart {
         (label, self.series.iter().map(entry).collect())
     }
 
-    /// Bir yerin ekran okuyucuda okunan yazısı: “Mart, Satış: 40, İade: 2”.
+    /// Bir yerin ekran okuyucuda okunan yazısı: “Mart, Satış: 40, İade: 2”.\
     /// The text of a place read by the screen reader: “March, Sales: 40, Returns: 2”.
     #[must_use]
     pub fn say(&self, at: usize, locale: &Locale) -> String {
@@ -498,7 +498,7 @@ impl Chart {
     }
 
     /// Yan yana sığması için kaç başlıktan birinin yazılacağı. `room`, eksenin harf sayısıyla
-    /// genişliğidir.
+    /// genişliğidir.\
     /// One of how many labels is written so that they fit side by side. `room` is the width of the
     /// axis in letters.
     #[must_use]
@@ -510,7 +510,7 @@ impl Chart {
     }
 }
 
-/// Uçları ve araları yuvarlak sayılar olan değer ekseni.
+/// Uçları ve araları yuvarlak sayılar olan değer ekseni.\
 /// A value axis whose ends and steps are round numbers.
 #[derive(Debug, Clone, Copy)]
 struct Scale {

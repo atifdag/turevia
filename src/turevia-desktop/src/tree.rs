@@ -1,4 +1,4 @@
-//! Ağaç ve konum yolu.
+//! Ağaç ve konum yolu.\
 //! The tree and the path bar.
 
 use std::rc::Rc;
@@ -20,22 +20,22 @@ use crate::short::Short;
 use crate::ui::Ui;
 use crate::{Button, MenuButton, MenuItem};
 
-/// Her düzeyin içeri girme payı.
+/// Her düzeyin içeri girme payı.\
 /// How far each level goes in.
 const STEP: f32 = size::GAP * 2.5;
 
-/// İkinci basış bu süre içinde gelirse çift tıklama sayılır.
+/// İkinci basış bu süre içinde gelirse çift tıklama sayılır.\
 /// A second press within this time counts as a double click.
 const TWICE: Duration = Duration::from_millis(400);
 
-/// Harfin ortalama genişliğinin yazı boyuna oranı.
+/// Harfin ortalama genişliğinin yazı boyuna oranı.\
 /// The average width of a letter compared with the size of the text.
 const LETTER: f32 = 0.55;
 
 type ByName<'a, T> = Box<dyn Fn(&str) -> T + 'a>;
 
 /// Dalları açılıp kapanan ağaç: klasörler ve dosyalar gibi. Tab ağaçta bir kez durur, oklarla
-/// gezilir.
+/// gezilir.\
 /// A tree whose branches open and close, such as folders and files. Tab stops once at the tree and
 /// the arrows walk through it.
 pub struct TreeView<'a, Message> {
@@ -51,7 +51,7 @@ pub struct TreeView<'a, Message> {
 
 impl<'a, Message: Clone + 'a> TreeView<'a, Message> {
     /// `label` ekran okuyucuda okunan addır. `on_change` açık dalların ve seçili satırın yeni
-    /// hâlini alır.
+    /// hâlini alır.\
     /// `label` is the name read by the screen reader. `on_change` takes the new state of the open
     /// branches and the chosen row.
     pub fn new(
@@ -73,7 +73,7 @@ impl<'a, Message: Clone + 'a> TreeView<'a, Message> {
         }
     }
 
-    /// Satırın simgesi; kısa adını alır. Verilmezse dalda klasör, ötekilerde dosya görünür.
+    /// Satırın simgesi; kısa adını alır. Verilmezse dalda klasör, ötekilerde dosya görünür.\
     /// The icon of a row; takes its short name. If it is not given, a branch shows a folder and
     /// the others a file.
     #[must_use]
@@ -82,7 +82,7 @@ impl<'a, Message: Clone + 'a> TreeView<'a, Message> {
         self
     }
 
-    /// İçeriği henüz yüklenmemiş dal açılınca gönderilecek ileti.
+    /// İçeriği henüz yüklenmemiş dal açılınca gönderilecek ileti.\
     /// The message to send when a branch whose content is not loaded yet is opened.
     #[must_use]
     pub fn on_load(mut self, on_load: impl Fn(&str) -> Message + 'a) -> Self {
@@ -90,7 +90,7 @@ impl<'a, Message: Clone + 'a> TreeView<'a, Message> {
         self
     }
 
-    /// En çok bu kadar uzar; sığmayan satırlar ağacın içinde kayar.
+    /// En çok bu kadar uzar; sığmayan satırlar ağacın içinde kayar.\
     /// It grows this high at most; the rows that do not fit scroll inside the tree.
     #[must_use]
     pub fn max_height(mut self, height: f32) -> Self {
@@ -249,7 +249,7 @@ impl<'a, Message: Clone + 'a> TreeView<'a, Message> {
 struct State {
     area: Id,
     ring: bool,
-    /// Son basılan satır ve basıldığı an.
+    /// Son basılan satır ve basıldığı an.\
     /// The row pressed last and the moment it was pressed.
     pressed: Option<(String, Instant)>,
 }
@@ -282,7 +282,7 @@ impl<'a, Message: Clone + 'a> From<TreeView<'a, Message>> for Element<'a, Messag
 impl Ui {
     /// Bulunulan yerin yolu: “Arşiv › 2026 › Aralık”. Sığmayınca ortadaki adımlar menüye girer.
     /// `steps` adımların kısa adları ve yazılarıdır, kökten bulunulan yere; `on_go` basılan adımın
-    /// kısa adını alır.
+    /// kısa adını alır.\
     /// The path of the current place: “Archive › 2026 › December”. When it does not fit, the steps
     /// in the middle go into a menu. `steps` are the short names and the texts of the steps, from
     /// the root to the current place; `on_go` takes the short name of the pressed step.

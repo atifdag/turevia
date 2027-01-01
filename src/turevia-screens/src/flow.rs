@@ -1,34 +1,34 @@
-//! Onay akışı.
+//! Onay akışı.\
 //! The approval flow.
 
 use turevia_messages::Words;
 use turevia_theme::{Icon, Tone};
 
-/// Noktada ne yapıldığı.
+/// Noktada ne yapıldığı.\
 /// What is done at the step.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum StepKind {
-    /// Onay.
+    /// Onay.\
     /// Approval.
     #[default]
     Approve,
-    /// İmza.
+    /// İmza.\
     /// Signature.
     Sign,
-    /// İnceleme.
+    /// İnceleme.\
     /// Review.
     Review,
-    /// Bilgilendirme; yanıt beklenmez.
+    /// Bilgilendirme; yanıt beklenmez.\
     /// Informing; no answer is waited for.
     Inform,
 }
 
 impl StepKind {
-    /// Bütün türler.
+    /// Bütün türler.\
     /// All the kinds.
     pub const ALL: [Self; 4] = [Self::Approve, Self::Sign, Self::Review, Self::Inform];
 
-    /// Değişmeyen kısa adı.
+    /// Değişmeyen kısa adı.\
     /// Its short name, which never changes.
     #[must_use]
     pub const fn id(self) -> &'static str {
@@ -40,7 +40,7 @@ impl StepKind {
         }
     }
 
-    /// Kullanıcının gördüğü adı.
+    /// Kullanıcının gördüğü adı.\
     /// The name the user sees.
     #[must_use]
     pub const fn name(self, words: &Words) -> &'static str {
@@ -52,7 +52,7 @@ impl StepKind {
         }
     }
 
-    /// Simgesi.
+    /// Simgesi.\
     /// Its icon.
     #[must_use]
     pub const fn icon(self) -> Icon {
@@ -65,35 +65,35 @@ impl StepKind {
     }
 }
 
-/// Akışın bir noktası.
+/// Akışın bir noktası.\
 /// One step of the flow.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct FlowStep {
-    /// Değişmeyen kısa adı.
+    /// Değişmeyen kısa adı.\
     /// Its short name, which never changes.
     pub id: String,
-    /// Kullanıcının verdiği ad. Boşsa türünün adı görünür.
+    /// Kullanıcının verdiği ad. Boşsa türünün adı görünür.\
     /// The name given by the user. If it is empty the name of the kind is seen.
     pub title: String,
-    /// Türü.
+    /// Türü.\
     /// Its kind.
     pub kind: StepKind,
-    /// Kişilerin adları.
+    /// Kişilerin adları.\
     /// The names of the people.
     pub people: Vec<String>,
-    /// Herkesin yanıtı gerekli mi? Değilse biri yeter.
+    /// Herkesin yanıtı gerekli mi? Değilse biri yeter.\
     /// Is the answer of everyone needed? If not, one is enough.
     pub everyone: bool,
-    /// Kaç günde yanıtlanması beklendiği; sıfırsa süre yoktur.
+    /// Kaç günde yanıtlanması beklendiği; sıfırsa süre yoktur.\
     /// In how many days an answer is expected; zero means no time limit.
     pub days: u32,
-    /// Reddedilince dönülen önceki nokta. Boşsa belge hazırlayana döner.
+    /// Reddedilince dönülen önceki nokta. Boşsa belge hazırlayana döner.\
     /// The earlier step to go back to when rejected. If empty, the document returns to its author.
     pub back: Option<String>,
 }
 
 impl FlowStep {
-    /// Verilen kişilerin yanıtını bekleyen nokta.
+    /// Verilen kişilerin yanıtını bekleyen nokta.\
     /// A step that waits for the answer of the given people.
     pub fn new<P: Into<String>>(
         id: impl Into<String>,
@@ -108,7 +108,7 @@ impl FlowStep {
         }
     }
 
-    /// Görünen adı: kullanıcının yazdığı, yazmadıysa türünün adı.
+    /// Görünen adı: kullanıcının yazdığı, yazmadıysa türünün adı.\
     /// Its seen name: what the user wrote, or the name of its kind.
     #[must_use]
     pub fn name(&self, words: &Words) -> &str {
@@ -119,23 +119,23 @@ impl FlowStep {
     }
 }
 
-/// Noktanın, belgenin bulunduğu yere göre durumu.
+/// Noktanın, belgenin bulunduğu yere göre durumu.\
 /// The state of a step relative to where the document is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FlowPlace {
-    /// Geçildi.
+    /// Geçildi.\
     /// Passed.
     Done,
-    /// Belge burada bekliyor.
+    /// Belge burada bekliyor.\
     /// The document waits here.
     Current,
-    /// Sırası gelmedi.
+    /// Sırası gelmedi.\
     /// Its turn has not come.
     Waiting,
 }
 
 impl FlowPlace {
-    /// Kullanıcının gördüğü adı.
+    /// Kullanıcının gördüğü adı.\
     /// The name the user sees.
     #[must_use]
     pub const fn name(self, words: &Words) -> &'static str {
@@ -146,7 +146,7 @@ impl FlowPlace {
         }
     }
 
-    /// Rengi.
+    /// Rengi.\
     /// Its color.
     #[must_use]
     pub const fn tone(self) -> Tone {
@@ -158,7 +158,7 @@ impl FlowPlace {
     }
 }
 
-/// Belgenin sırayla geçtiği noktalar ve bulunduğu yer.
+/// Belgenin sırayla geçtiği noktalar ve bulunduğu yer.\
 /// The steps a document goes through in order, and where it is.
 ///
 /// ```
@@ -181,7 +181,7 @@ pub struct Flow {
 }
 
 impl Flow {
-    /// Başlamamış akış. Önceki bir nokta olmayan dönüş yerleri kaldırılır.
+    /// Başlamamış akış. Önceki bir nokta olmayan dönüş yerleri kaldırılır.\
     /// A flow that has not started. Places to go back to that are not an earlier step are cleared.
     #[must_use]
     pub fn new(steps: impl IntoIterator<Item = FlowStep>) -> Self {
@@ -193,49 +193,49 @@ impl Flow {
         flow
     }
 
-    /// Noktalar, sırasıyla.
+    /// Noktalar, sırasıyla.\
     /// The steps in order.
     #[must_use]
     pub fn steps(&self) -> &[FlowStep] {
         &self.steps
     }
 
-    /// Kısa adıyla nokta.
+    /// Kısa adıyla nokta.\
     /// The step with the short name.
     #[must_use]
     pub fn step(&self, id: &str) -> Option<&FlowStep> {
         self.steps.iter().find(|step| step.id == id)
     }
 
-    /// Belgenin beklediği nokta.
+    /// Belgenin beklediği nokta.\
     /// The step where the document waits.
     #[must_use]
     pub fn current(&self) -> Option<&FlowStep> {
         self.steps.get(self.at?)
     }
 
-    /// Belgenin beklediği noktada yanıt vermiş kişiler.
+    /// Belgenin beklediği noktada yanıt vermiş kişiler.\
     /// The people who have answered at the step where the document waits.
     #[must_use]
     pub fn answered(&self) -> &[String] {
         &self.answered
     }
 
-    /// Başlamış mı?
+    /// Başlamış mı?\
     /// Has it started?
     #[must_use]
     pub const fn is_started(&self) -> bool {
         self.at.is_some()
     }
 
-    /// Bütün noktalar geçildi mi?
+    /// Bütün noktalar geçildi mi?\
     /// Are all the steps passed?
     #[must_use]
     pub fn is_finished(&self) -> bool {
         self.at == Some(self.steps.len())
     }
 
-    /// Noktanın durumu.
+    /// Noktanın durumu.\
     /// The state of the step.
     #[must_use]
     pub fn place(&self, id: &str) -> FlowPlace {
@@ -246,28 +246,28 @@ impl Flow {
         }
     }
 
-    /// Nokta düzenlenebilir mi?
+    /// Nokta düzenlenebilir mi?\
     /// Can the step be edited?
     #[must_use]
     pub fn is_open(&self, id: &str) -> bool {
         self.position(id).is_some() && self.place(id) != FlowPlace::Done
     }
 
-    /// Nokta taşınabilir ve silinebilir mi?
+    /// Nokta taşınabilir ve silinebilir mi?\
     /// Can the step be moved and removed?
     #[must_use]
     pub fn is_free(&self, id: &str) -> bool {
         self.position(id).is_some() && self.place(id) == FlowPlace::Waiting
     }
 
-    /// Verilen sıraya nokta eklenebilir mi?
+    /// Verilen sıraya nokta eklenebilir mi?\
     /// Can a step be added at the given place?
     #[must_use]
     pub fn can_add(&self, place: usize) -> bool {
         !self.is_finished() && place >= self.first_free() && place <= self.steps.len()
     }
 
-    /// Kişisi olmayan noktalar; varken akış başlamaz.
+    /// Kişisi olmayan noktalar; varken akış başlamaz.\
     /// The steps without people; the flow does not start while there are any.
     #[must_use]
     pub fn without_people(&self) -> Vec<&FlowStep> {
@@ -275,14 +275,14 @@ impl Flow {
         self.steps.iter().filter(empty).collect()
     }
 
-    /// Verilen noktadan önce gelen, reddedilince dönülebilecek noktalar.
+    /// Verilen noktadan önce gelen, reddedilince dönülebilecek noktalar.\
     /// The steps before the given one, to which a rejected document can go back.
     #[must_use]
     pub fn before(&self, id: &str) -> &[FlowStep] {
         &self.steps[..self.position(id).unwrap_or(0)]
     }
 
-    /// Verilen sıraya boş bir onay noktası ekler ve kısa adını verir.
+    /// Verilen sıraya boş bir onay noktası ekler ve kısa adını verir.\
     /// Adds an empty approval step at the given place and returns its short name.
     pub fn add(&mut self, place: usize) -> Option<String> {
         if !self.can_add(place) {
@@ -297,7 +297,7 @@ impl Flow {
     }
 
     /// Aynı kısa adlı noktanın yerine verileni koyar; değiştiyse `true`. Belgenin bulunduğu
-    /// noktada beklenen kimse kalmadıysa belge ilerler.
+    /// noktada beklenen kimse kalmadıysa belge ilerler.\
     /// Puts the given step in place of the one with the same short name; `true` if it changed. If
     /// nobody is waited for any more at the step where the document is, the document moves on.
     pub fn change(&mut self, step: FlowStep) -> bool {
@@ -311,7 +311,7 @@ impl Flow {
         changed
     }
 
-    /// Noktayı siler; silindiyse `true`. Son nokta silinmez.
+    /// Noktayı siler; silindiyse `true`. Son nokta silinmez.\
     /// Removes the step; `true` if it was removed. The last step is not removed.
     pub fn remove(&mut self, id: &str) -> bool {
         let removes = self.is_free(id) && self.steps.len() > 1;
@@ -322,7 +322,7 @@ impl Flow {
         removes
     }
 
-    /// Noktayı verilen sıraya taşır; yer değiştiyse `true`.
+    /// Noktayı verilen sıraya taşır; yer değiştiyse `true`.\
     /// Moves the step to the given place; `true` if it moved.
     pub fn move_to(&mut self, id: &str, place: usize) -> bool {
         let Some(from) = self.position(id).filter(|_| self.is_free(id)) else {
@@ -338,7 +338,7 @@ impl Flow {
         true
     }
 
-    /// Akışı başlatır; başlamışsa, noktası yoksa veya kişisi olmayan nokta varsa `false`.
+    /// Akışı başlatır; başlamışsa, noktası yoksa veya kişisi olmayan nokta varsa `false`.\
     /// Starts the flow; `false` if it has started, has no steps or has a step without people.
     pub fn start(&mut self) -> bool {
         if self.is_started() || self.steps.is_empty() || !self.without_people().is_empty() {
@@ -349,7 +349,7 @@ impl Flow {
         true
     }
 
-    /// Kişi, belgenin beklediği noktada onay verebilir veya reddedebilir mi?
+    /// Kişi, belgenin beklediği noktada onay verebilir veya reddedebilir mi?\
     /// Can the person approve or reject at the step where the document waits?
     #[must_use]
     pub fn waits_for(&self, person: &str) -> bool {
@@ -357,7 +357,7 @@ impl Flow {
         self.current().is_some_and(waits) && !self.answered.iter().any(|one| one == person)
     }
 
-    /// Kişinin onayını işler; ondan yanıt beklenmiyorsa `false`.
+    /// Kişinin onayını işler; ondan yanıt beklenmiyorsa `false`.\
     /// Takes the approval of the person; `false` if no answer is expected from them.
     pub fn approve(&mut self, person: &str) -> bool {
         let waits = self.waits_for(person);
@@ -369,7 +369,7 @@ impl Flow {
     }
 
     /// Belgeyi geri çevirir; kişiden yanıt beklenmiyorsa `false`. Dönülecek nokta yoksa akış
-    /// başlamamış hâline gelir.
+    /// başlamamış hâline gelir.\
     /// Sends the document back; `false` if no answer is expected from the person. If there is no
     /// step to go back to, the flow becomes one that has not started.
     pub fn reject(&mut self, person: &str) -> bool {
@@ -390,7 +390,7 @@ impl Flow {
         self.at.map_or(0, |at| at + 1)
     }
 
-    /// Yanıtı tamam olan noktaları geçer.
+    /// Yanıtı tamam olan noktaları geçer.\
     /// Passes the steps whose answers are complete.
     fn settle(&mut self) {
         while let Some(step) = self.current() {
@@ -408,7 +408,7 @@ impl Flow {
         }
     }
 
-    /// Önde olmayan veya yanıt beklemeyen dönüş yerlerini kaldırır.
+    /// Önde olmayan veya yanıt beklemeyen dönüş yerlerini kaldırır.\
     /// Clears the steps to go back to that are not earlier or do not wait for an answer.
     fn mend(&mut self) {
         for own in 0..self.steps.len() {

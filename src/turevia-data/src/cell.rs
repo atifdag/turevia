@@ -4,40 +4,40 @@ use turevia_locale::{Date, DateTime, Locale, SortKey, Time};
 
 use crate::ColumnKind;
 
-/// Bir hücrenin değeri. Yazımını sütunun türü belirler.
+/// Bir hücrenin değeri. Yazımını sütunun türü belirler.\
 /// The value of a cell. The kind of the column decides how it is written.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 #[non_exhaustive]
 pub enum Cell {
-    /// Değer yok.
+    /// Değer yok.\
     /// No value.
     #[default]
     Empty,
-    /// Metin.
+    /// Metin.\
     /// Text.
     Text(String),
-    /// Seçenek: değişmeyen kısa adı ve ekranda görünen yazısı.
+    /// Seçenek: değişmeyen kısa adı ve ekranda görünen yazısı.\
     /// An option: its short name, which never changes, and its text on the screen.
     Choice(String, String),
-    /// Kesir basamakları dahil tam sayı; parada en küçük birim.
+    /// Kesir basamakları dahil tam sayı; parada en küçük birim.\
     /// A whole number including the decimals; the smallest unit for money.
     Number(i64),
-    /// Gün.
+    /// Gün.\
     /// Day.
     Date(Date),
-    /// Saat.
+    /// Saat.\
     /// Time.
     Time(Time),
-    /// Gün ve saat.
+    /// Gün ve saat.\
     /// Day and time.
     DateTime(DateTime),
-    /// Açık. Kapalı olan hücre boştur.
+    /// Açık. Kapalı olan hücre boştur.\
     /// On. A cell that is off is empty.
     On,
 }
 
 impl Cell {
-    /// Değer yok mu, yazısı boş mu?
+    /// Değer yok mu, yazısı boş mu?\
     /// Is there no value, or is its text empty?
     #[must_use]
     pub const fn is_blank(&self) -> bool {
@@ -48,14 +48,14 @@ impl Cell {
         }
     }
 
-    /// Seçenek hücresi.
+    /// Seçenek hücresi.\
     /// An option cell.
     #[must_use]
     pub fn choice(id: impl Into<String>, label: impl Into<String>) -> Self {
         Self::Choice(id.into(), label.into())
     }
 
-    /// Değeri verilen dilin yazımıyla. Boş hücre boş yazı verir.
+    /// Değeri verilen dilin yazımıyla. Boş hücre boş yazı verir.\
     /// The value as the given language writes it. An empty cell gives an empty text.
     #[must_use]
     pub fn format(&self, kind: ColumnKind, locale: &Locale) -> String {
@@ -74,7 +74,7 @@ impl Cell {
         }
     }
 
-    /// Sıralamadaki yeri; boş hücrenin yeri yoktur.
+    /// Sıralamadaki yeri; boş hücrenin yeri yoktur.\
     /// Its place in the order; an empty cell has none.
     pub(crate) fn place(&self, locale: &Locale) -> Option<Place> {
         Some(match self {
@@ -90,7 +90,7 @@ impl Cell {
     }
 }
 
-/// Hücrenin sıralamadaki yeri.
+/// Hücrenin sıralamadaki yeri.\
 /// The place of a cell in the order.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Place {
@@ -101,7 +101,7 @@ pub(crate) enum Place {
     Text(SortKey),
 }
 
-/// Boş hücre iki yönde de sondadır.
+/// Boş hücre iki yönde de sondadır.\
 /// An empty cell is last in both directions.
 pub(crate) fn compare(one: Option<&Place>, other: Option<&Place>, descending: bool) -> Ordering {
     match (one, other) {
@@ -136,20 +136,20 @@ impl<T: Into<Self>> From<Option<T>> for Cell {
     }
 }
 
-/// Tablonun bir satırı. Hücreler sütunların tanımlandığı sıradadır.
+/// Tablonun bir satırı. Hücreler sütunların tanımlandığı sıradadır.\
 /// A row of the table. The cells are in the order in which the columns were defined.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Row {
-    /// Kaydın değişmeyen kısa adı.
+    /// Kaydın değişmeyen kısa adı.\
     /// The short name of the record, which never changes.
     pub id: String,
-    /// Hücreler.
+    /// Hücreler.\
     /// The cells.
     pub cells: Vec<Cell>,
 }
 
 impl Row {
-    /// Yeni satır.
+    /// Yeni satır.\
     /// A new row.
     #[must_use]
     pub fn new(id: impl Into<String>, cells: impl IntoIterator<Item = Cell>) -> Self {

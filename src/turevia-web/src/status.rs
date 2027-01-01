@@ -6,33 +6,33 @@ use turevia_theme::{Icon, Tone};
 use crate::notice::ToneMark;
 use crate::{IconView, text, use_locale};
 
-/// Yazının içine konacak sayı.
+/// Yazının içine konacak sayı.\
 /// The number to put into a text.
 pub(crate) fn number(count: usize) -> Value {
     i64::try_from(count).unwrap_or(i64::MAX).into()
 }
 
-/// Yüzdenin dildeki yazılışı.
+/// Yüzdenin dildeki yazılışı.\
 /// How the percentage is written in the language.
 pub(crate) fn percent(value: impl Into<i64>, locale: &Locale) -> String {
     let words = Words::of(locale);
     fill(words.percent, locale, &[("value", value.into().into())])
 }
 
-/// Sorun bitene kadar kalan uyarı şeridi. Çözüm düğmesi çocuk olarak verilir.
+/// Sorun bitene kadar kalan uyarı şeridi. Çözüm düğmesi çocuk olarak verilir.\
 /// An alert strip that stays until the problem is over. The button that solves it is given as a
 /// child.
 #[component]
 pub fn Alert(
-    /// Türü.
+    /// Türü.\
     /// Its kind.
     #[prop(default = Tone::Warning)]
     tone: Tone,
-    /// Yazısı.
+    /// Yazısı.\
     /// Its text.
     #[prop(into)]
     text: Signal<String>,
-    /// Sonundaki düğme.
+    /// Sonundaki düğme.\
     /// The button at its end.
     #[prop(optional)]
     children: Option<Children>,
@@ -49,15 +49,15 @@ pub fn Alert(
     }
 }
 
-/// İlerleme çizgisi: işin adı ve yüzdesi.
+/// İlerleme çizgisi: işin adı ve yüzdesi.\
 /// Progress line: the name of the work and its percentage.
 #[component]
 pub fn Progress(
-    /// İşin adı.
+    /// İşin adı.\
     /// The name of the work.
     #[prop(into)]
     label: Signal<String>,
-    /// 0 ile 100 arasında yüzde; süresi bilinmeyen işte `None`.
+    /// 0 ile 100 arasında yüzde; süresi bilinmeyen işte `None`.\
     /// The percentage from 0 to 100; `None` for work whose length is not known.
     #[prop(optional, into)]
     value: Signal<Option<u8>>,
@@ -79,7 +79,7 @@ pub fn Progress(
     }
 }
 
-/// İlerlemenin çizgisi. Yüzde bilinmiyorsa hareket eder.
+/// İlerlemenin çizgisi. Yüzde bilinmiyorsa hareket eder.\
 /// The line of the progress. It moves if the percentage is not known.
 #[component]
 pub(crate) fn Line(
@@ -104,11 +104,11 @@ pub(crate) fn Line(
     }
 }
 
-/// Dönen simge ve yapılan işin adı. Çok kısa süren işte görünmez.
+/// Dönen simge ve yapılan işin adı. Çok kısa süren işte görünmez.\
 /// A turning icon and the name of the work being done. It is not seen for very short work.
 #[component]
 pub fn Loading(
-    /// İşin adı; verilmezse “Yükleniyor”.
+    /// İşin adı; verilmezse “Yükleniyor”.\
     /// The name of the work; “Loading” if it is not given.
     #[prop(optional, into)]
     label: MaybeProp<String>,
@@ -122,11 +122,11 @@ pub fn Loading(
     }
 }
 
-/// Liste ilk kez yüklenirken satırların yerini tutan taslak.
+/// Liste ilk kez yüklenirken satırların yerini tutan taslak.\
 /// A placeholder that keeps the place of the rows while a list loads for the first time.
 #[component]
 pub fn Skeleton(
-    /// Satır sayısı.
+    /// Satır sayısı.\
     /// The number of rows.
     #[prop(default = 3)]
     rows: usize,
@@ -139,19 +139,19 @@ pub fn Skeleton(
     }
 }
 
-/// Durumu bir iki sözcükle yazan rozet.
+/// Durumu bir iki sözcükle yazan rozet.\
 /// A badge that tells a state in a word or two.
 #[component]
 pub fn Badge(
-    /// Yazısı.
+    /// Yazısı.\
     /// Its text.
     #[prop(into)]
     label: Signal<String>,
-    /// Türü.
+    /// Türü.\
     /// Its kind.
     #[prop(optional, into)]
     tone: Signal<Tone>,
-    /// Etkin durumu mu gösteriyor? Öyleyse temanın ana rengiyle doludur.
+    /// Etkin durumu mu gösteriyor? Öyleyse temanın ana rengiyle doludur.\
     /// Does it show an active state? If so, it is filled with the accent color of the theme.
     #[prop(optional, into)]
     active: Signal<bool>,
@@ -171,23 +171,23 @@ pub fn Badge(
     }
 }
 
-/// Öğenin köşesindeki sayı veya nokta. Sayı sıfırken görünmez.
+/// Öğenin köşesindeki sayı veya nokta. Sayı sıfırken görünmez.\
 /// The number or dot at the corner of an item. It is not seen while the number is zero.
 #[component]
 pub fn CountBadge(
-    /// Sayı.
+    /// Sayı.\
     /// The number.
     #[prop(into)]
     count: Signal<u32>,
-    /// Ekran okuyucuda okunan tam adı: “3 okunmamış ileti”.
+    /// Ekran okuyucuda okunan tam adı: “3 okunmamış ileti”.\
     /// Its full name read by the screen reader: “3 unread messages”.
     #[prop(into)]
     label: Signal<String>,
-    /// Sayı yerine nokta mı görünsün?
+    /// Sayı yerine nokta mı görünsün?\
     /// Should a dot be seen instead of the number?
     #[prop(optional)]
     dot: bool,
-    /// Köşesinde durduğu öğe.
+    /// Köşesinde durduğu öğe.\
     /// The item whose corner it is at.
     children: Children,
 ) -> impl IntoView {
@@ -214,23 +214,23 @@ pub fn CountBadge(
     }
 }
 
-/// Gösterilecek kayıt olmayınca görünen açıklama ve yapılabilecek iş.
+/// Gösterilecek kayıt olmayınca görünen açıklama ve yapılabilecek iş.\
 /// The explanation shown when there is nothing to show, and what can be done.
 #[component]
 pub fn EmptyState(
-    /// Ne olmadığı.
+    /// Ne olmadığı.\
     /// What is missing.
     #[prop(into)]
     title: Signal<String>,
-    /// Ne yapılabileceği.
+    /// Ne yapılabileceği.\
     /// What can be done.
     #[prop(optional, into)]
     text: MaybeProp<String>,
-    /// Üstündeki simge.
+    /// Üstündeki simge.\
     /// The icon above it.
     #[prop(optional, into)]
     icon: Option<Icon>,
-    /// Yapılabilecek işin düğmesi.
+    /// Yapılabilecek işin düğmesi.\
     /// The button of what can be done.
     #[prop(optional)]
     children: Option<Children>,

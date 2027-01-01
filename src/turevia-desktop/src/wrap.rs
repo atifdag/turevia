@@ -1,8 +1,8 @@
-//! Tek içeriği saran parçaların ortak yanı.
+//! Tek içeriği saran parçaların ortak yanı.\
 //! What the parts that wrap a single content share.
 
 /// Adı verilen işleri içeriğe bırakır. İçerik `self`'in verilen alanında, durumu ağacın ilk
-/// çocuğundadır.
+/// çocuğundadır.\
 /// Leaves the named tasks to the content. The content is in the given field of `self` and its state
 /// is the first child of the tree.
 macro_rules! passes {

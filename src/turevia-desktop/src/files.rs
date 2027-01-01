@@ -1,4 +1,4 @@
-//! Dosya seçme alanı ve seçilen dosyaların listesi.
+//! Dosya seçme alanı ve seçilen dosyaların listesi.\
 //! The area for choosing files and the list of the chosen ones.
 
 use std::path::PathBuf;
@@ -20,29 +20,29 @@ use crate::short::Short;
 use crate::status::{line, percent};
 use crate::ui::{Ui, paint};
 
-/// Dosya seçme alanında olan.
+/// Dosya seçme alanında olan.\
 /// What happened in the area for choosing files.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FileEvent {
-    /// Kullanıcı dosya seçmek istiyor; pencereyi uygulama açar.
+    /// Kullanıcı dosya seçmek istiyor; pencereyi uygulama açar.\
     /// The user wants to choose files; the app opens the window.
     Choose,
-    /// Pencereye dosya bırakıldı.
+    /// Pencereye dosya bırakıldı.\
     /// Files were dropped on the window.
     Dropped(Vec<PathBuf>),
-    /// Dosya listeden kaldırıldı.
+    /// Dosya listeden kaldırıldı.\
     /// A file was removed from the list.
     Remove(u64),
-    /// Gönderilemeyen dosya yeniden denensin.
+    /// Gönderilemeyen dosya yeniden denensin.\
     /// A file that could not be sent is to be tried again.
     Retry(u64),
 }
 
-/// Dosya seçme düğmesi, bırakma alanı ve seçilenlerin listesi. Dosyaları uygulama gönderir.
+/// Dosya seçme düğmesi, bırakma alanı ve seçilenlerin listesi. Dosyaları uygulama gönderir.\
 /// The button for choosing files, the drop area and the list of the chosen ones. The app sends the
 /// files.
 ///
-/// İşletim sistemi bırakılan dosyanın yerini söylemez; dosya, penceredeki ilk açık alana girer.
+/// İşletim sistemi bırakılan dosyanın yerini söylemez; dosya, penceredeki ilk açık alana girer.\
 /// The operating system does not tell where a file is dropped; it goes to the first open area in
 /// the window.
 pub struct FilePicker<'a, Message> {
@@ -53,7 +53,7 @@ pub struct FilePicker<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> FilePicker<'a, Message> {
-    /// Seçilen dosyalarla bir alan.
+    /// Seçilen dosyalarla bir alan.\
     /// An area with the chosen files.
     pub fn new(
         ui: &Ui,
@@ -192,7 +192,7 @@ impl<'a, Message: Clone + 'a> From<FilePicker<'a, Message>> for Element<'a, Mess
     }
 }
 
-/// Dosya bırakılan alan.
+/// Dosya bırakılan alan.\
 /// The area files are dropped on.
 struct Drop<'a, Message> {
     content: Element<'a, Message>,
@@ -203,7 +203,7 @@ struct Drop<'a, Message> {
 #[derive(Default)]
 struct State {
     over: bool,
-    /// Dosyalar tek tek gelir; hepsi bir arada bildirilir.
+    /// Dosyalar tek tek gelir; hepsi bir arada bildirilir.\
     /// The files come one by one; they are told all together.
     dropped: Vec<PathBuf>,
 }

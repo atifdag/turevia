@@ -4,7 +4,7 @@ use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::prelude::Closure;
 use web_sys::{Element, ResizeObserver};
 
-/// Öğelerden birinin boyu değiştikçe, sayfadan çıkana kadar ölçer.
+/// Öğelerden birinin boyu değiştikçe, sayfadan çıkana kadar ölçer.\
 /// Measures whenever the size of one of the items changes, until it leaves the page.
 fn observe(items: impl Iterator<Item = Element>, measure: impl FnMut() + 'static) {
     let measure = Closure::<dyn FnMut()>::new(measure);
@@ -19,7 +19,7 @@ fn observe(items: impl Iterator<Item = Element>, measure: impl FnMut() + 'static
     }
 }
 
-/// Alanın genişliğini, piksel olarak izler.
+/// Alanın genişliğini, piksel olarak izler.\
 /// Follows the width of the area, in pixels.
 pub(crate) fn watch_width(node: NodeRef<Div>, room: RwSignal<f64>) {
     Effect::new(move |_| {
@@ -42,7 +42,7 @@ pub(crate) fn watch_width(node: NodeRef<Div>, room: RwSignal<f64>) {
     });
 }
 
-/// Bulunduğu yere yan yana kaç harf sığdığını, genişlik değiştikçe ölçer. Kendisi görünmez.
+/// Bulunduğu yere yan yana kaç harf sığdığını, genişlik değiştikçe ölçer. Kendisi görünmez.\
 /// Measures how many letters fit side by side in its place whenever the width changes. It is not
 /// seen itself.
 #[component]

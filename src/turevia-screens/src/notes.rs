@@ -1,38 +1,38 @@
-//! Notlar.
+//! Notlar.\
 //! Notes.
 
 use turevia_locale::search::find;
 use turevia_messages::Words;
 
-/// Bir not.
+/// Bir not.\
 /// A note.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub struct Note {
-    /// Değişmeyen kısa adı.
+    /// Değişmeyen kısa adı.\
     /// Its short name that never changes.
     pub id: String,
-    /// Başlığı; boş olabilir.
+    /// Başlığı; boş olabilir.\
     /// Its title, which can be empty.
     pub title: String,
-    /// Metni.
+    /// Metni.\
     /// Its text.
     pub text: String,
-    /// Yapılacaklar ve bitip bitmedikleri.
+    /// Yapılacaklar ve bitip bitmedikleri.\
     /// The things to do and whether they are done.
     pub todos: Vec<(String, bool)>,
-    /// Etiketlerinin kısa adları.
+    /// Etiketlerinin kısa adları.\
     /// The short names of its labels.
     pub labels: Vec<String>,
-    /// Üstte mi durur?
+    /// Üstte mi durur?\
     /// Does it stay on top?
     pub pinned: bool,
-    /// Arşivde mi?
+    /// Arşivde mi?\
     /// Is it in the archive?
     pub archived: bool,
 }
 
 impl Note {
-    /// Silinirken söylenecek adı: başlığı, yoksa ilk satırı.
+    /// Silinirken söylenecek adı: başlığı, yoksa ilk satırı.\
     /// The name told when it is deleted: its title, or its first line if there is none.
     #[must_use]
     pub fn name(&self, words: &Words) -> &str {
@@ -46,7 +46,7 @@ impl Note {
         name.unwrap_or(words.note)
     }
 
-    /// Yapılacaklar, her satırda biri.
+    /// Yapılacaklar, her satırda biri.\
     /// The things to do, one per line.
     #[must_use]
     pub fn todo_lines(&self) -> String {
@@ -54,7 +54,7 @@ impl Note {
         lines.join("\n")
     }
 
-    /// Formda yazılanları işler. Yazısı değişmeyen yapılacağın işareti kalır.
+    /// Formda yazılanları işler. Yazısı değişmeyen yapılacağın işareti kalır.\
     /// Takes what was written in the form. A thing to do whose text did not change keeps its tick.
     pub fn write(&mut self, title: &str, text: &str, todos: &str) {
         title.trim().clone_into(&mut self.title);
@@ -66,29 +66,29 @@ impl Note {
     }
 }
 
-/// Kullanıcının nota yaptığı.
+/// Kullanıcının nota yaptığı.\
 /// What the user did to a note.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NoteAct {
-    /// Notu ekler veya değiştirir.
+    /// Notu ekler veya değiştirir.\
     /// Adds or changes the note.
     Save(Note),
-    /// Yapılacağı işaretler veya işaretini kaldırır: notun kısa adı ve sırası.
+    /// Yapılacağı işaretler veya işaretini kaldırır: notun kısa adı ve sırası.\
     /// Ticks a thing to do or removes the tick: the short name of the note and the place.
     Tick(String, usize),
-    /// Üste sabitler veya bırakır.
+    /// Üste sabitler veya bırakır.\
     /// Pins to the top or lets go.
     Pin(String),
-    /// Arşive kaldırır veya geri getirir.
+    /// Arşive kaldırır veya geri getirir.\
     /// Puts into the archive or brings back.
     Archive(String),
-    /// Siler.
+    /// Siler.\
     /// Deletes.
     Delete(String),
 }
 
 impl NoteAct {
-    /// Yapılanı bellekteki notlara uygular. Yeni not başa eklenir.
+    /// Yapılanı bellekteki notlara uygular. Yeni not başa eklenir.\
     /// Applies what was done to the notes in memory. A new note is added to the start.
     pub fn apply(self, notes: &mut Vec<Note>) {
         let place = |id: &str| notes.iter().position(|note| note.id == id);
@@ -119,23 +119,23 @@ impl NoteAct {
     }
 }
 
-/// Notların araması ve süzgeci.
+/// Notların araması ve süzgeci.\
 /// The search and the filter of the notes.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct NoteList {
-    /// Aranan.
+    /// Aranan.\
     /// What is searched for.
     pub query: String,
-    /// Yalnız bu etikettekiler; yoksa hepsi.
+    /// Yalnız bu etikettekiler; yoksa hepsi.\
     /// Only the ones with this label; all if there is none.
     pub label: Option<String>,
-    /// Arşiv mi görünüyor?
+    /// Arşiv mi görünüyor?\
     /// Is the archive shown?
     pub archive: bool,
 }
 
 impl NoteList {
-    /// Sabitlenen ve öteki notlar, verildikleri sırada.
+    /// Sabitlenen ve öteki notlar, verildikleri sırada.\
     /// The pinned notes and the others in the order they were given.
     #[must_use]
     pub fn found<'a>(&self, notes: &'a [Note]) -> (Vec<&'a Note>, Vec<&'a Note>) {

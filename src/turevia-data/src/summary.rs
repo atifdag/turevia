@@ -1,4 +1,4 @@
-/// Bir değerin öncekine göre değişimi.
+/// Bir değerin öncekine göre değişimi.\
 /// The change of a value compared with the one before.
 ///
 /// ```
@@ -10,19 +10,19 @@
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
-    /// Yüzdesi; azalışta eksidir.
+    /// Yüzdesi; azalışta eksidir.\
     /// Its percentage; negative for a decrease.
     pub percent: i64,
-    /// İyi bir değişim mi? Şikâyet sayısı gibi değerlerde azalış iyidir.
+    /// İyi bir değişim mi? Şikâyet sayısı gibi değerlerde azalış iyidir.\
     /// Is it a good change? For values such as the number of complaints a decrease is good.
     pub good: bool,
-    /// Neye göre olduğu: “geçen aya göre”.
+    /// Neye göre olduğu: “geçen aya göre”.\
     /// What it is compared with: “than last month”.
     pub about: String,
 }
 
 impl Change {
-    /// İki değerin farkı. Önceki değer sıfırsa veya eksiyse yüzde hesaplanamaz.
+    /// İki değerin farkı. Önceki değer sıfırsa veya eksiyse yüzde hesaplanamaz.\
     /// The difference of two values. There is no percentage if the value before is zero or
     /// negative.
     #[must_use]
@@ -39,7 +39,7 @@ impl Change {
         })
     }
 
-    /// Azalışı iyi, artışı kötü sayar.
+    /// Azalışı iyi, artışı kötü sayar.\
     /// Counts a decrease as good and an increase as bad.
     #[must_use]
     pub const fn lower_is_better(mut self) -> Self {
@@ -48,7 +48,7 @@ impl Change {
     }
 }
 
-/// Küçük eğilim çizgisinin noktaları: baştan uzaklığı ve yüksekliği, 0 ile 1 arasında.
+/// Küçük eğilim çizgisinin noktaları: baştan uzaklığı ve yüksekliği, 0 ile 1 arasında.\
 /// The points of a small trend line: the distance from the start and the height, between 0 and 1.
 #[must_use]
 pub fn trend(values: &[i64]) -> Vec<(f64, f64)> {

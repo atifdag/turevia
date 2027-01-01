@@ -1,37 +1,37 @@
 use std::collections::BTreeSet;
 
-/// Ağacın bir satırı ve altındakiler.
+/// Ağacın bir satırı ve altındakiler.\
 /// A row of the tree and the ones below it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TreeItem {
-    /// Değişmeyen tek adı.
+    /// Değişmeyen tek adı.\
     /// Its unique name, which never changes.
     pub id: String,
-    /// Görünen adı.
+    /// Görünen adı.\
     /// Its name on the screen.
     pub label: String,
-    /// Altındakiler.
+    /// Altındakiler.\
     /// The ones below it.
     pub below: Below,
 }
 
-/// Ağaç satırının altındakiler.
+/// Ağaç satırının altındakiler.\
 /// The ones below a tree row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Below {
-    /// Altında bir şey olamaz.
+    /// Altında bir şey olamaz.\
     /// It can have nothing below it.
     Nothing,
-    /// Dal açılınca yüklenecek.
+    /// Dal açılınca yüklenecek.\
     /// To be loaded when the branch is opened.
     Later,
-    /// Altındaki satırlar.
+    /// Altındaki satırlar.\
     /// The rows below it.
     Items(Vec<TreeItem>),
 }
 
 impl TreeItem {
-    /// Altında bir şey olmayan satır.
+    /// Altında bir şey olmayan satır.\
     /// A row with nothing below it.
     pub fn leaf(id: impl Into<String>, label: impl Into<String>) -> Self {
         Self {
@@ -41,7 +41,7 @@ impl TreeItem {
         }
     }
 
-    /// Altında satırlar olan dal.
+    /// Altında satırlar olan dal.\
     /// A branch with rows below it.
     pub fn branch(
         id: impl Into<String>,
@@ -54,7 +54,7 @@ impl TreeItem {
         }
     }
 
-    /// İçeriği, açılınca yüklenecek dal.
+    /// İçeriği, açılınca yüklenecek dal.\
     /// A branch whose content is loaded when it is opened.
     pub fn later(id: impl Into<String>, label: impl Into<String>) -> Self {
         Self {
@@ -63,7 +63,7 @@ impl TreeItem {
         }
     }
 
-    /// Açılıp kapanan bir dal mı?
+    /// Açılıp kapanan bir dal mı?\
     /// Is it a branch that opens and closes?
     #[must_use]
     pub fn is_branch(&self) -> bool {
@@ -71,50 +71,50 @@ impl TreeItem {
     }
 }
 
-/// Ağacın görünen bir satırı.
+/// Ağacın görünen bir satırı.\
 /// A visible row of the tree.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TreeRow<'a> {
-    /// Satırın kendisi.
+    /// Satırın kendisi.\
     /// The row itself.
     pub item: &'a TreeItem,
-    /// Derinliği, 1'den başlar.
+    /// Derinliği, 1'den başlar.\
     /// Its depth, starting from 1.
     pub level: usize,
-    /// Kardeşleri arasındaki yeri, 1'den başlar.
+    /// Kardeşleri arasındaki yeri, 1'den başlar.\
     /// Its place among its siblings, starting from 1.
     pub place: usize,
-    /// Kendisiyle birlikte kardeşlerinin sayısı.
+    /// Kendisiyle birlikte kardeşlerinin sayısı.\
     /// The number of its siblings together with itself.
     pub count: usize,
 }
 
-/// Ağaçta basılan gezinme tuşu. Sağdan sola dilde sağ ok `Out`, sol ok `In` olur.
+/// Ağaçta basılan gezinme tuşu. Sağdan sola dilde sağ ok `Out`, sol ok `In` olur.\
 /// The walking key pressed in the tree. In a right-to-left language the right arrow is `Out` and
 /// the left arrow is `In`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TreeKey {
-    /// Üst satır.
+    /// Üst satır.\
     /// The row above.
     Up,
-    /// Alt satır.
+    /// Alt satır.\
     /// The row below.
     Down,
-    /// Dalı açar, açıksa içine girer.
+    /// Dalı açar, açıksa içine girer.\
     /// Opens the branch, or goes into it if it is open.
     In,
-    /// Dalı kapatır, kapalıysa üst dala çıkar.
+    /// Dalı kapatır, kapalıysa üst dala çıkar.\
     /// Closes the branch, or goes to the branch above if it is closed.
     Out,
-    /// İlk satır.
+    /// İlk satır.\
     /// The first row.
     First,
-    /// Görünen son satır.
+    /// Görünen son satır.\
     /// The last visible row.
     Last,
 }
 
-/// Ağacın açık dalları, odaktaki ve seçili satırı. Satırlar uygulamadadır.
+/// Ağacın açık dalları, odaktaki ve seçili satırı. Satırlar uygulamadadır.\
 /// The open branches, the focused and the chosen row of the tree. The rows are in the app.
 ///
 /// ```
@@ -138,7 +138,7 @@ pub struct Tree {
 }
 
 impl Tree {
-    /// Verilen dalları açık ağaç.
+    /// Verilen dalları açık ağaç.\
     /// A tree whose given branches are open.
     #[must_use]
     pub fn opened<Id: Into<String>>(open: impl IntoIterator<Item = Id>) -> Self {
@@ -148,14 +148,14 @@ impl Tree {
         }
     }
 
-    /// Dal açık mı?
+    /// Dal açık mı?\
     /// Is the branch open?
     #[must_use]
     pub fn is_open(&self, id: &str) -> bool {
         self.open.contains(id)
     }
 
-    /// Dalı açar veya kapatır. Odak kapanan dalın içindeyse dala geçer.
+    /// Dalı açar veya kapatır. Odak kapanan dalın içindeyse dala geçer.\
     /// Opens or closes a branch. If the focus is inside the closed branch, it moves to the branch.
     pub fn toggle(&mut self, id: &str, items: &[TreeItem]) {
         if self.open.remove(id) {
@@ -169,14 +169,14 @@ impl Tree {
         }
     }
 
-    /// Seçili satır.
+    /// Seçili satır.\
     /// The chosen row.
     #[must_use]
     pub fn chosen(&self) -> Option<&str> {
         self.chosen.as_deref()
     }
 
-    /// Satırı seçer, odağı ona verir ve üstündeki dalları açar.
+    /// Satırı seçer, odağı ona verir ve üstündeki dalları açar.\
     /// Chooses a row, gives it the focus and opens the branches above it.
     pub fn choose(&mut self, id: &str, items: &[TreeItem]) {
         let Some((_, above)) = path(items, id).and_then(|path| path.split_last().map(own)) else {
@@ -187,7 +187,7 @@ impl Tree {
         self.chosen = Some(id.to_owned());
     }
 
-    /// Tab ile gelinince odağı alacak satır: son gezilen, yoksa seçili, o da yoksa ilk satır.
+    /// Tab ile gelinince odağı alacak satır: son gezilen, yoksa seçili, o da yoksa ilk satır.\
     /// The row that takes the focus on Tab: the last one walked to, or the chosen one, or the
     /// first row.
     #[must_use]
@@ -201,7 +201,7 @@ impl Tree {
         found.or(rows.first()).map(|row| row.item.id.as_str())
     }
 
-    /// Gezinme tuşunu uygular.
+    /// Gezinme tuşunu uygular.\
     /// Applies a walking key.
     pub fn press(&mut self, key: TreeKey, items: &[TreeItem]) {
         let rows = self.rows(items);
@@ -240,7 +240,7 @@ impl Tree {
         self.focus = Some(next.item.id.clone());
     }
 
-    /// Görünen satırlar, yukarıdan aşağıya.
+    /// Görünen satırlar, yukarıdan aşağıya.\
     /// The visible rows, from top to bottom.
     #[must_use]
     pub fn rows<'a>(&self, items: &'a [TreeItem]) -> Vec<TreeRow<'a>> {
@@ -270,7 +270,7 @@ fn own<'a>((last, above): (&&'a TreeItem, &[&'a TreeItem])) -> (&'a TreeItem, Ve
     (*last, above.iter().map(|item| item.id.clone()).collect())
 }
 
-/// Kökten satıra kadar olan satırlar; konum yolunun adımlarıdır.
+/// Kökten satıra kadar olan satırlar; konum yolunun adımlarıdır.\
 /// The rows from the root to the row; they are the steps of the path bar.
 #[must_use]
 pub fn path<'a>(items: &'a [TreeItem], id: &str) -> Option<Vec<&'a TreeItem>> {
@@ -288,7 +288,7 @@ pub fn path<'a>(items: &'a [TreeItem], id: &str) -> Option<Vec<&'a TreeItem>> {
 }
 
 /// Konum yolunun, `room` harflik yere sığması için menüye giren ortadaki adımları. İlk ve son adım
-/// hep görünür.
+/// hep görünür.\
 /// The middle steps of a path bar that go into the menu so that it fits into `room` letters. The
 /// first and the last step are always seen.
 #[must_use]

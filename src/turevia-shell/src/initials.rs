@@ -1,4 +1,4 @@
-/// Resmi olmayan kişinin yerine yazılan harfler: adın ilk ve son sözcüğünün baş harfi.
+/// Resmi olmayan kişinin yerine yazılan harfler: adın ilk ve son sözcüğünün baş harfi.\
 /// The letters written in place of a person without a picture: the first letters of the first and
 /// the last word of the name.
 ///

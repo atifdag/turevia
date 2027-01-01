@@ -19,12 +19,12 @@ use crate::popup::{Popup, focus_first, focus_soon};
 use crate::search_list::left;
 use crate::{CommandPalette, IconButton, IconView, text, use_locale, use_shortcuts};
 
-/// Panellerin kaymasından biraz uzun süre.
+/// Panellerin kaymasından biraz uzun süre.\
 /// A time a little longer than the sliding of the panes.
 const SLIDE: Duration = Duration::from_millis(300);
 
 /// Uygulamanın çerçevesi: üst çubuk, başta gezinme paneli, ortada çalışma alanı, istenirse sonda
-/// ayrıntı paneli ve altta alt panel, en altta durum çubuğu.
+/// ayrıntı paneli ve altta alt panel, en altta durum çubuğu.\
 /// The frame of the app: the title bar, the navigation pane at the start, the workspace in the
 /// middle, a details pane at the end and a bottom pane below if wanted, and the status bar at the
 /// very bottom.
@@ -32,79 +32,79 @@ const SLIDE: Duration = Duration::from_millis(300);
 /// Üç panel aynı hareketleri tanır: üst çubuktaki düğmesiyle gösterilip gizlenir, kendi düğmesiyle
 /// incelir, kenarından boyutlanır. Dar ekranda yan paneller sayfanın üstünde birer birer açılır.
 /// Kısayolları Ctrl+B, Ctrl+Alt+B ve Ctrl+J'dir; Ctrl+K komut aramasını açar. Apple'da Ctrl yerine
-/// Cmd basılır.
+/// Cmd basılır.\
 /// The three panes know the same moves: they are shown and hidden with their button in the title
 /// bar, shrunk with their own button and resized by their edge. On a narrow screen the side panes
 /// open over the page, one at a time. Their shortcuts are Ctrl+B, Ctrl+Alt+B and Ctrl+J; Ctrl+K
 /// opens the command search. On Apple Cmd is pressed instead of Ctrl.
 #[component]
 pub fn AppFrame(
-    /// Uygulamanın adı.
+    /// Uygulamanın adı.\
     /// The name of the app.
     #[prop(into)]
     name: Signal<String>,
-    /// Adın önünde duran logo.
+    /// Adın önünde duran logo.\
     /// The logo in front of the name.
     #[prop(optional, into)]
     logo: Option<ViewFn>,
-    /// Gezinme menüsü. Yerin kısa adı sayfanın adresidir.
+    /// Gezinme menüsü. Yerin kısa adı sayfanın adresidir.\
     /// The navigation menu. The short name of a place is the address of the page.
     #[prop(into)]
     items: Signal<Vec<NavItem>>,
-    /// Menünün en altında duran yerler, örneğin Ayarlar.
+    /// Menünün en altında duran yerler, örneğin Ayarlar.\
     /// The places at the very bottom of the menu, for example Settings.
     #[prop(optional, into)]
     pinned: Signal<Vec<NavItem>>,
-    /// Üst düzeydeki satırın simgesi; satırın kısa adını alır.
+    /// Üst düzeydeki satırın simgesi; satırın kısa adını alır.\
     /// The icon of a top level row; takes the short name of the row.
     #[prop(into)]
     icon: Callback<String, Icon>,
-    /// Bulunulan yerin kısa adı.
+    /// Bulunulan yerin kısa adı.\
     /// The short name of the current place.
     #[prop(into)]
     current: Signal<String>,
-    /// Yere gidiş. Verilirse sayfa yeniden yüklenmez, uygulama kendisi geçer.
+    /// Yere gidiş. Verilirse sayfa yeniden yüklenmez, uygulama kendisi geçer.\
     /// Going to a place. If it is given the page is not loaded again and the app moves by itself.
     #[prop(optional, into)]
     on_go: Option<Callback<String>>,
-    /// Aramada çıkan başka işler. Menüdeki yerler kendiliğinden bulunur.
+    /// Aramada çıkan başka işler. Menüdeki yerler kendiliğinden bulunur.\
     /// Other actions found by the search. The places in the menu are found by themselves.
     #[prop(optional, into)]
     commands: Signal<Vec<Command>>,
-    /// Aramada seçilen işin kısa adını alır.
+    /// Aramada seçilen işin kısa adını alır.\
     /// Takes the short name of the action chosen in the search.
     #[prop(optional, into)]
     on_command: Option<Callback<String>>,
     /// Adın yanında, aramanın önünde duran seçim menüsü; kurum, şube veya çalışma alanı seçtirir.
-    /// İçine [`MenuButton`](crate::MenuButton) konur; yeri yetmezse yalnız simgesi kalır.
+    /// İçine [`MenuButton`](crate::MenuButton) konur; yeri yetmezse yalnız simgesi kalır.\
     /// The choice menu beside the name, before the search; it lets the user choose an organization,
     /// a branch or a workspace. A [`MenuButton`](crate::MenuButton) is put in it; if there is not
     /// enough room only its icon is left.
     #[prop(optional, into)]
     switcher: Option<ViewFn>,
-    /// Üst çubuğun sonundaki düğmeler.
+    /// Üst çubuğun sonundaki düğmeler.\
     /// The buttons at the end of the top bar.
     #[prop(optional, into)]
     tools: Option<ViewFn>,
-    /// Durum çubuğunun içi. Çocukları başa, ortaya ve sona dizilir.
+    /// Durum çubuğunun içi. Çocukları başa, ortaya ve sona dizilir.\
     /// The inside of the status bar. Its children are laid out at the start, middle and end.
     #[prop(optional, into)]
     status: Option<ViewFn>,
-    /// Çalışma alanının sonundaki ayrıntı paneli: seçili kaydın bilgileri.
+    /// Çalışma alanının sonundaki ayrıntı paneli: seçili kaydın bilgileri.\
     /// The details pane at the end of the workspace: the information of the chosen record.
     #[prop(optional, into)]
     details: MaybeProp<FramePane>,
-    /// Çalışma alanının altındaki alt panel: yapılan işin sonucu. Kullanıcının başlattığı iş bitince
-    /// paneli uygulama açar.
+    /// Çalışma alanının altındaki alt panel: yapılan işin sonucu. Kullanıcının başlattığı iş
+    /// bitince paneli uygulama açar.\
     /// The bottom pane below the workspace: the result of the work done. When work started by the
     /// user ends, the app opens the pane.
     #[prop(optional, into)]
     bottom: MaybeProp<FramePane>,
-    /// Gezinme panelinin boyutunun ve hâlinin tarayıcıda saklanacağı ad.
+    /// Gezinme panelinin boyutunun ve hâlinin tarayıcıda saklanacağı ad.\
     /// The name under which the size and the state of the navigation pane are kept in the browser.
     #[prop(optional, into)]
     remember: Option<String>,
-    /// Sayfa.
+    /// Sayfa.\
     /// The page.
     children: Children,
 ) -> impl IntoView {
@@ -285,7 +285,7 @@ pub fn AppFrame(
 }
 
 /// Çerçevenin panellerinin hâli ve hareketleri. Kuralları [`FrameLayout`] verir; burada yalnız
-/// sayfaya işlenir.
+/// sayfaya işlenir.\
 /// The state and the moves of the panes of the frame. [`FrameLayout`] gives the rules; here they are
 /// only applied to the page.
 #[derive(Clone, Copy)]
@@ -294,16 +294,16 @@ struct FrameMoves {
     navigation: RwSignal<Panel>,
     details: MaybeProp<FramePane>,
     bottom: MaybeProp<FramePane>,
-    /// Sayfanın üstünde açık duran panel.
+    /// Sayfanın üstünde açık duran panel.\
     /// The pane open over the page.
     over: RwSignal<Option<Region>>,
-    /// Kenar tutuluyor mu?
+    /// Kenar tutuluyor mu?\
     /// Is an edge held?
     held: RwSignal<bool>,
-    /// Paneller kayarak mı değişiyor?
+    /// Paneller kayarak mı değişiyor?\
     /// Do the panes slide as they change?
     moving: RwSignal<bool>,
-    /// Kaymanın bitmesini bekleyen süre.
+    /// Kaymanın bitmesini bekleyen süre.\
     /// The time that waits for the sliding to end.
     slide: StoredValue<Option<TimeoutHandle>, LocalStorage>,
     frame: Memo<FrameLayout>,
@@ -376,15 +376,15 @@ impl FrameMoves {
         self.frame.with(|frame| frame.is_held(region))
     }
 
-    /// Panelin kenarı duruyor mu? Sürüklenerek kapatılan panelin kenarı fare bırakılana kadar kalkmaz;
-    /// kalksaydı sürükleme biter, panel geri çekilince açılmazdı.
+    /// Panelin kenarı duruyor mu? Sürüklenerek kapatılan panelin kenarı fare bırakılana kadar
+    /// kalkmaz; kalksaydı sürükleme biter, panel geri çekilince açılmazdı.\
     /// Is the edge of the pane there? The edge of a pane closed by dragging stays until the mouse is
     /// let go; if it went away the dragging would end and pulling it back would not open the pane.
     fn has_edge(self, region: Region) -> bool {
         self.is_held(region) || (self.held.get() && self.look(region) == PaneLook::Hidden)
     }
 
-    /// Bölge, sayfanın üstünde açılan başka bir panelin arkasında mı?
+    /// Bölge, sayfanın üstünde açılan başka bir panelin arkasında mı?\
     /// Is the region behind another pane that opened over the page?
     fn is_behind(self, region: Region) -> bool {
         self.over.get().is_some_and(|over| over != region)
@@ -414,7 +414,7 @@ impl FrameMoves {
     }
 
     /// Panellerin yanda kapladığı yer ve kendi boyutları. Ölçüler `rem` ile yazılır; kullanıcı
-    /// yazıyı büyütünce paneller de büyür.
+    /// yazıyı büyütünce paneller de büyür.\
     /// The room the panes take beside the page and their own sizes. The measures are written in
     /// `rem`; when the user enlarges the text, the panes grow too.
     fn style(self) -> String {
@@ -438,7 +438,7 @@ impl FrameMoves {
         all.join(";")
     }
 
-    /// Yeni hâli işler; odağı görünmeyen yerde bırakmaz.
+    /// Yeni hâli işler; odağı görünmeyen yerde bırakmaz.\
     /// Applies the new state and does not leave the focus where it is not seen.
     fn settle(self, frame: &FrameLayout) {
         let set = |signal: RwSignal<Panel>, region| {
@@ -472,7 +472,7 @@ impl FrameMoves {
         }
     }
 
-    /// Paneli gösterir veya gizler.
+    /// Paneli gösterir veya gizler.\
     /// Shows or hides the pane.
     fn toggle(self, region: Region) {
         let mut frame = self.frame.get_untracked();
@@ -489,7 +489,7 @@ impl FrameMoves {
         }
     }
 
-    /// Paneli inceltir veya genişletir.
+    /// Paneli inceltir veya genişletir.\
     /// Shrinks or widens the pane.
     fn shrink(self, region: Region) {
         let mut frame = self.frame.get_untracked();
@@ -499,7 +499,7 @@ impl FrameMoves {
         self.focus(if hidden { "toggle" } else { "shrink" }, region);
     }
 
-    /// Sayfanın üstündeki paneli kapatır.
+    /// Sayfanın üstündeki paneli kapatır.\
     /// Closes the pane over the page.
     fn uncover(self) {
         if let Some(region) = self.over.get_untracked() {
@@ -519,7 +519,7 @@ impl FrameMoves {
     }
 }
 
-/// Ayrıntı paneli veya alt panel: başlığı, inceltme düğmesi, kenarı ve içi.
+/// Ayrıntı paneli veya alt panel: başlığı, inceltme düğmesi, kenarı ve içi.\
 /// The details pane or the bottom pane: its heading, its shrink button, its edge and its inside.
 #[component]
 fn OwnPane(region: Region, pane: FramePane, moves: FrameMoves) -> impl IntoView {
@@ -559,7 +559,7 @@ fn OwnPane(region: Region, pane: FramePane, moves: FrameMoves) -> impl IntoView 
     .into_any()
 }
 
-/// Gezinme menüsü: başında araması, sonunda sabit yerleri.
+/// Gezinme menüsü: başında araması, sonunda sabit yerleri.\
 /// The navigation menu: its search at the start and its fixed places at the end.
 #[component]
 fn NavView(
@@ -724,7 +724,7 @@ fn NavView(
     .into_any()
 }
 
-/// Menünün çizilecek satırı.
+/// Menünün çizilecek satırı.\
 /// A row of the menu to draw.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 struct Line {
@@ -880,19 +880,19 @@ fn Place(
     }
 }
 
-/// Sayfanın başlığı, altında kısa açıklaması ve sonunda sayfanın düğmeleri.
+/// Sayfanın başlığı, altında kısa açıklaması ve sonunda sayfanın düğmeleri.\
 /// The heading of the page with its short explanation below and the buttons of the page at its end.
 #[component]
 pub fn PageHeader(
-    /// Başlık.
+    /// Başlık.\
     /// The heading.
     #[prop(into)]
     title: Signal<String>,
-    /// Kısa açıklama.
+    /// Kısa açıklama.\
     /// The short explanation.
     #[prop(optional, into)]
     detail: MaybeProp<String>,
-    /// Sayfanın düğmeleri.
+    /// Sayfanın düğmeleri.\
     /// The buttons of the page.
     #[prop(optional)]
     children: Option<Children>,
@@ -909,32 +909,32 @@ pub fn PageHeader(
 }
 
 /// Bir sayfanın bölümleri arasında geçiş; altında seçili bölüm durur. Ok tuşları komşu sekmeye
-/// geçer.
+/// geçer.\
 /// Switches between the parts of a page; the chosen part is below. The arrow keys move to the
 /// neighbor tab.
 #[component]
 pub fn Tabs<T>(
-    /// Parçanın sayfada tek olan kimliği.
+    /// Parçanın sayfada tek olan kimliği.\
     /// The identity of the part, unique on the page.
     #[prop(into)]
     id: String,
-    /// Ekran okuyucuda okunan adı.
+    /// Ekran okuyucuda okunan adı.\
     /// The name read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Bölümler ve adları.
+    /// Bölümler ve adları.\
     /// The parts and their names.
     #[prop(into)]
     options: Signal<Vec<(T, String)>>,
-    /// Seçili bölüm.
+    /// Seçili bölüm.\
     /// The chosen part.
     #[prop(into)]
     selected: Signal<T>,
-    /// Başka bir bölüm seçilince yapılacak iş.
+    /// Başka bir bölüm seçilince yapılacak iş.\
     /// What to do when another part is chosen.
     #[prop(into)]
     on_select: Callback<T>,
-    /// Seçili bölümün içeriği.
+    /// Seçili bölümün içeriği.\
     /// The content of the chosen part.
     children: Children,
 ) -> impl IntoView
@@ -1016,19 +1016,19 @@ where
     .into_any()
 }
 
-/// Başlığına basınca açılıp kapanan bölüm. Betik kapalıyken de çalışır.
+/// Başlığına basınca açılıp kapanan bölüm. Betik kapalıyken de çalışır.\
 /// A section that opens and closes when its heading is pressed. It works with scripts off too.
 #[component]
 pub fn Collapse(
-    /// Başlığı.
+    /// Başlığı.\
     /// Its heading.
     #[prop(into)]
     label: Signal<String>,
-    /// Açık mı başlasın?
+    /// Açık mı başlasın?\
     /// Should it start open?
     #[prop(optional)]
     open: bool,
-    /// İçeriği.
+    /// İçeriği.\
     /// Its content.
     children: Children,
 ) -> impl IntoView {
@@ -1044,31 +1044,31 @@ pub fn Collapse(
 }
 
 /// Sayfanın yanında veya altında duran, kenarından sürüklenen panel. Kenar oklarla da taşınır;
-/// çift tıklayınca ilk boyutuna döner. Çok daraltılınca kapanır.
+/// çift tıklayınca ilk boyutuna döner. Çok daraltılınca kapanır.\
 /// A panel beside or below the page whose edge is dragged. The edge also moves with the arrows, a
 /// double click restores its first size, and it closes when it is made very narrow.
 #[component]
 pub fn PanelView(
-    /// Başlığı.
+    /// Başlığı.\
     /// Its heading.
     #[prop(into)]
     label: Signal<String>,
-    /// Boyutu ve açık olduğu, piksel olarak.
+    /// Boyutu ve açık olduğu, piksel olarak.\
     /// Its size and whether it is open, in pixels.
     panel: RwSignal<Panel>,
-    /// Sayfanın altında mı durur? Verilmezse yanındadır.
+    /// Sayfanın altında mı durur? Verilmezse yanındadır.\
     /// Is it below the page? Beside it if not given.
     #[prop(optional)]
     below: bool,
-    /// Boyutunun tarayıcıda saklanacağı ad.
+    /// Boyutunun tarayıcıda saklanacağı ad.\
     /// The name under which its size is kept in the browser.
     #[prop(optional, into)]
     remember: Option<String>,
-    /// Panelin yanındaki sayfa.
+    /// Panelin yanındaki sayfa.\
     /// The page beside the panel.
     #[prop(into)]
     page: ViewFn,
-    /// Panelin içi.
+    /// Panelin içi.\
     /// The inside of the panel.
     children: Children,
 ) -> impl IntoView {
@@ -1109,15 +1109,15 @@ pub fn PanelView(
     .into_any()
 }
 
-/// Kişinin resmi, yoksa adının baş harfleri.
+/// Kişinin resmi, yoksa adının baş harfleri.\
 /// The picture of a person, or the initials of the name if there is none.
 #[component]
 pub fn Avatar(
-    /// Kişinin adı.
+    /// Kişinin adı.\
     /// The name of the person.
     #[prop(into)]
     name: String,
-    /// Resmin adresi.
+    /// Resmin adresi.\
     /// The address of the picture.
     #[prop(optional, into)]
     picture: Option<String>,

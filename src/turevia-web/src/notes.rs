@@ -1,4 +1,4 @@
-//! Notlar.
+//! Notlar.\
 //! Notes.
 
 use leptos::prelude::*;
@@ -14,33 +14,33 @@ use crate::{
     Segments, Select, Tags, TextBox, text, use_locale,
 };
 
-/// Etiket seçiminde “Bütün etiketler”.
+/// Etiket seçiminde “Bütün etiketler”.\
 /// “All labels” in the choice of labels.
 const ALL: &str = "*";
 
 /// Notlar: sabitlenenler üsttedir, yapılacaklar notun üstünden işaretlenir. Notları uygulama
-/// saklar; parça her değişikliği bildirir.
+/// saklar; parça her değişikliği bildirir.\
 /// Notes: the pinned ones are on top and things to do are ticked on the note. The app keeps the
 /// notes; the part tells every change.
 #[component]
 pub fn NotesView(
-    /// Parçanın sayfada tek olan kimliği.
+    /// Parçanın sayfada tek olan kimliği.\
     /// The identity of the part, unique on the page.
     #[prop(into)]
     id: String,
-    /// Notlar.
+    /// Notlar.\
     /// The notes.
     #[prop(into)]
     notes: Signal<Vec<Note>>,
-    /// Kullanılabilen etiketler.
+    /// Kullanılabilen etiketler.\
     /// The labels that can be used.
     #[prop(optional, into)]
     tags: Signal<Vec<Tag>>,
-    /// Yeni nota kısa ad verir.
+    /// Yeni nota kısa ad verir.\
     /// Gives a new note its short name.
     #[prop(into)]
     new_id: Callback<(), String>,
-    /// Kullanıcının yaptığını alır.
+    /// Kullanıcının yaptığını alır.\
     /// Takes what the user did.
     #[prop(into)]
     on_act: Callback<NoteAct>,
@@ -229,7 +229,7 @@ pub fn NotesView(
     .into_any()
 }
 
-/// Notun düzenlendiği form. Her satırı bir yapılacaktır.
+/// Notun düzenlendiği form. Her satırı bir yapılacaktır.\
 /// The form where a note is edited. Every line of the list is a thing to do.
 #[component]
 fn NoteForm(

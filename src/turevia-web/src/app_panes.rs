@@ -6,7 +6,7 @@ use turevia_theme::Icon;
 use crate::{IconButton, use_locale};
 
 /// Uygulama çerçevesinin ayrıntı paneli veya alt paneli. Adını, düğmelerini ve kısayolunu çerçeve
-/// koyar.
+/// koyar.\
 /// The details pane or the bottom pane of the app frame. The frame adds its name, its buttons and
 /// its shortcut.
 ///
@@ -29,7 +29,7 @@ pub struct FramePane {
 
 impl FramePane {
     /// Boyutu, hâli ve içi. İlk değer olarak [`Panel::DETAILS`] veya [`Panel::BOTTOM`] verilir;
-    /// uygulama paneli bu değerden de açıp kapatabilir.
+    /// uygulama paneli bu değerden de açıp kapatabilir.\
     /// Its size, its state and its inside. [`Panel::DETAILS`] or [`Panel::BOTTOM`] is given as the
     /// first value; the app can also open and close the pane through this value.
     pub fn new(panel: RwSignal<Panel>, content: impl Into<ViewFn>) -> Self {
@@ -40,7 +40,7 @@ impl FramePane {
         }
     }
 
-    /// Boyutunun ve hâlinin tarayıcıda saklanacağı ad.
+    /// Boyutunun ve hâlinin tarayıcıda saklanacağı ad.\
     /// The name under which its size and state are kept in the browser.
     #[must_use]
     pub fn remember(mut self, name: impl Into<String>) -> Self {
@@ -49,7 +49,7 @@ impl FramePane {
     }
 }
 
-/// Hazır sözlerden, o andaki duruma göre seçilen yazı.
+/// Hazır sözlerden, o andaki duruma göre seçilen yazı.\
 /// A text picked from the ready words by the state at the moment.
 pub(crate) fn words(
     pick: impl Fn(&Words) -> &'static str + Send + Sync + 'static,
@@ -58,7 +58,7 @@ pub(crate) fn words(
     Signal::derive(move || pick(Words::of(&locale.get())).to_owned())
 }
 
-/// Paneli inceltip genişleten düğme. Panel çalışma alanının üstündeyse onu gizler.
+/// Paneli inceltip genişleten düğme. Panel çalışma alanının üstündeyse onu gizler.\
 /// The button that shrinks and widens the pane. It hides the pane if it is over the workspace.
 #[component]
 pub(crate) fn ShrinkButton(

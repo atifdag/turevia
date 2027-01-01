@@ -1,5 +1,5 @@
 //! Uygulamanın çerçevesi: üst çubuk, gezinme paneli, çalışma alanı, ayrıntı paneli, alt panel ve
-//! durum çubuğu.
+//! durum çubuğu.\
 //! The frame of the app: the title bar, the navigation pane, the workspace, the details pane, the
 //! bottom pane and the status bar.
 
@@ -35,12 +35,12 @@ use turevia_validation::Input;
 
 type OnGo<'a, Message> = Box<dyn Fn(String) -> Message + 'a>;
 
-/// Sayfanın kimliği; “İçeriğe geç” buraya gider.
+/// Sayfanın kimliği; “İçeriğe geç” buraya gider.\
 /// The identity of the page; “Skip to content” goes here.
 const PAGE: &str = "turevia-page";
 
 /// Uygulamanın çerçevesi: üstte çubuk, başta gezinme paneli, ortada çalışma alanı, altta durum
-/// çubuğu.
+/// çubuğu.\
 /// The frame of the app: a bar on top, the navigation pane at the start, the workspace in the middle
 /// and the status bar at the bottom.
 ///
@@ -48,7 +48,7 @@ const PAGE: &str = "turevia-page";
 /// gösterir ve gizler, kendi düğmesi ince şeride indirir ve genişletir, kenarı boyutunu değiştirir.
 /// Dar pencerede yan paneller çalışma alanının üstünde açılır. Kısayollar gezinme panelinde Ctrl+B,
 /// ayrıntı panelinde Ctrl+Alt+B, alt panelde Ctrl+J, komut aramasında Ctrl+K'dir; macOS'te Ctrl
-/// yerine Cmd basılır.
+/// yerine Cmd basılır.\
 /// The details pane and the bottom pane are optional. The three panes follow the same rule: the
 /// button in the title bar shows and hides the pane, its own button takes it down to a thin strip
 /// and widens it, and its edge changes its size. In a narrow window the side panes open over the
@@ -102,7 +102,7 @@ pub struct AppFrame<'a, Message> {
 
 impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
     /// Menüsü, bulunulan yeri ve sayfasıyla çerçeve. `icon` üst düzeydeki satırın simgesini verir,
-    /// `on_go` gidilen yerin kısa adını alır.
+    /// `on_go` gidilen yerin kısa adını alır.\
     /// A frame with its menu, current place and page. `icon` gives the icon of a top level row and
     /// `on_go` takes the short name of the place gone to.
     pub fn new(
@@ -140,7 +140,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         }
     }
 
-    /// Adın önünde duran 32 birimlik logo.
+    /// Adın önünde duran 32 birimlik logo.\
     /// The logo of 32 units in front of the name.
     #[must_use]
     pub fn logo(mut self, logo: impl Into<Element<'a, Message>>) -> Self {
@@ -148,7 +148,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         self
     }
 
-    /// Menünün en altında duran yerler, örneğin Ayarlar.
+    /// Menünün en altında duran yerler, örneğin Ayarlar.\
     /// The places at the very bottom of the menu, for example Settings.
     #[must_use]
     pub fn pinned(mut self, pinned: Vec<NavItem>) -> Self {
@@ -157,7 +157,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
     }
 
     /// Aramada çıkan başka işler; `on_command` seçilenin kısa adını alır. Menüdeki yerler
-    /// kendiliğinden bulunur.
+    /// kendiliğinden bulunur.\
     /// Other actions found by the search; `on_command` takes the short name of the chosen one. The
     /// places in the menu are found by themselves.
     #[must_use]
@@ -171,7 +171,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         self
     }
 
-    /// Üst çubuğun sonuna bir düğme veya menü ekler.
+    /// Üst çubuğun sonuna bir düğme veya menü ekler.\
     /// Adds a button or a menu to the end of the top bar.
     #[must_use]
     pub fn tool(self, tool: impl Into<Tool<'a, Message>>) -> Self {
@@ -184,8 +184,8 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
     }
 
     /// Adın yanında, aramanın önünde duran seçim menüsü: kurum, şube veya çalışma alanı gibi,
-    /// uygulamanın hangi kayıtlarla çalıştığını seçtirir. Yeri yetmezse menünün yalnız simgesi kalır;
-    /// adı ipucunda ve ekran okuyucuda okunur. Simgesi olmayan menü daralmaz.
+    /// uygulamanın hangi kayıtlarla çalıştığını seçtirir. Yeri yetmezse menünün yalnız simgesi
+    /// kalır; adı ipucunda ve ekran okuyucuda okunur. Simgesi olmayan menü daralmaz.\
     /// The choice menu beside the name, before the search: it lets the user choose which records
     /// the app works with, such as an organization, a branch or a workspace. If its room is too
     /// small only the icon of the menu is left; its name is read in the tooltip and by the screen
@@ -196,7 +196,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         self
     }
 
-    /// Durum çubuğunun içi; son öğe çubuğun sonunda durur.
+    /// Durum çubuğunun içi; son öğe çubuğun sonunda durur.\
     /// The inside of the status bar; the last item stands at the end of the bar.
     #[must_use]
     pub fn status(mut self, status: Vec<Element<'a, Message>>) -> Self {
@@ -204,8 +204,8 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         self
     }
 
-    /// Gezinme panelinin saklanan boyutu ve hâli; değişince `on_change` yenisini verir. Kullanılmazsa
-    /// çerçeve kendi tutar. İlk değer olarak [`Panel::NAVIGATION`] verilir.
+    /// Gezinme panelinin saklanan boyutu ve hâli; değişince `on_change` yenisini verir.
+    /// Kullanılmazsa çerçeve kendi tutar. İlk değer olarak [`Panel::NAVIGATION`] verilir.\
     /// The kept size and state of the navigation pane; `on_change` gives the new one when it
     /// changes. If this is not used the frame keeps it by itself. [`Panel::NAVIGATION`] is given as
     /// the first value.
@@ -217,7 +217,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
     }
 
     /// Pencerenin başlığını çerçeve çizer: üst çubuktan taşınır, kenarından boyutlanır.
-    /// `maximized`, pencere ekranı kaplıyorsa doğrudur. Pencere [`window_settings`] ile açılır.
+    /// `maximized`, pencere ekranı kaplıyorsa doğrudur. Pencere [`window_settings`] ile açılır.\
     /// The frame draws the title bar of the window: it is moved by the top bar and resized by its
     /// edges. `maximized` is true if the window covers the screen. The window is opened with
     /// [`window_settings`].
@@ -234,7 +234,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
     }
 
     /// Varsa sayfanın üstünde açılan pencere. Açıkken menü ve kısayollar kullanılamaz. Bir kez
-    /// daha verilen pencere öncekinin üstünde açılır; kapalı pencere için de `None` verilir.
+    /// daha verilen pencere öncekinin üstünde açılır; kapalı pencere için de `None` verilir.\
     /// The window that opens over the page if there is one. The menu and the shortcuts cannot be
     /// used while it is open. One that is given after another opens over it; `None` is given for a
     /// closed window too.
@@ -248,7 +248,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         }
     }
 
-    /// Pencerenin arkası bulanık görünür; değeri [`glass`](crate::glass) verir.
+    /// Pencerenin arkası bulanık görünür; değeri [`glass`](crate::glass) verir.\
     /// What is behind the window looks blurred; [`glass`](crate::glass) gives the value.
     #[must_use]
     pub fn glass(mut self, glass: bool) -> Self {
@@ -256,7 +256,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         self
     }
 
-    /// Sayfa bütün alanı kaplar ve kaydırılmaz; kendi içinde kayan içerik içindir.
+    /// Sayfa bütün alanı kaplar ve kaydırılmaz; kendi içinde kayan içerik içindir.\
     /// The page fills the whole area and does not scroll; it is for content that scrolls inside
     /// itself.
     #[must_use]
@@ -267,7 +267,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
 
     /// Çalışma alanının sonundaki ayrıntı paneli: seçili kaydın bilgileri. Boyutunu ve hâlini
     /// uygulama `on_change` ile tutar; ilk değer olarak [`Panel::DETAILS`] verilir. Düğmesini,
-    /// kısayolunu ve adını çerçeve koyar.
+    /// kısayolunu ve adını çerçeve koyar.\
     /// The details pane at the end of the workspace: the information of the chosen record. The app
     /// keeps its size and state through `on_change`; [`Panel::DETAILS`] is given as the first
     /// value. The frame adds its button, its shortcut and its name.
@@ -287,7 +287,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
     }
 
     /// Çalışma alanının altındaki alt panel: yapılan işin sonucu. İlk değer olarak
-    /// [`Panel::BOTTOM`] verilir; kullanıcının başlattığı iş bitince paneli uygulama açar.
+    /// [`Panel::BOTTOM`] verilir; kullanıcının başlattığı iş bitince paneli uygulama açar.\
     /// The bottom pane below the workspace: the result of the work done. [`Panel::BOTTOM`] is given
     /// as the first value; when work started by the user ends, the app opens the pane.
     #[must_use]
@@ -312,7 +312,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         all
     }
 
-    /// Aramada çıkan işler: yerler, uygulamanın işleri ve panelleri gösterip gizleyenler.
+    /// Aramada çıkan işler: yerler, uygulamanın işleri ve panelleri gösterip gizleyenler.\
     /// The actions found by the search: the places, the actions of the app and those that show and
     /// hide the panes.
     fn found_commands(&self, state: &State) -> Vec<Command> {
@@ -321,7 +321,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         all
     }
 
-    /// Panellerin o andaki hâli.
+    /// Panellerin o andaki hâli.\
     /// The state of the panes at the moment.
     fn frame(&self, state: &State) -> FrameLayout {
         let navigation = if self.on_navigation.is_some() {
@@ -334,7 +334,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         FrameLayout::new(navigation, details, bottom).with(state.room, state.over)
     }
 
-    /// Paneli değişen bölgeyi uygulamaya bildirir.
+    /// Paneli değişen bölgeyi uygulamaya bildirir.\
     /// Tells the app the region whose panel has changed.
     fn set_panel(&self, state: &mut State, region: Region, panel: Panel, out: &mut Vec<Message>) {
         let on_change = match region {
@@ -349,7 +349,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         out.extend(on_change.map(|on_change| on_change(panel)));
     }
 
-    /// Panellerin yeni hâlini alır.
+    /// Panellerin yeni hâlini alır.\
     /// Takes the new state of the panes.
     fn settle(&self, state: &mut State, frame: &FrameLayout, out: &mut Vec<Message>) {
         let before = self.frame(state);
@@ -508,7 +508,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         Element::new(areas)
     }
 
-    /// Üst çubukta paneli gösteren ve gizleyen düğme.
+    /// Üst çubukta paneli gösteren ve gizleyen düğme.\
     /// The button in the title bar that shows and hides the pane.
     fn switch(
         &self,
@@ -538,7 +538,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         button.on_press(Event::Toggle(region)).into()
     }
 
-    /// Bulunulan yer uygulamada değiştiyse onun bölümlerini açar, ötekileri kapatır.
+    /// Bulunulan yer uygulamada değiştiyse onun bölümlerini açar, ötekileri kapatır.\
     /// Opens the sections of the current place and closes the others if it changed in the app.
     fn synced(&self, state: &State) -> Navigation {
         let mut navigation = state.navigation.clone();
@@ -548,7 +548,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         navigation
     }
 
-    /// Komut aramasını açan düğme; geniş hâli ve yalnız simgesi.
+    /// Komut aramasını açan düğme; geniş hâli ve yalnız simgesi.\
     /// The button that opens the command search; its wide form and only its icon.
     fn finder(&self) -> [Element<'a, Event<Message>>; 2] {
         let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
@@ -583,7 +583,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
         [button.on_press(Event::Finder(true)).into(), short.into()]
     }
 
-    /// Gezinme paneli.
+    /// Gezinme paneli.\
     /// The navigation pane.
     fn side(&self, nav: Element<'a, Event<Message>>, drawer: bool) -> Element<'a, Event<Message>> {
         let colors = *self.ui.colors();
@@ -763,7 +763,7 @@ impl<'a, Message: Clone + 'a> AppFrame<'a, Message> {
     }
 }
 
-/// Panelin `Region::PANES` içindeki sırası.
+/// Panelin `Region::PANES` içindeki sırası.\
 /// The order of the pane in `Region::PANES`.
 fn order(region: Region) -> usize {
     let at = Region::PANES.iter().position(|&one| one == region);
@@ -771,7 +771,7 @@ fn order(region: Region) -> usize {
 }
 
 struct State {
-    /// Panelleri gösterip gizleyen ve inceltip genişleten düğmeler.
+    /// Panelleri gösterip gizleyen ve inceltip genişleten düğmeler.\
     /// The buttons that show and hide the panes and that shrink and widen them.
     toggles: [Id; 3],
     shrinks: [Id; 3],
@@ -779,13 +779,13 @@ struct State {
     search_id: Id,
     list: Id,
     navigation: Navigation,
-    /// Bölümleri açılmış olan yer.
+    /// Bölümleri açılmış olan yer.\
     /// The place whose sections have been opened.
     shown: String,
     search: Input,
     navigation_panel: Panel,
     room: Room,
-    /// Çalışma alanının üstünde açık duran panel.
+    /// Çalışma alanının üstünde açık duran panel.\
     /// The pane open over the workspace.
     over: Option<Region>,
     skipping: bool,
@@ -801,14 +801,14 @@ enum Event<Message> {
     Panel(Region, Panel),
     Toggle(Region),
     Shrink(Region),
-    /// Bölge, içinde odak varken gizlendi.
+    /// Bölge, içinde odak varken gizlendi.\
     /// The region was hidden while the focus was in it.
     Lost(Region),
-    /// “İçeriğe geç” düğmesi odağı aldı veya bıraktı.
+    /// “İçeriğe geç” düğmesi odağı aldı veya bıraktı.\
     /// The “Skip to content” button got or lost the focus.
     Skipping(bool),
     Skip,
-    /// Sayfanın üstündeki panel kapandı.
+    /// Sayfanın üstündeki panel kapandı.\
     /// The pane over the page closed.
     Shade,
     Nav(Step),

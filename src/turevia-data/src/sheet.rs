@@ -9,43 +9,44 @@ use turevia_validation::{
 use crate::clip::{clip, quote};
 use crate::{Cell, ColumnKind, Row};
 
-/// Tek seferde yapıştırılan en çok satır. Yanlışlıkla kopyalanan büyük bir tablo listeyi doldurmaz.
+/// Tek seferde yapıştırılan en çok satır. Yanlışlıkla kopyalanan büyük bir tablo listeyi
+/// doldurmaz.\
 /// The most rows pasted at once. A large table copied by mistake does not fill the list.
 const MOST_PASTED: usize = 1_000;
 
-/// Geri alınabilen iş sayısı.
+/// Geri alınabilen iş sayısı.\
 /// The number of actions that can be undone.
 const MOST_UNDONE: usize = 50;
 
-/// Hesap tablosunun bir sütununa ne yazılabileceği.
+/// Hesap tablosunun bir sütununa ne yazılabileceği.\
 /// What can be written into a column of the sheet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum SheetKind {
-    /// Yazı.
+    /// Yazı.\
     /// Text.
     Text(TextRule),
-    /// Sayı.
+    /// Sayı.\
     /// Number.
     Number(NumberRule),
-    /// Tutar.
+    /// Tutar.\
     /// Amount of money.
     Money(MoneyRule),
-    /// Tarih.
+    /// Tarih.\
     /// Date.
     Date(DateRule),
-    /// Saat.
+    /// Saat.\
     /// Time.
     Time(TimeRule),
-    /// Açık veya kapalı.
+    /// Açık veya kapalı.\
     /// On or off.
     Switch,
-    /// Listeden seçim: seçeneklerin kısa adları ve yazıları.
+    /// Listeden seçim: seçeneklerin kısa adları ve yazıları.\
     /// A choice from a list: the short names and the texts of the options.
     Choice(Vec<(String, String)>),
 }
 
-/// Türü yazılan sütunlarda kuralı verir, ötekilerde `$other` olur.
+/// Türü yazılan sütunlarda kuralı verir, ötekilerde `$other` olur.\
 /// Gives the rule in the columns that are typed into; it is `$other` in the others.
 macro_rules! with_rule {
     ($kind:expr, $rule:ident => $use:expr, $other:expr) => {
@@ -65,7 +66,7 @@ impl SheetKind {
         with_rule!(self, rule => rule.read(locale, text).map(Cell::from), Ok(Cell::Empty))
     }
 
-    /// Yapıştırılan yazı. Seçeneklerde bulunmayan yazı `None` verir.
+    /// Yapıştırılan yazı. Seçeneklerde bulunmayan yazı `None` verir.\
     /// A pasted text. A text that is not among the options gives `None`.
     fn paste(&self, locale: &Locale, text: &str) -> Option<Slot> {
         let own = text.trim();
@@ -89,7 +90,7 @@ impl SheetKind {
         Some(value.into())
     }
 
-    /// Aynı değerlerin tablodaki türü.
+    /// Aynı değerlerin tablodaki türü.\
     /// The kind of the same values in a table.
     #[must_use]
     pub const fn column(&self) -> ColumnKind {
@@ -105,7 +106,7 @@ impl SheetKind {
     }
 }
 
-/// Hesap tablosunun bir sütunu.
+/// Hesap tablosunun bir sütunu.\
 /// A column of the sheet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SheetColumn {
@@ -116,7 +117,7 @@ pub struct SheetColumn {
 }
 
 impl SheetColumn {
-    /// Boş bırakılabilen, düzenlenen sütun.
+    /// Boş bırakılabilen, düzenlenen sütun.\
     /// A column that can be left empty and can be edited.
     #[must_use]
     pub const fn new(id: &'static str, kind: SheetKind) -> Self {
@@ -128,7 +129,7 @@ impl SheetColumn {
         }
     }
 
-    /// Boş bırakılamaz.
+    /// Boş bırakılamaz.\
     /// It cannot be left empty.
     #[must_use]
     pub fn required(mut self) -> Self {
@@ -136,7 +137,7 @@ impl SheetColumn {
         self
     }
 
-    /// Yalnız okunur; yeni satırda da yazılmaz.
+    /// Yalnız okunur; yeni satırda da yazılmaz.\
     /// It can only be read; it is not written in a new row either.
     #[must_use]
     pub fn locked(mut self) -> Self {
@@ -144,21 +145,21 @@ impl SheetColumn {
         self
     }
 
-    /// Tek adı.
+    /// Tek adı.\
     /// Its unique name.
     #[must_use]
     pub const fn id(&self) -> &'static str {
         self.id
     }
 
-    /// Ne yazılabileceği.
+    /// Ne yazılabileceği.\
     /// What can be written.
     #[must_use]
     pub const fn kind(&self) -> &SheetKind {
         &self.kind
     }
 
-    /// Boş bırakılınca hata mı verir?
+    /// Boş bırakılınca hata mı verir?\
     /// Is it an error if it is left empty?
     #[must_use]
     pub const fn is_required(&self) -> bool {
@@ -166,7 +167,7 @@ impl SheetColumn {
     }
 }
 
-/// Hücrenin değeri; okunamadıysa yazısı ve nedeni.
+/// Hücrenin değeri; okunamadıysa yazısı ve nedeni.\
 /// The value of a cell; if it could not be read, its text and the reason.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 struct Slot {
@@ -202,58 +203,58 @@ struct Line {
     removed: bool,
 }
 
-/// Bir hücrenin yeri: satırı ve sütunu, sıfırdan başlar.
+/// Bir hücrenin yeri: satırı ve sütunu, sıfırdan başlar.\
 /// The place of a cell: its row and column, starting from zero.
 pub type SheetPlace = (usize, usize);
 
-/// Hesap tablosunda basılan tuş. Sağdan sola dilde sağ ok `Back`, sol ok `Forward` olur.
+/// Hesap tablosunda basılan tuş. Sağdan sola dilde sağ ok `Back`, sol ok `Forward` olur.\
 /// The key pressed in the sheet. In a right-to-left language the right arrow is `Back` and the left
 /// arrow is `Forward`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SheetKey {
-    /// Üst satır.
+    /// Üst satır.\
     /// The row above.
     Up,
-    /// Alt satır.
+    /// Alt satır.\
     /// The row below.
     Down,
-    /// Önceki sütun.
+    /// Önceki sütun.\
     /// The previous column.
     Back,
-    /// Sonraki sütun.
+    /// Sonraki sütun.\
     /// The next column.
     Forward,
-    /// Satırın ilk hücresi.
+    /// Satırın ilk hücresi.\
     /// The first cell of the row.
     First,
-    /// Satırın son hücresi.
+    /// Satırın son hücresi.\
     /// The last cell of the row.
     Last,
-    /// Okuma sırasındaki sonraki hücre.
+    /// Okuma sırasındaki sonraki hücre.\
     /// The next cell in reading order.
     Next,
-    /// Okuma sırasındaki önceki hücre.
+    /// Okuma sırasındaki önceki hücre.\
     /// The previous cell in reading order.
     Previous,
 }
 
-/// Kaydedilecekler. Uygulama hepsini tek seferde kaydeder.
+/// Kaydedilecekler. Uygulama hepsini tek seferde kaydeder.\
 /// What is to be saved. The app saves all of it at once.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SheetChanges {
-    /// Yeni satırların değerleri, sütun sırasıyla.
+    /// Yeni satırların değerleri, sütun sırasıyla.\
     /// The values of the new rows, in the order of the columns.
     pub added: Vec<Vec<Cell>>,
-    /// Değişen satırların tek adları; değişen sütunların adları ve yeni değerleri.
+    /// Değişen satırların tek adları; değişen sütunların adları ve yeni değerleri.\
     /// The unique names of the changed rows; the names and the new values of the changed columns.
     pub changed: Vec<(String, Vec<(&'static str, Cell)>)>,
-    /// Silinen satırların tek adları.
+    /// Silinen satırların tek adları.\
     /// The unique names of the removed rows.
     pub removed: Vec<String>,
 }
 
 impl SheetChanges {
-    /// Eklenen, değişen ve silinen satırların sayısı.
+    /// Eklenen, değişen ve silinen satırların sayısı.\
     /// The number of added, changed and removed rows.
     #[must_use]
     pub const fn count(&self) -> usize {
@@ -261,7 +262,7 @@ impl SheetChanges {
     }
 }
 
-/// Hücreleri yerinde düzenlenen, değişiklikleri topluca kaydedilen tablo.
+/// Hücreleri yerinde düzenlenen, değişiklikleri topluca kaydedilen tablo.\
 /// A table whose cells are edited in place and whose changes are saved together.
 ///
 /// Okunamayan bir yazı silinmez; hücrede kalır, [`error`](Self::error) nedenini verir ve
@@ -302,7 +303,7 @@ pub struct Sheet {
 }
 
 impl Sheet {
-    /// Sütunları ve kayıtları verilen tablo.
+    /// Sütunları ve kayıtları verilen tablo.\
     /// A sheet with the given columns and records.
     #[must_use]
     pub fn new(
@@ -322,7 +323,7 @@ impl Sheet {
         sheet
     }
 
-    /// Sonunda, yazılınca yeni kayıt olan boş bir satır durur.
+    /// Sonunda, yazılınca yeni kayıt olan boş bir satır durur.\
     /// An empty row stands at the end and becomes a new record when it is written into.
     #[must_use]
     pub const fn growing(mut self) -> Self {
@@ -330,7 +331,8 @@ impl Sheet {
         self
     }
 
-    /// Kayıtları yeniler. Kaydedildikten sonra çağrılır; değişiklikler ve geri alınacaklar silinir.
+    /// Kayıtları yeniler. Kaydedildikten sonra çağrılır; değişiklikler ve geri alınacaklar
+    /// silinir.\
     /// Renews the records. It is called after saving; the changes and what could be undone are
     /// cleared.
     pub fn set_rows(&mut self, rows: impl IntoIterator<Item = Row>) {
@@ -350,21 +352,21 @@ impl Sheet {
         self.settle();
     }
 
-    /// Sütunlar.
+    /// Sütunlar.\
     /// The columns.
     #[must_use]
     pub fn columns(&self) -> &[SheetColumn] {
         &self.columns
     }
 
-    /// Sondaki boş satırla birlikte satır sayısı.
+    /// Sondaki boş satırla birlikte satır sayısı.\
     /// The number of rows, together with the empty row at the end.
     #[must_use]
     pub fn len(&self) -> usize {
         self.lines.len() + usize::from(self.grows)
     }
 
-    /// Hiç satır yok mu?
+    /// Hiç satır yok mu?\
     /// Is there no row?
     #[must_use]
     pub fn is_empty(&self) -> bool {
@@ -378,7 +380,7 @@ impl Sheet {
         self.lines.get(row)?.slots.get(column)
     }
 
-    /// Hücrenin değeri. Okunamayan yazıda ve sondaki boş satırda boştur.
+    /// Hücrenin değeri. Okunamayan yazıda ve sondaki boş satırda boştur.\
     /// The value of a cell. It is empty for a text that cannot be read and in the empty row at the
     /// end.
     #[must_use]
@@ -386,7 +388,7 @@ impl Sheet {
         self.slot(place).map_or(&Cell::Empty, |slot| &slot.value)
     }
 
-    /// Hücrenin görünen yazısı.
+    /// Hücrenin görünen yazısı.\
     /// The text of a cell as it is seen.
     #[must_use]
     pub fn text(&self, place: SheetPlace, locale: &Locale) -> String {
@@ -403,7 +405,7 @@ impl Sheet {
         }
     }
 
-    /// Hücrenin kaydedilmiş yazısı; değişmediyse `None`.
+    /// Hücrenin kaydedilmiş yazısı; değişmediyse `None`.\
     /// The saved text of a cell; `None` if it has not changed.
     #[must_use]
     pub fn before(&self, (row, column): SheetPlace, locale: &Locale) -> Option<String> {
@@ -412,7 +414,7 @@ impl Sheet {
         (now != saved).then(|| self.write(saved, column, locale))
     }
 
-    /// Hücrenin hatası.
+    /// Hücrenin hatası.\
     /// The error of a cell.
     #[must_use]
     pub fn error(&self, (row, column): SheetPlace) -> Option<Error> {
@@ -425,7 +427,7 @@ impl Sheet {
         wrong.or_else(|| missing.then(|| Error::new(Code::Required)))
     }
 
-    /// Okuma sırasındaki ilk hatalı hücre.
+    /// Okuma sırasındaki ilk hatalı hücre.\
     /// The first cell with an error, in reading order.
     #[must_use]
     pub fn first_error(&self) -> Option<SheetPlace> {
@@ -436,28 +438,28 @@ impl Sheet {
             .find(|place| self.error(*place).is_some())
     }
 
-    /// Satır henüz kaydedilmemiş mi?
+    /// Satır henüz kaydedilmemiş mi?\
     /// Has the row not been saved yet?
     #[must_use]
     pub fn is_new(&self, row: usize) -> bool {
         self.lines.get(row).is_some_and(|line| line.id.is_none())
     }
 
-    /// Satır, sonda duran boş satır mı?
+    /// Satır, sonda duran boş satır mı?\
     /// Is the row the empty one at the end?
     #[must_use]
     pub fn is_blank(&self, row: usize) -> bool {
         self.grows && row == self.lines.len()
     }
 
-    /// Satır kaydedince silinecek mi?
+    /// Satır kaydedince silinecek mi?\
     /// Will the row be removed on saving?
     #[must_use]
     pub fn is_removed(&self, row: usize) -> bool {
         self.lines.get(row).is_some_and(|line| line.removed)
     }
 
-    /// Hücre değiştirilebilir mi?
+    /// Hücre değiştirilebilir mi?\
     /// Can the cell be changed?
     #[must_use]
     pub fn can_edit(&self, (row, column): SheetPlace) -> bool {
@@ -465,7 +467,7 @@ impl Sheet {
         row < self.len() && !self.is_removed(row) && !self.columns.get(column).is_none_or(locked)
     }
 
-    /// Kaydedilecekler. Hatalı hücre varken kaydetmek yerine [`Sheet::first_error`] gösterilir.
+    /// Kaydedilecekler. Hatalı hücre varken kaydetmek yerine [`Sheet::first_error`] gösterilir.\
     /// What is to be saved. While a cell has an error, [`Sheet::first_error`] is shown instead of
     /// saving.
     #[must_use]
@@ -496,14 +498,14 @@ impl Sheet {
     // Seçim.
     // Selection.
 
-    /// Üzerinde durulan hücre.
+    /// Üzerinde durulan hücre.\
     /// The current cell.
     #[must_use]
     pub const fn place(&self) -> SheetPlace {
         self.place
     }
 
-    /// Seçili satırlar ve sütunlar.
+    /// Seçili satırlar ve sütunlar.\
     /// The chosen rows and columns.
     #[must_use]
     pub fn block(&self) -> (RangeInclusive<usize>, RangeInclusive<usize>) {
@@ -513,7 +515,7 @@ impl Sheet {
         (range(row, other_row), range(column, other_column))
     }
 
-    /// Hücre seçili mi?
+    /// Hücre seçili mi?\
     /// Is the cell chosen?
     #[must_use]
     pub fn is_chosen(&self, (row, column): SheetPlace) -> bool {
@@ -521,7 +523,7 @@ impl Sheet {
         rows.contains(&row) && columns.contains(&column)
     }
 
-    /// Hücreye geçer; açık hücre kapanır ve yazılan okunur.
+    /// Hücreye geçer; açık hücre kapanır ve yazılan okunur.\
     /// Goes to a cell; the open cell closes and what was typed is read.
     pub fn select(&mut self, place: SheetPlace, locale: &Locale) {
         self.close(locale);
@@ -530,7 +532,7 @@ impl Sheet {
         self.settle();
     }
 
-    /// Seçimi verilen hücreye kadar büyütür.
+    /// Seçimi verilen hücreye kadar büyütür.\
     /// Extends the selection to the given cell.
     pub fn extend(&mut self, place: SheetPlace, locale: &Locale) {
         self.close(locale);
@@ -539,7 +541,7 @@ impl Sheet {
         self.settle();
     }
 
-    /// Bütün kayıtları seçer; sondaki boş satır dışarıda kalır.
+    /// Bütün kayıtları seçer; sondaki boş satır dışarıda kalır.\
     /// Chooses all records; the empty row at the end stays out.
     pub fn select_all(&mut self, locale: &Locale) {
         self.close(locale);
@@ -550,7 +552,7 @@ impl Sheet {
         );
     }
 
-    /// Tuşla gezer; `extend` seçimi büyütür. Açık hücre kapanır ve yazılan okunur.
+    /// Tuşla gezer; `extend` seçimi büyütür. Açık hücre kapanır ve yazılan okunur.\
     /// Walks with a key; `extend` grows the selection. The open cell closes and what was typed is
     /// read.
     pub fn press(&mut self, key: SheetKey, extend: bool, locale: &Locale) {
@@ -589,7 +591,7 @@ impl Sheet {
     // Düzenleme.
     // Editing.
 
-    /// Açık hücrenin kutusu.
+    /// Açık hücrenin kutusu.\
     /// The box of the open cell.
     #[must_use]
     pub const fn open(&self) -> Option<&Input> {
@@ -597,7 +599,7 @@ impl Sheet {
     }
 
     /// Üzerinde durulan hücreyi açar. `typed` verilirse eski değerin yerine geçer. Açma kapama
-    /// hücresi açılmaz, çevrilir.
+    /// hücresi açılmaz, çevrilir.\
     /// Opens the current cell. If `typed` is given, it replaces the old value. A switch cell is not
     /// opened, it is turned.
     pub fn start(&mut self, typed: Option<&str>, locale: &Locale) {
@@ -629,7 +631,7 @@ impl Sheet {
         };
     }
 
-    /// Açık kutunun yeni durumu.
+    /// Açık kutunun yeni durumu.\
     /// The new state of the open box.
     pub fn input(&mut self, input: Input, locale: &Locale) {
         if let Some(before) = &self.open {
@@ -638,7 +640,7 @@ impl Sheet {
         }
     }
 
-    /// Açık hücreyi kapatır ve yazılanı okur.
+    /// Açık hücreyi kapatır ve yazılanı okur.\
     /// Closes the open cell and reads what was typed.
     pub fn close(&mut self, locale: &Locale) {
         let Some(input) = self.open.take() else {
@@ -651,13 +653,13 @@ impl Sheet {
         }
     }
 
-    /// Açık hücreyi eski değeriyle kapatır.
+    /// Açık hücreyi eski değeriyle kapatır.\
     /// Closes the open cell with its old value.
     pub fn cancel(&mut self) {
         self.open = None;
     }
 
-    /// Üzerinde durulan hücreye takvimden veya listeden seçilen değeri yazar.
+    /// Üzerinde durulan hücreye takvimden veya listeden seçilen değeri yazar.\
     /// Writes the value chosen from the calendar or the list into the current cell.
     pub fn put(&mut self, value: Cell) {
         self.open = None;
@@ -666,7 +668,7 @@ impl Sheet {
         }
     }
 
-    /// Üzerinde durulan açma kapama hücresini çevirir.
+    /// Üzerinde durulan açma kapama hücresini çevirir.\
     /// Turns the current switch cell.
     pub fn turn(&mut self) {
         if self.columns[self.place.1].kind == SheetKind::Switch {
@@ -675,7 +677,7 @@ impl Sheet {
         }
     }
 
-    /// Seçili hücreleri boşaltır.
+    /// Seçili hücreleri boşaltır.\
     /// Empties the chosen cells.
     pub fn clear(&mut self) {
         let (rows, columns) = self.block();
@@ -686,7 +688,7 @@ impl Sheet {
     }
 
     /// Panodaki hücreleri seçimin başından yapıştırır. Okunamayan değer hatasıyla kalır; okunur
-    /// hücre ve listede bulunmayan seçenek değişmez. Yerleşmeyen hücrelerin sayısını döndürür.
+    /// hücre ve listede bulunmayan seçenek değişmez. Yerleşmeyen hücrelerin sayısını döndürür.\
     /// Pastes the cells of the clipboard from the start of the selection. A value that cannot be
     /// read stays with its error; a locked cell and an option that is not in the list do not change
     /// it. Returns the number of cells that did not find a place.
@@ -722,7 +724,7 @@ impl Sheet {
         skipped
     }
 
-    /// Seçili hücreler, hesap tablolarının okuduğu yazı olarak. Kopyalanacak yazı yoksa `None`.
+    /// Seçili hücreler, hesap tablolarının okuduğu yazı olarak. Kopyalanacak yazı yoksa `None`.\
     /// The chosen cells as the text spreadsheets read. `None` if there is nothing to copy.
     #[must_use]
     pub fn copy(&self, locale: &Locale) -> Option<String> {
@@ -735,7 +737,7 @@ impl Sheet {
         Some(text).filter(|text| !text.trim().is_empty())
     }
 
-    /// Satırı silinecek diye işaretler, işaretliyse geri alır. Yeni satır hemen gider.
+    /// Satırı silinecek diye işaretler, işaretliyse geri alır. Yeni satır hemen gider.\
     /// Marks a row to be removed, or takes the mark back. A new row goes at once.
     pub fn remove(&mut self, row: usize, locale: &Locale) {
         self.close(locale);
@@ -752,7 +754,7 @@ impl Sheet {
         self.settle();
     }
 
-    /// Kaydedilmemiş her şeyi bırakır; bu da geri alınabilir.
+    /// Kaydedilmemiş her şeyi bırakır; bu da geri alınabilir.\
     /// Drops everything that has not been saved; this can be undone too.
     pub fn discard(&mut self) {
         self.open = None;
@@ -771,14 +773,14 @@ impl Sheet {
         self.settle();
     }
 
-    /// Geri alınacak iş var mı?
+    /// Geri alınacak iş var mı?\
     /// Is there an action to undo?
     #[must_use]
     pub const fn can_undo(&self) -> bool {
         !self.past.is_empty()
     }
 
-    /// Son işi geri alır.
+    /// Son işi geri alır.\
     /// Undoes the last action.
     pub fn undo(&mut self) {
         self.open = None;
@@ -795,7 +797,7 @@ impl Sheet {
         self.past.push(self.lines.clone());
     }
 
-    /// Hücreleri tek iş olarak değiştirir. Hiçbir şey yazılmayan yeni satır kalmaz.
+    /// Hücreleri tek iş olarak değiştirir. Hiçbir şey yazılmayan yeni satır kalmaz.\
     /// Changes the cells as one action. A new row with nothing written in it does not stay.
     fn change(&mut self, changes: impl IntoIterator<Item = (SheetPlace, Slot)>) {
         let before = self.lines.clone();

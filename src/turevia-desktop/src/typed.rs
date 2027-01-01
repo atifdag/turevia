@@ -1,13 +1,13 @@
 use accesskit::{Node, NodeId, Role, TextPosition, TextSelection};
 use iced::advanced::text::editor::{Cursor, Position};
 
-/// Bir parçadaki en çok karakter; kelimelerin yeri bir baytla tutulur.
+/// Bir parçadaki en çok karakter; kelimelerin yeri bir baytla tutulur.\
 /// The most characters in one run; the place of a word is kept in one byte.
 const RUN: usize = 255;
 
 /// Kutudaki yazıyı ve imleci ekran okuyucunun harf harf gezebileceği parçalara çevirir. Parçalar
 /// kutunun içine konur; kimliklerini `id` verir. İmleç karakter sayısıyla verilir: seçimin başı ve
-/// imlecin yeri.
+/// imlecin yeri.\
 /// Turns the text in the box and the caret into runs the screen reader can walk letter by letter.
 /// The runs are put inside the box, and `id` gives their identities. The caret is given in
 /// characters: the start of the selection and the place of the caret.
@@ -76,7 +76,7 @@ fn place(parts: &[Vec<char>], ids: &[NodeId], mut at: usize) -> TextPosition {
 }
 
 /// Çok satırlı kutunun imleci, yazının başından karakter sayısıyla. Iced satırın içindeki yeri
-/// bayt sayısıyla verir.
+/// bayt sayısıyla verir.\
 /// The caret of a box with many lines, in characters from the start of the text. Iced gives the
 /// place within the line in bytes.
 pub(crate) fn caret(text: &str, cursor: Cursor) -> [usize; 2] {

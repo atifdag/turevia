@@ -1,4 +1,4 @@
-//! Seçenekleri iki liste arasında taşıyan parça.
+//! Seçenekleri iki liste arasında taşıyan parça.\
 //! The part that moves options between two lists.
 
 use std::rc::Rc;
@@ -23,15 +23,15 @@ use crate::short::Short;
 use crate::ui::{Ui, paint};
 use crate::{Button, TextBox};
 
-/// Listenin yüksekliği.
+/// Listenin yüksekliği.\
 /// The height of a list.
 const HEIGHT: f32 = 216.0;
-/// Bir listenin en dar hâli; daha az yerde listeler alt alta durur.
+/// Bir listenin en dar hâli; daha az yerde listeler alt alta durur.\
 /// The narrowest a list gets; with less room the lists stand one under the other.
 const WIDTH: f32 = 200.0;
 
 /// Seçenekleri iki liste arasında taşır. Seçilenlerin sırası da değiştirilir. Satırlar sürüklenir,
-/// çift tıklanır veya işaretlenip ortadaki düğmelerle taşınır.
+/// çift tıklanır veya işaretlenip ortadaki düğmelerle taşınır.\
 /// Moves options between two lists. The order of the chosen ones can be changed too. Rows are
 /// dragged, double clicked, or marked and moved with the buttons in the middle.
 pub struct Transfer<'a, Message> {
@@ -44,7 +44,7 @@ pub struct Transfer<'a, Message> {
 
 impl<'a, Message: Clone + 'a> Transfer<'a, Message> {
     /// Seçenekleri ve seçili olanlarla kurar; `on_change` seçilenlerin yeni listesini, sırasıyla
-    /// alır.
+    /// alır.\
     /// Sets up the options with the chosen ones; `on_change` takes the new list of the chosen
     /// ones, in order.
     pub fn new(
@@ -64,25 +64,25 @@ impl<'a, Message: Clone + 'a> Transfer<'a, Message> {
     }
 }
 
-/// Listelerden birinin kendi durumu.
+/// Listelerden birinin kendi durumu.\
 /// The own state of one of the lists.
 struct Side {
     list: Id,
     query: Input,
     marked: Vec<String>,
-    /// Klavyenin üstünde durduğu satır; fareyle basılınca unutulur.
+    /// Klavyenin üstünde durduğu satır; fareyle basılınca unutulur.\
     /// The row the keyboard is on; it is forgotten on a mouse press.
     current: Option<String>,
 }
 
-/// İlki seçenekler, ikincisi seçilenlerdir.
+/// İlki seçenekler, ikincisi seçilenlerdir.\
 /// The first one is the options, the second the chosen ones.
 struct State {
     sides: [Side; 2],
-    /// Basılan satır ve listesi.
+    /// Basılan satır ve listesi.\
     /// The pressed row and its list.
     held: Option<(usize, String)>,
-    /// Farenin üstünde durduğu liste ve satır.
+    /// Farenin üstünde durduğu liste ve satır.\
     /// The list and the row the mouse is over.
     over: Option<(usize, Option<String>)>,
 }
@@ -92,7 +92,7 @@ enum Event {
     Query(usize, Input),
     Key(usize, Named),
     Press(usize, String),
-    /// Farenin düğmesi bırakıldı.
+    /// Farenin düğmesi bırakıldı.\
     /// The mouse button was let go.
     Drop,
     Double(usize, String),
@@ -110,7 +110,7 @@ struct Shown<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> Shown<'a, Message> {
-    /// Listede görünenler; seçilenler kendi sırasında durur.
+    /// Listede görünenler; seçilenler kendi sırasında durur.\
     /// What is seen in the list; the chosen ones keep their own order.
     fn rows(&self, side: usize, query: &str) -> Vec<&(String, String)> {
         let own = &self.own;
@@ -303,7 +303,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         part.on_press(Event::Mark(at, id.clone())).into()
     }
 
-    /// Verilenleri öteki listeye geçirir.
+    /// Verilenleri öteki listeye geçirir.\
     /// Takes the given ones to the other list.
     fn carry(&self, from: usize, ids: &[String], before: Option<&str>, out: &mut Vec<Message>) {
         let mut now = self.own.selected.clone();

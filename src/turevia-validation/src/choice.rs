@@ -1,9 +1,9 @@
-//! Seçimlerin sayısı ve dosyalar için kurallar.
+//! Seçimlerin sayısı ve dosyalar için kurallar.\
 //! Rules for the number of choices and for files.
 
 use crate::{Code, Error, Limit};
 
-/// Kaç seçenek veya dosya seçilebileceği. Hiç seçilmemesini zorunlu alan denetler.
+/// Kaç seçenek veya dosya seçilebileceği. Hiç seçilmemesini zorunlu alan denetler.\
 /// How many options or files can be chosen. Choosing none is checked by the required field.
 ///
 /// Okunacak bir yazı olmadığı için [`Rule`](crate::Rule) arayüzünü uygulamaz;
@@ -26,31 +26,31 @@ pub struct CountRule {
 }
 
 impl CountRule {
-    /// Sınırı olmayan seçim.
+    /// Sınırı olmayan seçim.\
     /// A choice without limits.
     #[must_use]
     pub const fn new() -> Self {
         Self { min: 0, max: None }
     }
 
-    /// En az seçim.
+    /// En az seçim.\
     /// The smallest number of choices.
     ///
     /// # Panics
     ///
-    /// En çok seçimden büyükse durur.
+    /// En çok seçimden büyükse durur.\
     /// Stops if it is larger than the largest number.
     #[must_use]
     pub const fn min(self, min: usize) -> Self {
         Self { min, ..self }.checked()
     }
 
-    /// En çok seçim.
+    /// En çok seçim.\
     /// The largest number of choices.
     ///
     /// # Panics
     ///
-    /// En az seçimden küçükse durur.
+    /// En az seçimden küçükse durur.\
     /// Stops if it is smaller than the smallest number.
     #[must_use]
     pub const fn max(self, max: usize) -> Self {
@@ -61,7 +61,7 @@ impl CountRule {
         .checked()
     }
 
-    /// En çok seçim; sınır yoksa `None`.
+    /// En çok seçim; sınır yoksa `None`.\
     /// The largest number of choices; `None` if there is no limit.
     #[must_use]
     pub const fn largest(&self) -> Option<usize> {
@@ -75,12 +75,12 @@ impl CountRule {
         self
     }
 
-    /// Seçilenlerin sayısını denetler.
+    /// Seçilenlerin sayısını denetler.\
     /// Checks how many were chosen.
     ///
     /// # Errors
     ///
-    /// Sayı sınırların dışındaysa [`Code::TooFew`] veya [`Code::TooMany`] döner.
+    /// Sayı sınırların dışındaysa [`Code::TooFew`] veya [`Code::TooMany`] döner.\
     /// Returns [`Code::TooFew`] or [`Code::TooMany`] if the number is outside the limits.
     pub fn check(&self, count: usize) -> Result<(), Error> {
         match self.max {
@@ -93,7 +93,7 @@ impl CountRule {
     }
 }
 
-/// Tek bir dosyanın boyutu ve türü.
+/// Tek bir dosyanın boyutu ve türü.\
 /// The size and kind of a single file.
 ///
 /// Okunacak bir yazı olmadığı için [`Rule`](crate::Rule) arayüzünü uygulamaz;
@@ -115,7 +115,7 @@ pub struct FileRule {
 }
 
 impl FileRule {
-    /// Her boyutta ve türde dosya.
+    /// Her boyutta ve türde dosya.\
     /// A file of any size and kind.
     #[must_use]
     pub const fn new() -> Self {
@@ -125,7 +125,7 @@ impl FileRule {
         }
     }
 
-    /// En büyük boyut, bayt olarak.
+    /// En büyük boyut, bayt olarak.\
     /// The largest size, in bytes.
     #[must_use]
     pub const fn max_size(self, bytes: u64) -> Self {
@@ -135,26 +135,26 @@ impl FileRule {
         }
     }
 
-    /// Kabul edilen uzantılar, küçük harfle ve noktasız: `["pdf", "png"]`.
+    /// Kabul edilen uzantılar, küçük harfle ve noktasız: `["pdf", "png"]`.\
     /// The extensions accepted, in lowercase and without a dot: `["pdf", "png"]`.
     #[must_use]
     pub const fn kinds(self, kinds: &'static [&'static str]) -> Self {
         Self { kinds, ..self }
     }
 
-    /// Kabul edilen uzantılar; boşsa hepsi kabul edilir.
+    /// Kabul edilen uzantılar; boşsa hepsi kabul edilir.\
     /// The extensions accepted; all are accepted if it is empty.
     #[must_use]
     pub const fn extensions(&self) -> &'static [&'static str] {
         self.kinds
     }
 
-    /// Dosyanın adını ve boyutunu denetler. İçeriğine bakmaz; onu sunucu denetler.
+    /// Dosyanın adını ve boyutunu denetler. İçeriğine bakmaz; onu sunucu denetler.\
     /// Checks the name and size of the file. It does not look inside; the server checks that.
     ///
     /// # Errors
     ///
-    /// Tür uygun değilse [`Code::WrongFileType`], dosya büyükse [`Code::FileTooLarge`] döner.
+    /// Tür uygun değilse [`Code::WrongFileType`], dosya büyükse [`Code::FileTooLarge`] döner.\
     /// Returns [`Code::WrongFileType`] for a wrong kind and [`Code::FileTooLarge`] for a large file.
     pub fn check(&self, name: &str, size: u64) -> Result<(), Error> {
         let extension = name.rsplit_once('.').map_or("", |(_, extension)| extension);

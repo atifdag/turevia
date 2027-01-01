@@ -1,4 +1,4 @@
-//! Üst çubuğa konan hazır menüler: dil ile görünüm ve tema.
+//! Üst çubuğa konan hazır menüler: dil ile görünüm ve tema.\
 //! Ready menus for the top bar: the language, and the look with the theme.
 
 use turevia_locale::Locale;
@@ -10,7 +10,7 @@ use crate::{MenuButton, MenuItem};
 
 impl Ui {
     /// Dil seçilen menü. `languages` diller ve kendi dillerindeki adlarıdır; düğmede seçili dilin
-    /// adı yazar.
+    /// adı yazar.\
     /// A menu for choosing the language. `languages` are the languages and their names in their own
     /// language; the name of the chosen one is written on the button.
     ///
@@ -44,8 +44,8 @@ impl Ui {
     }
 
     /// Görünüm ile temanın birlikte seçildiği menü: üstte sistemin seçimi, açık ve koyu, çizginin
-    /// altında renk noktalarıyla temalar. Seçili temaya sistemin vurgu rengi verildiyse listedekiler
-    /// de onu alır. `themes` boşsa yalnız görünüm bulunur.
+    /// altında renk noktalarıyla temalar. Seçili temaya sistemin vurgu rengi verildiyse
+    /// listedekiler de onu alır. `themes` boşsa yalnız görünüm bulunur.\
     /// A menu for choosing the look and the theme together: the system's choice, light and dark at
     /// the top, the themes with their color dots below the line. If the accent color of the system was
     /// given to the chosen theme, those in the list take it too. If `themes` is empty there is only
@@ -75,7 +75,7 @@ impl Ui {
     }
 }
 
-/// Görünümün düğmede ve satırda duran simgesi.
+/// Görünümün düğmede ve satırda duran simgesi.\
 /// The icon of the look, on the button and in the row.
 const fn look_icon(look: Look) -> Icon {
     match look {

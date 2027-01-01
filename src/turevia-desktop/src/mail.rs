@@ -1,4 +1,4 @@
-//! E-posta kutusu.
+//! E-posta kutusu.\
 //! The mailbox.
 
 use std::rc::Rc;
@@ -21,7 +21,7 @@ use crate::ui::{Ui, paint};
 use crate::{Button, Dialog, Segments};
 
 /// Klasörler, e-postalar ve açık olanın metni. Kayıtları uygulama saklar; kullanıcının istediğini
-/// `on_act` alır. Yazma, yanıtlama ve iletme ekranını uygulama açar.
+/// `on_act` alır. Yazma, yanıtlama ve iletme ekranını uygulama açar.\
 /// The folders, the mails and the text of the open one. The app stores the records; `on_act` takes
 /// what the user asks for. The app opens the screen for writing, answering and forwarding.
 ///
@@ -42,7 +42,7 @@ pub struct MailView<'a, Message> {
 }
 
 impl<'a, Message> MailView<'a, Message> {
-    /// E-postaları gösterir; sıraları önemsizdir.
+    /// E-postaları gösterir; sıraları önemsizdir.\
     /// Shows the mails; their order does not matter.
     pub fn new(ui: &Ui, mails: &[Mail], on_act: impl Fn(MailAct) -> Message + 'a) -> Self {
         Self {
@@ -54,7 +54,7 @@ impl<'a, Message> MailView<'a, Message> {
         }
     }
 
-    /// Bugün; verilmezse cihazın günüdür.
+    /// Bugün; verilmezse cihazın günüdür.\
     /// Today; it is the day of the device if it is not given.
     #[must_use]
     pub fn today(mut self, today: Date) -> Self {
@@ -62,7 +62,7 @@ impl<'a, Message> MailView<'a, Message> {
         self
     }
 
-    /// Klasörlerin altındaki bölümün boyu.
+    /// Klasörlerin altındaki bölümün boyu.\
     /// The height of the part below the folders.
     #[must_use]
     pub fn height(mut self, height: f32) -> Self {

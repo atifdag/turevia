@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-/// Kullanıcının ayarını tarayıcıda saklar ve sayfa açılınca geri okur.
+/// Kullanıcının ayarını tarayıcıda saklar ve sayfa açılınca geri okur.\
 /// Keeps a setting of the user in the browser and reads it back when the page opens.
 pub(crate) fn keep<T: Send + Sync + 'static>(
     name: String,

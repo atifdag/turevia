@@ -12,21 +12,21 @@ use crate::measure::Probe;
 use crate::status::percent;
 use crate::{EmptyState, IconButton, IconView, text, use_locale};
 
-/// Ölçülene kadar eksende yer olduğu varsayılan harf sayısı.
+/// Ölçülene kadar eksende yer olduğu varsayılan harf sayısı.\
 /// The number of letters the axis is taken to have room for until it is measured.
 const ROOM: f64 = 60.0;
 
 /// Üstünde gezilince ve ok tuşlarıyla değerleri okunan grafik. Aynı değerler tablo olarak da
-/// görünür.
+/// görünür.\
 /// A chart whose values are read on hovering and with the arrow keys. The same values can also be
 /// seen as a table.
 #[component]
 pub fn ChartView(
-    /// Grafiğin ekran okuyucuda okunan adı.
+    /// Grafiğin ekran okuyucuda okunan adı.\
     /// The name of the chart read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Değerleri.
+    /// Değerleri.\
     /// Its values.
     #[prop(into)]
     chart: Signal<Chart>,
@@ -125,7 +125,7 @@ fn Sheet(label: Signal<String>, chart: Signal<Chart>) -> impl IntoView {
     .into_any()
 }
 
-/// Çizim ve üstünde gezinme. Ekran okuyucu, okunan yeri değişen bir değer gibi söyler.
+/// Çizim ve üstünde gezinme. Ekran okuyucu, okunan yeri değişen bir değer gibi söyler.\
 /// The drawing and walking on it. The screen reader tells the read place like a value that changes.
 #[component]
 fn Plot(label: Signal<String>, chart: Signal<Chart>) -> impl IntoView {
@@ -330,7 +330,7 @@ fn bar_view(chart: &Chart, bar: &Bar) -> impl IntoView + use<> {
     view! { <i class=class style=style></i> }
 }
 
-/// Noktaları 1000 birimlik karede SVG yoluna çevirir.
+/// Noktaları 1000 birimlik karede SVG yoluna çevirir.\
 /// Turns the points into an SVG path in a square of 1000 units.
 fn path(points: &[(f64, f64)]) -> String {
     let mut out = String::new();
@@ -432,7 +432,7 @@ fn Tip(active: RwSignal<Option<usize>>, chart: Signal<Chart>, hidden: bool) -> i
     }
 }
 
-/// Dilimin yolu. Tam tur tek yayla çizilemediği için her dilim iki yaydan oluşur.
+/// Dilimin yolu. Tam tur tek yayla çizilemediği için her dilim iki yaydan oluşur.\
 /// The path of a slice. A full turn cannot be drawn with one arc, so each slice has two.
 fn slice_path(start: f64, end: f64) -> String {
     const OUTER: f64 = 49.0;
@@ -499,23 +499,23 @@ fn Ring(chart: Signal<Chart>, active: RwSignal<Option<usize>>) -> impl IntoView 
     .into_any()
 }
 
-/// Tek bir değeri, değişimini ve eğilimini gösteren kart.
+/// Tek bir değeri, değişimini ve eğilimini gösteren kart.\
 /// A card that shows one value, its change and its trend.
 #[component]
 pub fn SummaryCard(
-    /// Değerin adı.
+    /// Değerin adı.\
     /// The name of the value.
     #[prop(into)]
     label: Signal<String>,
-    /// Yazılmış değer.
+    /// Yazılmış değer.\
     /// The written value.
     #[prop(into)]
     value: Signal<String>,
-    /// Öncekine göre değişimi.
+    /// Öncekine göre değişimi.\
     /// Its change compared with the one before.
     #[prop(optional, into)]
     change: Signal<Option<Change>>,
-    /// Eğilim çizgisinin değerleri, eskiden yeniye.
+    /// Eğilim çizgisinin değerleri, eskiden yeniye.\
     /// The values of the trend line, from old to new.
     #[prop(optional, into)]
     values: Signal<Vec<i64>>,

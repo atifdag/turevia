@@ -1,4 +1,4 @@
-//! İş panosu ve akış.
+//! İş panosu ve akış.\
 //! The task board and the timeline.
 
 use leptos::ev::{DragEvent, KeyboardEvent};
@@ -16,41 +16,41 @@ use crate::popup::focus_soon;
 use crate::{Button, IconButton, IconView, MenuButton, MenuItem, People, Tags, text, use_locale};
 
 /// İş panosu. Kart sürüklenir; odaktayken oklarla gezilir, Ctrl veya Cmd ile birlikte oklarla
-/// taşınır. Kartın menüsü onu başka sütuna taşır.
+/// taşınır. Kartın menüsü onu başka sütuna taşır.\
 /// The task board. A card is dragged; with the focus on it the arrows walk between the cards and
 /// move the card together with Ctrl or Cmd. The menu of a card moves it to another column.
 #[component]
 pub fn TaskBoardView(
-    /// Ekran okuyucuda okunan adı.
+    /// Ekran okuyucuda okunan adı.\
     /// The name read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Sütunlar ve kartların yeri.
+    /// Sütunlar ve kartların yeri.\
     /// The columns and the places of the cards.
     board: RwSignal<TaskBoard>,
-    /// Sütunun başlığı; kısa adını alır.
+    /// Sütunun başlığı; kısa adını alır.\
     /// The heading of a column; takes its short name.
     #[prop(into)]
     title: Callback<String, String>,
-    /// Kartta yazanlar; kısa adını alır.
+    /// Kartta yazanlar; kısa adını alır.\
     /// What is written on a card; takes its short name.
     #[prop(into)]
     card: Callback<String, TaskCard>,
     /// Kartın görünmesi için uyması gereken koşul; kısa adını alır. Süzülmüş panoda taşınan kart,
-    /// gizli kartların yerini değiştirmez.
+    /// gizli kartların yerini değiştirmez.\
     /// The condition a card has to meet to be seen; takes its short name. A card moved in a
     /// filtered board does not change the places of the hidden cards.
     #[prop(optional, into)]
     filter: Option<Callback<String, bool>>,
-    /// Karta basılınca yapılacak iş.
+    /// Karta basılınca yapılacak iş.\
     /// What to do when a card is pressed.
     #[prop(optional, into)]
     on_open: Option<Callback<String>>,
-    /// Sütuna kart ekleme; sütunun kısa adını alır.
+    /// Sütuna kart ekleme; sütunun kısa adını alır.\
     /// Adding a card to a column; takes the short name of the column.
     #[prop(optional, into)]
     on_add: Option<Callback<String>>,
-    /// Kart yer değiştirince kısa adını alır.
+    /// Kart yer değiştirince kısa adını alır.\
     /// Takes the short name of a card when it moved.
     #[prop(optional, into)]
     on_move: Option<Callback<String>>,
@@ -180,7 +180,7 @@ pub fn TaskBoardView(
     .into_any()
 }
 
-/// Farenin altındaki kartın sırası; kartın alt yarısındaysa sonraki.
+/// Farenin altındaki kartın sırası; kartın alt yarısındaysa sonraki.\
 /// The place of the card under the mouse, or the next one in the lower half of the card.
 fn place_at(event: &DragEvent, count: usize) -> usize {
     let target = event
@@ -379,7 +379,7 @@ where
     .into_any()
 }
 
-/// Önceliğin renkli noktası; adı ekran okuyucuda ve fareyle üstünde durunca okunur.
+/// Önceliğin renkli noktası; adı ekran okuyucuda ve fareyle üstünde durunca okunur.\
 /// The colored dot of a priority; its name is read by the screen reader and when the mouse rests
 /// on it.
 #[component]
@@ -396,31 +396,31 @@ fn PriorityMark(priority: Priority) -> impl IntoView {
     }
 }
 
-/// Olan bitenin akışı: günlere bölünür, yeni olan üsttedir.
+/// Olan bitenin akışı: günlere bölünür, yeni olan üsttedir.\
 /// The stream of what happened: divided into days with the new one on top.
 #[component]
 pub fn Timeline(
-    /// Kayıtlar, sıraları önemsiz.
+    /// Kayıtlar, sıraları önemsiz.\
     /// The records in any order.
     #[prop(into)]
     records: Signal<Vec<Moment>>,
-    /// Bugün; verilmezse tarayıcının günüdür.
+    /// Bugün; verilmezse tarayıcının günüdür.\
     /// Today; the day of the browser if not given.
     #[prop(optional, into)]
     today: Option<Date>,
-    /// İlgili kayda basılınca yapılacak iş; kaydın kısa adını alır.
+    /// İlgili kayda basılınca yapılacak iş; kaydın kısa adını alır.\
     /// What to do when the related record is pressed; takes the short name of the record.
     #[prop(optional, into)]
     on_open: Option<Callback<String>>,
-    /// Eski kayıtları getiren iş. Verilirse sonda “Daha fazla göster” düğmesi durur.
+    /// Eski kayıtları getiren iş. Verilirse sonda “Daha fazla göster” düğmesi durur.\
     /// The work that brings older records. If given, a “Show more” button is at the end.
     #[prop(optional, into)]
     on_more: Option<Callback<()>>,
-    /// Getirilecek eski kayıt var mı?
+    /// Getirilecek eski kayıt var mı?\
     /// Are there older records to bring?
     #[prop(default = Signal::stored(true), into)]
     more: Signal<bool>,
-    /// Eski kayıtlar getiriliyor mu?
+    /// Eski kayıtlar getiriliyor mu?\
     /// Are older records being brought?
     #[prop(optional, into)]
     busy: Signal<bool>,
@@ -538,14 +538,14 @@ fn moment_view(moment: &Moment, on_open: Option<Callback<String>>) -> AnyView {
     .into_any()
 }
 
-/// Hiçbir kaydın günü olmayan uzak gün.
+/// Hiçbir kaydın günü olmayan uzak gün.\
 /// A far day that is not the day of any record.
 const FAR: Date = match Date::new(9999, 12, 31) {
     Some(day) => day,
     None => panic!("geçerli gün"),
 };
 
-/// Verilen gün; yoksa sayfa açıldıktan sonra tarayıcının günü.
+/// Verilen gün; yoksa sayfa açıldıktan sonra tarayıcının günü.\
 /// The given day, or the day of the browser after the page has opened.
 pub(crate) fn use_today(given: Option<Date>) -> Signal<Option<Date>> {
     let today = RwSignal::new(given);

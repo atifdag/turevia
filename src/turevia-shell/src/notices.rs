@@ -1,33 +1,33 @@
 use std::collections::VecDeque;
 use std::time::Duration;
 
-/// Bildirimlerin ekrandaki yeri. Sağ ve sol, yazının yönüyle değişmez.
+/// Bildirimlerin ekrandaki yeri. Sağ ve sol, yazının yönüyle değişmez.\
 /// The place of the notices on the screen. Right and left do not change with the writing direction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum NoticePlace {
-    /// Sol üst.
+    /// Sol üst.\
     /// Top left.
     TopLeft,
-    /// Üstte, ortada.
+    /// Üstte, ortada.\
     /// Top middle.
     Top,
-    /// Sağ üst.
+    /// Sağ üst.\
     /// Top right.
     TopRight,
-    /// Sol alt.
+    /// Sol alt.\
     /// Bottom left.
     BottomLeft,
-    /// Altta, ortada.
+    /// Altta, ortada.\
     /// Bottom middle.
     Bottom,
-    /// Sağ alt.
+    /// Sağ alt.\
     /// Bottom right.
     #[default]
     BottomRight,
 }
 
 impl NoticePlace {
-    /// Bütün yerler.
+    /// Bütün yerler.\
     /// All places.
     pub const ALL: [Self; 6] = [
         Self::TopLeft,
@@ -38,14 +38,14 @@ impl NoticePlace {
         Self::BottomRight,
     ];
 
-    /// Üstte mi?
+    /// Üstte mi?\
     /// Is it at the top?
     #[must_use]
     pub const fn is_top(self) -> bool {
         matches!(self, Self::TopLeft | Self::Top | Self::TopRight)
     }
 
-    /// Yatay yeri: solda 0, ortada 0,5, sağda 1.
+    /// Yatay yeri: solda 0, ortada 0,5, sağda 1.\
     /// Its place across: 0 on the left, 0.5 in the middle, 1 on the right.
     #[must_use]
     pub const fn across(self) -> f32 {
@@ -57,33 +57,33 @@ impl NoticePlace {
     }
 }
 
-/// Bildirimin görünüşü.
+/// Bildirimin görünüşü.\
 /// The look of a notice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum NoticeLook {
-    /// Zemini türünün renginde.
+    /// Zemini türünün renginde.\
     /// Its ground is in the color of its kind.
     #[default]
     Filled,
-    /// Zemini kart renginde, çerçevesi ve simgesi türünün renginde.
+    /// Zemini kart renginde, çerçevesi ve simgesi türünün renginde.\
     /// Its ground is in the color of a card, its border and icon in the color of its kind.
     Outlined,
-    /// Zemini türünün açık tonunda, simgesi türünün renginde.
+    /// Zemini türünün açık tonunda, simgesi türünün renginde.\
     /// Its ground is in a light shade of its kind, its icon in the color of its kind.
     Soft,
 }
 
 impl NoticeLook {
-    /// Bütün görünüşler.
+    /// Bütün görünüşler.\
     /// All looks.
     pub const ALL: [Self; 3] = [Self::Filled, Self::Outlined, Self::Soft];
 
-    /// Yumuşak görünüşte türün renginin zemindeki payı.
+    /// Yumuşak görünüşte türün renginin zemindeki payı.\
     /// The share of the color of the kind in the ground of the soft look.
     pub const SOFT: f32 = 0.14;
 }
 
-/// Bütün bildirimlerin ortak ayarı.
+/// Bütün bildirimlerin ortak ayarı.\
 /// The setting shared by all notices.
 ///
 /// ```
@@ -95,17 +95,17 @@ impl NoticeLook {
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct NoticeStyle {
-    /// Yeri.
+    /// Yeri.\
     /// The place.
     pub place: NoticePlace,
-    /// Görünüşü.
+    /// Görünüşü.\
     /// The look.
     pub look: NoticeLook,
     no_close: bool,
 }
 
 impl NoticeStyle {
-    /// Verilen yerde ve görünüşte, kapatma düğmeli bildirim.
+    /// Verilen yerde ve görünüşte, kapatma düğmeli bildirim.\
     /// A notice with a close button, at the given place and with the given look.
     #[must_use]
     pub const fn new(place: NoticePlace, look: NoticeLook) -> Self {
@@ -116,7 +116,7 @@ impl NoticeStyle {
         }
     }
 
-    /// Kapatma düğmesini kaldırır. Kullanıcı kapatana kadar kalan bildirimde düğme yine durur.
+    /// Kapatma düğmesini kaldırır. Kullanıcı kapatana kadar kalan bildirimde düğme yine durur.\
     /// Takes the close button away. It still stands on a notice that stays until the user closes
     /// it.
     #[must_use]
@@ -125,7 +125,7 @@ impl NoticeStyle {
         self
     }
 
-    /// Kapatma düğmesi görünür mü?
+    /// Kapatma düğmesi görünür mü?\
     /// Is the close button seen?
     #[must_use]
     pub const fn shows_close(self, stays: bool) -> bool {
@@ -133,7 +133,7 @@ impl NoticeStyle {
     }
 }
 
-/// Ekrandaki bildirimlerin sırası.
+/// Ekrandaki bildirimlerin sırası.\
 /// The queue of the notices on the screen.
 ///
 /// ```
@@ -154,17 +154,17 @@ pub struct NoticeQueue<T> {
     waiting: VecDeque<Shown<T>>,
 }
 
-/// Sıradaki bir bildirim.
+/// Sıradaki bir bildirim.\
 /// A notice in the queue.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Shown<T> {
-    /// Sıra numarası; yeniden kullanılmaz.
+    /// Sıra numarası; yeniden kullanılmaz.\
     /// Its number, which is never used again.
     pub id: u64,
-    /// Kullanıcı kapatana kadar kalır mı?
+    /// Kullanıcı kapatana kadar kalır mı?\
     /// Does it stay until the user closes it?
     pub stays: bool,
-    /// Bildirim.
+    /// Bildirim.\
     /// The notice.
     pub notice: T,
 }
@@ -180,11 +180,11 @@ impl<T> Default for NoticeQueue<T> {
 }
 
 impl<T> NoticeQueue<T> {
-    /// Aynı anda görünen en çok bildirim.
+    /// Aynı anda görünen en çok bildirim.\
     /// The most notices seen at the same time.
     pub const MOST: usize = 5;
 
-    /// Bildirimin ekranda kaldığı süre.
+    /// Bildirimin ekranda kaldığı süre.\
     /// How long a notice stays on the screen.
     #[must_use]
     pub const fn time(has_action: bool) -> Duration {
@@ -192,7 +192,7 @@ impl<T> NoticeQueue<T> {
     }
 
     /// Bildirimi ekler. Yer yoksa kalıcı olmayanların en eskisi kapanır; hepsi kalıcıysa yenisi
-    /// sırasını bekler.
+    /// sırasını bekler.\
     /// Adds the notice. If there is no room the oldest one that does not stay is closed; if all of
     /// them stay the new one waits for its turn.
     pub fn push(&mut self, notice: T, stays: bool) -> u64 {
@@ -210,7 +210,7 @@ impl<T> NoticeQueue<T> {
         id
     }
 
-    /// Bildirimi kapatır; sırada bekleyen varsa yerine gelir.
+    /// Bildirimi kapatır; sırada bekleyen varsa yerine gelir.\
     /// Closes the notice; if one is waiting it takes the place.
     pub fn close(&mut self, id: u64) {
         self.waiting.retain(|one| one.id != id);
@@ -222,14 +222,14 @@ impl<T> NoticeQueue<T> {
         }
     }
 
-    /// Görünen bildirimler, eskiden yeniye.
+    /// Görünen bildirimler, eskiden yeniye.\
     /// The notices that are seen, from old to new.
     #[must_use]
     pub fn shown(&self) -> &[Shown<T>] {
         &self.shown
     }
 
-    /// Görünen bildirimler, yukarıdan aşağıya: en yenisi kenara en yakın olandır.
+    /// Görünen bildirimler, yukarıdan aşağıya: en yenisi kenara en yakın olandır.\
     /// The notices that are seen, from top to bottom: the newest is the one nearest to the edge.
     pub fn rows(&self, place: NoticePlace) -> impl Iterator<Item = &Shown<T>> {
         let (mut old, mut new) = (self.shown.iter(), self.shown.iter().rev());

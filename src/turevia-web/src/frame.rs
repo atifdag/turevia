@@ -4,7 +4,7 @@ use turevia_messages::Words;
 
 use crate::text;
 
-/// Alan çerçevesinin, içindeki kutuya verdiği bilgi.
+/// Alan çerçevesinin, içindeki kutuya verdiği bilgi.\
 /// What the field frame gives to the box inside it.
 #[derive(Clone, Copy)]
 struct Frame {
@@ -14,7 +14,7 @@ struct Frame {
     required: Signal<bool>,
 }
 
-/// Kutunun ekran okuyucuda okunan adı, açıklaması ve durumu. Çerçeve içindeyse oradan gelir.
+/// Kutunun ekran okuyucuda okunan adı, açıklaması ve durumu. Çerçeve içindeyse oradan gelir.\
 /// The name, explanation and state of the box as read by the screen reader. Inside a frame they
 /// come from there.
 #[derive(Clone, Copy)]
@@ -45,14 +45,14 @@ impl Naming {
     }
 
     /// Kutu boşken içinde görünen yazı. Çerçevede etiket kutunun içinde durduğu için yalnız
-    /// çerçevesiz kutuda adı görünür; boş kalmaması, kutunun boş olduğunu stile bildirir.
+    /// çerçevesiz kutuda adı görünür; boş kalmaması, kutunun boş olduğunu stile bildirir.\
     /// The text seen in the box while it is empty. In a frame the label sits inside the box, so
     /// only a box without a frame shows its name; not being empty tells the style that the box is.
     pub(crate) fn placeholder(self) -> String {
         self.label.get().unwrap_or_else(|| " ".to_owned())
     }
 
-    /// Yazı kutusu olmayan parçaların adı; `label for` onlara bağlanmaz.
+    /// Yazı kutusu olmayan parçaların adı; `label for` onlara bağlanmaz.\
     /// The name of parts that are not a text box; `label for` does not attach to them.
     pub(crate) fn labelled_by(self) -> Option<String> {
         self.label.get().is_none().then(|| self.part("-label"))?
@@ -71,31 +71,31 @@ impl Naming {
     }
 }
 
-/// Etiketi, açıklamayı ve hatayı içindeki kutuya bağlayan çerçeve.
+/// Etiketi, açıklamayı ve hatayı içindeki kutuya bağlayan çerçeve.\
 /// The frame that ties the label, the explanation and the error to the box inside it.
 #[component]
 pub fn FieldFrame(
-    /// Kutunun sayfada tek olan kimliği.
+    /// Kutunun sayfada tek olan kimliği.\
     /// The identity of the box, unique on the page.
     #[prop(into)]
     id: String,
-    /// Etiketi. Onay kutusu kendi etiketini taşıdığı için onda verilmez.
+    /// Etiketi. Onay kutusu kendi etiketini taşıdığı için onda verilmez.\
     /// Its label. It is not given for a checkbox, which carries its own.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Kutunun altındaki açıklama.
+    /// Kutunun altındaki açıklama.\
     /// The explanation below the box.
     #[prop(optional, into)]
     help: MaybeProp<String>,
-    /// Hata cümlesi; varsa açıklamanın yerini alır.
+    /// Hata cümlesi; varsa açıklamanın yerini alır.\
     /// The error sentence; if there is one it takes the place of the explanation.
     #[prop(optional, into)]
     error: MaybeProp<String>,
-    /// Alan zorunlu mu? `false` verilirse etiketin yanında “isteğe bağlı” yazar.
+    /// Alan zorunlu mu? `false` verilirse etiketin yanında “isteğe bağlı” yazar.\
     /// Is the field required? If `false` is given, “optional” is written next to the label.
     #[prop(optional, into)]
     required: MaybeProp<bool>,
-    /// Kutu.
+    /// Kutu.\
     /// The box.
     children: Children,
 ) -> impl IntoView {

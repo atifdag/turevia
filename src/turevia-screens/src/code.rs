@@ -1,13 +1,13 @@
-//! Kodun renklenen parçaları.
+//! Kodun renklenen parçaları.\
 //! The colored parts of code.
 
 use std::ops::Range;
 
-/// Kodun dili.
+/// Kodun dili.\
 /// The language of the code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Language {
-    /// Renklenmeyen yazı.
+    /// Renklenmeyen yazı.\
     /// Text that is not colored.
     #[default]
     Plain,
@@ -19,25 +19,25 @@ pub enum Language {
     Rust,
 }
 
-/// Renklenen parçanın türü.
+/// Renklenen parçanın türü.\
 /// The kind of a colored part.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CodePart {
-    /// Dilin kendi sözcüğü.
+    /// Dilin kendi sözcüğü.\
     /// A word of the language itself.
     Keyword,
-    /// Tırnak içindeki yazı.
+    /// Tırnak içindeki yazı.\
     /// A text in quotes.
     Text,
-    /// Sayı.
+    /// Sayı.\
     /// A number.
     Number,
-    /// Açıklama.
+    /// Açıklama.\
     /// A comment.
     Comment,
 }
 
-/// Dilin parçalarını ayıran kurallar. Sözcükler sıralıdır.
+/// Dilin parçalarını ayıran kurallar. Sözcükler sıralıdır.\
 /// The rules that split the parts of a language. The words are sorted.
 struct Rules {
     words: &'static [&'static str],
@@ -45,13 +45,13 @@ struct Rules {
     line: Option<&'static str>,
     block: Option<(&'static str, &'static str)>,
     quote: char,
-    /// Tırnağın önünde ters çizgi varsa metin sürer mi?
+    /// Tırnağın önünde ters çizgi varsa metin sürer mi?\
     /// Does the text go on if there is a backslash before the quote?
     escapes: bool,
-    /// Metin satır sonunu aşar mı?
+    /// Metin satır sonunu aşar mı?\
     /// Does a text go past the end of the line?
     long: bool,
-    /// Bu tırnağın içi, renklenmeyen bir addır.
+    /// Bu tırnağın içi, renklenmeyen bir addır.\
     /// Between these quotes is a name that is not colored.
     name: Option<char>,
 }
@@ -192,7 +192,7 @@ impl Language {
     }
 }
 
-/// Satır başında süren parça.
+/// Satır başında süren parça.\
 /// The part that goes on at the start of a line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Inside {
@@ -201,7 +201,7 @@ enum Inside {
     Text,
 }
 
-/// Satırları sırayla parçalara ayırır; önceki satırdan süren metni ve açıklamayı unutmaz.
+/// Satırları sırayla parçalara ayırır; önceki satırdan süren metni ve açıklamayı unutmaz.\
 /// Splits the lines into parts one after another; it remembers a text or a comment that goes on
 /// from the line before.
 ///
@@ -214,13 +214,13 @@ enum Inside {
 #[derive(Debug, Clone)]
 pub struct CodeLines {
     language: Language,
-    /// Her satırın başında süren parça; sonuncusu sıradaki satırındır.
+    /// Her satırın başında süren parça; sonuncusu sıradaki satırındır.\
     /// What goes on at the start of every line; the last one is of the next line.
     starts: Vec<Inside>,
 }
 
 impl CodeLines {
-    /// İlk satırdan başlar.
+    /// İlk satırdan başlar.\
     /// Starts from the first line.
     #[must_use]
     pub fn new(language: Language) -> Self {
@@ -230,20 +230,20 @@ impl CodeLines {
         }
     }
 
-    /// Sıradaki satırın numarası, sıfırdan başlayarak.
+    /// Sıradaki satırın numarası, sıfırdan başlayarak.\
     /// The number of the next line, starting from zero.
     #[must_use]
     pub fn at(&self) -> usize {
         self.starts.len() - 1
     }
 
-    /// Değişen satıra döner; ondan öncekiler yeniden ayrılmaz.
+    /// Değişen satıra döner; ondan öncekiler yeniden ayrılmaz.\
     /// Goes back to a changed line; those before it are not split again.
     pub fn back_to(&mut self, line: usize) {
         self.starts.truncate(line + 1);
     }
 
-    /// Sıradaki satırın renklenen parçaları, bayt olarak yerleriyle.
+    /// Sıradaki satırın renklenen parçaları, bayt olarak yerleriyle.\
     /// The colored parts of the next line with their places in bytes.
     pub fn next(&mut self, line: &str) -> Vec<(Range<usize>, CodePart)> {
         let inside = self.starts.last().copied().unwrap_or(Inside::Nothing);
@@ -278,7 +278,7 @@ impl Rules {
         (parts, inside)
     }
 
-    /// Baştaki parçanın boyu ve türü.
+    /// Baştaki parçanın boyu ve türü.\
     /// The length and the kind of the part at the start.
     fn next(&self, rest: &str, inside: &mut Inside) -> (usize, Option<CodePart>) {
         match inside {
@@ -341,7 +341,7 @@ impl Rules {
     }
 
     /// Metni bitiren tırnağın sonu. SQL'de yan yana iki tırnak metni bitirmez; metin hemen yeniden
-    /// başladığı için aynı renkte sürer.
+    /// başladığı için aynı renkte sürer.\
     /// The end of the quote that ends the text. In SQL two quotes side by side do not end it; the
     /// text begins again at once, so it goes on in the same color.
     fn text_end(&self, rest: &str) -> Option<usize> {

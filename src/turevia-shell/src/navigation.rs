@@ -4,29 +4,29 @@ use turevia_locale::search::find;
 
 use crate::Command;
 
-/// Gezinme menüsünün bir satırı: gidilecek yer veya yerleri toplayan bölüm.
+/// Gezinme menüsünün bir satırı: gidilecek yer veya yerleri toplayan bölüm.\
 /// A row of the navigation menu: a place to go to or a section that gathers places.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct NavItem {
-    /// Değişmeyen tek adı; web'de gidilecek adres.
+    /// Değişmeyen tek adı; web'de gidilecek adres.\
     /// Its unique name, which never changes; the address to go to on the web.
     pub id: String,
-    /// Görünen adı.
+    /// Görünen adı.\
     /// Its name on the screen.
     pub label: String,
-    /// Bölümün yerleri; boşsa satırın kendisi bir yerdir.
+    /// Bölümün yerleri; boşsa satırın kendisi bir yerdir.\
     /// The places of the section; if it is empty the row itself is a place.
     pub items: Vec<Self>,
 }
 
 impl NavItem {
-    /// Gidilecek yer.
+    /// Gidilecek yer.\
     /// A place to go to.
     pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
         Self::section(id, label, [])
     }
 
-    /// Yerleri toplayan, açılıp kapanan bölüm.
+    /// Yerleri toplayan, açılıp kapanan bölüm.\
     /// A section that gathers places and opens and closes.
     pub fn section(
         id: impl Into<String>,
@@ -40,14 +40,14 @@ impl NavItem {
         }
     }
 
-    /// Bölüm mü?
+    /// Bölüm mü?\
     /// Is it a section?
     #[must_use]
     pub const fn is_section(&self) -> bool {
         !self.items.is_empty()
     }
 
-    /// Verilen yer kendisi mi, içinde mi?
+    /// Verilen yer kendisi mi, içinde mi?\
     /// Is the given place itself or inside it?
     #[must_use]
     pub fn holds(&self, id: &str) -> bool {
@@ -55,7 +55,7 @@ impl NavItem {
     }
 }
 
-/// Menüdeki yerler, bölümlerinin adıyla; komut araması bunları kendiliğinden bulur.
+/// Menüdeki yerler, bölümlerinin adıyla; komut araması bunları kendiliğinden bulur.\
 /// The places in the menu with the names of their sections; the command search finds them by itself.
 ///
 /// ```
@@ -83,22 +83,22 @@ pub fn places(items: &[NavItem]) -> Vec<Command> {
     all
 }
 
-/// Menünün görünen satırı.
+/// Menünün görünen satırı.\
 /// A visible row of the menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NavRow<'a> {
-    /// Satırın kendisi.
+    /// Satırın kendisi.\
     /// The row itself.
     pub item: &'a NavItem,
-    /// Derinliği, 0'dan başlar.
+    /// Derinliği, 0'dan başlar.\
     /// Its depth, starting from 0.
     pub level: usize,
-    /// Bölümse açık mı?
+    /// Bölümse açık mı?\
     /// If it is a section, is it open?
     pub open: bool,
 }
 
-/// Gezinme menüsünün açık bölümleri ve araması.
+/// Gezinme menüsünün açık bölümleri ve araması.\
 /// The open sections and the search of the navigation menu.
 ///
 /// ```
@@ -123,7 +123,7 @@ pub struct Navigation {
 }
 
 impl Navigation {
-    /// Bulunulan yerin bölümleri açık menü.
+    /// Bulunulan yerin bölümleri açık menü.\
     /// A menu whose sections of the current place are open.
     #[must_use]
     pub fn at(items: &[NavItem], current: &str) -> Self {
@@ -132,7 +132,7 @@ impl Navigation {
         navigation
     }
 
-    /// Verilen yerin bölümlerini açar, öteki bölümleri kapatır.
+    /// Verilen yerin bölümlerini açar, öteki bölümleri kapatır.\
     /// Opens the sections of the given place and closes the other sections.
     pub fn show(&mut self, items: &[NavItem], current: &str) {
         self.open.clear();
@@ -149,7 +149,7 @@ impl Navigation {
         }
     }
 
-    /// Bölümü açar veya kapatır.
+    /// Bölümü açar veya kapatır.\
     /// Opens or closes a section.
     pub fn toggle(&mut self, id: &str) {
         if !self.open.remove(id) {
@@ -157,20 +157,20 @@ impl Navigation {
         }
     }
 
-    /// Menüde aranan.
+    /// Menüde aranan.\
     /// What is searched for in the menu.
     #[must_use]
     pub fn query(&self) -> &str {
         &self.query
     }
 
-    /// Menüde arar. Arama sürerken bulunan yerlerin bölümleri açık görünür.
+    /// Menüde arar. Arama sürerken bulunan yerlerin bölümleri açık görünür.\
     /// Searches the menu. While searching, the sections of the found places are seen open.
     pub fn search(&mut self, query: impl Into<String>) {
         self.query = query.into();
     }
 
-    /// Görünen satırlar, yukarıdan aşağıya.
+    /// Görünen satırlar, yukarıdan aşağıya.\
     /// The visible rows, from top to bottom.
     #[must_use]
     pub fn rows<'a>(&self, items: &'a [NavItem]) -> Vec<NavRow<'a>> {

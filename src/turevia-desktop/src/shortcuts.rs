@@ -1,4 +1,4 @@
-//! Uygulamanın klavye kısayolları.
+//! Uygulamanın klavye kısayolları.\
 //! The keyboard shortcuts of the app.
 
 use iced::advanced::widget::Tree;
@@ -12,7 +12,7 @@ use crate::wrap::passes;
 
 impl Ui {
     /// Kısayollar sayfanın neresinde olunursa olunsun çalışır. Üstünde pencere açıkken çalışmaz;
-    /// yalnız harften oluşan kısayol yazı kutusundayken de çalışmaz.
+    /// yalnız harften oluşan kısayol yazı kutusundayken de çalışmaz.\
     /// The shortcuts work wherever one is on the page. They do not work while a window is open over
     /// it; a shortcut that is only a letter does not work inside a text box either.
     ///
@@ -43,7 +43,7 @@ struct Listener<'a, Message> {
 }
 
 impl<Message> Listener<'_, Message> {
-    /// Basılan tuşların kısayolu. Harfin yeri aranır: Arapça klavyede de aynı tuşa basılır.
+    /// Basılan tuşların kısayolu. Harfin yeri aranır: Arapça klavyede de aynı tuşa basılır.\
     /// The shortcut of the pressed keys. The place of the letter is looked for: the same key is
     /// pressed on an Arabic keyboard too.
     fn find(

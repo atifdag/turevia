@@ -1,4 +1,4 @@
-//! Sayı kuralı.
+//! Sayı kuralı.\
 //! The number rule.
 
 use turevia_locale::Locale;
@@ -7,7 +7,7 @@ use turevia_locale::letters::{is_invisible, trim};
 use crate::caret::typed;
 use crate::{Code, Error, Input, Limit, Rule};
 
-/// Kesir basamağı ve sınırları belli sayı. Değer tam sayı olarak saklanır.
+/// Kesir basamağı ve sınırları belli sayı. Değer tam sayı olarak saklanır.\
 /// A number with known decimal places and limits. The value is stored as a whole number.
 ///
 /// Kesirli sayılar bilgisayarda küçük yuvarlama hataları getirir. Bu yüzden `12,50` değeri, iki
@@ -32,12 +32,12 @@ pub struct NumberRule {
 }
 
 impl NumberRule {
-    /// Kesir basamaklarının sayısıyla başlar; sınır yoktur.
+    /// Kesir basamaklarının sayısıyla başlar; sınır yoktur.\
     /// Starts with the number of decimal places; there is no limit.
     ///
     /// # Panics
     ///
-    /// 18'den çok basamak istenirse durur; `i64` daha fazlasını taşıyamaz.
+    /// 18'den çok basamak istenirse durur; `i64` daha fazlasını taşıyamaz.\
     /// Stops if more than 18 places are asked for; `i64` cannot carry more.
     #[must_use]
     pub const fn new(decimals: u8) -> Self {
@@ -49,38 +49,38 @@ impl NumberRule {
         }
     }
 
-    /// Kabul edilen en küçük değer, saklanan biçimde: iki basamakta `10,00` için `1000`.
+    /// Kabul edilen en küçük değer, saklanan biçimde: iki basamakta `10,00` için `1000`.\
     /// The smallest value accepted, in the stored form: `1000` for `10,00` with two decimals.
     ///
     /// # Panics
     ///
-    /// En büyük değerden büyükse durur.
+    /// En büyük değerden büyükse durur.\
     /// Stops if it is larger than the largest value.
     #[must_use]
     pub const fn min(self, min: i64) -> Self {
         Self { min, ..self }.checked()
     }
 
-    /// Kabul edilen en büyük değer, saklanan biçimde.
+    /// Kabul edilen en büyük değer, saklanan biçimde.\
     /// The largest value accepted, in the stored form.
     ///
     /// # Panics
     ///
-    /// En küçük değerden küçükse durur.
+    /// En küçük değerden küçükse durur.\
     /// Stops if it is smaller than the smallest value.
     #[must_use]
     pub const fn max(self, max: i64) -> Self {
         Self { max, ..self }.checked()
     }
 
-    /// Kesir basamaklarının sayısı.
+    /// Kesir basamaklarının sayısı.\
     /// The number of decimal places.
     #[must_use]
     pub const fn decimals(&self) -> u8 {
         self.decimals
     }
 
-    /// Eksi sayı kabul ediliyor mu? Ekran klavyesi buna göre seçilir.
+    /// Eksi sayı kabul ediliyor mu? Ekran klavyesi buna göre seçilir.\
     /// Are negative numbers accepted? The on-screen keyboard is chosen by this.
     #[must_use]
     pub const fn allows_negative(&self) -> bool {
@@ -109,7 +109,7 @@ impl NumberRule {
 impl Rule for NumberRule {
     type Value = i64;
 
-    /// Gösterilen sayının binlik işaretlerini kaldırır; `tidy` onları geri koyar.
+    /// Gösterilen sayının binlik işaretlerini kaldırır; `tidy` onları geri koyar.\
     /// Removes the thousands marks of the number shown; `tidy` puts them back.
     fn focus(&self, locale: &Locale, text: &str) -> String {
         let style = locale.numbers;
@@ -122,7 +122,7 @@ impl Rule for NumberRule {
     }
 
     /// Tuşla basılan harf yazılmaz. İşaretlere ve yapıştırılan harflere dokunulmaz; `12.5`
-    /// yazısındaki noktayı atmak sayıyı sessizce `125` yapardı.
+    /// yazısındaki noktayı atmak sayıyı sessizce `125` yapardı.\
     /// A letter pressed on the keyboard is not written. Marks and pasted letters are not touched;
     /// removing the dot in `12.5` would silently turn the number into `125`.
     fn edit(&self, locale: &Locale, before: &Input, after: Input) -> Input {
@@ -157,7 +157,7 @@ impl Rule for NumberRule {
         self.rewrite(text, locale, locale)
     }
 
-    /// Sınırı aşan sayıyı da çevirir; okunamayan yazı aynı kalır.
+    /// Sınırı aşan sayıyı da çevirir; okunamayan yazı aynı kalır.\
     /// Rewrites a number past the limit too; text that cannot be read stays the same.
     fn rewrite(&self, text: &str, from: &Locale, to: &Locale) -> String {
         match from.numbers.parse(text, self.decimals) {

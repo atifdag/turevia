@@ -1,4 +1,4 @@
-//! Renk kutusu: rengin kodu yazılır veya açılan pencereden seçilir.
+//! Renk kutusu: rengin kodu yazılır veya açılan pencereden seçilir.\
 //! The color box: the code of the color is typed or chosen in a window that opens.
 
 use std::rc::Rc;
@@ -24,20 +24,20 @@ use crate::ui::{Ui, paint};
 use crate::watch::Watch;
 use crate::{Button, TextBox};
 
-/// Hazır rengin kenarı ve aralarındaki boşluk.
+/// Hazır rengin kenarı ve aralarındaki boşluk.\
 /// The side of a ready color and the space between them.
 const SIDE: f32 = 28.0;
 const SPACE: f32 = 4.0;
-/// Serbest seçim alanının ve ton çubuğunun yüksekliği.
+/// Serbest seçim alanının ve ton çubuğunun yüksekliği.\
 /// The height of the free area and of the bar of hues.
 const FIELD: f32 = 144.0;
 const STRIP: f32 = 14.0;
-/// Yerini gösteren halka.
+/// Yerini gösteren halka.\
 /// The ring that shows the place.
 const RING: f32 = 14.0;
 
 /// Renk kutusu. Kodu elle yazılır; sonundaki düğme serbest alanı, ton çubuğunu ve hazır renkleri
-/// açar.
+/// açar.\
 /// Color box. Its code is typed by hand; the button at its end opens the free area, the bar of
 /// hues and the ready colors.
 pub struct ColorBox<'a, Message> {
@@ -51,7 +51,7 @@ pub struct ColorBox<'a, Message> {
 
 impl<'a, Message: Clone + 'a> ColorBox<'a, Message> {
     /// Kutudaki yazıyla kurar. `color`, yazıdan okunan `#1A2B3C` biçimindeki renktir; okunamıyorsa
-    /// `None` verilir.
+    /// `None` verilir.\
     /// Sets it up with the text in the box. `color` is the color read from the text, in the form
     /// `#1A2B3C`; `None` is given if it cannot be read.
     pub fn new(
@@ -71,7 +71,7 @@ impl<'a, Message: Clone + 'a> ColorBox<'a, Message> {
         }
     }
 
-    /// Kutuda Enter basılınca gönderilecek ileti.
+    /// Kutuda Enter basılınca gönderilecek ileti.\
     /// The message to send when Enter is pressed in the box.
     #[must_use]
     pub fn on_submit(mut self, message: Message) -> Self {
@@ -93,7 +93,7 @@ fn parse(code: &str) -> Option<turevia_theme::Color> {
     })
 }
 
-/// Rengin tonu, canlılığı ve açıklığı; hepsi 0 ile 1 arasındadır.
+/// Rengin tonu, canlılığı ve açıklığı; hepsi 0 ile 1 arasındadır.\
 /// The hue, vividness and lightness of a color; all are between 0 and 1.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Tone {
@@ -264,7 +264,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         .into()
     }
 
-    /// Hazır renkler: Tab bir kez durur, oklar seçer.
+    /// Hazır renkler: Tab bir kez durur, oklar seçer.\
     /// The ready colors: Tab stops once and the arrows choose.
     fn ready(&self) -> Element<'a, Event> {
         let ui = self.own.ui;
@@ -346,11 +346,11 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
     }
 }
 
-/// Bir ok tuşunun değiştirdiği pay.
+/// Bir ok tuşunun değiştirdiği pay.\
 /// The share changed by one arrow key.
 const STEP: f32 = 0.05;
 
-/// Rengi gösteren küçük kare.
+/// Rengi gösteren küçük kare.\
 /// The small square that shows the color.
 fn sample<'a, Message: 'a>(
     ui: &Ui,

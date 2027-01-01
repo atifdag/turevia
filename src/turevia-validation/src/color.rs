@@ -1,4 +1,4 @@
-//! Renk kuralı.
+//! Renk kuralı.\
 //! The color rule.
 
 use turevia_locale::Locale;
@@ -6,7 +6,8 @@ use turevia_locale::letters::trim;
 
 use crate::{Code, Error, Rule};
 
-/// Saydam olmayan renk. `#1A2B3C` biçiminde saklanır; `#` işareti yazılmayabilir, `#abc` kısa yazımdır.
+/// Saydam olmayan renk. `#1A2B3C` biçiminde saklanır; `#` işareti yazılmayabilir, `#abc` kısa
+/// yazımdır.\
 /// A color that is not see-through. It is stored in the form `#1A2B3C`; the `#` sign may be left out and `#abc` is
 /// the short form.
 ///

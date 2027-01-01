@@ -14,7 +14,7 @@ use crate::popup::{Popup, focus_first};
 use crate::search_list::left;
 use crate::{Button, IconButton, IconView, text};
 
-/// Menünün satırı.
+/// Menünün satırı.\
 /// A row of a menu.
 ///
 /// ```
@@ -42,7 +42,7 @@ pub struct MenuItem {
 }
 
 impl MenuItem {
-    /// Yazısı ve basılınca yapılacak iş.
+    /// Yazısı ve basılınca yapılacak iş.\
     /// Its text and what to do when it is pressed.
     #[must_use]
     pub fn new(label: impl Into<String>, run: impl Fn() + Send + Sync + 'static) -> Self {
@@ -59,7 +59,7 @@ impl MenuItem {
         }
     }
 
-    /// Başındaki simge.
+    /// Başındaki simge.\
     /// The icon at its start.
     #[must_use]
     pub const fn icon(mut self, icon: Icon) -> Self {
@@ -67,7 +67,7 @@ impl MenuItem {
         self
     }
 
-    /// Başında, simgenin yerinde temanın renk noktası.
+    /// Başında, simgenin yerinde temanın renk noktası.\
     /// The color dot of the theme at its start, in place of the icon.
     #[must_use]
     pub const fn swatch(mut self, theme: Theme) -> Self {
@@ -75,7 +75,7 @@ impl MenuItem {
         self
     }
 
-    /// Sonunda yazan kısayol. Kısayolu çalıştırmak için `use_shortcuts` da çağrılır.
+    /// Sonunda yazan kısayol. Kısayolu çalıştırmak için `use_shortcuts` da çağrılır.\
     /// The shortcut written at its end. To make the shortcut work `use_shortcuts` is called too.
     #[must_use]
     pub const fn shortcut(mut self, shortcut: Shortcut) -> Self {
@@ -83,7 +83,7 @@ impl MenuItem {
         self
     }
 
-    /// Biri seçili olan satırlardan; seçiliyse sonunda işaret durur.
+    /// Biri seçili olan satırlardan; seçiliyse sonunda işaret durur.\
     /// One of the rows of which one is chosen; if it is the chosen one, it has a mark at its end.
     #[must_use]
     pub const fn checked(mut self, checked: bool) -> Self {
@@ -91,7 +91,7 @@ impl MenuItem {
         self
     }
 
-    /// Silen iş; kırmızı yazılır.
+    /// Silen iş; kırmızı yazılır.\
     /// An action that deletes; it is written in red.
     #[must_use]
     pub const fn danger(mut self) -> Self {
@@ -99,7 +99,7 @@ impl MenuItem {
         self
     }
 
-    /// Basılamaz mı?
+    /// Basılamaz mı?\
     /// Can it not be pressed?
     #[must_use]
     pub const fn disabled(mut self, disabled: bool) -> Self {
@@ -107,7 +107,7 @@ impl MenuItem {
         self
     }
 
-    /// Öncekilerden bir çizgiyle ayrılır.
+    /// Öncekilerden bir çizgiyle ayrılır.\
     /// It is separated from the previous ones with a line.
     #[must_use]
     pub const fn separated(mut self) -> Self {
@@ -116,24 +116,24 @@ impl MenuItem {
     }
 }
 
-/// Kısayollar Apple'daki gibi mi yazılsın?
+/// Kısayollar Apple'daki gibi mi yazılsın?\
 /// Should the shortcuts be written as on Apple?
 pub(crate) fn is_apple() -> bool {
     let platform = window().navigator().platform().unwrap_or_default();
     platform.starts_with("Mac") || platform.starts_with("iP")
 }
 
-/// Satırların yazısı ve basılıp basılamadığı.
+/// Satırların yazısı ve basılıp basılamadığı.\
 /// The text of the rows and whether they can be pressed.
 type Rows<'a> = &'a [(&'a str, bool)];
 
-/// Menünün satırları. Açılınca basılabilen ilk satıra odaklanır.
+/// Menünün satırları. Açılınca basılabilen ilk satıra odaklanır.\
 /// The rows of the menu. On opening it focuses the first row that can be pressed.
 #[component]
 fn MenuList(
     label: Signal<String>,
     items: Vec<MenuItem>,
-    /// Menüyü kapatır; `true` ise odak açana döner.
+    /// Menüyü kapatır; `true` ise odak açana döner.\
     /// Closes the menu; if `true` the focus returns to what opened it.
     close: Callback<bool>,
 ) -> impl IntoView {
@@ -277,39 +277,39 @@ fn MenuList(
     .into_any()
 }
 
-/// Basınca altında menü açılan düğme.
+/// Basınca altında menü açılan düğme.\
 /// A button that opens a menu below it.
 #[component]
 pub fn MenuButton(
-    /// Yazısı; yalnız simge veya resim görünüyorsa adı.
+    /// Yazısı; yalnız simge veya resim görünüyorsa adı.\
     /// Its text, or its name if only an icon or a picture is seen.
     #[prop(into)]
     label: Signal<String>,
-    /// Düğmede adının yerine görünen yazı; adı bu yazıyı da içermelidir.
+    /// Düğmede adının yerine görünen yazı; adı bu yazıyı da içermelidir.\
     /// The text seen on the button instead of its name; the name should contain this text too.
     #[prop(optional, into)]
     shown: MaybeProp<String>,
-    /// Menünün satırları; her açılışta yeniden okunur.
+    /// Menünün satırları; her açılışta yeniden okunur.\
     /// The rows of the menu; they are read again on every opening.
     #[prop(into)]
     items: Signal<Vec<MenuItem>>,
-    /// Simgesi.
+    /// Simgesi.\
     /// Its icon.
     #[prop(optional, into)]
     icon: MaybeProp<Icon>,
-    /// Yalnız simge mi görünsün?
+    /// Yalnız simge mi görünsün?\
     /// Should only the icon be seen?
     #[prop(optional)]
     only_icon: bool,
-    /// Türü.
+    /// Türü.\
     /// Its kind.
     #[prop(default = ButtonKind::Quiet)]
     kind: ButtonKind,
-    /// Basılamaz mı?
+    /// Basılamaz mı?\
     /// Can it not be pressed?
     #[prop(optional, into)]
     disabled: Signal<bool>,
-    /// Simge ve yazı yerine görünecek olan, örneğin kişinin resmi.
+    /// Simge ve yazı yerine görünecek olan, örneğin kişinin resmi.\
     /// What is seen instead of the icon and the text, for example the picture of a person.
     #[prop(optional, into)]
     face: Option<ViewFn>,
@@ -396,35 +396,35 @@ pub fn MenuButton(
     .into_any()
 }
 
-/// Asıl işi yapan düğme ile yanında öteki seçenekleri açan ok.
+/// Asıl işi yapan düğme ile yanında öteki seçenekleri açan ok.\
 /// A button that does the main action with an arrow next to it that opens the other options.
 #[component]
 pub fn SplitButton(
-    /// Asıl işin yazısı.
+    /// Asıl işin yazısı.\
     /// The text of the main action.
     #[prop(into)]
     label: Signal<String>,
-    /// Asıl iş.
+    /// Asıl iş.\
     /// The main action.
     #[prop(into)]
     on_press: Callback<()>,
-    /// Öteki seçenekler.
+    /// Öteki seçenekler.\
     /// The other options.
     #[prop(into)]
     items: Signal<Vec<MenuItem>>,
-    /// Türü.
+    /// Türü.\
     /// Its kind.
     #[prop(default = ButtonKind::Primary)]
     kind: ButtonKind,
-    /// Simgesi.
+    /// Simgesi.\
     /// Its icon.
     #[prop(optional, into)]
     icon: MaybeProp<Icon>,
-    /// Asıl iş sürüyor mu?
+    /// Asıl iş sürüyor mu?\
     /// Is the main action going on?
     #[prop(optional, into)]
     busy: Signal<bool>,
-    /// Basılamaz mı?
+    /// Basılamaz mı?\
     /// Can it not be pressed?
     #[prop(optional, into)]
     disabled: Signal<bool>,
@@ -446,26 +446,26 @@ pub fn SplitButton(
     .into_any()
 }
 
-/// Basılı tutma süresi.
+/// Basılı tutma süresi.\
 /// How long to hold for a long press.
 const HOLD: Duration = Duration::from_millis(500);
 
 /// Sağ tıklayınca, menü tuşuna basınca veya dokunmatik ekranda basılı tutunca içeriğin üstünde
-/// menü açar.
+/// menü açar.\
 /// Opens a menu over its content on a right click, on the menu key or on a long press on a touch
 /// screen.
 #[component]
 pub fn ContextMenu(
-    /// Menünün ekran okuyucuda okunan adı.
+    /// Menünün ekran okuyucuda okunan adı.\
     /// The name of the menu read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Menünün satırları; her açılışta yeniden okunur. Boşsa tarayıcının kendi menüsü açılır.
+    /// Menünün satırları; her açılışta yeniden okunur. Boşsa tarayıcının kendi menüsü açılır.\
     /// The rows of the menu; they are read again on every opening. If it is empty the browser's own
     /// menu opens.
     #[prop(into)]
     items: Signal<Vec<MenuItem>>,
-    /// İçeriği.
+    /// İçeriği.\
     /// Its content.
     children: Children,
 ) -> impl IntoView {

@@ -1,4 +1,4 @@
-//! Bekleme sırasındaki hareketler. Hareket azaltılmışsa hepsi durur.
+//! Bekleme sırasındaki hareketler. Hareket azaltılmışsa hepsi durur.\
 //! The movements while waiting. All of them stand still if motion is reduced.
 
 use std::time::{Duration, Instant};
@@ -12,29 +12,29 @@ use turevia_theme::size;
 
 use crate::wrap::passes;
 
-/// İlerleme çizgisinin kalınlığı.
+/// İlerleme çizgisinin kalınlığı.\
 /// The thickness of the progress line.
 pub(crate) const LINE: f32 = 4.0;
 
-/// Dönen simgenin bir turunun saniyesi.
+/// Dönen simgenin bir turunun saniyesi.\
 /// The seconds of one turn of the spinning icon.
 const TURN: f32 = 1.0;
 
-/// Kısa süren iş bu kadar geçmeden görünmez.
+/// Kısa süren iş bu kadar geçmeden görünmez.\
 /// Short work is not seen until this much has passed.
 const LATE: Duration = Duration::from_millis(300);
 
-/// Neyin hareket ettiği.
+/// Neyin hareket ettiği.\
 /// What moves.
 #[derive(Clone, Copy)]
 pub(crate) enum Shape {
-    /// Dönen simge.
+    /// Dönen simge.\
     /// The spinning icon.
     Spinner(iced::Color),
-    /// Gidip gelen çizgi; çizginin ve yolunun rengi.
+    /// Gidip gelen çizgi; çizginin ve yolunun rengi.\
     /// The line that goes back and forth; the colors of the line and of its way.
     Slide(iced::Color, iced::Color),
-    /// Gelecek satırların yerini tutan çizgiler: sayısı, rengi ve sağdan sola mı olduğu.
+    /// Gelecek satırların yerini tutan çizgiler: sayısı, rengi ve sağdan sola mı olduğu.\
     /// The lines that keep the place of the rows to come: their number, color and whether they are
     /// right to left.
     Rows(u16, iced::Color, bool),
@@ -56,7 +56,7 @@ struct Clock {
     seconds: f32,
 }
 
-/// Bir uçtan ötekine gidip gelen değer; uçlarda yavaşlar. `period` tek yönün saniyesidir.
+/// Bir uçtan ötekine gidip gelen değer; uçlarda yavaşlar. `period` tek yönün saniyesidir.\
 /// A value that goes from one end to the other and back; it slows down at the ends. `period` is the
 /// seconds of one way.
 fn swing(seconds: f32, period: f32) -> f32 {
@@ -170,7 +170,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Motion {
     }
 }
 
-/// İçeriğini 0,3 saniye geçmeden göstermez ve ekran okuyucuya söylemez; yeri baştan durur.
+/// İçeriğini 0,3 saniye geçmeden göstermez ve ekran okuyucuya söylemez; yeri baştan durur.\
 /// Does not show its content or tell it to the screen reader before 0.3 seconds have passed; its
 /// place is kept from the start.
 pub(crate) struct Late<'a, Message>(pub Element<'a, Message>);

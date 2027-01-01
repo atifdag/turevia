@@ -1,4 +1,4 @@
-//! Hesap tablosu: üst şeridi, düzenlenen hücreleri, yazıları ve düğmeleri.
+//! Hesap tablosu: üst şeridi, düzenlenen hücreleri, yazıları ve düğmeleri.\
 //! The sheet: its top bar, its edited cells, its texts and its buttons.
 
 use std::cell::RefCell;
@@ -22,14 +22,14 @@ use crate::ui::Ui;
 use crate::watch::Watch;
 use crate::{Button, DateBox, Moment, Naming, SearchSelect, TextBox};
 
-/// Satırların göründüğü alanın en büyük yüksekliği; uygulama başka vermezse budur.
+/// Satırların göründüğü alanın en büyük yüksekliği; uygulama başka vermezse budur.\
 /// The largest height of the area the rows are seen in, unless the app gives another.
 const HEIGHT: f32 = 480.0;
 
 type Heading<'a> = Box<dyn Fn(&'static str) -> String + 'a>;
 
 /// Hücreleri yerinde düzenlenen, değişiklikleri topluca kaydedilen tablo. Durumunu uygulama tutar,
-/// `on_change` yeni hâlini alır.
+/// `on_change` yeni hâlini alır.\
 /// A table whose cells are edited in place and whose changes are saved together. The app keeps its
 /// state; `on_change` takes the new one.
 pub struct SheetView<'a, Message> {
@@ -47,7 +47,7 @@ pub struct SheetView<'a, Message> {
 impl<'a, Message: Clone + 'a> SheetView<'a, Message> {
     /// `label` ekran okuyucuda okunan addır, `heading` sütunun başlığını verir. Hatalı hücre varken
     /// `on_save` çalışmaz, o hücreye gidilir; kaydettikten sonra kayıtlar `Sheet::set_rows` ile
-    /// yenilenir.
+    /// yenilenir.\
     /// `label` is the name read by the screen reader; `heading` gives the heading of a column.
     /// While a cell has an error `on_save` does not run and that cell is shown; after saving, the
     /// records are renewed with `Sheet::set_rows`.
@@ -72,7 +72,7 @@ impl<'a, Message: Clone + 'a> SheetView<'a, Message> {
         }
     }
 
-    /// Kaydediliyor mu?
+    /// Kaydediliyor mu?\
     /// Is it being saved?
     #[must_use]
     pub fn busy(mut self, busy: bool) -> Self {
@@ -80,7 +80,7 @@ impl<'a, Message: Clone + 'a> SheetView<'a, Message> {
         self
     }
 
-    /// Satırların göründüğü alanın en büyük yüksekliği; sığmayan satırlar içeride kayar.
+    /// Satırların göründüğü alanın en büyük yüksekliği; sığmayan satırlar içeride kayar.\
     /// The largest height of the area the rows are seen in; rows that do not fit scroll inside.
     #[must_use]
     pub fn height(mut self, height: f32) -> Self {
@@ -88,7 +88,7 @@ impl<'a, Message: Clone + 'a> SheetView<'a, Message> {
         self
     }
 
-    /// Üst şeride uygulamanın düğmesini koyar.
+    /// Üst şeride uygulamanın düğmesini koyar.\
     /// Puts a button of the app in the top bar.
     #[must_use]
     pub fn tool(mut self, tool: impl Into<Element<'a, Message>>) -> Self {
@@ -97,7 +97,7 @@ impl<'a, Message: Clone + 'a> SheetView<'a, Message> {
     }
 }
 
-/// Tabloda olan.
+/// Tabloda olan.\
 /// What happened in the sheet.
 #[derive(Clone)]
 pub(crate) enum Event {
@@ -119,17 +119,17 @@ struct State {
     grid: Id,
     editor: Id,
     watch: Id,
-    /// Yapıştırılamayan hücrelerin sayısı; sonraki işte silinir.
+    /// Yapıştırılamayan hücrelerin sayısı; sonraki işte silinir.\
     /// The number of cells that could not be pasted; it is cleared by the next action.
     skipped: usize,
 }
 
 struct Shown<'a, Message> {
     own: SheetView<'a, Message>,
-    /// Aynı anda gelen olayların her biri bir öncekinin bıraktığı tabloyu görür.
+    /// Aynı anda gelen olayların her biri bir öncekinin bıraktığı tabloyu görür.\
     /// Each of the events that come together sees the sheet the one before left.
     sheet: Rc<RefCell<Sheet>>,
-    /// Üst şerit yok; başlıklar kartın köşesine kadar çıkar.
+    /// Üst şerit yok; başlıklar kartın köşesine kadar çıkar.\
     /// There is no top bar; the headings reach the corners of the card.
     at_top: bool,
 }
@@ -140,7 +140,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
         (self.own.heading)(id)
     }
 
-    /// Açık hücrenin kutusu, takvimi veya listesi.
+    /// Açık hücrenin kutusu, takvimi veya listesi.\
     /// The box, the calendar or the list of the open cell.
     fn editor(&self, id: &Id) -> Option<Element<'a, Event>> {
         let sheet = self.sheet.borrow();

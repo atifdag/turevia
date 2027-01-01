@@ -2,32 +2,32 @@ use turevia_messages::Words;
 
 use crate::{Command, Panel, Region};
 
-/// Pencerenin eninin çerçeveye bıraktığı yer.
+/// Pencerenin eninin çerçeveye bıraktığı yer.\
 /// The room the width of the window leaves to the frame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Room {
-    /// Bütün paneller yan yana sığar.
+    /// Bütün paneller yan yana sığar.\
     /// All panes fit side by side.
     #[default]
     Wide,
-    /// Ayrıntı paneli açıkken gezinme paneli ince durur.
+    /// Ayrıntı paneli açıkken gezinme paneli ince durur.\
     /// The navigation pane stays thin while the details pane is open.
     Medium,
-    /// Yan paneller çalışma alanının üstünde, birer birer açılır.
+    /// Yan paneller çalışma alanının üstünde, birer birer açılır.\
     /// The side panes open over the workspace, one at a time.
     Narrow,
 }
 
 impl Room {
-    /// Bu enden darsa dardır; 56 rem.
+    /// Bu enden darsa dardır; 56 rem.\
     /// It is narrow below this width; 56 rem.
     pub const NARROW: f32 = 896.0;
 
-    /// Bu enden darsa ortadır; 70 rem.
+    /// Bu enden darsa ortadır; 70 rem.\
     /// It is medium below this width; 70 rem.
     pub const MEDIUM: f32 = 1120.0;
 
-    /// Pencerenin eninden bulur.
+    /// Pencerenin eninden bulur.\
     /// Finds it from the width of the window.
     #[must_use]
     pub fn of(width: f32) -> Self {
@@ -41,29 +41,30 @@ impl Room {
     }
 }
 
-/// Bir panelin o andaki görünüşü.
+/// Bir panelin o andaki görünüşü.\
 /// How a pane looks at the moment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PaneLook {
-    /// Görünmez.
+    /// Görünmez.\
     /// Not seen.
     Hidden,
-    /// İnce şerit.
+    /// İnce şerit.\
     /// A thin strip.
     Strip,
-    /// Kendi boyutunda, çalışma alanının yanında.
+    /// Kendi boyutunda, çalışma alanının yanında.\
     /// In its own size, beside the workspace.
     Open,
-    /// Çalışma alanının üstünde.
+    /// Çalışma alanının üstünde.\
     /// Over the workspace.
     Over,
 }
 
-/// Çerçevenin panellerinin ortak kuralları: hangisi görünür, düğmeye ve kısayola basınca ne olur.
+/// Çerçevenin panellerinin ortak kuralları: hangisi görünür, düğmeye ve kısayola basınca ne olur.\
 /// The common rules of the panes of the frame: which one is seen, and what a button and a shortcut
 /// do.
 ///
-/// Kullanıcının seçimi [`Panel`] içinde kalır; pencere daralınca değişmez, genişleyince geri gelir.
+/// Kullanıcının seçimi [`Panel`] içinde kalır; pencere daralınca değişmez, genişleyince geri
+/// gelir.\
 /// The user's choice stays in the [`Panel`]; it does not change when the window gets narrow and it
 /// comes back when the window grows.
 ///
@@ -87,7 +88,7 @@ pub struct FrameLayout {
 }
 
 impl FrameLayout {
-    /// Geniş penceredeki çerçeve; olmayan panel için `None` verilir.
+    /// Geniş penceredeki çerçeve; olmayan panel için `None` verilir.\
     /// The frame in a wide window; `None` is given for a pane that does not exist.
     #[must_use]
     pub const fn new(navigation: Panel, details: Option<Panel>, bottom: Option<Panel>) -> Self {
@@ -100,7 +101,7 @@ impl FrameLayout {
         }
     }
 
-    /// Çalışma alanının üstünde açık duran bölgeyle başlatır.
+    /// Çalışma alanının üstünde açık duran bölgeyle başlatır.\
     /// Begins with the region that is open over the workspace.
     #[must_use]
     pub const fn with(mut self, room: Room, over: Option<Region>) -> Self {
@@ -109,7 +110,7 @@ impl FrameLayout {
         self
     }
 
-    /// Pencerenin eni değişti; üstte açık duran panel kapanır.
+    /// Pencerenin eni değişti; üstte açık duran panel kapanır.\
     /// The width of the window changed; the pane open over the workspace closes.
     pub fn fit(&mut self, room: Room) {
         if room != self.room {
@@ -118,21 +119,21 @@ impl FrameLayout {
         }
     }
 
-    /// Pencerenin bıraktığı yer.
+    /// Pencerenin bıraktığı yer.\
     /// The room left by the window.
     #[must_use]
     pub const fn room(&self) -> Room {
         self.room
     }
 
-    /// Çalışma alanının üstünde açık duran panel.
+    /// Çalışma alanının üstünde açık duran panel.\
     /// The pane open over the workspace.
     #[must_use]
     pub const fn over(&self) -> Option<Region> {
         self.over
     }
 
-    /// Bölgenin paneli.
+    /// Bölgenin paneli.\
     /// The panel of the region.
     #[must_use]
     pub const fn panel(&self, region: Region) -> Option<Panel> {
@@ -153,14 +154,14 @@ impl FrameLayout {
         }
     }
 
-    /// Yer yetmediği için ince mi durur?
+    /// Yer yetmediği için ince mi durur?\
     /// Does it stay thin because there is not enough room?
     fn is_squeezed(&self, region: Region) -> bool {
         let details = self.details.is_some_and(|panel| panel.is_open());
         region == Region::Navigation && self.room == Room::Medium && details
     }
 
-    /// Panelin o andaki görünüşü.
+    /// Panelin o andaki görünüşü.\
     /// How the pane looks at the moment.
     #[must_use]
     pub fn look(&self, region: Region) -> PaneLook {
@@ -181,7 +182,7 @@ impl FrameLayout {
     }
 
     /// Panelin çalışma alanının yanında kapladığı boyut. Gizliyken sıfırdır; yer yetmediği için
-    /// üstte genişleyen panelin şeridi yerinde kalır.
+    /// üstte genişleyen panelin şeridi yerinde kalır.\
     /// The size the pane takes beside the workspace. It is zero while hidden; the strip of a pane
     /// that widens over the workspace for lack of room stays in place.
     #[must_use]
@@ -195,7 +196,7 @@ impl FrameLayout {
         })
     }
 
-    /// Kenarından tutulur mu?
+    /// Kenarından tutulur mu?\
     /// Can it be held by its edge?
     #[must_use]
     pub fn is_held(&self, region: Region) -> bool {
@@ -206,7 +207,7 @@ impl FrameLayout {
         }
     }
 
-    /// Paneli gösterir veya gizler. Dar pencerede yan panel çalışma alanının üstünde açılır.
+    /// Paneli gösterir veya gizler. Dar pencerede yan panel çalışma alanının üstünde açılır.\
     /// Shows or hides the pane. In a narrow window a side pane opens over the workspace.
     pub fn toggle(&mut self, region: Region) {
         if self.panel(region).is_none() {
@@ -222,7 +223,7 @@ impl FrameLayout {
     }
 
     /// Paneli inceltir veya eski boyutuna genişletir. Yer yetmediği için ince duran panel çalışma
-    /// alanının üstünde genişler; üstte duran panel kapanır.
+    /// alanının üstünde genişler; üstte duran panel kapanır.\
     /// Shrinks the pane or widens it to its old size. A pane that is thin because there is not
     /// enough room widens over the workspace; a pane that is over it closes.
     pub fn shrink(&mut self, region: Region) {
@@ -235,13 +236,13 @@ impl FrameLayout {
         }
     }
 
-    /// Çalışma alanının üstünde duran paneli kapatır.
+    /// Çalışma alanının üstünde duran paneli kapatır.\
     /// Closes the pane that is over the workspace.
     pub const fn uncover(&mut self) {
         self.over = None;
     }
 
-    /// Panelleri gösterip gizleyen, komut aramasında çıkan işler. Olmayan panelin işi yoktur.
+    /// Panelleri gösterip gizleyen, komut aramasında çıkan işler. Olmayan panelin işi yoktur.\
     /// The actions of the command search that show and hide the panes. A pane that does not exist
     /// has none.
     #[must_use]
@@ -260,7 +261,7 @@ impl FrameLayout {
         there.map(command).collect()
     }
 
-    /// Komut aramasında seçilen iş bir panelinse o panelin bölgesi.
+    /// Komut aramasında seçilen iş bir panelinse o panelin bölgesi.\
     /// The region of the pane if the action chosen in the command search belongs to one.
     #[must_use]
     pub fn region_of(command: &str) -> Option<Region> {
@@ -269,7 +270,7 @@ impl FrameLayout {
     }
 }
 
-/// Paneli gösterip gizleyen işin adı; uygulamanın adlarıyla karışmaz.
+/// Paneli gösterip gizleyen işin adı; uygulamanın adlarıyla karışmaz.\
 /// The name of the action that shows and hides the pane; it does not mix with the names of the app.
 fn command_id(region: Region) -> String {
     format!("turevia-pane-{}", region.id())

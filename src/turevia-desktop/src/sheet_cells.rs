@@ -1,5 +1,5 @@
 //! Hesap tablosunun hücreleri. Bütün tablo tek öğedir; yalnız görünen hücreler çizilir ve yalnız
-//! açık hücrede kutu bulunur.
+//! açık hücrede kutu bulunur.\
 //! The cells of a sheet. The whole table is one item; only the visible cells are drawn and only the
 //! open cell holds a box.
 
@@ -29,26 +29,26 @@ use crate::short::{Paragraph, cut, write};
 use crate::ui::{Ui, paint};
 use crate::watch::Inside;
 
-/// Sıra numarası sütununun eni.
+/// Sıra numarası sütununun eni.\
 /// The width of the column of row numbers.
 const NUMBER: f32 = 48.0;
-/// Sütunun kendiliğinden alabileceği en küçük ve en büyük en.
+/// Sütunun kendiliğinden alabileceği en küçük ve en büyük en.\
 /// The smallest and the largest width a column can take by itself.
 const WIDTH: [f32; 2] = [112.0, 352.0];
-/// Kutusunda takvim düğmesi de duran tarih ve saat sütununun en küçük eni.
+/// Kutusunda takvim düğmesi de duran tarih ve saat sütununun en küçük eni.\
 /// The smallest width of a date or time column, whose box also holds a calendar button.
 const DATED: f32 = 152.0;
-/// Hücredeki yazının iki yanındaki boşluk.
+/// Hücredeki yazının iki yanındaki boşluk.\
 /// The space on both sides of the text in a cell.
 const SIDE: f32 = size::GAP * 1.5;
-/// Değişen hücrenin zeminindeki uyarı renginin payı.
+/// Değişen hücrenin zeminindeki uyarı renginin payı.\
 /// The share of the warning color in the ground of a changed cell.
 const CHANGED: f32 = 0.16;
-/// Yana kayan tablonun altında çubuğa kalan yer.
+/// Yana kayan tablonun altında çubuğa kalan yer.\
 /// The room left for the bar under a table that scrolls sideways.
 const BAR: f32 = 12.0;
 
-/// Her yerde yeniden çizilen işaretler: açık ve kapalı anahtar, artı.
+/// Her yerde yeniden çizilen işaretler: açık ve kapalı anahtar, artı.\
 /// The marks drawn again everywhere: a switch that is on and off, and a plus.
 const ON: usize = 0;
 const OFF: usize = 1;
@@ -68,25 +68,25 @@ pub(crate) struct SheetCells<'a> {
 #[derive(Default)]
 struct State {
     focused: bool,
-    /// Açık kutunun hücresi; kutu başka hücreye geçince baştan kurulur.
+    /// Açık kutunun hücresi; kutu başka hücreye geçince baştan kurulur.\
     /// The cell of the open box; the box is set up from the start when it goes to another cell.
     open: Option<SheetPlace>,
-    /// Fare basılı tutularak seçiliyor mu?
+    /// Fare basılı tutularak seçiliyor mu?\
     /// Is something being chosen with the mouse held down?
     held: bool,
     click: Option<(Click, SheetPlace)>,
     keys: Modifiers,
-    /// Ekran okuyucunun basılmasını istediği hücre.
+    /// Ekran okuyucunun basılmasını istediği hücre.\
     /// The cell the screen reader asked to be pressed.
     asked: Option<SheetPlace>,
-    /// Sütunların başı ve eni; ilki sıra numarasıdır.
+    /// Sütunların başı ve eni; ilki sıra numarasıdır.\
     /// The start and the width of the columns; the first one is the row number.
     columns: Vec<(f32, f32)>,
     texts: Vec<Vec<String>>,
-    /// Yazılmış sözler; `true` başlıktır. Yazı değişmedikçe yeniden ölçülmez.
+    /// Yazılmış sözler; `true` başlıktır. Yazı değişmedikçe yeniden ölçülmez.\
     /// The written words; `true` is a heading. They are not measured again unless the text changes.
     written: HashMap<(String, bool), Paragraph>,
-    /// Sütununa sığmayan yazıların, o ene kısaltılmış hâli.
+    /// Sütununa sığmayan yazıların, o ene kısaltılmış hâli.\
     /// The texts that do not fit into their column, shortened to its width.
     short: HashMap<(String, bool, u32), Paragraph>,
 }
@@ -106,7 +106,7 @@ impl Focusable for State {
 }
 
 impl State {
-    /// Sütuna sığan yazı.
+    /// Sütuna sığan yazı.\
     /// The text that fits into the column.
     fn fitting(&self, text: &str, head: bool, room: f32) -> Option<&Paragraph> {
         let key = (text.to_owned(), head, room.to_bits());
@@ -115,7 +115,7 @@ impl State {
     }
 }
 
-/// Hücredeki yazının yaslandığı yer.
+/// Hücredeki yazının yaslandığı yer.\
 /// Where the content of a cell leans.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Lean {
@@ -142,7 +142,7 @@ impl<'a> SheetCells<'a> {
         ]
     }
 
-    /// Hücrenin tablodaki yeri; ilk sütun 1'dir, 0 sıra numarasıdır.
+    /// Hücrenin tablodaki yeri; ilk sütun 1'dir, 0 sıra numarasıdır.\
     /// The place of the cell in the table; the first column is 1, and 0 is the row number.
     fn cell(&self, state: &State, row: usize, column: usize, table: Rectangle) -> Rectangle {
         let (x, width) = state.columns.get(column).copied().unwrap_or_default();
@@ -154,7 +154,7 @@ impl<'a> SheetCells<'a> {
         }
     }
 
-    /// Görünen alanın üstünde duran başlık satırı.
+    /// Görünen alanın üstünde duran başlık satırı.\
     /// The row of headings that stays at the top of the visible area.
     fn head(&self, table: Rectangle, viewport: &Rectangle) -> Rectangle {
         let rows = ROW * self.sheet.borrow().len() as f32;
@@ -165,7 +165,7 @@ impl<'a> SheetCells<'a> {
         }
     }
 
-    /// Farenin üstünde durduğu hücre.
+    /// Farenin üstünde durduğu hücre.\
     /// The cell the mouse is on.
     fn under(
         &self,
@@ -185,7 +185,7 @@ impl<'a> SheetCells<'a> {
         (row < self.sheet.borrow().len()).then_some((row, column - 1))
     }
 
-    /// Anahtarın hücredeki yeri.
+    /// Anahtarın hücredeki yeri.\
     /// The place of the switch in its cell.
     fn switch(cell: Rectangle, own: Size) -> Rectangle {
         Rectangle::new(
@@ -292,7 +292,7 @@ impl<'a> SheetCells<'a> {
         shell.capture_event();
     }
 
-    /// Tuşun tabloda yaptığı iş. `typing`, imlecin açık kutuda olduğudur.
+    /// Tuşun tabloda yaptığı iş. `typing`, imlecin açık kutuda olduğudur.\
     /// What the key does in the table. `typing` is whether the caret is in the open box.
     fn work(&self, event: &keyboard::Event, typing: bool) -> Option<SheetWork> {
         let keyboard::Event::KeyPressed {
@@ -327,7 +327,7 @@ impl<'a> SheetCells<'a> {
         sheet.key(&name, held, self.ui.rtl())
     }
 
-    /// Kopyalar veya yapıştırır; tuş bunlardan biriyse `true` verir.
+    /// Kopyalar veya yapıştırır; tuş bunlardan biriyse `true` verir.\
     /// Copies or pastes; it gives `true` if the key is one of these.
     fn board(
         &self,
@@ -384,7 +384,7 @@ impl<'a> SheetCells<'a> {
         facts
     }
 
-    /// Hücrenin zemini ve çerçevesi.
+    /// Hücrenin zemini ve çerçevesi.\
     /// The ground and the frame of a cell.
     fn face(&self, sheet: &Sheet, place: SheetPlace) -> (Color, Option<Color>) {
         let colors = self.ui.colors();
@@ -404,7 +404,7 @@ impl<'a> SheetCells<'a> {
     }
 }
 
-/// Zemini boyanan ve istenirse kenarı çizilen dörtgen.
+/// Zemini boyanan ve istenirse kenarı çizilen dörtgen.\
 /// A rectangle whose ground is painted and, if asked, whose edge is drawn.
 fn fill(renderer: &mut iced::Renderer, bounds: Rectangle, ground: Color, edge: Option<Color>) {
     let border = edge.map_or_else(Border::default, |color| Border {
@@ -420,7 +420,7 @@ fn fill(renderer: &mut iced::Renderer, bounds: Rectangle, ground: Color, edge: O
     renderer.fill_quad(quad, paint(ground));
 }
 
-/// Yazıyı hücrenin ortasına, yaslandığı yana yazar; yazdığı yeri verir.
+/// Yazıyı hücrenin ortasına, yaslandığı yana yazar; yazdığı yeri verir.\
 /// Writes the text in the middle of the cell, on the side it leans on; gives where it wrote.
 fn put(
     renderer: &mut iced::Renderer,

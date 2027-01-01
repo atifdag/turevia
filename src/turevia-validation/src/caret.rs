@@ -1,9 +1,9 @@
-//! Düzeltilen yazıda imlecin yeri.
+//! Düzeltilen yazıda imlecin yeri.\
 //! The place of the caret in the corrected text.
 
 use turevia_locale::{DateOrder, DateStyle};
 
-/// Yazıya yalnız bir karakter mi eklendi?
+/// Yazıya yalnız bir karakter mi eklendi?\
 /// Was only one character added to the text?
 pub(crate) fn one_letter_more(before: &str, after: &str) -> bool {
     let same = before.chars().zip(after.chars());
@@ -13,7 +13,7 @@ pub(crate) fn one_letter_more(before: &str, after: &str) -> bool {
 }
 
 /// Yazılan tek karakter; seçili bölümün yerine de geçmiş olabilir. Birden çok karakter geldiyse
-/// veya yalnız silindiyse `None`.
+/// veya yalnız silindiyse `None`.\
 /// The single character that was typed; it may have replaced a selected part. `None` if several
 /// characters came or something was only deleted.
 pub(crate) fn typed(before: &str, after: &str) -> Option<char> {
@@ -31,7 +31,7 @@ pub(crate) fn typed(before: &str, after: &str) -> Option<char> {
 
 /// Yazının sonuna rakam yazılınca, dolan parçanın ayırıcısını koyar. `groups` parçaların en çok
 /// rakam sayısı ve ardından gelen işarettir. Silerken, ortaya yazarken ve yapıştırırken bir şey
-/// yapmaz; kullanıcının ayırıcısını yinelemez.
+/// yapmaz; kullanıcının ayırıcısını yinelemez.\
 /// Adds the separator of a part that fills up when a digit is typed at the end. `groups` are the
 /// largest number of digits in each part and the mark that follows. It does nothing on deleting,
 /// typing in the middle or pasting, and does not repeat the user's own separator.
@@ -65,7 +65,7 @@ pub(crate) fn separate(
     text
 }
 
-/// Tarihin parçaları; sonuncunun ardından saat gelirse boşluk konur.
+/// Tarihin parçaları; sonuncunun ardından saat gelirse boşluk konur.\
 /// The parts of a date; a space follows the last one if a time comes after it.
 pub(crate) fn date_groups(style: DateStyle) -> [(usize, char); 3] {
     let mark = style.separator;
@@ -75,7 +75,7 @@ pub(crate) fn date_groups(style: DateStyle) -> [(usize, char); 3] {
     }
 }
 
-/// Düzeltilen yazıda imlecin yeri: sağında kalan `own` karakterlerinin sayısı değişmez.
+/// Düzeltilen yazıda imlecin yeri: sağında kalan `own` karakterlerinin sayısı değişmez.\
 /// The place of the caret in the corrected text: the number of `own` characters to its right does
 /// not change.
 pub(crate) fn caret_by(typed: &str, at: usize, text: &str, own: impl Fn(char) -> bool) -> usize {

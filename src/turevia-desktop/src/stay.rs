@@ -1,4 +1,4 @@
-//! Sonu görünürken yeni gelenle birlikte sona kayan alan.
+//! Sonu görünürken yeni gelenle birlikte sona kayan alan.\
 //! An area that, while its end is seen, scrolls to the end together with what arrives.
 
 use iced::advanced::widget::operation::Scrollable;
@@ -9,12 +9,12 @@ use iced::{Element, Event, Rectangle, Size, Theme, Vector, mouse, window};
 
 use crate::wrap::passes;
 
-/// Alan, sonuna bu kadar kala da sonunda sayılır.
+/// Alan, sonuna bu kadar kala da sonunda sayılır.\
 /// The area counts as being at its end even this far from it.
 const NEAR: f32 = 40.0;
 
 /// Kayan alanı sarar. Kullanıcı yukarı kaydırdıysa okuduğu yer durur; baştan silinen satırların
-/// boyu `removed` ile verilirse okunan satır yine yerinde kalır.
+/// boyu `removed` ile verilirse okunan satır yine yerinde kalır.\
 /// Wraps a scrolling area. If the user has scrolled up, the place being read stays; if the height
 /// of the lines removed from the start is given with `removed`, the line being read still stays in
 /// its place.
@@ -31,7 +31,7 @@ impl<'a, Message> Stay<'a, Message> {
         }
     }
 
-    /// Şimdiye kadar baştan silinenlerin toplam boyu.
+    /// Şimdiye kadar baştan silinenlerin toplam boyu.\
     /// The total height of what has been removed from the start so far.
     pub(crate) fn removed(mut self, removed: f32) -> Self {
         self.removed = removed;
@@ -45,7 +45,7 @@ struct State {
     removed: f32,
 }
 
-/// Dıştaki kayan alanın yerini okuyan ve onu kaydıran iş.
+/// Dıştaki kayan alanın yerini okuyan ve onu kaydıran iş.\
 /// The operation that reads the place of the outer scrolling area and scrolls it.
 struct Follow<'s> {
     state: &'s mut State,

@@ -11,7 +11,7 @@ use crate::measure::Probe;
 use crate::popup::focus_soon;
 use crate::{Button, IconView, Loading, PopupButton, text, use_locale};
 
-/// Ağacın çizilen satırı.
+/// Ağacın çizilen satırı.\
 /// A drawn row of the tree.
 #[derive(Clone, PartialEq, Eq, Hash)]
 struct Line {
@@ -24,31 +24,31 @@ struct Line {
     later: bool,
 }
 
-/// Dalları açılıp kapanan ağaç: klasörler ve dosyalar gibi.
+/// Dalları açılıp kapanan ağaç: klasörler ve dosyalar gibi.\
 /// A tree whose branches open and close, such as folders and files.
 #[component]
 pub fn TreeView(
-    /// Ağacın ekran okuyucuda okunan adı.
+    /// Ağacın ekran okuyucuda okunan adı.\
     /// The name of the tree read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Satırları.
+    /// Satırları.\
     /// Its rows.
     #[prop(into)]
     items: Signal<Vec<TreeItem>>,
-    /// Açık dallar ve seçili satır.
+    /// Açık dallar ve seçili satır.\
     /// The open branches and the chosen row.
     tree: RwSignal<Tree>,
-    /// Satırın simgesi; kısa adını alır. Verilmezse dalda klasör, ötekilerde dosya görünür.
+    /// Satırın simgesi; kısa adını alır. Verilmezse dalda klasör, ötekilerde dosya görünür.\
     /// The icon of a row; takes its short name. If it is not given, a branch shows a folder and
     /// the others a file.
     #[prop(optional, into)]
     icon: Option<Callback<String, Icon>>,
-    /// Satır seçilince yapılacak iş.
+    /// Satır seçilince yapılacak iş.\
     /// What to do when a row is chosen.
     #[prop(optional, into)]
     on_choose: Option<Callback<String>>,
-    /// İçeriği henüz yüklenmemiş dal açılınca yapılacak iş; yüklenenler `items` ile verilir.
+    /// İçeriği henüz yüklenmemiş dal açılınca yapılacak iş; yüklenenler `items` ile verilir.\
     /// What to do when a branch whose content is not loaded yet is opened; what is loaded is given
     /// with `items`.
     #[prop(optional, into)]
@@ -192,16 +192,16 @@ pub fn TreeView(
     .into_any()
 }
 
-/// Bulunulan yerin yolu: “Arşiv › 2026 › Aralık”. Sığmayınca ortadaki adımlar menüye girer.
+/// Bulunulan yerin yolu: “Arşiv › 2026 › Aralık”. Sığmayınca ortadaki adımlar menüye girer.\
 /// The path of the current place: “Archive › 2026 › December”. When it does not fit, the steps in
 /// the middle go into a menu.
 #[component]
 pub fn PathBar(
-    /// Adımların kısa adları ve yazıları, kökten bulunulan yere.
+    /// Adımların kısa adları ve yazıları, kökten bulunulan yere.\
     /// The short names and the texts of the steps, from the root to the current place.
     #[prop(into)]
     steps: Signal<Vec<(String, String)>>,
-    /// Bir adıma basılınca yapılacak iş; kısa adını alır.
+    /// Bir adıma basılınca yapılacak iş; kısa adını alır.\
     /// What to do when a step is pressed; takes its short name.
     #[prop(into)]
     on_go: Callback<String>,

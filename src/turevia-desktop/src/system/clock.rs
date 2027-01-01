@@ -1,6 +1,6 @@
 use turevia_locale::{Date, Time};
 
-/// Bilgisayarın bulunduğu yerin tarihi ve saati.
+/// Bilgisayarın bulunduğu yerin tarihi ve saati.\
 /// The date and time where the computer is.
 pub(crate) fn now() -> (Date, Time) {
     let (year, month, day, hour, minute) = read();
@@ -37,7 +37,7 @@ fn read() -> (i32, u8, u8, u8, u8) {
     use std::ffi::{c_char, c_int, c_long};
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    /// C kitaplığının `struct tm` yapısı; Linux'ta ve macOS'ta aynı dizilir.
+    /// C kitaplığının `struct tm` yapısı; Linux'ta ve macOS'ta aynı dizilir.\
     /// The `struct tm` of the C library; it is laid out the same on Linux and macOS.
     #[repr(C)]
     struct Parts {

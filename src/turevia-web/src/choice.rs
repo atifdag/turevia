@@ -9,11 +9,11 @@ use web_sys::{Element, EventTarget, HtmlElement};
 use crate::frame::Naming;
 use crate::{text, use_locale};
 
-/// Seçeneklerin kısa adı ve ekrandaki yazısı.
+/// Seçeneklerin kısa adı ve ekrandaki yazısı.\
 /// The short name of each option and its text on the screen.
 pub type Options = Vec<(String, String)>;
 
-/// Kilitliyken seçimi eski hâline döndürür; öğe pasif yapılsaydı klavye odağı kaybolurdu.
+/// Kilitliyken seçimi eski hâline döndürür; öğe pasif yapılsaydı klavye odağı kaybolurdu.\
 /// Returns the choice to its old state while locked; if the item were disabled the keyboard focus
 /// would be lost.
 fn keep(event: &MouseEvent, locked: Signal<bool>) {
@@ -22,7 +22,7 @@ fn keep(event: &MouseEvent, locked: Signal<bool>) {
     }
 }
 
-/// Sağdan sola dilde sol ok sonraki, sağ ok önceki seçeneğe gider. Safari okları kendisi çevirmez.
+/// Sağdan sola dilde sol ok sonraki, sağ ok önceki seçeneğe gider. Safari okları kendisi çevirmez.\
 /// In a right-to-left language the left arrow goes to the next option and the right arrow to the
 /// previous one. Safari does not turn the arrows around itself.
 pub(crate) fn mirror_arrows(event: &KeyboardEvent, locale: Locale) {
@@ -67,27 +67,27 @@ fn id_of(options: Signal<Options>, index: usize) -> Option<String> {
     options.with(|all| all.get(index).map(|(id, _)| id.clone()))
 }
 
-/// Onay kutusu veya açma kapama.
+/// Onay kutusu veya açma kapama.\
 /// Checkbox or switch.
 #[component]
 pub fn Checkbox(
-    /// Yanındaki yazı.
+    /// Yanındaki yazı.\
     /// The text next to it.
     #[prop(into)]
     label: Signal<String>,
-    /// İşaretli mi?
+    /// İşaretli mi?\
     /// Is it ticked?
     #[prop(into)]
     checked: Signal<bool>,
-    /// Değişince yapılacak iş; yeni durumu alır.
+    /// Değişince yapılacak iş; yeni durumu alır.\
     /// What to do when it changes; takes the new state.
     #[prop(into)]
     on_change: Callback<bool>,
-    /// Açma kapama olarak mı görünür?
+    /// Açma kapama olarak mı görünür?\
     /// Does it look like a switch?
     #[prop(optional)]
     switch: bool,
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
     locked: Signal<bool>,
@@ -113,31 +113,31 @@ pub fn Checkbox(
     }
 }
 
-/// Hepsi görünen seçeneklerden birini seçtirir.
+/// Hepsi görünen seçeneklerden birini seçtirir.\
 /// Lets one of the options be chosen, all of which are visible.
 #[component]
 pub fn Radios(
-    /// Seçeneklerin sayfada tek olan ortak adı.
+    /// Seçeneklerin sayfada tek olan ortak adı.\
     /// The name shared by the options, unique on the page.
     #[prop(into)]
     name: String,
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
+    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.\
     /// The name read by the screen reader when used outside a frame.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Seçenekler.
+    /// Seçenekler.\
     /// The options.
     #[prop(into)]
     options: Signal<Options>,
-    /// Seçili seçeneğin kısa adı.
+    /// Seçili seçeneğin kısa adı.\
     /// The short name of the chosen option.
     #[prop(into)]
     selected: Signal<Option<String>>,
-    /// Seçilince yapılacak iş.
+    /// Seçilince yapılacak iş.\
     /// What to do when one is chosen.
     #[prop(into)]
     on_select: Callback<String>,
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
     locked: Signal<bool>,
@@ -184,27 +184,27 @@ pub fn Radios(
     }
 }
 
-/// Hepsi görünen seçeneklerden birkaçını seçtirir.
+/// Hepsi görünen seçeneklerden birkaçını seçtirir.\
 /// Lets several of the options be chosen, all of which are visible.
 #[component]
 pub fn Checks(
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
+    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.\
     /// The name read by the screen reader when used outside a frame.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Seçenekler.
+    /// Seçenekler.\
     /// The options.
     #[prop(into)]
     options: Signal<Options>,
-    /// Seçili olanların kısa adları.
+    /// Seçili olanların kısa adları.\
     /// The short names of the chosen ones.
     #[prop(into)]
     selected: Signal<Vec<String>>,
-    /// Bir seçenek eklenince veya çıkarılınca yapılacak iş.
+    /// Bir seçenek eklenince veya çıkarılınca yapılacak iş.\
     /// What to do when an option is added or removed.
     #[prop(into)]
     on_toggle: Callback<String>,
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
     locked: Signal<bool>,
@@ -245,27 +245,27 @@ pub fn Checks(
     }
 }
 
-/// Tarayıcının açılan seçim listesi.
+/// Tarayıcının açılan seçim listesi.\
 /// The browser's drop-down list.
 #[component]
 pub fn Select(
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
+    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.\
     /// The name read by the screen reader when used outside a frame.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Seçenekler.
+    /// Seçenekler.\
     /// The options.
     #[prop(into)]
     options: Signal<Options>,
-    /// Seçili seçeneğin kısa adı.
+    /// Seçili seçeneğin kısa adı.\
     /// The short name of the chosen option.
     #[prop(into)]
     selected: Signal<Option<String>>,
-    /// Seçim değişince yapılacak iş; “Seçin” satırı `None` verir.
+    /// Seçim değişince yapılacak iş; “Seçin” satırı `None` verir.\
     /// What to do when the choice changes; the “Choose” row gives `None`.
     #[prop(into)]
     on_select: Callback<Option<String>>,
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
     locked: Signal<bool>,

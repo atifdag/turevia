@@ -1,4 +1,4 @@
-//! Telefon numarası kuralı.
+//! Telefon numarası kuralı.\
 //! The phone number rule.
 
 use turevia_locale::Locale;
@@ -6,18 +6,18 @@ use turevia_locale::letters::{is_digit, is_invisible, plain_digit, trim};
 
 use crate::{Code, Error, Input, Rule};
 
-/// Numarayı bölmek için yazılabilen işaretler.
+/// Numarayı bölmek için yazılabilen işaretler.\
 /// Marks that can be written to split the number.
 const SEPARATORS: [char; 6] = [' ', '-', '.', '(', ')', '/'];
-/// Ülke koduyla birlikte en az ve en çok rakam sayısı.
+/// Ülke koduyla birlikte en az ve en çok rakam sayısı.\
 /// The smallest and largest number of digits, including the country code.
 const SHORTEST: usize = 7;
 const LONGEST: usize = 15;
 
-/// Telefon numarası. Ülke kodu yazılmayan numara Türkiye'nindir.
+/// Telefon numarası. Ülke kodu yazılmayan numara Türkiye'nindir.\
 /// Phone number. A number written without a country code belongs to Türkiye.
 ///
-/// Türkiye ve Kuzey Amerika dışındaki ülkelerde yalnız rakam sayısı denetlenir.
+/// Türkiye ve Kuzey Amerika dışındaki ülkelerde yalnız rakam sayısı denetlenir.\
 /// In countries other than Türkiye and North America only the number of digits is checked.
 ///
 /// Değer ülke koduyla ve boşluksuz saklanır.\
@@ -37,7 +37,7 @@ pub struct PhoneRule;
 impl Rule for PhoneRule {
     type Value = String;
 
-    /// Harfleri atar, rakamları gruplar. Dolu kutuya bir rakam daha yazılınca kutu değişmez.
+    /// Harfleri atar, rakamları gruplar. Dolu kutuya bir rakam daha yazılınca kutu değişmez.\
     /// Removes letters and groups the digits. When one more digit is typed into a full box, the box
     /// does not change.
     fn edit(&self, _: &Locale, before: &Input, after: Input) -> Input {
@@ -83,7 +83,7 @@ fn parse(text: &str) -> Result<Option<Number>, Error> {
     }
 }
 
-/// Rakamları, boşlukları ve tireleri tek biçime getirir; görünmeyen karakterleri atar.
+/// Rakamları, boşlukları ve tireleri tek biçime getirir; görünmeyen karakterleri atar.\
 /// Brings digits, spaces and hyphens to a single form and removes invisible characters.
 fn clean(text: &str) -> String {
     text.chars()
@@ -100,7 +100,7 @@ fn is_phone_letter(letter: char) -> bool {
     letter.is_ascii_digit() || letter == '+' || SEPARATORS.contains(&letter)
 }
 
-/// Numaranın hangi ülkenin düzeniyle yazıldığı.
+/// Numaranın hangi ülkenin düzeniyle yazıldığı.\
 /// The country whose layout the number is written in.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Plan {
@@ -111,17 +111,17 @@ enum Plan {
 
 struct Number {
     plan: Plan,
-    /// Kullanıcı ülke kodunu yazdı.
+    /// Kullanıcı ülke kodunu yazdı.\
     /// The user wrote the country code.
     international: bool,
-    /// Ülke kodu yazılmadan başa konan `0`.
+    /// Ülke kodu yazılmadan başa konan `0`.\
     /// The `0` put at the start when no country code is written.
     zero: bool,
-    /// Türkiye ve Kuzey Amerika'da ülke kodundan sonraki, öteki ülkelerde bütün rakamlar.
+    /// Türkiye ve Kuzey Amerika'da ülke kodundan sonraki, öteki ülkelerde bütün rakamlar.\
     /// In Türkiye and North America the digits after the country code, in other countries all
     /// digits.
     digits: String,
-    /// Öteki ülkelerde kullanıcının böldüğü yazı.
+    /// Öteki ülkelerde kullanıcının böldüğü yazı.\
     /// The text as the user split it, in other countries.
     grouped: String,
 }
@@ -176,7 +176,7 @@ impl Number {
         }
     }
 
-    /// Türkiye'nin alan kodu olmayan yedi rakamlı numarası.
+    /// Türkiye'nin alan kodu olmayan yedi rakamlı numarası.\
     /// Türkiye's seven-digit number without an area code.
     fn is_short(&self) -> bool {
         self.plan == Plan::Turkey && self.digits.starts_with("444")
@@ -236,7 +236,7 @@ impl Number {
         }
     }
 
-    /// Ülke kodundan sonraki rakamlar, ülkenin alışılmış gruplarıyla.
+    /// Ülke kodundan sonraki rakamlar, ülkenin alışılmış gruplarıyla.\
     /// The digits after the country code, in the usual groups of the country.
     fn national(&self) -> String {
         let groups: &[usize] = match self.plan {

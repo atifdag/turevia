@@ -1,4 +1,4 @@
-//! Hesap tablosunun altındaki yazılar.
+//! Hesap tablosunun altındaki yazılar.\
 //! The texts under a sheet.
 
 use turevia_locale::{Locale, fill};
@@ -6,7 +6,7 @@ use turevia_validation::Error;
 
 use crate::{Messages, Words};
 
-/// Hatanın cümlesi. Hücrenin yeri verilirse sütunun başlığı ve satırın numarası başa yazılır.
+/// Hatanın cümlesi. Hücrenin yeri verilirse sütunun başlığı ve satırın numarası başa yazılır.\
 /// The sentence of the error. If the place of the cell is given, the heading of the column and the
 /// number of the row are written at the start.
 #[must_use]
@@ -19,7 +19,7 @@ pub fn sheet_error(place: Option<(&str, usize)>, error: &Error, locale: &Locale)
 }
 
 /// Yapıştırılamayan hücrelerin sayısı, hücrenin önceki değeri ve kaydedilmemiş satırların sayısı.
-/// Söylenecek bir şey yoksa boştur.
+/// Söylenecek bir şey yoksa boştur.\
 /// The number of cells that could not be pasted, the old value of the cell and the number of
 /// unsaved rows. It is empty if there is nothing to say.
 #[must_use]

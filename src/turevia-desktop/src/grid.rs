@@ -6,7 +6,7 @@ use turevia_theme::size;
 use crate::ui::Ui;
 
 /// Öğeleri genişliğe göre eşit sütunlara dizer. Formda sütunlar bir ile dört arasındadır; geniş
-/// öğe bütün satırı kaplar.
+/// öğe bütün satırı kaplar.\
 /// Lays the items out in equal columns that depend on the width. In a form there are one to four
 /// columns; a wide item takes the whole row.
 pub struct Grid<'a, Message> {
@@ -22,7 +22,7 @@ pub struct Grid<'a, Message> {
 }
 
 impl<'a, Message> Grid<'a, Message> {
-    /// Öğeleri formdaki aralıklarla dizer.
+    /// Öğeleri formdaki aralıklarla dizer.\
     /// Lays the items out with the spaces of a form.
     #[must_use]
     pub fn new(ui: &Ui, items: Vec<Element<'a, Message>>) -> Self {
@@ -39,21 +39,21 @@ impl<'a, Message> Grid<'a, Message> {
         }
     }
 
-    /// Boş ızgara; öğeler [`push`](Self::push) ile eklenir.
+    /// Boş ızgara; öğeler [`push`](Self::push) ile eklenir.\
     /// An empty grid; items are added with [`push`](Self::push).
     #[must_use]
     pub fn empty(ui: &Ui) -> Self {
         Self::new(ui, Vec::new())
     }
 
-    /// Bir sütunluk öğe ekler.
+    /// Bir sütunluk öğe ekler.\
     /// Adds an item of one column.
     #[must_use]
     pub fn push(self, item: impl Into<Element<'a, Message>>) -> Self {
         self.add(item, false)
     }
 
-    /// Bütün satırı kaplayan öğe ekler.
+    /// Bütün satırı kaplayan öğe ekler.\
     /// Adds an item that takes the whole row.
     #[must_use]
     pub fn wide(self, item: impl Into<Element<'a, Message>>) -> Self {
@@ -66,7 +66,7 @@ impl<'a, Message> Grid<'a, Message> {
         self
     }
 
-    /// Bir sütunun en dar hâli.
+    /// Bir sütunun en dar hâli.\
     /// The narrowest a column gets.
     #[must_use]
     pub fn least(mut self, width: f32) -> Self {
@@ -74,7 +74,7 @@ impl<'a, Message> Grid<'a, Message> {
         self
     }
 
-    /// En çok kaç sütun olacağı.
+    /// En çok kaç sütun olacağı.\
     /// The largest number of columns.
     #[must_use]
     pub fn most(mut self, columns: usize) -> Self {
@@ -82,7 +82,7 @@ impl<'a, Message> Grid<'a, Message> {
         self
     }
 
-    /// Satırların ve sütunların arasındaki boşluk.
+    /// Satırların ve sütunların arasındaki boşluk.\
     /// The space between the rows and between the columns.
     #[must_use]
     pub fn spacing(mut self, down: f32, across: f32) -> Self {
@@ -90,7 +90,7 @@ impl<'a, Message> Grid<'a, Message> {
         self
     }
 
-    /// Son satırın altında, tek satırlık hata için bırakılan boşluk.
+    /// Son satırın altında, tek satırlık hata için bırakılan boşluk.\
     /// The space left under the last row for an error of one line.
     pub(crate) fn foot(mut self, height: f32) -> Self {
         self.foot = height;
@@ -98,7 +98,7 @@ impl<'a, Message> Grid<'a, Message> {
     }
 
     /// Üç öğeden ortadaki kendi eninde kalır, ötekiler kalan yeri paylaşır. Yer yoksa üçü alt alta
-    /// durur.
+    /// durur.\
     /// Of three items the middle one keeps its own width and the others share the rest. If there
     /// is no room, the three stand one under the other.
     pub(crate) fn middle(mut self) -> Self {

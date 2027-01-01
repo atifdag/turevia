@@ -9,15 +9,15 @@ use crate::motion::{Motion, Shape};
 use crate::part::Part;
 use crate::ui::{Ui, paint};
 
-/// Bulunulan yerin zeminindeki ana rengin payı.
+/// Bulunulan yerin zeminindeki ana rengin payı.\
 /// The share of the accent color in the ground of the current place.
 pub(crate) const LIT: f32 = 0.16;
 
-/// Açtığı bölüm görünen düğmenin zeminindeki yazı renginin payı.
+/// Açtığı bölüm görünen düğmenin zeminindeki yazı renginin payı.\
 /// The share of the text color in the ground of a button whose part is seen.
 const HELD: f32 = 0.14;
 
-/// Düğme. `on_press` verilmezse pasiftir.
+/// Düğme. `on_press` verilmezse pasiftir.\
 /// Button. It is disabled if `on_press` is not given.
 pub struct Button<'a, Message> {
     ui: Ui,
@@ -44,7 +44,7 @@ pub struct Button<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> Button<'a, Message> {
-    /// Yazılı düğme.
+    /// Yazılı düğme.\
     /// Button with a text.
     pub fn new(ui: &Ui, label: impl Into<String>) -> Self {
         Self {
@@ -72,7 +72,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         }
     }
 
-    /// Yalnız simge taşıyan düğme. `label` ekran okuyucuda okunur ve ipucunda görünür.
+    /// Yalnız simge taşıyan düğme. `label` ekran okuyucuda okunur ve ipucunda görünür.\
     /// Button that carries only an icon. `label` is read by the screen reader and shown in the
     /// tooltip.
     pub fn only_icon(ui: &Ui, icon: Icon, label: impl Into<String>) -> Self {
@@ -85,7 +85,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         }
     }
 
-    /// Düğmenin türü.
+    /// Düğmenin türü.\
     /// The kind of the button.
     #[must_use]
     pub fn kind(mut self, kind: ButtonKind) -> Self {
@@ -93,7 +93,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
-    /// Yazının önündeki simge.
+    /// Yazının önündeki simge.\
     /// The icon in front of the text.
     #[must_use]
     pub fn icon(mut self, icon: Icon) -> Self {
@@ -101,7 +101,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
-    /// İş sürüyor mu? Bekleyen düğme basılmaz ama odağı kaybetmez.
+    /// İş sürüyor mu? Bekleyen düğme basılmaz ama odağı kaybetmez.\
     /// Is work in progress? A waiting button cannot be pressed but keeps the focus.
     #[must_use]
     pub fn busy(mut self, busy: bool) -> Self {
@@ -109,7 +109,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
-    /// İpucunda görünen ve ekran okuyucuda okunan ek açıklama.
+    /// İpucunda görünen ve ekran okuyucuda okunan ek açıklama.\
     /// Extra explanation shown in the tooltip and read by the screen reader.
     #[must_use]
     pub fn tip(mut self, text: impl Into<String>) -> Self {
@@ -117,7 +117,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
-    /// Basılınca gönderilecek ileti.
+    /// Basılınca gönderilecek ileti.\
     /// The message to send when pressed.
     #[must_use]
     pub fn on_press(mut self, message: Message) -> Self {
@@ -125,7 +125,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
-    /// Klavye odağını [`focus`](crate::focus()) ile buraya getirmek için kullanılan kimlik.
+    /// Klavye odağını [`focus`](crate::focus()) ile buraya getirmek için kullanılan kimlik.\
     /// The identity used to bring the keyboard focus here with [`focus`](crate::focus()).
     #[must_use]
     pub fn id(mut self, id: impl Into<Id>) -> Self {
@@ -178,7 +178,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         &self.label
     }
 
-    /// Dolu renkli zeminin üstünde durur; yazısı, simgesi ve odak çerçevesi verilen renktedir.
+    /// Dolu renkli zeminin üstünde durur; yazısı, simgesi ve odak çerçevesi verilen renktedir.\
     /// It stands on a ground filled with a color; its text, icon and focus ring have the given
     /// color.
     pub(crate) fn ink(mut self, color: Color) -> Self {
@@ -186,63 +186,63 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
-    /// Yazının sonundaki simge.
+    /// Yazının sonundaki simge.\
     /// The icon at the end of the text.
     pub(crate) fn tail(mut self, icon: Icon) -> Self {
         self.tail = Some(icon);
         self
     }
 
-    /// Menü açan düğmede menünün açık olup olmadığı.
+    /// Menü açan düğmede menünün açık olup olmadığı.\
     /// For a button that opens a menu, whether the menu is open.
     pub(crate) fn expanded(mut self, open: bool) -> Self {
         self.expanded = Some(open);
         self
     }
 
-    /// Açık kalan düğme basılı görünür, örneğin yıldızlı e-postanın yıldızı.
+    /// Açık kalan düğme basılı görünür, örneğin yıldızlı e-postanın yıldızı.\
     /// A button that stays on looks pressed, for example the star of a starred email.
     pub(crate) fn pressed(mut self, on: bool) -> Self {
         self.pressed = Some(on);
         self
     }
 
-    /// Ekran okuyucuda yazısının yerine okunan ad.
+    /// Ekran okuyucuda yazısının yerine okunan ad.\
     /// The name read by the screen reader instead of its text.
     pub(crate) fn told(mut self, name: String) -> Self {
         self.told = Some(name);
         self
     }
 
-    /// Köşelerinin yuvarlaklığı.
+    /// Köşelerinin yuvarlaklığı.\
     /// How round its corners are.
     pub(crate) fn corners(mut self, corners: impl Into<iced::border::Radius>) -> Self {
         self.corners = corners.into();
         self
     }
 
-    /// Seçili duran düğme: bulunulan yer.
+    /// Seçili duran düğme: bulunulan yer.\
     /// A button that stands chosen: the current place.
     pub(crate) fn lit(mut self, lit: bool) -> Self {
         self.lit = lit;
         self
     }
 
-    /// Açtığı bölüm görünürken zemini belirgin duran düğme.
+    /// Açtığı bölüm görünürken zemini belirgin duran düğme.\
     /// A button whose ground stays marked while the part it opens is seen.
     pub(crate) fn held(mut self, held: bool) -> Self {
         self.held = held;
         self
     }
 
-    /// Yazının ve simgenin yerine duran çizim; düğme onun boyundadır.
+    /// Yazının ve simgenin yerine duran çizim; düğme onun boyundadır.\
     /// The drawing that stands in place of the text and the icon; the button is as large as it.
     pub(crate) fn face(mut self, face: Element<'a, Message>) -> Self {
         self.face = Some(face);
         self
     }
 
-    /// Verilen yerin bütün enini kaplar.
+    /// Verilen yerin bütün enini kaplar.\
     /// It takes the whole width of the place it is given.
     #[must_use]
     pub fn wide(mut self) -> Self {
@@ -250,14 +250,14 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         self
     }
 
-    /// Düğmenin yüksekliği.
+    /// Düğmenin yüksekliği.\
     /// The height of the button.
     pub(crate) fn height(mut self, height: f32) -> Self {
         self.height = Length::Fixed(height);
         self
     }
 
-    /// Yanlarında az boşluk olan, ince yazılı düğme.
+    /// Yanlarında az boşluk olan, ince yazılı düğme.\
     /// A button with little space at its sides and thin text.
     pub(crate) fn tight(mut self) -> Self {
         self.tight = true;

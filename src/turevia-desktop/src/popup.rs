@@ -1,4 +1,4 @@
-//! Kutunun altında açılan küçük pencere.
+//! Kutunun altında açılan küçük pencere.\
 //! The small window that opens under a box.
 
 use iced::advanced::widget::{Operation, Tree};
@@ -13,29 +13,29 @@ use crate::ui::{Ui, paint};
 use crate::watch::Inside;
 use crate::wrap::passes;
 
-/// Kutu ile pencere arasındaki boşluk.
+/// Kutu ile pencere arasındaki boşluk.\
 /// The space between the box and the window.
 const SPACE: f32 = size::GAP / 2.0;
 
-/// Pencerenin, kendisini açana göre yeri.
+/// Pencerenin, kendisini açana göre yeri.\
 /// The place of the window by what opened it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Spot {
-    /// Altında, yer yoksa üstünde.
+    /// Altında, yer yoksa üstünde.\
     /// Under it, or above it if there is no room.
     Under,
-    /// Altında ve onunla aynı ende.
+    /// Altında ve onunla aynı ende.\
     /// Under it and as wide as it.
     Fit,
-    /// Okuma yönünün sonunda, yanında.
+    /// Okuma yönünün sonunda, yanında.\
     /// Beside it, at the end of the reading direction.
     Beside,
-    /// İçeriğin verilen noktasında.
+    /// İçeriğin verilen noktasında.\
     /// At the given point of the content.
     At(Vector),
 }
 
-/// İçeriğin altında, yer yoksa üstünde açılan pencere. Dışına basınca ve Esc ile kapanır.
+/// İçeriğin altında, yer yoksa üstünde açılan pencere. Dışına basınca ve Esc ile kapanır.\
 /// The window that opens under the content, or above it if there is no room. It closes with a press
 /// outside and with Esc.
 pub(crate) struct Popup<'a, Message> {
@@ -83,28 +83,28 @@ impl<'a, Message: Clone + 'a> Popup<'a, Message> {
         }
     }
 
-    /// Pencere kutuyla aynı ende açılır.
+    /// Pencere kutuyla aynı ende açılır.\
     /// The window opens as wide as the box.
     pub(crate) fn fit(mut self) -> Self {
         self.spot = Spot::Fit;
         self
     }
 
-    /// Pencere içeriğin yanında açılır.
+    /// Pencere içeriğin yanında açılır.\
     /// The window opens beside the content.
     pub(crate) fn beside(mut self) -> Self {
         self.spot = Spot::Beside;
         self
     }
 
-    /// Pencere, içeriğin başından bu kadar uzaktaki noktada açılır.
+    /// Pencere, içeriğin başından bu kadar uzaktaki noktada açılır.\
     /// The window opens at the point this far from the corner of the content.
     pub(crate) fn at(mut self, point: Vector) -> Self {
         self.spot = Spot::At(point);
         self
     }
 
-    /// Pencerenin dışına basılınca `on_close` yerine gönderilecek ileti; odak basılan yerde kalır.
+    /// Pencerenin dışına basılınca `on_close` yerine gönderilecek ileti; odak basılan yerde kalır.\
     /// The message to send instead of `on_close` when outside the window is pressed; the focus
     /// stays where it was pressed.
     pub(crate) fn on_away(mut self, message: Message) -> Self {
@@ -112,7 +112,7 @@ impl<'a, Message: Clone + 'a> Popup<'a, Message> {
         self
     }
 
-    /// Pencerenin boş yerine basılıp odak kaybolunca gönderilecek ileti.
+    /// Pencerenin boş yerine basılıp odak kaybolunca gönderilecek ileti.\
     /// The message to send when an empty place of the window is pressed and the focus is lost.
     pub(crate) fn on_blank(mut self, message: Message) -> Self {
         self.on_blank = Some(message);
@@ -183,7 +183,7 @@ struct Open<'a, 'b, Message> {
     on_blank: Option<&'b Message>,
 }
 
-/// Pencerenin yeri: altta, alta sığmıyorsa ve üstte daha çok yer varsa üstte.
+/// Pencerenin yeri: altta, alta sığmıyorsa ve üstte daha çok yer varsa üstte.\
 /// The place of the window: below, or above if it does not fit below and there is more room above.
 fn place(owner: Rectangle, open: Size, window: Size, rtl: bool, spot: Spot) -> Point {
     let inside = |x: f32, y: f32| {

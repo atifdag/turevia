@@ -1,4 +1,4 @@
-//! Serbest metin kuralı.
+//! Serbest metin kuralı.\
 //! The free text rule.
 
 use turevia_locale::Locale;
@@ -6,11 +6,11 @@ use turevia_locale::letters::trim;
 
 use crate::{Code, Error, Limit, Rule};
 
-/// Uzunluğu denetlenen metin.
+/// Uzunluğu denetlenen metin.\
 /// Text whose length is checked.
 ///
 /// Uzunluk karakter sayısıdır; baştaki ve sondaki boşluklar sayılmaz. Birkaç karakterden oluşan
-/// işaretler parça parça sayılır.
+/// işaretler parça parça sayılır.\
 /// The length is the number of characters; spaces at the start and end do not count. Signs made of
 /// several characters are counted piece by piece.
 ///
@@ -30,7 +30,7 @@ pub struct TextRule {
 }
 
 impl TextRule {
-    /// Uzunluk sınırı olmayan metin.
+    /// Uzunluk sınırı olmayan metin.\
     /// Text without a length limit.
     #[must_use]
     pub const fn new() -> Self {
@@ -41,24 +41,24 @@ impl TextRule {
         }
     }
 
-    /// En az karakter sayısı.
+    /// En az karakter sayısı.\
     /// The smallest number of characters.
     ///
     /// # Panics
     ///
-    /// En çok uzunluktan büyükse durur.
+    /// En çok uzunluktan büyükse durur.\
     /// Stops if it is larger than the largest length.
     #[must_use]
     pub const fn min(self, min: usize) -> Self {
         Self { min, ..self }.checked()
     }
 
-    /// En çok karakter sayısı.
+    /// En çok karakter sayısı.\
     /// The largest number of characters.
     ///
     /// # Panics
     ///
-    /// En az uzunluktan küçükse durur.
+    /// En az uzunluktan küçükse durur.\
     /// Stops if it is smaller than the smallest length.
     #[must_use]
     pub const fn max(self, max: usize) -> Self {
@@ -70,7 +70,7 @@ impl TextRule {
     }
 
     /// Baştaki ve sondaki boşlukları metnin parçası sayar; parolada kullanılır. Yalnız boşluktan
-    /// oluşan metin yine boştur.
+    /// oluşan metin yine boştur.\
     /// Counts the spaces at the start and end as part of the text; it is used for passwords. Text
     /// made only of spaces is still empty.
     #[must_use]

@@ -1,4 +1,4 @@
-//! Uygulamanın ve giriş ekranının üst çubuğu.
+//! Uygulamanın ve giriş ekranının üst çubuğu.\
 //! The top bar of the app and of the sign-in screen.
 
 use std::cell::Cell;
@@ -20,63 +20,63 @@ use crate::ui::{Ui, paint};
 use crate::window::{SYSTEM_FRAME, WindowWork};
 use crate::{Button, MenuButton};
 
-/// Çubuktaki yuvarlak düğmelerin köşesi.
+/// Çubuktaki yuvarlak düğmelerin köşesi.\
 /// The corner of the round buttons in the bar.
 pub(crate) const ROUND: f32 = size::BUTTON / 2.0;
 
-/// Temanın çubuktaki çiziminin eni.
+/// Temanın çubuktaki çiziminin eni.\
 /// The width of the theme's drawing in the bar.
 const PICTURE: f32 = 202.0;
 
-/// macOS'te pencere düğmelerinin kapladığı yer.
+/// macOS'te pencere düğmelerinin kapladığı yer.\
 /// The room taken by the window buttons on macOS.
 const LIGHTS: f32 = 76.0;
 
 /// Baştaki menü düğmesinin yeri: simgesi gezinme panelindeki simgelerin, logo da oradaki yazıların
-/// hizasında durur.
+/// hizasında durur.\
 /// The place of the menu button at the start: its icon stands in line with the icons in the
 /// navigation pane, and the logo in line with the texts there.
 const LEAD: f32 = 29.0;
 
-/// Çubuğun sonu; kapatma düğmesi ayrıntı panelindeki daraltma düğmesinin üstüne gelir.
+/// Çubuğun sonu; kapatma düğmesi ayrıntı panelindeki daraltma düğmesinin üstüne gelir.\
 /// The end of the bar; the close button comes above the shrink button of the details pane.
 const END: f32 = size::GAP * 2.0 + 1.0;
 
-/// Çalışma alanının kenarı ile sayfanın içeriği arasındaki boşluk.
+/// Çalışma alanının kenarı ile sayfanın içeriği arasındaki boşluk.\
 /// The space between the edge of the workspace and the content of the page.
 const INSET: f32 = size::GAP * 3.0 + 1.0;
 
-/// Çubuktaki bölümlerin arası.
+/// Çubuktaki bölümlerin arası.\
 /// The space between the parts of the bar.
 const BETWEEN: f32 = size::GAP * 1.5;
 
-/// Arama düğmesinin en geniş hâli.
+/// Arama düğmesinin en geniş hâli.\
 /// The search button at its widest.
 const SEARCH: f32 = 512.0;
 
-/// Arama düğmesinin yazısıyla durabildiği en dar yer; daha azında yalnız simgesi kalır.
+/// Arama düğmesinin yazısıyla durabildiği en dar yer; daha azında yalnız simgesi kalır.\
 /// The smallest room in which the search button stands with its text; in less only its icon is left.
 const LEAST: f32 = 200.0;
 
 /// Çalışma alanının okuma yönünde başladığı ve bittiği yer. Yerleşimde bulunur; çubuk kendini buna
-/// göre hizalar, panel kayarken de onunla birlikte kayar.
+/// göre hizalar, panel kayarken de onunla birlikte kayar.\
 /// Where the workspace begins and ends in the reading direction. It is found in the layout; the bar
 /// aligns itself to it, and slides together with a sliding pane.
 pub(crate) type Workspace = Rc<Cell<[f32; 2]>>;
 
-/// Çubuktaki yazının ve simgelerin rengi.
+/// Çubuktaki yazının ve simgelerin rengi.\
 /// The color of the text and the icons in the bar.
 pub(crate) const fn ink(ui: &Ui) -> Color {
     ui.theme.bar_ink(ui.dark)
 }
 
-/// Çubukta düğmelerin arkasındaki ince zemin.
+/// Çubukta düğmelerin arkasındaki ince zemin.\
 /// The thin ground behind the buttons in the bar.
 pub(crate) fn tint(ui: &Ui) -> iced::Color {
     paint(ink(ui)).scale_alpha(ui.theme.bar_tint())
 }
 
-/// Üst çubuğun sonunda duran düğme veya menü.
+/// Üst çubuğun sonunda duran düğme veya menü.\
 /// A button or a menu at the end of the top bar.
 pub struct Tool<'a, Message>(Kind<'a, Message>);
 
@@ -119,26 +119,26 @@ impl<'a, Message: Clone + 'a> Tool<'a, Message> {
     }
 }
 
-/// Çubukta duranlar.
+/// Çubukta duranlar.\
 /// What stands in the bar.
 pub(crate) struct Bar<'a, Message> {
     pub name: String,
     pub logo: Option<Element<'a, Message>>,
     pub narrow: bool,
-    /// En başta duran menü düğmesi.
+    /// En başta duran menü düğmesi.\
     /// The menu button at the very start.
     pub lead: Option<Element<'a, Message>>,
-    /// Adın yanında, aramanın önünde duran seçim menüsü.
+    /// Adın yanında, aramanın önünde duran seçim menüsü.\
     /// The choice menu beside the name, before the search.
     pub switcher: Option<MenuButton<Message>>,
-    /// Ortada duran arama düğmesinin geniş hâli ve simgesi.
+    /// Ortada duran arama düğmesinin geniş hâli ve simgesi.\
     /// The wide form of the search button in the middle, and its icon.
     pub middle: Option<[Element<'a, Message>; 2]>,
-    /// Panelleri gösterip gizleyen düğmeler.
+    /// Panelleri gösterip gizleyen düğmeler.\
     /// The buttons that show and hide the panes.
     pub panes: Vec<Element<'a, Message>>,
     pub tools: Vec<Tool<'a, Message>>,
-    /// Pencerenin düğmeleri; pencere ekranı kaplıyorsa doğrudur.
+    /// Pencerenin düğmeleri; pencere ekranı kaplıyorsa doğrudur.\
     /// The buttons of the window; true if the window covers the screen.
     pub window: Option<bool>,
     pub workspace: Workspace,
@@ -254,7 +254,7 @@ impl<'a, Message: Clone + 'a> Bar<'a, Message> {
     }
 }
 
-/// Çubuktaki araçların arkasındaki açık renkli, yuvarlak zemin.
+/// Çubuktaki araçların arkasındaki açık renkli, yuvarlak zemin.\
 /// The light, round ground behind the tools in the bar.
 fn pill<'a, Message: 'a>(
     ui: &Ui,
@@ -271,8 +271,8 @@ fn pill<'a, Message: 'a>(
     container(content).padding(2).style(ground).into()
 }
 
-/// Çubuktaki parçaların sırası; Tab ve ekran okuyucu da bu sırayı izler. Seçim menüsünün ve aramanın
-/// iki hâlinden yalnız biri görünür.
+/// Çubuktaki parçaların sırası; Tab ve ekran okuyucu da bu sırayı izler. Seçim menüsünün ve
+/// aramanın iki hâlinden yalnız biri görünür.\
 /// The order of the parts in the bar; Tab and the screen reader follow this order too. Only one of
 /// the two forms of the choice menu and of the search is seen.
 const HEAD: usize = 0;
@@ -290,14 +290,14 @@ const COUNT: usize = 11;
 
 /// Çubuktakileri alttaki bölgelere hizalayan satır. Menü düğmesi, logo ve ad gezinme panelinin,
 /// seçim menüsü ve arama çalışma alanının, araçlar çalışma alanının sonunun, pencere düğmeleri
-/// pencerenin sonunun üstündedir.
+/// pencerenin sonunun üstündedir.\
 /// The line that aligns what is in the bar to the regions below. The menu button, the logo and the
 /// name are above the navigation pane, the choice menu and the search above the workspace, the
 /// tools above the end of the workspace and the window buttons above the end of the window.
 ///
-/// Yer azaldıkça sırayla çizim, uygulamanın adı, seçim menüsünün yazısı ve aramanın yazısı gizlenir;
-/// yine yetmezse hiza bırakılır. Telefon kadar dar pencerede panel düğmeleri ve logo da gizlenir;
-/// paneller aramadan ve kısayollarıyla yine açılır.
+/// Yer azaldıkça sırayla çizim, uygulamanın adı, seçim menüsünün yazısı ve aramanın yazısı
+/// gizlenir; yine yetmezse hiza bırakılır. Telefon kadar dar pencerede panel düğmeleri ve logo da
+/// gizlenir; paneller aramadan ve kısayollarıyla yine açılır.\
 /// As the room gets smaller the drawing, the name of the app, the text of the choice menu and the
 /// text of the search are hidden in turn; if that is not enough the alignment is given up. In a
 /// window as narrow as a phone the pane buttons and the logo are hidden too; the panes are still
@@ -305,7 +305,7 @@ const COUNT: usize = 11;
 struct Line<'a, Message> {
     parts: [Element<'a, Message>; COUNT],
     has: [bool; COUNT],
-    /// Baştaki ve sondaki boşluk.
+    /// Baştaki ve sondaki boşluk.\
     /// The space at the start and at the end.
     pads: [f32; 2],
     narrow: bool,
@@ -313,12 +313,12 @@ struct Line<'a, Message> {
     workspace: Workspace,
 }
 
-/// Parçaların okuma yönündeki yeri ve eni; görünmeyen parçanın yeri yoktur.
+/// Parçaların okuma yönündeki yeri ve eni; görünmeyen parçanın yeri yoktur.\
 /// The place and the width of the parts in the reading direction; a part that is not seen has none.
 type Places = [Option<(f32, f32)>; COUNT];
 
 impl<Message> Line<'_, Message> {
-    /// Kendi enleri bilinen parçaları yerleştirir.
+    /// Kendi enleri bilinen parçaları yerleştirir.\
     /// Places the parts whose own widths are known.
     fn places(&self, window: f32, own: &[f32; COUNT]) -> Places {
         // Parçanın ve ardındaki boşluğun eni; olmayan parça yer kaplamaz.
@@ -449,7 +449,7 @@ impl<Message> Line<'_, Message> {
     }
 }
 
-/// Son yerleşimde görünen parçalar.
+/// Son yerleşimde görünen parçalar.\
 /// The parts seen in the last layout.
 #[derive(Default)]
 struct Seen([bool; COUNT]);
@@ -616,7 +616,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Line<'_, Message> {
     }
 }
 
-/// Boş yer.
+/// Boş yer.\
 /// An empty place.
 pub(crate) fn nothing<'a, Message: 'a>() -> Element<'a, Message> {
     space().into()

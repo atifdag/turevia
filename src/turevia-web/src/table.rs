@@ -13,27 +13,29 @@ use crate::{
     Button, Checkbox, EmptyState, IconButton, IconView, PopupButton, Skeleton, text, use_locale,
 };
 
-/// Satırın sonunda duran düğme.
+/// Satırın sonunda duran düğme.\
 /// A button at the end of a row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RowAction {
-    /// İşin değişmeyen kısa adı.
+    /// İşin değişmeyen kısa adı.\
     /// The short name of the action, which never changes.
     pub id: &'static str,
-    /// Ekran okuyucuda ve ipucunda görünen adı.
+    /// Ekran okuyucuda ve ipucunda görünen adı.\
     /// Its name in the screen reader and in the tooltip.
     pub label: String,
-    /// Simgesi.
+    /// Simgesi.\
     /// Its icon.
     pub icon: Icon,
 }
 
-/// Hücreyi uygulamanın çizmesi: sütunun adını ve satırı alır, `None` verirse değer yazıyla görünür.
+/// Hücreyi uygulamanın çizmesi: sütunun adını ve satırı alır, `None` verirse değer yazıyla
+/// görünür.\
 /// Drawing a cell by the app: it takes the name of the column and the row; if it gives `None`, the
 /// value is seen as text.
 pub type DrawCell = Callback<(&'static str, Row), Option<AnyView>>;
 
-/// Sütunları sıralanan, gizlenen ve genişliği değişen, satırları seçilen ve sayfalara bölünen tablo.
+/// Sütunları sıralanan, gizlenen ve genişliği değişen, satırları seçilen ve sayfalara bölünen
+/// tablo.\
 /// A table whose columns are sorted, hidden and resized, and whose rows are chosen and split into
 /// pages.
 ///
@@ -62,69 +64,69 @@ pub type DrawCell = Callback<(&'static str, Row), Option<AnyView>>;
 /// ```
 #[component]
 pub fn TableView(
-    /// Tablonun ekran okuyucuda okunan adı.
+    /// Tablonun ekran okuyucuda okunan adı.\
     /// The name of the table read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Tablonun durumu.
+    /// Tablonun durumu.\
     /// The state of the table.
     table: RwSignal<Table>,
-    /// Kayıtlar. `total` verilirse yalnız açık sayfanın kayıtları.
+    /// Kayıtlar. `total` verilirse yalnız açık sayfanın kayıtları.\
     /// The records. If `total` is given, only the ones on the open page.
     #[prop(into)]
     rows: Signal<Vec<Row>>,
-    /// Sütunun başlığı.
+    /// Sütunun başlığı.\
     /// The heading of the column.
     #[prop(into)]
     heading: Callback<&'static str, String>,
     /// Kayıtlar sunucudan sayfa sayfa geliyorsa hepsinin sayısı. Verilirse tablo süzmez ve
-    /// sıralamaz.
+    /// sıralamaz.\
     /// The number of all records, if they come from a server page by page. If it is given, the
     /// table does not filter or sort.
     #[prop(optional, into)]
     total: Option<Signal<usize>>,
-    /// Rozet veya bağlantı gibi, uygulamanın çizdiği hücreler.
+    /// Rozet veya bağlantı gibi, uygulamanın çizdiği hücreler.\
     /// Cells drawn by the app, such as a badge or a link.
     #[prop(optional, into)]
     draw: Option<DrawCell>,
-    /// Satırlar seçilebilir mi?
+    /// Satırlar seçilebilir mi?\
     /// Can rows be chosen?
     #[prop(optional)]
     pickable: bool,
-    /// Sıralama menüsünü sütun menüsünden önce gösterir.
+    /// Sıralama menüsünü sütun menüsünden önce gösterir.\
     /// Shows the sort menu before the column menu.
     #[prop(optional)]
     sort_menu_first: bool,
-    /// Satırın sonundaki düğmeler.
+    /// Satırın sonundaki düğmeler.\
     /// The buttons at the end of a row.
     #[prop(optional, into)]
     actions: Signal<Vec<RowAction>>,
-    /// Satır düğmesine basılınca yapılacak iş; işin ve satırın kısa adını alır.
+    /// Satır düğmesine basılınca yapılacak iş; işin ve satırın kısa adını alır.\
     /// What to do when a row button is pressed; takes the short names of the action and the row.
     #[prop(optional, into)]
     on_action: Option<Callback<(&'static str, String)>>,
-    /// Satırın adına basılınca veya satıra çift tıklanınca yapılacak iş.
+    /// Satırın adına basılınca veya satıra çift tıklanınca yapılacak iş.\
     /// What to do when the name of a row is pressed or the row is double-clicked.
     #[prop(optional, into)]
     on_open: Option<Callback<String>>,
-    /// Satır taşınınca yapılacak iş; taşınanın ve yerine geçtiği satırın kısa adını alır.
+    /// Satır taşınınca yapılacak iş; taşınanın ve yerine geçtiği satırın kısa adını alır.\
     /// What to do when a row is moved; takes the short names of the moved row and of the row whose
     /// place it takes.
     #[prop(optional, into)]
     on_move: Option<Callback<(String, String)>>,
-    /// Kayıtlar bekleniyor mu?
+    /// Kayıtlar bekleniyor mu?\
     /// Are the records awaited?
     #[prop(optional, into)]
     busy: Signal<bool>,
-    /// Sütun ayarlarının tarayıcıda saklanacağı ad.
+    /// Sütun ayarlarının tarayıcıda saklanacağı ad.\
     /// The name under which the browser keeps the column settings.
     #[prop(optional, into)]
     remember: Option<String>,
-    /// Kayıt yokken görünen yazı.
+    /// Kayıt yokken görünen yazı.\
     /// The text seen when there is no record.
     #[prop(optional, into)]
     empty: MaybeProp<String>,
-    /// Tablonun üstündeki düğmeler; ekleme düğmesi en sona yazılır.
+    /// Tablonun üstündeki düğmeler; ekleme düğmesi en sona yazılır.\
     /// The buttons above the table; the adding button is written last.
     #[prop(optional)]
     children: Option<Children>,
@@ -258,7 +260,7 @@ pub fn TableView(
     .into_any()
 }
 
-/// Tablonun parçalarının paylaştığı bilgiler.
+/// Tablonun parçalarının paylaştığı bilgiler.\
 /// What the parts of the table share.
 #[derive(Clone, Copy)]
 struct Shared {
@@ -273,13 +275,13 @@ struct Shared {
     on_move: Option<Callback<(String, String)>>,
     pickable: bool,
     dragged: RwSignal<Option<String>>,
-    /// Satır şimdi taşınabilir mi?
+    /// Satır şimdi taşınabilir mi?\
     /// Can a row be moved now?
     moves: Signal<bool>,
 }
 
 impl Shared {
-    /// Açık sayfadaki satırların kısa adlarıyla bir iş yapar.
+    /// Açık sayfadaki satırların kısa adlarıyla bir iş yapar.\
     /// Does something with the short names of the rows on the open page.
     fn with_open<T>(self, work: impl FnOnce(&[&str]) -> T) -> T {
         self.open.with(|rows| {
@@ -289,7 +291,7 @@ impl Shared {
     }
 }
 
-/// Seçim sayısı, sütun ve sıralama menüleri, uygulamanın düğmeleri.
+/// Seçim sayısı, sütun ve sıralama menüleri, uygulamanın düğmeleri.\
 /// The number of chosen rows, the column and sorting menus and the buttons of the app.
 #[component]
 fn TopBar(shared: Shared, sort_menu_first: bool, children: Children) -> impl IntoView {
@@ -345,7 +347,7 @@ fn TopBar(shared: Shared, sort_menu_first: bool, children: Children) -> impl Int
     .into_any()
 }
 
-/// Sütunları gizleme ve sıralarını değiştirme.
+/// Sütunları gizleme ve sıralarını değiştirme.\
 /// Hiding the columns and changing their order.
 #[component]
 fn ColumnMenu(table: RwSignal<Table>, heading: Callback<&'static str, String>) -> impl IntoView {
@@ -398,7 +400,7 @@ fn ColumnMenu(table: RwSignal<Table>, heading: Callback<&'static str, String>) -
     .into_any()
 }
 
-/// Birden çok sütuna göre sıralama.
+/// Birden çok sütuna göre sıralama.\
 /// Sorting by more than one column.
 #[component]
 fn SortMenu(table: RwSignal<Table>, heading: Callback<&'static str, String>) -> impl IntoView {
@@ -428,7 +430,7 @@ fn SortMenu(table: RwSignal<Table>, heading: Callback<&'static str, String>) -> 
     .into_any()
 }
 
-/// Sıralamanın yönü ve önceliği.
+/// Sıralamanın yönü ve önceliği.\
 /// The direction and the priority of sorting.
 #[component]
 fn SortMark(table: RwSignal<Table>, id: &'static str) -> impl IntoView {
@@ -451,13 +453,13 @@ fn SortMark(table: RwSignal<Table>, id: &'static str) -> impl IntoView {
     }
 }
 
-/// Hücrenin hizası.
+/// Hücrenin hizası.\
 /// The alignment of a cell.
 const fn align(number: bool) -> &'static str {
     if number { "tv-number" } else { "tv-words" }
 }
 
-/// Başlık satırı.
+/// Başlık satırı.\
 /// The heading row.
 #[component]
 fn Heads(shared: Shared) -> impl IntoView {
@@ -510,7 +512,7 @@ fn Heads(shared: Shared) -> impl IntoView {
     .into_any()
 }
 
-/// Bir sütunun başlığı: basınca sıralar, sonundaki tutamaç genişliğini değiştirir.
+/// Bir sütunun başlığı: basınca sıralar, sonundaki tutamaç genişliğini değiştirir.\
 /// The heading of a column: pressing it sorts, and the handle at its end changes the width.
 #[component]
 fn Head(shared: Shared, column: Column) -> impl IntoView {
@@ -623,7 +625,7 @@ fn width_style(table: RwSignal<Table>, id: &str) -> Option<String> {
     ))
 }
 
-/// Bir kayıt.
+/// Bir kayıt.\
 /// A record.
 #[component]
 fn TableRow(shared: Shared, row: Row) -> impl IntoView {
@@ -856,7 +858,7 @@ fn TableRow(shared: Shared, row: Row) -> impl IntoView {
     .into_any()
 }
 
-/// Sayfadaki satır sayısı ve sayfa düğmeleri.
+/// Sayfadaki satır sayısı ve sayfa düğmeleri.\
 /// The number of rows on a page and the page buttons.
 #[component]
 fn Pages(

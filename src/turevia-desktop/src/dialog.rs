@@ -1,4 +1,4 @@
-//! Öne açılan pencere.
+//! Öne açılan pencere.\
 //! A window that opens in front.
 
 use accesskit::Role;
@@ -21,7 +21,7 @@ use crate::ui::{Ui, paint};
 use crate::wrap::passes;
 
 /// Öne açılan pencere. Açıkken arkası kullanılamaz; Esc ve çarpı kapatır, dışına basmak kapatmaz.
-/// Sayfanın üstünde [`Ui::with_dialog`] ile açılır.
+/// Sayfanın üstünde [`Ui::with_dialog`] ile açılır.\
 /// A window that opens in front. What is behind cannot be used while it is open; Esc and the cross
 /// close it, a press outside does not. It is opened over the page with [`Ui::with_dialog`].
 pub struct Dialog<'a, Message> {
@@ -34,7 +34,7 @@ pub struct Dialog<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> Dialog<'a, Message> {
-    /// `on_close`, kullanıcı kapatmak isteyince gönderilir; pencereyi uygulama kapatır.
+    /// `on_close`, kullanıcı kapatmak isteyince gönderilir; pencereyi uygulama kapatır.\
     /// `on_close` is sent when the user wants to close it; the app closes the window.
     pub fn new(
         ui: &Ui,
@@ -52,12 +52,12 @@ impl<'a, Message: Clone + 'a> Dialog<'a, Message> {
         }
     }
 
-    /// Sonucu ağır bir işten önce sorulan soru. Açılınca odak “Vazgeç” düğmesindedir.
+    /// Sonucu ağır bir işten önce sorulan soru. Açılınca odak “Vazgeç” düğmesindedir.\
     /// The question asked before an action with heavy results. When it opens the focus is on
     /// “Cancel”.
     ///
     /// Başlık işi ve kaydı söyler, `action` düğmesi işin adını taşır: “Ada Brook silinsin mi?” ve
-    /// “Sil”. `text` sonucu ve geri dönüş yolunu anlatır.
+    /// “Sil”. `text` sonucu ve geri dönüş yolunu anlatır.\
     /// The title tells the action and the record, the button `action` carries the name of the
     /// action: “Delete Ada Brook?” and “Delete”. `text` explains the result and the way back.
     pub fn confirm(
@@ -79,7 +79,7 @@ impl<'a, Message: Clone + 'a> Dialog<'a, Message> {
         Self::new(ui, title, body.spacing(size::GAP * 2.5), on_close).busy(busy)
     }
 
-    /// Geri getirilemeyen silmenin sorusu: “Ada Brook silinsin mi?”.
+    /// Geri getirilemeyen silmenin sorusu: “Ada Brook silinsin mi?”.\
     /// The question for a deletion that cannot be brought back: “Delete Ada Brook?”.
     pub fn delete(ui: &Ui, name: &str, on_delete: Message, on_close: Message) -> Self {
         let words = Words::of(&ui.locale);
@@ -89,7 +89,7 @@ impl<'a, Message: Clone + 'a> Dialog<'a, Message> {
         Self::confirm(ui, title, words.delete_forever, action, on_close)
     }
 
-    /// Sütunlu form gibi geniş içerik için.
+    /// Sütunlu form gibi geniş içerik için.\
     /// For wide content such as a form with columns.
     #[must_use]
     pub fn wide(mut self) -> Self {
@@ -97,7 +97,7 @@ impl<'a, Message: Clone + 'a> Dialog<'a, Message> {
         self
     }
 
-    /// İş sürüyor mu? Sürerken pencere kapanmaz.
+    /// İş sürüyor mu? Sürerken pencere kapanmaz.\
     /// Is work in progress? The window does not close while it is.
     #[must_use]
     pub fn busy(mut self, busy: bool) -> Self {
@@ -105,7 +105,7 @@ impl<'a, Message: Clone + 'a> Dialog<'a, Message> {
         self
     }
 
-    /// Sayfanın üstüne konan hâli.
+    /// Sayfanın üstüne konan hâli.\
     /// The form that is put over the page.
     pub(crate) fn opened(self) -> Opened<'a, Message> {
         Opened {
@@ -164,7 +164,7 @@ impl<'a, Message: Clone + 'a> Dialog<'a, Message> {
 }
 
 impl Ui {
-    /// Düğmeleri satırın sonuna yaslar; sığmayan alt satıra geçer.
+    /// Düğmeleri satırın sonuna yaslar; sığmayan alt satıra geçer.\
     /// Leans the buttons on the end of the row; one that does not fit moves to the next line.
     pub fn actions<'a, Message: 'a>(
         &self,
@@ -182,7 +182,7 @@ impl Ui {
     }
 
     /// Pencere varsa onu sayfanın üstünde açar. Kapanınca odak açan öğeye döner. Sayfanın tamamı
-    /// verilir; `dialog` yokken de çağrılır.
+    /// verilir; `dialog` yokken de çağrılır.\
     /// Opens the window over the page if there is one. When it closes the focus returns to the item
     /// that opened it. The whole page is given; it is called while there is no `dialog` too.
     pub fn with_dialog<'a, Message: Clone + 'a>(
@@ -194,17 +194,17 @@ impl Ui {
     }
 }
 
-/// Sayfanın üstünde açılan yüzey.
+/// Sayfanın üstünde açılan yüzey.\
 /// The surface that opens over the page.
 pub(crate) struct Opened<'a, Message> {
     pub width: f32,
-    /// Ortada değil, pencerenin üst yanında mı durur?
+    /// Ortada değil, pencerenin üst yanında mı durur?\
     /// Does it stand near the top of the window instead of the middle?
     pub high: bool,
-    /// Esc'e basılınca gönderilir; iş sürerken yoktur.
+    /// Esc'e basılınca gönderilir; iş sürerken yoktur.\
     /// It is sent when Esc is pressed; there is none while work is in progress.
     pub on_close: Option<Message>,
-    /// Dışına basılınca gönderilir.
+    /// Dışına basılınca gönderilir.\
     /// It is sent when outside is pressed.
     pub on_away: Option<Message>,
     pub content: Element<'a, Message>,
@@ -222,7 +222,7 @@ impl<'a, Message: 'a> Opened<'a, Message> {
     }
 }
 
-/// Yüzey varsa onu sayfanın üstünde açar; açıkken sayfa kullanılamaz, kapanınca odak yerine döner.
+/// Yüzey varsa onu sayfanın üstünde açar; açıkken sayfa kullanılamaz, kapanınca odak yerine döner.\
 /// Opens the surface over the page if there is one; the page cannot be used while it is open, and
 /// the focus returns to its place when it closes.
 pub(crate) fn front<'a, Message: Clone + 'a>(
@@ -232,7 +232,7 @@ pub(crate) fn front<'a, Message: Clone + 'a>(
     Element::new(Front { page, open })
 }
 
-/// Sayfa ve üstünde açılan pencere.
+/// Sayfa ve üstünde açılan pencere.\
 /// The page and the window open over it.
 struct Front<'a, Message> {
     page: Element<'a, Message>,
@@ -242,10 +242,10 @@ struct Front<'a, Message> {
 #[derive(Default)]
 struct State {
     open: bool,
-    /// Pencere açılmadan önce odağın sayfadaki sırası.
+    /// Pencere açılmadan önce odağın sayfadaki sırası.\
     /// The order of the focus on the page before the window opened.
     before: Option<usize>,
-    /// Odak pencereye alındı mı?
+    /// Odak pencereye alındı mı?\
     /// Has the focus been taken to the window?
     entered: bool,
 }
@@ -400,7 +400,7 @@ struct Open<'a, 'b, Message> {
 }
 
 impl<Message> Open<'_, '_, Message> {
-    /// Odak kapatma düğmesinde değil, içeriğin ilk öğesinde başlar.
+    /// Odak kapatma düğmesinde değil, içeriğin ilk öğesinde başlar.\
     /// The focus starts at the first item of the content, not at the close button.
     fn enter(&mut self, layout: Layout<'_>, renderer: &iced::Renderer) {
         if std::mem::replace(self.entered, true) {
@@ -414,11 +414,11 @@ impl<Message> Open<'_, '_, Message> {
     }
 }
 
-/// Üst yanda duran yüzeyin üstünde kalan pay.
+/// Üst yanda duran yüzeyin üstünde kalan pay.\
 /// The share left above a surface that stands near the top.
 const HIGH: f32 = 0.12;
 
-/// Pencerenin çevresinde kalan en az boşluk.
+/// Pencerenin çevresinde kalan en az boşluk.\
 /// The least space left around the window.
 const EDGE: f32 = size::GAP * 2.0;
 

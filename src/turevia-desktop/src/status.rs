@@ -1,4 +1,4 @@
-//! İşin ve kaydın durumunu gösteren parçalar.
+//! İşin ve kaydın durumunu gösteren parçalar.\
 //! The parts that show the state of work and of a record.
 
 use accesskit::Role;
@@ -14,14 +14,14 @@ use crate::over::Over;
 use crate::part::Part;
 use crate::ui::{Ui, paint};
 
-/// Yüzdenin dildeki yazılışı.
+/// Yüzdenin dildeki yazılışı.\
 /// How the percentage is written in the language.
 pub(crate) fn percent(value: impl Into<i64>, locale: &Locale) -> String {
     let value = [("value", value.into().into())];
     fill(Words::of(locale).percent, locale, &value)
 }
 
-/// İlerleme çizgisi; yüzde bilinmiyorsa hareket eder.
+/// İlerleme çizgisi; yüzde bilinmiyorsa hareket eder.\
 /// The progress line; it moves if the percentage is not known.
 pub(crate) fn line<'a, Message: 'a>(ui: &Ui, value: Option<u8>) -> Element<'a, Message> {
     let (accent, ground) = (paint(ui.colors().accent), paint(ui.colors().line));
@@ -43,7 +43,7 @@ pub(crate) fn line<'a, Message: 'a>(ui: &Ui, value: Option<u8>) -> Element<'a, M
     }
 }
 
-/// Küçük yazılı, dolu ve yuvarlak zemin.
+/// Küçük yazılı, dolu ve yuvarlak zemin.\
 /// A filled round ground with a small text.
 fn pill<'a, Message: 'a>(
     ui: &Ui,
@@ -57,7 +57,7 @@ fn pill<'a, Message: 'a>(
 }
 
 impl Ui {
-    /// Türün ekran okuyucuda okunan adı.
+    /// Türün ekran okuyucuda okunan adı.\
     /// The name of the kind read by the screen reader.
     pub(crate) fn told(&self, tone: Tone, text: &str) -> String {
         let words = Words::of(&self.locale);
@@ -71,7 +71,7 @@ impl Ui {
         format!("{kind}: {text}")
     }
 
-    /// Sorun bitene kadar kalan uyarı şeridi; `action` çözüm düğmesidir.
+    /// Sorun bitene kadar kalan uyarı şeridi; `action` çözüm düğmesidir.\
     /// An alert strip that stays until the problem is over; `action` is the button that solves it.
     pub fn alert<'a, Message: Clone + 'a>(
         &self,
@@ -108,7 +108,7 @@ impl Ui {
             .into()
     }
 
-    /// Satırda kalan yeri kaplayan, okuma yönünün başına yaslı içerik.
+    /// Satırda kalan yeri kaplayan, okuma yönünün başına yaslı içerik.\
     /// Content that takes the room left in the row and leans on the start of the reading direction.
     pub(crate) fn filling<'a, Message: 'a>(
         &self,
@@ -122,7 +122,7 @@ impl Ui {
         container(content).width(Length::Fill).align_x(side).into()
     }
 
-    /// İlerleme çizgisi: işin adı ve yüzdesi. Süresi bilinmeyen işte `value` `None` olur.
+    /// İlerleme çizgisi: işin adı ve yüzdesi. Süresi bilinmeyen işte `value` `None` olur.\
     /// Progress line: the name of the work and its percentage. `value` is `None` for work whose
     /// length is not known.
     pub fn progress<'a, Message: Clone + 'a>(
@@ -146,7 +146,7 @@ impl Ui {
     }
 
     /// Dönen simge ve yapılan işin adı; ad verilmezse “Yükleniyor” yazar. 0,3 saniyeden kısa işte
-    /// görünmez.
+    /// görünmez.\
     /// A turning icon and the name of the work being done; it says “Loading” if no name is given.
     /// It is not seen for work shorter than 0.3 seconds.
     #[must_use]
@@ -162,7 +162,7 @@ impl Ui {
         Element::new(Late(part.into()))
     }
 
-    /// Liste ilk kez yüklenirken satırların yerini tutan taslak.
+    /// Liste ilk kez yüklenirken satırların yerini tutan taslak.\
     /// A placeholder that keeps the place of the rows while a list loads for the first time.
     #[must_use]
     pub fn skeleton<'a, Message: Clone + 'a>(&self, rows: u16) -> Element<'a, Message> {
@@ -174,7 +174,7 @@ impl Ui {
         part.into()
     }
 
-    /// Durumu bir iki sözcükle yazan rozet.
+    /// Durumu bir iki sözcükle yazan rozet.\
     /// A badge that tells a state in a word or two.
     pub fn badge<'a, Message: 'a>(
         &self,
@@ -191,7 +191,7 @@ impl Ui {
             .into()
     }
 
-    /// Etkin durumun rozeti; temanın ana rengiyle doludur.
+    /// Etkin durumun rozeti; temanın ana rengiyle doludur.\
     /// The badge of an active state; it is filled with the accent color of the theme.
     pub fn active_badge<'a, Message: 'a>(&self, label: impl Into<String>) -> Element<'a, Message> {
         let colors = (self.colors().on_accent, self.colors().accent);
@@ -201,7 +201,7 @@ impl Ui {
     }
 
     /// Öğenin köşesindeki sayı; sıfırken görünmez. `label` ekran okuyucuda okunan tam adıdır:
-    /// “3 okunmamış ileti”.
+    /// “3 okunmamış ileti”.\
     /// The number at the corner of an item; it is not seen while it is zero. `label` is its full
     /// name read by the screen reader: “3 unread messages”.
     pub fn count_badge<'a, Message: Clone + 'a>(
@@ -218,7 +218,7 @@ impl Ui {
         self.corner(count, label.into(), bubble.into(), content.into())
     }
 
-    /// Öğenin köşesinde sayı yerine nokta; sayı sıfırken görünmez.
+    /// Öğenin köşesinde sayı yerine nokta; sayı sıfırken görünmez.\
     /// A dot at the corner of an item instead of a number; it is not seen while the number is zero.
     pub fn dot_badge<'a, Message: Clone + 'a>(
         &self,
@@ -260,7 +260,7 @@ impl Ui {
         Over::new(content, above, |_| Size::INFINITE, place, self.rtl()).into()
     }
 
-    /// Gösterilecek kayıt olmayınca görünen açıklama: ne olmadığı, ne yapılabileceği ve düğmesi.
+    /// Gösterilecek kayıt olmayınca görünen açıklama: ne olmadığı, ne yapılabileceği ve düğmesi.\
     /// The explanation shown when there is nothing to show: what is missing, what can be done and
     /// its button.
     pub fn empty<'a, Message: 'a>(

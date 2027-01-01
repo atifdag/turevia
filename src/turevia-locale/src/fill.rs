@@ -1,17 +1,17 @@
-//! İçinde yer tutucu bulunan yazıyı doldurma.
+//! İçinde yer tutucu bulunan yazıyı doldurma.\
 //! Filling a text that has placeholders in it.
 
 use crate::{Direction, Locale};
 
-/// Yazıya konacak değer.
+/// Yazıya konacak değer.\
 /// The value to put into the text.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Value {
-    /// Tam sayı; dilin yazımıyla görünür ve yazının sayıya göre biçimini seçer.
+    /// Tam sayı; dilin yazımıyla görünür ve yazının sayıya göre biçimini seçer.\
     /// Whole number; it is written the way the language does and selects the plural form of the
     /// text.
     Number(i64),
-    /// Hazır yazı.
+    /// Hazır yazı.\
     /// Ready text.
     Text(String),
 }
@@ -28,32 +28,32 @@ impl From<&str> for Value {
     }
 }
 
-/// Dilde sayıya göre değişen biçimler.
+/// Dilde sayıya göre değişen biçimler.\
 /// The forms that change with the number in a language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Plurals {
-    /// Biçim değişmez: Japonca, Çince.
+    /// Biçim değişmez: Japonca, Çince.\
     /// The form does not change: Japanese, Chinese.
     Same,
-    /// 1 ve ötekiler: Türkçe, İngilizce, Almanca.
+    /// 1 ve ötekiler: Türkçe, İngilizce, Almanca.\
     /// 1 and the others: Turkish, English, German.
     One,
-    /// 0 ile 1 ve ötekiler: Fransızca.
+    /// 0 ile 1 ve ötekiler: Fransızca.\
     /// 0 with 1, and the others: French.
     ZeroOne,
-    /// Rusça ve Ukraynaca.
+    /// Rusça ve Ukraynaca.\
     /// Russian and Ukrainian.
     EastSlavic,
-    /// Lehçe.
+    /// Lehçe.\
     /// Polish.
     Polish,
-    /// Arapçanın altı biçimi.
+    /// Arapçanın altı biçimi.\
     /// The six forms of Arabic.
     Arabic,
 }
 
 impl Plurals {
-    /// Sayının biçimi: `zero`, `one`, `two`, `few`, `many` veya `other`.
+    /// Sayının biçimi: `zero`, `one`, `two`, `few`, `many` veya `other`.\
     /// The form of the number: `zero`, `one`, `two`, `few`, `many` or `other`.
     #[must_use]
     pub const fn form(self, number: i64) -> &'static str {
@@ -74,7 +74,7 @@ impl Plurals {
     }
 }
 
-/// `{ $ad }` yerlerini değerlerle doldurur, sayıya göre biçimi seçer.
+/// `{ $ad }` yerlerini değerlerle doldurur, sayıya göre biçimi seçer.\
 /// Fills the `{ $name }` places with the values and selects the form by the number.
 ///
 /// ```
@@ -121,7 +121,7 @@ pub fn fill(text: &str, locale: &Locale, values: &[(&str, Value)]) -> String {
     out
 }
 
-/// İlk `{ }` çiftinin öncesi, içi ve sonrası.
+/// İlk `{ }` çiftinin öncesi, içi ve sonrası.\
 /// The text before, inside and after the first `{ }` pair.
 fn braces(text: &str) -> Option<(&str, &str, &str)> {
     let start = text.find('{')?;
@@ -140,7 +140,7 @@ fn braces(text: &str) -> Option<(&str, &str, &str)> {
     None
 }
 
-/// Değere uyan biçim: önce tam sayının kendisi, sonra dildeki biçimi, yoksa `*` ile işaretli olan.
+/// Değere uyan biçim: önce tam sayının kendisi, sonra dildeki biçimi, yoksa `*` ile işaretli olan.\
 /// The form that suits the value: first the exact number, then its form in the language, otherwise
 /// the one marked with `*`.
 fn choose<'t>(forms: &'t str, locale: &Locale, value: Option<&Value>) -> &'t str {
@@ -164,7 +164,7 @@ fn choose<'t>(forms: &'t str, locale: &Locale, value: Option<&Value>) -> &'t str
     by_form.unwrap_or(usual)
 }
 
-/// Satır başındaki `[anahtar] yazı` biçimleri; sonuncu değer `*` işaretidir.
+/// Satır başındaki `[anahtar] yazı` biçimleri; sonuncu değer `*` işaretidir.\
 /// The `[key] text` forms at the start of the lines; the last value is the `*` sign.
 fn variants(forms: &str) -> Vec<(&str, &str, bool)> {
     let (mut starts, mut depth, mut fresh) = (Vec::new(), 0, true);
@@ -195,7 +195,7 @@ fn variants(forms: &str) -> Vec<(&str, &str, bool)> {
         .collect()
 }
 
-/// Yönü dilinkinden farklı değeri ayırır; yoksa rakamların ve işaretlerin sırası bozuk görünür.
+/// Yönü dilinkinden farklı değeri ayırır; yoksa rakamların ve işaretlerin sırası bozuk görünür.\
 /// Isolates a value whose direction differs from the language's; otherwise digits and signs would
 /// appear in the wrong order.
 fn isolate(value: String, locale: &Locale) -> String {

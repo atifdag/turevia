@@ -8,7 +8,7 @@ use crate::frame::LINE;
 use crate::row::Row;
 use crate::system::system_locale;
 
-/// Sistemin kendi yazı tipi. Linux'ta seçimi dağıtımın ayarları yapar.
+/// Sistemin kendi yazı tipi. Linux'ta seçimi dağıtımın ayarları yapar.\
 /// The system's own font. On Linux the settings of the distribution choose it.
 const SYSTEM_FONT: Option<&str> = if cfg!(target_os = "windows") {
     Some("Segoe UI")
@@ -18,26 +18,26 @@ const SYSTEM_FONT: Option<&str> = if cfg!(target_os = "windows") {
     None
 };
 
-/// Bütün parçaların ortak görünümü: tema, koyu veya açık, dil ve hareket.
+/// Bütün parçaların ortak görünümü: tema, koyu veya açık, dil ve hareket.\
 /// The look shared by all parts: theme, dark or light, language and motion.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Ui {
-    /// Tema.
+    /// Tema.\
     /// Theme.
     pub theme: Theme,
-    /// Koyu mu çizilecek?
+    /// Koyu mu çizilecek?\
     /// Is it drawn dark?
     pub dark: bool,
-    /// Dil; yerleşimin yönünü de belirler.
+    /// Dil; yerleşimin yönünü de belirler.\
     /// Language; it also decides the direction of the layout.
     pub locale: Locale,
-    /// Sistemde hareket azaltılmışsa doğrudur.
+    /// Sistemde hareket azaltılmışsa doğrudur.\
     /// True if motion is reduced in the system.
     pub still: bool,
 }
 
 impl Ui {
-    /// Görünümü işletim sisteminin diliyle kurar; başka dil için `locale` alanı değiştirilir.
+    /// Görünümü işletim sisteminin diliyle kurar; başka dil için `locale` alanı değiştirilir.\
     /// Sets up the look with the operating system's language; for another language the `locale`
     /// field is changed.
     #[must_use]
@@ -50,20 +50,20 @@ impl Ui {
         }
     }
 
-    /// Seçili görünümün renkleri.
+    /// Seçili görünümün renkleri.\
     /// The colors of the chosen look.
     #[must_use]
     pub const fn colors(&self) -> &Colors {
         self.theme.colors(self.dark)
     }
 
-    /// Başlıkların rengi.
+    /// Başlıkların rengi.\
     /// The color of the headings.
     pub(crate) const fn heading(&self) -> Color {
         self.theme.heading(self.dark)
     }
 
-    /// Pencerenin zeminini ve yazı rengini belirleyen Iced teması.
+    /// Pencerenin zeminini ve yazı rengini belirleyen Iced teması.\
     /// The Iced theme that decides the ground of the window and the text color.
     #[must_use]
     pub fn iced(&self) -> iced::Theme {
@@ -84,7 +84,7 @@ impl Ui {
     /// Camın üstünde duran yazıların görünümü: ikincil yazı ana yazının rengini alır. Camın
     /// örtücülüğü yalnız ana yazının okunmasını güvenceye alır; durum çubuğundakiler ve çerçevesiz
     /// bir sayfanın başlığı gibi doğrudan camda duranlar bu görünümle yazılır, düz zemindekiler
-    /// değişmez. `glass` yanlışsa görünüm aynı kalır; değeri [`glass`](crate::glass) verir.
+    /// değişmez. `glass` yanlışsa görünüm aynı kalır; değeri [`glass`](crate::glass) verir.\
     /// The look of the texts that stand on the glass: secondary text takes the color of the main
     /// text. The cover of the glass only makes sure that the main text can be read; what stands
     /// straight on the glass, such as the status bar and the heading of a page without the frame, is
@@ -108,7 +108,7 @@ impl Ui {
         self
     }
 
-    /// Temanın yazı tipi; dosyasını uygulama yükler. Tema yazı tipi vermiyorsa sisteminkidir.
+    /// Temanın yazı tipi; dosyasını uygulama yükler. Tema yazı tipi vermiyorsa sisteminkidir.\
     /// The font of the theme; the app loads its file. It is that of the system if the theme gives
     /// none.
     #[must_use]
@@ -128,14 +128,14 @@ impl Ui {
         self.locale.direction == Direction::RightToLeft
     }
 
-    /// Öğeleri okuma yönünde yan yana dizer.
+    /// Öğeleri okuma yönünde yan yana dizer.\
     /// Lays the items side by side in the reading direction.
     #[must_use]
     pub fn row<'a, Message: 'a>(&self, items: Vec<Element<'a, Message>>) -> Row<'a, Message> {
         Row::new(items, self.rtl())
     }
 
-    /// Öğeleri alt alta, okuma yönünün başına yaslayarak dizer.
+    /// Öğeleri alt alta, okuma yönünün başına yaslayarak dizer.\
     /// Stacks the items, leaning them on the start of the reading direction.
     #[must_use]
     pub fn column<'a, Message: 'a>(&self, items: Vec<Element<'a, Message>>) -> Column<'a, Message> {
@@ -150,7 +150,7 @@ impl Ui {
             .align_x(side)
     }
 
-    /// Olağan yazı.
+    /// Olağan yazı.\
     /// Normal text.
     #[must_use]
     pub fn text<'a>(&self, words: impl text::IntoFragment<'a>) -> Text<'a> {
@@ -160,28 +160,28 @@ impl Ui {
             .color(paint(self.colors().text))
     }
 
-    /// İkincil yazı.
+    /// İkincil yazı.\
     /// Secondary text.
     #[must_use]
     pub fn muted<'a>(&self, words: impl text::IntoFragment<'a>) -> Text<'a> {
         self.text(words).color(paint(self.colors().muted))
     }
 
-    /// Bölüm başlığı.
+    /// Bölüm başlığı.\
     /// Section heading.
     #[must_use]
     pub fn strong_text<'a>(&self, words: impl text::IntoFragment<'a>) -> Text<'a> {
         self.text(words).font(self.strong())
     }
 
-    /// Sayfa başlığı.
+    /// Sayfa başlığı.\
     /// Page title.
     #[must_use]
     pub fn title<'a>(&self, words: impl text::IntoFragment<'a>) -> Text<'a> {
         self.strong_text(words).size(size::TITLE)
     }
 
-    /// Üstü çizili, soluk yazı. Çizgi ayrı çizilir: Iced onu Arapça yazıda başka yere koyar.
+    /// Üstü çizili, soluk yazı. Çizgi ayrı çizilir: Iced onu Arapça yazıda başka yere koyar.\
     /// Muted text that is struck through. The line is drawn apart: Iced puts it elsewhere in Arabic
     /// text.
     pub(crate) fn crossed<'a, Message: 'a>(&self, words: &str) -> Element<'a, Message> {
@@ -195,11 +195,11 @@ impl Ui {
         .into()
     }
 
-    /// Yazıyı verilen genişlikte, okuma yönünün başına yaslar.
+    /// Yazıyı verilen genişlikte, okuma yönünün başına yaslar.\
     /// Leans the text on the start of the reading direction within the given width.
     ///
     /// Yazının kendi hizası kullanılmaz: Iced, hizası verilen tek satırlık Arapça yazıyı iki kez
-    /// kaydırıp alanın dışına çıkarır.
+    /// kaydırıp alanın dışına çıkarır.\
     /// The text's own alignment is not used: Iced shifts a one-line Arabic text with an alignment
     /// twice and takes it out of the area.
     pub(crate) fn leaned<'a, Message: 'a>(
@@ -214,7 +214,7 @@ impl Ui {
         })
     }
 
-    /// Birden çok satıra bölünebilen küçük yazı.
+    /// Birden çok satıra bölünebilen küçük yazı.\
     /// A small text that can break into several lines.
     pub(crate) fn flowing<'a, Message: 'a>(
         &self,
@@ -224,7 +224,7 @@ impl Ui {
         self.passage(text, color, size::SMALL_TEXT)
     }
 
-    /// Birden çok satıra bölünebilen, boyu verilen yazı.
+    /// Birden çok satıra bölünebilen, boyu verilen yazı.\
     /// A text of the given size that can break into several lines.
     pub(crate) fn passage<'a, Message: 'a>(
         &self,
@@ -264,7 +264,7 @@ impl Ui {
             .into()
     }
 
-    /// Simge. Ekran okuyucuda okunmaz; yanında yazı bulunur.
+    /// Simge. Ekran okuyucuda okunmaz; yanında yazı bulunur.\
     /// Icon. It is not read by the screen reader; there is a text next to it.
     #[must_use]
     pub fn icon<'a, Message: 'a>(&self, icon: Icon, color: Color) -> Element<'a, Message> {
@@ -304,7 +304,7 @@ fn is_latin(word: &str) -> bool {
     word.chars().any(|letter| letter.is_ascii_alphabetic())
 }
 
-/// Rengin Iced karşılığı.
+/// Rengin Iced karşılığı.\
 /// The color as Iced knows it.
 pub(crate) fn paint(color: Color) -> iced::Color {
     iced::Color::from_rgb8(color.red, color.green, color.blue)

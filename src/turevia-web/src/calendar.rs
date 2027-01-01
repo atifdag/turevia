@@ -12,11 +12,11 @@ use crate::popup::{Popup, focus_first};
 use crate::search_list::left;
 use crate::{Button, IconButton, text, use_locale};
 
-/// Sayfa tuşlarının atladığı saat sayısı.
+/// Sayfa tuşlarının atladığı saat sayısı.\
 /// How many times the page keys jump over.
 const PAGE: usize = 8;
 
-/// Seçilebilen ilk ve son gün.
+/// Seçilebilen ilk ve son gün.\
 /// The first and last day that can be chosen.
 pub type DayLimits = (Option<Date>, Option<Date>);
 
@@ -34,7 +34,7 @@ fn calendar_key(event: &KeyboardEvent) -> Option<Key> {
     })
 }
 
-/// Tarayıcının saatine göre bugün. Sunucuda `None`.
+/// Tarayıcının saatine göre bugün. Sunucuda `None`.\
 /// Today by the browser's clock. `None` on the server.
 pub(crate) fn today() -> Option<Date> {
     if !cfg!(target_arch = "wasm32") {
@@ -46,7 +46,7 @@ pub(crate) fn today() -> Option<Date> {
     Date::new(year, month, u8::try_from(now.get_date()).ok()?)
 }
 
-/// Tarayıcının saati. Sunucuda `None`.
+/// Tarayıcının saati. Sunucuda `None`.\
 /// The browser's clock. `None` on the server.
 fn now() -> Option<Time> {
     if !cfg!(target_arch = "wasm32") {
@@ -57,7 +57,7 @@ fn now() -> Option<Time> {
     Time::new(part(now.get_hours())?, part(now.get_minutes())?)
 }
 
-/// Kapanan pencerenin kutusundaki bir öğeye odağı geri verir.
+/// Kapanan pencerenin kutusundaki bir öğeye odağı geri verir.\
 /// Gives the focus back to an item in the box of the window that closes.
 fn focus_in_box(node: NodeRef<Span>, place: &str) {
     let host = node
@@ -69,23 +69,23 @@ fn focus_in_box(node: NodeRef<Span>, place: &str) {
     }
 }
 
-/// Gün seçilen takvim. Tab bir kez durur, oklar günleri gezer.
+/// Gün seçilen takvim. Tab bir kez durur, oklar günleri gezer.\
 /// The calendar for choosing a day. Tab stops once and the arrows walk the days.
 #[component]
 pub fn Calendar(
-    /// Seçili gün.
+    /// Seçili gün.\
     /// The chosen day.
     #[prop(into)]
     selected: Signal<Option<Date>>,
-    /// Seçilebilen ilk ve son gün.
+    /// Seçilebilen ilk ve son gün.\
     /// The first and last day that can be chosen.
     #[prop(optional)]
     limits: DayLimits,
-    /// Gün seçilince yapılacak iş.
+    /// Gün seçilince yapılacak iş.\
     /// What to do when a day is chosen.
     #[prop(into)]
     on_select: Callback<Date>,
-    /// Açılınca odağı alsın mı?
+    /// Açılınca odağı alsın mı?\
     /// Should it take the focus when it opens?
     #[prop(optional)]
     focus: bool,
@@ -210,19 +210,19 @@ pub fn Calendar(
     }
 }
 
-/// Saat listesi: on beş dakika arayla. Tab bir kez durur, oklar gezer.
+/// Saat listesi: on beş dakika arayla. Tab bir kez durur, oklar gezer.\
 /// The list of times, fifteen minutes apart. Tab stops once and the arrows walk.
 #[component]
 pub fn TimeList(
-    /// Seçili saat.
+    /// Seçili saat.\
     /// The chosen time.
     #[prop(into)]
     selected: Signal<Option<Time>>,
-    /// Saat seçilince yapılacak iş.
+    /// Saat seçilince yapılacak iş.\
     /// What to do when a time is chosen.
     #[prop(into)]
     on_select: Callback<Time>,
-    /// Açılınca odağı alsın mı?
+    /// Açılınca odağı alsın mı?\
     /// Should it take the focus when it opens?
     #[prop(optional)]
     focus: bool,
@@ -304,36 +304,36 @@ pub fn TimeList(
 }
 
 /// Tarih ve saat kutusunun yanındaki düğme: takvimi, saat listesini veya ikisini birden açar.
-/// Seçince odak kutuya döner.
+/// Seçince odak kutuya döner.\
 /// The button next to a date and time box: it opens the calendar, the list of times or both. After
 /// choosing the focus returns to the box.
 #[component]
 pub fn CalendarButton(
-    /// Kutudaki gün.
+    /// Kutudaki gün.\
     /// The day in the box.
     #[prop(optional, into)]
     selected: Signal<Option<Date>>,
-    /// Seçilebilen ilk ve son gün.
+    /// Seçilebilen ilk ve son gün.\
     /// The first and last day that can be chosen.
     #[prop(optional)]
     limits: DayLimits,
-    /// Gün seçilince yapılacak iş. Verilmezse takvim açılmaz.
+    /// Gün seçilince yapılacak iş. Verilmezse takvim açılmaz.\
     /// What to do when a day is chosen. If it is not given the calendar does not open.
     #[prop(optional, into)]
     on_select: Option<Callback<Date>>,
-    /// Kutudaki saat.
+    /// Kutudaki saat.\
     /// The time in the box.
     #[prop(optional, into)]
     time: Signal<Option<Time>>,
-    /// Saat seçilince yapılacak iş. Verilmezse saat listesi açılmaz.
+    /// Saat seçilince yapılacak iş. Verilmezse saat listesi açılmaz.\
     /// What to do when a time is chosen. If it is not given the list of times does not open.
     #[prop(optional, into)]
     on_time: Option<Callback<Time>>,
-    /// “Temizle” düğmesinin işi. Verilmezse düğmesi görünmez.
+    /// “Temizle” düğmesinin işi. Verilmezse düğmesi görünmez.\
     /// What the “Clear” button does. If it is not given the button is not shown.
     #[prop(optional, into)]
     on_clear: Option<Callback<()>>,
-    /// Basılamaz mı?
+    /// Basılamaz mı?\
     /// Can it not be pressed?
     #[prop(optional, into)]
     disabled: Signal<bool>,

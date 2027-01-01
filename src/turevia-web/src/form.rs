@@ -19,7 +19,7 @@ use crate::{
     Transfer, use_locale,
 };
 
-/// `FormView` içindeki form.
+/// `FormView` içindeki form.\
 /// The form inside `FormView`.
 #[derive(Clone, Copy)]
 struct Current {
@@ -32,11 +32,11 @@ fn current() -> Current {
     use_context().expect("form parçası `FormView` içinde durmalı")
 }
 
-/// Alanları, adımları ve gönderme düğmesini taşıyan form. Dili `ThemeRoot`tan alır.
+/// Alanları, adımları ve gönderme düğmesini taşıyan form. Dili `ThemeRoot`tan alır.\
 /// The form that holds the fields, the steps and the submit button. It takes its language from
 /// `ThemeRoot`.
 ///
-/// Son adımda değilse gönderme düğmesi sonraki adıma geçer.
+/// Son adımda değilse gönderme düğmesi sonraki adıma geçer.\
 /// If it is not on the last step, the submit button goes to the next one.
 ///
 /// Gönderilince alanlar denetlenir. Hata varsa klavye odağı ilk hatalı alana gider, yoksa
@@ -72,22 +72,22 @@ fn current() -> Current {
 /// ```
 #[component]
 pub fn FormView(
-    /// Formun sayfada tek olan kimliği. Kutunun kimliği `kimlik-alan` olur.
+    /// Formun sayfada tek olan kimliği. Kutunun kimliği `kimlik-alan` olur.\
     /// The identity of the form, unique on the page. The identity of a box is `identity-field`.
     #[prop(into)]
     id: String,
-    /// Formun durumu.
+    /// Formun durumu.\
     /// The state of the form.
     form: RwSignal<Form>,
-    /// Bütün alanlar doğru olunca değerleri alır. Kayıt bitince `Form::finish` çağrılır.
+    /// Bütün alanlar doğru olunca değerleri alır. Kayıt bitince `Form::finish` çağrılır.\
     /// Takes the values once all fields are right. `Form::finish` is called when saving ends.
     #[prop(into)]
     on_submit: Callback<Values>,
-    /// Uygulamanın kendi hata kodlarının cümlesi; `None` verirse hazır cümle kullanılır.
+    /// Uygulamanın kendi hata kodlarının cümlesi; `None` verirse hazır cümle kullanılır.\
     /// The sentence for the app's own error codes; the ready one is used if it gives `None`.
     #[prop(optional, into)]
     explain: Option<Callback<Error, Option<String>>>,
-    /// Alanlar ve düğmeler.
+    /// Alanlar ve düğmeler.\
     /// The fields and buttons.
     children: Children,
 ) -> impl IntoView {
@@ -122,7 +122,7 @@ pub fn FormView(
     }
 }
 
-/// Sayfa yeni hâline gelince alanın kutusuna odaklanır.
+/// Sayfa yeni hâline gelince alanın kutusuna odaklanır.\
 /// Focuses the box of the field once the page has its new state.
 fn focus_later(id: StoredValue<String>, name: &'static str) {
     let id = id.with_value(|id| format!("{id}-{name}"));
@@ -145,51 +145,51 @@ fn focus_later(id: StoredValue<String>, name: &'static str) {
     );
 }
 
-/// Formun bir alanı: etiketi, türüne uygun kutusu, açıklaması ve hatası.
+/// Formun bir alanı: etiketi, türüne uygun kutusu, açıklaması ve hatası.\
 /// A field of the form: its label, the box that fits its kind, its explanation and its error.
 #[component]
 pub fn FormField(
-    /// Alanın formdaki adı.
+    /// Alanın formdaki adı.\
     /// The name of the field in the form.
     name: &'static str,
-    /// Etiketi.
+    /// Etiketi.\
     /// Its label.
     #[prop(into)]
     label: Signal<String>,
-    /// Zorunlu değilse etiketinde “isteğe bağlı” yazsın mı?
+    /// Zorunlu değilse etiketinde “isteğe bağlı” yazsın mı?\
     /// If it is not required, should “optional” be written in its label?
     #[prop(default = true)]
     marked: bool,
-    /// Bütün satırı kaplasın mı? Verilmezse uzun metin, dosya ve çoklu seçim kaplar.
+    /// Bütün satırı kaplasın mı? Verilmezse uzun metin, dosya ve çoklu seçim kaplar.\
     /// Should it take the whole row? If it is not given, long text, files and multiple choice do.
     #[prop(optional)]
     wide: Option<bool>,
-    /// Kutunun altındaki açıklama.
+    /// Kutunun altındaki açıklama.\
     /// The explanation below the box.
     #[prop(optional, into)]
     help: MaybeProp<String>,
-    /// Seçim alanının seçenekleri.
+    /// Seçim alanının seçenekleri.\
     /// The options of a choice field.
     #[prop(optional, into)]
     options: Signal<Options>,
-    /// Seçim alanının parçası.
+    /// Seçim alanının parçası.\
     /// The part of a choice field.
     #[prop(optional)]
     widget: Widget,
-    /// Yazının veya sürgü değerinin yanında duran birim. Parada kendiliğinden yazılır.
+    /// Yazının veya sürgü değerinin yanında duran birim. Parada kendiliğinden yazılır.\
     /// The unit next to the text or the slider's value. It is written by itself for money.
     #[prop(optional, into)]
     unit: MaybeProp<String>,
-    /// Tarayıcının kendiliğinden dolduracağı bilgi: `given-name`, `new-password`.
+    /// Tarayıcının kendiliğinden dolduracağı bilgi: `given-name`, `new-password`.\
     /// What the browser fills in by itself: `given-name`, `new-password`.
     #[prop(optional, into)]
     autocomplete: MaybeProp<String>,
-    /// Listeye giren her dosyanın sırasını ve kendisini alır; göndermek uygulamanın işidir.
+    /// Listeye giren her dosyanın sırasını ve kendisini alır; göndermek uygulamanın işidir.\
     /// Takes the number and the content of every file that enters the list; sending is the app's
     /// job.
     #[prop(optional, into)]
     on_file: Option<Callback<(u64, web_sys::File)>>,
-    /// Gönderilemeyen dosya yeniden denenince yapılacak iş.
+    /// Gönderilemeyen dosya yeniden denenince yapılacak iş.\
     /// What to do when a file that could not be sent is tried again.
     #[prop(optional, into)]
     on_retry: Option<Callback<u64>>,
@@ -382,7 +382,7 @@ pub fn FormField(
     .into_any()
 }
 
-/// Odak, olayı dinleyen öğenin dışından mı geldi?
+/// Odak, olayı dinleyen öğenin dışından mı geldi?\
 /// Did the focus come from outside the item that listens to the event?
 fn came(event: &FocusEvent) -> bool {
     let inside = event
@@ -394,11 +394,11 @@ fn came(event: &FocusEvent) -> bool {
     !inside.is_some_and(|inside| before.is_some() && inside.contains(before.as_ref()))
 }
 
-/// Adımların listesi; bulunulan ve biten adım belli olur.
+/// Adımların listesi; bulunulan ve biten adım belli olur.\
 /// The list of steps; the current and the finished ones can be told apart.
 #[component]
 pub fn FormSteps(
-    /// Adımların adları, sırayla.
+    /// Adımların adları, sırayla.\
     /// The names of the steps, in order.
     #[prop(into)]
     names: Signal<Vec<String>>,
@@ -450,14 +450,14 @@ pub fn FormSteps(
     }
 }
 
-/// Formun yalnız sırası gelince görünen bölümü.
+/// Formun yalnız sırası gelince görünen bölümü.\
 /// The part of the form shown only when its turn comes.
 #[component]
 pub fn FormStep(
-    /// Kaçıncı adım olduğu, 0'dan başlar.
+    /// Kaçıncı adım olduğu, 0'dan başlar.\
     /// Which step it is, starting from 0.
     index: usize,
-    /// Adımın alanları.
+    /// Adımın alanları.\
     /// The fields of the step.
     children: Children,
 ) -> impl IntoView {
@@ -469,11 +469,11 @@ pub fn FormStep(
     }
 }
 
-/// Salt okunur bölüm: etiketler ve değerleri.
+/// Salt okunur bölüm: etiketler ve değerleri.\
 /// A read-only section: labels and their values.
 #[component]
 pub fn Details(
-    /// Etiketler ve değerler. Boş değerin yerinde “Boş” yazar.
+    /// Etiketler ve değerler. Boş değerin yerinde “Boş” yazar.\
     /// The labels and values. “Empty” is written in place of an empty value.
     #[prop(into)]
     rows: Signal<Vec<(String, String)>>,

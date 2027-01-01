@@ -6,41 +6,41 @@ use turevia_locale::{Locale, search};
 use crate::cell::{Place, compare};
 use crate::{Cell, Column, ColumnKind, Filter, Row};
 
-/// Sıralamanın yönü.
+/// Sıralamanın yönü.\
 /// The direction of sorting.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Order {
-    /// Küçükten büyüğe.
+    /// Küçükten büyüğe.\
     /// Ascending.
     Up,
-    /// Büyükten küçüğe.
+    /// Büyükten küçüğe.\
     /// Descending.
     Down,
 }
 
-/// Sunucuya sorulacak bilgi: ne aranıyor, nasıl sıralanıyor ve hangi sayfa isteniyor.
+/// Sunucuya sorulacak bilgi: ne aranıyor, nasıl sıralanıyor ve hangi sayfa isteniyor.\
 /// What to ask the server: what is searched, how it is sorted and which page is wanted.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Query {
-    /// Arama kutusundaki yazı.
+    /// Arama kutusundaki yazı.\
     /// The text in the search box.
     pub search: String,
-    /// Değeri seçilmiş filtreler.
+    /// Değeri seçilmiş filtreler.\
     /// The filters with a chosen value.
     pub filters: Vec<(&'static str, Filter)>,
-    /// Sıralanan sütunlar, önceliğe göre.
+    /// Sıralanan sütunlar, önceliğe göre.\
     /// The sorted columns, by priority.
     pub sort: Vec<(&'static str, Order)>,
-    /// İstenen sayfanın ilk kaydından önceki kayıtların sayısı.
+    /// İstenen sayfanın ilk kaydından önceki kayıtların sayısı.\
     /// The number of records before the first one of the wanted page.
     pub skip: usize,
-    /// Sayfadaki kayıt sayısı.
+    /// Sayfadaki kayıt sayısı.\
     /// The number of records on a page.
     pub size: usize,
 }
 
 /// Kullanıcının tablodaki seçimleri: arama, filtre, sıralama, sayfa, seçilen satırlar ve sütun
-/// ayarları. Kayıtlar uygulamadadır.
+/// ayarları. Kayıtlar uygulamadadır.\
 /// The user's choices in a table: search, filters, sorting, page, chosen rows and column settings.
 /// The records belong to the app.
 ///
@@ -69,10 +69,10 @@ pub struct Query {
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Table {
-    /// Tanımlandıkları sırayla.
+    /// Tanımlandıkları sırayla.\
     /// In the order in which they were defined.
     columns: Vec<Column>,
-    /// Ekrandaki sırayla.
+    /// Ekrandaki sırayla.\
     /// In the order on the screen.
     layout: Vec<Spot>,
     search: String,
@@ -85,7 +85,7 @@ pub struct Table {
     last_picked: Option<String>,
 }
 
-/// Bir sütunun ekrandaki yeri.
+/// Bir sütunun ekrandaki yeri.\
 /// The place of a column on the screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Spot {
@@ -95,13 +95,13 @@ struct Spot {
 }
 
 impl Table {
-    /// Verilen sütunlarla tablo. İlk sütun satırın adıdır; gizlenmez ve yeri değişmez.
+    /// Verilen sütunlarla tablo. İlk sütun satırın adıdır; gizlenmez ve yeri değişmez.\
     /// A table with the given columns. The first one is the name of the row; it is never hidden or
     /// moved.
     ///
     /// # Panics
     ///
-    /// Sütun yoksa veya iki sütun aynı adı taşıyorsa durur.
+    /// Sütun yoksa veya iki sütun aynı adı taşıyorsa durur.\
     /// Stops if there is no column or two columns have the same name.
     #[must_use]
     pub fn new(columns: impl IntoIterator<Item = Column>) -> Self {
@@ -128,12 +128,12 @@ impl Table {
         }
     }
 
-    /// Sayfadaki satır sayısının seçenekleri; ilki başlangıçtır.
+    /// Sayfadaki satır sayısının seçenekleri; ilki başlangıçtır.\
     /// The options for the number of rows on a page; the first one is the start.
     ///
     /// # Panics
     ///
-    /// Seçenek yoksa veya sıfırsa durur.
+    /// Seçenek yoksa veya sıfırsa durur.\
     /// Stops if there is no option or one of them is zero.
     #[must_use]
     pub fn with_sizes(mut self, sizes: impl IntoIterator<Item = usize>) -> Self {
@@ -153,13 +153,13 @@ impl Table {
     // Sütunlar.
     // Columns.
 
-    /// Bütün sütunlar, ekrandaki sırayla.
+    /// Bütün sütunlar, ekrandaki sırayla.\
     /// All columns, in the order on the screen.
     pub fn columns(&self) -> impl Iterator<Item = &Column> {
         self.layout.iter().map(|place| &self.columns[place.column])
     }
 
-    /// Görünen sütunlar ve satırın içindeki yerleri, ekrandaki sırayla.
+    /// Görünen sütunlar ve satırın içindeki yerleri, ekrandaki sırayla.\
     /// The visible columns and their places in a row, in the order on the screen.
     pub fn visible(&self) -> impl Iterator<Item = (usize, &Column)> {
         let visible = self.layout.iter().filter(|place| place.visible);
@@ -170,14 +170,14 @@ impl Table {
         self.columns().position(|column| column.id() == id)
     }
 
-    /// Sütun görünüyor mu?
+    /// Sütun görünüyor mu?\
     /// Is the column visible?
     #[must_use]
     pub fn is_visible(&self, id: &str) -> bool {
         self.place(id).is_some_and(|at| self.layout[at].visible)
     }
 
-    /// Sütunu gizler veya gösterir. İlk sütun gizlenmez.
+    /// Sütunu gizler veya gösterir. İlk sütun gizlenmez.\
     /// Hides or shows the column. The first column is not hidden.
     pub fn show_column(&mut self, id: &str, visible: bool) {
         if let Some(at @ 1..) = self.place(id) {
@@ -185,7 +185,7 @@ impl Table {
         }
     }
 
-    /// Sütunu verilen kadar sona, eksi sayıda başa doğru taşır. İlk sütunun önüne geçmez.
+    /// Sütunu verilen kadar sona, eksi sayıda başa doğru taşır. İlk sütunun önüne geçmez.\
     /// Moves the column towards the end by the given number, towards the start if it is negative.
     /// It does not pass the first column.
     pub fn move_column(&mut self, id: &str, by: isize) {
@@ -196,14 +196,14 @@ impl Table {
         }
     }
 
-    /// Kullanıcının verdiği genişlik.
+    /// Kullanıcının verdiği genişlik.\
     /// The width given by the user.
     #[must_use]
     pub fn width(&self, id: &str) -> Option<u32> {
         self.layout[self.place(id)?].width
     }
 
-    /// Genişliği değiştirir; `None` kendi genişliğine döndürür.
+    /// Genişliği değiştirir; `None` kendi genişliğine döndürür.\
     /// Changes the width; `None` returns it to its own width.
     pub fn set_width(&mut self, id: &str, width: Option<u32>) {
         if let Some(at) = self.place(id) {
@@ -211,7 +211,7 @@ impl Table {
         }
     }
 
-    /// Sütun ayarları ve sayfadaki satır sayısı, saklanacak tek satır yazı olarak.
+    /// Sütun ayarları ve sayfadaki satır sayısı, saklanacak tek satır yazı olarak.\
     /// The column settings and the number of rows on a page, as one line of text to keep.
     #[must_use]
     pub fn layout(&self) -> String {
@@ -224,7 +224,7 @@ impl Table {
     }
 
     /// `layout` ile alınan yazıyı geri okur. Tanınmayan sütun yok sayılır, yazıda bulunmayan sütun
-    /// kendi yerinde görünür.
+    /// kendi yerinde görünür.\
     /// Reads back the text taken with `layout`. An unknown column is ignored and one that is not
     /// in the text appears in its own place.
     pub fn set_layout(&mut self, text: &str) {
@@ -269,7 +269,7 @@ impl Table {
     // Sorting.
 
     /// Başlığa basış: sıralar, yönü çevirir, üçüncüsünde sıralamadan çıkarır. `add` öteki
-    /// sütunların sıralamasını korur.
+    /// sütunların sıralamasını korur.\
     /// A press on the heading: sorts, turns the direction, and the third time takes it out of the
     /// sorting. `add` keeps the sorting of the other columns.
     pub fn press_heading(&mut self, id: &str, add: bool) {
@@ -293,7 +293,7 @@ impl Table {
         self.page = 0;
     }
 
-    /// Sütunun sıralama yönü.
+    /// Sütunun sıralama yönü.\
     /// The direction in which the column is sorted.
     #[must_use]
     pub fn order(&self, id: &str) -> Option<Order> {
@@ -301,7 +301,7 @@ impl Table {
         found.map(|(_, order)| *order)
     }
 
-    /// Birden çok sütun sıralıyken sütunun önceliği, birden başlayarak.
+    /// Birden çok sütun sıralıyken sütunun önceliği, birden başlayarak.\
     /// The priority of the column when several are sorted, starting from one.
     #[must_use]
     pub fn rank(&self, id: &str) -> Option<usize> {
@@ -312,28 +312,28 @@ impl Table {
     // Arama ve filtre.
     // Search and filters.
 
-    /// Arama kutusundaki yazı.
+    /// Arama kutusundaki yazı.\
     /// The text in the search box.
     #[must_use]
     pub fn searched(&self) -> &str {
         &self.search
     }
 
-    /// Arama kutusuna yazılanı işler.
+    /// Arama kutusuna yazılanı işler.\
     /// Handles what is typed into the search box.
     pub fn search(&mut self, text: impl Into<String>) {
         self.search = text.into();
         self.page = 0;
     }
 
-    /// Çubuktaki filtreler, eklendikleri sırayla.
+    /// Çubuktaki filtreler, eklendikleri sırayla.\
     /// The filters in the bar, in the order in which they were added.
     #[must_use]
     pub fn filters(&self) -> &[(&'static str, Filter)] {
         &self.filters
     }
 
-    /// Sütunun filtresi.
+    /// Sütunun filtresi.\
     /// The filter of the column.
     #[must_use]
     pub fn filter(&self, id: &str) -> Option<&Filter> {
@@ -341,7 +341,7 @@ impl Table {
         found.map(|(_, filter)| filter)
     }
 
-    /// Çubuğa değeri seçilmemiş filtre ekler. Zaten varsa dokunmaz.
+    /// Çubuğa değeri seçilmemiş filtre ekler. Zaten varsa dokunmaz.\
     /// Adds a filter without a chosen value to the bar. Leaves it alone if it is already there.
     pub fn add_filter(&mut self, id: &str) {
         let column = self.column(id).copied().filter(Column::is_filtered);
@@ -351,7 +351,7 @@ impl Table {
         }
     }
 
-    /// Filtrenin değerini değiştirir; çubukta yoksa ekler.
+    /// Filtrenin değerini değiştirir; çubukta yoksa ekler.\
     /// Changes the value of the filter; adds it if it is not in the bar.
     pub fn set_filter(&mut self, id: &str, filter: Filter) {
         self.add_filter(id);
@@ -363,7 +363,7 @@ impl Table {
         }
     }
 
-    /// Seçeneği filtreye ekler veya çıkarır.
+    /// Seçeneği filtreye ekler veya çıkarır.\
     /// Adds the option to the filter or takes it out.
     pub fn toggle_choice(&mut self, id: &str, choice: &str) {
         self.add_filter(id);
@@ -378,21 +378,21 @@ impl Table {
         self.set_filter(id, Filter::OneOf(chosen));
     }
 
-    /// Filtreyi çubuktan kaldırır.
+    /// Filtreyi çubuktan kaldırır.\
     /// Removes the filter from the bar.
     pub fn remove_filter(&mut self, id: &str) {
         self.filters.retain(|(one, _)| *one != id);
         self.page = 0;
     }
 
-    /// Aramayı ve bütün filtreleri kaldırır.
+    /// Aramayı ve bütün filtreleri kaldırır.\
     /// Removes the search and all filters.
     pub fn clear_filters(&mut self) {
         self.filters.clear();
         self.search(String::new());
     }
 
-    /// Arama veya değeri seçilmiş filtre var mı?
+    /// Arama veya değeri seçilmiş filtre var mı?\
     /// Is there a search or a filter with a chosen value?
     #[must_use]
     pub fn is_filtered(&self) -> bool {
@@ -402,21 +402,21 @@ impl Table {
     // Sayfalar.
     // Pages.
 
-    /// Sayfadaki satır sayısının seçenekleri.
+    /// Sayfadaki satır sayısının seçenekleri.\
     /// The options for the number of rows on a page.
     #[must_use]
     pub fn sizes(&self) -> &[usize] {
         &self.sizes
     }
 
-    /// Sayfadaki satır sayısı.
+    /// Sayfadaki satır sayısı.\
     /// The number of rows on a page.
     #[must_use]
     pub fn size(&self) -> usize {
         self.size
     }
 
-    /// Sayfadaki satır sayısını değiştirir; seçeneklerde yoksa dokunmaz.
+    /// Sayfadaki satır sayısını değiştirir; seçeneklerde yoksa dokunmaz.\
     /// Changes the number of rows on a page; leaves it alone if it is not one of the options.
     pub fn set_size(&mut self, size: usize) {
         if self.sizes.contains(&size) && self.size != size {
@@ -425,27 +425,27 @@ impl Table {
         }
     }
 
-    /// Kayıt sayısına göre sayfa sayısı; en az birdir.
+    /// Kayıt sayısına göre sayfa sayısı; en az birdir.\
     /// The number of pages for the number of records; at least one.
     #[must_use]
     pub fn pages(&self, total: usize) -> usize {
         total.div_ceil(self.size).max(1)
     }
 
-    /// Açık sayfa, sıfırdan başlayarak. Kayıt azaldıysa kalan son sayfadır.
+    /// Açık sayfa, sıfırdan başlayarak. Kayıt azaldıysa kalan son sayfadır.\
     /// The open page, starting from zero. If there are fewer records now, it is the last one left.
     #[must_use]
     pub fn page(&self, total: usize) -> usize {
         self.page.min(self.pages(total) - 1)
     }
 
-    /// Verilen sayfayı açar.
+    /// Verilen sayfayı açar.\
     /// Opens the given page.
     pub fn open_page(&mut self, page: usize) {
         self.page = page;
     }
 
-    /// Açık sayfadaki kayıtların yerleri.
+    /// Açık sayfadaki kayıtların yerleri.\
     /// The places of the records on the open page.
     #[must_use]
     pub fn range(&self, total: usize) -> Range<usize> {
@@ -453,7 +453,7 @@ impl Table {
         first..(first + self.size).min(total)
     }
 
-    /// Sunucuya sorulacak bilgi.
+    /// Sunucuya sorulacak bilgi.\
     /// What to ask the server.
     #[must_use]
     pub fn query(&self) -> Query {
@@ -470,13 +470,13 @@ impl Table {
     // Seçim.
     // Selection.
 
-    /// Seçilen satırların kısa adları.
+    /// Seçilen satırların kısa adları.\
     /// The short names of the chosen rows.
     pub fn picked(&self) -> impl ExactSizeIterator<Item = &str> {
         self.picked.iter().map(String::as_str)
     }
 
-    /// Satır seçili mi?
+    /// Satır seçili mi?\
     /// Is the row chosen?
     #[must_use]
     pub fn is_picked(&self, id: &str) -> bool {
@@ -484,7 +484,7 @@ impl Table {
     }
 
     /// Satırı seçer veya bırakır. `range` son basılandan bu satıra kadar olanları seçer; `open`
-    /// açık sayfadaki satırlardır.
+    /// açık sayfadaki satırlardır.\
     /// Chooses the row or lets it go. `range` chooses the rows from the last pressed one to this
     /// one; `open` are the rows on the open page.
     pub fn pick(&mut self, id: &str, range: bool, open: &[&str]) {
@@ -501,7 +501,7 @@ impl Table {
     }
 
     /// Açık sayfanın hepsi seçiliyse `Some(true)`, hiçbiri seçili değilse `Some(false)`, bir
-    /// bölümü seçiliyse `None`.
+    /// bölümü seçiliyse `None`.\
     /// `Some(true)` if the whole open page is chosen, `Some(false)` if none of it is and `None` if
     /// a part of it is.
     #[must_use]
@@ -514,7 +514,7 @@ impl Table {
         }
     }
 
-    /// Açık sayfanın hepsini seçer; hepsi seçiliyse bırakır.
+    /// Açık sayfanın hepsini seçer; hepsi seçiliyse bırakır.\
     /// Chooses the whole open page; lets it go if all of it is chosen.
     pub fn pick_page(&mut self, open: &[&str]) {
         let all = self.is_page_picked(open) == Some(true);
@@ -527,7 +527,7 @@ impl Table {
         }
     }
 
-    /// Bütün seçimi bırakır.
+    /// Bütün seçimi bırakır.\
     /// Lets the whole selection go.
     pub fn clear_picked(&mut self) {
         self.picked.clear();
@@ -538,7 +538,7 @@ impl Table {
     // Records.
 
     /// Aramadan ve filtrelerden geçen kayıtların sıralanmış yerleri. Eşit kayıtların yeri
-    /// değişmez.
+    /// değişmez.\
     /// The sorted places of the records that pass the search and the filters. Equal records keep
     /// their places.
     #[must_use]

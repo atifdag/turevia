@@ -1,4 +1,4 @@
-//! Süresi dolunca haber veren içerik.
+//! Süresi dolunca haber veren içerik.\
 //! A content that tells when its time is over.
 
 use std::time::{Duration, Instant};
@@ -11,16 +11,17 @@ use crate::watch::Inside;
 use crate::wrap::passes;
 
 /// Süresi dolunca haber veren içerik. Fare üstündeyken ve odak içindeyken süre işlemez, ikisi de
-/// çıkınca baştan başlar.
+/// çıkınca baştan başlar.\
 /// A content that tells when its time is over. The time does not run while the mouse is over it or
 /// the focus is in it, and starts again when both have left.
 pub(crate) struct Timed<'a, Message> {
     pub content: Element<'a, Message>,
-    /// Verilmezse süre işlemez.
+    /// Verilmezse süre işlemez.\
     /// No time runs without it.
     pub time: Option<Duration>,
     pub message: Message,
-    /// Yalnız klavyeyle gelen odak mı bekletir? Fareyle basılan düğmede kalan odak o zaman sayılmaz.
+    /// Yalnız klavyeyle gelen odak mı bekletir? Fareyle basılan düğmede kalan odak o zaman
+    /// sayılmaz.\
     /// Does only the focus that came by keyboard hold the time? The focus that stays on a button
     /// pressed with the mouse does not count then.
     pub keys_only: bool,

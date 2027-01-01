@@ -13,19 +13,19 @@ use web_sys::{
 
 use crate::{PopupButton, text, use_locale};
 
-/// Kayıtları Excel dosyası olarak indiren veya PDF olarak saklamak üzere yazdıran menü.
+/// Kayıtları Excel dosyası olarak indiren veya PDF olarak saklamak üzere yazdıran menü.\
 /// A menu that downloads the records as an Excel file or prints them to be kept as a PDF.
 #[component]
 pub fn ExportMenu(
-    /// Dışa aktarılacak rapor; basıldığı anda istenir.
+    /// Dışa aktarılacak rapor; basıldığı anda istenir.\
     /// The report to export; it is asked for at the moment of the press.
     #[prop(into)]
     report: Callback<(), Report>,
-    /// Dışa aktarma düğmesinde yalnız simgeyi gösterir.
+    /// Dışa aktarma düğmesinde yalnız simgeyi gösterir.\
     /// Shows only the icon on the export button.
     #[prop(optional)]
     only_icon: bool,
-    /// Basılamaz mı?
+    /// Basılamaz mı?\
     /// Can it not be pressed?
     #[prop(optional, into)]
     disabled: Signal<bool>,
@@ -68,7 +68,7 @@ pub fn ExportMenu(
     .into_any()
 }
 
-/// Excel dosyasını indirir.
+/// Excel dosyasını indirir.\
 /// Downloads the Excel file.
 fn download(report: &Report, locale: &Locale) {
     // Tarayıcı dosyayı bellekten kuramazsa indirme başlamaz, sayfa çalışmayı sürdürür.
@@ -96,7 +96,7 @@ fn give(bytes: &[u8], name: &str) -> Result<(), JsValue> {
     Ok(())
 }
 
-/// Raporu yalnız kâğıtta görünen bir tabloya yazar ve yazdırma penceresini açar.
+/// Raporu yalnız kâğıtta görünen bir tabloya yazar ve yazdırma penceresini açar.\
 /// Writes the report into a table seen only on paper and opens the print window.
 fn print(report: &Report, locale: &Locale) {
     let page = document();

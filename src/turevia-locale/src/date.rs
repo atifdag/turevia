@@ -1,4 +1,4 @@
-//! Tarih ve yazımı.
+//! Tarih ve yazımı.\
 //! The date and how it is written.
 
 use std::fmt;
@@ -6,7 +6,7 @@ use std::str::FromStr;
 
 use crate::letters::{is_invisible, plain_digits, trim};
 
-/// Günün, ayın ve yılın sırası.
+/// Günün, ayın ve yılın sırası.\
 /// The order of day, month and year.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DateOrder {
@@ -18,19 +18,19 @@ pub enum DateOrder {
     YearMonthDay,
 }
 
-/// Dilin tarih yazımı.
+/// Dilin tarih yazımı.\
 /// How the language writes dates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DateStyle {
-    /// Parçaların sırası.
+    /// Parçaların sırası.\
     /// The order of the parts.
     pub order: DateOrder,
-    /// Parçaları ayıran işaret.
+    /// Parçaları ayıran işaret.\
     /// The mark that separates the parts.
     pub separator: char,
 }
 
-/// Takvimde bulunan bir gün. Saklanan yazımı `2026-12-25` biçimindedir.
+/// Takvimde bulunan bir gün. Saklanan yazımı `2026-12-25` biçimindedir.\
 /// A day that exists in the calendar. It is stored in the form `2026-12-25`.
 ///
 /// ```
@@ -49,7 +49,7 @@ pub struct Date {
 }
 
 impl Date {
-    /// Yılı 1 ile 9999 arasında olan gün; takvimde yoksa `None`.
+    /// Yılı 1 ile 9999 arasında olan gün; takvimde yoksa `None`.\
     /// A day whose year is between 1 and 9999; `None` if it is not in the calendar.
     #[must_use]
     pub const fn new(year: i32, month: u8, day: u8) -> Option<Self> {
@@ -59,28 +59,28 @@ impl Date {
         Some(Self { year, month, day })
     }
 
-    /// Yıl.
+    /// Yıl.\
     /// Year.
     #[must_use]
     pub const fn year(self) -> i32 {
         self.year
     }
 
-    /// Ay, 1 ile 12 arasında.
+    /// Ay, 1 ile 12 arasında.\
     /// Month, between 1 and 12.
     #[must_use]
     pub const fn month(self) -> u8 {
         self.month
     }
 
-    /// Ayın günü.
+    /// Ayın günü.\
     /// Day of the month.
     #[must_use]
     pub const fn day(self) -> u8 {
         self.day
     }
 
-    /// Bu gün ötekinden sonra mı? `>` işaretinden farkı, sabitlerde de çalışmasıdır.
+    /// Bu gün ötekinden sonra mı? `>` işaretinden farkı, sabitlerde de çalışmasıdır.\
     /// Is this day after the other? Unlike the `>` sign, it also works in constants.
     #[must_use]
     pub const fn is_after(self, other: Self) -> bool {
@@ -92,35 +92,35 @@ impl Date {
     }
 }
 
-/// Haftanın günü.
+/// Haftanın günü.\
 /// Day of the week.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Weekday {
-    /// Pazartesi.
+    /// Pazartesi.\
     /// Monday.
     Monday,
-    /// Salı.
+    /// Salı.\
     /// Tuesday.
     Tuesday,
-    /// Çarşamba.
+    /// Çarşamba.\
     /// Wednesday.
     Wednesday,
-    /// Perşembe.
+    /// Perşembe.\
     /// Thursday.
     Thursday,
-    /// Cuma.
+    /// Cuma.\
     /// Friday.
     Friday,
-    /// Cumartesi.
+    /// Cumartesi.\
     /// Saturday.
     Saturday,
-    /// Pazar.
+    /// Pazar.\
     /// Sunday.
     Sunday,
 }
 
 impl Weekday {
-    /// Pazartesiden başlayarak bütün günler.
+    /// Pazartesiden başlayarak bütün günler.\
     /// All days, starting from Monday.
     pub const ALL: [Self; 7] = [
         Self::Monday,
@@ -132,7 +132,7 @@ impl Weekday {
         Self::Sunday,
     ];
 
-    /// Bu günle başlayan hafta.
+    /// Bu günle başlayan hafta.\
     /// The week that starts with this day.
     #[must_use]
     pub fn week(self) -> [Self; 7] {
@@ -142,7 +142,7 @@ impl Weekday {
     }
 }
 
-/// 1 Ocak 0001'den önceki günlerin sayısı; bütün hesaplar bu sayıyla yapılır.
+/// 1 Ocak 0001'den önceki günlerin sayısı; bütün hesaplar bu sayıyla yapılır.\
 /// The number of days before 1 January 0001; all calculations use this number.
 const fn days_before_year(year: i32) -> i32 {
     let past = year - 1;
@@ -150,7 +150,7 @@ const fn days_before_year(year: i32) -> i32 {
 }
 
 impl Date {
-    /// Ayın gün sayısı; ay 1 ile 12 arasında değilse 0.
+    /// Ayın gün sayısı; ay 1 ile 12 arasında değilse 0.\
     /// The number of days in the month; 0 if the month is not between 1 and 12.
     #[must_use]
     pub const fn days_in_month(year: i32, month: u8) -> u8 {
@@ -164,7 +164,7 @@ impl Date {
         }
     }
 
-    /// 1 Ocak 0001 için 0 olan gün sırası.
+    /// 1 Ocak 0001 için 0 olan gün sırası.\
     /// The order of the day, 0 for 1 January 0001.
     #[must_use]
     pub fn number(self) -> i32 {
@@ -172,7 +172,7 @@ impl Date {
         days_before_year(self.year) + months.sum::<i32>() + i32::from(self.day) - 1
     }
 
-    /// Haftanın hangi günü olduğu.
+    /// Haftanın hangi günü olduğu.\
     /// Which day of the week it is.
     #[must_use]
     pub fn weekday(self) -> Weekday {
@@ -181,7 +181,7 @@ impl Date {
         Weekday::ALL[self.number().rem_euclid(7) as usize]
     }
 
-    /// Verilen gün sayısı kadar sonrası, eksi sayıda öncesi. Takvimin dışına çıkarsa `None`.
+    /// Verilen gün sayısı kadar sonrası, eksi sayıda öncesi. Takvimin dışına çıkarsa `None`.\
     /// The day that many days later, or earlier for a negative count. `None` outside the calendar.
     #[must_use]
     pub fn add_days(self, days: i32) -> Option<Self> {
@@ -201,7 +201,7 @@ impl Date {
         Self::new(year, month, u8::try_from(rest + 1).ok()?)
     }
 
-    /// Verilen ay sayısı kadar sonrası. Gün o ayda yoksa ayın son günü alınır.
+    /// Verilen ay sayısı kadar sonrası. Gün o ayda yoksa ayın son günü alınır.\
     /// The day that many months later. If the month lacks the day, its last day is taken.
     #[must_use]
     pub fn add_months(self, months: i32) -> Option<Self> {
@@ -211,7 +211,7 @@ impl Date {
     }
 
     /// Bu günün ayını gösteren haftalar. Öteki ayların günleri de yerindedir; takvimin dışında
-    /// kalan gün `None` olur.
+    /// kalan gün `None` olur.\
     /// The weeks that show the month of this day. Days of other months are in place too; a day
     /// outside the calendar is `None`.
     #[must_use]
@@ -232,7 +232,7 @@ impl fmt::Display for Date {
 }
 
 /// Yazı, saklanan `2026-12-25` biçiminde değil. Yazısı çevrilmiş bir cümle değil, `invalid_date`
-/// kısa kodudur; kullanıcıya gösterilecek cümleyi uygulama seçer.
+/// kısa kodudur; kullanıcıya gösterilecek cümleyi uygulama seçer.\
 /// The text is not in the stored form `2026-12-25`. Its text is not a translated sentence but the
 /// short code `invalid_date`; the app chooses the sentence shown to the user.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -249,7 +249,7 @@ impl std::error::Error for ParseDateError {}
 impl FromStr for Date {
     type Err = ParseDateError;
 
-    /// Yalnız saklanan biçimi okur: `2026-12-25`.
+    /// Yalnız saklanan biçimi okur: `2026-12-25`.\
     /// Reads only the stored form: `2026-12-25`.
     fn from_str(text: &str) -> Result<Self, ParseDateError> {
         let style = DateStyle {
@@ -264,7 +264,7 @@ impl FromStr for Date {
 }
 
 impl DateStyle {
-    /// Günün bu dildeki yazımı.
+    /// Günün bu dildeki yazımı.\
     /// The day as this language writes it.
     #[must_use]
     pub fn format(self, date: Date) -> String {
@@ -277,14 +277,14 @@ impl DateStyle {
         }
     }
 
-    /// Tarihin parçalarını ayırabilen karakter mi?
+    /// Tarihin parçalarını ayırabilen karakter mi?\
     /// Can the character separate the parts of a date?
     #[must_use]
     pub fn is_separator(self, letter: char) -> bool {
         letter == self.separator || matches!(letter, '.' | '/' | '-') || letter.is_whitespace()
     }
 
-    /// Yazılan gün; ayırıcının hangisi olduğuna bakılmaz, sıra dilin sırasıdır.
+    /// Yazılan gün; ayırıcının hangisi olduğuna bakılmaz, sıra dilin sırasıdır.\
     /// The day written; which separator is used does not matter, the order is that of the language.
     #[must_use]
     pub fn parse(self, text: &str) -> Option<Date> {
@@ -316,7 +316,7 @@ impl DateStyle {
     }
 }
 
-/// Yalnız rakamlardan oluşan sayı; `+5` gibi işaretli yazıyı kabul etmez.
+/// Yalnız rakamlardan oluşan sayı; `+5` gibi işaretli yazıyı kabul etmez.\
 /// A number made only of digits; it does not accept signed text such as `+5`.
 fn number(text: &str) -> Option<u16> {
     text.chars()

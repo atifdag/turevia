@@ -1,25 +1,25 @@
-/// Menüde basılan tuş.
+/// Menüde basılan tuş.\
 /// The key pressed in a menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuKey {
-    /// Önceki satır; ilkinden sonuncuya geçer.
+    /// Önceki satır; ilkinden sonuncuya geçer.\
     /// The previous row; it goes from the first to the last.
     Up,
-    /// Sonraki satır; sonuncudan ilkine geçer.
+    /// Sonraki satır; sonuncudan ilkine geçer.\
     /// The next row; it goes from the last to the first.
     Down,
-    /// İlk satır.
+    /// İlk satır.\
     /// The first row.
     First,
-    /// Son satır.
+    /// Son satır.\
     /// The last row.
     Last,
-    /// Harf: onunla başlayan sonraki satıra geçer.
+    /// Harf: onunla başlayan sonraki satıra geçer.\
     /// A letter: goes to the next row that starts with it.
     Letter(char),
 }
 
-/// Menünün satırları arasında gezinme; basılamayan satır atlanır.
+/// Menünün satırları arasında gezinme; basılamayan satır atlanır.\
 /// Walking between the rows of a menu; a row that cannot be pressed is skipped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Menu {
@@ -27,7 +27,7 @@ pub struct Menu {
 }
 
 impl Menu {
-    /// Basılabilen ilk satırdan başlar. `rows` satırın yazısını ve basılabildiğini verir.
+    /// Basılabilen ilk satırdan başlar. `rows` satırın yazısını ve basılabildiğini verir.\
     /// Starts from the first row that can be pressed. `rows` gives the text of a row and whether
     /// it can be pressed.
     #[must_use]
@@ -37,20 +37,20 @@ impl Menu {
         menu
     }
 
-    /// Üzerinde durulan satır.
+    /// Üzerinde durulan satır.\
     /// The current row.
     #[must_use]
     pub const fn at(self) -> usize {
         self.at
     }
 
-    /// Fareyle üzerine gelinen satıra geçer.
+    /// Fareyle üzerine gelinen satıra geçer.\
     /// Goes to the row the pointer is over.
     pub const fn point(&mut self, at: usize) {
         self.at = at;
     }
 
-    /// Tuşu uygular.
+    /// Tuşu uygular.\
     /// Applies a key.
     pub fn press(&mut self, key: MenuKey, rows: &[(&str, bool)]) {
         let count = rows.len();

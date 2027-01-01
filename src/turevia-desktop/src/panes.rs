@@ -1,4 +1,4 @@
-//! Sayfanın yanında ve altında açılan, kenarı sürüklenen panel.
+//! Sayfanın yanında ve altında açılan, kenarı sürüklenen panel.\
 //! The panel that opens beside and below the page and whose edge is dragged.
 
 use accesskit::Role;
@@ -15,26 +15,26 @@ use crate::edge::{Grab, Place, Side, edge};
 use crate::part::Part;
 use crate::ui::{Ui, paint};
 
-/// Sayfa ile panel arasındaki, kenarın tutulduğu yer.
+/// Sayfa ile panel arasındaki, kenarın tutulduğu yer.\
 /// The place between the page and the panel where the edge is held.
 const EDGE: f32 = size::GAP * 1.5;
 
-/// Panelin başlığının yüksekliği.
+/// Panelin başlığının yüksekliği.\
 /// The height of the heading of the panel.
 pub(crate) const HEAD: f32 = 52.0;
 
-/// Yan panel bundan dar yerde sayfanın altına iner.
+/// Yan panel bundan dar yerde sayfanın altına iner.\
 /// In a place narrower than this the side panel goes below the page.
 const NARROW: f32 = 640.0;
 
-/// Yan panelin alandan alabileceği en büyük pay.
+/// Yan panelin alandan alabileceği en büyük pay.\
 /// The largest share of the area a side panel can take.
 const MOST: f32 = 0.6;
 
 type OnChange<'a, Message> = Box<dyn Fn(Panel) -> Message + 'a>;
 
 /// Sayfa ve yanındaki panel. Kenar sürüklenir, çift tıklayınca ilk boyutuna döner; odaktayken
-/// oklarla yürür ve Enter ile kapanır.
+/// oklarla yürür ve Enter ile kapanır.\
 /// The page and the panel beside it. The edge is dragged, and a double click returns it to its first
 /// size; while it has the focus it moves with the arrows and closes with Enter.
 ///
@@ -62,7 +62,7 @@ pub struct PanelView<'a, Message> {
 
 impl<'a, Message: Clone + 'a> PanelView<'a, Message> {
     /// Sayfayı ve panelin içini kurar. Panelin boyutunu uygulama tutar; `on_change` yeni hâlini
-    /// verir.
+    /// verir.\
     /// Sets up the page and the inside of the panel. The app keeps the size of the panel;
     /// `on_change` gives its new state.
     pub fn new(
@@ -84,7 +84,7 @@ impl<'a, Message: Clone + 'a> PanelView<'a, Message> {
         }
     }
 
-    /// Panel yanda değil altta durur.
+    /// Panel yanda değil altta durur.\
     /// The panel is at the bottom, not at the side.
     #[must_use]
     pub fn below(mut self) -> Self {
@@ -159,7 +159,7 @@ impl<'a, Message: Clone + 'a> PanelView<'a, Message> {
 
 struct Panes<'a, Message> {
     page: Element<'a, Message>,
-    /// Kenar ve panel.
+    /// Kenar ve panel.\
     /// The edge and the panel.
     open: Option<[Element<'a, Message>; 2]>,
     panel: Panel,
@@ -172,7 +172,7 @@ struct Panes<'a, Message> {
 #[derive(Default)]
 struct State {
     grab: Grab,
-    /// Panel dar olduğu için sayfanın altına indi mi?
+    /// Panel dar olduğu için sayfanın altına indi mi?\
     /// Has the panel gone below the page because the place is narrow?
     stacked: bool,
 }

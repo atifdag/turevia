@@ -1,4 +1,4 @@
-//! Panonun kutuları: yerleri, sürüklenmeleri ve yeni yerlerine kaymaları.
+//! Panonun kutuları: yerleri, sürüklenmeleri ve yeni yerlerine kaymaları.\
 //! The boxes of a board: their places, how they are dragged and how they glide to new places.
 
 use std::collections::HashMap;
@@ -20,43 +20,43 @@ use crate::part::{Facts, Talk};
 use crate::shade::shade;
 use crate::ui::{Ui, paint};
 
-/// Kutuların arası.
+/// Kutuların arası.\
 /// The space between the boxes.
 const SPACE: f32 = size::GAP * 2.0;
 
-/// Panonun bir satırı ve kutunun başlığı.
+/// Panonun bir satırı ve kutunun başlığı.\
 /// One row of the board, and the title of a box.
 const ROW: f32 = 48.0;
 
-/// Bundan dar yerde kutular alt alta iner.
+/// Bundan dar yerde kutular alt alta iner.\
 /// In a place narrower than this the boxes go below each other.
 const NARROW: f32 = 640.0;
 
-/// Başlığın başındaki tutma işaretinin eni ve kenar boşluğu.
+/// Başlığın başındaki tutma işaretinin eni ve kenar boşluğu.\
 /// The width of the grip at the start of the title, and the space at the edge.
 const GRIP: f32 = size::GAP * 3.0;
 const EDGE: f32 = size::GAP / 2.0;
 
-/// Kenarın, köşenin ve parmakla köşenin tutulduğu pay.
+/// Kenarın, köşenin ve parmakla köşenin tutulduğu pay.\
 /// The room by which an edge, a corner, and a corner with a finger, is held.
 const HOLD: [f32; 3] = [size::GAP, size::GAP * 2.0, 36.0];
 
-/// Köşedeki boyutlandırma işaretinin boyu ve çizgisinin kalınlığı.
+/// Köşedeki boyutlandırma işaretinin boyu ve çizgisinin kalınlığı.\
 /// The size of the resizing mark in the corner and the thickness of its line.
 const MARK: [f32; 2] = [10.0, 2.0];
 
-/// Kutunun yeni yerine kaymasının saniyesi.
+/// Kutunun yeni yerine kaymasının saniyesi.\
 /// The seconds a box takes to glide to its new place.
 const GLIDE: f32 = 0.25;
 
-/// Bir kutu.
+/// Bir kutu.\
 /// A box.
 pub(crate) struct Item<'a, Message> {
-    /// Kısa adı; sırası değişen kutu durumunu bununla korur.
+    /// Kısa adı; sırası değişen kutu durumunu bununla korur.\
     /// Its short name; a box whose order changes keeps its state by it.
     pub key: String,
     pub name: String,
-    /// Tutma işareti, başlığı, düğmeleri ve içi.
+    /// Tutma işareti, başlığı, düğmeleri ve içi.\
     /// The grip, the title, the buttons and what is inside.
     pub parts: [Element<'a, Message>; 4],
 }
@@ -65,7 +65,7 @@ pub(crate) struct Tiles<'a, Message> {
     ui: Ui,
     board: Board,
     items: Vec<Item<'a, Act<Message>>>,
-    /// Menüler kutular alt alta sanılarak mı kuruldu?
+    /// Menüler kutular alt alta sanılarak mı kuruldu?\
     /// Were the menus built as if the boxes were below each other?
     stacked: bool,
 }
@@ -86,24 +86,24 @@ impl<'a, Message> Tiles<'a, Message> {
     }
 }
 
-/// Tutulan kutu.
+/// Tutulan kutu.\
 /// The box being held.
 struct Held {
     key: String,
     grip: TileGrip,
-    /// Basılan yer ile kutunun ve panonun o andaki hâli.
+    /// Basılan yer ile kutunun ve panonun o andaki hâli.\
     /// The pressed place, and the box and the board as they were at that moment.
     from: Point,
     start: Rectangle,
     board: Board,
-    /// Kutunun imleçle birlikte giden yeri.
+    /// Kutunun imleçle birlikte giden yeri.\
     /// The place of the box, which goes along with the pointer.
     place: Rectangle,
 }
 
 type Places = HashMap<String, Rectangle>;
 
-/// Kutuları çizerken değişmeyen bilgiler.
+/// Kutuları çizerken değişmeyen bilgiler.\
 /// What does not change while the boxes are drawn.
 struct Scene<'s> {
     tree: &'s Tree,
@@ -118,7 +118,7 @@ struct State {
     keys: Vec<String>,
     width: f32,
     stacked: bool,
-    /// Kutuların kayarken çıktığı, gideceği ve şimdi göründüğü yerler.
+    /// Kutuların kayarken çıktığı, gideceği ve şimdi göründüğü yerler.\
     /// Where the boxes glide from, where they go and where they are seen now.
     from: Places,
     targets: Places,
@@ -128,7 +128,7 @@ struct State {
     touched: bool,
 }
 
-/// Kaymanın neresinde olunduğu.
+/// Kaymanın neresinde olunduğu.\
 /// How far the glide has gone.
 #[derive(Default)]
 enum Glide {
@@ -139,14 +139,14 @@ enum Glide {
 }
 
 impl State {
-    /// Kutular göründükleri yerden yeni yerlerine kaymaya başlar.
+    /// Kutular göründükleri yerden yeni yerlerine kaymaya başlar.\
     /// The boxes start gliding from where they are seen to their new places.
     fn glide(&mut self, still: bool) {
         self.from = self.shown.clone();
         self.glide = if still { Glide::Done } else { Glide::Ready };
     }
 
-    /// Taşınan kutunun kısa adı ve yeri.
+    /// Taşınan kutunun kısa adı ve yeri.\
     /// The short name and the place of the box being moved.
     fn moved(&self) -> Option<(&str, Rectangle)> {
         let held = self.held.as_ref()?;
@@ -173,13 +173,13 @@ impl State {
     }
 }
 
-/// Sütunun, sonraki boşlukla birlikte eni.
+/// Sütunun, sonraki boşlukla birlikte eni.\
 /// The width of a column together with the space after it.
 fn column(width: f32) -> f32 {
     (width + SPACE) / f32::from(BOARD_COLUMNS)
 }
 
-/// Verilen satırların, sonuncunun altındaki boşluk olmadan yüksekliği.
+/// Verilen satırların, sonuncunun altındaki boşluk olmadan yüksekliği.\
 /// The height of the given rows without the space under the last one.
 fn tall(rows: u16) -> f32 {
     (f32::from(rows) * (ROW + SPACE) - SPACE).max(0.0)
@@ -195,7 +195,7 @@ impl<'a, Message: Clone + 'a> Tiles<'a, Message> {
         tile.is_some_and(turevia_data::Tile::is_folded)
     }
 
-    /// Kutuların yerleri ve panonun yüksekliği.
+    /// Kutuların yerleri ve panonun yüksekliği.\
     /// The places of the boxes and the height of the board.
     fn targets(&self, width: f32, stacked: bool) -> (Places, f32) {
         let (mut all, mut y) = (HashMap::new(), 0.0);
@@ -221,7 +221,7 @@ impl<'a, Message: Clone + 'a> Tiles<'a, Message> {
         (all, height)
     }
 
-    /// Panonun verilen yerine basınca neyin tutulacağı.
+    /// Panonun verilen yerine basınca neyin tutulacağı.\
     /// What is held when the given place of the board is pressed.
     fn grip_at(&self, state: &State, at: Point, touched: bool) -> Option<(usize, TileGrip)> {
         if state.stacked {
@@ -273,7 +273,7 @@ impl<'a, Message: Clone + 'a> Tiles<'a, Message> {
         Some((found, grip))
     }
 
-    /// Süren sürüklemeyi ilerletir. Olay onunsa `true` verir.
+    /// Süren sürüklemeyi ilerletir. Olay onunsa `true` verir.\
     /// Carries on the dragging. It gives `true` if the event belongs to it.
     fn drag(
         &self,
@@ -331,7 +331,7 @@ impl<'a, Message: Clone + 'a> Tiles<'a, Message> {
         true
     }
 
-    /// Kutunun parçaları; kapalı kutunun içi yoktur.
+    /// Kutunun parçaları; kapalı kutunun içi yoktur.\
     /// The parts of a box; a folded box has no inside.
     fn seen(folded: bool) -> usize {
         if folded { 3 } else { 4 }
@@ -394,7 +394,7 @@ impl<'a, Message: Clone + 'a> Tiles<'a, Message> {
         }
     }
 
-    /// Sondaki alt köşede duran boyutlandırma işareti.
+    /// Sondaki alt köşede duran boyutlandırma işareti.\
     /// The resizing mark in the bottom corner at the end.
     fn mark(&self, renderer: &mut iced::Renderer, tile: Rectangle, viewport: &Rectangle) {
         let [side, width] = MARK;
@@ -798,7 +798,7 @@ impl<'a, Message: Clone + 'a> Widget<Act<Message>, Theme, iced::Renderer> for Ti
     }
 }
 
-/// Parçanın kendi yeri. Kutunun içi, görünen alanın içinde durur.
+/// Parçanın kendi yeri. Kutunun içi, görünen alanın içinde durur.\
 /// The place of the part itself. The inside of a box stands within the area that is seen.
 fn own(at: usize, layout: Layout<'_>) -> Layout<'_> {
     if at == 3 {

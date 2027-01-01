@@ -1,4 +1,4 @@
-//! Akış: olan biten, günlere bölünmüş.
+//! Akış: olan biten, günlere bölünmüş.\
 //! The timeline: what happened, divided into days.
 
 use std::rc::Rc;
@@ -20,16 +20,16 @@ use crate::part::Part;
 use crate::people::today;
 use crate::ui::{Ui, paint};
 
-/// İşaret sütununun eni ve simgenin küçük hâli.
+/// İşaret sütununun eni ve simgenin küçük hâli.\
 /// The width of the column of marks and the small form of the icon.
 const MARK: f32 = 40.0;
 const BADGE: f32 = 20.0;
 
-/// Yorumun en çok eni.
+/// Yorumun en çok eni.\
 /// The greatest width of a comment.
 const COMMENT: f32 = 672.0;
 
-/// Olan biteni günlere bölerek gösterir; yeni olan üsttedir.
+/// Olan biteni günlere bölerek gösterir; yeni olan üsttedir.\
 /// Shows what happened divided into days, with the newest on top.
 ///
 /// ```
@@ -54,7 +54,7 @@ pub struct Timeline<'a, Message> {
 }
 
 impl<'a, Message> Timeline<'a, Message> {
-    /// Akışı kurar; kayıtların sırası önemsizdir.
+    /// Akışı kurar; kayıtların sırası önemsizdir.\
     /// Builds the timeline; the order of the records does not matter.
     pub fn new(ui: &Ui, records: &[Moment]) -> Self {
         Self {
@@ -66,7 +66,7 @@ impl<'a, Message> Timeline<'a, Message> {
         }
     }
 
-    /// Bugün; verilmezse cihazın günüdür.
+    /// Bugün; verilmezse cihazın günüdür.\
     /// Today; it is the day of the device if it is not given.
     #[must_use]
     pub fn today(mut self, today: Date) -> Self {
@@ -74,7 +74,7 @@ impl<'a, Message> Timeline<'a, Message> {
         self
     }
 
-    /// İlgili kayda basılınca gönderilecek ileti; kaydın kısa adını alır.
+    /// İlgili kayda basılınca gönderilecek ileti; kaydın kısa adını alır.\
     /// The message to send when the related record is pressed; takes its short name.
     #[must_use]
     pub fn on_open(mut self, on_open: impl Fn(&str) -> Message + 'a) -> Self {
@@ -82,7 +82,7 @@ impl<'a, Message> Timeline<'a, Message> {
         self
     }
 
-    /// Eski kayıtları isteyen düğme ve onların beklenip beklenmediği.
+    /// Eski kayıtları isteyen düğme ve onların beklenip beklenmediği.\
     /// The button that asks for older records, and whether they are awaited.
     #[must_use]
     pub fn more(mut self, message: Message, busy: bool) -> Self {
@@ -126,7 +126,7 @@ impl<'a, Message: Clone + 'a> Timeline<'a, Message> {
         row.spacing(size::GAP * 1.5).into()
     }
 
-    /// Kişinin baş harfleri ve köşesinde kaydın simgesi; kişi yoksa yalnız simge.
+    /// Kişinin baş harfleri ve köşesinde kaydın simgesi; kişi yoksa yalnız simge.\
     /// The initials of the person with the icon of the record in the corner; only the icon if
     /// there is no person.
     fn mark(&self, moment: &Moment) -> Element<'a, Message> {
@@ -179,7 +179,7 @@ impl<'a, Message: Clone + 'a> Timeline<'a, Message> {
     }
 }
 
-/// Değişen değer: üstü çizili eskisi ve yenisi.
+/// Değişen değer: üstü çizili eskisi ve yenisi.\
 /// A value that changed: the old one struck through and the new one.
 fn changed<'a, Message: Clone + 'a>(ui: &Ui, change: &Change) -> Element<'a, Message> {
     let (words, colors) = (Words::of(&ui.locale), *ui.colors());
@@ -195,7 +195,7 @@ fn changed<'a, Message: Clone + 'a>(ui: &Ui, change: &Change) -> Element<'a, Mes
     Part::new(Role::ListItem, told, ui.row(row).wrap()).into()
 }
 
-/// Kişinin yorumu, açık bir zeminde.
+/// Kişinin yorumu, açık bir zeminde.\
 /// The comment of the person on a light ground.
 fn said_by<'a, Message: 'a>(ui: &Ui, comment: &str) -> Element<'a, Message> {
     let colors = *ui.colors();
@@ -212,7 +212,7 @@ fn said_by<'a, Message: 'a>(ui: &Ui, comment: &str) -> Element<'a, Message> {
         .into()
 }
 
-/// Günün başlığı, yuvarlak bir zeminde.
+/// Günün başlığı, yuvarlak bir zeminde.\
 /// The heading of a day on a round ground.
 pub(crate) fn day_mark<'a, Message: Clone + 'a>(ui: &Ui, name: String) -> Element<'a, Message> {
     let ground = paint(ui.colors().selected);

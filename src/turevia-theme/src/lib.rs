@@ -57,6 +57,6 @@ pub use theme::{
 };
 pub use tone::Tone;
 
-/// Bahar temasının zemin fotoğrafı, WebP biçiminde. Sayfaya [`output::picture`] ile konur.
+/// Bahar temasının zemin fotoğrafı, WebP biçiminde. Sayfaya [`output::picture`] ile konur.\
 /// The ground photo of the Spring theme, in WebP. It is put on the page with [`output::picture`].
 pub const SPRING_PICTURE: &[u8] = include_bytes!("../pictures/spring.webp");

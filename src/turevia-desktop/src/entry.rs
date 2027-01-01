@@ -1,4 +1,4 @@
-//! Uygulamanın dışındaki ve kendisini anlatan ekranlar: giriş, açılış, ayarlar ve hakkında.
+//! Uygulamanın dışındaki ve kendisini anlatan ekranlar: giriş, açılış, ayarlar ve hakkında.\
 //! The screens outside the app and about the app: signing in, starting, settings and about.
 
 use std::rc::Rc;
@@ -22,12 +22,12 @@ use crate::ui::{Ui, paint};
 use crate::window::{Grips, OnWork, SYSTEM_FRAME, WindowWork};
 use crate::{Button, Collapse, FormEvent, FormView};
 
-/// Bu ekranların büyük başlığı.
+/// Bu ekranların büyük başlığı.\
 /// The large heading of these screens.
 const HEADING: f32 = 24.0;
 
 /// Uygulamanın dışındaki ekranların düzeni: üstte çubuk, ortada kart, yanda tanıtım yazısı. Dar
-/// pencerede tanıtım yazısı görünmez.
+/// pencerede tanıtım yazısı görünmez.\
 /// The layout of the screens outside the app: a bar on top, a card in the middle and an
 /// introduction beside it. The introduction is not seen in a narrow window.
 ///
@@ -54,7 +54,7 @@ pub struct EntryScreen<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
-    /// Uygulamanın adı ve ortadaki bölümle kurar, örneğin [`SignInForm`].
+    /// Uygulamanın adı ve ortadaki bölümle kurar, örneğin [`SignInForm`].\
     /// Sets it up with the name of the app and the part in the middle, for example [`SignInForm`].
     pub fn new(ui: &Ui, name: impl Into<String>, content: impl Into<Element<'a, Message>>) -> Self {
         Self {
@@ -69,7 +69,7 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
         }
     }
 
-    /// Adın önünde duran 32 birimlik logo.
+    /// Adın önünde duran 32 birimlik logo.\
     /// The logo of 32 units in front of the name.
     #[must_use]
     pub fn logo(mut self, logo: impl Into<Element<'a, Message>>) -> Self {
@@ -77,7 +77,7 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
         self
     }
 
-    /// Üst çubuğun sonuna bir düğme veya menü ekler, örneğin dil seçimi.
+    /// Üst çubuğun sonuna bir düğme veya menü ekler, örneğin dil seçimi.\
     /// Adds a button or a menu to the end of the top bar, for example the choice of language.
     #[must_use]
     pub fn tool(self, tool: impl Into<Tool<'a, Message>>) -> Self {
@@ -89,7 +89,7 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
         }
     }
 
-    /// Yandaki tanıtımın başlığı ve cümlesi.
+    /// Yandaki tanıtımın başlığı ve cümlesi.\
     /// The heading and the sentence of the introduction beside it.
     #[must_use]
     pub fn aside(mut self, title: impl Into<String>, detail: impl Into<String>) -> Self {
@@ -97,7 +97,7 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
         self
     }
 
-    /// Pencerenin başlığını ekran çizer; [`AppFrame::window`](crate::AppFrame::window) gibidir.
+    /// Pencerenin başlığını ekran çizer; [`AppFrame::window`](crate::AppFrame::window) gibidir.\
     /// The screen draws the title bar of the window, like
     /// [`AppFrame::window`](crate::AppFrame::window).
     #[must_use]
@@ -110,7 +110,7 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
         self
     }
 
-    /// Pencerenin arkası bulanık görünür; değeri [`glass`](crate::glass) verir.
+    /// Pencerenin arkası bulanık görünür; değeri [`glass`](crate::glass) verir.\
     /// What is behind the window looks blurred; [`glass`](crate::glass) gives the value.
     #[must_use]
     pub fn glass(mut self, glass: bool) -> Self {
@@ -224,17 +224,17 @@ impl<'a, Message: Clone + 'a> From<EntryScreen<'a, Message>> for Element<'a, Mes
     }
 }
 
-/// Giriş formuna yazılanlar. Parola hata ayıklama çıktısında görünmez.
+/// Giriş formuna yazılanlar. Parola hata ayıklama çıktısında görünmez.\
 /// What was written in the sign-in form. The password does not appear in debug output.
 #[derive(Clone, PartialEq, Eq)]
 pub struct SignIn {
-    /// E-posta adresi.
+    /// E-posta adresi.\
     /// The email address.
     pub email: String,
-    /// Parola.
+    /// Parola.\
     /// The password.
     pub password: String,
-    /// Oturum açık kalsın mı?
+    /// Oturum açık kalsın mı?\
     /// Should the session stay open?
     pub stay: bool,
 }
@@ -248,7 +248,7 @@ impl std::fmt::Debug for SignIn {
 }
 
 impl SignIn {
-    /// Giriş formunun alanları.
+    /// Giriş formunun alanları.\
     /// The fields of the sign-in form.
     #[must_use]
     pub fn form(locale: Locale) -> Form {
@@ -262,7 +262,7 @@ impl SignIn {
         )
     }
 
-    /// Gönderilen formda yazılanlar.
+    /// Gönderilen formda yazılanlar.\
     /// What was written in the form that was sent.
     #[must_use]
     pub fn read(values: &Values) -> Self {
@@ -275,7 +275,7 @@ impl SignIn {
 }
 
 /// Giriş kartı. Formu uygulama [`SignIn::form`] ile kurar; olaylar öteki formlardaki gibi
-/// [`FormEvent::apply`] ile işlenir ve yazılanlar [`SignIn::read`] ile okunur.
+/// [`FormEvent::apply`] ile işlenir ve yazılanlar [`SignIn::read`] ile okunur.\
 /// The sign-in card. The app sets up the form with [`SignIn::form`]; the events are worked in with
 /// [`FormEvent::apply`] as in the other forms, and what was written is read with [`SignIn::read`].
 ///
@@ -305,7 +305,7 @@ pub struct SignInForm<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> SignInForm<'a, Message> {
-    /// Kartı, uygulamanın tuttuğu formla kurar.
+    /// Kartı, uygulamanın tuttuğu formla kurar.\
     /// Sets up the card with the form held by the app.
     pub fn new(ui: &Ui, form: &'a Form, on_event: impl Fn(FormEvent) -> Message + 'a) -> Self {
         Self {
@@ -318,7 +318,7 @@ impl<'a, Message: Clone + 'a> SignInForm<'a, Message> {
         }
     }
 
-    /// Girişin neden olmadığı. Adresin kayıtlı olup olmadığını belli etmeyen bir cümle yazın.
+    /// Girişin neden olmadığı. Adresin kayıtlı olup olmadığını belli etmeyen bir cümle yazın.\
     /// Why signing in failed. Write a sentence that does not reveal whether the address is known.
     #[must_use]
     pub fn error(mut self, error: Option<String>) -> Self {
@@ -326,7 +326,7 @@ impl<'a, Message: Clone + 'a> SignInForm<'a, Message> {
         self
     }
 
-    /// “Parolamı unuttum” düğmesine basılınca gönderilir.
+    /// “Parolamı unuttum” düğmesine basılınca gönderilir.\
     /// It is sent when “I forgot my password” is pressed.
     #[must_use]
     pub fn forgot(mut self, message: Message) -> Self {
@@ -334,7 +334,7 @@ impl<'a, Message: Clone + 'a> SignInForm<'a, Message> {
         self
     }
 
-    /// Kartın altındaki kayıt düğmesine basılınca gönderilir.
+    /// Kartın altındaki kayıt düğmesine basılınca gönderilir.\
     /// It is sent when the sign-up button below the card is pressed.
     #[must_use]
     pub fn sign_up(mut self, message: Message) -> Self {
@@ -342,7 +342,7 @@ impl<'a, Message: Clone + 'a> SignInForm<'a, Message> {
         self
     }
 
-    /// Başka bir giriş yolunun düğmesini ekler, örneğin kurum hesabı.
+    /// Başka bir giriş yolunun düğmesini ekler, örneğin kurum hesabı.\
     /// Adds the button of another way to sign in, for example a company account.
     #[must_use]
     pub fn other(mut self, button: Button<'a, Message>) -> Self {
@@ -418,7 +418,7 @@ impl<'a, Message: Clone + 'a> From<SignInForm<'a, Message>> for Element<'a, Mess
     }
 }
 
-/// Ekranın büyük başlığı ve altındaki satır.
+/// Ekranın büyük başlığı ve altındaki satır.\
 /// The large heading of the screen and the line under it.
 fn heading<'a, Message: Clone + 'a>(
     ui: &Ui,
@@ -435,7 +435,7 @@ fn heading<'a, Message: Clone + 'a>(
 }
 
 /// Uygulama hazırlanırken görünen ekran. Hazırlık olmazsa nedenini ve yeniden deneme düğmesini
-/// gösterir.
+/// gösterir.\
 /// The screen seen while the app gets ready. If getting ready fails it shows the reason and a
 /// button to try again.
 pub struct SplashScreen<'a, Message> {
@@ -448,7 +448,7 @@ pub struct SplashScreen<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> SplashScreen<'a, Message> {
-    /// Uygulamanın adıyla kurar.
+    /// Uygulamanın adıyla kurar.\
     /// Sets it up with the name of the app.
     pub fn new(ui: &Ui, name: impl Into<String>) -> Self {
         Self {
@@ -461,7 +461,7 @@ impl<'a, Message: Clone + 'a> SplashScreen<'a, Message> {
         }
     }
 
-    /// Adın üstünde duran 72 birimlik logo.
+    /// Adın üstünde duran 72 birimlik logo.\
     /// The logo of 72 units above the name.
     #[must_use]
     pub fn logo(mut self, logo: impl Into<Element<'a, Message>>) -> Self {
@@ -469,7 +469,7 @@ impl<'a, Message: Clone + 'a> SplashScreen<'a, Message> {
         self
     }
 
-    /// 0 ile 100 arasında yüzde; bilinmiyorsa `None`.
+    /// 0 ile 100 arasında yüzde; bilinmiyorsa `None`.\
     /// The percentage from 0 to 100; `None` if it is not known.
     #[must_use]
     pub fn progress(mut self, progress: Option<u8>) -> Self {
@@ -477,7 +477,7 @@ impl<'a, Message: Clone + 'a> SplashScreen<'a, Message> {
         self
     }
 
-    /// Neden hazırlanamadığı ve yeniden denemenin iletisi.
+    /// Neden hazırlanamadığı ve yeniden denemenin iletisi.\
     /// Why it could not get ready, and the message that tries again.
     #[must_use]
     pub fn failed(mut self, error: impl Into<String>, on_retry: Message) -> Self {
@@ -485,7 +485,7 @@ impl<'a, Message: Clone + 'a> SplashScreen<'a, Message> {
         self
     }
 
-    /// En altta duran satır, örneğin sürüm.
+    /// En altta duran satır, örneğin sürüm.\
     /// The line at the very bottom, for example the version.
     #[must_use]
     pub fn note(mut self, note: impl Into<String>) -> Self {
@@ -529,13 +529,13 @@ impl<'a, Message: Clone + 'a> From<SplashScreen<'a, Message>> for Element<'a, Me
     }
 }
 
-/// En geniş ayar ve hakkında kartı.
+/// En geniş ayar ve hakkında kartı.\
 /// The widest card of settings and about.
 const CARD: f32 = 768.0;
 
 impl Ui {
     /// Alt alta ayarların kartı. Seçim hemen uygulanır, “Kaydet” düğmesi yoktur. Satırları
-    /// [`setting`](Self::setting) kurar.
+    /// [`setting`](Self::setting) kurar.\
     /// The card of settings one below the other. A choice is applied at once and there is no save
     /// button. The rows are made with [`setting`](Self::setting).
     ///
@@ -576,7 +576,7 @@ impl Ui {
             .into()
     }
 
-    /// Bir ayar: başta adı ve açıklaması, sonda seçimi.
+    /// Bir ayar: başta adı ve açıklaması, sonda seçimi.\
     /// One setting: its name and explanation at the start and its choice at the end.
     pub fn setting<'a, Message: 'a>(
         &self,
@@ -594,7 +594,7 @@ impl Ui {
     }
 
     /// Uygulamanın logosu, adı, sürümü ve kullandıklarının lisansları. `licenses` lisansların adı
-    /// ve metnidir.
+    /// ve metnidir.\
     /// The logo, name and version of the app and the licenses of what it uses. `licenses` are the
     /// names and texts of the licenses.
     pub fn about_card<'a, Message: Clone + 'a>(

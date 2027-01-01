@@ -1,4 +1,4 @@
-//! Tablonun başlıkları ve satırları: sütunların eni, satırların zemini, sürükleme.
+//! Tablonun başlıkları ve satırları: sütunların eni, satırların zemini, sürükleme.\
 //! The headings and the rows of a table: the width of the columns, the ground of the rows, and
 //! dragging.
 
@@ -20,39 +20,39 @@ use crate::ui::{Ui, paint};
 use crate::watch::Inside;
 use crate::wrap::passes;
 
-/// Satırın yüksekliği.
+/// Satırın yüksekliği.\
 /// The height of a row.
 pub(crate) const ROW: f32 = size::ROW + size::GAP / 2.0;
 
-/// Sütunun en küçük eni ile kendiliğinden alabileceği en büyük en.
+/// Sütunun en küçük eni ile kendiliğinden alabileceği en büyük en.\
 /// The smallest width of a column and the largest one it can take by itself.
 const WIDTH: [f32; 2] = [64.0, 352.0];
 
-/// Sütun tutamacının eni.
+/// Sütun tutamacının eni.\
 /// The width of the handle of a column.
 const EDGE: f32 = 12.0;
 
-/// Tek sıradaki satırların zeminindeki yazı renginin payı.
+/// Tek sıradaki satırların zeminindeki yazı renginin payı.\
 /// The share of the text color in the ground of the odd rows.
 const STRIPE: f32 = 0.02;
 
-/// Seçili satırın başındaki çizginin eni.
+/// Seçili satırın başındaki çizginin eni.\
 /// The width of the line at the start of a chosen row.
 const PICKED: f32 = 3.0;
 
-/// Sütunun yer alma biçimi.
+/// Sütunun yer alma biçimi.\
 /// How a column takes its place.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Kind {
-    /// Tutamaç, işaret kutusu veya satır düğmeleri kadar.
+    /// Tutamaç, işaret kutusu veya satır düğmeleri kadar.\
     /// As wide as a handle, a tick box or the row buttons.
     Narrow,
-    /// Değerler; `width` kullanıcının verdiği en, `end` sayı sütunudur.
+    /// Değerler; `width` kullanıcının verdiği en, `end` sayı sütunudur.\
     /// Values; `width` is the one the user gave, `end` is for a column of numbers.
     Data { width: Option<f32>, end: bool },
 }
 
-/// Sütunun başlığı.
+/// Sütunun başlığı.\
 /// The heading of a column.
 pub(crate) struct Head<'a, Message> {
     pub kind: Kind,
@@ -61,22 +61,22 @@ pub(crate) struct Head<'a, Message> {
     pub edge: Option<Edge<'a, Message>>,
 }
 
-/// Sütunun enini değiştiren tutamaç.
+/// Sütunun enini değiştiren tutamaç.\
 /// The handle that changes the width of a column.
 pub(crate) struct Edge<'a, Message> {
     pub content: Element<'a, Message>,
-    /// Sütunun ekrandaki eni; klavye bunun üstüne ekler.
+    /// Sütunun ekrandaki eni; klavye bunun üstüne ekler.\
     /// The width of the column on the screen; the keyboard adds to it.
     pub now: Rc<Cell<f32>>,
-    /// Yeni eni alır; `None` ilk hâline döndürür.
+    /// Yeni eni alır; `None` ilk hâline döndürür.\
     /// Takes the new width; `None` returns it to the first one.
     pub on_width: Rc<dyn Fn(Option<f32>) -> Message + 'a>,
 }
 
-/// Bir satır.
+/// Bir satır.\
 /// A row.
 pub(crate) struct Line<'a, Message> {
-    /// Satırın kısa adı; yeri değişen satır odağını ve durumunu bununla korur.
+    /// Satırın kısa adı; yeri değişen satır odağını ve durumunu bununla korur.\
     /// The short name of the row; a row whose place changes keeps its focus and state by it.
     pub key: String,
     pub picked: bool,
@@ -88,22 +88,22 @@ pub(crate) struct Cells<'a, Message> {
     pub ui: Ui,
     pub heads: Vec<Head<'a, Message>>,
     pub lines: Vec<Line<'a, Message>>,
-    /// Verilirse ilk sütun satırın tutamacıdır.
+    /// Verilirse ilk sütun satırın tutamacıdır.\
     /// If it is given, the first column is the handle of the row.
     pub on_move: Option<OnMove<'a, Message>>,
-    /// Son sütun, yalnız satırla uğraşılırken görünen düğmeler mi?
+    /// Son sütun, yalnız satırla uğraşılırken görünen düğmeler mi?\
     /// Is the last column buttons that are seen only while the row is being dealt with?
     pub actions: bool,
 }
 
-/// Sürüklenen şey.
+/// Sürüklenen şey.\
 /// What is being dragged.
 #[derive(Debug, Clone, PartialEq)]
 enum Drag {
-    /// Sütunun sırası, basılan yer ve o andaki en.
+    /// Sütunun sırası, basılan yer ve o andaki en.\
     /// The order of the column, the pressed place and the width at that moment.
     Edge { at: usize, x: f32, width: f32 },
-    /// Satırın kısa adı, basılan yer ve satırların başına uzaklığı.
+    /// Satırın kısa adı, basılan yer ve satırların başına uzaklığı.\
     /// The short name of the row, the pressed place and its distance from the top of the rows.
     Line { key: String, y: f32, top: f32 },
 }
@@ -112,14 +112,14 @@ enum Drag {
 struct State {
     keys: Vec<String>,
     drag: Option<Drag>,
-    /// Farenin veya parmağın penceredeki yeri.
+    /// Farenin veya parmağın penceredeki yeri.\
     /// The place of the mouse or the finger in the window.
     mouse: Point,
-    /// Farenin üstünde durduğu ve odağın içinde olduğu satır.
+    /// Farenin üstünde durduğu ve odağın içinde olduğu satır.\
     /// The row the mouse is on and the one the focus is in.
     over: Option<usize>,
     inside: Option<usize>,
-    /// Ekran parmakla mı kullanılıyor?
+    /// Ekran parmakla mı kullanılıyor?\
     /// Is the screen used with a finger?
     touched: bool,
     click: Option<Click>,
@@ -131,7 +131,7 @@ fn group<Message>(items: &[&Element<'_, Message>]) -> Tree {
     tree
 }
 
-/// Artan yeri, genişleyebilen sütunlara enleri oranında dağıtır.
+/// Artan yeri, genişleyebilen sütunlara enleri oranında dağıtır.\
 /// Shares the room left over among the columns that can grow, in proportion to their widths.
 pub(crate) fn spread(all: &mut [f32], room: f32, loose: impl Fn(usize) -> bool) {
     let left = room - all.iter().sum::<f32>();
@@ -146,7 +146,7 @@ pub(crate) fn spread(all: &mut [f32], room: f32, loose: impl Fn(usize) -> bool) 
     }
 }
 
-/// Okuma yönüne göre aynalanmış yer.
+/// Okuma yönüne göre aynalanmış yer.\
 /// The place mirrored for the reading direction.
 pub(crate) fn mirrored(rtl: bool, total: f32, x: f32, width: f32) -> f32 {
     if rtl { total - x - width } else { x }
@@ -162,7 +162,7 @@ impl<'a, Message: Clone + 'a> Cells<'a, Message> {
         edges.map(|edge| &edge.content).collect()
     }
 
-    /// Hücrenin başındaki ve sonundaki boşluk.
+    /// Hücrenin başındaki ve sonundaki boşluk.\
     /// The space at the start and at the end of a cell.
     fn sides(&self, at: usize) -> [f32; 2] {
         let start = if at == 0 { 2.0 } else { 1.5 };
@@ -216,7 +216,7 @@ impl<'a, Message: Clone + 'a> Cells<'a, Message> {
         with.nth(found).map(|(at, _)| at)
     }
 
-    /// Farenin üstünde durduğu satır.
+    /// Farenin üstünde durduğu satır.\
     /// The row the mouse is on.
     fn on_line(&self, layout: Layout<'_>, cursor: mouse::Cursor) -> Option<usize> {
         let mut lines = layout.children().skip(2);
@@ -230,7 +230,7 @@ impl<'a, Message: Clone + 'a> Cells<'a, Message> {
         cursor.is_over(grip.bounds()).then_some(at)
     }
 
-    /// Sürüklenen satırın şimdiki ve bırakılınca geçeceği yer.
+    /// Sürüklenen satırın şimdiki ve bırakılınca geçeceği yer.\
     /// Where the dragged row is and where it goes when it is let go.
     fn moving(&self, state: &State) -> Option<(usize, usize)> {
         let Some(Drag::Line { key, y, top }) = &state.drag else {
@@ -241,7 +241,7 @@ impl<'a, Message: Clone + 'a> Cells<'a, Message> {
         Some((from, to.min(self.lines.len() - 1)))
     }
 
-    /// Süren sürüklemeyi ilerletir. Olay onunsa `true` verir.
+    /// Süren sürüklemeyi ilerletir. Olay onunsa `true` verir.\
     /// Carries on the dragging. It gives `true` if the event belongs to it.
     fn drag(&self, state: &mut State, event: &Event, shell: &mut Shell<'_, Message>) -> bool {
         let Some(drag) = &state.drag else {
@@ -283,7 +283,7 @@ impl<'a, Message: Clone + 'a> Cells<'a, Message> {
         true
     }
 
-    /// Basılan yerde tutamaç varsa sürükleme, satır varsa çift tıklama başlar.
+    /// Basılan yerde tutamaç varsa sürükleme, satır varsa çift tıklama başlar.\
     /// If there is a handle at the pressed place dragging begins, if there is a row a double click
     /// does.
     fn grab(
@@ -747,7 +747,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Cells<'
 }
 
 impl<Message> Cells<'_, Message> {
-    /// Tutamaçların hangisi sürükleniyor?
+    /// Tutamaçların hangisi sürükleniyor?\
     /// Which of the handles is being dragged?
     fn on_edges(&self, state: &State) -> impl Iterator<Item = bool> {
         let dragged = match state.drag {
@@ -766,7 +766,7 @@ impl<'a, Message: Clone + 'a> From<Cells<'a, Message>> for Element<'a, Message> 
     }
 }
 
-/// Yana kayan alanın içeriğine en az alan kadar yer verir.
+/// Yana kayan alanın içeriğine en az alan kadar yer verir.\
 /// Gives the content of an area that scrolls sideways at least the room of the area.
 pub(crate) struct Roomy<'a, Message>(pub Element<'a, Message>);
 

@@ -5,31 +5,31 @@ use turevia_theme::Icon;
 use crate::choice::mirror_arrows;
 use crate::{IconView, use_locale};
 
-/// Yan yana duran, biri hep seçili olan seçenekler.
+/// Yan yana duran, biri hep seçili olan seçenekler.\
 /// Options side by side, one of which is always selected.
 #[component]
 pub fn Segments<T>(
-    /// Seçeneklerin sayfada tek olan ortak adı.
+    /// Seçeneklerin sayfada tek olan ortak adı.\
     /// The name shared by the options, unique on the page.
     #[prop(into)]
     name: String,
-    /// Ekran okuyucuda okunan adı.
+    /// Ekran okuyucuda okunan adı.\
     /// The name read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Değerler ve yazıları.
+    /// Değerler ve yazıları.\
     /// The values and their texts.
     #[prop(into)]
     options: Signal<Vec<(T, String)>>,
-    /// Seçili değer.
+    /// Seçili değer.\
     /// The selected value.
     #[prop(into)]
     selected: Signal<T>,
-    /// Başka bir değer seçilince yapılacak iş.
+    /// Başka bir değer seçilince yapılacak iş.\
     /// What to do when another value is selected.
     #[prop(into)]
     on_select: Callback<T>,
-    /// Değerin, yazısının önünde duran simgesi.
+    /// Değerin, yazısının önünde duran simgesi.\
     /// The icon of a value, in front of its text.
     #[prop(optional, into)]
     icon: Option<Callback<T, Icon>>,

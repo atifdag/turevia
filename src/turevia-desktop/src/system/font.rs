@@ -4,7 +4,7 @@ use iced::advanced::graphics::text::font_system;
 use super::settings::told;
 
 /// Yazı tipi vermeyen temanın yazısını sistemde seçilen yazı tipine bağlar. İlk pencere açılmadan
-/// çağrılır; sonra değişirse çizilmiş yazılar eski boylarında kalır.
+/// çağrılır; sonra değişirse çizilmiş yazılar eski boylarında kalır.\
 /// Ties the text of a theme that gives no font to the font chosen in the system. It is called
 /// before the first window opens; if it changed later, the drawn texts would keep their old sizes.
 pub(crate) fn use_system_font() {
@@ -31,7 +31,7 @@ pub(crate) fn use_system_font() {
     }
 }
 
-/// Ayardaki yazıdan kurulu yazı tipinin adını bulur; boyu ve biçimi sondan atar.
+/// Ayardaki yazıdan kurulu yazı tipinin adını bulur; boyu ve biçimi sondan atar.\
 /// Finds the name of the installed font in the text of the setting; drops the size and the style
 /// from the end.
 fn family(text: &str, fonts: &Database) -> Option<String> {
@@ -58,7 +58,7 @@ fn closest(fonts: &Database, family: &str, weight: Weight) -> Option<ID> {
 }
 
 /// Yarı kalın kesimi olmayan yazı tipinin en yakın kesimini yarı kalın diye de tanıtır. Çizici
-/// kalınlığı tam uyan kesimi arar, bulamazsa bambaşka bir yazı tipine geçer.
+/// kalınlığı tam uyan kesimi arar, bulamazsa bambaşka bir yazı tipine geçer.\
 /// Also introduces the closest face of a font without a semibold one as semibold. The renderer
 /// looks for a face of exactly that weight and otherwise turns to a wholly different font.
 fn give_semibold(fonts: &mut Database, family: &str) {

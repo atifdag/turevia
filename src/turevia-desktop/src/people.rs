@@ -1,4 +1,4 @@
-//! Etiketler, kişiler ve hazır ekranların arama kutusu.
+//! Etiketler, kişiler ve hazır ekranların arama kutusu.\
 //! Labels, people and the search box of the ready screens.
 
 use std::rc::Rc;
@@ -21,39 +21,39 @@ use crate::system::now;
 use crate::ui::{Ui, paint};
 use crate::{Naming, TextBox};
 
-/// Etiketin renginin zemine karıştığı pay.
+/// Etiketin renginin zemine karıştığı pay.\
 /// The share of the color of a label mixed into the ground.
 const TINT: f32 = 0.2;
 
-/// Resimlerin çevresindeki halka ve üst üste binme payı.
+/// Resimlerin çevresindeki halka ve üst üste binme payı.\
 /// The ring around the pictures and how much they overlap.
 const RING: f32 = 2.0;
 const OVERLAP: f32 = 8.0;
 
-/// Seçilmeyen kişinin görünürlüğü.
+/// Seçilmeyen kişinin görünürlüğü.\
 /// How visible a person who is not chosen is.
 const FADED: f32 = 0.45;
 
-/// Uygulama bir gün vermediyse cihazın günü.
+/// Uygulama bir gün vermediyse cihazın günü.\
 /// The day of the device if the app gave none.
 pub(crate) fn today(given: Option<Date>) -> Date {
     given.unwrap_or_else(|| now().0)
 }
 
 impl Ui {
-    /// Etiketin ve takvim olayının rengi.
+    /// Etiketin ve takvim olayının rengi.\
     /// The color of a label and of a calendar event.
     pub(crate) fn tint(&self, color: u8) -> Color {
         series(usize::from(color % 6), self.dark)
     }
 
-    /// Bu rengin yazı altındaki açık hâli.
+    /// Bu rengin yazı altındaki açık hâli.\
     /// The light form of this color below a text.
     pub(crate) fn tinted(&self, color: u8) -> Color {
         self.colors().surface.mix(self.tint(color), TINT)
     }
 
-    /// Etiketlerin satırı.
+    /// Etiketlerin satırı.\
     /// The row of labels.
     #[must_use]
     pub fn tags<'a, Message: 'a>(&self, tags: &[Tag]) -> Element<'a, Message> {
@@ -70,7 +70,7 @@ impl Ui {
         row.spacing(size::GAP / 2.0).into()
     }
 
-    /// Resmin çevresindeki halka; üst üste binen resimleri ayırır.
+    /// Resmin çevresindeki halka; üst üste binen resimleri ayırır.\
     /// The ring around a picture, which tells overlapping pictures apart.
     fn ringed<'a, Message: 'a>(
         &self,
@@ -85,7 +85,7 @@ impl Ui {
     }
 
     /// Üst üste binen kişiler: en çok `most` kişi, sonra kalanların sayısı. Resim çizilmez, baş
-    /// harfler yazar.
+    /// harfler yazar.\
     /// Overlapping people: at most `most` of them, then the number of the rest. Pictures are not
     /// drawn, the initials are written.
     #[must_use]
@@ -106,7 +106,7 @@ impl Ui {
         self.row(items).hug().spacing(-OVERLAP).into()
     }
 
-    /// Kişinin baş harfleri, adı, ayrıntısı ve sonunda duran düğmeler.
+    /// Kişinin baş harfleri, adı, ayrıntısı ve sonunda duran düğmeler.\
     /// The initials of a person, the name, a detail and the buttons at the end.
     #[must_use]
     pub fn person<'a, Message: Clone + 'a>(
@@ -124,7 +124,7 @@ impl Ui {
         self.row(row).spacing(size::GAP * 1.5).into()
     }
 
-    /// Arama kutusu.
+    /// Arama kutusu.\
     /// The search box.
     pub(crate) fn search<'a, Message: Clone + 'a>(
         &self,
@@ -141,7 +141,8 @@ impl Ui {
     }
 }
 
-/// Kişilerden seçtiren satır, örneğin bir listeyi kişiye göre süzmek için. Seçilmeyenler soluklaşır.
+/// Kişilerden seçtiren satır, örneğin bir listeyi kişiye göre süzmek için. Seçilmeyenler
+/// soluklaşır.\
 /// A row to choose from people, for example to filter a list by person. The ones not chosen fade.
 ///
 /// ```
@@ -165,7 +166,7 @@ pub struct PeopleFilter<'a, Message> {
 }
 
 impl<'a, Message> PeopleFilter<'a, Message> {
-    /// `on_change` seçilen adların tümünü alır.
+    /// `on_change` seçilen adların tümünü alır.\
     /// `on_change` takes all the chosen names.
     pub fn new(
         ui: &Ui,

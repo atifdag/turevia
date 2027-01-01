@@ -1,4 +1,4 @@
-//! Gezinme panelinin satırları ve dibindeki manzara.
+//! Gezinme panelinin satırları ve dibindeki manzara.\
 //! The rows of the navigation pane and the scene at its bottom.
 
 use accesskit::Role;
@@ -22,41 +22,41 @@ use crate::ui::{Ui, paint};
 use crate::wrap::passes;
 use crate::{Button, MenuButton, MenuItem, Naming, TextBox};
 
-/// Satırın yüksekliği.
+/// Satırın yüksekliği.\
 /// The height of a row.
 const HEIGHT: f32 = 40.0;
 
-/// Dipteki sabit satırın yüksekliği.
+/// Dipteki sabit satırın yüksekliği.\
 /// The height of a pinned row at the bottom.
 const PINNED: f32 = 34.0;
 
-/// Alt düzeydeki satırın içerlemesi.
+/// Alt düzeydeki satırın içerlemesi.\
 /// How far a row of a lower level is set in.
 const INDENT: f32 = 32.0;
 
-/// Menünün kenar boşluğu.
+/// Menünün kenar boşluğu.\
 /// The space at the edges of the menu.
 const GUTTER: f32 = size::GAP * 1.5;
 
-/// Menüde olan.
+/// Menüde olan.\
 /// What happens in the menu.
 #[derive(Debug, Clone)]
 pub(crate) enum Step {
     Go(String),
     Turn(String),
     Search(Input),
-    /// İnce menüyü genişletip aramaya geçer.
+    /// İnce menüyü genişletip aramaya geçer.\
     /// Widens the slim menu and goes to the search.
     Widen,
-    /// Paneli inceltir veya genişletir.
+    /// Paneli inceltir veya genişletir.\
     /// Shrinks the pane or widens it.
     Shrink,
-    /// Verilen satırdan komşusuna; `None` arama kutusudur.
+    /// Verilen satırdan komşusuna; `None` arama kutusudur.\
     /// From the given row to its neighbor; `None` is the search box.
     Walk(Option<String>, MenuKey),
 }
 
-/// Menünün çizimi.
+/// Menünün çizimi.\
 /// The drawing of the menu.
 pub(crate) struct Nav<'b> {
     pub ui: Ui,
@@ -67,22 +67,22 @@ pub(crate) struct Nav<'b> {
     pub navigation: &'b Navigation,
     pub search: &'b Input,
     pub search_id: Id,
-    /// Yerlerin kaydığı alan.
+    /// Yerlerin kaydığı alan.\
     /// The area the places scroll in.
     pub list: Id,
     pub look: PaneLook,
-    /// İnceltme düğmesinin kimliği.
+    /// İnceltme düğmesinin kimliği.\
     /// The identity of the shrinking button.
     pub shrink_id: Id,
 }
 
-/// Satırın kimliği.
+/// Satırın kimliği.\
 /// The identity of a row.
 pub(crate) fn row_id(id: &str) -> Id {
     Id::from(format!("nav-{id}"))
 }
 
-/// Yerin satırını kaydırma alanında görünür kılan istek; satır menüde yoksa istek de yoktur.
+/// Yerin satırını kaydırma alanında görünür kılan istek; satır menüde yoksa istek de yoktur.\
 /// The wish that makes the row of the place visible in the scroll area; if the menu has no such row
 /// there is no wish.
 pub(crate) fn reveal(navigation: &Navigation, items: &[NavItem], id: &str, list: &Id) -> Wish {
@@ -95,7 +95,7 @@ pub(crate) fn reveal(navigation: &Navigation, items: &[NavItem], id: &str, list:
     Wish::show(list.clone(), top, HEIGHT)
 }
 
-/// Odaktaki satırın komşusu. Aramadan aşağı inilir, ilk satırdan aramaya çıkılır.
+/// Odaktaki satırın komşusu. Aramadan aşağı inilir, ilk satırdan aramaya çıkılır.\
 /// The neighbor of the focused row. One goes down from the search, and up to it from the first row.
 pub(crate) fn neighbor(
     navigation: &Navigation,
@@ -280,7 +280,7 @@ impl Nav<'_> {
         .into()
     }
 
-    /// İnce menünün satırı: bölümün yerleri yanında açılır.
+    /// İnce menünün satırı: bölümün yerleri yanında açılır.\
     /// A row of the slim menu: the places of a section open beside it.
     fn short<'a>(&self, item: &NavItem, here: bool) -> Element<'a, Step> {
         let ui = &self.ui;
@@ -309,7 +309,7 @@ impl Nav<'_> {
 const EDGE: f32 = size::GAP / 2.0;
 
 /// Arkasında, dibe yaslı bir çizim duran kaydırılan liste. Liste çizimin üstüne taşınca çizim
-/// soluklaşır.
+/// soluklaşır.\
 /// A scrolling list with a drawing behind it that leans on the bottom. The drawing fades when the
 /// list reaches over it.
 struct Scenery<'a, Message> {

@@ -1,4 +1,4 @@
-//! Kısa süre görünen bildirimler.
+//! Kısa süre görünen bildirimler.\
 //! Notices that are seen for a short time.
 
 use accesskit::Role;
@@ -24,12 +24,12 @@ use crate::timed::Timed;
 use crate::ui::{Ui, paint};
 use crate::wrap::passes;
 
-/// Bildirimlerin en çok genişliği ve ortalandıkları pencere genişliği.
+/// Bildirimlerin en çok genişliği ve ortalandıkları pencere genişliği.\
 /// The largest width of the notices and the window width where they are centered.
 const WIDTH: f32 = 416.0;
 const NARROW: f32 = 640.0;
 
-/// Kısa süre görünen bildirim.
+/// Kısa süre görünen bildirim.\
 /// A notice that is seen for a short time.
 ///
 /// ```
@@ -53,7 +53,7 @@ pub struct Notice<Message> {
 }
 
 impl<Message> Notice<Message> {
-    /// Verilen türde bildirim.
+    /// Verilen türde bildirim.\
     /// A notice of the given kind.
     #[must_use]
     pub fn new(tone: Tone, text: impl Into<String>) -> Self {
@@ -64,21 +64,21 @@ impl<Message> Notice<Message> {
         }
     }
 
-    /// Biten iş.
+    /// Biten iş.\
     /// Work that is done.
     #[must_use]
     pub fn success(text: impl Into<String>) -> Self {
         Self::new(Tone::Success, text)
     }
 
-    /// Olmayan iş; kullanıcı kapatana kadar kalır.
+    /// Olmayan iş; kullanıcı kapatana kadar kalır.\
     /// Work that failed; it stays until the user closes it.
     #[must_use]
     pub fn error(text: impl Into<String>) -> Self {
         Self::new(Tone::Danger, text)
     }
 
-    /// Bildirimin tek düğmesi; basınca bildirim kapanır ve ileti uygulamaya gelir.
+    /// Bildirimin tek düğmesi; basınca bildirim kapanır ve ileti uygulamaya gelir.\
     /// The single button of the notice; pressing it closes the notice and the message comes to the
     /// app.
     #[must_use]
@@ -88,19 +88,19 @@ impl<Message> Notice<Message> {
     }
 }
 
-/// Bildirimde olan.
+/// Bildirimde olan.\
 /// What happened to a notice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NoticeEvent {
-    /// Süresi bitti veya kullanıcı kapattı.
+    /// Süresi bitti veya kullanıcı kapattı.\
     /// Its time is over or the user closed it.
     Close(u64),
-    /// Düğmesine basıldı.
+    /// Düğmesine basıldı.\
     /// Its button was pressed.
     Act(u64),
 }
 
-/// Ekrandaki bildirimler. Uygulama durumunda durur, [`Ui::with_notices`] ile görünür.
+/// Ekrandaki bildirimler. Uygulama durumunda durur, [`Ui::with_notices`] ile görünür.\
 /// The notices on the screen. They are kept in the state of the app and shown with
 /// [`Ui::with_notices`].
 #[derive(Debug, Clone)]
@@ -113,26 +113,26 @@ impl<Message> Default for Notices<Message> {
 }
 
 impl<Message: Clone> Notices<Message> {
-    /// Bildirimlerin yeri, görünüşü ve kapatma düğmesi; görünenler de değişir.
+    /// Bildirimlerin yeri, görünüşü ve kapatma düğmesi; görünenler de değişir.\
     /// The place, the look and the close button of the notices; the ones that are seen change too.
     pub fn set_style(&mut self, style: NoticeStyle) {
         self.1 = style;
     }
 
-    /// Bildirimi gösterir; onu kapatmaya yarayan numarasını verir.
+    /// Bildirimi gösterir; onu kapatmaya yarayan numarasını verir.\
     /// Shows the notice; gives its number, which can be used to close it.
     pub fn show(&mut self, notice: Notice<Message>) -> u64 {
         let stays = notice.tone == Tone::Danger;
         self.0.push(notice, stays)
     }
 
-    /// Bildirimi kapatır.
+    /// Bildirimi kapatır.\
     /// Closes the notice.
     pub fn close(&mut self, id: u64) {
         self.0.close(id);
     }
 
-    /// Bildirimde olanı işler. Düğmesine basıldıysa düğmenin iletisini verir.
+    /// Bildirimde olanı işler. Düğmesine basıldıysa düğmenin iletisini verir.\
     /// Handles what happened to a notice. If its button was pressed, gives the message of the
     /// button.
     #[must_use]
@@ -148,7 +148,7 @@ impl<Message: Clone> Notices<Message> {
 }
 
 impl Ui {
-    /// Bildirimleri sayfanın köşesinde gösterir.
+    /// Bildirimleri sayfanın köşesinde gösterir.\
     /// Shows the notices at the corner of the page.
     pub fn with_notices<'a, Message: Clone + 'a, T>(
         &self,
@@ -193,7 +193,7 @@ impl Ui {
     }
 }
 
-/// Bildirimlerin köşesinin kimliği.
+/// Bildirimlerin köşesinin kimliği.\
 /// The identity of the corner of the notices.
 const CORNER: &str = "turevia-notices";
 
@@ -206,7 +206,7 @@ fn room(window: Size) -> Size {
 }
 
 /// Sağ ve sol, yazının yönüyle değişmez; dar pencerede bildirimler ortalanır. Üsttekiler üst
-/// çubuğu örtmez.
+/// çubuğu örtmez.\
 /// Right and left do not change with the writing direction; the notices are centered in a narrow
 /// window. The ones at the top do not cover the top bar.
 fn place(place: NoticePlace, window: Size, corner: Node) -> Node {
@@ -287,7 +287,7 @@ fn one_notice<'a, Message: Clone + 'a, T>(
     )
 }
 
-/// Bildirim kapanınca odağı, bildirimlere gelmeden önceki yerine götürür.
+/// Bildirim kapanınca odağı, bildirimlere gelmeden önceki yerine götürür.\
 /// Takes the focus back to where it was before it came to the notices when a notice closes.
 struct Back<'a, Message> {
     content: Element<'a, Message>,
@@ -301,7 +301,7 @@ struct Before {
     inside: bool,
 }
 
-/// Odağın sayfadaki sırasını ve köşede olup olmadığını bulan iş.
+/// Odağın sayfadaki sırasını ve köşede olup olmadığını bulan iş.\
 /// The operation that finds the order of the focus on the page and whether it is in the corner.
 #[derive(Default)]
 struct Look {

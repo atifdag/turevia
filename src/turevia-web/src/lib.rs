@@ -160,13 +160,13 @@ pub use turevia_shell::{NoticeLook, NoticePlace, NoticeStyle};
 
 use turevia_theme::{Theme, output};
 
-/// Temaların ve parçaların stili. İlk tema, seçim yapılmamışsa kullanılır.
+/// Temaların ve parçaların stili. İlk tema, seçim yapılmamışsa kullanılır.\
 /// The style of the themes and the parts. The first theme is used when no choice was made.
 ///
 /// # Panics
 ///
 /// Temanın kısa adında küçük harf, rakam ve tireden, yazı tipinin adında harf, rakam, boşluk ve
-/// tireden başka karakter varsa durur.
+/// tireden başka karakter varsa durur.\
 /// Stops if the short name of the theme has a character other than lowercase letters, digits and
 /// hyphens, or the font name one other than letters, digits, spaces and hyphens.
 #[must_use]

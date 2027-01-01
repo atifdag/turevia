@@ -1,14 +1,14 @@
-//! Metinlerin dilin alfabesine göre sıralanması.
+//! Metinlerin dilin alfabesine göre sıralanması.\
 //! Sorting texts by the alphabet of the language.
 
 use crate::Locale;
 
-/// Metnin sıradaki yeri. Aynı dilden alınan iki yer karşılaştırılır.
+/// Metnin sıradaki yeri. Aynı dilden alınan iki yer karşılaştırılır.\
 /// The place of a text in the order. Two places taken from the same language are compared.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct SortKey(Vec<(u8, u32)>, String);
 
-/// Alfabede yeri olmayan harfin sıralamada yerine geçen harf.
+/// Alfabede yeri olmayan harfin sıralamada yerine geçen harf.\
 /// The letter that stands in the order for one that has no place in the alphabet.
 fn plain(letter: char) -> char {
     match letter {
@@ -37,7 +37,7 @@ fn plain(letter: char) -> char {
 }
 
 impl Locale {
-    /// Metnin bu dilin alfabesindeki yeri.
+    /// Metnin bu dilin alfabesindeki yeri.\
     /// The place of the text in the alphabet of this language.
     ///
     /// ```

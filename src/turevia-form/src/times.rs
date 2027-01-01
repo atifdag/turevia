@@ -1,13 +1,13 @@
-//! Saat listesinin satırları.
+//! Saat listesinin satırları.\
 //! The rows of the list of times.
 
 use turevia_locale::Time;
 
-/// Listedeki saatlerin arası, dakika.
+/// Listedeki saatlerin arası, dakika.\
 /// Minutes between the times in the list.
 const STEP: u16 = 15;
 
-/// Listedeki saatler: gece yarısından başlayarak on beş dakikada bir.
+/// Listedeki saatler: gece yarısından başlayarak on beş dakikada bir.\
 /// The times in the list: one every fifteen minutes, starting at midnight.
 pub fn times() -> impl Iterator<Item = Time> {
     let minutes = (0..24 * 60).step_by(STEP.into());
@@ -17,7 +17,7 @@ pub fn times() -> impl Iterator<Item = Time> {
     })
 }
 
-/// Saatin üstünde veya hemen öncesinde duran satır.
+/// Saatin üstünde veya hemen öncesinde duran satır.\
 /// The row at the time or just before it.
 #[must_use]
 pub fn time_row(time: Time) -> usize {

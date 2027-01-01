@@ -7,7 +7,7 @@ use iced::{
 use turevia_theme::size;
 
 /// Okuma yönünde dizilen satır. Sağdan sola dilde öğelerin yalnız yeri aynalanır; Tab ve ekran
-/// okuyucu verilen sırayı izler.
+/// okuyucu verilen sırayı izler.\
 /// A row laid out in the reading direction. In a right-to-left language only the places of the
 /// items are mirrored; Tab and the screen reader follow the given order.
 pub struct Row<'a, Message> {
@@ -17,7 +17,7 @@ pub struct Row<'a, Message> {
     hug: bool,
     apart: bool,
     tall: bool,
-    /// Öğeler ortalanmaz, üstten hizalanır.
+    /// Öğeler ortalanmaz, üstten hizalanır.\
     /// The items are aligned to the top instead of the middle.
     top: bool,
     spacing: f32,
@@ -37,7 +37,7 @@ impl<'a, Message> Row<'a, Message> {
         }
     }
 
-    /// Sığmayan öğeler alt satıra geçer.
+    /// Sığmayan öğeler alt satıra geçer.\
     /// Items that do not fit move to the next line.
     #[must_use]
     pub fn wrap(mut self) -> Self {
@@ -45,7 +45,7 @@ impl<'a, Message> Row<'a, Message> {
         self
     }
 
-    /// Sığmayan öğe alt satıra geçer; son öğe satırın sonunda durur.
+    /// Sığmayan öğe alt satıra geçer; son öğe satırın sonunda durur.\
     /// An item that does not fit moves to the next line; the last item stands at the end of the
     /// line.
     pub(crate) fn apart(mut self) -> Self {
@@ -53,7 +53,7 @@ impl<'a, Message> Row<'a, Message> {
         self
     }
 
-    /// İlk öğe ötekilerden kalan yere sığar; yer artarsa satır içeriği kadar kalır.
+    /// İlk öğe ötekilerden kalan yere sığar; yer artarsa satır içeriği kadar kalır.\
     /// The first item fits into the room left by the others; if there is room to spare the row
     /// stays as wide as its content.
     pub(crate) fn hug(mut self) -> Self {
@@ -61,14 +61,14 @@ impl<'a, Message> Row<'a, Message> {
         self
     }
 
-    /// Verilen yüksekliğin tamamını kaplar; öğeler de o kadar uzar.
+    /// Verilen yüksekliğin tamamını kaplar; öğeler de o kadar uzar.\
     /// It takes the whole height it is given, and the items grow as tall.
     pub(crate) fn tall(mut self) -> Self {
         self.tall = true;
         self
     }
 
-    /// Öğeleri üstten hizalar.
+    /// Öğeleri üstten hizalar.\
     /// Aligns the items to the top.
     pub(crate) fn top(mut self) -> Self {
         self.top = true;
@@ -83,7 +83,7 @@ impl<'a, Message> Row<'a, Message> {
         }
     }
 
-    /// Öğelerin arasındaki boşluk.
+    /// Öğelerin arasındaki boşluk.\
     /// The space between the items.
     #[must_use]
     pub fn spacing(mut self, spacing: impl Into<iced::Pixels>) -> Self {
@@ -162,7 +162,7 @@ impl<'a, Message> Row<'a, Message> {
     }
 }
 
-/// Bir satırın öğelerini yükseklikçe ortalar.
+/// Bir satırın öğelerini yükseklikçe ortalar.\
 /// Centers the items of a line by height.
 fn center(line: &mut [layout::Node], height: f32) {
     for node in line {

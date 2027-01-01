@@ -13,7 +13,7 @@ use crate::keep::keep;
 use crate::popup::{focus_first, focus_soon};
 use crate::{IconView, PopupButton, text, use_locale};
 
-/// Tutulan kutu: tutulduğu yer, o andaki pano ve kutunun yeni yerinden kaç piksel uzakta durduğu.
+/// Tutulan kutu: tutulduğu yer, o andaki pano ve kutunun yeni yerinden kaç piksel uzakta durduğu.\
 /// The box being held: where it was grabbed, the board at that moment and how many pixels the box is
 /// away from its new place.
 #[derive(Clone)]
@@ -25,7 +25,7 @@ struct Held {
     shift: (f64, f64),
 }
 
-/// Kutunun panodaki yeri ve boyu, stil olarak.
+/// Kutunun panodaki yeri ve boyu, stil olarak.\
 /// The place and the size of a box on the board, as a style.
 fn place_style(tile: &turevia_data::Tile) -> String {
     let ((x, y), (width, height)) = (tile.place(), tile.size());
@@ -33,27 +33,27 @@ fn place_style(tile: &turevia_data::Tile) -> String {
 }
 
 /// Kutuları taşınan, boyu değişen, kapanan ve gizlenen özet panosu. Dar yerde kutular alt alta
-/// iner.
+/// iner.\
 /// A summary board whose boxes are moved, resized, folded and hidden. In a narrow place the boxes
 /// go below each other.
 #[component]
 pub fn BoardView(
-    /// Panonun ekran okuyucuda okunan adı.
+    /// Panonun ekran okuyucuda okunan adı.\
     /// The name of the board read by the screen reader.
     #[prop(into)]
     label: Signal<String>,
-    /// Kutuların yerleri.
+    /// Kutuların yerleri.\
     /// The places of the boxes.
     board: RwSignal<Board>,
-    /// Kutunun başlığı; kısa adını alır.
+    /// Kutunun başlığı; kısa adını alır.\
     /// The title of a box; takes its short name.
     #[prop(into)]
     title: Callback<String, String>,
-    /// Kutunun içi; kısa adını alır.
+    /// Kutunun içi; kısa adını alır.\
     /// The inside of a box; takes its short name.
     #[prop(into)]
     draw: Callback<String, AnyView>,
-    /// Yerleşimin tarayıcıda saklanacağı ad.
+    /// Yerleşimin tarayıcıda saklanacağı ad.\
     /// The name under which the browser keeps the layout.
     #[prop(optional, into)]
     remember: Option<String>,
@@ -153,7 +153,7 @@ pub fn BoardView(
     .into_any()
 }
 
-/// Kutuların tek sütuna dizilip dizilmediği.
+/// Kutuların tek sütuna dizilip dizilmediği.\
 /// Whether the boxes are in one column.
 fn is_stacked(grid: NodeRef<Div>) -> bool {
     let columns = grid.get_untracked().and_then(|grid| {

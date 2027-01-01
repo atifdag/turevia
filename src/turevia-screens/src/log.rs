@@ -1,4 +1,4 @@
-//! Günlük listesinin satırları.
+//! Günlük listesinin satırları.\
 //! The lines of a log.
 
 use std::collections::VecDeque;
@@ -6,31 +6,31 @@ use std::collections::VecDeque;
 use turevia_messages::Words;
 use turevia_theme::Tone;
 
-/// Satırın önemi.
+/// Satırın önemi.\
 /// How important a line is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum LogLevel {
-    /// Yalnız geliştiriciyi ilgilendiren ayrıntı.
+    /// Yalnız geliştiriciyi ilgilendiren ayrıntı.\
     /// A detail that concerns only the developer.
     Debug,
-    /// Bilgi.
+    /// Bilgi.\
     /// Information.
     #[default]
     Info,
-    /// Uyarı.
+    /// Uyarı.\
     /// Warning.
     Warning,
-    /// Hata.
+    /// Hata.\
     /// Error.
     Error,
 }
 
 impl LogLevel {
-    /// Bütün düzeyler.
+    /// Bütün düzeyler.\
     /// All levels.
     pub const ALL: [Self; 4] = [Self::Debug, Self::Info, Self::Warning, Self::Error];
 
-    /// Düzeyin ortamın dilindeki adı.
+    /// Düzeyin ortamın dilindeki adı.\
     /// The name of the level in the language of the environment.
     #[must_use]
     pub const fn name(self, words: &Words) -> &'static str {
@@ -42,7 +42,7 @@ impl LogLevel {
         }
     }
 
-    /// Düzeyin rengi.
+    /// Düzeyin rengi.\
     /// The color of the level.
     #[must_use]
     pub const fn tone(self) -> Tone {
@@ -55,22 +55,22 @@ impl LogLevel {
     }
 }
 
-/// Günlüğün bir satırı.
+/// Günlüğün bir satırı.\
 /// A line of the log.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct LogLine {
-    /// Zaman, uygulamanın yazdığı biçimde; iletinin devam satırında boştur.
+    /// Zaman, uygulamanın yazdığı biçimde; iletinin devam satırında boştur.\
     /// The time as the app writes it; empty on a line that continues a message.
     pub time: String,
-    /// Düzey.
+    /// Düzey.\
     /// The level.
     pub level: LogLevel,
-    /// İleti.
+    /// İleti.\
     /// The message.
     pub text: String,
 }
 
-/// Uygulamanın sakladığı günlük. Verilen sayıdan fazlası baştan silinir.
+/// Uygulamanın sakladığı günlük. Verilen sayıdan fazlası baştan silinir.\
 /// The log that the app stores. What passes the given number is removed from the start.
 ///
 /// ```
@@ -90,7 +90,7 @@ pub struct Log {
 }
 
 impl Log {
-    /// En çok `most` satır saklayan boş günlük.
+    /// En çok `most` satır saklayan boş günlük.\
     /// An empty log that keeps at most `most` lines.
     #[must_use]
     pub fn new(most: usize) -> Self {
@@ -103,7 +103,7 @@ impl Log {
         }
     }
 
-    /// Sona bir ileti ekler; satır sonları ayrı satır olur.
+    /// Sona bir ileti ekler; satır sonları ayrı satır olur.\
     /// Adds a message at the end; its line ends make separate lines.
     pub fn push(&mut self, time: impl Into<String>, level: LogLevel, text: &str) {
         let mut time = time.into();
@@ -124,7 +124,7 @@ impl Log {
         self.removed += extra as u64;
     }
 
-    /// Bütün satırları siler.
+    /// Bütün satırları siler.\
     /// Removes all lines.
     pub fn clear(&mut self) {
         self.removed += self.lines.len() as u64;
@@ -132,21 +132,21 @@ impl Log {
         (self.time, self.text) = (0, 0);
     }
 
-    /// Satırlar, baştan sona.
+    /// Satırlar, baştan sona.\
     /// The lines from the start to the end.
     #[must_use]
     pub const fn lines(&self) -> &VecDeque<LogLine> {
         &self.lines
     }
 
-    /// Şimdiye kadar baştan silinen satırların sayısı.
+    /// Şimdiye kadar baştan silinen satırların sayısı.\
     /// How many lines have been removed from the start so far.
     #[must_use]
     pub const fn removed(&self) -> u64 {
         self.removed
     }
 
-    /// Zamanın ve iletinin en uzunu, harf olarak; sütunların enidir.
+    /// Zamanın ve iletinin en uzunu, harf olarak; sütunların enidir.\
     /// The longest time and message in letters; they are the widths of the columns.
     #[must_use]
     pub const fn widths(&self) -> (usize, usize) {

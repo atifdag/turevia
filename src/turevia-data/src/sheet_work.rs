@@ -1,4 +1,4 @@
-//! Hesap tablosunda tuşların yaptığı iş; bütün bilgisayar ekranlarında aynıdır.
+//! Hesap tablosunda tuşların yaptığı iş; bütün bilgisayar ekranlarında aynıdır.\
 //! What the keys do in a sheet; it is the same on every computer screen.
 
 use turevia_locale::Locale;
@@ -6,51 +6,51 @@ use turevia_validation::{Error, Input};
 
 use crate::{Sheet, SheetChanges, SheetKey, SheetKind, SheetPlace};
 
-/// Tuşla birlikte basılı tutulanlar.
+/// Tuşla birlikte basılı tutulanlar.\
 /// What is held down together with the key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct SheetHeld {
-    /// Shift.
+    /// Shift.\
     /// Shift.
     pub shift: bool,
-    /// Ctrl veya Cmd.
+    /// Ctrl veya Cmd.\
     /// Ctrl or Cmd.
     pub command: bool,
-    /// Alt.
+    /// Alt.\
     /// Alt.
     pub alt: bool,
 }
 
-/// Bir tuşun tabloda yaptığı iş.
+/// Bir tuşun tabloda yaptığı iş.\
 /// What a key does in the sheet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SheetWork {
-    /// Hücreden hücreye geçer; `true` ise seçimi büyütür.
+    /// Hücreden hücreye geçer; `true` ise seçimi büyütür.\
     /// Goes from cell to cell; if `true`, it makes the selection larger.
     Go(SheetKey, bool),
-    /// Hücreyi açar; yazı verilmişse eski değerin yerine geçer.
+    /// Hücreyi açar; yazı verilmişse eski değerin yerine geçer.\
     /// Opens the cell; if a text is given, it takes the place of the old value.
     Start(Option<String>),
-    /// Yazılanı bırakır.
+    /// Yazılanı bırakır.\
     /// Lets go of what was typed.
     Cancel,
-    /// Bütün kayıtları seçer.
+    /// Bütün kayıtları seçer.\
     /// Chooses all records.
     All,
-    /// Son işi geri alır.
+    /// Son işi geri alır.\
     /// Undoes the last action.
     Undo,
-    /// Seçili hücreleri boşaltır.
+    /// Seçili hücreleri boşaltır.\
     /// Empties the chosen cells.
     Clear,
-    /// Açma kapama hücresini çevirir.
+    /// Açma kapama hücresini çevirir.\
     /// Turns a switch cell over.
     Turn,
 }
 
 impl Sheet {
     /// Tuşun işi; `None` ise tuş tablonun değildir. Tuşlar `ArrowUp`, `Enter`, `a` gibi web
-    /// adlarıyla verilir. Hücre açıkken yazma tuşları kutunundur.
+    /// adlarıyla verilir. Hücre açıkken yazma tuşları kutunundur.\
     /// What the key does; if it is `None`, the key does not belong to the sheet. Keys are given by
     /// their web names, such as `ArrowUp`, `Enter` and `a`. While a cell is open, the typing keys
     /// belong to the box.
@@ -98,7 +98,7 @@ impl Sheet {
         }
     }
 
-    /// Tuşun işini yapar. Hücre açılmışken gelen harf, açık yazının sonuna eklenir.
+    /// Tuşun işini yapar. Hücre açılmışken gelen harf, açık yazının sonuna eklenir.\
     /// Does what the key does. A letter that comes after the cell was opened is added to the end of
     /// the open text.
     pub fn work(&mut self, work: SheetWork, locale: &Locale) {
@@ -120,7 +120,7 @@ impl Sheet {
     }
 
     /// Tablonun altında yazacak hata: üzerinde durulan hücreninki yersiz, o doğruysa ilk hatalı
-    /// hücreninki yeriyle birlikte gelir.
+    /// hücreninki yeriyle birlikte gelir.\
     /// The error to write under the sheet: that of the current cell comes without a place, and if
     /// that cell is right, that of the first cell with an error comes with its place.
     #[must_use]
@@ -133,7 +133,7 @@ impl Sheet {
     }
 
     /// Kaydedilecek değişiklikler. Açık hücre kapanır; hatalı hücre varsa ona gidilir ve hiçbir şey
-    /// verilmez.
+    /// verilmez.\
     /// The changes to save. The open cell closes; if a cell has an error, that cell is shown and
     /// nothing is given.
     pub fn save(&mut self, locale: &Locale) -> Option<SheetChanges> {

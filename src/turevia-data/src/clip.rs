@@ -1,7 +1,7 @@
-//! Panodaki hücreler: sütunlar sekmeyle, satırlar satır sonuyla ayrılır.
+//! Panodaki hücreler: sütunlar sekmeyle, satırlar satır sonuyla ayrılır.\
 //! The cells in the clipboard: columns are separated by a tab and rows by a line end.
 
-/// Panodaki yazının satırları ve hücreleri.
+/// Panodaki yazının satırları ve hücreleri.\
 /// The rows and the cells of the text in the clipboard.
 pub(crate) fn clip(text: &str) -> Vec<Vec<String>> {
     let text = text.replace("\r\n", "\n").replace('\r', "\n");
@@ -26,7 +26,7 @@ pub(crate) fn clip(text: &str) -> Vec<Vec<String>> {
 }
 
 /// Tırnak içindeki hücre ve kalan yazı. Hücreler tek satırdır; içteki satır sonu boşluk olur.
-/// Tırnak hücrenin sonunda kapanmıyorsa hücrenin kendi yazısıdır.
+/// Tırnak hücrenin sonunda kapanmıyorsa hücrenin kendi yazısıdır.\
 /// A cell in quotes and the remaining text. Cells have one line; a line end inside becomes a space.
 /// If the quote does not close at the end of the cell, it is part of its text.
 fn quoted(text: &str) -> Option<(String, &str)> {
@@ -46,7 +46,7 @@ fn quoted(text: &str) -> Option<(String, &str)> {
     Some((cell.replace(['\t', '\n'], " "), rest))
 }
 
-/// Hücreyi panoya hazırlar: komşu hücrelere taşacak yazı tırnağa alınır.
+/// Hücreyi panoya hazırlar: komşu hücrelere taşacak yazı tırnağa alınır.\
 /// Prepares a cell for the clipboard: a text that would spill into the next cells is quoted.
 pub(crate) fn quote(cell: &str) -> String {
     if cell.starts_with('"') || cell.contains(['\t', '\n', '\r']) {

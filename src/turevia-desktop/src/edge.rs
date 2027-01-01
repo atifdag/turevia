@@ -1,4 +1,4 @@
-//! Panelin tutulan kenarı: fareyle ve parmakla sürüklenir, oklarla yürür.
+//! Panelin tutulan kenarı: fareyle ve parmakla sürüklenir, oklarla yürür.\
 //! The edge a panel is held by: it is dragged with the mouse and the finger and walks with the
 //! arrows.
 
@@ -15,11 +15,11 @@ use turevia_shell::Panel;
 use crate::part::Part;
 use crate::ui::Ui;
 
-/// Oklarla bir basışta değişen boyut.
+/// Oklarla bir basışta değişen boyut.\
 /// How much the size changes with one press of an arrow.
 const STEP: u32 = 16;
 
-/// Panelin, yanında durduğu sayfaya göre yeri.
+/// Panelin, yanında durduğu sayfaya göre yeri.\
 /// The place of the panel relative to the page it stands beside.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Side {
@@ -29,7 +29,7 @@ pub(crate) enum Side {
 }
 
 impl Side {
-    /// Farenin gösterdiği boyut; `area` panelin ve sayfanın alanıdır.
+    /// Farenin gösterdiği boyut; `area` panelin ve sayfanın alanıdır.\
     /// The size the mouse points to; `area` is the area of the panel and the page.
     fn reach(self, area: Rectangle, place: Point, rtl: bool) -> f32 {
         match (self, rtl) {
@@ -39,7 +39,7 @@ impl Side {
         }
     }
 
-    /// Paneli büyüten ve küçülten oklar.
+    /// Paneli büyüten ve küçülten oklar.\
     /// The arrows that grow the panel and make it smaller.
     const fn arrows(self, rtl: bool) -> [Named; 2] {
         match (self, rtl) {
@@ -58,7 +58,7 @@ impl Side {
 }
 
 /// Kenarın klavye ve ekran okuyucu yüzü. Enter, şeridi olan paneli inceltir ve genişletir, olmayanı
-/// kapatır.
+/// kapatır.\
 /// The keyboard and screen reader face of the edge. Enter shrinks and widens a panel with a strip,
 /// and closes one without it.
 pub(crate) fn edge<'a, Message: Clone + 'a>(
@@ -108,28 +108,28 @@ pub(crate) fn edge<'a, Message: Clone + 'a>(
         .into()
 }
 
-/// Tutulan kenarın durumu.
+/// Tutulan kenarın durumu.\
 /// The state of the held edge.
 #[derive(Default)]
 pub(crate) struct Grab {
-    /// Farenin, sürükleme başlarken panelin sınırına uzaklığı.
+    /// Farenin, sürükleme başlarken panelin sınırına uzaklığı.\
     /// How far the mouse was from the border of the panel when dragging began.
     held: Option<f32>,
     click: Option<Click>,
 }
 
-/// Kenarın yeri.
+/// Kenarın yeri.\
 /// The place of the edge.
 #[derive(Clone, Copy)]
 pub(crate) struct Place {
     pub side: Side,
-    /// Panelin ve sayfanın alanı.
+    /// Panelin ve sayfanın alanı.\
     /// The area of the panel and the page.
     pub area: Rectangle,
-    /// Kenar; tutulamıyorsa yoktur.
+    /// Kenar; tutulamıyorsa yoktur.\
     /// The edge; there is none if it cannot be held.
     pub edge: Option<Rectangle>,
-    /// Panelin ekrandaki boyutu.
+    /// Panelin ekrandaki boyutu.\
     /// The size of the panel on the screen.
     pub own: f32,
     pub rtl: bool,
@@ -141,7 +141,7 @@ impl Grab {
     }
 
     /// Olayı işler; panelin boyutu değiştiyse yenisini verir. Sürüklerken kapanan panel, fare
-    /// bırakılmadan geri çekilince açılır.
+    /// bırakılmadan geri çekilince açılır.\
     /// Handles the event and gives the new panel if its size changed. A panel that closed while
     /// being dragged opens again if it is pulled back before the mouse is let go.
     pub(crate) fn update<Message>(
@@ -192,7 +192,7 @@ impl Grab {
         (panel != before).then_some(panel)
     }
 
-    /// Üstünde durulan veya tutulan kenarın çizgisi.
+    /// Üstünde durulan veya tutulan kenarın çizgisi.\
     /// The line of an edge that is hovered or held.
     pub(crate) fn draw(
         &self,

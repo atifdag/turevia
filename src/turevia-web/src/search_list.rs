@@ -13,11 +13,11 @@ use crate::frame::Naming;
 use crate::popup::Popup;
 use crate::{Button, IconButton, IconView, text, use_locale};
 
-/// Bir kerede çizilen satır sayısı; aşağı kaydıkça artar.
+/// Bir kerede çizilen satır sayısı; aşağı kaydıkça artar.\
 /// How many rows are drawn at once; it grows while scrolling down.
 const ROWS: usize = 60;
 
-/// Listede iş gören tuş. Yazı kutusunda imleci taşıyan tuşlar listeye verilmez.
+/// Listede iş gören tuş. Yazı kutusunda imleci taşıyan tuşlar listeye verilmez.\
 /// The key that works in the list. Keys that move the caret in the text box are not given to it.
 fn list_key(event: &KeyboardEvent) -> Option<Key> {
     Some(match event.key().as_str() {
@@ -31,7 +31,7 @@ fn list_key(event: &KeyboardEvent) -> Option<Key> {
     })
 }
 
-/// Odak, olayı dinleyen öğenin içinden dışına mı çıktı?
+/// Odak, olayı dinleyen öğenin içinden dışına mı çıktı?\
 /// Did the focus go out of the item that listens to the event?
 pub(crate) fn left(event: &FocusEvent) -> bool {
     let inside = event
@@ -43,31 +43,31 @@ pub(crate) fn left(event: &FocusEvent) -> bool {
     !inside.is_some_and(|inside| inside.contains(next.as_ref()) && next.is_some())
 }
 
-/// Yazınca daralan listeden tek seçim.
+/// Yazınca daralan listeden tek seçim.\
 /// A single choice from a list that narrows while typing.
 #[component]
 pub fn SearchSelect(
-    /// Parçanın sayfada tek olan kimliği.
+    /// Parçanın sayfada tek olan kimliği.\
     /// The identity of the part, unique on the page.
     #[prop(into)]
     id: String,
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
+    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.\
     /// The name read by the screen reader when used outside a frame.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Seçenekler.
+    /// Seçenekler.\
     /// The options.
     #[prop(into)]
     options: Signal<Options>,
-    /// Seçili seçeneğin kısa adı.
+    /// Seçili seçeneğin kısa adı.\
     /// The short name of the chosen option.
     #[prop(into)]
     selected: Signal<Option<String>>,
-    /// Seçim değişince yapılacak iş; temizlenince `None` verir.
+    /// Seçim değişince yapılacak iş; temizlenince `None` verir.\
     /// What to do when the choice changes; gives `None` when it is cleared.
     #[prop(into)]
     on_select: Callback<Option<String>>,
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
     locked: Signal<bool>,
@@ -78,31 +78,31 @@ pub fn SearchSelect(
     view! { <SearchList id label options selected=all on_pick=pick on_remove=clear many=false locked /> }
 }
 
-/// Yazınca daralan listeden çoklu seçim. Seçilenler kutunun üstünde durur.
+/// Yazınca daralan listeden çoklu seçim. Seçilenler kutunun üstünde durur.\
 /// A multiple choice from a list that narrows while typing. The chosen ones stand above the box.
 #[component]
 pub fn SearchChecks(
-    /// Parçanın sayfada tek olan kimliği.
+    /// Parçanın sayfada tek olan kimliği.\
     /// The identity of the part, unique on the page.
     #[prop(into)]
     id: String,
-    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.
+    /// Çerçeve dışında kullanılınca ekran okuyucuda okunan adı.\
     /// The name read by the screen reader when used outside a frame.
     #[prop(optional, into)]
     label: MaybeProp<String>,
-    /// Seçenekler.
+    /// Seçenekler.\
     /// The options.
     #[prop(into)]
     options: Signal<Options>,
-    /// Seçili olanların kısa adları.
+    /// Seçili olanların kısa adları.\
     /// The short names of the chosen ones.
     #[prop(into)]
     selected: Signal<Vec<String>>,
-    /// Bir seçenek eklenince veya çıkarılınca yapılacak iş.
+    /// Bir seçenek eklenince veya çıkarılınca yapılacak iş.\
     /// What to do when an option is added or removed.
     #[prop(into)]
     on_toggle: Callback<String>,
-    /// Okunur ama değiştirilemez mi?
+    /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[prop(optional, into)]
     locked: Signal<bool>,

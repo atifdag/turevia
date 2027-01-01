@@ -1,4 +1,4 @@
-//! Tablonun üstündeki arama kutusu ve filtreler.
+//! Tablonun üstündeki arama kutusu ve filtreler.\
 //! The search box and the filters above a table.
 
 use std::rc::Rc;
@@ -23,14 +23,14 @@ use crate::text_box::TextBox;
 use crate::ui::{Ui, paint};
 use crate::{Button, MenuButton, MenuItem, Naming};
 
-/// Arama kutusunun en geniş hâli.
+/// Arama kutusunun en geniş hâli.\
 /// The widest the search box gets.
 const SEARCH: f32 = 600.0;
 
 type Heading<'a> = Box<dyn Fn(&'static str) -> String + 'a>;
 type OptionsOf<'a> = Box<dyn Fn(&'static str) -> Options + 'a>;
 
-/// Arama kutusu ve filtreler. Yazılan ve işaretlenen listeyi hemen süzer.
+/// Arama kutusu ve filtreler. Yazılan ve işaretlenen listeyi hemen süzer.\
 /// The search box and the filters. What is typed and ticked narrows the list at once.
 pub struct FilterBar<'a, Message> {
     ui: Ui,
@@ -41,7 +41,7 @@ pub struct FilterBar<'a, Message> {
 
 impl<'a, Message: Clone + 'a> FilterBar<'a, Message> {
     /// `table` süzülen tablonun durumudur, `heading` sütunun başlığını verir. `on_change` durumun
-    /// yeni hâlini alır.
+    /// yeni hâlini alır.\
     /// `table` is the state of the table being filtered; `heading` gives the heading of a column.
     /// `on_change` takes the new state.
     pub fn new(
@@ -61,7 +61,7 @@ impl<'a, Message: Clone + 'a> FilterBar<'a, Message> {
         }
     }
 
-    /// Seçenek sütununun seçenekleri: kısa adı ve ekrandaki yazısı.
+    /// Seçenek sütununun seçenekleri: kısa adı ve ekrandaki yazısı.\
     /// The options of a choice column: the short name and the text on the screen.
     #[must_use]
     pub fn options(mut self, options: impl Fn(&'static str) -> Options + 'a) -> Self {
@@ -104,7 +104,7 @@ impl<'a, Message: Clone + 'a> FilterBar<'a, Message> {
         ui.card(ui.column(parts))
     }
 
-    /// “Şehir: Konya” gibi bir etiket; basınca değerleri açılır, çarpısı filtreyi kaldırır.
+    /// “Şehir: Konya” gibi bir etiket; basınca değerleri açılır, çarpısı filtreyi kaldırır.\
     /// A tag such as “City: Konya”; pressing it opens the values and its cross removes the filter.
     fn tag(&self, column: Column, filter: &Filter, state: &State) -> Element<'a, Event<Message>> {
         let (ui, id) = (self.ui, column.id());
@@ -186,7 +186,7 @@ struct State {
 }
 
 impl State {
-    /// Kutudaki yazı. Arama başka yerden temizlendiyse kutu da boşalır.
+    /// Kutudaki yazı. Arama başka yerden temizlendiyse kutu da boşalır.\
     /// The text in the box. If the search was cleared elsewhere the box is emptied too.
     fn typed(&self, table: &Table) -> Input {
         if self.input.text == table.searched() {
@@ -222,7 +222,7 @@ impl<'a, Message: Clone + 'a> From<FilterBar<'a, Message>> for Element<'a, Messa
     }
 }
 
-/// Alt ve üst sınırın yazıldığı iki kutu.
+/// Alt ve üst sınırın yazıldığı iki kutu.\
 /// The two boxes for the lower and the upper limit.
 fn limits<'a, Message: Clone + 'a>(
     ui: Ui,

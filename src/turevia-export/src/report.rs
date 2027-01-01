@@ -1,11 +1,11 @@
 use turevia_data::{Cell, ColumnKind, Row, Sheet, Table};
 use turevia_locale::Locale;
 
-/// Dosya adının en uzun hâli; daha uzununu bazı dosya sistemleri kabul etmez.
+/// Dosya adının en uzun hâli; daha uzununu bazı dosya sistemleri kabul etmez.\
 /// The longest a file name can be; some file systems do not accept a longer one.
 const LONGEST_NAME: usize = 60;
 
-/// Dışa aktarılacak kayıtlar: adı, sütunları ve satırları.
+/// Dışa aktarılacak kayıtlar: adı, sütunları ve satırları.\
 /// The records to export: their name, columns and rows.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Report {
@@ -15,7 +15,7 @@ pub struct Report {
 }
 
 impl Report {
-    /// Adı, sütun başlıkları ve türleri ile satırları verilen rapor.
+    /// Adı, sütun başlıkları ve türleri ile satırları verilen rapor.\
     /// A report with the given name, column headings and kinds, and rows.
     #[must_use]
     pub fn new<Heading: Into<String>>(
@@ -34,7 +34,7 @@ impl Report {
     }
 
     /// Tablonun raporu: görünen sütunlar ekrandaki sırayla. Seçili satır varsa yalnız onlar, yoksa
-    /// aramadan ve filtrelerden geçenlerin hepsi girer.
+    /// aramadan ve filtrelerden geçenlerin hepsi girer.\
     /// The report of a table: the visible columns in the order on the screen. If there are chosen
     /// rows only they are in it, otherwise all that pass the search and the filters.
     #[must_use]
@@ -61,7 +61,7 @@ impl Report {
     }
 
     /// Hesap tablosunun raporu. Kaydedilmemiş değişiklikler girer, silinecek satırlar girmez;
-    /// okunamayan değer yazıldığı gibi verilir.
+    /// okunamayan değer yazıldığı gibi verilir.\
     /// The report of a sheet. Unsaved changes are in it and rows to be removed are not; a value
     /// that cannot be read is given as it was typed.
     #[must_use]
@@ -87,21 +87,21 @@ impl Report {
         Self::new(title, columns, rows.map(cells))
     }
 
-    /// Adı.
+    /// Adı.\
     /// Its name.
     #[must_use]
     pub fn title(&self) -> &str {
         &self.title
     }
 
-    /// Sütun başlıkları ve türleri.
+    /// Sütun başlıkları ve türleri.\
     /// The column headings and kinds.
     #[must_use]
     pub fn columns(&self) -> &[(String, ColumnKind)] {
         &self.columns
     }
 
-    /// Satırların dilin yazımıyla yazılmış hücreleri.
+    /// Satırların dilin yazımıyla yazılmış hücreleri.\
     /// The cells of the rows, written in the form of the language.
     pub fn lines(&self, locale: &Locale) -> impl Iterator<Item = Vec<String>> {
         let write = |row: &Vec<Cell>| {
@@ -113,7 +113,7 @@ impl Report {
         self.rows.iter().map(write)
     }
 
-    /// Raporun adından dosya adı. Dosya adında duramayan karakterlerin yerine `-` gelir.
+    /// Raporun adından dosya adı. Dosya adında duramayan karakterlerin yerine `-` gelir.\
     /// A file name from the name of the report. `-` comes in place of characters that cannot be in
     /// a file name.
     #[must_use]
@@ -132,7 +132,7 @@ impl Report {
     }
 }
 
-/// Yazılamayan karakterlerin yerine `-` koyar.
+/// Yazılamayan karakterlerin yerine `-` koyar.\
 /// Puts `-` in place of the characters that cannot be written.
 pub(crate) fn cleaned(text: &str, wrong: &str) -> String {
     let bad = |letter: char| letter.is_control() || wrong.contains(letter);

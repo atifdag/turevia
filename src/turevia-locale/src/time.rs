@@ -1,4 +1,4 @@
-//! Saat, tarih ile saat ve yazımları.
+//! Saat, tarih ile saat ve yazımları.\
 //! The time of day, date with time, and how they are written.
 
 use std::fmt;
@@ -7,19 +7,19 @@ use std::str::FromStr;
 use crate::letters::{is_invisible, plain_digits, trim};
 use crate::{Date, Locale};
 
-/// Dilin saat yazımı.
+/// Dilin saat yazımı.\
 /// How the language writes the time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TimeStyle {
-    /// Saat ile dakikayı ayıran işaret.
+    /// Saat ile dakikayı ayıran işaret.\
     /// The mark between the hour and the minute.
     pub separator: char,
-    /// 12 saatlik yazımda öğleden önceki ve sonraki yarının işareti; 24 saatlik yazımda `None`.
+    /// 12 saatlik yazımda öğleden önceki ve sonraki yarının işareti; 24 saatlik yazımda `None`.\
     /// The signs of the halves before and after noon in 12-hour form; `None` in 24-hour form.
     pub halves: Option<(&'static str, &'static str)>,
 }
 
-/// Günün bir dakikası. Saklanan yazımı `14:30` biçimindedir.
+/// Günün bir dakikası. Saklanan yazımı `14:30` biçimindedir.\
 /// A minute of the day. It is stored in the form `14:30`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub struct Time {
@@ -28,7 +28,7 @@ pub struct Time {
 }
 
 impl Time {
-    /// 00:00 ile 23:59 arasındaki saat; dışındaysa `None`.
+    /// 00:00 ile 23:59 arasındaki saat; dışındaysa `None`.\
     /// A time between 00:00 and 23:59; `None` outside it.
     #[must_use]
     pub const fn new(hour: u8, minute: u8) -> Option<Self> {
@@ -39,21 +39,21 @@ impl Time {
         }
     }
 
-    /// Saat, 0 ile 23 arasında.
+    /// Saat, 0 ile 23 arasında.\
     /// The hour, between 0 and 23.
     #[must_use]
     pub const fn hour(self) -> u8 {
         self.hour
     }
 
-    /// Dakika.
+    /// Dakika.\
     /// The minute.
     #[must_use]
     pub const fn minute(self) -> u8 {
         self.minute
     }
 
-    /// Bu saat ötekinden sonra mı? `>` işaretinden farkı, sabitlerde de çalışmasıdır.
+    /// Bu saat ötekinden sonra mı? `>` işaretinden farkı, sabitlerde de çalışmasıdır.\
     /// Is this time after the other? Unlike the `>` sign, it also works in constants.
     #[must_use]
     pub const fn is_after(self, other: Self) -> bool {
@@ -68,7 +68,7 @@ impl fmt::Display for Time {
 }
 
 /// Yazı, saklanan `14:30` veya `2026-12-25T14:30` biçiminde değil. Yazısı çevrilmiş bir cümle
-/// değil, `invalid_time` kısa kodudur; kullanıcıya gösterilecek cümleyi uygulama seçer.
+/// değil, `invalid_time` kısa kodudur; kullanıcıya gösterilecek cümleyi uygulama seçer.\
 /// The text is not in the stored form `14:30` or `2026-12-25T14:30`. Its text is not a translated
 /// sentence but the short code `invalid_time`; the app chooses the sentence shown to the user.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -85,7 +85,7 @@ impl std::error::Error for ParseTimeError {}
 impl FromStr for Time {
     type Err = ParseTimeError;
 
-    /// Yalnız saklanan biçimi okur: `14:30`.
+    /// Yalnız saklanan biçimi okur: `14:30`.\
     /// Reads only the stored form: `14:30`.
     fn from_str(text: &str) -> Result<Self, ParseTimeError> {
         let style = TimeStyle {
@@ -100,7 +100,7 @@ impl FromStr for Time {
 }
 
 impl TimeStyle {
-    /// Saatin bu dildeki yazımı: `14:30` veya `2:30 PM`.
+    /// Saatin bu dildeki yazımı: `14:30` veya `2:30 PM`.\
     /// The time as this language writes it: `14:30` or `2:30 PM`.
     #[must_use]
     pub fn format(self, time: Time) -> String {
@@ -114,14 +114,14 @@ impl TimeStyle {
         }
     }
 
-    /// Saat ile dakikayı ayırabilen karakter mi?
+    /// Saat ile dakikayı ayırabilen karakter mi?\
     /// Can the character separate the hour and the minute?
     #[must_use]
     pub fn is_separator(self, letter: char) -> bool {
         letter == self.separator || matches!(letter, ':' | '.')
     }
 
-    /// Yazılan saat. Dil 12 saatlik yazsa da işaretsiz yazı 24 saatlik okunur.
+    /// Yazılan saat. Dil 12 saatlik yazsa da işaretsiz yazı 24 saatlik okunur.\
     /// The time written. Text without a sign is read as 24-hour even if the language uses 12.
     #[must_use]
     pub fn parse(self, text: &str) -> Option<Time> {
@@ -156,28 +156,28 @@ impl TimeStyle {
 }
 
 /// Bir gün ve o günün bir dakikası. Saat dilimi taşımaz. Saklanan yazımı `2026-12-25T14:30`
-/// biçimindedir.
+/// biçimindedir.\
 /// A day and a minute of that day. It carries no time zone. It is stored in the form
 /// `2026-12-25T14:30`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct DateTime {
-    /// Gün.
+    /// Gün.\
     /// Day.
     pub date: Date,
-    /// Saat.
+    /// Saat.\
     /// Time.
     pub time: Time,
 }
 
 impl DateTime {
-    /// Günü ve saati birleştirir.
+    /// Günü ve saati birleştirir.\
     /// Joins the day and the time.
     #[must_use]
     pub const fn new(date: Date, time: Time) -> Self {
         Self { date, time }
     }
 
-    /// Bu an ötekinden sonra mı? `>` işaretinden farkı, sabitlerde de çalışmasıdır.
+    /// Bu an ötekinden sonra mı? `>` işaretinden farkı, sabitlerde de çalışmasıdır.\
     /// Is this moment after the other? Unlike the `>` sign, it also works in constants.
     #[must_use]
     pub const fn is_after(self, other: Self) -> bool {
@@ -195,7 +195,7 @@ impl fmt::Display for DateTime {
 impl FromStr for DateTime {
     type Err = ParseTimeError;
 
-    /// Yalnız saklanan biçimi okur: `2026-12-25T14:30`.
+    /// Yalnız saklanan biçimi okur: `2026-12-25T14:30`.\
     /// Reads only the stored form: `2026-12-25T14:30`.
     fn from_str(text: &str) -> Result<Self, ParseTimeError> {
         let (date, time) = text.split_once('T').ok_or(ParseTimeError)?;
@@ -205,7 +205,7 @@ impl FromStr for DateTime {
 }
 
 impl Locale {
-    /// Tarih ile saatin bu dildeki yazımı: `25.12.2026 14:30`.
+    /// Tarih ile saatin bu dildeki yazımı: `25.12.2026 14:30`.\
     /// Date and time as this language writes them: `25.12.2026 14:30`.
     #[must_use]
     pub fn format_date_time(&self, moment: DateTime) -> String {
@@ -216,7 +216,7 @@ impl Locale {
         format!("{date} {time}")
     }
 
-    /// Yazılan tarih ve saat; aralarında boşluk bulunur.
+    /// Yazılan tarih ve saat; aralarında boşluk bulunur.\
     /// The date and time written; there is a space between them.
     #[must_use]
     pub fn parse_date_time(&self, text: &str) -> Option<DateTime> {

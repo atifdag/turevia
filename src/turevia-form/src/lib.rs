@@ -74,38 +74,38 @@ pub use transfer::{move_marked, place};
 pub use value::{Value, Values};
 pub use widget::Widget;
 
-/// Listede, takvimde ve sürgüde iş gören tuşlar.
+/// Listede, takvimde ve sürgüde iş gören tuşlar.\
 /// The keys that work in a list, a calendar and a slider.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Key {
-    /// Yukarı ok.
+    /// Yukarı ok.\
     /// Up arrow.
     Up,
-    /// Aşağı ok.
+    /// Aşağı ok.\
     /// Down arrow.
     Down,
-    /// Sol ok.
+    /// Sol ok.\
     /// Left arrow.
     Left,
-    /// Sağ ok.
+    /// Sağ ok.\
     /// Right arrow.
     Right,
-    /// Başa gitme.
+    /// Başa gitme.\
     /// Home.
     Home,
-    /// Sona gitme.
+    /// Sona gitme.\
     /// End.
     End,
-    /// Bir sayfa yukarı.
+    /// Bir sayfa yukarı.\
     /// Page up.
     PageUp,
-    /// Bir sayfa aşağı.
+    /// Bir sayfa aşağı.\
     /// Page down.
     PageDown,
-    /// Seçme: Enter veya boşluk.
+    /// Seçme: Enter veya boşluk.\
     /// Choosing: Enter or space.
     Enter,
-    /// Kapatma.
+    /// Kapatma.\
     /// Closing.
     Escape,
 }

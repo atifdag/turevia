@@ -14,14 +14,14 @@ use crate::part::{Facts, Talk};
 use crate::typed::caret;
 use crate::ui::{Ui, paint};
 
-/// Kutunun gösterdiği satır sayısı; fazlası kutunun içinde kayar.
+/// Kutunun gösterdiği satır sayısı; fazlası kutunun içinde kayar.\
 /// How many lines the box shows; the rest scrolls inside it.
 const LINES: f32 = 4.0;
 
 type OnEdit<'a, Message> = Box<dyn Fn(Input) -> Message + 'a>;
 type Editor<'e> = TextEditor<'e, PlainText, Action>;
 
-/// Çok satırlı yazı kutusu. Yazı uygulamanındır; `on_edit` her değişiklikte yeni yazıyı verir.
+/// Çok satırlı yazı kutusu. Yazı uygulamanındır; `on_edit` her değişiklikte yeni yazıyı verir.\
 /// A text box of several lines. The text belongs to the app; `on_edit` gives the new text at every
 /// change.
 pub struct LongText<'a, Message> {
@@ -35,7 +35,7 @@ pub struct LongText<'a, Message> {
 }
 
 impl<'a, Message> LongText<'a, Message> {
-    /// Adı ve içindeki yazıyla bir kutu.
+    /// Adı ve içindeki yazıyla bir kutu.\
     /// A box with its name and the text inside.
     pub fn new(
         ui: &Ui,
@@ -54,21 +54,21 @@ impl<'a, Message> LongText<'a, Message> {
         }
     }
 
-    /// Bu kadar satırlık yer kaplar.
+    /// Bu kadar satırlık yer kaplar.\
     /// Takes the room of this many lines.
     pub(crate) fn lines(mut self, lines: f32) -> Self {
         self.lines = lines;
         self
     }
 
-    /// Kutu boşken görünen yazı.
+    /// Kutu boşken görünen yazı.\
     /// The text seen while the box is empty.
     pub(crate) fn placeholder(mut self, text: impl Into<String>) -> Self {
         self.placeholder = text.into();
         self
     }
 
-    /// Enter'a basılınca gönderilecek ileti; Shift+Enter alt satıra geçer.
+    /// Enter'a basılınca gönderilecek ileti; Shift+Enter alt satıra geçer.\
     /// The message to send when Enter is pressed; Shift+Enter goes to a new line.
     pub(crate) fn on_submit(mut self, message: Message) -> Self {
         self.on_submit = Some(message);
@@ -114,7 +114,7 @@ struct Lines<'a, Message> {
 
 struct State {
     content: Content,
-    /// Uygulamanın en son bildiği yazı.
+    /// Uygulamanın en son bildiği yazı.\
     /// The text the app knew last.
     given: String,
 }
@@ -125,7 +125,7 @@ impl<Message> Lines<'_, Message> {
         above + self.lines * size::TEXT * LINE + size::GAP
     }
 
-    /// Iced'in kutusu yazıyı ödünç alır; bu yüzden her çağrıda yeniden kurulur.
+    /// Iced'in kutusu yazıyı ödünç alır; bu yüzden her çağrıda yeniden kurulur.\
     /// The box of Iced borrows the text, so it is built again at every call.
     fn editor<'e>(&'e self, content: &'e Content) -> Editor<'e> {
         let colors = self.colors;
@@ -156,7 +156,7 @@ impl<Message> Lines<'_, Message> {
     }
 }
 
-/// Shift'siz Enter mi?
+/// Shift'siz Enter mi?\
 /// Is it Enter without Shift?
 fn sends(event: &Event) -> bool {
     matches!(event, Event::Keyboard(keyboard::Event::KeyPressed {

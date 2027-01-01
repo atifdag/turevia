@@ -1,18 +1,19 @@
 use iced::Task;
 use iced::window::{self, Id, Window};
 
-/// Pencerenin arkasındaki bulanıklığı açar; cam kullanılabiliyorsa `true` verir.
+/// Pencerenin arkasındaki bulanıklığı açar; cam kullanılabiliyorsa `true` verir.\
 /// Turns on the blur behind the window; gives `true` if glass can be used.
 ///
 /// Pencere saydam açılmış olmalıdır. `false` gelirse ekran düz zeminle çizilir: Windows 11'in eski
-/// sürümlerinde, Vulkan olmayan Windows'ta, Linux'ta ve kullanıcı saydamlığı kapattığında böyledir.
+/// sürümlerinde, Vulkan olmayan Windows'ta, Linux'ta ve kullanıcı saydamlığı kapattığında
+/// böyledir.\
 /// The window must have been opened transparent. If `false` comes back the screen is drawn solid:
 /// this is so on older versions of Windows 11, on Windows without Vulkan, on Linux and when the user
 /// has turned transparency off.
 ///
 /// Pencere açılınca, kullanıcı pencereye dönünce ve başka pencereye geçince çağrılır: kullanıcı
 /// saydamlık ayarını o arada değiştirmiş olabilir, Windows da arkada kalan pencerenin camını her
-/// seferinde düz renge çevirir.
+/// seferinde düz renge çevirir.\
 /// It is called when the window opens, when the user returns to the window and when they go to
 /// another window: the user may have changed the transparency setting meanwhile, and Windows turns
 /// the glass of a window left behind into a flat color every time.
@@ -80,8 +81,8 @@ fn blur(window: &dyn Window) -> bool {
     glass
 }
 
-/// Pencereyi yalnız Vulkan saydam çizer. DirectX 12 ve işlemci saydamlığı yok sayar; cam açık kalırsa
-/// zemin griye döner. Vulkan kullanılıyorsa kitaplığı program açılırken yüklenmiştir.
+/// Pencereyi yalnız Vulkan saydam çizer. DirectX 12 ve işlemci saydamlığı yok sayar; cam açık
+/// kalırsa zemin griye döner. Vulkan kullanılıyorsa kitaplığı program açılırken yüklenmiştir.\
 /// Only Vulkan draws the window transparent. DirectX 12 and the processor ignore transparency; if the
 /// glass stayed on, the background would turn gray. If Vulkan is used, its library was loaded while
 /// the program started.
@@ -97,7 +98,7 @@ fn draws_transparent() -> bool {
     !unsafe { GetModuleHandleW(w!("vulkan-1.dll")) }.is_null()
 }
 
-/// macOS'te bulanıklığı pencerenin `blur` ayarı verir; burada yalnız kullanıcının seçimi okunur.
+/// macOS'te bulanıklığı pencerenin `blur` ayarı verir; burada yalnız kullanıcının seçimi okunur.\
 /// On macOS the window's `blur` setting gives the blur; only the user's choice is read here.
 #[cfg(target_os = "macos")]
 fn blur(_window: &dyn Window) -> bool {

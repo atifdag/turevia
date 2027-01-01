@@ -1,4 +1,4 @@
-//! Kayan kartlar.
+//! Kayan kartlar.\
 //! Sliding cards.
 
 use std::rc::Rc;
@@ -19,15 +19,15 @@ use crate::part::Part;
 use crate::timed::Timed;
 use crate::ui::{Ui, paint};
 
-/// Kartın yerini gösteren noktanın çapı ve basılan alanı.
+/// Kartın yerini gösteren noktanın çapı ve basılan alanı.\
 /// The diameter of the dot that shows the place of a card, and the area that is pressed.
 const DOT: f32 = 8.0;
 const HOLD: f32 = 24.0;
 
 type Slide<'a, Message> = Rc<dyn Fn(usize) -> Element<'a, Message> + 'a>;
 
-/// Yana kayan kartlar. Düğmeler, noktalar ve oklar gezdirir; istenirse sığdığı kadarı yan yana durur
-/// ve kendiliğinden geçer.
+/// Yana kayan kartlar. Düğmeler, noktalar ve oklar gezdirir; istenirse sığdığı kadarı yan yana
+/// durur ve kendiliğinden geçer.\
 /// Cards that slide sideways. The buttons, the dots and the arrows walk through them; if asked, as
 /// many as fit stand side by side and they move by themselves.
 ///
@@ -55,7 +55,7 @@ pub struct Carousel<'a, Message> {
 }
 
 impl<'a, Message> Carousel<'a, Message> {
-    /// `label` ekran okuyucuda okunan addır, `slide` sırası verilen kartı çizer.
+    /// `label` ekran okuyucuda okunan addır, `slide` sırası verilen kartı çizer.\
     /// `label` is the name read by the screen reader; `slide` draws the card whose order is given.
     pub fn new(
         ui: &Ui,
@@ -73,7 +73,7 @@ impl<'a, Message> Carousel<'a, Message> {
         }
     }
 
-    /// Sığdığı kadar kart yan yana durur ve birlikte geçer.
+    /// Sığdığı kadar kart yan yana durur ve birlikte geçer.\
     /// As many cards as fit stand side by side and move together.
     #[must_use]
     pub fn beside(mut self) -> Self {
@@ -81,7 +81,7 @@ impl<'a, Message> Carousel<'a, Message> {
         self
     }
 
-    /// Kartlar bu sürede bir kendiliğinden geçer; bir düğme durdurur.
+    /// Kartlar bu sürede bir kendiliğinden geçer; bir düğme durdurur.\
     /// The cards move by themselves each time this much time has passed; a button stops them.
     #[must_use]
     pub fn every(mut self, every: Duration) -> Self {
@@ -97,7 +97,7 @@ enum Event<Message> {
     Play(bool),
 }
 
-/// Görünen ilk kart ve kartların kendiliğinden geçip geçmediği.
+/// Görünen ilk kart ve kartların kendiliğinden geçip geçmediği.\
 /// The first seen card and whether the cards move by themselves.
 #[derive(Debug, Clone, Copy)]
 struct State {
@@ -105,11 +105,11 @@ struct State {
     playing: bool,
 }
 
-/// Yan yana duran kartların arası.
+/// Yan yana duran kartların arası.\
 /// The space between cards that stand side by side.
 const GAP: f32 = size::GAP * 2.0;
 
-/// `fits` kart yan yana durur.
+/// `fits` kart yan yana durur.\
 /// `fits` cards stand side by side.
 fn view<'a, Message: Clone + 'a>(
     own: &Carousel<'a, Message>,

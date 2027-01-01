@@ -1,4 +1,4 @@
-//! Sayfanın başlığı, açılıp kapanan bölümü ve kişi resmi.
+//! Sayfanın başlığı, açılıp kapanan bölümü ve kişi resmi.\
 //! The page heading, the section that opens and closes, and the picture of a person.
 
 use std::rc::Rc;
@@ -14,16 +14,16 @@ use crate::local::{Local, Once, Wish};
 use crate::part::Part;
 use crate::ui::{Ui, paint};
 
-/// Sayfanın büyük başlığının yazı boyu.
+/// Sayfanın büyük başlığının yazı boyu.\
 /// The text size of the large heading of a page.
 const HEADING: f32 = 24.0;
 
-/// Kişi resminin eni ve yüksekliği.
+/// Kişi resminin eni ve yüksekliği.\
 /// The width and height of the picture of a person.
 const FACE: f32 = 32.0;
 
 impl Ui {
-    /// Sayfanın büyük başlığı, varsa altında bir satır açıklaması ve sonunda sayfanın düğmeleri.
+    /// Sayfanın büyük başlığı, varsa altında bir satır açıklaması ve sonunda sayfanın düğmeleri.\
     /// The large heading of the page, a line of explanation under it if there is one, and the
     /// buttons of the page at the end.
     ///
@@ -59,13 +59,13 @@ impl Ui {
         row.apart().spacing(size::GAP * 2.0).into()
     }
 
-    /// Kişinin adının baş harfleri, yuvarlak bir zeminde.
+    /// Kişinin adının baş harfleri, yuvarlak bir zeminde.\
     /// The initials of a person's name on a round ground.
     pub(crate) fn face<'a, Message: 'a>(&self, name: &str) -> Element<'a, Message> {
         self.disc(initials(name), 1.0)
     }
 
-    /// Yuvarlak içinde birkaç harf veya sayı ve onun görünürlüğü.
+    /// Yuvarlak içinde birkaç harf veya sayı ve onun görünürlüğü.\
     /// A few letters or a number in a circle, and how visible it is.
     pub(crate) fn disc<'a, Message: 'a>(
         &self,
@@ -83,12 +83,12 @@ impl Ui {
         face.into()
     }
 
-    /// Kişi resmi; resim yoksa adın baş harfleri yazar. Ekran okuyucuda ad okunur.
+    /// Kişi resmi; resim yoksa adın baş harfleri yazar. Ekran okuyucuda ad okunur.\
     /// The picture of a person; the initials of the name are written if there is no picture. The
     /// screen reader reads the name.
     ///
     /// Resmi uygulama çizer: `iced`'in `image` özelliğini açar ve 32 birimlik yuvarlak bir resim
-    /// verir.
+    /// verir.\
     /// The app draws the picture: it turns on the `image` feature of `iced` and gives a round
     /// picture of 32 units.
     pub fn avatar<'a, Message: Clone + 'a>(
@@ -104,7 +104,7 @@ impl Ui {
     }
 }
 
-/// Başlığına basınca açılıp kapanan bölüm. Açık olduğunu kendi tutar.
+/// Başlığına basınca açılıp kapanan bölüm. Açık olduğunu kendi tutar.\
 /// A section that opens and closes when its heading is pressed. It keeps by itself whether it is
 /// open.
 ///
@@ -125,7 +125,7 @@ pub struct Collapse<'a, Message> {
 }
 
 impl<'a, Message: Clone + 'a> Collapse<'a, Message> {
-    /// Kapalı gelen bölüm.
+    /// Kapalı gelen bölüm.\
     /// A section that comes closed.
     pub fn new(
         ui: &Ui,
@@ -140,7 +140,7 @@ impl<'a, Message: Clone + 'a> Collapse<'a, Message> {
         }
     }
 
-    /// Açık gelir.
+    /// Açık gelir.\
     /// It comes open.
     #[must_use]
     pub fn open(mut self) -> Self {

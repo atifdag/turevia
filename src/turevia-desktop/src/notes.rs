@@ -1,4 +1,4 @@
-//! Notlar.
+//! Notlar.\
 //! Notes.
 
 use std::rc::Rc;
@@ -17,18 +17,18 @@ use crate::part::Part;
 use crate::ui::{Ui, paint};
 use crate::{Button, Checkbox, Checks, Dialog, Grid, LongText, Naming, Segments, Select, TextBox};
 
-/// Bütün etiketleri gösteren seçenek.
+/// Bütün etiketleri gösteren seçenek.\
 /// The option that shows all labels.
 const ALL: &str = "*";
 
-/// Kartın en az eni, arama kutusunun ve etiket listesinin eni.
+/// Kartın en az eni, arama kutusunun ve etiket listesinin eni.\
 /// The least width of a card and the widths of the search box and the list of labels.
 const CARD: f32 = 256.0;
 const SEARCH: f32 = 288.0;
 const LABELS: f32 = 192.0;
 
 /// Notların kartları, araması ve düzenleme penceresi. Kayıtları uygulama saklar; kullanıcının
-/// yaptığını `on_act` alır.
+/// yaptığını `on_act` alır.\
 /// The cards of notes, their search and their editing window. The app stores the records; `on_act`
 /// takes what the user did.
 ///
@@ -50,7 +50,7 @@ pub struct NotesView<'a, Message> {
 }
 
 impl<'a, Message> NotesView<'a, Message> {
-    /// `new_id` yeni notun kısa adını verir.
+    /// `new_id` yeni notun kısa adını verir.\
     /// `new_id` gives the short name of a new note.
     pub fn new(
         ui: &Ui,
@@ -67,7 +67,7 @@ impl<'a, Message> NotesView<'a, Message> {
         }
     }
 
-    /// Notlara takılabilen etiketler.
+    /// Notlara takılabilen etiketler.\
     /// The labels that can be put on notes.
     #[must_use]
     pub fn tags(mut self, tags: &[Tag]) -> Self {
@@ -76,7 +76,7 @@ impl<'a, Message> NotesView<'a, Message> {
     }
 }
 
-/// Düzenlenen notun yazıları.
+/// Düzenlenen notun yazıları.\
 /// The texts of the note being edited.
 struct Draft {
     note: Note,

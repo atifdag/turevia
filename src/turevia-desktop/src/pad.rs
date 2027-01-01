@@ -1,4 +1,4 @@
-//! Eş genişlikli yazının alanı: kod düzenleyicisinin ve konsol çıktısının ortak yanı.
+//! Eş genişlikli yazının alanı: kod düzenleyicisinin ve konsol çıktısının ortak yanı.\
 //! The area of monospaced text: what the code editor and the console output share.
 
 use std::cell::RefCell;
@@ -20,13 +20,13 @@ use crate::short::write;
 use crate::typed::caret;
 use crate::ui::paint;
 
-/// Yazının ve satırın boyu, alanın kenar boşluğu.
+/// Yazının ve satırın boyu, alanın kenar boşluğu.\
 /// The size of the text and of a line, and the padding of the area.
 pub(crate) const TEXT: f32 = 13.0;
 pub(crate) const ROW: f32 = 20.0;
 pub(crate) const EDGE: f32 = 10.0;
 
-/// Her sistemde bulunan eş genişlikli yazı tipi.
+/// Her sistemde bulunan eş genişlikli yazı tipi.\
 /// The monospaced typeface that is there on each system.
 pub(crate) const MONO: Font = if cfg!(target_os = "windows") {
     Font::with_name("Consolas")
@@ -36,20 +36,20 @@ pub(crate) const MONO: Font = if cfg!(target_os = "windows") {
     Font::MONOSPACE
 };
 
-/// Yazının eni.
+/// Yazının eni.\
 /// The width of the text.
 pub(crate) fn measure(words: &str) -> f32 {
     use iced::advanced::text::Paragraph;
     write(words, MONO, TEXT).min_width()
 }
 
-/// Bir harfin eni. Tek harfin yuvarlaması büyümesin diye ortalaması alınır.
+/// Bir harfin eni. Tek harfin yuvarlaması büyümesin diye ortalaması alınır.\
 /// The width of a letter. The average is taken so that the rounding of one letter does not grow.
 pub(crate) fn advance() -> f32 {
     measure("0000000000") / 10.0
 }
 
-/// Satırların renkleri nereden gelir?
+/// Satırların renkleri nereden gelir?\
 /// Where do the colors of the lines come from?
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Paints {
@@ -57,7 +57,7 @@ pub(crate) enum Paints {
     Console(Rc<Vec<ConsoleKind>>, Palette),
 }
 
-/// Renklerin yazıda kullanılan kadarı.
+/// Renklerin yazıda kullanılan kadarı.\
 /// As much of the colors as the text uses.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Palette {
@@ -99,7 +99,7 @@ impl Palette {
     }
 }
 
-/// Satırları sırayla renklendirir.
+/// Satırları sırayla renklendirir.\
 /// Colors the lines one after another.
 pub(crate) struct Painter {
     paints: Paints,
@@ -154,24 +154,24 @@ impl Highlighter for Painter {
     }
 }
 
-/// Tuşun işini verir.
+/// Tuşun işini verir.\
 /// Gives what a key does.
 type Bind<Message> = fn(KeyPress) -> Option<Binding<Message>>;
 
 /// Yazının kendisi `text` içindedir; yapılan her iş `on_action` ile çağırana gider ve onu çağıran
-/// uygular.
+/// uygular.\
 /// The text itself is in `text`; everything done goes to the caller through `on_action`, and the
 /// caller applies it.
 pub(crate) struct Pad<Message> {
     pub id: Id,
     pub label: String,
-    /// Ekran okuyucunun okuduğu yazı.
+    /// Ekran okuyucunun okuduğu yazı.\
     /// The text read by the screen reader.
     pub told: String,
     pub text: Rc<RefCell<Content>>,
     pub paints: Paints,
     pub selection: Color,
-    /// Verilen en; yoksa alanın eni kullanılır ve satırlar bölünür.
+    /// Verilen en; yoksa alanın eni kullanılır ve satırlar bölünür.\
     /// The given width; if there is none, the width of the area is used and the lines are broken.
     pub width: Option<f32>,
     pub least: f32,
@@ -183,7 +183,7 @@ pub(crate) struct Pad<Message> {
 type Editor<'e, Message> = TextEditor<'e, Painter, Message>;
 
 impl<Message: Clone + 'static> Pad<Message> {
-    /// Iced'in kutusu yazıyı ödünç alır; bu yüzden her çağrıda yeniden kurulur.
+    /// Iced'in kutusu yazıyı ödünç alır; bu yüzden her çağrıda yeniden kurulur.\
     /// The box of Iced borrows the text, so it is built again at every call.
     fn editor<'e>(&self, text: &'e Content) -> Editor<'e, Message> {
         let Palette { text: ink, .. } = match &self.paints {

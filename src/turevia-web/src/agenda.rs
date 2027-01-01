@@ -1,4 +1,4 @@
-//! Olay takvimi.
+//! Olay takvimi.\
 //! The event calendar.
 
 use leptos::ev::KeyboardEvent;
@@ -15,33 +15,33 @@ use crate::status::number;
 use crate::tasks::use_today;
 use crate::{Button, Dialog, EmptyState, IconButton, text, use_locale};
 
-/// Bir günde görünen en çok olay.
+/// Bir günde görünen en çok olay.\
 /// The most events seen on a day.
 const MOST: usize = 3;
 
 /// Bir ayın olayları. Birkaç gün süren olay günlerin üstünde tek çizgidir; sığmayanlar sayılır ve
-/// güne basınca hepsi pencerede görünür. Dar yerde olaylar seçili günün altında listelenir.
+/// güne basınca hepsi pencerede görünür. Dar yerde olaylar seçili günün altında listelenir.\
 /// The events of a month. An event of several days is one strip over the days; the ones that do
 /// not fit are counted, and pressing a day shows all of them in a window. In a narrow place the
 /// events of the chosen day are listed below.
 #[component]
 pub fn AgendaView(
-    /// Olaylar.
+    /// Olaylar.\
     /// The events.
     #[prop(into)]
     events: Signal<Vec<Event>>,
-    /// İlk açılan gün.
+    /// İlk açılan gün.\
     /// The day it opens on.
     day: Date,
-    /// Bugün; verilmezse tarayıcının günüdür.
+    /// Bugün; verilmezse tarayıcının günüdür.\
     /// Today; the day of the browser if not given.
     #[prop(optional, into)]
     today: Option<Date>,
-    /// Olayın rengi, 0 ile 5 arasında bir sıra; kısa adını alır.
+    /// Olayın rengi, 0 ile 5 arasında bir sıra; kısa adını alır.\
     /// The color of an event, a place from 0 to 5; takes its short name.
     #[prop(optional, into)]
     color: Option<Callback<String, u8>>,
-    /// Olaya basılınca yapılacak iş; kısa adını alır.
+    /// Olaya basılınca yapılacak iş; kısa adını alır.\
     /// What to do when an event is pressed; takes its short name.
     #[prop(optional, into)]
     on_open: Option<Callback<String>>,

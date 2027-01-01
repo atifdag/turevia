@@ -1,4 +1,4 @@
-//! Uygulamanın bütün sayfalarını ve işlerini arayan pencere.
+//! Uygulamanın bütün sayfalarını ve işlerini arayan pencere.\
 //! The window that searches all pages and actions of the app.
 
 use accesskit::Role;
@@ -19,17 +19,17 @@ use crate::short::Short;
 use crate::ui::{Ui, paint};
 use crate::{Naming, TextBox};
 
-/// Bir kerede gösterilen en çok iş.
+/// Bir kerede gösterilen en çok iş.\
 /// The most actions shown at once.
 const MOST: usize = 50;
 
-/// Listenin en çok yüksekliği.
+/// Listenin en çok yüksekliği.\
 /// The largest height of the list.
 const HEIGHT: f32 = 384.0;
 
 const EDGE: f32 = size::GAP / 2.0;
 
-/// Pencerede olan.
+/// Pencerede olan.\
 /// What happens in the window.
 #[derive(Debug, Clone)]
 pub(crate) enum Seek {
@@ -39,7 +39,7 @@ pub(crate) enum Seek {
     Pick(Option<usize>),
 }
 
-/// Aramanın durumu; son kullanılanları pencere kapanınca da tutar.
+/// Aramanın durumu; son kullanılanları pencere kapanınca da tutar.\
 /// The state of the search; it keeps the recent ones after the window closes too.
 pub(crate) struct Finder {
     palette: Palette,
@@ -56,7 +56,7 @@ impl Finder {
         }
     }
 
-    /// Boş aramayla başlar.
+    /// Boş aramayla başlar.\
     /// Begins with an empty search.
     pub(crate) fn clear(&mut self) {
         self.palette.search("");
@@ -68,7 +68,7 @@ impl Finder {
         found.into_iter().take(MOST).collect()
     }
 
-    /// Olanı işler; iş seçildiyse kısa adını verir.
+    /// Olanı işler; iş seçildiyse kısa adını verir.\
     /// Works in what happened; gives the short name of the action if one was chosen.
     pub(crate) fn step(&mut self, seek: Seek, commands: &[Command]) -> (Option<String>, Wish) {
         match seek {

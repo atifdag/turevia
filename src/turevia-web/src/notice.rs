@@ -13,7 +13,7 @@ use web_sys::{HtmlElement, Node};
 use crate::search_list::left;
 use crate::{Button, IconButton, IconView, text};
 
-/// Kısa süre görünen bildirim.
+/// Kısa süre görünen bildirim.\
 /// A notice that is seen for a short time.
 ///
 /// ```
@@ -31,7 +31,7 @@ pub struct Notice {
     action: Option<(String, Run)>,
 }
 
-/// Düğmenin işi. Bildirimi açan bölüm ekrandan kalksa da çalışır.
+/// Düğmenin işi. Bildirimi açan bölüm ekrandan kalksa da çalışır.\
 /// The work of the button. It runs even if the part that opened the notice has left the screen.
 #[derive(Clone)]
 struct Run(Arc<dyn Fn() + Send + Sync>);
@@ -43,7 +43,7 @@ impl fmt::Debug for Run {
 }
 
 impl Notice {
-    /// Verilen türde bildirim.
+    /// Verilen türde bildirim.\
     /// A notice of the given kind.
     #[must_use]
     pub fn new(tone: Tone, text: impl Into<String>) -> Self {
@@ -54,21 +54,21 @@ impl Notice {
         }
     }
 
-    /// Biten iş.
+    /// Biten iş.\
     /// Work that is done.
     #[must_use]
     pub fn success(text: impl Into<String>) -> Self {
         Self::new(Tone::Success, text)
     }
 
-    /// Olmayan iş; kullanıcı kapatana kadar kalır.
+    /// Olmayan iş; kullanıcı kapatana kadar kalır.\
     /// Work that failed; it stays until the user closes it.
     #[must_use]
     pub fn error(text: impl Into<String>) -> Self {
         Self::new(Tone::Danger, text)
     }
 
-    /// Bildirimin tek düğmesi; basınca bildirim kapanır.
+    /// Bildirimin tek düğmesi; basınca bildirim kapanır.\
     /// The single button of the notice; pressing it closes the notice.
     #[must_use]
     pub fn action(
@@ -81,7 +81,7 @@ impl Notice {
     }
 }
 
-/// `ThemeRoot` içindeki bildirimler.
+/// `ThemeRoot` içindeki bildirimler.\
 /// The notices inside `ThemeRoot`.
 #[derive(Clone, Copy, Debug)]
 pub struct Notices(RwSignal<NoticeQueue<Notice>>, RwSignal<NoticeStyle>);
@@ -94,14 +94,14 @@ impl Notices {
         )
     }
 
-    /// Bildirimlerin yeri, görünüşü ve kapatma düğmesi; görünenler de hemen değişir.
+    /// Bildirimlerin yeri, görünüşü ve kapatma düğmesi; görünenler de hemen değişir.\
     /// The place, the look and the close button of the notices; the ones that are seen change at
     /// once too.
     pub fn set_style(self, style: NoticeStyle) {
         self.1.set(style);
     }
 
-    /// Bildirimi gösterir; onu kapatmaya yarayan numarasını verir.
+    /// Bildirimi gösterir; onu kapatmaya yarayan numarasını verir.\
     /// Shows the notice; gives its number, which can be used to close it.
     pub fn show(self, notice: Notice) -> u64 {
         let stays = notice.tone == Tone::Danger;
@@ -109,26 +109,26 @@ impl Notices {
         id.unwrap_or_default()
     }
 
-    /// Bildirimi kapatır.
+    /// Bildirimi kapatır.\
     /// Closes the notice.
     pub fn close(self, id: u64) {
         self.0.update(|queue| queue.close(id));
     }
 }
 
-/// Bildirim göstermek için. `ThemeRoot` içinde çağrılır.
+/// Bildirim göstermek için. `ThemeRoot` içinde çağrılır.\
 /// For showing notices. It is called inside `ThemeRoot`.
 ///
 /// # Panics
 ///
-/// `ThemeRoot` dışında çağrılırsa.
+/// `ThemeRoot` dışında çağrılırsa.\
 /// If it is called outside `ThemeRoot`.
 #[must_use]
 pub fn use_notices() -> Notices {
     use_context().expect("use_notices yalnız ThemeRoot içinde çağrılır")
 }
 
-/// Türün ekran okuyucuda okunan adı.
+/// Türün ekran okuyucuda okunan adı.\
 /// The name of the kind read by the screen reader.
 pub(crate) fn tone_name(tone: Tone) -> Option<Signal<String>> {
     match tone {
@@ -140,7 +140,7 @@ pub(crate) fn tone_name(tone: Tone) -> Option<Signal<String>> {
     }
 }
 
-/// Türün simgesi ve ekran okuyucuda okunan adı.
+/// Türün simgesi ve ekran okuyucuda okunan adı.\
 /// The icon of the kind and its name read by the screen reader.
 #[component]
 pub(crate) fn ToneMark(tone: Tone) -> impl IntoView {
@@ -151,7 +151,7 @@ pub(crate) fn ToneMark(tone: Tone) -> impl IntoView {
     }
 }
 
-/// Bildirimlerin durduğu köşe.
+/// Bildirimlerin durduğu köşe.\
 /// The corner where the notices are.
 #[component]
 pub(crate) fn NoticeCorner(notices: Notices) -> impl IntoView {
@@ -201,7 +201,7 @@ pub(crate) fn NoticeCorner(notices: Notices) -> impl IntoView {
     }
 }
 
-/// Yerin ve görünüşün stil sınıfları.
+/// Yerin ve görünüşün stil sınıfları.\
 /// The style classes of the place and the look.
 fn class(style: NoticeStyle) -> String {
     let edge = if style.place.is_top() {

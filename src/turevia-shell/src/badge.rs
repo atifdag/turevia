@@ -1,6 +1,6 @@
 use turevia_locale::Locale;
 
-/// Öğenin köşesindeki sayının yazılışı; 99'dan büyükse “99+”.
+/// Öğenin köşesindeki sayının yazılışı; 99'dan büyükse “99+”.\
 /// How the number at the corner of an item is written; “99+” if it is greater than 99.
 ///
 /// ```

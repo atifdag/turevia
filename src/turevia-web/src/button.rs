@@ -6,7 +6,7 @@ use web_sys::Element;
 use crate::tooltip::{Tip, tip_view};
 use crate::{IconView, IconViewProps};
 
-/// Yazılı düğme.
+/// Yazılı düğme.\
 /// Button with a text.
 ///
 /// ```
@@ -31,39 +31,39 @@ use crate::{IconView, IconViewProps};
 /// ```
 #[component]
 pub fn Button(
-    /// Yazısı.
+    /// Yazısı.\
     /// Its text.
     #[prop(into)]
     label: Signal<String>,
-    /// Türü.
+    /// Türü.\
     /// Its kind.
     #[prop(optional)]
     kind: ButtonKind,
-    /// Yazının başındaki simge.
+    /// Yazının başındaki simge.\
     /// The icon at the start of the text.
     #[prop(optional, into)]
     icon: MaybeProp<Icon>,
-    /// Yazının sonundaki simge, örneğin menü açan düğmenin oku.
+    /// Yazının sonundaki simge, örneğin menü açan düğmenin oku.\
     /// The icon at the end of the text, for example the arrow of a button that opens a menu.
     #[prop(optional, into)]
     end_icon: MaybeProp<Icon>,
-    /// İş sürüyor mu? Sürerken basış yok sayılır, odak düğmede kalır.
+    /// İş sürüyor mu? Sürerken basış yok sayılır, odak düğmede kalır.\
     /// Is work in progress? While it is, a press is ignored and the focus stays on the button.
     #[prop(optional, into)]
     busy: Signal<bool>,
-    /// Basılamaz mı?
+    /// Basılamaz mı?\
     /// Can it not be pressed?
     #[prop(optional, into)]
     disabled: Signal<bool>,
-    /// Basınca içinde bulunduğu formu gönderir.
+    /// Basınca içinde bulunduğu formu gönderir.\
     /// Pressing it submits the form it is in.
     #[prop(optional)]
     submit: bool,
-    /// Ek açıklama; ipucunda görünür, ekran okuyucuda okunur.
+    /// Ek açıklama; ipucunda görünür, ekran okuyucuda okunur.\
     /// Extra explanation; shown in the tooltip and read by the screen reader.
     #[prop(optional, into)]
     tip: MaybeProp<String>,
-    /// Basılınca yapılacak iş.
+    /// Basılınca yapılacak iş.\
     /// What to do when pressed.
     #[prop(optional, into)]
     on_press: Option<Callback<()>>,
@@ -94,35 +94,35 @@ pub fn Button(
     }
 }
 
-/// Yalnız simge gösteren düğme. Adı ekran okuyucuda okunur ve ipucunda görünür.
+/// Yalnız simge gösteren düğme. Adı ekran okuyucuda okunur ve ipucunda görünür.\
 /// Button that shows only an icon. Its name is read by the screen reader and shown in the tooltip.
 #[component]
 pub fn IconButton(
-    /// Simgesi.
+    /// Simgesi.\
     /// Its icon.
     #[prop(into)]
     icon: Signal<Icon>,
-    /// Adı.
+    /// Adı.\
     /// Name.
     #[prop(into)]
     label: Signal<String>,
-    /// Türü.
+    /// Türü.\
     /// Its kind.
     #[prop(default = ButtonKind::Quiet)]
     kind: ButtonKind,
-    /// İş sürüyor mu? Sürerken basış yok sayılır, odak düğmede kalır.
+    /// İş sürüyor mu? Sürerken basış yok sayılır, odak düğmede kalır.\
     /// Is work in progress? While it is, a press is ignored and the focus stays on the button.
     #[prop(optional, into)]
     busy: Signal<bool>,
-    /// Basılamaz mı?
+    /// Basılamaz mı?\
     /// Can it not be pressed?
     #[prop(optional, into)]
     disabled: Signal<bool>,
-    /// İpucunda adın yanında görünen kısayol, örneğin `Ctrl+B`.
+    /// İpucunda adın yanında görünen kısayol, örneğin `Ctrl+B`.\
     /// The shortcut seen beside the name in the tooltip, for example `Ctrl+B`.
     #[prop(optional, into)]
     shortcut: MaybeProp<String>,
-    /// Basılınca yapılacak iş.
+    /// Basılınca yapılacak iş.\
     /// What to do when pressed.
     #[prop(into)]
     on_press: Callback<()>,
@@ -163,7 +163,7 @@ fn press(event: &MouseEvent, busy: Signal<bool>, on_press: Option<Callback<()>>)
     }
 }
 
-/// Simgenin yeri; iş sürerken dönen simge olur.
+/// Simgenin yeri; iş sürerken dönen simge olur.\
 /// The place of the icon; while work is in progress it becomes a spinning icon.
 #[component]
 fn Front(icon: Signal<Option<Icon>>, busy: Signal<bool>) -> impl IntoView {
