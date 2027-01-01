@@ -44,7 +44,8 @@ macro_rules! codes {
             /// ```
             pub const ALL: &'static [Self] = &[$(Self::$name),*];
 
-            /// Kayıtlarda ve sunucu yanıtlarında kullanabileceğiniz, dile göre değişmeyen kısa adı verir.\
+            /// Kayıtlarda ve sunucu yanıtlarında kullanabileceğiniz, dile göre değişmeyen kısa adı
+            /// verir.\
             /// Returns a language-independent name for use in logs and server responses.
             ///
             /// ```

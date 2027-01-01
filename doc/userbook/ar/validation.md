@@ -127,7 +127,7 @@ use turevia::validation::{PhoneRule, Rule};
 for locale in [Locale::TURKISH, Locale::ENGLISH, Locale::ARABIC] {
     let error = PhoneRule.read(&locale, "0312").unwrap_err();
     let message = Messages::of(&locale).text(&error, &locale).unwrap();
-    assert!(!message.is_empty());
+    assert!(message.contains("+90 312 000 00 00"));
 }
 ```
 

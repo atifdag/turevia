@@ -112,8 +112,10 @@ impl CountRule {
     ///
     /// # Errors
     ///
-    /// Sıfırdan büyük sayı alt sınırın altındaysa [`Code::TooFew`], üst sınırı aşıyorsa [`Code::TooMany`] döner.\
-    /// A positive count below the minimum gives [`Code::TooFew`]. A count above the maximum gives [`Code::TooMany`].
+    /// Sıfırdan büyük sayı alt sınırın altındaysa [`Code::TooFew`], üst sınırı aşıyorsa
+    /// [`Code::TooMany`] döner.\
+    /// A positive count below the minimum gives [`Code::TooFew`]. A count above the maximum gives
+    /// [`Code::TooMany`].
     ///
     /// # Örnek / Example
     /// ```
@@ -226,8 +228,10 @@ impl FileRule {
     ///
     /// # Errors
     ///
-    /// Uzantı uygun değilse [`Code::WrongFileType`], boyut sınırı aşılırsa [`Code::FileTooLarge`] döner.\
-    /// Reports [`Code::WrongFileType`] for an unsupported extension or [`Code::FileTooLarge`] for excess size.
+    /// Uzantı uygun değilse [`Code::WrongFileType`], boyut sınırı aşılırsa [`Code::FileTooLarge`]
+    /// döner.\
+    /// Reports [`Code::WrongFileType`] for an unsupported extension or [`Code::FileTooLarge`] for
+    /// excess size.
     ///
     /// # Örnek / Example
     /// ```

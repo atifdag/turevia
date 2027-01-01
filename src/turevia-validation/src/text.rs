@@ -102,8 +102,10 @@ impl TextRule {
         .checked()
     }
 
-    /// Baştaki ve sondaki boşlukları korur ve uzunluğa dahil eder. Sadece boşluk yazılırsa alan boş sayılır.\
-    /// Keeps surrounding spaces and counts them toward the length. Spaces alone still mean an empty field.
+    /// Baştaki ve sondaki boşlukları korur ve uzunluğa dahil eder. Sadece boşluk yazılırsa alan boş
+    /// sayılır.\
+    /// Keeps surrounding spaces and counts them toward the length. Spaces alone still mean an empty
+    /// field.
     ///
     /// ```
     /// use turevia_locale::Locale;

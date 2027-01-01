@@ -267,8 +267,10 @@ impl DateTimeRule {
         self
     }
 
-    /// Takvim için yalnızca günleri verir. İlk ve son günün saatlerini [`Rule::read`] ile denetleyin.\
-    /// Returns just the dates for a calendar. Use [`Rule::read`] to check times on the boundary dates.
+    /// Takvim için yalnızca günleri verir. İlk ve son günün saatlerini [`Rule::read`] ile
+    /// denetleyin.\
+    /// Returns just the dates for a calendar. Use [`Rule::read`] to check times on the boundary
+    /// dates.
     ///
     /// ```
     /// use turevia_locale::{Date, DateTime, Locale, Time};

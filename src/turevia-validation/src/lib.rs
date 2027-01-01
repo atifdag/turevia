@@ -22,21 +22,23 @@
 //! | [`ColorRule`] | Renkleri aynı biçimde saklamak | Store colors in a consistent format |
 //! | [`CountRule`], [`FileRule`] | Seçim sayısını, dosya uzantısını veya boyutunu sınırlamak | Limit selections, file extensions or file sizes |
 //!
-//! Metin alanları için [`Rule`] kullanın. [`Rule::read`] üç sonuç verir. `Ok(Some(değer))` saklayabileceğiniz değeri,
-//! `Ok(None)` boş alanı, `Err(hata)` ise girişin neden kabul edilmediğini bildirir.
-//! Boş bırakılamayan alanlarda [`require`] kullanın. Seçenek ve dosya denetiminde
-//! [`CountRule::check`] ve [`FileRule::check`] doğrudan sayı, dosya adı ve boyutla çalışır.\
-//! Use [`Rule`] for text fields. [`Rule::read`] has three possible outcomes. `Ok(Some(value))` gives you
-//! the value to store, `Ok(None)` means the field is empty, and `Err(error)` explains why
-//! the input failed. Use [`require`] for fields that must have a value. For selections and
-//! files, pass the count to [`CountRule::check`] or the name and size to [`FileRule::check`].
+//! Metin alanları için [`Rule`] kullanın. [`Rule::read`] üç sonuç verir. `Ok(Some(değer))`
+//! saklayabileceğiniz değeri, `Ok(None)` boş alanı, `Err(hata)` ise girişin neden kabul
+//! edilmediğini bildirir. Boş bırakılamayan alanlarda [`require`] kullanın. Seçenek ve dosya
+//! denetiminde [`CountRule::check`] ve [`FileRule::check`] doğrudan sayı, dosya adı ve boyutla
+//! çalışır.\
+//! Use [`Rule`] for text fields. [`Rule::read`] has three possible outcomes. `Ok(Some(value))`
+//! gives you the value to store, `Ok(None)` means the field is empty, and `Err(error)` explains why
+//! the input failed. Use [`require`] for fields that must have a value. For selections and files,
+//! pass the count to [`CountRule::check`] or the name and size to [`FileRule::check`].
 //!
 //! ## Örnekler / Examples
 //! Her örneği bağımsız olarak çalıştırabilirsiniz.\
 //! You can run each example on its own.
 //!
 //! ### Sipariş tutarı / Order total
-//! Üst sınır 2.000 liradır. [`MoneyRule`] sınırı kuruş cinsinden alır ve tutarı da kuruş olarak verir.\
+//! Üst sınır 2.000 liradır. [`MoneyRule`] sınırı kuruş cinsinden alır ve tutarı da kuruş olarak
+//! verir.\
 //! The maximum is 2,000 lira. [`MoneyRule`] returns the amount in kuruş and uses the same
 //! unit for the limit.
 //!
@@ -72,9 +74,11 @@
 //!
 //! ### Telefon numarasını gösterme ve kaydetme / Displaying and saving a phone number
 //! Yazarken [`Rule::edit`] boşluk ekler ve imleci yeni yerine taşır.
-//! [`Rule::tidy`] numarayı okunaklı gruplara ayırır. Kaydetmeden önce [`Rule::read`] ile denetleyin.\
+//! [`Rule::tidy`] numarayı okunaklı gruplara ayırır. Kaydetmeden önce [`Rule::read`] ile
+//! denetleyin.\
 //! As you type, [`Rule::edit`] inserts spaces and adjusts the cursor position.
-//! [`Rule::tidy`] groups the digits for display. Call [`Rule::read`] to check the number before saving.
+//! [`Rule::tidy`] groups the digits for display. Call [`Rule::read`] to check the number before
+//! saving.
 //!
 //! ```
 //! use turevia_locale::Locale;

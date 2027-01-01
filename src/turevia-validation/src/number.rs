@@ -63,7 +63,8 @@ impl NumberRule {
         }
     }
 
-    /// Alt sınırı saklanan değerle aynı ölçüde belirler. İki ondalık basamakta `1000`, `10,00` eder.\
+    /// Alt sınırı saklanan değerle aynı ölçüde belirler. İki ondalık basamakta `1000`, `10,00`
+    /// eder.\
     /// Sets the minimum in storage units. With two decimal places, `1000` means `10.00`.
     ///
     /// # Panics
@@ -119,7 +120,8 @@ impl NumberRule {
     }
 
     /// Alt sınır sıfırdan küçükse `true` döner. Ekran klavyesinde eksi tuşunu buna göre gösterin.\
-    /// Returns `true` when the lower bound is negative. Use it to decide whether to show a minus key.
+    /// Returns `true` when the lower bound is negative. Use it to decide whether to show a minus
+    /// key.
     ///
     /// ```
     /// use turevia_validation::NumberRule;

@@ -35,7 +35,8 @@ pub struct Input {
 }
 
 impl Input {
-    /// İmlecin yerini baştan itibaren karakter sayısıyla belirtin. Metni aşan değerler sona çekilir.\
+    /// İmlecin yerini baştan itibaren karakter sayısıyla belirtin. Metni aşan değerler sona
+    /// çekilir.\
     /// Count characters from the start to position the cursor. Positions past the end are clamped.
     ///
     /// ```
@@ -129,7 +130,6 @@ impl fmt::Debug for Input {
 /// [`read`](Self::read) converts the letters to uppercase and checks the code.
 /// [`tidy`](Self::tidy) displays a valid code in uppercase. The remaining methods
 /// leave the text unchanged by default.
-///
 ///
 /// ```
 /// use turevia_locale::Locale;
