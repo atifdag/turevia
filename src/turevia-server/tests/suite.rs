@@ -4,9 +4,9 @@
 use std::time::Duration;
 
 use turevia_data::{Cell, Column as Shown, Filter as Chosen, Row, Table as Screen, Total};
-use turevia_db::{Column, Filter, Id, Schema, Table};
+use turevia_db::{Across, Column, Db, Filter, Id, Schema, Table, TenantTable, Tenants};
 use turevia_locale::{Currency, Date, DateTime, Locale, Time};
-use turevia_server::{Keys, Listing, Reply, Turn, schema};
+use turevia_server::{Keys, Listing, Reply, Turn, schema, tenant_schema};
 use turevia_testing::{Samples, TestDatabase, clock};
 use turevia_validation::Kind;
 
@@ -143,7 +143,7 @@ async fn pages_match_the_screen(db: &TestDatabase) {
         for page in 0..table.pages(found.len()) {
             table.open_page(page);
             let answer = listing
-                .answer(db, &table.query(), row)
+                .answer::<Db>(db, &table.query(), row)
                 .await
                 .expect("okunur");
             let range = table.range(found.len());
@@ -171,7 +171,7 @@ async fn the_count_has_a_limit(db: &TestDatabase) {
     ] {
         table.open_page(page);
         let answer = listing
-            .answer(db, &table.query(), row)
+            .answer::<Db>(db, &table.query(), row)
             .await
             .expect("okunur");
         assert_eq!(
@@ -181,7 +181,10 @@ async fn the_count_has_a_limit(db: &TestDatabase) {
     }
     table.open_page(0);
     let konya = listing.only(CITY.is("konya")).count_to(1_000);
-    let answer = konya.answer(db, &table.query(), row).await.expect("okunur");
+    let answer = konya
+        .answer::<Db>(db, &table.query(), row)
+        .await
+        .expect("okunur");
     let all = db.count(&CUSTOMERS.select().filter(CITY.is("konya"))).await;
     let all = usize::try_from(all.expect("sayılır")).expect("sayı");
     assert_eq!(answer.total, Total::Exact(all));
@@ -308,6 +311,57 @@ async fn all(db: TestDatabase) {
     let keep = Duration::from_secs(30 * 60);
     a_request_is_done_once(|| Keys::database(&db, keep), &db).await;
     a_request_is_done_once(|| Keys::memory(keep), &db).await;
+    tenants_do_not_see_each_other(&db, &Keys::database(&db, keep)).await;
+    tenants_do_not_see_each_other(&db, &Keys::memory(keep)).await;
+}
+
+const TITLE: Column<String> = Column::text("title", 60).searched();
+const TASKS: TenantTable = TenantTable::new("tasks", &[&ID, &TITLE]);
+
+/// Neden: listede veya yinelenen istekte kurum unutulursa bir müşteri ötekinin kaydını veya yanıtını
+/// görür. Nasıl: iki kurumda aynı kullanıcı aynı anahtarla kayıt ekler; her kurumun yanıtına, listesine ve
+/// sayısına bakılır.\
+/// Why: if the tenant is forgotten in the list or in a repeated request, one customer sees the record or
+/// the response of another. How: the same user adds a record with the same key in two tenants; the
+/// response, the list and the number of each tenant are looked at.
+async fn tenants_do_not_see_each_other(db: &TestDatabase, keys: &Keys) {
+    const KEY: &str = "01J8ZK3V9QWX7M2N4P5R6T8Y";
+    let tenants = Tenants::shared(db);
+    for schema in [Schema::new("tasks", &[&TASKS]), tenant_schema()] {
+        for one in tenants.upgrade(&schema).await.expect("kurumlar gezilir") {
+            one.done.expect("tablolar kurulur");
+        }
+    }
+    let screen = || Screen::new([Shown::text("title")]);
+    let listing = Listing::new(screen(), TASKS.select(), &[("title", &TITLE)]);
+    for name in ["kuzey", "guney"] {
+        // Takım iki kez koşulur; kurum ikincisinde vardır.
+        // The tests run twice; the tenant is there in the second run.
+        let _ = tenants.add(name, name).await;
+        let own = tenants.open(Across::Address(name)).await.expect("açılır");
+        let before = own.count(&TASKS.select()).await.expect("sayılır");
+        let keys = keys.tenant(&own);
+        let Turn::New(slot) = keys.take("ada", KEY, "a").await.expect("alınır") else {
+            panic!("anahtar bu kurumda ilk kez geliyor");
+        };
+        let body = format!("{name} yanıtı");
+        let reply = Reply { status: 201, body };
+        let mut work = own.begin().await.expect("iş açılır");
+        let add = TASKS.insert().set(&ID, Id::new()).set(&TITLE, name);
+        work.run(&add).await.expect("eklenir");
+        slot.commit(work, &reply).await.expect("saklanır");
+        let again = keys.take("ada", KEY, "a").await.expect("alınır");
+        assert!(matches!(again, Turn::Done(kept) if kept == reply));
+
+        let row = |found: &turevia_db::Row| {
+            Row::new(found.get(&ID).to_string(), [Cell::from(found.get(&TITLE))])
+        };
+        let answer = listing.answer(&own, &screen().query(), row).await;
+        let answer = answer.expect("okunur");
+        assert_eq!(answer.rows.len() as u64, before + 1);
+        let cell = Cell::from(name.to_owned());
+        assert!(answer.rows.iter().all(|row| row.cells[0] == cell));
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]

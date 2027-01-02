@@ -114,11 +114,7 @@ macro_rules! calls {
         pub async fn read_sql($($self)+, sql: &Sql) -> Result<Vec<Row>> {
             let names = sql.gives.iter().map(|column| column.name).collect();
             let kinds: Vec<Type> = sql.gives.iter().map(|column| column.kind).collect();
-            $own.rows(names, &kinds, |script| {
-                sql.write(script);
-                Ok(())
-            })
-            .await
+            $own.rows(names, &kinds, |script| sql.write(script)).await
         }
 
         /// Kendi yazdığınız komutu çalıştırır, etkilenen kayıt sayısını verir.\
@@ -129,11 +125,7 @@ macro_rules! calls {
         /// Veritabanına ulaşılamazsa veya komut yapılamazsa.\
         /// If the database cannot be reached or the command cannot be done.
         pub async fn run_sql($($self)+, sql: &Sql) -> Result<u64> {
-            $own.change(|script| {
-                sql.write(script);
-                Ok(())
-            })
-            .await
+            $own.change(|script| sql.write(script)).await
         }
 
         /// Kaydı ekler, değiştirir veya siler; etkilenen kayıt sayısını verir.\
@@ -146,20 +138,32 @@ macro_rules! calls {
         /// If the record already exists, is not found, was changed by someone else or is used by other
         /// records, if a value does not fit its column or if the database cannot be reached.
         pub async fn run($($self)+, write: &Write) -> Result<u64> {
-            let count = $own.change(|script| write.write(script)).await?;
+            $own.tied(std::slice::from_ref(write)).await?;
+            let count = $own.change(|script| write.write(script)).await;
+            let count = count.map_err(|error| write.told(error))?;
             if count > 0 || !matches!(write.action, Action::Update | Action::Delete) {
                 return Ok(count);
             }
             // Kayıt duruyorsa değişmeme nedeni sürümüdür.
             // If the record is still there, its version is why it was not changed.
             if write.version.is_some() {
-                let same = write.table.select().filter(write.filter.clone());
-                if $own.count(&same).await? > 0 {
+                if $own.count(&write.same()).await? > 0 {
                     let text = format!("{} was changed by someone else", write.table.name);
                     return Err(Error::new(Kind::ChangedByOther, text));
                 }
             }
             Err(missing(write.table.name))
+        }
+
+        /// Yazılan kayıtların gösterdikleri aynı kurumda mı?\
+        /// Are the records that the written ones point to in the same tenant?
+        async fn tied($($self)+, rows: &[Write]) -> Result<()> {
+            for (found, count) in Write::links(rows, $own.most_binds()?) {
+                if $own.count(&found).await? < count {
+                    return Err($own.failed(missing(found.table.name)));
+                }
+            }
+            Ok(())
         }
 
         async fn number(
@@ -298,6 +302,16 @@ impl Db {
         self.0.driver.dialect()
     }
 
+    #[allow(clippy::unnecessary_wraps)]
+    fn most_binds(&self) -> Result<usize> {
+        Ok(self.dialect().most_binds())
+    }
+
+    #[allow(clippy::unused_self)]
+    const fn failed(&self, error: Error) -> Error {
+        error
+    }
+
     async fn rows(
         &self,
         names: Arc<[&'static str]>,
@@ -391,11 +405,13 @@ impl Work {
         if !rows.iter().all(same) {
             return Err(Error::wrong("only records added to one table go together"));
         }
-        let most = self.lease()?.pool().driver.dialect().most_binds();
+        self.tied(rows).await?;
+        let most = self.most_binds()?;
         let part = (most / first.width()).clamp(1, 500);
         let mut count = 0;
         for rows in rows.chunks(part) {
-            count += self.change(|script| Write::insert(rows, script)).await?;
+            let done = self.change(|script| Write::insert(rows, script)).await;
+            count += done.map_err(|error| first.told(error))?;
         }
         Ok(count)
     }
@@ -411,6 +427,15 @@ impl Work {
         }
         let lease = self.lease.as_mut();
         lease.ok_or_else(|| Error::new(Kind::Temporary, "the connection is closed"))
+    }
+
+    fn most_binds(&mut self) -> Result<usize> {
+        Ok(self.lease()?.pool().driver.dialect().most_binds())
+    }
+
+    fn failed(&mut self, error: Error) -> Error {
+        self.failed.get_or_insert(error.kind());
+        error
     }
 
     fn note<T>(&mut self, done: Result<T>) -> Result<T> {

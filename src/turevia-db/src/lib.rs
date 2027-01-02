@@ -17,6 +17,8 @@
 //!   [`Select`], [`Filter`], [`Write`] and [`Sql`]: queries.
 //! * [`Schema`]: tabloları yeni sürüme geçirmek.\
 //!   [`Schema`]: moving the tables to a new version.
+//! * [`TenantTable`], [`Tenants`] ve [`TenantDb`]: kurumların kayıtlarını birbirinden ayırmak.\
+//!   [`TenantTable`], [`Tenants`] and [`TenantDb`]: keeping the records of tenants apart.
 //! * [`Driver`], [`Connection`] ve [`Dialect`]: yeni bir veritabanı paketi yazmak.\
 //!   [`Driver`], [`Connection`] and [`Dialect`]: writing a new database package.
 //!
@@ -46,6 +48,7 @@
 //! # let _ = (pay, names);
 //! ```
 
+mod access;
 mod address;
 mod clock;
 mod column;
@@ -56,15 +59,19 @@ mod filter;
 mod id;
 mod pool;
 mod schema;
+mod scope;
 mod select;
 mod sql;
 mod stamp;
 #[cfg(feature = "suite")]
 pub mod suite;
 mod table;
+mod tenant;
+mod tenants;
 mod value;
 mod write;
 
+pub use access::{Access, Together};
 pub use address::{Address, ParseAddressError};
 pub use clock::Clock;
 pub use column::{AnyColumn, Column, Fixed};
@@ -75,9 +82,12 @@ pub use filter::Filter;
 pub use id::{Id, ParseIdError};
 pub use pool::Options;
 pub use schema::{Moved, Schema, Stop};
+pub use scope::{Common, Scope, Tenanted};
 pub use select::{Row, Select};
 pub use sql::Sql;
 pub use stamp::Stamp;
-pub use table::{Index, Table};
+pub use table::{AnyTable, Index, Table, TenantTable};
+pub use tenant::{Tenant, TenantDb, TenantWork};
+pub use tenants::{Across, TenantUpgrade, TenantVersion, Tenants};
 pub use value::{Bind, Shape, Stored, Type, Value};
 pub use write::Write;

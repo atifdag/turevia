@@ -1,5 +1,5 @@
 use crate::column::About;
-use crate::{AnyColumn, Bind, Column, Dialect, Stored, Type};
+use crate::{AnyColumn, Bind, Column, Dialect, Error, Id, Result, Stored, Type, Value};
 
 /// Kurulan komut: yazısı ve ayrı gönderilen değerleri.\
 /// The command being built: its text and the values sent apart from it.
@@ -53,6 +53,9 @@ impl<'a> Script<'a> {
 enum Piece {
     Text(&'static str),
     Bind(Bind),
+    /// Komutun adına çalıştığı kurumun numarası.\
+    /// The number of the tenant in whose name the command runs.
+    Tenant,
 }
 
 /// Kendi yazdığınız komut: birleşik tablo, toplam ve gruplama gibi hazır sorguyla kurulamayan işler
@@ -108,6 +111,51 @@ impl Sql {
         self
     }
 
+    /// Komutun adına çalıştığı kurumun numarası. Kuruma ait tabloda koşulu erişim ekleyemez, çünkü yazıyı
+    /// siz yazarsınız; her tablonun `tenant_id` sütununu bununla karşılaştırın. Bunu taşımayan komutu
+    /// [`TenantDb`](crate::TenantDb) çalıştırmaz.\
+    /// The number of the tenant in whose name the command runs. For a table that belongs to tenants the
+    /// access cannot add the condition because you write the text; compare the `tenant_id` column of
+    /// every table with this. [`TenantDb`](crate::TenantDb) does not run a command without it.
+    ///
+    /// ```
+    /// use turevia_db::{Column, Sql};
+    ///
+    /// const CITY: Column<String> = Column::text("city", 60);
+    /// const COUNT: Column<i64> = Column::new("count");
+    ///
+    /// let by_city = Sql::new("SELECT city, COUNT(*) AS count FROM customers WHERE tenant_id = ")
+    ///     .tenant()
+    ///     .text(" GROUP BY city ORDER BY city")
+    ///     .gives(&[&CITY, &COUNT]);
+    /// # let _ = by_city;
+    /// ```
+    pub fn tenant(mut self) -> Self {
+        self.pieces.push(Piece::Tenant);
+        self
+    }
+
+    /// Kurumun numarasını yerine koyar.\
+    /// Puts the number of the tenant in its place.
+    pub(crate) fn of(&self, tenant: Id) -> Result<Self> {
+        let mut own = self.clone();
+        let mut found = false;
+        for piece in &mut own.pieces {
+            if matches!(piece, Piece::Tenant) {
+                found = true;
+                let (value, kind) = (Value::Id(tenant), Type::Id);
+                *piece = Piece::Bind(Bind { value, kind });
+            }
+        }
+        if found {
+            Ok(own)
+        } else {
+            Err(Error::wrong(
+                "the command does not say which tenant it is for",
+            ))
+        }
+    }
+
     /// Okunan satırın sütunları, komutta yazıldığı sırayla. Yalnız okuyan komutta verilir.\
     /// The columns of a row that is read, in the order they are written in the command. They are given
     /// only for a command that reads.
@@ -116,13 +164,19 @@ impl Sql {
         self
     }
 
-    pub(crate) fn write(&self, script: &mut Script<'_>) {
+    pub(crate) fn write(&self, script: &mut Script<'_>) -> Result<()> {
         for piece in &self.pieces {
             match piece {
                 Piece::Text(text) => script.push(text),
                 Piece::Bind(bind) => script.bind(bind.clone()),
+                Piece::Tenant => {
+                    return Err(Error::wrong(
+                        "the command was not run in the name of a tenant",
+                    ));
+                }
             }
         }
+        Ok(())
     }
 }
 

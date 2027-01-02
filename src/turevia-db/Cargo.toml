@@ -26,6 +26,14 @@ turevia-locale.workspace = true
 turevia-messages.workspace = true
 turevia-validation.workspace = true
 
+# Belgelerdeki örnekler gerçek bir veritabanıyla çalışır. Sürüm yazılmaz; yazılsa iki paketten hiçbiri
+# önce yayımlanamazdı.
+# The examples in the documentation run on a real database. No version is written; with one neither of
+# the two packages could be published first.
+[dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt"] }
+turevia-sqlite = { path = "../turevia-sqlite" }
+
 [package.metadata.docs.rs]
 all-features = true
 

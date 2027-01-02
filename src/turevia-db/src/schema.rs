@@ -7,7 +7,11 @@ use turevia_validation::Kind;
 
 use crate::column::{About, Fixed, check_name};
 use crate::pool::{Command, Reply};
-use crate::{AnyColumn, Column, Db, Dialect, Error, Result, Stamp, Table, Type, Value, Wait, Work};
+use crate::table::{Plan, TENANT};
+use crate::{
+    AnyColumn, AnyTable, Column, Db, Dialect, Error, Result, Select, Stamp, Table, Type, Value,
+    Wait, Work,
+};
 
 type Act = Arc<dyn for<'a> Fn(&'a mut Work) -> Wait<'a, ()> + Send + Sync>;
 
@@ -37,7 +41,7 @@ type Act = Arc<dyn for<'a> Fn(&'a mut Work) -> Wait<'a, ()> + Send + Sync>;
 #[derive(Clone)]
 pub struct Schema {
     name: &'static str,
-    tables: Vec<Table>,
+    tables: Vec<Plan>,
     steps: Vec<(u32, Act)>,
 }
 
@@ -165,13 +169,16 @@ const STATE: Table = Table::new("turevia_schema", &[&NAME, &VERSION, &CHANGED]);
 /// An index a column needs or one given in the definition.
 struct Indexed {
     name: String,
+    /// Değerler kurumun içinde mi aranır?\
+    /// Are the values looked for within the tenant?
+    owned: bool,
     columns: Vec<&'static str>,
     unique: bool,
     since: u32,
     until: Option<u32>,
 }
 
-impl Table {
+impl Plan {
     fn start(&self) -> u32 {
         self.since.max(1)
     }
@@ -192,6 +199,10 @@ impl Table {
             let start = if column.unique { "uq" } else { "ix" };
             Indexed {
                 name: format!("{start}_{}_{}", self.name, column.name),
+                // Bağ kuralı gösterilen kaydı kurumuna bakmadan arar; o dizin yalnız sütundan oluşur.
+                // The link rule looks for the record pointed to without its tenant; that index is made
+                // of the column alone.
+                owned: self.owned && column.unique,
                 columns: vec![column.name],
                 unique: column.unique,
                 since: self.start_of(&column),
@@ -200,16 +211,23 @@ impl Table {
         });
         let given = self.indexes.iter().map(|index| Indexed {
             name: index.name(self.name),
+            owned: self.owned,
             columns: index.columns.to_vec(),
             unique: index.unique,
             since: index.since.max(self.start()),
             until: index.until,
         });
-        own.chain(given).collect()
-    }
-
-    fn find(&self, name: &str) -> Option<About> {
-        self.abouts().find(|column| column.name == name)
+        // Anahtar kurumla başlamıyorsa kurumun listesi için ayrı dizin gerekir.
+        // If the key does not start with the tenant, a list of the tenant needs its own index.
+        let list = (self.owned && self.has_id()).then(|| Indexed {
+            name: format!("ix_{}_{}", self.name, TENANT.name()),
+            owned: true,
+            columns: self.keys(),
+            unique: false,
+            since: self.start(),
+            until: None,
+        });
+        own.chain(given).chain(list).collect()
     }
 }
 
@@ -232,11 +250,11 @@ impl Schema {
     /// not exist, a required column added later without a default, an index that is too long. These are
     /// errors of the code and are seen the first time the app runs.
     #[must_use]
-    pub fn new(name: &'static str, tables: &[&Table]) -> Self {
+    pub fn new(name: &'static str, tables: &[&dyn AnyTable]) -> Self {
         check_name(name);
-        let tables: Vec<Table> = tables.iter().map(|table| **table).collect();
+        let tables: Vec<Plan> = tables.iter().map(|table| table.plan()).collect();
         for (at, table) in tables.iter().enumerate() {
-            let same = |one: &Table| one.name == table.name;
+            let same = |one: &Plan| one.name == table.name;
             assert!(!tables[..at].iter().any(same), "{} iki kez var", table.name);
             check_table(table, &tables[..at]);
         }
@@ -301,7 +319,7 @@ impl Schema {
     }
 
     async fn now(&self, work: &mut Work) -> Result<u32> {
-        if !work.has_table(STATE.name).await? {
+        if !work.has_table(STATE.name()).await? {
             return Ok(0);
         }
         let own = STATE.select().filter(NAME.is(self.name));
@@ -382,8 +400,8 @@ impl Schema {
     }
 
     async fn move_to(&self, version: u32, work: &mut Work, dialect: &dyn Dialect) -> Result<()> {
-        if !work.has_table(STATE.name).await? {
-            for text in create(&STATE, 1, dialect) {
+        if !work.has_table(STATE.name()).await? {
+            for text in create(&STATE.plan, 1, dialect) {
                 run(work, &text).await?;
             }
         }
@@ -477,9 +495,11 @@ impl Schema {
     }
 }
 
-fn check_table(table: &Table, before: &[Table]) {
+fn check_table(table: &Plan, before: &[Plan]) {
     let name = table.name;
     let columns: Vec<About> = table.abouts().collect();
+    let own = columns.iter().any(|one| one.name == TENANT.name());
+    assert!(!(table.owned && own), "{name}: kurum sütununu paket ekler");
     for (at, column) in columns.iter().enumerate() {
         let own = column.name;
         let same = |one: &About| one.name == own;
@@ -496,6 +516,11 @@ fn check_table(table: &Table, before: &[Table]) {
             assert!(
                 link.keys().len() == 1,
                 "{name}.{own}: {} tek anahtarlı değil",
+                link.name
+            );
+            assert!(
+                !link.owned || (table.owned && link.has_id()),
+                "{name}.{own}: {} tablosunu kuruma ait tablo ve `Id` anahtarıyla gösterir",
                 link.name
             );
             assert!(
@@ -562,10 +587,10 @@ struct Part {
     kind: Type,
     optional: bool,
     default: Option<Fixed>,
-    link: Option<&'static Table>,
+    link: Option<&'static Plan>,
 }
 
-fn parts(table: &Table, column: &About) -> Vec<(Part, u32)> {
+fn parts(table: &Plan, column: &About) -> Vec<(Part, u32)> {
     let start = table.start_of(column);
     let mut all = vec![(
         Part {
@@ -598,7 +623,7 @@ fn parts(table: &Table, column: &About) -> Vec<(Part, u32)> {
     all
 }
 
-fn rules(table: &Table, part: &Part) -> Vec<String> {
+fn rules(table: &Plan, part: &Part) -> Vec<String> {
     let name = |start: &str| format!("{start}_{}_{}", table.name, part.name);
     let default = part.default.map(|_| name("df"));
     default
@@ -607,7 +632,7 @@ fn rules(table: &Table, part: &Part) -> Vec<String> {
         .collect()
 }
 
-fn define(table: &Table, part: &Part, dialect: &dyn Dialect, added: bool) -> String {
+fn define(table: &Plan, part: &Part, dialect: &dyn Dialect, added: bool) -> String {
     let kind = dialect.column(part.kind);
     let mut text = format!("{} {kind}", dialect.quote(&part.name));
     let name = |start: &str| dialect.quote(&format!("{start}_{}_{}", table.name, part.name));
@@ -632,10 +657,15 @@ fn define(table: &Table, part: &Part, dialect: &dyn Dialect, added: bool) -> Str
     text
 }
 
-fn create(table: &Table, version: u32, dialect: &dyn Dialect) -> Vec<String> {
-    let keys = table.keys();
+fn create(table: &Plan, version: u32, dialect: &dyn Dialect) -> Vec<String> {
+    let keys = table.full_keys();
     let indexed = table.indexed();
     let mut lines = Vec::new();
+    if table.owned {
+        for (part, _) in parts(table, &TENANT.about()) {
+            lines.push(define(table, &part, dialect, false));
+        }
+    }
     for column in table.abouts().filter(|column| column.lives(version)) {
         for (part, since) in parts(table, &column) {
             if since <= version {
@@ -643,7 +673,7 @@ fn create(table: &Table, version: u32, dialect: &dyn Dialect) -> Vec<String> {
             }
         }
     }
-    let quoted: Vec<_> = keys.iter().map(|key| dialect.quote(key)).collect();
+    let quoted: Vec<_> = keys.iter().map(|key| dialect.quote(key.name)).collect();
     let rule = dialect.quote(&format!("pk_{}", table.name));
     lines.push(format!(
         "CONSTRAINT {rule} PRIMARY KEY ({})",
@@ -661,9 +691,11 @@ fn create(table: &Table, version: u32, dialect: &dyn Dialect) -> Vec<String> {
     all
 }
 
-fn create_index(table: &Table, index: &Indexed, dialect: &dyn Dialect) -> String {
+fn create_index(table: &Plan, index: &Indexed, dialect: &dyn Dialect) -> String {
     let unique = if index.unique { "UNIQUE " } else { "" };
-    let columns: Vec<_> = index.columns.iter().map(|one| dialect.quote(one)).collect();
+    let owner = index.owned.then(|| TENANT.name());
+    let columns = owner.iter().chain(&index.columns);
+    let columns: Vec<_> = columns.map(|one| dialect.quote(one)).collect();
     let optional = index.columns.iter().filter_map(|one| table.find(one));
     let optional: Vec<_> = optional
         .filter(|column| column.optional)
@@ -690,13 +722,9 @@ async fn run(work: &mut Work, text: &str) -> Result<()> {
 
 /// Aranan ve sıralanan sütunun yanındaki yazıları eski kayıtlar için yeniden hazırlar.\
 /// Prepares the texts next to a searched and a sorted column again for the old records.
-async fn refill(work: &mut Work, table: &Table, column: &About, version: u32) -> Result<u64> {
+async fn refill(work: &mut Work, table: &Plan, column: &About, version: u32) -> Result<u64> {
     const PART: u64 = 500;
-    let keys: Vec<About> = table
-        .keys()
-        .iter()
-        .filter_map(|key| table.find(key))
-        .collect();
+    let keys = table.full_keys();
     let mut columns: Vec<Any> = keys.iter().copied().map(Any).collect();
     columns.push(Any(*column));
     let columns: Vec<&dyn AnyColumn> = columns.iter().map(|one| one as &dyn AnyColumn).collect();
@@ -704,7 +732,7 @@ async fn refill(work: &mut Work, table: &Table, column: &About, version: u32) ->
     loop {
         // Anahtar değişmediği için sayfalar arasında kayıt atlanmaz.
         // No record is skipped between pages because the key does not change.
-        let mut page = table.select().only(&columns).part(skip, PART);
+        let mut page = Select::new(*table).only(&columns).part(skip, PART);
         for key in &keys {
             page = page.sort(&Any(*key), false);
         }

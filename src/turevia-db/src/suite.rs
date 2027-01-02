@@ -15,7 +15,10 @@ use std::time::Duration;
 use turevia_locale::{Date, DateTime, Locale, Time};
 use turevia_validation::Kind;
 
-use crate::{Column, Db, Filter, Fixed, Id, Index, Result, Schema, Sql, Stamp, Stop, Table, Write};
+use crate::{
+    Across, AnyTable, Column, Db, Filter, Fixed, Id, Index, Result, Schema, Select, Sql, Stamp,
+    Stop, Table, TenantDb, TenantTable, Tenants, Write,
+};
 
 /// Bütün sınamaları sırayla çalıştırır. Veritabanı boş olmalıdır; kurulan tablolar içinde kalır.\
 /// Runs all tests one after another. The database must be empty; the tables that are made stay in it.
@@ -33,6 +36,7 @@ pub async fn all(db: &Db) {
     many(db).await.expect("çok kayıt");
     together(db).await.expect("aynı anda yazma");
     versions(db).await;
+    tenants(&Tenants::shared(db)).await;
 }
 
 /// Hatanın türü ve sütunu.\
@@ -561,7 +565,7 @@ async fn versions(db: &Db) {
         .collect();
     db.insert_all(&rows).await.expect("kayıtlar eklenir");
 
-    let tables: [&Table; 3] = [&SHOPS_3, &GONE_3, &BRANCHES];
+    let tables: [&dyn AnyTable; 3] = [&SHOPS_3, &GONE_3, &BRANCHES];
     // Adımı olmayan ikinci sürüm yerine geçer, üçüncü sürüm yarıda kalır.
     // The second version, which has no step, goes through; the third stops halfway.
     let broken = Schema::new("shop", &tables).step(3, |work| {
@@ -630,4 +634,243 @@ async fn versions(db: &Db) {
     let one = task.await.expect("iş durmaz");
     one.expect("ilki biter");
     assert!(matches!(two, Err(Stop::Busy)), "{two:?}");
+}
+
+const T_ID: Column<Id> = Column::new("id");
+const T_NAME: Column<String> = Column::text("name", 60);
+const T_MAIL: Column<Option<String>> = Column::text("email", 100).unique();
+// Tablo kendini gösterdiği için ikisi de `static`.
+// Both are `static` because the table points to itself.
+static T_ABOVE: Column<Option<Id>> = Column::new("above").links_tenant(&STAFF_1);
+const T_VERSION: Column<i64> = Column::version("version");
+static STAFF_1: TenantTable =
+    TenantTable::new("staff", &[&T_ID, &T_NAME, &T_MAIL, &T_ABOVE, &T_VERSION]);
+const U_CODE: Column<String> = Column::text("code", 20);
+const U_TITLE: Column<String> = Column::text("title", 60);
+const UNITS_1: TenantTable = TenantTable::new("units", &[&U_CODE, &U_TITLE]);
+// İkinci sürüm: aranan ad, sonradan eklenen bağ, birlikte tek olan iki sütun.
+// The second version: a searched name, a link added later, two columns unique together.
+const T_NAME_2: Column<String> = T_NAME.searched_since(2).sorted_since(Locale::TURKISH, 2);
+static T_HELPER: Column<Option<Id>> = Column::new("helper").links_tenant(&STAFF_1).since(2);
+static STAFF_2: TenantTable = TenantTable::new(
+    "staff",
+    &[&T_ID, &T_NAME_2, &T_MAIL, &T_ABOVE, &T_VERSION, &T_HELPER],
+)
+.indexes(&[Index::unique(&["name", "above"]).since(2)]);
+const U_TITLE_2: Column<String> = U_TITLE.searched_since(2);
+const UNITS_2: TenantTable = TenantTable::new("units", &[&U_CODE, &U_TITLE_2]);
+
+fn worker(name: &str) -> (Id, Write<crate::Tenanted>) {
+    let id = Id::new();
+    (id, STAFF_1.insert().set(&T_ID, id).set(&T_NAME, name))
+}
+
+/// Kurumların ayrılığını sınar. [`all`] ortak tabloları bununla sınar; veritabanı paketi, kurumların
+/// ayrı veritabanında durduğu yolu kendi sınamasında çağırır. Kurumların adresleri `kuzey`, `guney` ve
+/// `bati` olur.\
+/// Tests that tenants are kept apart. [`all`] tests the shared tables with it; a database package calls
+/// it in its own test for the way in which tenants have separate databases. The addresses of the tenants
+/// are `kuzey`, `guney` and `bati`.
+///
+/// # Panics
+///
+/// Bir beklenti tutmazsa durur.\
+/// Stops if an expectation does not hold.
+pub async fn tenants(tenants: &Tenants) {
+    let done = separated(tenants).await;
+    done.expect("kurumlar ayrı durur");
+}
+
+/// Neden: bir kurumun kaydı ötekine görünürse müşterinin bilgisi sızmış olur ve bu sonradan geri
+/// alınamaz. Nasıl: iki kuruma aynı değerleri taşıyan kayıtlar eklenir; biri ötekinin kaydını okumaya,
+/// değiştirmeye, silmeye ve göstermeye çalışır. Her yanıt, hiç olmayan kayda verilen yanıtla
+/// karşılaştırılır.\
+/// Why: if a record of one tenant is seen by another, the information of a customer has leaked and that
+/// cannot be undone. How: records with the same values are added to two tenants; one tries to read,
+/// change, delete and point to a record of the other. Every answer is compared with the one given for a
+/// record that does not exist.
+async fn separated(tenants: &Tenants) -> Result<()> {
+    Tenants::schema()
+        .upgrade(&tenants.list())
+        .await
+        .expect("kurum listesi kurulur");
+    tenants.add("kuzey", "Kuzey Ltd.").await?;
+    tenants.add(" Guney ", "Güney A.Ş.").await?;
+    let again = tenants.add("GUNEY", "Başka").await;
+    let taken = (Kind::AlreadyExists, Some("address".to_owned()));
+    assert_eq!(refused(again), taken);
+    let wrong = tenants.add("kuzey.com", "Kuzey").await;
+    let wrong_address = (Kind::InvalidInput, Some("address".to_owned()));
+    assert_eq!(refused(wrong), wrong_address);
+
+    let first = Schema::new("staff", &[&STAFF_1, &UNITS_1]);
+    for one in tenants.upgrade(&first).await.expect("kurumlar gezilir") {
+        assert_eq!(one.done.expect("tablolar kurulur").to, 1);
+    }
+    let north = tenants.open(Across::Address("KUZEY")).await?;
+    let south = tenants.open(Across::Address("guney")).await?;
+    assert_eq!(south.tenant().name(), "Güney A.Ş.");
+
+    // Aynı değer iki kurumda bulunabilir, bir kurumda ikinci kez bulunamaz.
+    // The same value can be in two tenants but not twice in one.
+    let mut own = Vec::new();
+    for db in [&north, &south] {
+        let (id, add) = worker("Ada");
+        db.run(&add.set(&T_MAIL, "ada@example.com".to_owned()))
+            .await?;
+        let unit = UNITS_1.insert().set(&U_CODE, "IK").set(&U_TITLE, "İnsan");
+        db.run(&unit).await?;
+        let (_, second) = worker("Can");
+        let same = second.set(&T_MAIL, "ada@example.com".to_owned());
+        let taken = (Kind::AlreadyExists, Some("email".to_owned()));
+        assert_eq!(refused(db.run(&same).await), taken);
+        assert_eq!(refused(db.run(&unit).await).0, Kind::AlreadyExists);
+        own.push(id);
+    }
+    let (theirs, ours) = (own[0], own[1]);
+    strange(&south, theirs, ours).await?;
+    linked(&south, theirs, ours).await?;
+    alone(&north, &south, theirs).await?;
+
+    later(tenants, &north, &south).await?;
+
+    // Kapalı kurum, hiç olmayan kurumla aynı yanıtı alır; destek yolu yine açar.
+    // A closed tenant gets the same answer as one that does not exist; the support way still opens it.
+    let id = north.tenant().id();
+    tenants.set_open(id, false).await?;
+    let closed = refused(tenants.open(Across::Address("kuzey")).await);
+    assert_eq!(closed, refused(tenants.open(Across::Address("yok")).await));
+    assert_eq!(refused(tenants.open(Across::Record(id)).await), closed);
+    let reason = "talep 41";
+    let support = Across::Support { tenant: id, reason };
+    let seen = tenants.open(support).await?;
+    assert!(seen.count(&STAFF_1.select()).await? > 0);
+    let several = refused(tenants.only("Tek").await);
+    assert_eq!(several.0, Kind::Unexpected);
+    Ok(())
+}
+
+/// Öteki kurumun kaydına giden okuma ve yazma.\
+/// Reading and writing aimed at a record of the other tenant.
+async fn strange(db: &TenantDb, theirs: Id, ours: Id) -> Result<()> {
+    let missing = (Kind::NotFound, None);
+    for id in [theirs, Id::new()] {
+        let one = STAFF_1.select().filter(T_ID.is(id));
+        assert_eq!(db.first(&one).await?, None);
+        assert_eq!(refused(db.one(&one).await), missing);
+        assert_eq!(db.count_to(&one, 10).await?, 0);
+        let change = STAFF_1.update(T_ID.is(id)).set(&T_NAME, "Yabancı");
+        assert_eq!(refused(db.run(&change).await), missing);
+        // Sürümü tutmayan kayıt “değişti” der; yabancı kayıt var olduğunu bununla da ele vermez.
+        // A record whose version does not match says “changed”; a foreign record does not give away
+        // that it exists with this either.
+        assert_eq!(refused(db.run(&change.clone().version(9)).await), missing);
+        let delete = STAFF_1.delete(T_ID.is(id));
+        assert_eq!(refused(db.run(&delete).await), missing);
+    }
+    // “Veya” ile genişletilen koşul kurumun dışına çıkmaz.
+    // A condition widened with “or” does not go outside the tenant.
+    let either = || T_ID.is(theirs).or(T_ID.is(ours));
+    let rows = db.read(&STAFF_1.select().filter(either())).await?;
+    assert_eq!(
+        rows.iter().map(|row| row.get(&T_ID)).collect::<Vec<_>>(),
+        [ours]
+    );
+    let all = STAFF_1.update_all(either()).set(&T_NAME, "Ada B.");
+    assert_eq!(db.run(&all).await?, 1);
+    let all = UNITS_1.update_all(Filter::all([])).set(&U_TITLE, "Kadro");
+    assert_eq!(db.run(&all).await?, 1);
+
+    let count = Column::<i64>::new("count");
+    let text = "SELECT COUNT(*) AS count FROM staff";
+    let open = Sql::new(text).gives(&[&count]);
+    assert_eq!(refused(db.read_sql(&open).await).0, Kind::Unexpected);
+    let own = Sql::new("SELECT CAST(COUNT(*) AS BIGINT) AS count FROM staff WHERE tenant_id = ");
+    let rows = db.read_sql(&own.tenant().gives(&[&count])).await?;
+    assert_eq!(rows[0].get(&count), 1);
+    Ok(())
+}
+
+/// Öteki kurumun kaydını gösteren bağ.\
+/// A link that points to a record of the other tenant.
+async fn linked(db: &TenantDb, theirs: Id, ours: Id) -> Result<()> {
+    let missing = (Kind::NotFound, None);
+    for id in [theirs, Id::new()] {
+        let (_, add) = worker("Bora");
+        let add = add.set(&T_ABOVE, id);
+        assert_eq!(refused(db.run(&add).await), missing);
+        assert_eq!(refused(db.insert_all(&[add]).await), missing);
+        let change = STAFF_1.update(T_ID.is(ours)).set(&T_ABOVE, id);
+        assert_eq!(refused(db.run(&change).await), missing);
+        let mut work = db.begin().await?;
+        work.run(&worker("Cem").1).await?;
+        assert_eq!(refused(work.run(&change).await), missing);
+        assert_eq!(refused(work.commit().await), missing);
+    }
+    assert_eq!(db.count(&STAFF_1.select()).await?, 1);
+    // Birlikte eklenen kayıtlar birbirini, sonradan eklenen de var olanı gösterebilir.
+    // Records added together can point to each other, and one added later to one that is there.
+    let (above, chief) = worker("Derya");
+    let (_, below) = worker("Ege");
+    let (_, other) = worker("Filiz");
+    let rows = [chief, below.set(&T_ABOVE, above), other.set(&T_ABOVE, ours)];
+    assert_eq!(db.insert_all(&rows).await?, 3);
+    let gone = STAFF_1.delete(T_ID.is(above));
+    assert_eq!(refused(db.run(&gone).await).0, Kind::InUse);
+    Ok(())
+}
+
+/// Bir kurumun kayıtlarının tamamı silinince öteki kurumunkiler durur.\
+/// When all records of one tenant are deleted those of the other stay.
+async fn alone(north: &TenantDb, south: &TenantDb, theirs: Id) -> Result<()> {
+    let mut work = south.begin().await?;
+    assert_eq!(work.count(&STAFF_1.select()).await?, 4);
+    let low = STAFF_1.delete_all(T_ABOVE.is_empty().not());
+    assert_eq!(work.run(&low).await?, 2);
+    assert_eq!(work.run(&STAFF_1.delete_all(Filter::all([]))).await?, 2);
+    work.undo().await?;
+    assert_eq!(south.count(&STAFF_1.select()).await?, 4);
+    assert_eq!(south.run(&UNITS_1.delete_all(Filter::all([]))).await?, 1);
+    assert_eq!(north.count(&UNITS_1.select()).await?, 1);
+    let row = north.one(&STAFF_1.select().filter(T_ID.is(theirs))).await?;
+    assert_eq!(row.get(&T_NAME), "Ada");
+    assert_eq!(row.get(&T_VERSION), 1);
+    Ok(())
+}
+
+/// Yeni sürüme geçen tablolarda da ayrılık sürer; sonradan eklenen kurumun tabloları da kurulur.\
+/// The separation goes on in tables that moved to a new version; the tables of a tenant added later are
+/// made too.
+async fn later(tenants: &Tenants, north: &TenantDb, south: &TenantDb) -> Result<()> {
+    tenants.add("bati", "Batı Ltd.").await?;
+    let second = Schema::new("staff", &[&STAFF_2, &UNITS_2]);
+    for one in tenants.upgrade(&second).await.expect("kurumlar gezilir") {
+        assert_eq!(one.done.expect("tablolar yeni sürüme geçer").to, 2);
+    }
+    for one in tenants.versions(&second).await? {
+        assert_eq!(one.version?, 2);
+    }
+    for one in tenants.upgrade(&second).await.expect("kurumlar gezilir") {
+        let done = one.done.expect("yapılacak iş kalmamıştır");
+        assert_eq!((done.from, done.to), (2, 2));
+    }
+    let named = |name| STAFF_2.select().filter(STAFF_2.search(name)).up(&T_NAME_2);
+    let names = async |db: &TenantDb, select: Select<crate::Tenanted>| -> Result<Vec<String>> {
+        let rows = db.read(&select).await?;
+        Ok(rows.iter().map(|row| row.get(&T_NAME)).collect())
+    };
+    assert_eq!(names(north, named("ADA")).await?, ["Ada"]);
+    assert_eq!(names(south, named("ada")).await?, ["Ada B."]);
+    assert_eq!(names(south, named("")).await?.len(), 4);
+    let units = UNITS_2.select().filter(UNITS_2.search("insan"));
+    assert_eq!(north.count(&units).await?, 1);
+
+    let north_one = north.one(&STAFF_2.select()).await?.get(&T_ID);
+    let change = STAFF_2
+        .update(T_NAME.is("Ada B."))
+        .set(&T_HELPER, north_one);
+    assert_eq!(refused(south.run(&change).await).0, Kind::NotFound);
+    let west = tenants.open(Across::Address("bati")).await?;
+    assert_eq!(west.count(&STAFF_2.select()).await?, 0);
+    Ok(())
 }

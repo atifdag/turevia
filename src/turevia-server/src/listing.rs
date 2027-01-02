@@ -1,7 +1,7 @@
 use std::fmt;
 
 use turevia_data::{Answer, Column, ColumnKind, Filter as Chosen, Order, Query, Row, Table, Total};
-use turevia_db::{AnyColumn, Db, Filter, Result, Row as Found, Select, Type};
+use turevia_db::{Access, AnyColumn, Common, Filter, Result, Row as Found, Scope, Select, Type};
 
 /// Ekrandaki tablo ile veritabanındaki tablonun bağı. Program açılırken bir kez kurulur; ekranın
 /// tanımı ile sütunlar birbirini tutmuyorsa o anda durur.\
@@ -43,15 +43,20 @@ use turevia_db::{AnyColumn, Db, Filter, Result, Row as Found, Select, Type};
 /// # Ok(())
 /// # }
 /// ```
+///
+/// Kuruma ait tablo [`TenantTable`](turevia_db::TenantTable) ise aynı bağ kurulur, yanıt
+/// [`TenantDb`](turevia_db::TenantDb) ile alınır.\
+/// If the table belongs to tenants ([`TenantTable`](turevia_db::TenantTable)) the same link is built and
+/// the answer is taken with a [`TenantDb`](turevia_db::TenantDb).
 #[derive(Clone)]
-pub struct Listing {
+pub struct Listing<S: Scope = Common> {
     table: Table,
-    select: Select,
+    select: Select<S>,
     columns: Vec<(&'static str, &'static dyn AnyColumn)>,
     most: usize,
 }
 
-impl fmt::Debug for Listing {
+impl<S: Scope> fmt::Debug for Listing<S> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let names = self.columns.iter().map(|(name, _)| name);
         f.debug_tuple("Listing")
@@ -60,7 +65,7 @@ impl fmt::Debug for Listing {
     }
 }
 
-impl Listing {
+impl<S: Scope> Listing<S> {
     /// `table` ekrandaki tablo, `select` okunacak kayıtlar, `columns` ekrandaki sütun adlarının
     /// karşılığıdır. Arama, bu sütunlardan
     /// [`searched`](turevia_db::Column::searched) olanlarda yapılır.\
@@ -77,7 +82,7 @@ impl Listing {
     #[must_use]
     pub fn new(
         table: Table,
-        select: Select,
+        select: Select<S>,
         columns: &[(&'static str, &'static dyn AnyColumn)],
     ) -> Self {
         for column in table.defined() {
@@ -135,7 +140,7 @@ impl Listing {
         found.map(|(_, column)| *column)
     }
 
-    fn select(&self, query: &Query) -> Select {
+    fn select(&self, query: &Query) -> Select<S> {
         let all: Vec<&dyn AnyColumn> = self.columns.iter().map(|(_, one)| *one as _).collect();
         let mut select = self.select.clone();
         select = select.filter(Filter::search(&all, &query.search));
@@ -168,9 +173,9 @@ impl Listing {
     ///
     /// Veritabanı yanıt vermezse.\
     /// If the database does not answer.
-    pub async fn answer(
+    pub async fn answer<A: Access<Scope = S>>(
         &self,
-        db: &Db,
+        db: &A,
         query: &Query,
         row: impl Fn(&Found) -> Row,
     ) -> Result<Answer> {

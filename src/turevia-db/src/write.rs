@@ -1,6 +1,13 @@
+use std::marker::PhantomData;
+
 use crate::column::About;
+use crate::select::within;
 use crate::sql::{Script, whole};
-use crate::{AnyColumn, Bind, Column, Error, Filter, Result, Stored, Table, Value};
+use crate::table::{Plan, TENANT};
+use crate::{
+    AnyColumn, Bind, Column, Common, Error, Filter, Id, Result, Scope, Select, Stored, Tenanted,
+    Type, Value,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -11,10 +18,12 @@ pub(crate) enum Action {
     DeleteAll,
 }
 
-/// Kayıt ekleyen, değiştiren veya silen iş. [`Table::insert`], [`Table::update`] ve
-/// [`Table::delete`] ile başlar, [`Db::run`](crate::Db::run) ile yapılır.\
-/// Work that adds, changes or deletes records. It starts with [`Table::insert`], [`Table::update`]
-/// and [`Table::delete`] and is done with [`Db::run`](crate::Db::run).
+/// Kayıt ekleyen, değiştiren veya silen iş. [`Table::insert`](crate::Table::insert),
+/// [`Table::update`](crate::Table::update) ve [`Table::delete`](crate::Table::delete) ile başlar,
+/// [`Db::run`](crate::Db::run) ile yapılır.\
+/// Work that adds, changes or deletes records. It starts with
+/// [`Table::insert`](crate::Table::insert), [`Table::update`](crate::Table::update) and
+/// [`Table::delete`](crate::Table::delete) and is done with [`Db::run`](crate::Db::run).
 ///
 /// ```
 /// use turevia_db::{Column, Id, Table};
@@ -33,12 +42,16 @@ pub(crate) enum Action {
 /// ```
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct Write {
-    pub(crate) table: Table,
+pub struct Write<S: Scope = Common> {
+    pub(crate) table: Plan,
     pub(crate) action: Action,
     pub(crate) filter: Filter,
     pub(crate) version: Option<i64>,
     sets: Vec<(About, Set)>,
+    /// İşin adına yapıldığı kurum.\
+    /// The tenant in whose name the work is done.
+    owner: Option<Id>,
+    scope: PhantomData<S>,
 }
 
 #[derive(Debug, Clone)]
@@ -47,14 +60,32 @@ enum Set {
     Add(i64),
 }
 
-impl Write {
-    pub(crate) const fn new(table: Table, action: Action, filter: Filter) -> Self {
+impl Write<Tenanted> {
+    /// İşi bir kurumun kayıtlarıyla sınırlar; eklenen kayıt o kurumun olur.\
+    /// Limits the work to the records of a tenant; a record that is added belongs to that tenant.
+    pub(crate) fn of(&self, tenant: Id) -> Write {
+        Write {
+            table: self.table,
+            action: self.action,
+            filter: self.filter.clone(),
+            version: self.version,
+            sets: self.sets.clone(),
+            owner: Some(tenant),
+            scope: PhantomData,
+        }
+    }
+}
+
+impl<S: Scope> Write<S> {
+    pub(crate) const fn new(table: Plan, action: Action, filter: Filter) -> Self {
         Self {
             table,
             action,
             filter,
             version: None,
             sets: Vec::new(),
+            owner: None,
+            scope: PhantomData,
         }
     }
 
@@ -94,6 +125,10 @@ impl Write {
     fn whole(&self) -> Result<Vec<(String, Bind)>> {
         self.known()?;
         let mut all = Vec::new();
+        if let Some(owner) = self.owner {
+            let (value, kind) = (Value::Id(owner), Type::Id);
+            all.push((TENANT.name().to_owned(), Bind { value, kind }));
+        }
         for column in self.table.now() {
             let given = self
                 .sets
@@ -155,7 +190,7 @@ impl Write {
         let beside = |column: About| {
             1 + usize::from(column.searched.is_some()) + usize::from(column.sorted.is_some())
         };
-        self.table.now().map(beside).sum()
+        usize::from(self.owner.is_some()) + self.table.now().map(beside).sum::<usize>()
     }
 
     pub(crate) fn write(&self, script: &mut Script<'_>) -> Result<()> {
@@ -202,11 +237,7 @@ impl Write {
                 script.name(self.table.name);
             }
         }
-        let filter = self.seen()?;
-        if !filter.is_open() {
-            script.push(" WHERE ");
-            filter.write(script);
-        }
+        within(&self.seen()?, self.owner, script);
         Ok(())
     }
 
@@ -224,5 +255,73 @@ impl Write {
         };
         let same = Column::<i64>::version(column.name).is(version);
         Ok(self.filter.clone().and(same))
+    }
+}
+
+impl Write {
+    /// SQLite tekrar eden sütunu dizindeki bütün sütunlarla söyler; paketin eklediği kurum sütunu
+    /// uygulamaya gösterilmez.\
+    /// SQLite tells the repeated column with all columns of the index; the tenant column the package adds
+    /// is not shown to the app.
+    pub(crate) fn told(&self, error: Error) -> Error {
+        let own = error.column_name().and_then(|name| {
+            let rest = name.strip_prefix(TENANT.name())?.strip_prefix('_')?;
+            self.owner.is_some().then(|| rest.to_owned())
+        });
+        match own {
+            Some(column) => error.column(column),
+            None => error,
+        }
+    }
+
+    /// Koşulun gösterdiği kayıtlar, sürümüne bakılmadan.\
+    /// The records the condition points to, without looking at their version.
+    pub(crate) fn same(&self) -> Select {
+        Select::owned(self.table, self.owner).filter(self.filter.clone())
+    }
+
+    /// Yazılan kayıtların aynı kurumda gösterdiği kayıtları bulan sorgular ve bulunması gereken sayılar.
+    /// Veritabanının bağ kuralı yalnız kaydın var olduğuna bakar, kimin olduğuna bakmaz. Kaydın kurumu hiç
+    /// değişmediği için önceden bakmak yeter; bu sırada silinen kaydı bağ kuralı yakalar.\
+    /// Queries that find the records the written ones point to in the same tenant, and how many must be
+    /// found. The link rule of the database only looks at whether the record exists, not at whose it is.
+    /// Since the tenant of a record never changes, looking beforehand is enough; a record deleted in the
+    /// meantime is caught by the link rule.
+    pub(crate) fn links(rows: &[Self], most: usize) -> Vec<(Select, u64)> {
+        let Some((first, owner)) = rows.first().and_then(|row| Some((row, row.owner?))) else {
+            return Vec::new();
+        };
+        let mut all = Vec::new();
+        for column in first.table.now() {
+            let Some(link) = column.link.filter(|link| link.owned) else {
+                continue;
+            };
+            let given = |name: &'static str| {
+                rows.iter().filter_map(move |row| {
+                    let set = row.sets.iter().rev().find(|(one, _)| one.name == name);
+                    match set {
+                        Some((_, Set::To(Value::Id(id)))) => Some(*id),
+                        _ => None,
+                    }
+                })
+            };
+            let mut ids: Vec<Id> = given(column.name).collect();
+            ids.sort_unstable();
+            ids.dedup();
+            let key = link.keys()[0];
+            if link.name == first.table.name && first.action == Action::Insert {
+                // Birlikte eklenen kayıtlar birbirini gösterebilir.
+                // Records added together can point to each other.
+                let mut own: Vec<Id> = given(key).collect();
+                own.sort_unstable();
+                ids.retain(|id| own.binary_search(id).is_err());
+            }
+            for part in ids.chunks(most.saturating_sub(1).clamp(1, 500)) {
+                let filter = Column::<Id>::new(key).is_one_of(part.iter().copied());
+                let found = Select::owned(*link, Some(owner)).filter(filter);
+                all.push((found, part.len() as u64));
+            }
+        }
+        all
     }
 }

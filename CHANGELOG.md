@@ -26,6 +26,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Yeni paketler `turevia-server` ve `turevia-axum`: tablonun sorusunu veritabanından yanıtlar, formu sunucuda yeniden denetler, yinelenen kayıt isteğini bir kez işler ve bunları Axum'a bağlar. Şimdilik depodan alınır.
 - `turevia-api` paketinde `write_query`, `read_query`, `write_answer`, `read_answer`, `write_form` ve `read_form`; `turevia-form` paketinde `Form::take`.
 - `turevia-db` paketinde `Filter::chosen`, `Filter::between`, `Filter::days` ve `Filter::search`: tablonun filtrelerini sorguya çevirir.
+- `turevia-db` paketinde kurum ayrımı: `TenantTable` ile tanımlanan tabloya yalnız bir kurum adına açılan `TenantDb` ile ulaşılır, kurumu belli olmayan sorgu derlenmez. Kurumlar ortak tabloları paylaşır veya her birinin kendi veritabanı olur; uygulamanın kodu değişmez. Liste ve istek anahtarları da kurum adına çalışır. Kılavuzda [Kurumları ayırmak](doc/userbook/tr/tenants.md) sayfası anlatır.
 - Kayıtlarını SQLite'ta tutan örnek: `src/examples/records`.
 - `export_cut` sözü: dışa aktarma sınırı aşılınca görünür. Cümleleri kendi dilinizde yazıyorsanız bunu da ekleyin.
 - `in_use` hata türü: başka kayıtların kullandığı, bu yüzden silinemeyen kayıt. Cümleleri kendi dilinizde yazıyorsanız `fault_in_use` sözünü de ekleyin.

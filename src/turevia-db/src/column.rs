@@ -4,7 +4,8 @@ use turevia_locale::{Locale, search};
 use turevia_validation::{Code, Limit};
 
 use crate::filter::{Node, Sign};
-use crate::{Bind, Error, Filter, Result, Shape, Stored, Table, Type, Value};
+use crate::table::Plan;
+use crate::{Bind, Error, Filter, Result, Shape, Stored, Table, TenantTable, Type, Value};
 
 /// Bir sütunun tanımı: adı, türü ve davranışı. Tablonun tek tanımı bunlardan oluşur; sorgular ve
 /// okunan kayıtlar da aynı tanımı kullanır.\
@@ -66,7 +67,7 @@ pub struct About {
     pub(crate) default: Option<Fixed>,
     pub(crate) unique: bool,
     pub(crate) version: bool,
-    pub(crate) link: Option<&'static Table>,
+    pub(crate) link: Option<&'static Plan>,
     /// Aramanın ve sıralamanın eklendiği sürüm; 0, sütunla birlikte demektir.\
     /// The version search and sorting were added in; 0 means together with the column.
     pub(crate) searched: Option<u32>,
@@ -331,9 +332,43 @@ impl<T: Stored> Column<T> {
     /// gösterilen kayıt silinemez.\
     /// Points to a record of the other table; the value is the key of that table. A record that does
     /// not exist cannot be written and a record that is pointed to cannot be deleted.
+    ///
+    /// Tablo kendini gösteriyorsa (üst birim gibi) sütun ve tablo `const` yerine `static` yazılır.\
+    /// If a table points to itself (a parent unit, for example), the column and the table are written as
+    /// `static` instead of `const`.
+    ///
+    /// ```
+    /// use turevia_db::{Column, Id, Table};
+    ///
+    /// const ID: Column<Id> = Column::new("id");
+    /// static ABOVE: Column<Option<Id>> = Column::new("above").links(&UNITS);
+    /// static UNITS: Table = Table::new("units", &[&ID, &ABOVE]);
+    /// # let _ = &UNITS;
+    /// ```
     #[must_use]
     pub const fn links(mut self, table: &'static Table) -> Self {
-        self.about.link = Some(table);
+        self.about.link = Some(&table.plan);
+        self
+    }
+
+    /// Aynı kurumun öteki tablosundaki bir kaydı gösterir. Başka kurumun kaydı, hiç olmayan kayıtla aynı
+    /// “bulunamadı” hatasını verir. Öteki tablonun anahtarı [`Id`](crate::Id) olmalıdır.\
+    /// Points to a record in another table of the same tenant. A record of another tenant gives the same
+    /// “not found” error as one that does not exist. The key of the other table must be an
+    /// [`Id`](crate::Id).
+    ///
+    /// ```
+    /// use turevia_db::{Column, Id, TenantTable};
+    ///
+    /// const ID: Column<Id> = Column::new("id");
+    /// const CUSTOMERS: TenantTable = TenantTable::new("customers", &[&ID]);
+    /// const CUSTOMER: Column<Id> = Column::new("customer").links_tenant(&CUSTOMERS);
+    /// const ORDERS: TenantTable = TenantTable::new("orders", &[&ID, &CUSTOMER]);
+    /// # let _ = ORDERS;
+    /// ```
+    #[must_use]
+    pub const fn links_tenant(mut self, table: &'static TenantTable) -> Self {
+        self.about.link = Some(&table.plan);
         self
     }
 

@@ -1,8 +1,10 @@
+use std::marker::PhantomData;
 use std::sync::Arc;
 
 use crate::column::About;
 use crate::sql::{Script, whole};
-use crate::{AnyColumn, Column, Filter, Stored, Table, Value};
+use crate::table::{Plan, TENANT};
+use crate::{AnyColumn, Column, Common, Filter, Id, Scope, Stored, Tenanted, Value};
 
 /// Bir tablonun kayıtlarını okuyan sorgu.\
 /// A query that reads the records of a table.
@@ -22,22 +24,55 @@ use crate::{AnyColumn, Column, Filter, Stored, Table, Value};
 /// ```
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct Select {
-    pub(crate) table: Table,
+pub struct Select<S: Scope = Common> {
+    pub(crate) table: Plan,
     pub(crate) filter: Filter,
+    /// Sorgunun adına yapıldığı kurum.\
+    /// The tenant in whose name the query is made.
+    owner: Option<Id>,
     order: Vec<(About, bool)>,
     only: Option<Vec<About>>,
     part: Option<(u64, u64)>,
+    scope: PhantomData<S>,
+}
+
+impl Select<Tenanted> {
+    /// Sorguyu bir kurumun kayıtlarıyla sınırlar.\
+    /// Limits the query to the records of a tenant.
+    pub(crate) fn of(&self, tenant: Id) -> Select {
+        Select {
+            table: self.table,
+            filter: self.filter.clone(),
+            owner: Some(tenant),
+            order: self.order.clone(),
+            only: self.only.clone(),
+            part: self.part,
+            scope: PhantomData,
+        }
+    }
 }
 
 impl Select {
-    pub(crate) fn new(table: Table) -> Self {
+    /// Kurumu daha önce belli olmuş sorgu.\
+    /// A query whose tenant was set before.
+    pub(crate) fn owned(table: Plan, owner: Option<Id>) -> Self {
+        Self {
+            owner,
+            ..Self::new(table)
+        }
+    }
+}
+
+impl<S: Scope> Select<S> {
+    pub(crate) fn new(table: Plan) -> Self {
         Self {
             table,
             filter: Filter::all([]),
+            owner: None,
             order: Vec::new(),
             only: None,
             part: None,
+            scope: PhantomData,
         }
     }
 
@@ -112,10 +147,7 @@ impl Select {
         script.push(what);
         script.push(" FROM ");
         script.name(self.table.name);
-        if !self.filter.is_open() {
-            script.push(" WHERE ");
-            self.filter.write(script);
-        }
+        within(&self.filter, self.owner, script);
     }
 
     pub(crate) fn write(&self, script: &mut Script<'_>) {
@@ -174,6 +206,24 @@ impl Select {
         let part = script.dialect.part(&skip, &take);
         script.push(&part);
         script.push(") AS counted");
+    }
+}
+
+/// Koşulu yazar; kurum belliyse öteki koşullar ne olursa olsun yalnız onun kayıtları kalır.\
+/// Writes the condition; if the tenant is known only its records remain whatever the other conditions
+/// are.
+pub(crate) fn within(filter: &Filter, owner: Option<Id>, script: &mut Script<'_>) {
+    if let Some(owner) = owner {
+        script.push(" WHERE ");
+        TENANT.is(owner).write(script);
+        if !filter.is_open() {
+            script.push(" AND (");
+            filter.write(script);
+            script.push(")");
+        }
+    } else if !filter.is_open() {
+        script.push(" WHERE ");
+        filter.write(script);
     }
 }
 

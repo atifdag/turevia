@@ -12,5 +12,5 @@
 mod keys;
 mod listing;
 
-pub use keys::{Keys, Reply, Slot, Turn, schema};
+pub use keys::{Keys, Reply, Slot, Turn, schema, tenant_schema};
 pub use listing::Listing;

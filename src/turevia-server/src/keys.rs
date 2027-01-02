@@ -5,7 +5,10 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use turevia_db::{Clock, Column, Db, Filter, Index, Result, Schema, Stamp, Table, Work};
+use turevia_db::{
+    Access, Clock, Column, Db, Filter, Id, Index, Result, Schema, Stamp, Table, TenantDb,
+    TenantTable, Together,
+};
 use turevia_validation::{Code, Error, Fault, Kind};
 
 const KEY: Column<String> = Column::text("request_key", 200);
@@ -14,11 +17,11 @@ const STARTED: Column<Stamp> = Column::new("started");
 const ENDS: Column<Stamp> = Column::new("ends");
 const STATUS: Column<Option<i64>> = Column::new("status");
 const BODY: Column<Option<String>> = Column::long_text("body");
-const KEYS: Table = Table::new(
-    "turevia_request_keys",
-    &[&KEY, &CONTENT, &STARTED, &ENDS, &STATUS, &BODY],
-)
-.indexes(&[Index::on(&["ends"])]);
+const COLUMNS: &[&dyn turevia_db::AnyColumn] = &[&KEY, &CONTENT, &STARTED, &ENDS, &STATUS, &BODY];
+const INDEXES: &[Index] = &[Index::on(&["ends"])];
+const KEYS: Table = Table::new("turevia_request_keys", COLUMNS).indexes(INDEXES);
+const TENANT_KEYS: TenantTable =
+    TenantTable::new("turevia_tenant_request_keys", COLUMNS).indexes(INDEXES);
 
 /// İstek anahtarlarının tablosu. Uygulamanın kendi tablolarından ayrı sürümlenir; güncelleme
 /// komutunda ikisi de çağrılır. Yalnız [`Keys::database`] kullanılıyorsa gerekir.\
@@ -27,6 +30,15 @@ const KEYS: Table = Table::new(
 #[must_use]
 pub fn schema() -> Schema {
     Schema::new("turevia_request_keys", &[&KEYS])
+}
+
+/// Kuruma ait istek anahtarlarının tablosu; [`Keys::tenant`] ile veritabanı birlikte kullanılıyorsa
+/// gerekir. [`Tenants::upgrade`](turevia_db::Tenants::upgrade) ile kurulur.\
+/// The table of the request keys that belong to tenants; it is needed if [`Keys::tenant`] is used
+/// together with a database. It is made with [`Tenants::upgrade`](turevia_db::Tenants::upgrade).
+#[must_use]
+pub fn tenant_schema() -> Schema {
+    Schema::new("turevia_tenant_request_keys", &[&TENANT_KEYS])
 }
 
 /// İşin bitmeden kaldığına karar vermek için beklenen süre: sunucu iş sırasında kapanmış olabilir.\
@@ -62,10 +74,10 @@ impl fmt::Debug for Reply {
 /// Aynı anahtarla gelen isteğe ne yapılacağı.\
 /// What to do with a request that carries the same key.
 #[derive(Debug)]
-pub enum Turn {
+pub enum Turn<A: Access = Db> {
     /// İlk kez geldi: iş yapılır, yanıtı [`Slot::finish`] ile saklanır.\
     /// It came for the first time: the work is done and its response is kept with [`Slot::finish`].
-    New(Slot),
+    New(Slot<A>),
     /// Daha önce yapıldı: bu yanıt verilir, iş yinelenmez.\
     /// It was done before: this response is given and the work is not repeated.
     Done(Reply),
@@ -104,20 +116,28 @@ pub enum Turn {
 /// # }
 /// ```
 #[derive(Debug, Clone)]
-pub struct Keys(Arc<Inner>);
+pub struct Keys<A: Access = Db> {
+    inner: Arc<Inner>,
+    /// Anahtarların durduğu tablo; bellekte duruyorlarsa `None`.\
+    /// The table where the keys are; `None` if they are in memory.
+    place: Option<Place<A>>,
+    /// Bellekte kurumları ayırır; tabloda bunu erişim yapar.\
+    /// Keeps the tenants apart in memory; in a table the access does it.
+    tenant: Option<Id>,
+}
 
 #[derive(Debug)]
 struct Inner {
-    place: Place,
+    memory: Mutex<HashMap<String, Kept>>,
     keep: Duration,
     clock: Clock,
     taken: AtomicU32,
 }
 
-#[derive(Debug)]
-enum Place {
-    Memory(Mutex<HashMap<String, Kept>>),
-    Database(Db),
+#[derive(Debug, Clone)]
+struct Place<A: Access> {
+    db: A,
+    table: Table<A::Scope>,
 }
 
 /// Bir anahtarın saklanan kaydı.\
@@ -136,7 +156,7 @@ impl Keys {
     /// starts again.
     #[must_use]
     pub fn memory(keep: Duration) -> Self {
-        Self::new(Place::Memory(Mutex::default()), keep)
+        Self::new(None, keep)
     }
 
     /// Anahtarları veritabanında tutar; birden çok sunucu aynı anahtarları görür. Tablo
@@ -145,16 +165,40 @@ impl Keys {
     /// [`schema`].
     #[must_use]
     pub fn database(db: &Db, keep: Duration) -> Self {
-        Self::new(Place::Database(db.clone()), keep)
+        let (db, table) = (db.clone(), KEYS);
+        Self::new(Some(Place { db, table }), keep)
     }
 
-    fn new(place: Place, keep: Duration) -> Self {
-        Self(Arc::new(Inner {
-            place,
+    fn new(place: Option<Place<Db>>, keep: Duration) -> Self {
+        let inner = Arc::new(Inner {
+            memory: Mutex::default(),
             keep,
             clock: Clock::system(),
             taken: AtomicU32::new(0),
-        }))
+        });
+        let tenant = None;
+        Self {
+            inner,
+            place,
+            tenant,
+        }
+    }
+
+    /// Aynı anahtarların bir kurum adına kullanılışı; her istekte çağrılır. İki kurumda gelen aynı
+    /// anahtar birbirinin yanıtını vermez ve yanıt, kurumun kaydıyla aynı işte yazılır. Anahtarlar
+    /// veritabanındaysa kurumun tablosunda durur; o tablo [`tenant_schema`] ile kurulur.\
+    /// The same keys used in the name of a tenant; it is called in every request. The same key that came
+    /// in two tenants does not give each other's response, and the response is written in the same work as
+    /// the record of the tenant. If the keys are in the database they are in the table of the tenant; that
+    /// table is made with [`tenant_schema`].
+    #[must_use]
+    pub fn tenant(&self, db: &TenantDb) -> Keys<TenantDb> {
+        let (own, table) = (db.clone(), TENANT_KEYS);
+        Keys {
+            inner: Arc::clone(&self.inner),
+            place: self.place.is_some().then_some(Place { db: own, table }),
+            tenant: Some(db.tenant().id()),
+        }
     }
 
     /// Saati değiştirir; sınamada elle ilerletilen saat verilir.\
@@ -166,11 +210,13 @@ impl Keys {
     /// Stops if it is called after the keys were copied.
     #[must_use]
     pub fn with_clock(mut self, clock: Clock) -> Self {
-        let inner = Arc::get_mut(&mut self.0).expect("saat, kopyalamadan önce verilir");
+        let inner = Arc::get_mut(&mut self.inner).expect("saat, kopyalamadan önce verilir");
         inner.clock = clock;
         self
     }
+}
 
+impl<A: Access> Keys<A> {
     /// Anahtarı alır. `owner` isteği göndereni ayırır, örneğin kullanıcının kısa adıdır: biri ötekinin
     /// anahtarını bilse de yanıtını göremez. `content` isteğin yazısıdır; aynı anahtar başka içerikle
     /// gelirse reddedilir.\
@@ -182,22 +228,28 @@ impl Keys {
     ///
     /// Veritabanı yanıt vermezse.\
     /// If the database does not answer.
-    pub async fn take(&self, owner: &str, key: &str, content: &str) -> Result<Turn> {
+    pub async fn take(&self, owner: &str, key: &str, content: &str) -> Result<Turn<A>> {
         let valid = |sign: u8| sign.is_ascii_alphanumeric() || sign == b'-' || sign == b'_';
         if !(16..=64).contains(&key.len()) || !key.bytes().all(valid) || owner.len() > 120 {
             return Ok(Turn::Refused(refused()));
         }
-        let (name, now) = (format!("{key} {owner}"), self.0.clock.now());
+        let (name, now) = (format!("{key} {owner}"), self.inner.clock.now());
         let new = Kept {
             content: mark(content),
             started: now,
-            ends: now.after(self.0.keep),
+            ends: now.after(self.inner.keep),
             reply: None,
         };
-        let cleans = self.0.taken.fetch_add(1, Ordering::Relaxed) % CLEAN == CLEAN - 1;
-        let old = match &self.0.place {
-            Place::Memory(all) => memory(&mut lock(all), &name, &new, now, cleans),
-            Place::Database(db) => database(db, &name, &new, now, cleans).await?,
+        let cleans = self.inner.taken.fetch_add(1, Ordering::Relaxed) % CLEAN == CLEAN - 1;
+        let old = match &self.place {
+            None => memory(
+                &mut lock(&self.inner.memory),
+                &self.named(&name),
+                &new,
+                now,
+                cleans,
+            ),
+            Some(place) => database(place, &name, &new, now, cleans).await?,
         };
         Ok(match old {
             None => Turn::New(Slot {
@@ -215,6 +267,15 @@ impl Keys {
                 }
             },
         })
+    }
+}
+
+impl<A: Access> Keys<A> {
+    /// Anahtarın bellekteki adı.\
+    /// The name of the key in memory.
+    fn named(&self, name: &str) -> String {
+        let tenant = self.tenant.map(|id| id.to_string());
+        format!("{name} {}", tenant.unwrap_or_default())
     }
 }
 
@@ -259,22 +320,22 @@ fn memory(
     }
 }
 
-async fn database(
-    db: &Db,
+async fn database<A: Access>(
+    Place { db, table }: &Place<A>,
     name: &str,
     new: &Kept,
     now: Stamp,
     cleans: bool,
 ) -> Result<Option<Kept>> {
     if cleans {
-        db.run(&KEYS.delete_all(ENDS.at_most(now))).await?;
+        db.run(&table.delete_all(ENDS.at_most(now))).await?;
     }
     // Aynı anda gelen iki istekten yalnız biri ekleyebilir; öteki kaydı okur. Okurken kayıt silinmişse
     // baştan denenir.
     // Of two requests that come at once only one can add; the other reads the record. If the record was
     // deleted meanwhile, it is tried from the start.
     for _ in 0..5 {
-        let add = KEYS
+        let add = table
             .insert()
             .set(&KEY, name)
             .set(&CONTENT, new.content)
@@ -285,7 +346,7 @@ async fn database(
             Err(error) if error.kind() == Kind::AlreadyExists => {}
             Err(error) => return Err(error),
         }
-        let Some(row) = db.first(&KEYS.select().filter(KEY.is(name))).await? else {
+        let Some(row) = db.first(&table.select().filter(KEY.is(name))).await? else {
             continue;
         };
         let status = row.get(&STATUS).and_then(|one| u16::try_from(one).ok());
@@ -301,7 +362,7 @@ async fn database(
         if !old.is_over(now) {
             return Ok(Some(old));
         }
-        db.run(&KEYS.delete_all(held(name, old.started))).await?;
+        db.run(&table.delete_all(held(name, old.started))).await?;
     }
     let text = "istek anahtarı alınamadı";
     Err(turevia_db::Error::new(Kind::Temporary, text))
@@ -331,14 +392,14 @@ fn mark(content: &str) -> i64 {
 /// the request can be tried again.
 #[must_use = "iş bitince yanıt saklanır"]
 #[derive(Debug)]
-pub struct Slot {
-    keys: Keys,
+pub struct Slot<A: Access = Db> {
+    keys: Keys<A>,
     name: String,
     started: Stamp,
     open: bool,
 }
 
-impl Slot {
+impl<A: Access> Slot<A> {
     /// Yanıtı saklar. Geçici hatanın yanıtını saklamayın; `Slot` bırakılınca istek yeniden
     /// denenebilir.\
     /// Keeps the response. Do not keep the response of a temporary fault; when the `Slot` is let go
@@ -349,9 +410,9 @@ impl Slot {
     /// Veritabanı yanıt vermezse.\
     /// If the database does not answer.
     pub async fn finish(mut self, reply: &Reply) -> Result<()> {
-        match &self.keys.0.place {
-            Place::Memory(_) => self.remember(reply),
-            Place::Database(db) => drop(db.run(&self.write(reply)).await?),
+        match &self.keys.place {
+            None => self.remember(reply),
+            Some(place) => drop(place.db.run(&self.write(&place.table, reply)).await?),
         }
         self.open = false;
         Ok(())
@@ -370,9 +431,9 @@ impl Slot {
     /// işlem geri alınır.\
     /// If the database does not answer, or if another request took the key because the work lasted
     /// too long; the transaction is then undone.
-    pub async fn commit(mut self, mut work: Work, reply: &Reply) -> Result<()> {
-        if let Place::Database(_) = &self.keys.0.place
-            && work.run(&self.write(reply)).await? == 0
+    pub async fn commit(mut self, mut work: A::Work, reply: &Reply) -> Result<()> {
+        if let Some(place) = &self.keys.place
+            && work.run(&self.write(&place.table, reply)).await? == 0
         {
             let text = "istek anahtarını başka istek aldı";
             return Err(turevia_db::Error::new(Kind::Temporary, text));
@@ -383,15 +444,16 @@ impl Slot {
         Ok(())
     }
 
-    fn write(&self, reply: &Reply) -> turevia_db::Write {
-        KEYS.update_all(held(&self.name, self.started))
+    fn write(&self, table: &Table<A::Scope>, reply: &Reply) -> turevia_db::Write<A::Scope> {
+        table
+            .update_all(held(&self.name, self.started))
             .set(&STATUS, i64::from(reply.status))
             .set(&BODY, reply.body.clone())
     }
 
     fn remember(&self, reply: &Reply) {
-        if let Place::Memory(all) = &self.keys.0.place
-            && let Some(kept) = lock(all).get_mut(&self.name)
+        if self.keys.place.is_none()
+            && let Some(kept) = lock(&self.keys.inner.memory).get_mut(&self.keys.named(&self.name))
             && kept.started == self.started
         {
             kept.reply = Some(reply.clone());
@@ -399,27 +461,28 @@ impl Slot {
     }
 }
 
-impl Drop for Slot {
+impl<A: Access> Drop for Slot<A> {
     fn drop(&mut self) {
         if !self.open {
             return;
         }
-        match &self.keys.0.place {
-            Place::Memory(all) => {
-                let mut all = lock(all);
+        match &self.keys.place {
+            None => {
+                let name = self.keys.named(&self.name);
+                let mut all = lock(&self.keys.inner.memory);
                 if all
-                    .get(&self.name)
+                    .get(&name)
                     .is_some_and(|kept| kept.started == self.started)
                 {
-                    all.remove(&self.name);
+                    all.remove(&name);
                 }
             }
-            Place::Database(db) => {
+            Some(place) => {
                 // Silinemezse anahtar kısa süre sonra kendiliğinden boşalır.
                 // If it cannot be deleted, the key becomes free by itself a short time later.
-                let (db, filter) = (db.clone(), held(&self.name, self.started));
+                let (db, filter) = (place.db.clone(), held(&self.name, self.started));
                 if let Ok(runtime) = tokio::runtime::Handle::try_current() {
-                    let free = KEYS.delete_all(filter.and(STATUS.is_empty()));
+                    let free = place.table.delete_all(filter.and(STATUS.is_empty()));
                     drop(runtime.spawn(async move { db.run(&free).await }));
                 }
             }

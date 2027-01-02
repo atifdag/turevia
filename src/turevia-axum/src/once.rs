@@ -1,7 +1,7 @@
 use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
 use turevia_api::REQUEST_KEY;
-use turevia_db::Work;
+use turevia_db::{Access, Together};
 use turevia_server::{Keys, Reply, Slot, Turn};
 
 use crate::{Fail, json};
@@ -43,12 +43,12 @@ use crate::{Fail, json};
 ///     commit(slot, work, Reply { status: 201, body }).await
 /// }
 /// ```
-pub async fn begin(
-    keys: &Keys,
+pub async fn begin<A: Access>(
+    keys: &Keys<A>,
     owner: &str,
     headers: &HeaderMap,
     body: &str,
-) -> Result<Option<Slot>, Response> {
+) -> Result<Option<Slot<A>>, Response> {
     let Some(key) = headers.get(REQUEST_KEY) else {
         return Ok(None);
     };
@@ -70,7 +70,11 @@ pub async fn begin(
 ///
 /// Veritabanı yanıt vermezse; o zaman kayıt eklenmemiştir ve istek yeniden denenebilir.\
 /// If the database does not answer; the record was then not added and the request can be tried again.
-pub async fn commit(slot: Option<Slot>, work: Work, reply: Reply) -> Result<Response, Fail> {
+pub async fn commit<A: Access>(
+    slot: Option<Slot<A>>,
+    work: A::Work,
+    reply: Reply,
+) -> Result<Response, Fail> {
     match slot {
         Some(slot) => slot.commit(work, &reply).await?,
         None => work.commit().await?,

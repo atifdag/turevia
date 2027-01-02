@@ -3,7 +3,7 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use turevia_db::{Address, Column, Fixed, Id, Index, Schema, Stamp, Table};
+use turevia_db::{Address, AnyTable, Column, Fixed, Id, Index, Schema, Stamp, Table, TenantTable};
 
 /// Neden: adres elle yazılır; yanlış okunursa uygulama başka sunucuya bağlanır veya parolayı günlüğe
 /// yazar. Nasıl: geçerli ve bozuk adresler okunur, yazımında parola aranır.\
@@ -84,4 +84,36 @@ fn wrong_definitions_are_stopped() {
     }
     const RIGHT: Table = Table::new("a", &[&ID, &READY]);
     assert_eq!(Schema::new("shop", &[&RIGHT]).version(), 2);
+}
+
+const CODE: Column<String> = Column::text("code", 20);
+const PEOPLE: TenantTable = TenantTable::new("people", &[&ID]);
+const PLACES: TenantTable = TenantTable::new("places", &[&CODE]);
+const PERSON: Column<Id> = Column::new("person").links_tenant(&PEOPLE);
+const PLACE: Column<String> = Column::text("place", 20).links_tenant(&PLACES);
+const TENANT: Column<Id> = Column::new("tenant_id");
+
+/// Neden: ortak bir tablo kurumun kaydını gösterirse o kaydın kimin olduğu bilinemez ve ayrılık bozulur.
+/// Nasıl: ortak tablodan kuruma giden bağ, numarası olmayan tabloya giden bağ ve elle yazılan kurum sütunu
+/// durdurulur; aynı kurumun içindeki bağ geçer.\
+/// Why: if a shared table points to a record of a tenant it is not known whose record it is and the
+/// separation breaks. How: a link from a shared table to a tenant, a link to a table without a record
+/// number and a tenant column written by hand are stopped; a link within the same tenant passes.
+#[test]
+fn wrong_definitions_of_tenants_are_stopped() {
+    const SHARED: Table = Table::new("notes", &[&ID, &PERSON]);
+    const CODED: TenantTable = TenantTable::new("notes", &[&ID, &PLACE]);
+    const BY_HAND: TenantTable = TenantTable::new("notes", &[&ID, &TENANT]);
+    let made = |table: &dyn AnyTable| {
+        let make = || Schema::new("shop", &[&PEOPLE, &PLACES, table]);
+        catch_unwind(AssertUnwindSafe(make)).is_ok()
+    };
+    assert!(!made(&SHARED));
+    assert!(!made(&CODED));
+    assert!(!made(&BY_HAND));
+    assert!(made(&TenantTable::new("notes", &[&ID, &PERSON])));
+    assert!(made(&Table::<turevia_db::Common>::new(
+        "notes",
+        &[&ID, &TENANT]
+    )));
 }

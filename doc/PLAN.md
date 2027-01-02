@@ -17,27 +17,16 @@ Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygul
 
 ### Aşamalar
 
-Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
+Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. İkinci aşamanın ilk konusu olan kurum ayrımı da bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 2. Kurum ve kullanıcı | Kurumları ayırmak, değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
+| 2. Kurum ve kullanıcı | Değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
 | 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
 | 5. Cihaz ve dağıtım | Cihaz yetenekleri, çevrimdışı çalışma, paketleme ve güncelleme, yedek ve veri taşıma | Sahada çalışan telefon uygulaması; müşterinin sunucusuna kurulan ürün |
 
 Yayın: yeni bir paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır; o güne kadar depoda açık durur ama crates.io'ya çıkmaz. Eldeki paketlere eklenen parça, örnek uygulamada göründükten sonra olağan sürümle yayımlanır. Sıra her aşamanın başında yeniden onaylanır.
-
-### Kurumları ayırmak
-
-Aynı kurulumu birden çok kurum kullanır. Bir kurum adına çalışan hiçbir işlem başka kurumun kaydını okuyamaz, değiştiremez ve var olduğunu öğrenemez. Ayırma yolunu uygulamayı yazan seçer; uygulamanın kodu iki yolda da aynıdır. Veri erişimine dayanır.
-
-- [ ] **Kurum adına erişim.** Kuruma ait tabloya yalnız hangi kurum adına çalışıldığını taşıyan erişimle ulaşılır; bu bilgi verilmeden yazılan sorgu derlenmez. Kurum koşulunu yazılımcı yazmaz, erişim ekler. Kurum bilgisi yalnız veritabanından okunmuş kurum kaydından kurulur; istekle gelen bir numaradan kurulmaz. Başka kurumun kaydına giden istek “kayıt bulunamadı” sonucunu alır.
-- [ ] **Ortak tablolar.** Bütün kurumlar aynı tabloları paylaşır, her satır kurumunu taşır. İlk bu yol yazılır.
-- [ ] **Kuruma ayrı veritabanı.** Her kurumun kendi veritabanı olur; kurum kayıtları ve hesaplar ortak bir veritabanında durur. Tablo değişikliği komutu bütün kurum veritabanlarını sırayla gezer, yarıda kalırsa kaldığı kurumdan sürer ve hangi kurumun hangi sürümde olduğunu gösterir.
-- [ ] **Kurumlar üstü yollar.** Kurum ayrımını aşan işler kapalı bir listede adlarıyla durur: kurumu adresinden bulmak, destek için kurumlara bakmak gibi. Listede olmayan yol yoktur.
-- [ ] **Tek kurumlu uygulama.** Kurum ayrımı istemeyen uygulama aynı paketleri tek kurumla kullanır; ek bir iş yapmaz.
-- [ ] **Kabul.** İki kurumlu veriyle, iki ayırma yolunda ve üç veritabanında: bir kurumun okuma, güncelleme ve silme isteği öteki kurumun hiçbir satırına dokunmaz. Kılavuza üç dilde sayfa eklenir.
 
 ### Hesap, giriş ve oturum
 
@@ -73,7 +62,7 @@ Bir işlem üç koşul birlikte tutarsa yapılır: kurumda modül açıktır, ku
 
 İkisi de veri erişimine ve kurum ayrımına dayanır; hesap ve izin katmanları bunları kullanır.
 
-- [ ] **Değişiklik izi.** Önemli her değişiklik, anlattığı değişiklikle aynı işin içinde kaydedilir; değişiklik yapılıp izi yazılmamış bir durum oluşmaz. Kayıt kuruma bağlıdır ve sıra numarası boşluksuz artar. Uygulama içinden ize yalnız ekleme ve okuma yapılır; silme ve değiştirme yolu yoktur. Kurumlar üstü yolların her kullanımı da ize yazılır.
+- [ ] **Değişiklik izi.** Önemli her değişiklik, anlattığı değişiklikle aynı işin içinde kaydedilir; değişiklik yapılıp izi yazılmamış bir durum oluşmaz. Kayıt kuruma bağlıdır ve sıra numarası boşluksuz artar. Uygulama içinden ize yalnız ekleme ve okuma yapılır; silme ve değiştirme yolu yoktur. Kurumlar üstü yolların (`Across`) her kullanımı da ize yazılır; bugün yalnız günlüğe yazılıyor.
 - [ ] **İzin içeriği.** Varsayılan olarak kim, ne, ne zaman ve hangi alanın neyden neye değiştiği yazılır. Gizli alanların değeri yazılmaz. Uygulama değerleri yazmamayı seçebilir; o zaman yalnız olayın kendisi kalır.
 - [ ] **Zincir.** Her kayıt bir öncekinin özetini taşır; aradan bir kaydın silinmesi veya değiştirilmesi zinciri bozar ve denetleyen komutla anlaşılır. Varsayılan olarak açıktır, uygulama kapatabilir.
 - [ ] **Ayarlar.** Her ayarın adı, türü, varsayılanı ve sınırı kodda tanımlıdır; modül kendi ayarlarını bildirir, tanımı olmayan ayar yazılamaz ve okunamaz. Değer üç katmandan okunur: kurumun değeri, yoksa sistemin değeri, o da yoksa koddaki varsayılan. Kurum, sistemin çizdiği sınırın dışına çıkamaz; sınırın dışında kalan eski değer uygulanmaz. Gizli ayar şifreli durur, ayrı yoldan yazılır ve hiçbir çıktıda açık görünmez. Her değişiklik ize yazılır.

@@ -5952,6 +5952,7 @@ dependencies = [
  "tracing",
  "turevia-locale",
  "turevia-messages",
+ "turevia-sqlite",
  "turevia-validation",
 ]
 

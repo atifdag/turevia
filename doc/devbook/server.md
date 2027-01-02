@@ -72,6 +72,18 @@ TUREVIA_TEST_SQLSERVER='sqlserver://sa:Turevia-Test-1@localhost:51433/master' ca
 docker stop turevia-test-postgres turevia-test-sqlserver
 ```
 
+## Kurumlar
+
+Kurum ayrımı `turevia-db` içindedir; sorguyu kuran ve tabloyu kuran kod aynı yerde olmazsa biri kurumu unutabilir.
+
+- **Tür.** `Table`, `Select` ve `Write` kime ait olduklarını türlerinde taşır (`Common`, `Tenanted`). `Db` yalnız ortak, `TenantDb` yalnız kuruma ait olanı kabul eder. İkisiyle de çalışacak parça `Access` ile yazılır; `Listing` ve `Keys` böyledir.
+- **Kurum sütunu.** Adı `tenant_id`'dir, paket ekler ve okunan kayıtta göstermez. Koşul en dışa yazılır; uygulamanın “veya” ile genişlettiği koşul kurumun dışına çıkamaz. Sütun, ayrı veritabanında da durur: yanlış veritabanı açılırsa kayıt görünmez.
+- **Anahtar.** Kayıt numarası (`Id`) tek başına anahtardır ve kurumun listesi için `tenant_id` ile başlayan ayrı dizin kurulur. Anahtar numara değilse kurum da anahtara girer. Tek olan sütunun dizini kurumla başlar.
+- **Bağ.** Veritabanının bağ kuralı kaydın kimin olduğuna bakmaz. `links_tenant` ile bağlanan değer yazılmadan önce aynı kurumda aranır. Kaydın kurumu hiç değişmediği için arada yalnız silinme olabilir; onu bağ kuralı yakalar.
+- **Yanıt.** Başka kurumun kaydı, olmayan kayıt ve kapalı kurum aynı “bulunamadı” hatasını verir.
+- **Kurumu açmak.** `Tenant` yalnız `turevia_tenants` tablosundan okunan kayıttan kurulur. Yollar `Across` türündedir; yeni yol eklemek bu depoda yapılan bir karardır.
+- **Sınama.** `suite::tenants`, aynı senaryoyu ortak tabloda ve ayrı veritabanlarında koşar. Kurum kayıtlarına dokunan yeni her parça iki kurumlu sınamayla gelir.
+
 ## Liste, form ve istek anahtarı
 
 Ekrandaki tablo ve form, sunucuda da aynı tanımla çalışır. Yazıları `turevia-api` hazırlar ve okur, soruyu `turevia-server` veritabanından yanıtlar, `turevia-axum` bunları Axum'a bağlar. Başka bir sunucu kütüphanesi ilk ikisini kendi bağlar.
