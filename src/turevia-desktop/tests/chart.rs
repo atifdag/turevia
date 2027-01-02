@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::{Screen, find, ui};
+use common::{Screen, find, screen, ui};
 use iced::keyboard::key::Named;
 use iced::{Element, Event, Point, mouse};
 use turevia_data::{Chart, ChartKind, ColumnKind};
@@ -46,7 +46,7 @@ fn the_keys_read_the_values_in_the_reading_direction() {
         (Locale::TURKISH, Named::ArrowRight),
         (Locale::ARABIC, Named::ArrowLeft),
     ] {
-        let mut screen = Screen::new();
+        let mut screen = screen();
         screen.tab(sales(locale));
         screen.tab(sales(locale));
         let first = press(&mut screen, locale, Named::Home);
@@ -68,7 +68,7 @@ fn the_keys_read_the_values_in_the_reading_direction() {
 #[test]
 fn the_mouse_reads_the_column_under_it() {
     for (locale, x) in [(Locale::TURKISH, 560.0), (Locale::ARABIC, 40.0)] {
-        let mut screen = Screen::new();
+        let mut screen = screen();
         let place = Point::new(x, 150.0);
         let moved = Event::Mouse(mouse::Event::CursorMoved { position: place });
         assert!(screen.at(sales(locale), moved, place).is_empty());
@@ -86,7 +86,7 @@ fn the_mouse_reads_the_column_under_it() {
 /// checked.
 #[test]
 fn the_table_reads_the_same_values() {
-    let mut screen = Screen::new();
+    let mut screen = screen();
     let locale = Locale::TURKISH;
     screen.tab(sales(locale));
     screen.key(sales(locale), Named::Enter);

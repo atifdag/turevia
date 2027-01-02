@@ -19,3 +19,4 @@
 - [Keeping a log](log.md): writing what the app does with a request number, protecting secret values, choosing where to write
 - [Handling errors](faults.md): showing errors with the same kinds in four environments, finding their code in the log, catching unexpected errors, trying again
 - [Database](database.md): defining a table, adding, searching and listing records, changing a table in a new version; PostgreSQL, SQL Server and SQLite
+- [Testing the app](testing.md): made-up data, a temporary database, a clock moved by hand, a fake mailbox, opening a screen in memory

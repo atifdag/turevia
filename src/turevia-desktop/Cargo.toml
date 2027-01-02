@@ -71,6 +71,7 @@ wgpu = { workspace = true, features = ["gles", "vulkan"], optional = true }
 [dev-dependencies]
 iced = { workspace = true, features = ["tiny-skia"] }
 iced_test.workspace = true
+turevia-testing = { path = "../turevia-testing", features = ["desktop"] }
 
 # `unsafe` yalnız sistem çağrılarının toplandığı `system` klasöründe açılır.
 # `unsafe` is allowed only in the `system` folder, where the system calls are gathered.

@@ -30,6 +30,7 @@ turevia-postgres.workspace = true
 turevia-shell.workspace = true
 turevia-sqlite.workspace = true
 turevia-sqlserver.workspace = true
+turevia-testing = { path = "../../src/turevia-testing", features = ["database", "desktop"] }
 turevia-validation.workspace = true
 
 [lints]

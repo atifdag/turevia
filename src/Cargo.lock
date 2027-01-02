@@ -5707,6 +5707,7 @@ dependencies = [
  "turevia-shell",
  "turevia-sqlite",
  "turevia-sqlserver",
+ "turevia-testing",
  "turevia-validation",
 ]
 
@@ -5760,6 +5761,7 @@ dependencies = [
  "turevia-messages",
  "turevia-screens",
  "turevia-shell",
+ "turevia-testing",
  "turevia-theme",
  "turevia-validation",
  "wgpu",
@@ -5908,6 +5910,24 @@ dependencies = [
  "tokio-util",
  "turevia-db",
  "turevia-locale",
+ "turevia-validation",
+]
+
+[[package]]
+name = "turevia-testing"
+version = "0.1.4"
+dependencies = [
+ "accesskit",
+ "iced",
+ "iced_test",
+ "tokio",
+ "turevia-db",
+ "turevia-desktop",
+ "turevia-locale",
+ "turevia-postgres",
+ "turevia-sqlite",
+ "turevia-sqlserver",
+ "turevia-theme",
  "turevia-validation",
 ]
 

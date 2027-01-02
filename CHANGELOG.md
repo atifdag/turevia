@@ -20,6 +20,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Beklenmeyen hatada uygulama yerine hata ekranı ve hata kodu: web'de `catch_crashes`, masaüstünde `Crash::catch`, telefonlarda `TureviaCrashes`.
 - Yeni paket `turevia-api`: sunucunun hata yanıtı, istek anahtarı ve cihazda oluşan hatanın sunucuya bildirilmesi. Şimdilik depodan alınır; kılavuzda [Hata yönetimi](doc/userbook/tr/faults.md) sayfası anlatır.
 - Yeni paket `turevia-db`: tek tanımdan tablolar, yazı yazmadan kurulan sorgular, birlikte yapılan işler ve sürümlü tablo değişikliği. `turevia-postgres`, `turevia-sqlserver` ve `turevia-sqlite` paketleriyle üç veritabanında aynı sonucu verir. Şimdilik depodan alınır; kılavuzda [Veritabanı](doc/userbook/tr/database.md) sayfası anlatır.
+- Yeni paket `turevia-testing`: kurallardan geçen uydurma veri, geçici veritabanı, sahte ileti kutusu, elle ilerletilen saat ve bellekte açılıp ekran okuyucunun gördüğüyle denetlenen masaüstü ekranı. Şimdilik depodan alınır; kılavuzda [Uygulamayı sınamak](doc/userbook/tr/testing.md) sayfası anlatır.
 - `in_use` hata türü: başka kayıtların kullandığı, bu yüzden silinemeyen kayıt. Cümleleri kendi dilinizde yazıyorsanız `fault_in_use` sözünü de ekleyin.
 - `turevia-locale` paketinde `folded` ve `SortKey::text`: veritabanında aranacak ve sıralanacak yazıyı hazırlar.
 - `not_accepted` hata kodu: sunucunun kabul etmediği, nedeni tanınmayan alan. Hata cümlelerini kendi dilinizde yazıyorsanız bunu ve `fault_…`, `reopen` sözlerini de dosyanıza ekleyin.

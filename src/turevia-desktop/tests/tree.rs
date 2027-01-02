@@ -6,7 +6,7 @@ mod common;
 use std::time::Instant;
 
 use accesskit::TreeUpdate;
-use common::{Screen, find, focused, ui};
+use common::{find, focused, screen, ui};
 use iced::keyboard::key::Named;
 use iced::{Element, Event, window};
 use turevia_data::{Tree, TreeItem};
@@ -53,7 +53,7 @@ fn menu<'a>(asking: bool) -> Element<'a, u8> {
 /// and chosen; then it is opened again and closed with Esc.
 #[test]
 fn a_menu_is_walked_and_gives_the_focus_back() {
-    let mut screen = Screen::new();
+    let mut screen = screen();
     screen.tab(menu(false));
     assert!(screen.key(menu(false), Named::Enter).is_empty());
     screen.send(menu(false), redraw());
@@ -85,7 +85,7 @@ fn a_menu_is_walked_and_gives_the_focus_back() {
 /// the button when it closes.
 #[test]
 fn a_window_opened_from_a_menu_takes_the_focus() {
-    let mut screen = Screen::new();
+    let mut screen = screen();
     screen.tab(menu(false));
     screen.key(menu(false), Named::Enter);
     screen.send(menu(false), redraw());
@@ -131,7 +131,7 @@ fn a_tree_follows_the_reading_direction_and_loads_once() {
         (Locale::TURKISH, Named::ArrowRight, Named::ArrowLeft),
         (Locale::ARABIC, Named::ArrowLeft, Named::ArrowRight),
     ] {
-        let mut screen = Screen::new();
+        let mut screen = screen();
         let closed = Tree::default();
         screen.tab(files(&closed, locale));
         assert_eq!(screen.key(files(&closed, locale), outwards), [100]);
@@ -147,7 +147,7 @@ fn a_tree_follows_the_reading_direction_and_loads_once() {
         turevia_data::TreeKey::Last,
         &[TreeItem::later("backup", "Yedek")],
     );
-    let mut screen = Screen::new();
+    let mut screen = screen();
     screen.tab(files(&last, Locale::TURKISH));
     let sent = screen.key(files(&last, Locale::TURKISH), Named::ArrowRight);
     assert_eq!(sent, [102, 9]);
@@ -176,7 +176,7 @@ fn the_middle_of_a_long_path_goes_into_a_menu() {
         let path = ui(Locale::TURKISH).path(steps.collect(), go);
         iced::widget::container(path).width(300).into()
     }
-    let mut screen = Screen::new();
+    let mut screen = screen();
     let tree = screen.read(long());
     let seen = |name: &str| {
         let mut nodes = tree.nodes.iter();

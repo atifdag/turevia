@@ -1,7 +1,5 @@
-//! Durumu olan küçük bir uygulamayı klavye, fare ve ekran okuyucuyla kullanan yardımcı.
-//! The helper that uses a small app with a state, by keyboard, mouse and screen reader.
-
 use std::cell::RefCell;
+use std::fmt;
 use std::rc::Rc;
 use std::time::Instant;
 
@@ -11,39 +9,60 @@ use iced::{Element, Event, Point, Size, mouse, window};
 use turevia_desktop::Ui;
 use turevia_locale::Locale;
 
-use super::{Screen, focused, ui};
+use super::{Screen, focused, unnamed};
+use turevia_theme::Theme;
 
-/// Uygulamanın ekranı.
-/// The screen of the app.
+/// Uygulamanın ekranını çizen işlev.\
+/// The function that draws the screen of the app.
 pub type Draw<State, Told> = for<'s> fn(&Ui, &'s State) -> Element<'s, Told>;
 
+/// Durumu olan bir ekranı klavye, fare ve ekran okuyucuyla kullanır.\
+/// Uses a screen with a state by keyboard, mouse and screen reader.
 pub struct App<State, Told> {
     screen: Screen,
+    /// Ekranın dili; Türkçe başlar.\
+    /// The language of the screen; it starts as Turkish.
     pub locale: Locale,
-    /// Hareket azaltılmış mı? Yerler ölçülürken ara hareket beklenmesin diye baştan öyledir.
+    /// Ekranın teması.\
+    /// The theme of the screen.
+    pub theme: Theme,
+    /// Hareket azaltılmış mı? Yerler ölçülürken ara hareket beklenmesin diye baştan öyledir.\
     /// Is motion reduced? It is at first, so that the movement is not waited for while the places
     /// are measured.
     pub still: bool,
+    /// Uygulamanın durumu.\
+    /// The state of the app.
     pub shown: State,
     draw: Draw<State, Told>,
-    /// Uygulama iletiyi durumuna işler.
+    /// Uygulama iletiyi durumuna işler.\
     /// The app applies the message to its state.
     take: fn(&mut State, &Told),
     told: Rc<RefCell<Vec<Told>>>,
 }
 
+impl<State: fmt::Debug, Told> fmt::Debug for App<State, Told> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("App")
+            .field("shown", &self.shown)
+            .finish_non_exhaustive()
+    }
+}
+
 impl<State, Told: Clone + 'static> App<State, Told> {
+    /// Ekranın boyu, baştaki durum, ekranı çizen ve iletiyi işleyen işlev.\
+    /// The size of the screen, the state at the start, the function that draws and the one that
+    /// handles a message.
+    #[must_use]
     pub fn new(
         size: (f32, f32),
         shown: State,
         draw: Draw<State, Told>,
         take: fn(&mut State, &Told),
     ) -> Self {
-        let mut screen = Screen::new();
-        screen.size = Size::from(size);
         let mut app = Self {
-            screen,
+            screen: Screen::new(Size::from(size)),
             locale: Locale::TURKISH,
+            theme: Theme::TUREVIA,
             still: true,
             shown,
             draw,
@@ -54,23 +73,24 @@ impl<State, Told: Clone + 'static> App<State, Told> {
         app
     }
 
-    fn with<R>(&mut self, act: impl FnOnce(&mut Screen, Element<'_, u8>) -> R) -> R {
+    fn with<R>(&mut self, act: impl FnOnce(&mut Screen, Element<'_, usize>) -> R) -> R {
         self.told.borrow_mut().clear();
         let told = Rc::clone(&self.told);
         let ui = Ui {
             still: self.still,
-            ..ui(self.locale)
+            locale: self.locale,
+            ..Ui::new(self.theme, false)
         };
         let view = (self.draw)(&ui, &self.shown).map(move |one| {
             told.borrow_mut().push(one);
-            u8::try_from(told.borrow().len() - 1).expect("ileti sayısı")
+            told.borrow().len() - 1
         });
         act(&mut self.screen, view)
     }
 
-    fn after(&mut self, messages: &[u8]) -> Vec<Told> {
+    fn after(&mut self, messages: &[usize]) -> Vec<Told> {
         let all = self.told.borrow().clone();
-        let told = messages.iter().map(|at| all[usize::from(*at)].clone());
+        let told = messages.iter().map(|at| all[*at].clone());
         let told: Vec<_> = told.collect();
         for one in &told {
             (self.take)(&mut self.shown, one);
@@ -85,8 +105,10 @@ impl<State, Told: Clone + 'static> App<State, Told> {
         told
     }
 
-    /// Bekleyen odak ve yerleşim işleri iki çizimde biter.
-    /// The waiting focus and layout work ends in two drawings.
+    /// Bekleyen odak ve yerleşim işleri bitene kadar çizer. Tuş ve tıklama bunu kendisi yapar;
+    /// durum sınamadan değiştirilince çağrılır.\
+    /// Draws until the waiting focus and layout work ends. Keys and clicks do it themselves; it is
+    /// called when the test changes the state.
     pub fn settle(&mut self) {
         for _ in 0..3 {
             let event = Event::Window(window::Event::RedrawRequested(Instant::now()));
@@ -95,16 +117,20 @@ impl<State, Told: Clone + 'static> App<State, Told> {
         }
     }
 
+    /// Bir tuşa basar, ekranın söylediği iletileri verir.\
+    /// Presses a key and gives the messages the screen told.
     pub fn key(&mut self, key: Named) -> Vec<Told> {
         self.press(Key::Named(key), Modifiers::empty(), None)
     }
 
-    /// Ctrl veya Cmd ile bir harf.
+    /// Ctrl veya Cmd ile bir harf.\
     /// A letter with Ctrl or Cmd.
     pub fn command(&mut self, letter: &str) -> Vec<Told> {
         self.press(Key::Character(letter.into()), Modifiers::COMMAND, None)
     }
 
+    /// Odaktaki kutuya harf harf yazar.\
+    /// Writes into the focused box letter by letter.
     pub fn write(&mut self, words: &str) {
         for letter in words.chars() {
             let letter = letter.to_string();
@@ -113,6 +139,8 @@ impl<State, Told: Clone + 'static> App<State, Told> {
         }
     }
 
+    /// Yardımcı tuşlarla bir tuşa basar; `text`, tuşun yazdığı harftir.\
+    /// Presses a key with modifier keys; `text` is the letter the key writes.
     pub fn press(&mut self, key: Key, modifiers: Modifiers, text: Option<&str>) -> Vec<Told> {
         self.send(Event::Keyboard(keyboard::Event::KeyPressed {
             key: key.clone(),
@@ -127,11 +155,15 @@ impl<State, Told: Clone + 'static> App<State, Told> {
         }))
     }
 
+    /// Fare olayını verilen yerde gönderir.\
+    /// Sends a mouse event at the given place.
     pub fn at(&mut self, event: mouse::Event, place: Point) -> Vec<Told> {
         let messages = self.with(|screen, view| screen.at(view, Event::Mouse(event), place));
         self.after(&messages)
     }
 
+    /// Verilen yere tıklar.\
+    /// Clicks at the given place.
     pub fn click(&mut self, button: mouse::Button, place: Point) -> Vec<Told> {
         self.at(mouse::Event::CursorMoved { position: place }, place);
         let mut told = self.at(mouse::Event::ButtonPressed(button), place);
@@ -140,7 +172,7 @@ impl<State, Told: Clone + 'static> App<State, Told> {
         told
     }
 
-    /// Fareyle bir yerden ötekine sürükler.
+    /// Fareyle bir yerden ötekine sürükler.\
     /// Drags with the mouse from one place to the other.
     pub fn drag(&mut self, from: Point, to: Point) -> Vec<Told> {
         let left = mouse::Button::Left;
@@ -155,34 +187,57 @@ impl<State, Told: Clone + 'static> App<State, Told> {
         told
     }
 
+    /// Adı ve türü verilen öğenin ortasına sol düğmeyle tıklar.\
+    /// Clicks with the left button in the middle of the item with the given role and name.
+    ///
+    /// # Panics
+    ///
+    /// Öğe ekranda yoksa durur.\
+    /// Stops if the item is not on the screen.
+    pub fn press_on(&mut self, role: Role, name: &str) -> Vec<Told> {
+        let place = self.middle(role, name);
+        self.click(mouse::Button::Left, place)
+    }
+
+    /// Ekran okuyucunun gördüğü yapı.\
+    /// What a screen reader sees.
     pub fn read(&mut self) -> TreeUpdate {
         self.with(Screen::read)
     }
 
-    /// Pencerenin boyu değişir.
+    /// Pencerenin boyu değişir.\
     /// The size of the window changes.
     pub fn resize(&mut self, size: (f32, f32)) {
         self.screen.size = Size::from(size);
         self.settle();
     }
 
-    /// Kurulmuş ekrana, yeniden istemeden yeni boyut verir.
+    /// Kurulmuş ekrana, yeniden istemeden yeni boyut verir.\
     /// Gives the built screen a new size without asking for it again.
     pub fn relayout(&mut self, size: (f32, f32)) -> TreeUpdate {
         self.with(|screen, view| screen.resized(view, Size::from(size)))
     }
 
+    /// Odaktaki öğenin adı.\
+    /// The name of the focused item.
     pub fn focus(&mut self) -> String {
         focused(&self.read())
     }
 
+    /// Tab tuşuna basar.\
+    /// Presses the Tab key.
     pub fn tab(&mut self) {
         self.with(Screen::tab);
         self.settle();
     }
 
-    /// Adı verilen öğeye Tab ile gider.
+    /// Adı verilen öğeye Tab ile gider.\
     /// Goes to the item with the given name with Tab.
+    ///
+    /// # Panics
+    ///
+    /// 40 Tab'dan sonra odak ona gelmediyse durur.\
+    /// Stops if the focus has not come to it after 40 presses of Tab.
     pub fn go(&mut self, name: &str) {
         for _ in 0..40 {
             if self.focus() == name {
@@ -193,7 +248,7 @@ impl<State, Told: Clone + 'static> App<State, Told> {
         panic!("{name} odağı almadı");
     }
 
-    /// Adı ve türü verilen öğe.
+    /// Adı ve türü verilen öğe.\
     /// The item with the given name and role.
     pub fn node(&mut self, role: Role, name: &str) -> Option<Node> {
         let tree = self.read();
@@ -201,6 +256,25 @@ impl<State, Told: Clone + 'static> App<State, Told> {
         nodes.find(|node| node.role() == role && node.label() == Some(name))
     }
 
+    /// Adı ve türü verilen öğe ekranda mı?\
+    /// Is the item with the given role and name on the screen?
+    pub fn has(&mut self, role: Role, name: &str) -> bool {
+        self.node(role, name).is_some()
+    }
+
+    /// Kullanılabildiği hâlde adı olmayan öğeler; ekranda böyle bir öğe kalmamalıdır.\
+    /// Items that can be used but have no name; no such item should be left on a screen.
+    pub fn unnamed(&mut self) -> Vec<Role> {
+        unnamed(&self.read())
+    }
+
+    /// Adı ve türü verilen öğenin ortası.\
+    /// The middle of the item with the given role and name.
+    ///
+    /// # Panics
+    ///
+    /// Öğe ekranda yoksa durur.\
+    /// Stops if the item is not on the screen.
     pub fn middle(&mut self, role: Role, name: &str) -> Point {
         let place = self.node(role, name).and_then(|node| node.bounds());
         let place = place.unwrap_or_else(|| panic!("{name} bulunamadı"));

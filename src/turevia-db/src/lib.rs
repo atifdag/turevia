@@ -47,6 +47,7 @@
 //! ```
 
 mod address;
+mod clock;
 mod column;
 mod db;
 mod driver;
@@ -65,6 +66,7 @@ mod value;
 mod write;
 
 pub use address::{Address, ParseAddressError};
+pub use clock::Clock;
 pub use column::{AnyColumn, Column, Fixed};
 pub use db::{Db, Work};
 pub use driver::{Connection, Dialect, Driver, Wait};

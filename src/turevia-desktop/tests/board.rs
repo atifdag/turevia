@@ -8,7 +8,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use accesskit::TreeUpdate;
-use common::{Screen, find, focused, ui};
+use common::{Screen, find, focused, screen, ui};
 use iced::keyboard::key::Named;
 use iced::{Element, Event, Point, Size, mouse, window};
 use turevia_data::{Board, Tile};
@@ -28,7 +28,7 @@ struct App {
 
 impl App {
     fn new(locale: Locale, width: f32) -> Self {
-        let mut screen = Screen::new();
+        let mut screen = screen();
         screen.size = Size::new(width, 700.0);
         let mut app = Self {
             screen,

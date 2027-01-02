@@ -71,3 +71,17 @@ TUREVIA_TEST_POSTGRES='postgres://postgres:Turevia-Test-1@localhost:55432/postgr
 TUREVIA_TEST_SQLSERVER='sqlserver://sa:Turevia-Test-1@localhost:51433/master' cargo test -p turevia-sqlserver -- --include-ignored
 docker stop turevia-test-postgres turevia-test-sqlserver
 ```
+
+## Sınama araçları
+
+`turevia-testing` uygulamayı yazanın sınamaları içindir; bu depodaki masaüstü sınamaları da aynı ekran yardımcısını kullanır.
+
+- **Örnek veri.** Sözler `names.rs` içinde dil dil durur. Aynı başlangıç değeri aynı veriyi verir; listeye söz eklemek veya sırayı değiştirmek üretilen veriyi değiştirir. Telefon, IBAN ve kimlik numarası gerçek birine denk gelme olasılığı düşsün diye sabit bir başla üretilir; yine de denk gelmeyeceği garanti edilmez ve kılavuz bunu söyler.
+- **Saat.** `Clock`, `turevia-db` içindedir; süreye bakan paket saati dışarıdan alır. `Stamp::now` yalnız saatin kendisinde, kimlik üretirken, sürüm kaydında ve günlükte çağrılır.
+- **Geçici veritabanı.** Sunucudaki veritabanı, sınama yarıda kalsa da silinir. Bunu denetleyen sınama iki gerçek sunucu ister:
+
+```bash
+cargo test -p turevia-testing --all-features --test database -- --include-ignored
+```
+
+- **Masaüstü ekranı.** `turevia-desktop` bu pakete yalnız sınamalarında, sürüm yazmadan yol ile bağlanır; iki paket birbirini beklemeden yayımlanır.

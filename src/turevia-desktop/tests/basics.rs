@@ -6,7 +6,7 @@ mod common;
 use std::time::Instant;
 
 use accesskit::{Action, ActionRequest, TreeId};
-use common::{Screen, WINDOW, find, ui};
+use common::{WINDOW, find, screen, ui};
 use iced::keyboard::{self, Key, key::Named};
 use iced::{Element, Event, window};
 use turevia_desktop::{Button, Role, Segments, answer};
@@ -29,7 +29,7 @@ fn save<'a>(busy: bool) -> Element<'a, u8> {
 /// during and after the wait.
 #[test]
 fn a_waiting_button_ignores_presses_and_keeps_the_focus() {
-    let mut screen = Screen::new();
+    let mut screen = screen();
     assert!(screen.key(save(false), Named::Enter).is_empty(), "odak yok");
     screen.tab(save(false));
     assert_eq!(screen.key(save(false), Named::Enter), [1]);
@@ -61,7 +61,7 @@ fn a_disabled_button_is_skipped_and_an_icon_button_has_a_name() {
         ]
         .into()
     };
-    let mut screen = Screen::new();
+    let mut screen = screen();
     screen.tab(view());
     let tree = screen.read(view());
     assert_eq!(tree.focus, find(&tree, "Sil").0);
@@ -78,7 +78,7 @@ fn a_disabled_button_is_skipped_and_an_icon_button_has_a_name() {
 /// screen is drawn twice.
 #[test]
 fn a_screen_reader_press_becomes_the_message_once() {
-    let mut screen = Screen::new();
+    let mut screen = screen();
     let tree = screen.read(save(false));
     let request = ActionRequest {
         action: Action::Click,
@@ -113,7 +113,7 @@ fn arrows_choose_and_swap_sides_in_right_to_left_languages() {
         (Locale::TURKISH, Named::ArrowRight, Named::ArrowLeft),
         (Locale::ARABIC, Named::ArrowLeft, Named::ArrowRight),
     ] {
-        let mut screen = Screen::new();
+        let mut screen = screen();
         screen.tab(view(locale, 0));
         assert_eq!(screen.key(view(locale, 0), forward), [1]);
         assert_eq!(screen.key(view(locale, 1), Named::ArrowDown), [2]);
@@ -135,7 +135,7 @@ fn arrows_choose_and_swap_sides_in_right_to_left_languages() {
 /// given.
 #[test]
 fn holding_enter_does_not_repeat_the_press() {
-    let mut screen = Screen::new();
+    let mut screen = screen();
     screen.tab(save(false));
     let Event::Keyboard(keyboard::Event::KeyPressed {
         key,
@@ -177,7 +177,7 @@ fn a_right_to_left_row_starts_at_the_top_right_and_keeps_the_reading_order() {
         let buttons = names.map(|name| Button::new(&ui, name).on_press(1).into());
         ui.row(buttons.into()).wrap().into()
     };
-    let mut screen = Screen::new();
+    let mut screen = screen();
     screen.tab(view());
     let tree = screen.read(view());
     assert_eq!(tree.focus, find(&tree, "Bir").0);

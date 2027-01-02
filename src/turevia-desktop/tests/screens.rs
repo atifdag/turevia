@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::app::App;
+use common::App;
 use iced::keyboard::{Key, Modifiers, key::Named};
 use iced::{Element, Point};
 use turevia_desktop::{

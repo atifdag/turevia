@@ -31,3 +31,4 @@
 - [Keeping a log](log.md)
 - [Handling errors](faults.md)
 - [Database](database.md)
+- [Testing the app](testing.md)

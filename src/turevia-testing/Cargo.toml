@@ -1,0 +1,49 @@
+[package]
+name = "turevia-testing"
+description = "Sınama araçları: kurallardan geçen uydurma veri, elle ilerletilen saat, sahte ileti kutusu, geçici veritabanı ve ekran okuyucunun gördüğüyle denetlenen masaüstü ekranı // Testing tools: made-up data that passes the rules, a clock moved by hand, a fake mailbox, a temporary database and a desktop screen checked through what a screen reader sees"
+keywords = ["testing", "fake-data", "accessibility", "iced"]
+categories = ["development-tools::testing"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[features]
+# Bellekte duran geçici veritabanı.
+# A temporary database in memory.
+database = ["dep:turevia-sqlite"]
+# PostgreSQL ve SQL Server'da açılıp silinen geçici veritabanı.
+# A temporary database made on PostgreSQL and SQL Server and deleted afterwards.
+postgres = ["database", "dep:tokio", "dep:turevia-postgres"]
+sqlserver = ["database", "dep:tokio", "dep:turevia-sqlserver"]
+# Masaüstü ekranını bellekte açan yardımcı.
+# The helper that opens a desktop screen in memory.
+desktop = ["dep:accesskit", "dep:iced", "dep:iced_test", "dep:turevia-desktop", "dep:turevia-theme"]
+
+[dependencies]
+accesskit = { workspace = true, optional = true }
+iced = { workspace = true, features = ["advanced", "tiny-skia"], optional = true }
+iced_test = { workspace = true, optional = true }
+tokio = { version = "1.55.1", default-features = false, features = ["rt"], optional = true }
+turevia-db.workspace = true
+turevia-desktop = { workspace = true, optional = true }
+turevia-locale.workspace = true
+turevia-postgres = { workspace = true, optional = true }
+turevia-sqlite = { workspace = true, optional = true }
+turevia-sqlserver = { workspace = true, optional = true }
+turevia-theme = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread"] }
+turevia-validation.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

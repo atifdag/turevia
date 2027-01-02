@@ -8,7 +8,7 @@ use std::rc::Rc;
 use std::time::Instant;
 
 use accesskit::{Node, TreeUpdate};
-use common::{Screen, find, focused, ui};
+use common::{Screen, find, focused, screen, ui};
 use iced::keyboard::key::Named;
 use iced::keyboard::{self, Key, Location, Modifiers, key};
 use iced::{Element, Event, Point, mouse, window};
@@ -46,7 +46,7 @@ impl App {
         ];
         let row = |id: &str, name: &str, stock: i64| Row::new(id, [name.into(), stock.into()]);
         let rows = [row("1", "Çay", 5), row("2", "Tepsi", 8)];
-        let mut screen = Screen::new();
+        let mut screen = screen();
         screen.size.width = 900.0;
         Self {
             screen,

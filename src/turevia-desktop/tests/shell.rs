@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::app::{App, Draw};
+use common::{App, Draw};
 use iced::keyboard::{Key, Modifiers, key::Named};
 use iced::{Element, Point, mouse};
 use turevia_desktop::{

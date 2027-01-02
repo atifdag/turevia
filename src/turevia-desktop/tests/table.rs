@@ -8,7 +8,7 @@ use std::rc::Rc;
 use std::time::Instant;
 
 use accesskit::{SortDirection, Toggled, TreeUpdate};
-use common::{Screen, find, focused, ui};
+use common::{Screen, find, focused, screen, ui};
 use iced::keyboard::{self, Modifiers, key::Named};
 use iced::{Element, Event, Point, mouse, window};
 use turevia_data::{Cell, Column, Filter, Order, Row, Table};
@@ -39,7 +39,7 @@ impl App {
             Row::new(id, [Cell::from(name), Cell::from(orders)])
         };
         Self {
-            screen: Screen::new(),
+            screen: screen(),
             locale,
             table: Table::new([Column::text("name"), Column::number("orders", 0).filtered()]),
             rows: vec![row("a", "Ada", 3), row("b", "Berk", 1), row("c", "Can", 2)],

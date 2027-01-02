@@ -47,7 +47,7 @@ fn asking<'a>(open: bool, busy: bool) -> Element<'a, u8> {
 /// focus is checked after Esc.
 #[test]
 fn a_window_keeps_the_focus_inside_and_gives_it_back() {
-    let mut screen = Screen::new();
+    let mut screen = common::screen();
     screen.tab(asking(false, false));
     screen.tab(asking(false, false));
     assert_eq!(focused(&screen.read(asking(false, false))), "Aç");
@@ -92,7 +92,7 @@ fn escape_on_a_closed_list_closes_the_window() {
         let city = Select::new(&ui, &Naming::new("Şehir"), cities.into(), Some("06"), |_| 5);
         ui.with_dialog(page(&ui), Some(Dialog::new(&ui, "Kaydı düzenle", city, 4)))
     };
-    let mut screen = Screen::new();
+    let mut screen = common::screen();
     screen.send(editing(), draw(Instant::now()));
     assert_eq!(focused(&screen.read(editing())), "Şehir");
     assert_eq!(screen.key(editing(), Named::Escape), [4]);
@@ -121,7 +121,7 @@ fn the_empty_row_of_a_list_is_optional() {
             let list = list.empty_row(row).empty_text("Bütün şubeler");
             ui.with_dialog(page(&ui), Some(Dialog::new(&ui, "Kaydı düzenle", list, 4)))
         };
-        let mut screen = Screen::new();
+        let mut screen = common::screen();
         screen.send(branches(), draw(Instant::now()));
         screen.key(branches(), Named::ArrowDown);
         let tree = screen.read(branches());
@@ -146,7 +146,7 @@ fn the_empty_row_of_a_list_is_optional() {
 /// outside of the window is clicked.
 #[test]
 fn a_window_does_not_close_while_working_or_with_a_press_outside() {
-    let mut screen = Screen::new();
+    let mut screen = common::screen();
     assert!(screen.key(asking(true, true), Named::Escape).is_empty());
     let press = Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left));
     for busy in [true, false] {
@@ -177,7 +177,7 @@ fn noticed<'a>(notices: &Notices<u8>) -> Element<'a, u8> {
 fn a_notice_leaves_in_time_but_not_while_it_is_used() {
     let mut notices = Notices::default();
     notices.show(Notice::success("Kaydedildi"));
-    let (mut screen, start) = (Screen::new(), Instant::now());
+    let (mut screen, start) = (common::screen(), Instant::now());
     let after = |seconds| draw(start + Duration::from_secs(seconds));
     assert!(screen.send(noticed(&notices), after(0)).is_empty());
     assert!(screen.send(noticed(&notices), after(4)).is_empty());
@@ -190,7 +190,7 @@ fn a_notice_leaves_in_time_but_not_while_it_is_used() {
     assert!(screen.send(noticed(&notices), after(61)).is_empty());
     assert_eq!(screen.send(noticed(&notices), after(66)), [8]);
 
-    let (mut errors, mut screen) = (Notices::default(), Screen::new());
+    let (mut errors, mut screen) = (Notices::default(), common::screen());
     errors.show(Notice::error("Kaydedilemedi"));
     screen.send(noticed(&errors), after(0));
     assert!(screen.send(noticed(&errors), after(600)).is_empty());
@@ -213,7 +213,7 @@ fn a_notice_leaves_in_time_but_not_while_it_is_used() {
 fn the_button_of_a_notice_runs_once_and_the_focus_returns() {
     let mut notices = Notices::default();
     let id = notices.show(Notice::success("Silindi").action("Geri al", 7));
-    let (mut screen, now) = (Screen::new(), Instant::now());
+    let (mut screen, now) = (common::screen(), Instant::now());
     screen.tab(noticed(&notices));
     screen.tab(noticed(&notices));
     screen.send(noticed(&notices), draw(now));
@@ -241,7 +241,7 @@ fn notices_at_the_top_leave_the_bar_free_and_errors_can_be_closed() {
     let style = NoticeStyle::new(NoticePlace::TopLeft, NoticeLook::Soft);
     notices.set_style(style.without_close());
     notices.show(Notice::success("Kaydedildi"));
-    let mut screen = Screen::new();
+    let mut screen = common::screen();
     let closes = |tree: &TreeUpdate| {
         let nodes = tree.nodes.iter();
         nodes
@@ -277,7 +277,7 @@ fn cards_turn_by_themselves_until_they_are_used_or_stopped() {
         ];
         Element::from(ui.column(page))
     };
-    let (mut screen, start) = (Screen::new(), Instant::now());
+    let (mut screen, start) = (common::screen(), Instant::now());
     let after = |seconds| draw(start + Duration::from_secs(seconds));
     let shown = |screen: &mut Screen| {
         let tree = screen.read(view());
@@ -327,13 +327,13 @@ fn the_state_is_read_with_words() {
         ]
         .into()
     };
-    let mut screen = Screen::new();
+    let mut screen = common::screen();
     let tree = screen.read(view());
     assert_eq!(find(&tree, "Uyarı: Bağlantı yok").1.role(), Role::Status);
     let (_, progress) = find(&tree, "Dosya gönderiliyor");
     assert_eq!(progress.numeric_value(), Some(40.0));
     assert_eq!(progress.value(), Some("%40"));
-    find(&tree, "120 okunmamış ileti");
+    let _ = find(&tree, "120 okunmamış ileti");
     assert!(find(&tree, "Yükleniyor").1.is_busy());
     // Kısa süren iş okunmaz.
     // Short work is not read.
