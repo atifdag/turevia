@@ -9,10 +9,6 @@ Iced 0.15 yayımlanınca başlar; 0.15 henüz geliştirme sürümüdür.
 - [ ] `iced`, `iced_test` ve `resvg` birlikte yükseltilir. Iced 0.14, SVG çizimi için `rustybuzz` paketini getirir; paketin bakımı bitmiştir ([RUSTSEC-2026-0206](https://rustsec.org/advisories/RUSTSEC-2026-0206.html)). Bilinen bir güvenlik açığı yoktur. `resvg` 0.48'den başlayarak yerine bakımı süren `harfrust` paketini kullanır.
 - [ ] Yükseltmeden sonra `cargo tree -i rustybuzz` ve `cargo tree -i ttf-parser` ile iki paketin kalıp kalmadığına bakılır. `ttf-parser` paketinin de bakımı bitmiştir ([RUSTSEC-2026-0192](https://rustsec.org/advisories/RUSTSEC-2026-0192.html)); Iced 0.15'in onu bırakıp bırakmadığı bilinmiyor.
 
-## iPhone'da açma düğmesi
-
-- [ ] iOS 26'da müşteri düzenleme penceresindeki açma düğmesinin sağ kenarı bir iki nokta kesik çizilir. Kayan bölümü genişletmek düzeltmedi; nedeni bulunur ve parçada düzeltilir.
-
 ## Arayüzün ötesi
 
 Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygulamalar için bir SDK olmaktır: ekran yönetiminin yanında veri erişimi, kurum ayrımı, hesap ve yetki yönetimi, değişiklik izi, ayarlar, günlük tutma ve hata yönetimi gibi her kurumsal uygulamanın yeniden yazdığı işleri hazır verir. Ölçüt şudur: bir kaynak planlama, müşteri ilişkileri veya insan kaynakları uygulaması, bir sanal mağaza, bir telefon uygulaması bir veritabanı yönetim aracı, içinde akış ve onay bulunan bir belge yönetim sistemi ve bir talep yönetim sistemi gibi birbirinden farklı ürünler, hem ekranları hem sunucu tarafıyla bu SDK kullanılarak yazılabilmelidir. Buraya yalnız onaylanan konular yazılır.

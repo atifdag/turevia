@@ -22,7 +22,11 @@ public struct TureviaCheckbox: View {
             Group {
                 let toggle = Toggle(naming.title(turevia.words), isOn: $on)
                 if isSwitch {
-                    toggle.toggleStyle(.switch).frame(minHeight: TureviaSize.touch)
+                    // Sistem düğmeyi kendi kutusundan iki nokta dışarı taşırır; boşluk olmazsa kayan
+                    // bölüm düğmenin kenarını keser.
+                    // The system draws the switch two points past its own box; without the space a
+                    // scrolling area cuts the edge of the switch.
+                    toggle.toggleStyle(.switch).frame(minHeight: TureviaSize.touch).padding(.trailing, 2)
                 } else {
                     toggle.toggleStyle(TickStyle())
                 }

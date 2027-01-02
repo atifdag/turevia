@@ -42,6 +42,10 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 - Formun okunmuş değerleri (`Values`) hata ayıklama yazımında (`{:?}`) yalnız alan adlarını gösterir; kullanıcının yazdığı günlüğe düşmez.
 
+### Düzeltilenler
+
+- iPhone'da form penceresi gibi kayan bir bölümdeki açma düğmesinin sağ kenarı kesik çizilmez.
+
 ## 0.1.4
 
 Bütün paketler aynı sürüme geçer. Birini güncelliyorsanız ötekileri de 0.1.4 yapın.
