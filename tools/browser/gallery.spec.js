@@ -705,3 +705,63 @@ test("temaların görüntüsü alınır", async ({ page, browserName }) => {
     }
   }
 });
+
+// Neyi: bir öğeye özel ölçü ve renklerin sıkı güvenlik politikasında da uygulanması. Niçin: politika
+// `style` özniteliğini uygulatmaz; grafikler, sütun genişlikleri ve paneller biçimsiz kalırdı. Nasıl:
+// sayfalar bu politikayla açılır, konsola ret yazılmadığına (her testte denetlenir) ve çubukların
+// boyuna bakılır; sonra rapor yazdırılır ve tablosunun biçimi okunur.
+// What: the sizes and colors that belong to one element also apply under a strict security policy.
+// Why: the policy does not let the `style` attribute apply, so charts, column widths and panes would
+// have no form. How: the pages are opened with this policy, and the console is seen to hold no refusal
+// (checked in every test) and the bars to have a length; then the report is printed and the form of
+// its table is read.
+test("sıkı güvenlik politikasında ölçüler ve renkler uygulanır", async ({ page }) => {
+  test.setTimeout(90_000);
+  const policy = "style-src-attr 'none'";
+  await page.route(/\/csr\/(\?.*)?$/, async (route) => {
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, headers: { ...answer.headers(), "content-security-policy": policy } });
+  });
+  await page.addInitScript(() => { window.print = () => { window.printed = true; }; });
+  for (const name of PAGES) await open(page, `/csr/?page=${name}&lang=tr`);
+  await open(page, "/csr/?page=overview&lang=tr");
+  const slices = page.locator(".tv-series-key");
+  const colors = await slices.evaluateAll((all) => all.map((one) => getComputedStyle(one).backgroundColor));
+  expect(new Set(colors).size).toBeGreaterThan(1);
+
+  await open(page, "/csr/?page=data&lang=tr");
+  await page.locator("#data-1").click();
+  const prices = page.locator("#prices");
+  await prices.getByRole("button", { name: "Dışa aktar" }).press("Enter");
+  await prices.getByRole("button", { name: "PDF belgesi (.pdf)" }).press("Enter");
+  await expect.poll(() => page.evaluate(() => window.printed)).toBe(true);
+  await expect(page.locator(".tv-print style")).toHaveCount(0);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".tv-print table")).toHaveCSS("border-collapse", "collapse");
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  expect(await page.evaluate(() => document.adoptedStyleSheets.length)).toBe(0);
+});
+
+// Neyi: uzun metin kayınca etiketin okunur kalması. Niçin: satır etiketin arkasından geçerse ikisi de
+// okunmaz. Nasıl: kutuya sığmayan metin yazılır; etiketin durduğu şeridin görüntüsü metin baştayken
+// ve kaymışken aynı olmalıdır.
+// What: the label stays readable when long text scrolls. Why: if a line passes behind the label,
+// neither can be read. How: text that does not fit the box is typed; the picture of the strip where the
+// label stands must be the same with the text at its start and scrolled.
+test("kayan uzun metin etiketin altına girmez", async ({ page }) => {
+  await open(page, "/csr/?page=write-us&lang=tr");
+  const box = page.locator("textarea");
+  await box.fill("abcdefghij".repeat(150));
+  const label = page.locator(".tv-field:has(textarea) > .tv-label");
+  await expect(label).toBeVisible();
+  const strip = async (top) => {
+    await box.evaluate((one, top) => { one.scrollTop = top; }, top);
+    const { x, y, width, height } = await label.boundingBox();
+    return page.screenshot({ clip: { x, y, width, height }, animations: "disabled", caret: "hide" });
+  };
+  await page.waitForTimeout(300);
+  const before = await strip(0);
+  const after = await strip(30);
+  expect(await box.evaluate((one) => one.scrollTop)).toBe(30);
+  expect(after.equals(before)).toBe(true);
+});

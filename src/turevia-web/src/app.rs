@@ -12,6 +12,7 @@ use turevia_shell::{
 use turevia_theme::Icon;
 
 use crate::app_panes::{FramePane, ShrinkButton, words};
+use crate::css::{Css, css};
 use crate::edge::{Edge, Side};
 use crate::keep::keep;
 use crate::menu::is_apple;
@@ -199,7 +200,7 @@ pub fn AppFrame(
     view! {
         <div
             class=move || moves.class()
-            style=move || moves.style()
+            style=move || css(moves.style())
             node_ref=node
             on:keydown=move |event| {
                 if event.key() == "Escape" && !event.default_prevented() {
@@ -754,7 +755,7 @@ fn NavLine(
     slim: Signal<bool>,
 ) -> impl IntoView {
     let Line { item, level, open } = line;
-    let style = format!("--level: {level}");
+    let style = css(format!("--level: {level}"));
     let front = (level == 0).then(|| view! { <IconView icon=icon.run(item.id.clone()) /> });
     if !item.is_section() {
         return view! { <Place item current go front=front.into_any() style /> }.into_any();
@@ -783,7 +784,7 @@ fn NavLine(
                 flying.set(false);
                 go.run(id);
             });
-            view! { <Place item current go front=().into_any() style=String::new() /> }
+            view! { <Place item current go front=().into_any() style=Css::default() /> }
         };
         all.into_iter().map(place).collect_view()
     };
@@ -849,7 +850,7 @@ fn Place(
     current: Signal<String>,
     go: Callback<String>,
     front: AnyView,
-    style: String,
+    style: Css,
 ) -> impl IntoView {
     let id = StoredValue::new(item.id.clone());
     let title = item.label.clone();
@@ -1082,7 +1083,7 @@ pub fn PanelView(
         "tv-panes"
     };
     view! {
-        <div class=class style=move || format!("--size: {}px", panel.get().size())>
+        <div class=class style=move || css(format!("--size: {}px", panel.get().size()))>
             <div class="tv-pane-page">{page.run()}</div>
             <section
                 class="tv-pane"

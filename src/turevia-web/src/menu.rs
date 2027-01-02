@@ -10,6 +10,7 @@ use turevia_shell::{Menu, MenuKey, Shortcut};
 use turevia_theme::{ButtonKind, Icon, Theme};
 use web_sys::{Element, HtmlElement};
 
+use crate::css::css;
 use crate::popup::{Popup, focus_first};
 use crate::search_list::left;
 use crate::{Button, IconButton, IconView, text};
@@ -218,7 +219,7 @@ fn MenuList(
         let front = match (item.swatch, item.icon) {
             (Some(theme), _) => {
                 let color = turevia_theme::output::swatch(&theme);
-                view! { <span class="tv-swatch" style=color></span> }.into_any()
+                view! { <span class="tv-swatch" style=css(color)></span> }.into_any()
             }
             (None, Some(icon)) => view! { <IconView icon /> }.into_any(),
             (None, None) => view! { <span class="tv-icon"></span> }.into_any(),
@@ -510,7 +511,7 @@ pub fn ContextMenu(
         let x = f64::from(x) - if rtl { own.width() } else { 0.0 };
         let x = x.min(wide - own.width()).max(0.0);
         let y = f64::from(y).min(tall - own.height()).max(0.0);
-        let _ = node.set_attribute("style", &format!("left: {x}px; top: {y}px"));
+        web_sys::HtmlElement::style(&node).set_css_text(&format!("left: {x}px; top: {y}px"));
     });
     Effect::new(move |_| {
         if !open.get()

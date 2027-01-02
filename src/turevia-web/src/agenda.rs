@@ -9,6 +9,7 @@ use turevia_messages::{CalendarWords, Words};
 use turevia_screens::{Agenda, DayName, Event, Week};
 use turevia_theme::{ButtonKind, Icon};
 
+use crate::css::css;
 use crate::people::tint;
 use crate::popup::focus_soon;
 use crate::status::number;
@@ -94,7 +95,7 @@ pub fn AgendaView(
             <strong dir="auto">{event.title.clone()}</strong>
             <small>{when}</small>
         };
-        let style = tint(color_of(&event.id));
+        let style = css(tint(color_of(&event.id)));
         match on_open {
             Some(on_open) => {
                 let press = move |_| {
@@ -152,7 +153,7 @@ pub fn AgendaView(
                     aria-label=format!("{name}, {events}")
                     aria-current=move || (today.get() == Some(day)).then_some("date")
                     aria-pressed=if day == now.day() { "true" } else { "false" }
-                    style=format!("--at:{}", at + 1)
+                    style=css(format!("--at:{}", at + 1))
                     on:click=move |_| {
                         agenda.update(|agenda| agenda.go(day));
                         shown.set(Some(day));
@@ -192,7 +193,7 @@ pub fn AgendaView(
                 strip.lane + 2,
             );
             view! {
-                <span class=class style=style aria-hidden="true">
+                <span class=class style=css(style) aria-hidden="true">
                     {time} <span dir="auto">{strip.event.title.clone()}</span>
                 </span>
             }

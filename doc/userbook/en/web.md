@@ -10,6 +10,8 @@ turevia = { version = "0.1", features = ["fonts", "web"] }
 
 For a page prepared on the server, use the `ssr` feature on the server and `hydrate` in the browser instead of `csr`. Serve the font files from the address you give to `fonts::css`.
 
+If your site runs under a security policy that says `style-src 'self'`, write the text of `fonts::css` and `style` into a `.css` file you serve, not into `<style>`. The components set their own sizes and colors in a way this policy does not block. On a page prepared on the server, these sizes apply once the program starts in the browser.
+
 If you build the page with Trunk, write this in `Trunk.toml`. Without it, Safari downloads the program twice:
 
 ```toml

@@ -199,6 +199,11 @@
 }
 .tv-label ~ :is(.tv-box, .tv-search) { grid-row: 1; }
 .tv-label ~ .tv-box > :is(input, textarea, select), .tv-label ~ .tv-search > .tv-box > input { padding-block: calc(var(--tv-small-text) * 1.5 + var(--tv-gap) / 4) calc(var(--tv-gap) / 4); }
+/* Uzun metin kayınca etiketin altına girmesin diye etiketin durduğu şerit saydamdır; şeride */
+/* basılınca kutu yine yazıya açılır. */
+/* The strip where the label stands is transparent, so that long text does not go under the label when */
+/* it scrolls; pressing the strip still opens the box for typing. */
+.tv-label ~ .tv-box > textarea { mask: linear-gradient(transparent calc(var(--tv-small-text) * 1.5 + var(--tv-gap) / 2), #000 0); }
 .tv-label ~ .tv-box:not(:has(> textarea)) > :is(.tv-unit, .tv-swatch) { margin-block-start: calc(var(--tv-small-text) * 1.5); }
 .tv-field:has(> .tv-box > :placeholder-shown:not(:focus, :autofill)) > .tv-label { margin-block-start: calc((var(--tv-field-size) - 1lh) / 2); font-size: var(--tv-text-size); }
 .tv-label ~ .tv-box:has(> :placeholder-shown:not(:focus)) > .tv-unit { visibility: hidden; }
@@ -682,6 +687,15 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
     /* The buttons stand side by side, so that the pane buttons fit in one row too. */
     .tv-root .tv-top { gap: 0; padding-inline: calc(var(--tv-gap) / 2); }
     .tv-root .tv-top :is(.tv-top-start, .tv-top-end, .tv-tools) { gap: 0; }
+    /* Uygulamanın eklediği rozet ve yazı yanındaki düğmeye yapışmaz. */
+    /* A badge or text added by the app does not stick to the button next to it. */
+    .tv-top .tv-tools > :not(.tv-button, .tv-anchor, .tv-face-button) { margin-inline: calc(var(--tv-gap) / 2); }
+    /* Çubuk tek satırda kalsın diye simgeli düğmenin yazısı yalnız ekran okuyucuya kalır; iş sürerken */
+    /* simgenin yerine dönen işaret gelir. */
+    /* So that the bar stays in one row, the text of a button with an icon is left only to the screen */
+    /* reader; while work is in progress a spinner takes the place of the icon. */
+    .tv-top .tv-tools > .tv-button:not(.tv-only-icon):has(> :is(.tv-icon, .tv-spinner)) { min-inline-size: var(--tv-button); padding-inline: 0; }
+    .tv-top .tv-tools > .tv-button:not(.tv-only-icon):has(> :is(.tv-icon, .tv-spinner)) > span:not(.tv-tooltip) { position: absolute; inline-size: 1px; clip-path: inset(50%); }
     /* Logo varken uygulamanın adı yalnız ekran okuyucuya kalır; kesik ad görünmez. */
     /* With a logo the name of the app is left only to the screen reader; no cut name is seen. */
     .tv-welcome-bar .tv-brand:has(svg, img) > span { position: absolute; inline-size: 1px; clip-path: inset(50%); }

@@ -3,6 +3,7 @@ use turevia_locale::{Locale, Value, fill};
 use turevia_messages::Words;
 use turevia_theme::{Icon, Tone};
 
+use crate::css::css;
 use crate::notice::ToneMark;
 use crate::{IconView, text, use_locale};
 
@@ -99,7 +100,7 @@ pub(crate) fn Line(
             aria-valuenow=move || value().map(|value| value.to_string())
             aria-valuetext=move || value().map(|value| percent(value, &locale.get()))
         >
-            <div style=move || value().map(|value| format!("inline-size:{value}%"))></div>
+            <div style=move || value().map(|value| css(format!("inline-size:{value}%")))></div>
         </div>
     }
 }

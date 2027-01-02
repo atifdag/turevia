@@ -5,6 +5,7 @@ use leptos::prelude::*;
 use turevia_messages::Words;
 use turevia_screens::{Person, Tag};
 
+use crate::css::css;
 use crate::{Avatar, text};
 
 /// Zemin renginin stili.\
@@ -23,7 +24,7 @@ pub fn Tags(
 ) -> impl IntoView {
     let tag = |tag: Tag| {
         view! {
-            <span class="tv-tag" style=tint(tag.color) dir="auto">
+            <span class="tv-tag" style=css(tint(tag.color)) dir="auto">
                 {tag.label}
             </span>
         }

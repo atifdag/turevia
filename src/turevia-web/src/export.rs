@@ -1,3 +1,4 @@
+use std::cell::RefCell;
 use std::time::Duration;
 
 use leptos::prelude::*;
@@ -8,7 +9,8 @@ use turevia_locale::{Direction, Locale};
 use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon};
 use web_sys::{
-    AddEventListenerOptions, Blob, BlobPropertyBag, Element, HtmlAnchorElement, HtmlElement, Url,
+    AddEventListenerOptions, Blob, BlobPropertyBag, CssStyleSheet, Element, HtmlAnchorElement,
+    HtmlElement, Url,
 };
 
 use crate::{PopupButton, text, use_locale};
@@ -118,6 +120,7 @@ fn print(report: &Report, locale: &Locale) {
     page.set_title(report.title());
     let restore = Closure::once_into_js(move || {
         paper.remove();
+        let _ = dress(None);
         document().set_title(&title);
     });
     let once = AddEventListenerOptions::new();
@@ -132,6 +135,33 @@ fn print(report: &Report, locale: &Locale) {
     let _ = window().print();
 }
 
+/// Yazdırma stilini sayfaya ekler, öncekini kaldırır. Stil öğesi olarak eklenseydi sıkı bir güvenlik
+/// politikası onu uygulatmazdı ve çıktı biçimsiz olurdu. Bitince kalkar, çünkü kâğıdın boyutu
+/// sayfanın kendi yazdırılmasını da etkiler.\
+/// Adds the print style to the page and removes the one before. Added as a style element, a strict
+/// security policy would not let it apply and the print would have no form. It is removed when
+/// done, since the paper size also affects printing the page itself.
+fn dress(text: Option<&str>) -> Result<(), JsValue> {
+    thread_local! {
+        static WORN: RefCell<Option<JsValue>> = const { RefCell::new(None) };
+    }
+    let own = match text {
+        Some(text) => {
+            let sheet = CssStyleSheet::new()?;
+            sheet.replace_sync(text)?;
+            Some(JsValue::from(sheet))
+        }
+        None => None,
+    };
+    let old = WORN.replace(own.clone());
+    let page = document();
+    let sheets = page.adopted_style_sheets();
+    let others = sheets.iter().filter(|one| Some(one) != old.as_ref());
+    let all: js_sys::Array = others.chain(own).collect();
+    page.set_adopted_style_sheets(&all);
+    Ok(())
+}
+
 fn paper(report: &Report, locale: &Locale) -> Result<Element, JsValue> {
     let page = document();
     let paper: HtmlElement = page.create_element("div")?.unchecked_into();
@@ -142,8 +172,12 @@ fn paper(report: &Report, locale: &Locale) -> Result<Element, JsValue> {
         && let Ok(Some(style)) = window().get_computed_style(&root)
     {
         let font = style.get_property_value("font-family")?;
-        paper.set_attribute("style", &format!("font-family: {font}"))?;
+        paper.style().set_css_text(&format!("font-family: {font}"));
     }
     paper.set_inner_html(&report.paper(locale));
+    if let Some(own) = paper.query_selector("style")? {
+        dress(own.text_content().as_deref())?;
+        own.remove();
+    }
     Ok(paper.into())
 }

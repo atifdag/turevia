@@ -8,6 +8,7 @@ use turevia_messages::Words;
 use turevia_theme::Icon;
 use web_sys::Element;
 
+use crate::css::{Css, css};
 use crate::keep::keep;
 use crate::{
     Button, Checkbox, EmptyState, IconButton, IconView, PopupButton, Skeleton, text, use_locale,
@@ -618,11 +619,11 @@ fn Head(shared: Shared, column: Column) -> impl IntoView {
     .into_any()
 }
 
-fn width_style(table: RwSignal<Table>, id: &str) -> Option<String> {
+fn width_style(table: RwSignal<Table>, id: &str) -> Option<Css> {
     let width = table.with(|table| table.width(id))?;
-    Some(format!(
+    Some(css(format!(
         "min-width: {width}px; max-width: {width}px; width: {width}px;"
-    ))
+    )))
 }
 
 /// Bir kayıt.\

@@ -18,7 +18,7 @@ Küçük bir Rust paketi kurun. Çeviri dosyalarınız bu pakettedir.
 ```toml
 [package]
 name = "shop-mobile"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 
 [dependencies]

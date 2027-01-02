@@ -4,6 +4,7 @@ use turevia_messages::Words;
 use turevia_theme::{Icon, SERIES};
 use turevia_validation::Input;
 
+use crate::css::css;
 use crate::frame::Naming;
 use crate::{IconView, TextBox, text, use_locale};
 
@@ -112,7 +113,7 @@ pub fn ColorBox(
                 sample()
                     .map(|color| {
                         let style = format!("background:{color}");
-                        view! { <span class="tv-swatch" style=style aria-hidden="true"></span> }
+                        view! { <span class="tv-swatch" style=css(style) aria-hidden="true"></span> }
                     })
             }}
             <span class="tv-button tv-quiet tv-only-icon tv-pick-color">

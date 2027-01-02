@@ -104,6 +104,7 @@ fn Shop() -> impl IntoView {
 - Üst çubuktakiler alttaki bölgelere kendiliğinden hizalanır ve panellerle birlikte kayar. Yer azaldıkça önce yazılar gizlenir, düğmeler kalır; telefonda panelleri komut aramasından açabilirsiniz.
 - `tools` üst çubuğun sonuna düğme, `status` alta durum çubuğu ekler. `commands` ve `on_command` aramaya kendi işlerinizi katar.
 - `LanguageMenu` ve `LookMenu` üst çubuk için hazır menülerdir; `tools` içine koyun. Birincisinde dil, ikincisinde görünüm (Sistem, Açık, Koyu) ile renk noktalı temalar seçilir. Seçimi uygulamanız saklar.
+- `tools` içine düğme de koyabilirsiniz. Telefonda çubuk tek satırda kalsın diye web'deki düğmeye simge verin: dar ekranda yalnız simgesi görünür, adını ekran okuyucu okur. Simgesiz düğme sığmazsa çubuk ikinci satıra iner.
 - `SplitButton`, `ContextMenu`, `Tabs`, `Collapse`, `PanelView` ve `Avatar` çerçevesiz de kullanılır. Kendi kısayollarınızı `use_shortcuts` ile verin.
 
 ## Giriş, kayıt ve açılış

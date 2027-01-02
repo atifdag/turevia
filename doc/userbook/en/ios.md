@@ -18,7 +18,7 @@ Create a small Rust package. Your translation files live in this package. If you
 ```toml
 [package]
 name = "shop-mobile"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 
 [dependencies]

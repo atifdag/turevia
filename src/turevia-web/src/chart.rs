@@ -8,6 +8,7 @@ use turevia_locale::Direction;
 use turevia_messages::Words;
 use turevia_theme::Icon;
 
+use crate::css::css;
 use crate::measure::Probe;
 use crate::status::percent;
 use crate::{EmptyState, IconButton, IconView, text, use_locale};
@@ -77,7 +78,7 @@ fn series_color(color: usize) -> String {
 
 fn entry_view(entry: Entry) -> impl IntoView {
     view! {
-        <span class="tv-series-key" style=series_color(entry.color)></span>
+        <span class="tv-series-key" style=css(series_color(entry.color))></span>
         <bdi>{entry.name}</bdi>
         {(!entry.value.is_empty())
             .then(|| view! { <bdi class="tv-entry-value">{entry.value}</bdi> })}
@@ -210,11 +211,11 @@ fn Axes(chart: Signal<Chart>, active: RwSignal<Option<usize>>) -> impl IntoView 
             let zero = ticks.iter().find(|tick| tick.zero).map_or(0.0, |tick| tick.place);
             let axis = ticks.iter().filter(|_| !tips).map(|tick| {
                 let style = format!("--at:{}%", part(tick.place));
-                view! { <span style=style><bdi>{tick.text.clone()}</bdi></span> }
+                view! { <span style=css(style)><bdi>{tick.text.clone()}</bdi></span> }
             });
             let grid = ticks.iter().filter(|tick| !tips || tick.zero).map(|tick| {
                 let class = if tick.zero { "tv-grid tv-zero" } else { "tv-grid" };
-                view! { <i class=class style=format!("--at:{}%", part(tick.place))></i> }
+                view! { <i class=class style=css(format!("--at:{}%", part(tick.place)))></i> }
             });
             let (axis, grid) = (axis.collect_view(), grid.collect_view());
             let labels = label_views(chart, step, across);
@@ -229,7 +230,7 @@ fn Axes(chart: Signal<Chart>, active: RwSignal<Option<usize>>) -> impl IntoView 
                 .then(|| line_views(chart, active, zero));
             let class = if across { "tv-axes tv-across" } else { "tv-axes" };
             view! {
-                <div class=class style=format!("--count:{};--tips:{room}ch", chart.count())>
+                <div class=class style=css(format!("--count:{};--tips:{room}ch", chart.count()))>
                     <div class="tv-axis" aria-hidden="true">{axis}</div>
                     <div class="tv-labels" aria-hidden="true">{labels}</div>
                     <div class="tv-canvas">{grid}{bands}{lines}<Tip active chart=own hidden=tips /></div>
@@ -296,13 +297,13 @@ fn band_views(
             let place = end.map_or(0.0, |bar| bar.end.max(bar.start));
             let style = format!("--at:{}%", part(place));
             let value = chart.write(value, locale);
-            Some(view! { <span class="tv-bar-tip" style=style><bdi>{value}</bdi></span> })
+            Some(view! { <span class="tv-bar-tip" style=css(style)><bdi>{value}</bdi></span> })
         });
         view! {
             <div
                 class="tv-band"
                 class:tv-active=move || active.get() == Some(label)
-                style=format!("--label:{label}")
+                style=css(format!("--label:{label}"))
                 on:pointerenter=move |_| active.set(Some(label))
             >
                 {slots}
@@ -327,7 +328,7 @@ fn bar_view(chart: &Chart, bar: &Bar) -> impl IntoView + use<> {
         part(bar.start.min(bar.end)),
         part((bar.end - bar.start).abs()),
     );
-    view! { <i class=class style=style></i> }
+    view! { <i class=class style=css(style)></i> }
 }
 
 /// Noktaları 1000 birimlik karede SVG yoluna çevirir.\
@@ -349,7 +350,7 @@ fn filled(points: &[(f64, f64)], base: f64) -> String {
 
 fn dot_view(color: usize, x: f64, y: f64) -> impl IntoView {
     let style = format!("{};--x:{}%;--y:{}%", series_color(color), part(x), part(y));
-    view! { <i class="tv-point" style=style></i> }
+    view! { <i class="tv-point" style=css(style)></i> }
 }
 
 fn line_views(chart: &Chart, active: RwSignal<Option<usize>>, zero: f64) -> impl IntoView + use<> {
@@ -360,12 +361,12 @@ fn line_views(chart: &Chart, active: RwSignal<Option<usize>>, zero: f64) -> impl
         .filter(|_| chart.kind() == ChartKind::Areas)
         .map(|run| {
             let style = series_color(color(run.series));
-            view! { <path class="tv-wash" style=style d=filled(&run.points, zero)></path> }
+            view! { <path class="tv-wash" style=css(style) d=filled(&run.points, zero)></path> }
         });
     let washes = washes.collect_view();
     let strokes = runs.iter().map(|run| {
         let style = series_color(color(run.series));
-        view! { <path class="tv-stroke" style=style d=path(&run.points)></path> }
+        view! { <path class="tv-stroke" style=css(style) d=path(&run.points)></path> }
     });
     let strokes = strokes.collect_view();
     let alone = runs.iter().filter(|run| run.points.len() == 1);
@@ -385,7 +386,7 @@ fn line_views(chart: &Chart, active: RwSignal<Option<usize>>, zero: f64) -> impl
             let dot = |(series, y): &(usize, f64)| dot_view(colors[*series], middles[at], *y);
             let dots = points[at].iter().map(dot).collect_view();
             let style = format!("--x:{}%", part(middles[at]));
-            view! { <i class="tv-cursor" style=style></i>{dots} }.into_any()
+            view! { <i class="tv-cursor" style=css(style)></i>{dots} }.into_any()
         }
         None => {
             let own = last.iter().zip(&colors);
@@ -423,7 +424,7 @@ fn Tip(active: RwSignal<Option<usize>>, chart: Signal<Chart>, hidden: bool) -> i
             };
             let style = format!("--x:{}%;--y:{}%", part(place), part(middle));
             Some(view! {
-                <div class=class style=style aria-hidden="true">
+                <div class=class style=css(style) aria-hidden="true">
                     <strong><bdi>{label}</bdi></strong>
                     {entries}
                 </div>
@@ -468,7 +469,7 @@ fn Ring(chart: Signal<Chart>, active: RwSignal<Option<usize>>) -> impl IntoView 
                     <path
                         class="tv-slice"
                         class:tv-active=move || active.get() == Some(own)
-                        style=series_color(chart.series()[own].color)
+                        style=css(series_color(chart.series()[own].color))
                         d=slice_path(slice.start, slice.end)
                         on:pointerenter=move |_| active.set(Some(own))
                     ></path>
@@ -567,8 +568,8 @@ pub fn SummaryCard(
             view! {
                 <div class="tv-trend" aria-hidden="true">
                     <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
-                        <path class="tv-wash" style=series_color(0) d=wash></path>
-                        <path class="tv-stroke" style=series_color(0) d=line></path>
+                        <path class="tv-wash" style=css(series_color(0)) d=wash></path>
+                        <path class="tv-stroke" style=css(series_color(0)) d=line></path>
                     </svg>
                     {dot_view(0, last.0, last.1)}
                 </div>

@@ -89,7 +89,7 @@ impl Tip {
             (tip.width(), tip.height()),
             (width, height),
         );
-        let _ = node.set_attribute("style", &format!("left:{left}px;top:{top}px"));
+        web_sys::HtmlElement::style(&node).set_css_text(&format!("left:{left}px;top:{top}px"));
 
         self.escape.set_value(Some(window_event_listener(
             leptos::ev::keydown,

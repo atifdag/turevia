@@ -16,7 +16,7 @@ all-features = true
 [features]
 default = []
 export = [
-    "dep:turevia-export", "web-sys/AddEventListenerOptions", "web-sys/Blob", "web-sys/BlobPropertyBag",
+    "dep:turevia-export", "web-sys/AddEventListenerOptions", "web-sys/Blob", "web-sys/BlobPropertyBag", "web-sys/CssStyleSheet",
     "web-sys/HtmlAnchorElement", "web-sys/Url",
 ]
 
@@ -33,7 +33,7 @@ turevia-shell.workspace = true
 turevia-theme.workspace = true
 turevia-validation.workspace = true
 web-sys = { workspace = true, features = [
-    "Clipboard", "ClipboardEvent", "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "Event", "EventInit", "File", "FileList", "FocusEvent",
+    "Clipboard", "ClipboardEvent", "CssStyleDeclaration", "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "Event", "EventInit", "File", "FileList", "FocusEvent",
     "HtmlCollection", "HtmlDialogElement", "HtmlElement", "HtmlInputElement", "HtmlOptionElement", "HtmlSelectElement",
     "HtmlTextAreaElement", "InputEvent", "KeyboardEvent", "Location", "Navigator", "PointerEvent", "NodeList", "MediaQueryList", "MouseEvent", "ResizeObserver",
     "ScrollIntoViewOptions", "ScrollLogicalPosition", "Storage", "Window",

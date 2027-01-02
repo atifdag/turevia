@@ -10,6 +10,8 @@ turevia = { version = "0.1", features = ["fonts", "web"] }
 
 Sunucuda hazırlanan sayfa için `csr` yerine sunucuda `ssr`, tarayıcıda `hydrate` özelliğini açın. Yazı tipi dosyalarını, `fonts::css` içine yazdığınız adreste sunun.
 
+Siteniz `style-src 'self'` diyen bir güvenlik politikasıyla çalışıyorsa `fonts::css` ile `style` metnini `<style>` içine değil, sunduğunuz bir `.css` dosyasına yazın. Parçalar kendi ölçü ve renklerini bu politikanın engellemediği yoldan verir. Sunucuda hazırlanan sayfada bu ölçüler program tarayıcıda başlayınca uygulanır.
+
 Sayfayı Trunk ile derliyorsanız `Trunk.toml` dosyasına şunu yazın. Yazılmazsa Safari programı iki kez indirir:
 
 ```toml

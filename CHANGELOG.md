@@ -2,7 +2,9 @@
 
 Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananın ne yapması gerektiğini anlatır. En yeni sürüm üsttedir.
 
-## Sonraki sürüm
+## 0.1.2
+
+Bütün paketler aynı sürüme geçer. Birini güncelliyorsanız ötekileri de 0.1.2 yapın.
 
 ### Eklenenler
 
@@ -11,6 +13,13 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 ### Değişenler
 
 - Onay akışındaki adım türü ve geri dönüş listesi ile notların etiket süzgecinde işe yaramayan “Seçin” satırı kalktı.
+- Web'de dar ekranda üst çubuğun `tools` bölümündeki simgeli düğmenin yalnız simgesi görünür, adı ekran okuyucuda okunur.
+
+### Düzeltilenler
+
+- Web parçalarının kendi ölçü ve renkleri ile PDF için yazdırılan tablonun biçimi, `style-src 'self'` diyen güvenlik politikasında uygulanmıyordu.
+- Web'de uzun metin kutusunda kayan satır etiketin altına giriyordu.
+- Web'de telefon genişliğinde üst çubuğa eklenen rozet yanındaki düğmeye yapışıyordu.
 
 ## 0.1.1
 

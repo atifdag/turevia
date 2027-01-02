@@ -7,6 +7,7 @@ use turevia_locale::Direction;
 use turevia_messages::Words;
 use turevia_theme::Icon;
 
+use crate::css::css;
 use crate::measure::Probe;
 use crate::popup::focus_soon;
 use crate::{Button, IconView, Loading, PopupButton, text, use_locale};
@@ -153,7 +154,7 @@ pub fn TreeView(
                 aria-expanded=move || branch.then(|| if open.get() { "true" } else { "false" })
                 aria-selected=move || if tree.with(|tree| is(tree.chosen())) { "true" } else { "false" }
                 tabindex=move || if focus.with(|focus| is(focus.as_deref())) { "0" } else { "-1" }
-                style=format!("--level:{}", level - 1)
+                style=css(format!("--level:{}", level - 1))
                 on:click=move |_| id.with_value(|id| choose(id))
                 on:dblclick=move |_| {
                     if branch {

@@ -169,6 +169,36 @@ test.describe("çerçeve", () => {
     }
   });
 
+  // Neyi: uygulamanın üst çubuğa eklediği rozet ve simgeli düğmeyle çubuğun telefonda tek satırda
+  // kalması. Niçin: ikinci satıra inen çubuk sayfadan yer alır, rozet düğmeye yapışınca ikisi tek
+  // parça gibi okunur. Nasıl: çubuğa örnek rozet ve düğme konur; çubuğun yüksekliği, aradaki boşluk
+  // ve yazısı gizlenen düğmenin adı okunur.
+  // What: the bar staying in one row on a phone with a badge and a button with an icon added to it by
+  // the app. Why: a bar that goes down to a second row takes room from the page, and a badge stuck to
+  // the button reads as one part with it. How: a sample badge and button are put in the bar; its
+  // height, the gap between them and the name of the button whose text is hidden are read.
+  test("uygulamanın rozeti ve simgeli düğmesi telefonda çubuğu bölmez", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await at(page, "parts");
+    await page.evaluate(() => {
+      const tools = document.querySelector(".tv-top-end > .tv-tools:not(.tv-pane-tools)");
+      document.querySelector(".tv-switcher").remove();
+      tools.firstElementChild.remove();
+      const badge = document.querySelector(".tv-badge").cloneNode();
+      badge.textContent = "Kilit açık";
+      const button = [...document.querySelectorAll("main .tv-button")].find((one) => one.querySelector(".tv-icon"));
+      const own = button.cloneNode(true);
+      own.querySelector("span[dir]").textContent = "Kilidi kapat";
+      tools.prepend(badge, own);
+    });
+    const own = page.locator(".tv-top").getByRole("button", { name: "Kilidi kapat" });
+    const [bar, button] = [await page.locator(".tv-top").boundingBox(), await own.boundingBox()];
+    const badge = await page.locator(".tv-top .tv-badge").boundingBox();
+    expect(bar.height).toBeLessThanOrEqual(65);
+    expect(button.width).toBeLessThan(60);
+    expect(button.x - badge.x - badge.width).toBeGreaterThanOrEqual(4);
+  });
+
   // Neyi: panellerin komut aramasından bulunması ve hâlinin hatırlanması. Niçin: üst çubuktaki
   // düğmeyi bilmeyen kullanıcı paneli yazarak bulur; her açılışta yeniden açmak bıktırır. Nasıl:
   // alt panel aramayla açılır, sayfa yenilenir ve yine açık olduğuna bakılır.
@@ -360,7 +390,7 @@ test.describe("çerçeve", () => {
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByRole("tab", { name: "حول" })).toBeFocused();
     const panel = page.getByRole("tabpanel");
-    await expect(panel).toContainText("0.1.1");
+    await expect(panel).toContainText("0.1.2");
     await panel.getByText("Turevia, MIT").click();
     await expect(panel.locator("pre")).toBeVisible();
   });

@@ -12,6 +12,7 @@ use turevia_screens::Slides;
 use turevia_theme::{Icon, size};
 use web_sys::{Element, HtmlElement};
 
+use crate::css::css;
 use crate::measure::watch_width;
 use crate::search_list::left;
 use crate::status::number;
@@ -207,7 +208,7 @@ pub fn Carousel(
         <section
             class="tv-carousel"
             aria-label=move || label.get()
-            style=move || format!("--beside:{}", fits.get())
+            style=move || css(format!("--beside:{}", fits.get()))
             on:pointerenter=move |_| over.set(true)
             on:pointerleave=move |_| over.set(false)
             on:focusin=move |event| entered(&event)

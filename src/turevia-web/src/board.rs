@@ -9,6 +9,7 @@ use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon};
 use web_sys::Element;
 
+use crate::css::css;
 use crate::keep::keep;
 use crate::popup::{focus_first, focus_soon};
 use crate::{IconView, PopupButton, text, use_locale};
@@ -121,7 +122,7 @@ pub fn BoardView(
             Some(held.id.clone())
         })?;
         let style = board.with(|board| board.tile(&id).map(place_style))?;
-        Some(view! { <div class="tv-tile-target" style=style></div> })
+        Some(view! { <div class="tv-tile-target" style=css(style)></div> })
     };
     view! {
         <div class="tv-board" role="group" aria-label=move || label.get()>
@@ -139,7 +140,7 @@ pub fn BoardView(
                 class="tv-tiles"
                 node_ref=node
                 class:tv-holding=move || held.with(Option::is_some)
-                style=move || format!("--rows:{}", board.with(Board::rows))
+                style=move || css(format!("--rows:{}", board.with(Board::rows)))
             >
                 {target}
                 <For
@@ -188,7 +189,7 @@ fn TileView(
                     let _ = write!(style, ";translate:{x:.1}px {y:.1}px");
                 }
             });
-            Some(style)
+            Some(css(style))
         })
     };
     // Fareye değil panoya göre; sürüklerken sayfa kayarsa kutu yine imlecin altındadır.
