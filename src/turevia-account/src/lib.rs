@@ -43,19 +43,30 @@
 //! ```
 
 mod account;
+#[cfg(feature = "external")]
+mod external;
+#[cfg(feature = "external")]
+mod fetch;
 mod key;
 mod link;
 mod member;
 mod message;
+#[cfg(feature = "external")]
+mod oidc;
 #[cfg(feature = "password")]
 mod password;
 mod rules;
 mod second;
+mod service;
 mod session;
 mod sign_in;
 mod tries;
 
 pub use account::{Account, Accounts, NewAccount, schema};
+#[cfg(feature = "external")]
+pub use external::{Arrived, Identity, NewService, Service, Trip};
+#[cfg(feature = "external")]
+pub use fetch::Ask;
 pub use link::{Invite, Invited};
 pub use message::{About, By, Message};
 #[cfg(feature = "password")]

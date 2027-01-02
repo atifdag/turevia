@@ -180,10 +180,12 @@ impl Accounts {
         work.commit().await
     }
 
-    /// Doğrulama uygulaması eklemeye başlar. Kişi uygulamadaki ilk kodu
+    /// Doğrulama uygulaması eklemeye başlar. Giriş yapmış kişide hesap
+    /// [`Session::owner`](crate::Session::owner) ile alınır. Kişi uygulamadaki ilk kodu
     /// [`confirm_authenticator`](Self::confirm_authenticator) ile yazınca ikinci adım açılır. Veritabanına
     /// anahtarlık ([`Keyring`](turevia_db::Keyring)) verilmiş olmalıdır; anahtar şifreli durur.\
-    /// Starts adding an authenticator app. The second step opens when the person writes the first code of the
+    /// Starts adding an authenticator app. For a signed-in person the account is taken from
+    /// [`Session::owner`](crate::Session::owner). The second step opens when the person writes the first code of the
     /// app with [`confirm_authenticator`](Self::confirm_authenticator). The database must have been given a
     /// [`Keyring`](turevia_db::Keyring); the key stands encrypted.
     ///

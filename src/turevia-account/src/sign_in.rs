@@ -24,6 +24,7 @@ const PLACE: Column<String> = Column::text("place", 36);
 const METHOD: Column<String> = Column::text("method", 40);
 const STEPS: Column<i64> = Column::new("steps");
 const STAY: Column<bool> = Column::new("stay");
+const BOUND: Column<bool> = Column::new("is_bound");
 /// Bu giriş için gönderilen kodun özeti ve ömrü.\
 /// The digest of the code sent for this sign-in and its life.
 const CODE: Column<Option<String>> = Column::text("code", 64).secret();
@@ -32,7 +33,7 @@ const ENDS: Column<Stamp> = Column::new("ends");
 pub(crate) const HALVES: Table = Table::new(
     "turevia_half_sign_ins",
     &[
-        &KEY, &ACCOUNT, &PLACE, &METHOD, &STEPS, &STAY, &CODE, &CODE_ENDS, &ENDS,
+        &KEY, &ACCOUNT, &PLACE, &METHOD, &STEPS, &STAY, &BOUND, &CODE, &CODE_ENDS, &ENDS,
     ],
 )
 .key(&["half_key"])
@@ -73,6 +74,11 @@ impl Visit {
     pub const fn stay(mut self, stay: bool) -> Self {
         self.stay = stay;
         self
+    }
+
+    #[cfg(feature = "external")]
+    pub(crate) const fn stays(&self) -> bool {
+        self.stay
     }
 
     /// İsteğin numarası; değişiklik izine yazılır.\
@@ -136,6 +142,24 @@ pub enum Place {
     System,
 }
 
+impl Place {
+    pub(crate) fn text(self) -> String {
+        match self {
+            Self::Any => "any".to_owned(),
+            Self::System => "system".to_owned(),
+            Self::Tenant(tenant) => tenant.to_string(),
+        }
+    }
+
+    pub(crate) fn read(text: &str) -> Option<Self> {
+        Some(match text {
+            "any" => Self::Any,
+            "system" => Self::System,
+            tenant => Self::Tenant(tenant.parse().ok()?),
+        })
+    }
+}
+
 /// Girişin sıradaki adımı.\
 /// The next step of signing in.
 #[derive(Debug, Clone)]
@@ -188,6 +212,7 @@ pub enum Next {
 pub struct Method {
     name: &'static str,
     steps: u32,
+    of_tenant: bool,
 }
 
 impl Method {
@@ -196,6 +221,15 @@ impl Method {
     pub const PASSWORD: Self = Self {
         name: "password",
         steps: 1,
+        of_tenant: false,
+    };
+
+    /// Dış giriş hizmeti.\
+    /// An external sign-in service.
+    pub const EXTERNAL: Self = Self {
+        name: "external",
+        steps: 1,
+        of_tenant: false,
     };
 
     /// Kalıcı kısa adı olan yöntem; ad küçük harf, rakam ve alt çizgiden oluşur.\
@@ -207,7 +241,22 @@ impl Method {
     /// Stops if the name does not fit.
     pub fn new(name: &'static str) -> Self {
         assert!(is_name(name), "{name} yöntem adı olamaz");
-        Self { name, steps: 1 }
+        Self {
+            name,
+            steps: 1,
+            of_tenant: false,
+        }
+    }
+
+    /// Yöntemi sistem değil, kurum yönetir: kurumun kendi dizini gibi. Açılan oturum o kuruma bağlı kalır;
+    /// onunla başka kuruma geçilemez ve hesabın kendisi değiştirilemez. Yoksa bir kurumun yöneticisi, üyesinin
+    /// adına öteki kurumlarına girebilirdi.\
+    /// The method is run by the tenant, not by the system, such as a directory of its own. The session stays
+    /// bound to that tenant; with it the person cannot go to another tenant or change the account itself.
+    /// Otherwise the administrator of one tenant could get into the other tenants of a member.
+    pub const fn of_tenant(mut self) -> Self {
+        self.of_tenant = true;
+        self
     }
 
     /// Yöntemin kendisi iki adım sayılır: cihazdaki anahtar ve parmak izi gibi.\
@@ -237,6 +286,9 @@ pub(crate) struct Half {
     pub method: String,
     pub steps: u32,
     pub stay: bool,
+    /// Oturum bu kuruma bağlı kalır; bkz. [`Method::of_tenant`].\
+    /// The session stays bound to this tenant; see [`Method::of_tenant`].
+    pub bound: bool,
 }
 
 impl Accounts {
@@ -339,6 +391,10 @@ impl Accounts {
             Place::Tenant(tenant) => Some(tenant),
             Place::Any | Place::System => None,
         };
+        if method.of_tenant && tenant.is_none() {
+            let text = "a method of a tenant signs in only to that tenant";
+            return Err(Error::new(Kind::NotAllowed, text));
+        }
         if !self.rules(tenant).await?.allows(method.name) {
             return Err(closed_method());
         }
@@ -377,6 +433,7 @@ impl Accounts {
             method: method.name.to_owned(),
             steps: method.steps,
             stay: visit.stay,
+            bound: method.of_tenant,
         };
         self.next(half, visit).await
     }
@@ -442,19 +499,15 @@ impl Accounts {
     /// Keeps an unfinished sign-in and gives its key.
     async fn keep(&self, half: &Half) -> Result<Secret> {
         let key = fresh()?;
-        let place = match half.place {
-            Place::Any => "any".to_owned(),
-            Place::System => "system".to_owned(),
-            Place::Tenant(tenant) => tenant.to_string(),
-        };
         let add = HALVES
             .insert()
             .set(&KEY, digest(&["half", key.reveal()]))
             .set(&ACCOUNT, half.account)
-            .set(&PLACE, place)
+            .set(&PLACE, half.place.text())
             .set(&METHOD, half.method.as_str())
             .set(&STEPS, i64::from(half.steps))
             .set(&STAY, half.stay)
+            .set(&BOUND, half.bound)
             .set(&ENDS, self.clock.now().after(LIFE));
         self.db.run(&add).await?;
         Ok(key)
@@ -471,11 +524,7 @@ impl Accounts {
         if !account.is_open {
             return Err(signed_out());
         }
-        let place = match row.get(&PLACE).as_str() {
-            "any" => Place::Any,
-            "system" => Place::System,
-            tenant => Place::Tenant(tenant.parse().map_err(|_| signed_out())?),
-        };
+        let place = Place::read(&row.get(&PLACE)).ok_or_else(signed_out)?;
         let half = Half {
             account: account.id,
             place,
@@ -483,6 +532,7 @@ impl Accounts {
             method: row.get(&METHOD),
             steps: u32::try_from(row.get(&STEPS)).unwrap_or(1),
             stay: row.get(&STAY),
+            bound: row.get(&BOUND),
         };
         Ok((row, half))
     }
@@ -684,12 +734,14 @@ impl Accounts {
     /// # Errors
     ///
     /// Kişi kuruma üye değilse “bulunamadı”, kurumun kuralları daha sıkıysa “izin yok” hatası; kişi o zaman
-    /// yeniden girer. Veritabanına ulaşılamazsa da hata.\
+    /// yeniden girer. Oturum kurumun kendi yöntemiyle açıldıysa da “izin yok” hatası; veritabanına ulaşılamazsa
+    /// da hata.\
     /// A “not found” error if the person is not a member of the tenant and a “not allowed” error if the rules
-    /// of the tenant are tighter; the person then signs in again. Also an error if the database cannot be
-    /// reached.
+    /// of the tenant are tighter; the person then signs in again. Also a “not allowed” error
+    /// if the session was opened with a tenant's own method, and an error if the database cannot be reached.
     pub async fn switch(&self, session: &Session, tenant: Id, visit: &Visit) -> Result<Opened> {
-        let tenants = self.tenants_of(session.account).await?;
+        let account = session.owner()?;
+        let tenants = self.tenants_of(account).await?;
         if !tenants.iter().any(|one| one.id() == tenant) {
             return Err(Error::new(Kind::NotFound, "not a member of this tenant"));
         }
@@ -704,6 +756,7 @@ impl Accounts {
             method: session.method.clone(),
             steps: session.steps,
             stay: visit.stay,
+            bound: false,
         };
         self.open(&half, visit).await
     }

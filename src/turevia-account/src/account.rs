@@ -17,7 +17,9 @@ use crate::message::Sender;
 use crate::password::Passwords;
 use crate::session::{self, Times};
 use crate::tries::{self, Limit};
-use crate::{link, member, rules, second, sign_in};
+#[cfg(feature = "external")]
+use crate::{external, fetch::Fetch};
+use crate::{link, member, rules, second, service, sign_in};
 
 pub(crate) const ID: Column<Id> = Column::new("id").person();
 pub(crate) const EMAIL: Column<String> = Column::text("email", 254).unique().personal();
@@ -51,6 +53,9 @@ pub fn schema() -> Schema {
             &second::SECONDS,
             &rules::RULES,
             &link::LINKS,
+            &service::SERVICES,
+            &service::IDENTITIES,
+            &service::TRIPS,
             &tries::TRIES,
         ],
     )
@@ -162,6 +167,10 @@ pub struct Accounts {
     pub(crate) trail: Trail,
     pub(crate) clock: Clock,
     pub(crate) sender: Option<Sender>,
+    #[cfg(feature = "external")]
+    pub(crate) fetch: Fetch,
+    #[cfg(feature = "external")]
+    pub(crate) documents: external::Documents,
     #[cfg(feature = "password")]
     pub(crate) passwords: Passwords,
     pub(crate) times: Times,
@@ -180,6 +189,10 @@ impl Accounts {
             trail: Trail::new(),
             clock: Clock::system(),
             sender: None,
+            #[cfg(feature = "external")]
+            fetch: Fetch::default(),
+            #[cfg(feature = "external")]
+            documents: external::Documents::default(),
             #[cfg(feature = "password")]
             passwords: Passwords::new(),
             times: Times::default(),

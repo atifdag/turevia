@@ -34,7 +34,7 @@ turevia-config.workspace = true
 turevia-db.workspace = true
 turevia-log = { workspace = true, features = ["database"] }
 turevia-postgres.workspace = true
-turevia-account = { workspace = true, features = ["authenticator", "codes"] }
+turevia-account = { workspace = true, features = ["authenticator", "codes", "external"] }
 turevia-privacy.workspace = true
 turevia-server.workspace = true
 turevia-settings = { workspace = true, features = ["database"] }

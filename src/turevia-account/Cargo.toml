@@ -26,10 +26,17 @@ authenticator = []
 # İkinci adım: SMS ve e-postayla gönderilen kod.
 # The second step: a code sent by SMS and e-mail.
 codes = []
+# Microsoft, Google ve OpenID Connect konuşan öteki hizmetler.
+# Microsoft, Google and other services that speak OpenID Connect.
+external = ["dep:base64", "dep:rustls", "dep:rustls-native-certs", "dep:serde_json", "dep:ureq"]
 
 [dependencies]
 argon2 = { version = "0.6.0", optional = true, default-features = false, features = ["alloc", "password-hash", "zeroize"] }
 aws-lc-rs = { version = "1.20", default-features = false, features = ["alloc", "aws-lc-sys"] }
+base64 = { version = "0.23.1", optional = true }
+rustls = { version = "0.23.49", optional = true, default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rustls-native-certs = { version = "0.8.5", optional = true }
+serde_json = { version = "1.0.157", optional = true }
 tokio = { version = "1.55.1", default-features = false, features = ["rt", "sync"] }
 tracing = { version = "0.1.45", default-features = false, features = ["std"] }
 turevia-audit = { workspace = true, features = ["database"] }
@@ -37,8 +44,12 @@ turevia-config.workspace = true
 turevia-db.workspace = true
 turevia-locale.workspace = true
 turevia-validation.workspace = true
+ureq = { version = "3.6.1", optional = true, default-features = false, features = ["rustls-no-provider"] }
 
 [dev-dependencies]
+aws-lc-rs = { version = "1.20", default-features = false, features = ["alloc", "aws-lc-sys"] }
+base64 = "0.23.1"
+serde_json = "1.0.157"
 tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
 turevia-privacy.workspace = true
 turevia-sqlite.workspace = true
@@ -47,6 +58,10 @@ turevia-testing = { path = "../turevia-testing", features = ["database", "postgr
 [[test]]
 name = "suite"
 required-features = ["authenticator", "codes", "password"]
+
+[[test]]
+name = "service"
+required-features = ["external", "password"]
 
 [lints]
 workspace = true

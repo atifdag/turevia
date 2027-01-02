@@ -4,7 +4,7 @@
 use std::time::Duration;
 
 use turevia_audit::{AuditedWork, Event, Who};
-use turevia_db::{Column, Filter, Id, Index, Result, Row, Stamp, Table, Tenant, Work};
+use turevia_db::{Column, Filter, Id, Index, Result, Row, Stamp, Table, Tenant, Work, Write};
 
 use crate::account::{read_email, signed_out};
 use crate::key::{digest, fresh};
@@ -19,11 +19,16 @@ const PURPOSE: Column<String> = Column::text("purpose", 20);
 const ACCOUNT: Column<Option<Id>> = Column::new("account").person();
 const EMAIL: Column<Option<String>> = Column::text("email", 254).personal();
 const TENANT: Column<Option<Id>> = Column::new("tenant");
+/// Davetin dili; dış hizmetle açılan hesap bu dille başlar.\
+/// The language of the invitation; an account made with an external service starts with it.
+const LANGUAGE: Column<Option<String>> = Column::text("language", 20);
 const MADE: Column<Stamp> = Column::new("made");
 const ENDS: Column<Stamp> = Column::new("ends");
 pub(crate) const LINKS: Table = Table::new(
     "turevia_account_links",
-    &[&ID, &KEY, &PURPOSE, &ACCOUNT, &EMAIL, &TENANT, &MADE, &ENDS],
+    &[
+        &ID, &KEY, &PURPOSE, &ACCOUNT, &EMAIL, &TENANT, &LANGUAGE, &MADE, &ENDS,
+    ],
 )
 .indexes(&[Index::on(&["tenant"]), Index::on(&["ends"])]);
 
@@ -109,6 +114,7 @@ impl Accounts {
             .set(&PURPOSE, INVITE)
             .set(&EMAIL, email.clone())
             .set(&TENANT, tenant)
+            .set(&LANGUAGE, language.to_owned())
             .set(&MADE, now)
             .set(&ENDS, now.after(INVITE_LIFE));
         let mut work = self.trail.begin(&self.db, who).await?;
@@ -223,7 +229,47 @@ impl Accounts {
         password: Option<&str>,
     ) -> Result<Id> {
         let link = self.link(INVITE, key).await?;
-        let invite = read(&link);
+        self.accept_link(&link, name, language, password, |_| None)
+            .await
+    }
+
+    /// Daveti dış kimlikle kabul eder. Hesap ve kimliği tek işte yazılır; adresin hesabı bu sırada açıldıysa
+    /// birleştirilmez.\
+    /// Accepts an invitation with an external identity. The account and its identity are written in one piece
+    /// of work; if the address got an account in the meantime they are not merged.
+    #[cfg(feature = "external")]
+    pub(crate) async fn accept_found(
+        &self,
+        invite: Id,
+        name: &str,
+        with: impl FnOnce(Id) -> (Write, Event),
+    ) -> Result<()> {
+        let link = ID.is(invite).and(live(INVITE, self.clock.now()));
+        let link = self.db.first(&LINKS.select().filter(link)).await?;
+        let link = link.ok_or_else(signed_out)?;
+        let email = link.get(&EMAIL).unwrap_or_default();
+        if self.find(&email).await?.is_some() {
+            return Err(crate::external::taken());
+        }
+        let name = match name.trim() {
+            "" => email.split('@').next().unwrap_or_default(),
+            name => name,
+        };
+        let language = link.get(&LANGUAGE).unwrap_or_default();
+        let with = |account| Some(with(account));
+        self.accept_link(&link, name, &language, None, with).await?;
+        Ok(())
+    }
+
+    async fn accept_link(
+        &self,
+        link: &Row,
+        name: &str,
+        language: &str,
+        password: Option<&str>,
+        with: impl FnOnce(Id) -> Option<(Write, Event)>,
+    ) -> Result<Id> {
+        let invite = read(link);
         let found = self.find(&invite.email).await?;
         let mut new = NewAccount::new(invite.email.as_str(), name).language(language);
         new.password = password.map(str::to_owned);
@@ -239,12 +285,16 @@ impl Accounts {
         };
         let who = Who::user(id.to_string());
         let mut work = self.trail.begin(&self.db, &who).await?;
-        self.used_link(&mut work, &link).await?;
+        self.used_link(&mut work, link).await?;
         if let Some(write) = writes {
             work.run(&write).await?;
         }
         if let Some(tenant) = invite.tenant {
             self.join_in(&mut work, id, tenant).await?;
+        }
+        if let Some((write, event)) = with(id) {
+            work.quiet().run(&write).await?;
+            work.note(event);
         }
         work.note(event("invite_accepted", invite.id, invite.tenant));
         work.commit().await?;

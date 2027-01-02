@@ -6,7 +6,8 @@ use std::time::Duration;
 
 use turevia_audit::{AuditedWork, Event, Who};
 use turevia_config::Secret;
-use turevia_db::{Column, Filter, Id, Index, Result, Row, Stamp, Table, Work};
+use turevia_db::{Column, Error, Filter, Id, Index, Result, Row, Stamp, Table, Work};
+use turevia_validation::Kind;
 
 use crate::account::{ACCOUNTS, signed_out};
 use crate::key::{digest, fresh};
@@ -19,6 +20,7 @@ pub(crate) const TENANT: Column<Option<Id>> = Column::new("tenant");
 pub(crate) const METHOD: Column<String> = Column::text("method", 40);
 pub(crate) const STEPS: Column<i64> = Column::new("steps");
 const STAY: Column<bool> = Column::new("stay");
+const BOUND: Column<bool> = Column::new("is_bound");
 const DEVICE: Column<Option<String>> = Column::text("device", 200).personal();
 const ADDRESS: Column<Option<String>> = Column::text("address", 64).personal();
 const STARTED: Column<Stamp> = Column::new("started");
@@ -29,8 +31,8 @@ const REASON: Column<Option<String>> = Column::text("reason", 40);
 pub(crate) const SESSIONS: Table = Table::new(
     "turevia_sessions",
     &[
-        &ID, &ACCOUNT, &TENANT, &METHOD, &STEPS, &STAY, &DEVICE, &ADDRESS, &STARTED, &SEEN, &ENDS,
-        &CLOSED, &REASON,
+        &ID, &ACCOUNT, &TENANT, &METHOD, &STEPS, &STAY, &BOUND, &DEVICE, &ADDRESS, &STARTED, &SEEN,
+        &ENDS, &CLOSED, &REASON,
     ],
 )
 .indexes(&[Index::on(&["ends"])]);
@@ -127,6 +129,9 @@ pub struct Session {
     /// Geçilen adım sayısı.\
     /// The number of steps passed.
     pub steps: u32,
+    /// Oturum, kurumun kendi yöntemiyle açıldı ve yalnız bu kurumda geçerli.\
+    /// The session was opened with the tenant's own method and holds only in this tenant.
+    pub is_bound: bool,
     /// Cihazın yazısı.\
     /// The text of the device.
     pub device: String,
@@ -156,6 +161,26 @@ impl Session {
     /// The person to be written to the record of changes.
     pub fn who(&self) -> Who {
         Who::user(self.account.to_string())
+    }
+
+    /// Hesabın kendisini değiştirebilecek kişi: ikinci adım, telefon ve dış kimlik eklemek veya kaldırmak,
+    /// başka kurumdaki oturumu kapatmak bununla sorulur.\
+    /// The person who may change the account itself: this is asked before adding or removing a second step, a
+    /// phone or an external identity and before closing a session in another tenant.
+    ///
+    /// # Errors
+    ///
+    /// Oturum kurumun kendi yöntemiyle ([`Method::of_tenant`](crate::Method::of_tenant)) açıldıysa “izin yok”
+    /// hatası. O yöntemi kurumun yöneticisi yönetir; hesap ise kişinindir.\
+    /// A “not allowed” error if the session was opened with the tenant's own method
+    /// ([`Method::of_tenant`](crate::Method::of_tenant)). That method is run by the administrator of the
+    /// tenant, while the account is the person's.
+    pub fn owner(&self) -> Result<Id> {
+        if self.is_bound {
+            let text = "a session of a tenant cannot change the account";
+            return Err(Error::new(Kind::NotAllowed, text));
+        }
+        Ok(self.account)
     }
 }
 
@@ -324,6 +349,7 @@ impl Accounts {
             tenant: half.tenant,
             method: half.method.clone(),
             steps: half.steps,
+            is_bound: half.bound,
             device: visit.device().unwrap_or_default(),
             address: visit.address().unwrap_or_default(),
             started: now,
@@ -338,6 +364,7 @@ impl Accounts {
             .set(&METHOD, session.method.as_str())
             .set(&STEPS, i64::from(session.steps))
             .set(&STAY, half.stay)
+            .set(&BOUND, half.bound)
             .set(&DEVICE, visit.device())
             .set(&ADDRESS, visit.address())
             .set(&STARTED, now)
@@ -485,6 +512,10 @@ impl Accounts {
             work.commit().await?;
         }
         count += self.clean_halves(now).await? + self.clean_links(now).await?;
+        #[cfg(feature = "external")]
+        {
+            count += self.clean_trips(now).await?;
+        }
         let forget = self.by_account.forget.max(self.by_address.forget);
         Ok(count + tries::clean(&self.db, now.before(forget)).await?)
     }
@@ -501,6 +532,7 @@ fn read(row: &Row) -> Session {
         tenant: row.get(&TENANT),
         method: row.get(&METHOD),
         steps: u32::try_from(row.get(&STEPS)).unwrap_or(1),
+        is_bound: row.get(&BOUND),
         device: row.get(&DEVICE).unwrap_or_default(),
         address: row.get(&ADDRESS).unwrap_or_default(),
         started: row.get(&STARTED),
