@@ -35,7 +35,7 @@ mod sheet;
 
 pub use sheet::{sheet_error, sheet_note};
 use turevia_locale::{Date, DateTime, Locale, Texts, Time, Value, Weekday, fill};
-use turevia_validation::{Code, Error, Limit};
+use turevia_validation::{Code, Error, Fault, Kind, Limit};
 
 turevia_locale::texts! {
     /// Bir dilin hata cümleleri. Uygulama istediği cümleyi değiştirebilir.\
@@ -124,6 +124,9 @@ turevia_locale::texts! {
         /// Dosyanın türü kabul edilmiyor.\
         /// The kind of the file is not accepted.
         wrong_file_type,
+        /// Sunucu değeri kabul etmedi.\
+        /// The server did not accept the value.
+        not_accepted,
         /// Örnek e-posta adresi.\
         /// Example email address.
         email_example,
@@ -952,6 +955,39 @@ turevia_locale::texts! {
         /// İnce alt paneli genişleten düğme.\
         /// The button that widens the thin bottom pane.
         widen_bottom,
+        /// Girilen bilgilerin bir bölümü kabul edilmedi.\
+        /// Some of the information entered was not accepted.
+        fault_invalid_input,
+        /// Oturum kapanmış.\
+        /// The session has ended.
+        fault_sign_in_required,
+        /// Kullanıcının izni yok.\
+        /// The user is not allowed.
+        fault_not_allowed,
+        /// Kayıt yok.\
+        /// There is no such record.
+        fault_not_found,
+        /// Aynı kayıt zaten var.\
+        /// The same record already exists.
+        fault_already_exists,
+        /// Kaydı başkası değiştirmiş.\
+        /// Someone else changed the record.
+        fault_changed_by_other,
+        /// Kısa sürede çok istek.\
+        /// Too many requests in a short time.
+        fault_too_many_requests,
+        /// Bağlantı veya hizmet kısa süre yok.\
+        /// The connection or the service is gone for a short time.
+        fault_temporary,
+        /// Beklenmeyen hata.\
+        /// An unexpected error.
+        fault_unexpected,
+        /// Kullanıcının destek isterken söyleyeceği kod.\
+        /// The code the user tells when asking for help.
+        fault_code,
+        /// Duran uygulamayı yeniden açan düğme.\
+        /// The button that opens the stopped app again.
+        reopen,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",
@@ -1210,6 +1246,42 @@ impl Words {
     pub const ARABIC: Self = <Self as Texts>::ALL[2].1;
 }
 
+impl Words {
+    /// Yapılamayan işin kullanıcıya gösterilecek cümlesi. Uygulamanın kendi türünde `None`.\
+    /// The sentence to show the user for work that could not be done. `None` for the app's own kind.
+    ///
+    /// ```
+    /// use turevia_messages::Words;
+    /// use turevia_validation::Kind;
+    ///
+    /// assert_eq!(Words::ENGLISH.fault(Kind::NotFound), Some("The record was not found."));
+    /// assert_eq!(Words::ENGLISH.fault(Kind::Custom("stock_empty")), None);
+    /// ```
+    #[must_use]
+    pub const fn fault(&self, kind: Kind) -> Option<&'static str> {
+        Some(match kind {
+            Kind::InvalidInput => self.fault_invalid_input,
+            Kind::SignInRequired => self.fault_sign_in_required,
+            Kind::NotAllowed => self.fault_not_allowed,
+            Kind::NotFound => self.fault_not_found,
+            Kind::AlreadyExists => self.fault_already_exists,
+            Kind::ChangedByOther => self.fault_changed_by_other,
+            Kind::TooManyRequests => self.fault_too_many_requests,
+            Kind::Temporary => self.fault_temporary,
+            Kind::Unexpected => self.fault_unexpected,
+            _ => return None,
+        })
+    }
+
+    /// Hata kodunun satırı; kod yoksa `None`.\
+    /// The line of the error code; `None` if there is no code.
+    #[must_use]
+    pub fn fault_line(&self, fault: &Fault, locale: &Locale) -> Option<String> {
+        let code = fault.code.as_deref()?;
+        Some(fill(self.fault_code, locale, &[("code", code.into())]))
+    }
+}
+
 impl Messages {
     /// Türkçe cümleler.\
     /// Turkish messages.
@@ -1246,6 +1318,7 @@ impl Messages {
             Code::TooMany => self.too_many,
             Code::FileTooLarge => self.file_too_large,
             Code::WrongFileType => self.wrong_file_type,
+            Code::NotAccepted => self.not_accepted,
             Code::TooEarly => self.too_early,
             Code::TooLate => self.too_late,
             _ => return None,

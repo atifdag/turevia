@@ -91,6 +91,7 @@ mod edge;
 mod entry;
 #[cfg(feature = "export")]
 mod export;
+mod fault;
 mod files;
 mod filter_bar;
 mod flow;
@@ -132,6 +133,7 @@ pub use dialog::*;
 pub use entry::*;
 #[cfg(feature = "export")]
 pub use export::ExportMenu;
+pub use fault::{FaultView, catch_crashes};
 pub use files::*;
 pub use filter_bar::*;
 pub use flow::FlowEditor;
@@ -158,7 +160,7 @@ pub use text_box::*;
 pub use tooltip::*;
 pub use transfer::*;
 pub use tree::{PathBar, TreeView};
-pub use turevia_shell::{NoticeLook, NoticePlace, NoticeStyle, Preferences, Store};
+pub use turevia_shell::{Crash, NoticeLook, NoticePlace, NoticeStyle, Preferences, Store};
 
 use turevia_theme::{Theme, output};
 

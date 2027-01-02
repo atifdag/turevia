@@ -29,3 +29,4 @@
 
 - [Kurulum ayarları](config.md)
 - [Günlük tutmak](log.md)
+- [Hata yönetimi](faults.md)

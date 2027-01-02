@@ -20,7 +20,9 @@ use iced::{Element, Event, Subscription, Task, event, system, theme};
 use turevia::data::Board;
 use turevia::desktop::{self, FileStore, Reader, Settings, Ui, WindowWork};
 use turevia::fonts;
-use turevia::shell::{Panel, Store};
+use turevia::shell::{Crash, Panel, Store};
+use turevia::validation::{Fault, Kind};
+use turevia_api::keep_report;
 
 use crate::customers::Customers;
 use crate::documents::Documents;
@@ -33,7 +35,7 @@ use crate::sample::Sample;
 use crate::screens::Screens;
 
 fn main() -> iced::Result {
-    let mut app = iced::daemon(App::open, App::update, App::view)
+    let mut app = iced::daemon(App::open, App::guarded, App::view)
         .title(|app: &App, _| app.texts().title.to_owned())
         .theme(|app: &App, _| app.ui().iced())
         // Camın görünmesi için zemini ekranın kendisi boyar.
@@ -55,6 +57,7 @@ struct App {
     /// The place where preferences, layouts and the unfinished form are kept; there is none in the
     /// drawing tests.
     store: Option<FileStore>,
+    crashed: Option<Fault>,
     reader: Reader,
     choices: Choices,
     /// Seçili kurumun sırası.
@@ -85,6 +88,7 @@ struct App {
 
 #[derive(Debug, Clone)]
 enum Message {
+    Reopen,
     Opened(Id),
     Returned(Id),
     Left(Id),
@@ -120,6 +124,7 @@ impl App {
         let choices = Choices::read("", desktop::system_locale());
         Self {
             store: None,
+            crashed: None,
             reader: Reader::default(),
             window: None,
             maximized: false,
@@ -171,8 +176,28 @@ impl App {
         self.store = Some(store);
     }
 
+    /// Beklenmeyen hatada uygulama kapanmaz; hata saklanır, sayfada kodu görünür. Gerçek uygulama
+    /// bekleyen hataları sunucuya gönderir.
+    /// The app does not close on an unexpected error; the error is kept and its code is seen on the
+    /// page. A real app sends the waiting errors to the server.
+    fn guarded(&mut self, message: Message) -> Task<Message> {
+        if matches!(message, Message::Reopen) {
+            self.crashed = None;
+            return Task::none();
+        }
+        Crash::catch(|| self.update(message)).unwrap_or_else(|crash| {
+            let fault = Fault::new(Kind::Unexpected);
+            self.crashed = Some(match &self.store {
+                Some(store) => fault.code(keep_report(store, "gallery desktop", &crash)),
+                None => fault,
+            });
+            Task::none()
+        })
+    }
+
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            Message::Reopen => {}
             Message::Opened(id) => {
                 self.window = Some(id);
                 return self
@@ -310,7 +335,13 @@ impl App {
 
     fn view(&self, _window: Id) -> Element<'_, Message> {
         let ui = self.ui();
-        let page = self.feedback.over(&ui, self.screen(&ui), Message::Feedback);
+        let screen = match &self.crashed {
+            Some(fault) => {
+                iced::widget::center(ui.fault(fault, None, Some(Message::Reopen))).into()
+            }
+            None => self.screen(&ui),
+        };
+        let page = self.feedback.over(&ui, screen, Message::Feedback);
         self.reader.screen(self.texts().title, self.scale(), page)
     }
 }
@@ -333,6 +364,21 @@ mod tests {
     use iced_test::Simulator;
     use turevia::theme::size;
     use turevia::theme::{Look, Theme};
+
+    /// Neyi: beklenmeyen hatada açık kalan uygulama. Niçin: kapanan pencere yazılanları götürür ve
+    /// kullanıcı ne olduğunu anlamaz. Nasıl: sayfa bilerek durdurulur, hata ekranına bakılır, sonra
+    /// yeniden açılır.
+    /// What: the app that stays open on an unexpected error. Why: a window that closes takes what was
+    /// written with it, and the user does not understand what happened. How: the page is stopped on
+    /// purpose, the error screen is looked at, then it is reopened.
+    #[test]
+    fn the_app_stays_open_on_an_unexpected_error() {
+        let mut app = App::new();
+        let _ = app.guarded(Message::Feedback(feedback::Event::Crash));
+        assert!(app.crashed.is_some());
+        let _ = app.guarded(Message::Reopen);
+        assert!(app.crashed.is_none());
+    }
 
     /// Sayfanın görüntüsünü `SHOTS` klasörüne yazar; önceki görüntünün yerini alır.
     /// Writes the picture of the page into the `SHOTS` folder, in place of the one before.

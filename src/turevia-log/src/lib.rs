@@ -13,6 +13,9 @@
 //!   [`Setup`] and [`Log`]: setting up the log and changing its level at run time.
 //! * [`Request`] ve [`current_request`]: isteğin numarası.\
 //!   [`Request`] and [`current_request`]: the number of the request.
+//! * [`fault`] ve [`write_report`]: hatanın ayrıntısını günlüğe, sade hâlini yanıta vermek.\
+//!   [`fault`] and [`write_report`]: giving the details of an error to the log and its plain form to
+//!   the response.
 //! * [`Levels`]: genel düzey ve modüllerin kendi düzeyi.\
 //!   [`Levels`]: the general level and the own level of modules.
 //! * [`Screen`], [`RollingFile`], [`Collector`] ve [`Place`]: satırların yazıldığı yerler.\
@@ -39,6 +42,7 @@
 
 mod collect;
 mod collector;
+mod fault;
 mod file;
 mod levels;
 mod line;
@@ -49,6 +53,7 @@ mod setup;
 mod worker;
 
 pub use collector::Collector;
+pub use fault::{fault, write_report};
 pub use file::RollingFile;
 pub use levels::Levels;
 pub use line::{Context, Format, Line};

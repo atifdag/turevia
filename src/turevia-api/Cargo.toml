@@ -1,0 +1,30 @@
+[package]
+name = "turevia-api"
+description = "Ekran ile sunucunun ortak dili: hata yanıtı, yeniden denemede aynı işi iki kez yapmayan istek anahtarı ve cihazdan gelen hata bildirimi // The common language of the screen and the server: error responses, request keys that keep a retry from doing the work twice, and error reports from devices"
+keywords = ["api", "error", "retry", "idempotency", "json"]
+categories = ["web-programming"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[dependencies]
+getrandom = "0.4.4"
+serde_json = "1.0.157"
+turevia-locale.workspace = true
+turevia-shell.workspace = true
+turevia-validation.workspace = true
+
+# Tarayıcıda rastgele sayı ve saat, tarayıcının kendisinden alınır.
+# In the browser the random number and the clock come from the browser itself.
+[target.'cfg(target_family = "wasm")'.dependencies]
+getrandom = { version = "0.4.4", features = ["wasm_js"] }
+js-sys.workspace = true
+
+[lints]
+workspace = true

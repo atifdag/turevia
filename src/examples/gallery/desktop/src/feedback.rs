@@ -10,7 +10,7 @@ use turevia::desktop::{
 use turevia::locale::{Locale, fill};
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Tone, size};
-use turevia::validation::Input;
+use turevia::validation::{Fault, Input, Kind};
 
 use crate::sample::wait;
 
@@ -49,6 +49,8 @@ pub enum Event {
     Name(Input),
     Save,
     Unread(u32),
+    Crash,
+    Fault,
 }
 
 impl Default for Feedback {
@@ -132,6 +134,11 @@ impl Feedback {
                 self.notices.show(Notice::success(texts.notice_saved));
             }
             Event::Unread(unread) => self.unread = unread,
+            Event::Crash => panic!("gallery crash"),
+            Event::Fault => {
+                let notice = Notice::fault(&Kind::NotFound.into(), locale);
+                self.notices.show(notice);
+            }
         }
         Task::none()
     }
@@ -193,6 +200,14 @@ impl Feedback {
                 texts.no_messages_help,
                 Some(refresh.into()),
             ),
+            ui.fault(
+                &Fault::new(Kind::Temporary).code("7K3M9QX2V0AB"),
+                None,
+                Some(Event::Fault),
+            ),
+            // Uygulamayı beklenmeyen bir hatayla durdurur; hata sayfası ve kodu görünür.
+            // Stops the app with an unexpected error; the error page and its code are seen.
+            button(texts.try_crash, Event::Crash).into(),
         ];
         ui.card(ui.column(parts).spacing(size::GAP * 2.0))
     }

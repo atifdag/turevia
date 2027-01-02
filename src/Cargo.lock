@@ -1767,6 +1767,7 @@ dependencies = [
  "iced",
  "iced_test",
  "turevia",
+ "turevia-api",
 ]
 
 [[package]]
@@ -1790,6 +1791,7 @@ dependencies = [
  "gallery-common",
  "leptos",
  "turevia",
+ "turevia-api",
 ]
 
 [[package]]
@@ -4965,6 +4967,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "turevia-api"
+version = "0.1.4"
+dependencies = [
+ "getrandom",
+ "js-sys",
+ "serde_json",
+ "turevia-locale",
+ "turevia-shell",
+ "turevia-validation",
+]
+
+[[package]]
 name = "turevia-book"
 version = "0.1.4"
 dependencies = [
@@ -4973,8 +4987,11 @@ dependencies = [
  "leptos",
  "tracing",
  "turevia",
+ "turevia-api",
  "turevia-config",
  "turevia-log",
+ "turevia-shell",
+ "turevia-validation",
 ]
 
 [[package]]
@@ -5060,12 +5077,14 @@ version = "0.1.4"
 name = "turevia-log"
 version = "0.1.4"
 dependencies = [
- "getrandom",
  "serde_json",
  "tracing",
  "tracing-subscriber",
+ "turevia-api",
  "turevia-config",
  "turevia-locale",
+ "turevia-shell",
+ "turevia-validation",
  "ureq",
 ]
 
@@ -5082,6 +5101,7 @@ dependencies = [
 name = "turevia-mobile"
 version = "0.1.4"
 dependencies = [
+ "turevia-api",
  "turevia-data",
  "turevia-export",
  "turevia-form",

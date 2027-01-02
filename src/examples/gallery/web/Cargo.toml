@@ -18,6 +18,7 @@ hydrate = ["leptos/hydrate"]
 ssr = ["leptos/ssr"]
 
 [dependencies]
+turevia-api.workspace = true
 console_error_panic_hook = "0.1.7"
 gallery-common = { path = "../common" }
 leptos.workspace = true

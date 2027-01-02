@@ -9,6 +9,7 @@
 mod agenda;
 mod board;
 mod chart;
+mod fault;
 mod flow;
 mod form;
 mod inbox;
@@ -33,6 +34,7 @@ pub use chart::{
     ChartBar, ChartEntry, ChartPoint, ChartRun, ChartSlice, ChartSpot, ChartTick, PhoneChange,
     PhoneChart, PhoneChartKind, change_between, trend_points,
 };
+pub use fault::{KeptCrash, PhoneFault, drop_crashes, keep_crash, request_key};
 pub use flow::{FlowLine, FlowOptions, PhoneFlow};
 pub use form::{
     Day, FieldKeyboard, FieldKind, FieldState, FieldValue, ListedFile, Moment, PhoneForm, Pressed,

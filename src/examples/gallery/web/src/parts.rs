@@ -8,7 +8,7 @@ use leptos::prelude::*;
 use turevia::locale::fill;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Tone};
-use turevia::validation::Input;
+use turevia::validation::{Fault, Input, Kind};
 use turevia::web::*;
 
 /// Bütün simgeler.
@@ -131,6 +131,12 @@ fn NoticeStyles() -> impl IntoView {
     }
 }
 
+/// Sayfayı beklenmeyen bir hatayla durdurur; hata ekranı ve kodu görünür.
+/// Stops the page with an unexpected error; the error screen and its code are seen.
+fn crash() {
+    panic!("gallery crash");
+}
+
 /// Bildirimler, pencereler, rozetler ve boş durum. Silme taklittir.
 /// Notices, windows, badges and the empty state. Deleting is imitated.
 #[component]
@@ -220,6 +226,16 @@ pub fn Feedback() -> impl IntoView {
                         on_press=move || unread.set(120)
                     />
                 </EmptyState>
+                <FaultView
+                    fault=Fault::new(Kind::Temporary).code("7K3M9QX2V0AB")
+                    on_retry=move || {
+                        notices.show(Notice::fault(&Kind::NotFound.into(), &locale.get_untracked()));
+                    }
+                />
+                <Button
+                    label=text(|t: &GalleryTexts| t.try_crash)
+                    on_press=crash
+                />
                 <Confirm
                     open=asking
                     title=text(|t: &GalleryTexts| t.delete_title)

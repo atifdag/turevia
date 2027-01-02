@@ -2,6 +2,7 @@ use tracing::field::Empty;
 use tracing::{Span, error_span};
 use tracing_subscriber::Registry;
 use tracing_subscriber::registry::LookupSpan;
+use turevia_api::new_code;
 
 use crate::collect::{Known, context_of};
 
@@ -39,7 +40,7 @@ impl Request {
     /// Starts with a new number.
     #[must_use]
     pub fn new() -> Self {
-        Self::numbered(new_id())
+        Self::numbered(new_code())
     }
 
     /// Öndeki sunucudan veya cihazdan gelen numarayla sürdürür. Numara 8 ile 64 arasında harf,
@@ -122,20 +123,4 @@ pub fn current_request() -> Option<String> {
             context_of(span.scope(), Known::Request)
         })
         .flatten()
-}
-
-/// Okunup söylenebilen yeni numara: 12 işaret, karışan I, L, O ve U harfleri yoktur.\
-/// A new number that can be read out loud: 12 signs, without the letters I, L, O and U, which are
-/// easily mixed up.
-fn new_id() -> String {
-    const SIGNS: &[u8; 32] = b"0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-    let random = getrandom::u64().unwrap_or_else(|_| {
-        // Rastgele sayı alınamıyorsa zaman kullanılır; numara gizli değildir, yalnız ayırt eder.
-        // The time is used if there is no random number; the number is not secret, it only tells
-        // requests apart.
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
-        now.map_or(0, |now| u64::from(now.subsec_nanos()) << 32 | now.as_secs())
-    });
-    let sign = |at: u32| char::from(SIGNS[(random >> (at * 5)) as usize & 31]);
-    (0..12).map(sign).collect()
 }

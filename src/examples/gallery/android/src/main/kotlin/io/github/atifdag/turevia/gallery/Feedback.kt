@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
 import io.github.atifdag.turevia.NoticeLook
 import io.github.atifdag.turevia.NoticePlace
+import io.github.atifdag.turevia.PhoneFault
 import io.github.atifdag.turevia.TextValue
 import io.github.atifdag.turevia.Turevia
 import io.github.atifdag.turevia.TureviaAlert
@@ -24,6 +25,7 @@ import io.github.atifdag.turevia.TureviaConfirm
 import io.github.atifdag.turevia.TureviaCountBadge
 import io.github.atifdag.turevia.TureviaDialog
 import io.github.atifdag.turevia.TureviaEmpty
+import io.github.atifdag.turevia.TureviaFault
 import io.github.atifdag.turevia.TureviaIcon
 import io.github.atifdag.turevia.TureviaLoading
 import io.github.atifdag.turevia.TureviaNaming
@@ -34,7 +36,12 @@ import io.github.atifdag.turevia.TureviaSkeleton
 import io.github.atifdag.turevia.TureviaTextBox
 import io.github.atifdag.turevia.TureviaTone
 import io.github.atifdag.turevia.fillText
+import io.github.atifdag.turevia.show
 import kotlinx.coroutines.delay
+
+// Sunucunun örnek hata yanıtı.
+// A sample error response of the server.
+private const val FAULT = """{"kind":"temporary","code":"7K3M9QX2V0AB"}"""
 
 /**
  * Bildirimler, pencereler, rozetler ve bekleme parçaları. Silme taklittir.
@@ -96,6 +103,10 @@ internal fun Feedback(texts: GalleryTexts) = Column(verticalArrangement = Arrang
     TureviaEmpty(words.noMessages, text = texts.noMessagesHelp, icon = TureviaIcon.File) {
         TureviaButton(words.refresh, icon = TureviaIcon.Refresh) { unread = 120 }
     }
+    val language = Turevia.language
+    TureviaFault(remember { PhoneFault.read(503u, FAULT) }, onRetry = {
+        notices.show(PhoneFault.read(404u, ""), language)
+    })
 }
 
 @Composable

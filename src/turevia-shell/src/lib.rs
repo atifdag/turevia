@@ -53,6 +53,7 @@
 //! ```
 
 mod badge;
+mod crash;
 mod frame;
 mod initials;
 mod menu;
@@ -65,6 +66,7 @@ mod shortcut;
 mod store;
 
 pub use badge::badge_text;
+pub use crash::Crash;
 pub use frame::{FrameLayout, PaneLook, Room};
 pub use initials::initials;
 pub use menu::{Menu, MenuKey};

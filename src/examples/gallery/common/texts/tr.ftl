@@ -72,6 +72,7 @@ pending = Onay bekliyor
 late = Gecikti
 draft = Taslak
 unread = { $count } okunmamış ileti
+try_crash = Beklenmeyen hata dene
 no_messages_help = Yeni ileti geldiğinde burada görünür.
 customers = Müşteriler
 customer_list = Müşteri listesi

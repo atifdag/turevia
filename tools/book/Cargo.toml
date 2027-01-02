@@ -20,8 +20,11 @@ iced = { workspace = true, features = ["thread-pool", "tiny-skia", "wayland", "x
 leptos.workspace = true
 tracing = "0.1.45"
 turevia = { path = "../../src/turevia", features = ["desktop", "export", "fonts", "form", "messages", "theme", "web"] }
+turevia-api.workspace = true
 turevia-config.workspace = true
 turevia-log.workspace = true
+turevia-shell.workspace = true
+turevia-validation.workspace = true
 
 [lints]
 workspace = true

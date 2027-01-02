@@ -137,6 +137,6 @@ Uygulama Android'de Android, iPhone'da iPhone uygulaması gibi görünür ve dav
 
 - `Store` kısa adla yazı saklar; okuma ve yazma hemen döner. Hazır yerler web'de `BrowserStore`, masaüstünde `FileStore`, telefonda `TureviaPhoneStore`'dur. Uygulama kendi yerini verebilir.
 - Saklama başarısız olursa hata gösterilmez; seçim program kapanana kadar geçerli kalır.
-- Düzenin adını uygulama verir; adı verilmeyen düzen saklanmaz. `turevia-` ile başlayan adlar Turevia'nındır: `turevia-language`, `turevia-theme`, `turevia-look` ve `turevia-draft-…`.
+- Düzenin adını uygulama verir; adı verilmeyen düzen saklanmaz. `turevia-` ile başlayan adlar Turevia'nındır: `turevia-language`, `turevia-theme`, `turevia-look`, `turevia-reports`, `turevia-last-crash` ve `turevia-draft-…`.
 - Kullanıcının seçmediği dil yazılmaz; o kullanıcı cihazının dilini izler. Artık sunulmayan dil, tema ve görünüm yok sayılır.
 - `FileStore` her kaydı ayrı dosyaya yazar: önce yanına, sonra yerine. Klasörü ve dosyayı bilgisayarın öteki kullanıcıları okuyamaz. Windows'ta bu korumayı kullanıcının klasörü sağlar.

@@ -8,6 +8,7 @@ import { test as base, expect } from "playwright/test";
 export const test = base.extend({
   page: async ({ page }, use) => {
     const problems = [];
+    page.problems = problems;
     page.on("pageerror", (error) => problems.push(String(error)));
     page.on("console", (line) => {
       if (["error", "warning", "assert"].includes(line.type())) problems.push(line.text());

@@ -16,6 +16,10 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Form taslağı: yarım kalan form saklanır ve sonraki açılışta kullanıcıya sorulur; kapalı gelir. Parola, tek kullanımlık kod, kart numarası ve dosyalar saklanmaz; başka alanı `Field::private` ile dışarıda bırakırsınız. `remove_drafts` bütün taslakları siler.
 - Yeni paket `turevia-config`: uygulamanın açılırken okuduğu ayarlar. Değer komut satırından, ortamdan, gizli bilgi hizmetinden veya ayar dosyasından gelir; eksik ve yanlış değerlerin hepsi birlikte, üç dilde söylenir. Örnek ayar dosyası kodla üretilir. Paket şimdilik depodan alınır; kılavuzda [Kurulum ayarları](doc/userbook/tr/config.md) sayfası anlatır.
 - Yeni paket `turevia-log`: `tracing` satırlarına istek numarasını, kullanıcıyı, kurumu ve modülü ekler, gizli değerleri yıldızlar; düzey çalışırken modül başına değişir; ekrana, dönen dosyaya veya OpenTelemetry toplayıcısına yazar. Şimdilik depodan alınır; kılavuzda [Günlük tutmak](doc/userbook/tr/log.md) sayfası anlatır.
+- Ortak hata türleri: `turevia-validation` paketinde `Fault`, `Kind` ve `Retry`. Her türün cümlesi üç dilde hazırdır. Dört ortamda sayfada `FaultView`, `Ui::fault` ve `TureviaFault`, bildirimde `Notice::fault` ve `notices.show`, formda `receive` ile gösterilir.
+- Beklenmeyen hatada uygulama yerine hata ekranı ve hata kodu: web'de `catch_crashes`, masaüstünde `Crash::catch`, telefonlarda `TureviaCrashes`.
+- Yeni paket `turevia-api`: sunucunun hata yanıtı, istek anahtarı ve cihazda oluşan hatanın sunucuya bildirilmesi. Şimdilik depodan alınır; kılavuzda [Hata yönetimi](doc/userbook/tr/faults.md) sayfası anlatır.
+- `not_accepted` hata kodu: sunucunun kabul etmediği, nedeni tanınmayan alan. Hata cümlelerini kendi dilinizde yazıyorsanız bunu ve `fault_…`, `reopen` sözlerini de dosyanıza ekleyin.
 - Yer tutuculu yazıya `String` de verilebilir.
 - Kılavuzda [Tercihler ve taslaklar](doc/userbook/tr/store.md) sayfası.
 - Tek kullanımlık kod: `OneTimeCodeRule` kuralı ve `Field::one_time_code` alanı. Telefon ve tarayıcı, SMS'le gelen kodu önerir.

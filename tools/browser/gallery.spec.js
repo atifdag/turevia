@@ -435,7 +435,7 @@ test.describe("geri bildirim", () => {
     await expect(shown(page)).toHaveCount(2);
     await page.mouse.move(0, 0);
     await expect(shown(page)).toHaveCount(1, { timeout: 8000 });
-    await expect(page.getByRole("alert")).toContainText("Sunucuya ulaşılamadı");
+    await expect(shown(page)).toContainText("Sunucuya ulaşılamadı");
     await shown(page).getByRole("button", { name: "Kapat" }).click();
     await expect(shown(page)).toHaveCount(0);
   });
@@ -458,6 +458,36 @@ test.describe("geri bildirim", () => {
     await expect(shown(page).filter({ hasText: "Kaydedildi" }).getByRole("button")).toHaveCount(0);
     await shown(page).filter({ hasText: "Sunucuya" }).getByRole("button", { name: "Kapat" }).click();
     await expect(shown(page).filter({ hasText: "Sunucuya" })).toHaveCount(0);
+  });
+
+  // Neyi: hata anlatımı ve beklenmeyen hata. Niçin: donan sayfa kullanıcıyı çaresiz bırakır; kod
+  // olmadan da destek ekibi kaydı bulamaz. Nasıl: “Yeniden dene”ye basılır ve bildirime bakılır;
+  // sonra sayfa bilerek durdurulur, ekrandaki kodun saklanan bildirimde olduğuna ve “Yeniden aç”
+  // düğmesinin sayfayı geri getirdiğine bakılır.
+  // What: how a fault is told, and an unexpected error. Why: a frozen page leaves the user helpless,
+  // and without the code the support team cannot find the record. How: “Retry” is pressed and the
+  // notice is looked at; then the page is stopped on purpose, the code on the screen must be in the
+  // kept report, and the “Reopen” button must bring the page back.
+  test("hata koduyla anlatılır, duran sayfa yeniden açılır", async ({ page }) => {
+    await show(page);
+    const fault = feedback(page).getByRole("alert").filter({ hasText: "Şu anda bağlanılamıyor" });
+    await expect(fault).toContainText("Hata kodu: 7K3M9QX2V0AB");
+    await fault.getByRole("button", { name: "Yeniden dene" }).click();
+    await expect(shown(page)).toContainText("Kayıt bulunamadı.");
+    await press(page, "Beklenmeyen hata dene");
+    const crash = page.getByRole("alertdialog", { name: "Beklenmeyen bir hata oldu." });
+    const line = await crash.getByText("Hata kodu:").textContent();
+    const kept = await page.evaluate(() => JSON.stringify(localStorage));
+    expect(kept).toContain(line.split(": ")[1]);
+    await expect(crash.getByRole("link", { name: "Yeniden aç" })).toBeFocused();
+    await crash.getByRole("link", { name: "Yeniden aç" }).click();
+    await expect(crash).toHaveCount(0);
+    await expect(page.locator("html[data-ready]")).toHaveCount(1, { timeout: 20_000 });
+    await page.locator("#parts-1").click();
+    await expect(feedback(page)).toBeVisible();
+    // Bilerek çıkarılan hata konsolda görünür; başka sorun yoksa test geçer.
+    // The error made on purpose is seen in the console; the test passes if there is no other problem.
+    expect(page.problems.splice(0).filter((one) => !/gallery crash|unreachable/i.test(one))).toEqual([]);
   });
 
   // Neyi: sayı rozeti. Niçin: ekran okuyucu yalnız “3” derse neyin sayıldığı anlaşılmaz. Nasıl:

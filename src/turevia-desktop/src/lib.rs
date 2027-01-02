@@ -90,6 +90,7 @@ mod edit_menu;
 mod entry;
 #[cfg(feature = "export")]
 mod export;
+mod fault;
 mod files;
 mod filter_bar;
 mod flow;
@@ -198,7 +199,7 @@ pub use text_box::{PasswordBox, TextBox};
 pub use timeline::Timeline;
 pub use transfer::Transfer;
 pub use tree::TreeView;
-pub use turevia_shell::{NoticeLook, NoticePlace, NoticeStyle};
+pub use turevia_shell::{Crash, NoticeLook, NoticePlace, NoticeStyle};
 pub use ui::Ui;
 pub use window::{WindowWork, window_settings};
 

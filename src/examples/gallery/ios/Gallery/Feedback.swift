@@ -41,6 +41,9 @@ struct Feedback: View {
             TureviaEmpty(words.noMessages, text: texts.noMessagesHelp, icon: .file) {
                 TureviaButton(words.refresh, icon: .refresh) { unread = 120 }
             }
+            TureviaFault(.read(status: 503, text: #"{"kind":"temporary","code":"7K3M9QX2V0AB"}"#)) {
+                notices.show(.read(status: 404, text: ""), language: turevia.language)
+            }
         }
     }
 

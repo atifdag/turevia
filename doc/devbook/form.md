@@ -64,6 +64,7 @@ Her alanın form içinde tek bir adı ve bir türü vardır. Tür, doğrulama ku
 - Telefon döndürülünce form ve yazılanlar korunur.
 - Kayıt başarısız olursa yazılanlar korunur ve yeniden gönderilebilir. Hatanın metnini uygulama verir.
 - Sunucudan dönen alan hatası `form.reject("email", kod)` ile alana yazılır; kullanıcı alanı değiştirince kalkar.
+- Sunucunun hatası `form.receive(&hata)` ile verilir: gönderme biter, alan hataları yerine yazılır. `false` dönerse cümle ayrıca gösterilir; formda olmayan alanın hatası sessiz kalmaz.
 - `is_changed`, kaydedilmemiş değişiklik olup olmadığını söyler. Başarılı kayıttan sonra yeniden hayır olur.
 
 ## Taslak

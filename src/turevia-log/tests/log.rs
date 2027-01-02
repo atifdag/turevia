@@ -7,9 +7,13 @@ use std::{env, fs, io, process, thread};
 
 use tracing::level_filters::LevelFilter;
 use tracing::subscriber::with_default;
+use turevia_api::{Report, add_report, read_reports, write_fault};
 use turevia_log::{
-    Collector, Format, Levels, Line, Place, Request, RollingFile, Setup, current_request,
+    Collector, Format, Levels, Line, Place, Request, RollingFile, Setup, current_request, fault,
+    write_report,
 };
+use turevia_shell::Crash;
+use turevia_validation::Kind;
 
 /// Satırları sınamanın okuyacağı yerde tutar.\
 /// Keeps the lines where the test can read them.
@@ -226,4 +230,44 @@ fn lines_wait_while_the_collector_is_closed() {
     let records = &body["resourceLogs"][0]["scopeLogs"][0]["logRecords"];
     assert_eq!(records[0]["body"]["stringValue"], "first");
     assert_eq!(records[1]["severityNumber"], 13);
+}
+
+/// Neden: kullanıcının söylediği kodla hatanın ayrıntısı bulunmalı, ayrıntının kendisi yanıtta
+/// bulunmamalıdır. Nasıl: sunucuda ve cihazda oluşan birer hata günlüğe yazılır.\
+/// Why: the details of an error must be found with the code the user tells, and the details must not
+/// be in the response. How: an error on the server and an error on a device are written to the log.
+#[test]
+fn an_error_is_found_with_the_code_the_user_sees() {
+    let kept = Kept::default();
+    let (subscriber, log) = Setup::new(Levels::default()).to(kept.clone()).build();
+    let report = Report::new(
+        "shop 1.0 web",
+        &Crash {
+            text: "index out of bounds token=gizli".to_owned(),
+            place: "cart.rs:7".to_owned(),
+        },
+    );
+    let (request, answer) = with_default(subscriber, || {
+        let request = Request::new();
+        let cause = io::Error::other("table orders is locked");
+        let answer = request.span().in_scope(|| fault(Kind::Unexpected, &cause));
+        for report in read_reports(&add_report(None, &report)) {
+            write_report(&report);
+        }
+        (request, answer)
+    });
+    log.flush();
+    let answer = write_fault(&answer);
+    assert!(
+        answer.contains(request.id()) && !answer.contains("orders"),
+        "{answer}"
+    );
+    let lines = kept.lines();
+    assert_eq!(lines[0].context.request.as_deref(), Some(request.id()));
+    assert!(lines[0].fields[0].1.contains("orders"));
+    assert_eq!(
+        lines[1].context.request.as_deref(),
+        Some(report.code.as_str())
+    );
+    assert!(lines[1].text.contains("out of bounds") && !lines[1].text.contains("gizli"));
 }

@@ -194,6 +194,9 @@ fn every_code_has_a_case() {
         Code::TooMany,
         Code::FileTooLarge,
         Code::WrongFileType,
+        // Yalnız sunucunun yanıtı okunurken oluşur.
+        // It arises only while reading the response of a server.
+        Code::NotAccepted,
     ];
     for code in Code::ALL.iter().filter(|code| !chosen.contains(code)) {
         let expected = format!("!{}", code.id());

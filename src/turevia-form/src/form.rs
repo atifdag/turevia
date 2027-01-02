@@ -4,7 +4,7 @@
 use std::{fmt, mem};
 
 use turevia_locale::{Date, DateTime, Locale, Time};
-use turevia_validation::{Code, Error, Input};
+use turevia_validation::{Code, Error, Fault, Input};
 
 use crate::draft::Draft;
 use crate::{Field, File, FileState, Kind, Value, Values};
@@ -880,12 +880,47 @@ impl Form {
     /// Writes an error on a field the server did not accept; it goes away when the user changes the
     /// field. A form with steps returns to the step of the first wrong field.
     pub fn reject(&mut self, name: &str, code: Code) {
+        self.refuse(name, Error::new(code));
+    }
+
+    fn refuse(&mut self, name: &str, error: Error) {
         let slot = self.slot_mut(name);
-        slot.fixed = Some(Error::new(code));
+        slot.fixed = Some(error);
         slot.shown = true;
         let mut steps = self.steps.iter();
         let first = steps.position(|names| names.iter().any(|one| self.slot(one).fixed.is_some()));
         self.step = first.unwrap_or(self.step);
+    }
+
+    /// Sunucunun yapamadığı kaydı bildirir: gönderme biter ve kabul edilmeyen alanların hatası
+    /// yazılır. Formda olmayan alan atlanır. Yazılacak başka bir şey kalmadıysa `true` döner;
+    /// `false` dönerse hatanın cümlesi ayrıca gösterilir.\
+    /// Tells that the server could not save: sending ends and the errors of the fields that were not
+    /// accepted are written. A field that is not in the form is skipped. It returns `true` if there is
+    /// nothing else to write; if it returns `false` the sentence of the fault is shown as well.
+    ///
+    /// ```
+    /// use turevia_form::{Field, Form};
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::{Code, Error, Fault, Kind};
+    ///
+    /// let mut form = Form::new(Locale::ENGLISH, [Field::email("email")]);
+    /// let taken = Error::new(Code::Custom("email_taken"));
+    /// assert!(form.receive(&Fault::new(Kind::InvalidInput).field("email", taken)));
+    /// assert_eq!(form.error("email"), Some(taken));
+    /// assert!(!form.receive(&Fault::new(Kind::Temporary)));
+    /// ```
+    pub fn receive(&mut self, fault: &Fault) -> bool {
+        self.finish(false);
+        let mut all = !fault.fields.is_empty();
+        for (name, error) in &fault.fields {
+            if self.slots.iter().any(|slot| slot.field.name == name) {
+                self.refuse(name, *error);
+            } else {
+                all = false;
+            }
+        }
+        all
     }
 
     /// Dili değiştirir. Okunabilen yazı yeni dilin yazımına çevrilir; okunamayan yazının hatası

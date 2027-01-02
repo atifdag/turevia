@@ -208,6 +208,12 @@ const STYLE: &str = "
 
 fn main() {
     console_error_panic_hook::set_once();
+    // Hata saklanır ve kodu ekranda görünür. Gerçek uygulama bekleyenleri sunucuya gönderir.
+    // The error is kept and its code is seen on the screen. A real app sends the waiting ones to the
+    // server.
+    turevia::web::catch_crashes(|crash| {
+        turevia_api::keep_report(&turevia::web::BrowserStore, "gallery web", crash)
+    });
     #[cfg(feature = "ssr")]
     {
         let query = std::env::args().nth(1).unwrap_or_default();

@@ -15,6 +15,7 @@ private const val LANGUAGE = "turevia-language"
 private const val THEME = "turevia-theme"
 private const val LOOK = "turevia-look"
 private const val DRAFT = "turevia-draft-"
+private val URGENT = setOf(CRASHES, LAST_CRASH)
 
 internal val LocalStore = staticCompositionLocalOf<TureviaStore> { error("Saklama yeri Turevia { } içinde kullanılır.") }
 
@@ -70,7 +71,13 @@ class TureviaPhoneStore(context: Context, file: String = "turevia") : TureviaSto
     // A record of another type may stand under the same name; a record that is not text is ignored.
     override fun read(name: String) = settings.all[name] as? String
 
-    override fun write(name: String, text: String?) = settings.edit().putString(name, text).apply()
+    // Uygulama kapanırken yazılan hata, arkada yazmaya kalırsa kaybolur; hemen yazılır.
+    // An error written while the app closes would be lost if it were left to the background; it is
+    // written at once.
+    override fun write(name: String, text: String?) {
+        val edit = settings.edit().putString(name, text)
+        if (name in URGENT) edit.commit() else edit.apply()
+    }
 
     override fun names() = settings.all.keys.toList()
 }

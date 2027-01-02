@@ -195,6 +195,7 @@ turevia_locale::texts! {
         late,
         draft,
         unread,
+        try_crash,
         no_messages_help,
         customers,
         customer_list,

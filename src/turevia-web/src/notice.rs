@@ -5,9 +5,11 @@ use leptos::leptos_dom::helpers::{TimeoutHandle, set_timeout_with_handle};
 use leptos::prelude::*;
 use leptos::reactive::send_wrapper_ext::SendOption;
 use leptos::wasm_bindgen::JsCast;
+use turevia_locale::Locale;
 use turevia_messages::Words;
 use turevia_shell::{NoticeLook, NoticePlace, NoticeQueue, NoticeStyle};
 use turevia_theme::{ButtonKind, Icon, Tone};
+use turevia_validation::Fault;
 use web_sys::{HtmlElement, Node};
 
 use crate::search_list::left;
@@ -66,6 +68,18 @@ impl Notice {
     #[must_use]
     pub fn error(text: impl Into<String>) -> Self {
         Self::new(Tone::Danger, text)
+    }
+
+    /// Yapılamayan işin bildirimi: sade cümlesi ve varsa hata kodu. Uygulamanın kendi türünde
+    /// cümle [`error`](Self::error) ile verilir.\
+    /// The notice of work that could not be done: its plain sentence and the error code if there is
+    /// one. For the app's own kind the sentence is given with [`error`](Self::error).
+    #[must_use]
+    pub fn fault(fault: &Fault, locale: &Locale) -> Self {
+        let words = Words::of(locale);
+        let sentence = words.fault(fault.kind).unwrap_or(words.fault_unexpected);
+        let code = words.fault_line(fault, locale);
+        Self::error(code.map_or_else(|| sentence.to_owned(), |code| format!("{sentence} {code}")))
     }
 
     /// Bildirimin tek düğmesi; basınca bildirim kapanır.\

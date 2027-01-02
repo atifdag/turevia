@@ -7,6 +7,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+turevia-api.workspace = true
 gallery-common = { path = "../common" }
 iced = { workspace = true, features = ["thread-pool"] }
 turevia = { path = "../../../turevia", features = ["desktop", "export", "fonts", "gpu"] }

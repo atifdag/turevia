@@ -234,6 +234,7 @@ assert_eq!(key.check(&typed, now, used), None);
 | `invalid_color` | Renk okunamadı |
 | `too_few`, `too_many` | Az veya çok seçenek ya da dosya seçildi |
 | `file_too_large`, `wrong_file_type` | Dosya büyük veya türü uygun değil |
+| `not_accepted` | Sunucu kabul etmedi, nedenini bu sürüm tanımıyor |
 
 Yeni sürümler kod ekleyebilir. `match` yazarken `_` kolu bırakın.
 

@@ -141,6 +141,9 @@ codes! {
     /// Dosya uzantısına izin verilmiyor.\
     /// The file extension is not allowed.
     WrongFileType = "wrong_file_type",
+    /// Sunucu değeri, bu sürümün tanımadığı bir nedenle kabul etmedi.\
+    /// The server did not accept the value, for a reason this version does not know.
+    NotAccepted = "not_accepted",
 }
 
 /// Hata iletisinde gösterebileceğiniz sınırı verir. Örneğin metin fazla uzunsa izin verilen

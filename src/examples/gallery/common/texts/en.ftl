@@ -72,6 +72,7 @@ pending = Waiting for approval
 late = Late
 draft = Draft
 unread = { $count } unread messages
+try_crash = Try an unexpected error
 no_messages_help = New messages appear here.
 customers = Customers
 customer_list = Customer list

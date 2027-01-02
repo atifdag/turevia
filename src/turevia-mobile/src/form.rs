@@ -10,7 +10,7 @@ use turevia_locale::{Date, Locale, Time, fill};
 use turevia_messages::{Messages, Words};
 use turevia_validation::{Error, Input};
 
-use crate::Language;
+use crate::{Language, PhoneFault};
 
 /// Takvimdeki bir gün.
 /// A day in the calendar.
@@ -639,6 +639,14 @@ impl PhoneForm {
     /// Saving has finished: successfully or not.
     pub fn finish(&self, saved: bool) {
         self.lock().finish(saved);
+    }
+
+    /// Sunucunun yapamadığı kaydı bildirir ve kabul edilmeyen alanların hatasını yazar. Cümlenin
+    /// ayrıca gösterilmesi gerekmiyorsa `true` döner.
+    /// Tells that the server could not save and writes the errors of the fields that were not
+    /// accepted. Returns `true` if the sentence need not be shown as well.
+    pub fn receive(&self, fault: &PhoneFault) -> bool {
+        self.lock().receive(fault.fault())
     }
 
     /// Yarım kalan formun saklanacak yazısı; saklanacak değişiklik yoksa boş. Parola, tek

@@ -46,4 +46,17 @@ final class FeedbackTests: GalleryCase {
         undo.tap()
         XCTAssertTrue(app.staticTexts["Başarılı: Ada Brook geri getirildi"].waitForExistence(timeout: 5))
     }
+
+    /// Neyi: sunucu hatasının cümlesi, kodu ve düğmesi. Niçin: kod görünmezse kullanıcı destek ekibine
+    /// ne söyleyeceğini bilemez. Nasıl: örnek hataya bakılır ve “Yeniden dene”ye basılır.
+    /// What: the sentence, the code and the button of a server fault. Why: if the code is not seen the
+    /// user does not know what to tell the support team. How: the sample fault is looked at and
+    /// “Retry” is pressed.
+    func testAFaultIsToldWithItsCode() {
+        XCTAssertTrue(reach(app.staticTexts["Hata kodu: 7K3M9QX2V0AB"]).exists)
+        XCTAssertTrue(app.staticTexts["Şu anda bağlanılamıyor. Biraz sonra tekrar deneyin."].exists)
+        let retry = app.buttons.matching(identifier: "Yeniden dene")
+        reach(retry.element(boundBy: retry.count - 1)).tap()
+        XCTAssertTrue(app.staticTexts["Hata: Kayıt bulunamadı."].waitForExistence(timeout: 5))
+    }
 }

@@ -406,6 +406,8 @@
 .tv-empty > strong { font-size: 1rem; font-weight: 600; }
 .tv-empty > p { margin: 0; color: var(--tv-muted); }
 
+.tv-crash { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; background: var(--tv-surface, Canvas); color: var(--tv-text, CanvasText); }
+
 .tv-anchor { display: inline-flex; min-inline-size: 0; anchor-name: --tv-box; anchor-scope: --tv-box; }
 .tv-window { display: grid; min-inline-size: 14rem; max-inline-size: min(24rem, 100vw); padding: calc(var(--tv-gap) * 1.5); }
 .tv-window .tv-options { grid-template-columns: minmax(0, 1fr); max-block-size: 18rem; overflow: auto; }

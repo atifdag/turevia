@@ -96,6 +96,39 @@ class FeedbackTest {
     }
 
     /**
+     * Sunucunun hatası sade cümleyle ve koduyla görünmeli, telefonda oluşan hata gönderilene kadar
+     * saklanmalı. Bir yanıt okunup gösterilir ve düğmesine basılır; sonra bir hata saklanır, kodunun
+     * bekleyen yazıda olduğuna ve gönderilince silindiğine bakılır.
+     * The fault of the server must be seen with its plain sentence and code, and an error on the phone
+     * must be kept until it is sent. A response is read and shown and its button is pressed; then an
+     * error is kept, its code must be in the waiting text, and it must be deleted once sent.
+     */
+    @Test
+    fun aFaultIsToldWithItsCodeAndACrashIsKeptUntilSent() {
+        var tries by mutableStateOf(0)
+        val fault = PhoneFault.read(503u, """{"kind":"temporary","code":"7K3M9QX2V0AB"}""")
+        show { TureviaFault(fault, onRetry = { tries++ }) }
+        screen.onNodeWithText("Şu anda bağlanılamıyor. Biraz sonra tekrar deneyin.").assertExists()
+        screen.onNodeWithText("Hata kodu: 7K3M9QX2V0AB").assertExists()
+        screen.onNodeWithText("Yeniden dene").performClick()
+        assertEquals(1, tries)
+        val memory = object : TureviaStore {
+            val kept = mutableMapOf<String, String>()
+            override fun names() = kept.keys.toList()
+            override fun read(name: String) = kept[name]
+            override fun write(name: String, text: String?) {
+                if (text == null) kept.remove(name) else kept[name] = text
+            }
+        }
+        val crashes = TureviaCrashes(memory, "deneme 1.0 android")
+        val code = crashes.keep(IllegalStateException("boş liste"))
+        val waiting = crashes.waiting()!!
+        assertTrue(code in waiting && "boş liste" in waiting)
+        crashes.sent(waiting)
+        assertEquals(null, crashes.waiting())
+    }
+
+    /**
      * Kapatma düğmesi kaldırılınca hata yine kapatılabilmeli; yoksa hep ekranda kalır. Bildirimler
      * üste alınır, düğme kaldırılır; bildirimin yukarıda durduğuna ve düğmenin yalnız hatada
      * kaldığına bakılır.

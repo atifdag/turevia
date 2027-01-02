@@ -100,6 +100,7 @@ Bugün ekrandaki tablo, kayıtların hepsi elindeyken çalışır. Büyük liste
 - [ ] **Sayfalama.** İki yol sunulur: sayfa numarası ve “daha fazla yükle”. Varsayılan sayfa numarasıdır. Çok büyük listede toplam, üst sınıra kadar sayılır ve sınır aşılınca “şu kadardan çok” diye gösterilir.
 - [ ] **Ekrandaki tablo.** Tablo, kayıtlarını getiren işi uygulamadan alır; yüklenirken, boşken ve hata verdiğinde eldeki durumlarını gösterir. Kullanıcı yazarken her harfte soru gitmez, yazma durunca gider; eskiyen yanıt yok sayılır. Dışa aktarma, filtreden geçen bütün kayıtları sunucudan ister.
 - [ ] **Form.** Sunucu, ekrandaki formun tanımını ve kurallarını aynen çalıştırır; tarayıcıyı atlayan istek de denetlenir. Sunucunun bulduğu hata alanın adıyla döner ve ekranda o alanın altına, kullanıcının dilinde yazılır.
+- [ ] **İstek anahtarı.** Kayıt ekleyen istek anahtarını başlıkta taşır; sunucu aynı anahtarla ikinci kez gelen isteği işlemez, ilk yanıtı döndürür. Anahtarlar bellekte veya veritabanında, belli süre tutulur; kullanmak uygulamanın seçimidir.
 - [ ] **Sunucu tarafı.** Çekirdek hiçbir sunucu kütüphanesine bağlanmaz. Axum için hazır bağlantı ayrı paket olarak gelir; başka kütüphane kullanan aynı çekirdeği kendi bağlar.
 - [ ] **Kabul.** Aynı soru üç veritabanında aynı sayfayı verir; bildirilmeyen sütunla gelen soru reddedilir; sunucunun bulduğu hata dört ortamda doğru alanın altında görünür. Kılavuza üç dilde sayfa eklenir.
 
@@ -123,23 +124,9 @@ Eldeki doğrulama, form ve Excel parçalarına dayanır; sunucuda da ekranda da 
 
 ### Günlük tutma
 
-Günlüğün kendisi [sunucu belgesindedir](devbook/server.md); kalan iki yer öteki parçalara dayanır.
+Günlüğün kendisi [sunucu belgesindedir](devbook/server.md); kalan yer veri erişimine dayanır.
 
 - [ ] **Veritabanına yazmak.** Saklama süresi ayardan gelir; eldeki günlük ekranı düzeye, istek numarasına, kullanıcıya ve zamana göre arar. Veri erişimine dayanır.
-- [ ] **Cihazdan sunucuya.** Tarayıcıda, masaüstünde ve telefonda oluşan hatalar sunucunun günlüğüne gider; bağlantı yokken sıraya girer, sayısı ve boyutu sınırlıdır. Cihazdan gelen hata sunucuda aynı numarayla bulunur. Hata yönetimiyle birlikte yapılır.
-
-### Hata yönetimi
-
-Hatalar tek düzenle sınıflanır, kullanıcıya sade gösterilir ve günlüğe ayrıntısıyla yazılır. Sunucuda, web'de, masaüstünde ve telefonda aynı türler kullanılır.
-
-- [ ] **Ortak türler.** Geçersiz girdi, giriş gerekli, izin yok, kayıt bulunamadı, kayıt zaten var, başkası değiştirdi, çok istek, geçici hata ve beklenmeyen hata. Uygulama kendi türünü ekler.
-- [ ] **İki yüz.** Kullanıcı sade bir cümle ve hata kodunu görür; hata kodu isteğin numarasıdır. Tablo adı, sorgu ve iç adres gibi teknik ayrıntı yalnız günlüğe yazılır, hiçbir yanıtta bulunmaz.
-- [ ] **Ortak yanıt.** Sunucunun hata yanıtı tek biçimdedir: tür, alan hataları ve hata kodu. Hazır sunucu bağlantısı türü yanıtın durumuna çevirir.
-- [ ] **Cümleler.** Her türün cümlesi üç dilde hazırdır; uygulama kendi cümlesini verebilir.
-- [ ] **Gösterim.** Her türün dört ortamda hazır gösterimi vardır: alan hatası alanın altında, kısa süren hata bildirimde, sayfanın yüklenemediği durum “yeniden dene” düğmesiyle sayfada. Oturum düştüyse giriş ekranı açılır ve kullanıcı kaldığı yere döner.
-- [ ] **Yeniden deneme.** Yalnız geçici hatada, artan beklemeyle ve sınırlı sayıda yapılır. Kayıt ekleyen iş, aynı isteğin iki kez işlenmesini önleyen istek anahtarıyla yeniden denenir; anahtarı kullanmak uygulamanın seçimidir.
-- [ ] **Çökme.** Beklenmeyen hata yakalanır ve günlüğe yazılır; uygulama kapanmaz, hata ekranını ve hata kodunu gösterir.
-- [ ] **Kabul.** Her tür dört ortamda doğru yerde ve doğru dilde görünür; beklenmeyen hatanın ayrıntısı yanıtta bulunmaz; aynı anahtarla iki kez gelen istek bir kez işlenir. Kılavuza üç dilde sayfa eklenir.
 
 ### Arka plan ve zamanlı işler
 

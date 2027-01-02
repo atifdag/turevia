@@ -75,6 +75,7 @@ Hata; kodu ve gerekiyorsa sınır değerini taşır. Kullanıcının yazdığı 
 | `too_few`, `too_many` | Az veya çok seçenek ya da dosya seçildi | Sınır |
 | `file_too_large` | Dosya büyük | En büyük boyut |
 | `wrong_file_type` | Dosyanın türü uygun değil | |
+| `not_accepted` | Sunucu kabul etmedi; uygulamanın bu sürümü nedenini tanımıyor | |
 
 Yayımlanan bir kodun adı ve anlamı değişmez. Yeni kod eklenebilir; Rust'taki tür, kullanan kodun bozulmaması için yeni değere açık tanımlanır.
 

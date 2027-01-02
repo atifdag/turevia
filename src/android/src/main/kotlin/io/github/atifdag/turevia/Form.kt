@@ -115,6 +115,15 @@ class TureviaForm(val core: PhoneForm, private val draft: String? = null, privat
      * Reports the result of saving. What was written is kept.
      */
     fun finish(saved: Boolean) = change { finish(saved) }
+
+    /**
+     * Sunucunun yapamadığı kaydı bildirir; kabul edilmeyen alanların hatası altlarına yazılır.
+     * `false` dönerse cümle ayrıca gösterilir: `if (!form.receive(fault)) notices.show(fault, language)`.
+     * Tells that the server could not save; the errors of the fields that were not accepted are
+     * written below them. If it returns `false` the sentence is shown as well:
+     * `if (!form.receive(fault)) notices.show(fault, language)`.
+     */
+    fun receive(fault: PhoneFault): Boolean = change { receive(fault) }
 }
 
 /**

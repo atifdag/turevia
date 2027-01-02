@@ -9,6 +9,7 @@ repository.workspace = true
 homepage.workspace = true
 
 [dependencies]
+turevia-api.workspace = true
 turevia-data.workspace = true
 turevia-export.workspace = true
 turevia-form.workspace = true

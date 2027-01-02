@@ -88,6 +88,12 @@ public final class TureviaForm {
     /// Reports the result of saving. What was written is kept.
     public func finish(_ saved: Bool) { change { $0.finish(saved: saved) } }
 
+    /// Sunucunun yapamadığı kaydı bildirir; kabul edilmeyen alanların hatası altlarına yazılır.
+    /// `false` dönerse cümle ayrıca gösterilir.
+    /// Tells that the server could not save; the errors of the fields that were not accepted are
+    /// written below them. If it returns `false` the sentence is shown as well.
+    public func receive(_ fault: PhoneFault) -> Bool { change { $0.receive(fault: fault) } }
+
     fileprivate func next(after name: String) {
         guard let place = written.firstIndex(of: name) else { return }
         wanted = written.dropFirst(place + 1).first

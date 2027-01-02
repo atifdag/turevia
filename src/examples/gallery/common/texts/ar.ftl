@@ -72,6 +72,7 @@ pending = بانتظار الموافقة
 late = متأخر
 draft = مسودة
 unread = { $count } رسائل غير مقروءة
+try_crash = تجربة خطأ غير متوقع
 no_messages_help = تظهر الرسائل الجديدة هنا.
 customers = العملاء
 customer_list = قائمة العملاء

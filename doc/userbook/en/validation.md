@@ -234,6 +234,7 @@ assert_eq!(key.check(&typed, now, used), None);
 | `invalid_color` | The color could not be read |
 | `too_few`, `too_many` | Too few or too many options or files were chosen |
 | `file_too_large`, `wrong_file_type` | The file is too large or of the wrong type |
+| `not_accepted` | The server did not accept it, and this version does not know the reason |
 
 New versions may add codes. Keep a `_` arm when you `match` on them.
 
