@@ -30,7 +30,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Yeni paket `turevia-audit`: kimin, neyi, ne zaman ve neyden neye değiştirdiğini değişiklikle aynı işte yazar; iz yazılamazsa değişiklik de geri alınır. Kayıtlar birbirine bağlıdır, sonradan silinen veya değiştirilen kayıt denetimde bulunur. Kılavuzda [Değişiklik izi](doc/userbook/tr/audit.md) sayfası anlatır. Şimdilik depodan alınır.
 - `turevia-db` paketinde `Column::secret`: değeri izde görünmeyecek sütun. `Write::before` ve `Write::change` bir yazmanın kayıtta neyi değiştireceğini söyler.
 - Yeni paket `turevia-settings`: uygulamanın çalışırken değişen ayarları. Her ayar kodda bir kez tanımlanır; değeri kurumdan, yoksa sistemden, o da yoksa varsayılandan okunur, sistem kurumlara sınır çizer, formu tanımdan kendiliğinden çıkar ve her değişikliğin izi tutulur. Kılavuzda [Ayarlar](doc/userbook/tr/settings.md) sayfası anlatır. Şimdilik depodan alınır.
-- Yedi simge: `Icon::Card`, `Contacts`, `Link`, `Money`, `Restaurant`, `Shield` ve `Users`. Simge adlarını tek tek eşleştiren kodunuz varsa bunları da ekleyin.
+- Sekiz simge: `Icon::Card`, `Contacts`, `Link`, `Money`, `Restaurant`, `Shield`, `SignOut` ve `Users`. Simge adlarını tek tek eşleştiren kodunuz varsa bunları da ekleyin.
 - Menüde basılamayan başlık ve satırın altında küçük yazı: web'de ve masaüstünde `MenuItem::heading` ile `detail`, telefonlarda `TureviaMenuItem.heading` ve `detail`. Hesap menüsünün üstüne kişinin adı ve adresi yazılabilir.
 - Kayıtlarını SQLite'ta tutan örnek: `src/examples/records`.
 - `export_cut` sözü: dışa aktarma sınırı aşılınca görünür. Cümleleri kendi dilinizde yazıyorsanız bunu da ekleyin.

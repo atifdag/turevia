@@ -760,7 +760,7 @@ fun Shop(texts: ShopTexts, signOut: () -> Unit) {
             // Kullanıcının menüsü; düğmesinde adının baş harfleri yazar.
             TureviaPersonMenu(
                 "Ada Brook",
-                listOf(TureviaMenuItem(words.signOut, onPress = signOut)),
+                listOf(TureviaMenuItem(words.signOut, TureviaIcon.SignOut, onPress = signOut)),
             )
         },
     ) {

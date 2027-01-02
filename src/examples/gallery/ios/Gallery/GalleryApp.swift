@@ -104,7 +104,7 @@ struct GalleryScreen: View {
                 items: [
                     .heading("Ada Brook", detail: "ada@example.com"),
                     TureviaMenuItem(words.settings, icon: .settings) { page = "settings" },
-                    TureviaMenuItem(words.signOut, separated: true) { page = "sign-in" },
+                    TureviaMenuItem(words.signOut, icon: .signOut, separated: true) { page = "sign-in" },
                 ])
         }
     }

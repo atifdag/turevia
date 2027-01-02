@@ -932,7 +932,9 @@ impl Shop {
         let languages = [(Locale::TURKISH, "Türkçe"), (Locale::ENGLISH, "English")];
         let themes = vec![(Theme::TUREVIA, "Turevia".to_owned())];
         // Kullanıcı menüsünün satırları.
-        let person = vec![MenuItem::new(words.sign_out).on_press(Message::SignOut)];
+        let person = vec![
+            MenuItem::new(words.sign_out).icon(Icon::SignOut).on_press(Message::SignOut),
+        ];
         // Sayfanın içi; burada yalnız başlığı var.
         let page = ui.page_header(texts.board_view, None, Vec::new());
         // Üst çubuk, menü ve sayfa bir arada.

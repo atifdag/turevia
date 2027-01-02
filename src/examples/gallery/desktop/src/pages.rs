@@ -177,6 +177,7 @@ impl App {
                 .separated()
                 .on_press(Message::Go(Page::Settings)),
             MenuItem::new(words.sign_out)
+                .icon(Icon::SignOut)
                 .separated()
                 .on_press(Message::Go(Page::SignIn)),
         ];

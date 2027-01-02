@@ -676,7 +676,7 @@ struct Shop: View {
             }
         } tools: {
             // The user's menu; its button shows the initials of the name.
-            TureviaPersonMenu("Ada Brook", items: [TureviaMenuItem(words.signOut, action: signOut)])
+            TureviaPersonMenu("Ada Brook", items: [TureviaMenuItem(words.signOut, icon: .signOut, action: signOut)])
         }
     }
 }

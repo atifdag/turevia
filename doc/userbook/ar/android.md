@@ -834,7 +834,7 @@ fun Shop(texts: ShopTexts, signOut: () -> Unit) {
             // قائمة المستخدم؛ يظهر على زرها الحرفان الأولان من الاسم.
             TureviaPersonMenu(
                 "Ada Brook",
-                listOf(TureviaMenuItem(words.signOut, onPress = signOut)),
+                listOf(TureviaMenuItem(words.signOut, TureviaIcon.SignOut, onPress = signOut)),
             )
         },
     ) {

@@ -363,7 +363,9 @@ pub fn App(
                 .icon(Icon::User)
                 .separated(),
             MenuItem::new(words.settings, settings).icon(Icon::Settings),
-            MenuItem::new(words.sign_out, out).separated(),
+            MenuItem::new(words.sign_out, out)
+                .icon(Icon::SignOut)
+                .separated(),
         ]
     });
     let tools = move || {

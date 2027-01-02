@@ -932,7 +932,9 @@ impl Shop {
         let languages = [(Locale::TURKISH, "Türkçe"), (Locale::ENGLISH, "English")];
         let themes = vec![(Theme::TUREVIA, "Turevia".to_owned())];
         // The rows of the user menu.
-        let person = vec![MenuItem::new(words.sign_out).on_press(Message::SignOut)];
+        let person = vec![
+            MenuItem::new(words.sign_out).icon(Icon::SignOut).on_press(Message::SignOut),
+        ];
         // The inside of the page; here it has only its title.
         let page = ui.page_header(texts.board_view, None, Vec::new());
         // The title bar, the menu and the page together.

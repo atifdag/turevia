@@ -136,7 +136,7 @@ private fun Framed(texts: GalleryTexts, choices: Choices, page: String, go: (Str
                 listOf(
                     TureviaMenuItem.heading("Ada Brook", "ada@example.com"),
                     TureviaMenuItem(words.settings, TureviaIcon.Settings, separated = true) { go("settings") },
-                    TureviaMenuItem(words.signOut, separated = true) { go("sign-in") },
+                    TureviaMenuItem(words.signOut, TureviaIcon.SignOut, separated = true) { go("sign-in") },
                 ),
             )
         },

@@ -746,7 +746,7 @@ struct Shop: View {
             }
         } tools: {
             // قائمة المستخدم؛ يظهر على زرها الحرفان الأولان من الاسم.
-            TureviaPersonMenu("Ada Brook", items: [TureviaMenuItem(words.signOut, action: signOut)])
+            TureviaPersonMenu("Ada Brook", items: [TureviaMenuItem(words.signOut, icon: .signOut, action: signOut)])
         }
     }
 }

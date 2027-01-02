@@ -258,6 +258,9 @@ icons! {
     /// Olumlu sonuç.\
     /// Successful result.
     Success "success" circled!("M8.3 12.3l2.6 2.6 4.9-5.3"),
+    /// Oturumdan çıkma.\
+    /// Signing out.
+    SignOut "sign-out" "M10 4.5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h4M9.5 12H19.5M15.5 8l4 4-4 4",
     /// Sıralama.\
     /// Sorting.
     Sort "sort" "M8 19V5M4.5 8.5L8 5l3.5 3.5M16 5v14M12.5 15.5L16 19l3.5-3.5",
@@ -306,6 +309,7 @@ impl Icon {
                 | Self::PanelStart
                 | Self::Reply
                 | Self::Send
+                | Self::SignOut
                 | Self::Undo
         )
     }

@@ -676,7 +676,7 @@ struct Shop: View {
             }
         } tools: {
             // Kullanıcının menüsü; düğmesinde adının baş harfleri yazar.
-            TureviaPersonMenu("Ada Brook", items: [TureviaMenuItem(words.signOut, action: signOut)])
+            TureviaPersonMenu("Ada Brook", items: [TureviaMenuItem(words.signOut, icon: .signOut, action: signOut)])
         }
     }
 }

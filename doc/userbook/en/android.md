@@ -760,7 +760,7 @@ fun Shop(texts: ShopTexts, signOut: () -> Unit) {
             // The user's menu; its button shows the initials of the name.
             TureviaPersonMenu(
                 "Ada Brook",
-                listOf(TureviaMenuItem(words.signOut, onPress = signOut)),
+                listOf(TureviaMenuItem(words.signOut, TureviaIcon.SignOut, onPress = signOut)),
             )
         },
     ) {
