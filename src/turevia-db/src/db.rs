@@ -233,7 +233,17 @@ impl Db {
     /// [`check`](Self::check) is called to try it at start-up.
     #[must_use]
     pub fn new(driver: impl Driver, options: Options) -> Self {
-        Self(Pool::new(driver, options))
+        Self(Pool::new(Arc::new(driver), options))
+    }
+
+    /// Aynı veritabanına kendi bağlantılarını açan ikinci bir `Db`. Yoğun bir arka iş ana bağlantıları
+    /// tüketmesin diye kullanılır; başka bir tokio çalıştırıcısındaki iş de bunu ister.\
+    /// A second `Db` that opens its own connections to the same database. It is used so that a busy
+    /// background job does not use up the main connections; work on another tokio runtime needs it
+    /// too.
+    #[must_use]
+    pub fn separate(&self, options: Options) -> Self {
+        Self(Pool::new(Arc::clone(&self.0.driver), options))
     }
 
     /// Veritabanı yanıt veriyor mu? Açılışta ve sağlık denetiminde kullanılır.\

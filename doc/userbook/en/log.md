@@ -77,6 +77,37 @@ The values of known names such as password, key, card number, IBAN and identity 
 | `Screen` | If the environment that runs the app collects the output |
 | `RollingFile` | If the app runs on a single computer |
 | `Collector` | If the logs of several servers are searched in one place |
+| `Database` | If the log will be searched on a screen of the app itself |
 | Your own `Place` | If it is written somewhere else |
 
 Several places can be used together. `Collector` sends with OpenTelemetry, the common form of monitoring services; for a collector in the same network turn on the `http` feature and use `Collector::http`, and for a service that needs an encrypted connection give your own way of sending to `Collector::new`. The lines wait while the service is closed.
+
+## Searching in the database
+
+When the `database` feature is on the lines are written to the [database](database.md) too:
+
+```rust
+use std::time::Duration;
+use turevia_config::Setting;
+use turevia_db::{Db, Result};
+use turevia_log::{Database, Levels, Line, Log, LogSearch, Setup, schema};
+
+// Lines whose time is up are deleted by themselves.
+const KEEP: Setting<Duration> = Setting::new("log.keep", "How long the log is kept.").default("30d");
+
+// It is called in the update command of the administrator, together with the tables of the app.
+async fn update_tables(db: &Db) {
+    schema().upgrade(db).await.expect("the table of the log is made");
+}
+
+fn start(db: &Db, keep: Duration) -> Log {
+    Setup::new(Levels::default()).to(Database::new(db, keep)).start().expect("the log is set up once")
+}
+
+// All lines are found with the error code the user tells.
+async fn find(db: &Db, code: &str) -> Result<Vec<Line>> {
+    LogSearch::new().request(code).read(db, 1, 50).await
+}
+```
+
+`LogSearch` searches by level, request number, user, organization, part of the app, time and the text of the message. The newest line comes first. The writing uses a connection of its own and does not use up those of the app. The number of a user can count as personal information; choose how long to keep the log accordingly.

@@ -80,7 +80,7 @@ struct Idle {
 }
 
 pub(crate) struct Pool {
-    pub driver: Box<dyn Driver>,
+    pub driver: Arc<dyn Driver>,
     options: Options,
     gate: Arc<Semaphore>,
     idle: Mutex<Vec<Idle>>,
@@ -118,11 +118,11 @@ pub(crate) struct Lease {
 }
 
 impl Pool {
-    pub fn new(driver: impl Driver, options: Options) -> Arc<Self> {
+    pub fn new(driver: Arc<dyn Driver>, options: Options) -> Arc<Self> {
         let most = driver.most_connections().unwrap_or(usize::MAX);
         let count = options.connections.min(most);
         Arc::new(Self {
-            driver: Box::new(driver),
+            driver,
             options,
             gate: Arc::new(Semaphore::new(count)),
             idle: Mutex::default(),

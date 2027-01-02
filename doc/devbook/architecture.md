@@ -47,7 +47,7 @@ Seçme, sıralama, taşıma, grafiği yerleştirme ve bir tuşun ne yapacağı g
 | `turevia-mobile` | UniFFI ile kuralları, yazıları ve davranışı Kotlin'e ve Swift'e açar | Kurallar, davranış | Yayımlanmaz |
 | `turevia-config` | Uygulamanın açılırken okuduğu ayarları tanımlar, kaynaklardan okur, eksik ve yanlış değeri anlatır | locale, messages | Örnek üründe çalışınca |
 | `turevia-api` | Ekran ile sunucu arasındaki yazıları hazırlar ve okur: hata yanıtı, hata kodu, istek anahtarı, cihazdaki hatanın bildirimi | locale, shell, validation | Örnek üründe çalışınca |
-| `turevia-log` | `tracing` satırlarına isteğin bilgisini ekler, gizli değerleri yıldızlar, seçilen yerlere yazar | api, config, locale, validation | Örnek üründe çalışınca |
+| `turevia-log` | `tracing` satırlarına isteğin bilgisini ekler, gizli değerleri yıldızlar, seçilen yerlere yazar | api, config, locale, validation; seçilirse db | Örnek üründe çalışınca |
 | `turevia-db` | Tabloları tanımlar, sorguyu kurar, bağlantıları paylaştırır, tabloları yeni sürüme geçirir | locale, messages, validation | Örnek üründe çalışınca |
 | `turevia-postgres`, `turevia-sqlserver`, `turevia-sqlite` | Sorguyu kendi veritabanının diline çevirir, çalıştırır ve hatasını ortak türe ayırır | db, locale, validation | Örnek üründe çalışınca |
 | `turevia` | Paketleri özellik adıyla açar; kendi kodu yoktur | Seçilenler | crates.io |

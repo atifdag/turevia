@@ -5806,12 +5806,15 @@ name = "turevia-log"
 version = "0.1.4"
 dependencies = [
  "serde_json",
+ "tokio",
  "tracing",
  "tracing-subscriber",
  "turevia-api",
  "turevia-config",
+ "turevia-db",
  "turevia-locale",
  "turevia-shell",
+ "turevia-sqlite",
  "turevia-validation",
  "ureq",
 ]

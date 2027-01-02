@@ -77,6 +77,37 @@ fn save_order(user: &str) {
 | `Screen` | إذا كانت بيئة التشغيل تجمع المخرجات |
 | `RollingFile` | إذا كان التطبيق يعمل على حاسوب واحد |
 | `Collector` | إذا كان سيُبحث في سجلات عدة خوادم من مكان واحد |
+| `Database` | إذا كان السجل سيُبحث فيه على شاشة التطبيق نفسه |
 | `Place` خاص بك | إذا كانت الكتابة في مكان آخر |
 
 يمكن استخدام عدة أماكن معًا. يرسل `Collector` بصيغة OpenTelemetry المشتركة بين خدمات المراقبة؛ لجامع في الشبكة نفسها فعّل ميزة `http` واستخدم `Collector::http`، وللخدمة التي تتطلب اتصالًا مشفرًا أعطِ طريقة إرسالك إلى `Collector::new`. وتنتظر الأسطر ما دامت الخدمة مغلقة.
+
+## البحث في قاعدة البيانات
+
+عند تفعيل الخاصية `database` تُكتب الأسطر في [قاعدة البيانات](database.md) أيضًا:
+
+```rust
+use std::time::Duration;
+use turevia_config::Setting;
+use turevia_db::{Db, Result};
+use turevia_log::{Database, Levels, Line, Log, LogSearch, Setup, schema};
+
+// تحذف الأسطر التي انتهت مدتها تلقائيًا.
+const KEEP: Setting<Duration> = Setting::new("log.keep", "مدة حفظ السجل.").default("30d");
+
+// يستدعى في أمر التحديث الذي يشغله المدير مع جداول التطبيق.
+async fn update_tables(db: &Db) {
+    schema().upgrade(db).await.expect("ينشأ جدول السجل");
+}
+
+fn start(db: &Db, keep: Duration) -> Log {
+    Setup::new(Levels::default()).to(Database::new(db, keep)).start().expect("يعد السجل مرة واحدة")
+}
+
+// توجد كل الأسطر برمز الخطأ الذي يذكره المستخدم.
+async fn find(db: &Db, code: &str) -> Result<Vec<Line>> {
+    LogSearch::new().request(code).read(db, 1, 50).await
+}
+```
+
+يبحث `LogSearch` بالمستوى ورقم الطلب والمستخدم والمؤسسة وقسم التطبيق والوقت ونص الرسالة. ويأتي السطر الأحدث أولًا. تستخدم الكتابة اتصالًا خاصًا بها ولا تستهلك اتصالات التطبيق. قد يعد رقم المستخدم معلومة شخصية، فاختر مدة الحفظ وفق ذلك.

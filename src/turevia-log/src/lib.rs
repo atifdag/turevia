@@ -21,6 +21,9 @@
 //! * [`Screen`], [`RollingFile`], [`Collector`] ve [`Place`]: satırların yazıldığı yerler.\
 //!   [`Screen`], [`RollingFile`], [`Collector`] and [`Place`]: the places the lines are written to.
 //!
+//! `database` özelliği açılınca satırlar veritabanına da yazılır ve orada aranır.\
+//! When the `database` feature is on the lines are written to a database too and searched there.
+//!
 //! # Örnek / Example
 //! ```
 //! use turevia_log::{Format, Levels, Request, Screen, Setup};
@@ -42,6 +45,8 @@
 
 mod collect;
 mod collector;
+#[cfg(feature = "database")]
+mod database;
 mod fault;
 mod file;
 mod levels;
@@ -53,6 +58,8 @@ mod setup;
 mod worker;
 
 pub use collector::Collector;
+#[cfg(feature = "database")]
+pub use database::{Database, LogSearch, schema};
 pub use fault::{fault, write_report};
 pub use file::RollingFile;
 pub use levels::Levels;

@@ -14,22 +14,29 @@ homepage.workspace = true
 publish = false
 
 [features]
+# Günlüğü veritabanına yazar ve orada arar.
+# Writes the log to a database and searches it there.
+database = ["dep:tokio", "dep:turevia-db"]
 # Günlüğü dış toplama hizmetine ağdan gönderir.
 # Sends the log to an external collector over the network.
 http = ["dep:ureq"]
 
 [dependencies]
 serde_json = "1.0.157"
+tokio = { version = "1.55.1", default-features = false, features = ["net", "rt", "time"], optional = true }
 tracing = { version = "0.1.45", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["registry"] }
 turevia-api.workspace = true
 turevia-config.workspace = true
+turevia-db = { workspace = true, optional = true }
 turevia-locale.workspace = true
 turevia-validation.workspace = true
 ureq = { version = "3.6.1", default-features = false, optional = true }
 
 [dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread"] }
 turevia-shell.workspace = true
+turevia-sqlite.workspace = true
 
 [package.metadata.docs.rs]
 all-features = true

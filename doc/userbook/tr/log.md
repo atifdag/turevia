@@ -77,6 +77,37 @@ Parola, anahtar, kart numarası, IBAN ve kimlik numarası gibi bilinen adların 
 | `Screen` | Çıkışı çalıştırma ortamı topluyorsa |
 | `RollingFile` | Uygulama tek bilgisayarda çalışıyorsa |
 | `Collector` | Birden çok sunucunun günlüğü tek yerde aranacaksa |
+| `Database` | Günlük uygulamanın kendi ekranında aranacaksa |
 | Kendi `Place` parçanız | Başka bir yere yazılacaksa |
 
 Birden çok yer birlikte kullanılabilir. `Collector`, izleme hizmetlerinin ortak yazımı olan OpenTelemetry ile gönderir; aynı ağdaki toplayıcı için `http` özelliğini açıp `Collector::http` kullanın, şifreli bağlantı isteyen hizmette gönderme işini `Collector::new` ile siz verin. Hizmet kapalıyken satırlar bekletilir.
+
+## Veritabanında aramak
+
+`database` özelliğini açınca satırlar [veritabanına](database.md) da yazılır:
+
+```rust
+use std::time::Duration;
+use turevia_config::Setting;
+use turevia_db::{Db, Result};
+use turevia_log::{Database, Levels, Line, Log, LogSearch, Setup, schema};
+
+// Süresi dolan satırlar kendiliğinden silinir.
+const KEEP: Setting<Duration> = Setting::new("log.keep", "Günlüğün saklanacağı süre.").default("30d");
+
+// Yöneticinin güncelleme komutunda, uygulamanın kendi tablolarıyla birlikte çağrılır.
+async fn update_tables(db: &Db) {
+    schema().upgrade(db).await.expect("günlük tablosu kurulur");
+}
+
+fn start(db: &Db, keep: Duration) -> Log {
+    Setup::new(Levels::default()).to(Database::new(db, keep)).start().expect("günlük bir kez kurulur")
+}
+
+// Kullanıcının söylediği hata koduyla bütün satırlar bulunur.
+async fn find(db: &Db, code: &str) -> Result<Vec<Line>> {
+    LogSearch::new().request(code).read(db, 1, 50).await
+}
+```
+
+`LogSearch`; düzeye, istek numarasına, kullanıcıya, kuruma, bölüme, zamana ve iletinin yazısına göre arar. En yeni satır öndedir. Yazma kendi bağlantısını kullanır, uygulamanın bağlantılarını tüketmez. Kullanıcı numarası kişisel bilgi sayılabilir; saklama süresini buna göre seçin.

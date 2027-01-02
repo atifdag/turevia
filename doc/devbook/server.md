@@ -27,6 +27,7 @@ Kuran kişinin gördüğü bütün cümleler `turevia-messages` paketindeki `Set
 - **Yazma.** Satırlar ayrı bir işte yazılır; istek yazmayı beklemez. Yer kalmazsa satır bırakılır ve kaç satırın yazılamadığı günlüğe geçer. Yazılamayan yer uygulamayı durdurmaz.
 - **Biçim.** Düz yazı ve JSON. Satır sonu, denetim işareti ve yazının yönünü değiştiren işaret görünür yazılır; dışarıdan gelen bir yazı yeni satır ekleyemez. Zaman her yerde UTC'dir.
 - **Dosya.** Her gün ve dosya dolunca yenisi açılır, belirlenen sayıdan eskisi silinir; klasördeki başka dosyaya dokunulmaz. Dosyayı yalnız uygulamanın kullanıcısı okur.
+- **Veritabanı.** `database` özelliğiyle `turevia_log` tablosuna yazılır; tablonun sürümü uygulamanınkinden ayrıdır. Yazan iş kendi bağlantısını açar ve kendi komutlarını günlüğe yazmaz. Saklama süresi dolan satırlar saatte bir silinir. Uzun değer kesilir, satır kaybolmaz.
 - **Dış toplama hizmeti.** OpenTelemetry'nin JSON yazımıyla gönderilir. Hizmet kapalıyken satırlar sınırlı sayıda bekletilir.
 
 ## Hatalar

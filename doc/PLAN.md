@@ -21,7 +21,7 @@ Konular beş aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 1. Sunucunun temeli | Günlüğün veritabanı yeri, sınama araçları, tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
+| 1. Sunucunun temeli | Sınama araçları, tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
 | 2. Kurum ve kullanıcı | Kurumları ayırmak, değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
 | 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
@@ -110,12 +110,6 @@ Eldeki doğrulama, form ve Excel parçalarına dayanır; sunucuda da ekranda da 
 - [ ] **Sonradan eklemek.** Aynı komut var olan uygulamaya yeni bir ortam veya dil ekler; elle değiştirilmiş dosyanın üstüne yazmaz, farkı gösterir.
 - [ ] **Sunucu parçaları.** Veri erişimi, giriş ve izin paketleri yayımlandıkça komut onları da seçenek olarak sunar.
 - [ ] **Kabul.** Komutun kurduğu uygulama her denetimde, seçeneklerin her biriyle derlenir. Sıfırdan başlama sayfası komutu anlatacak biçimde üç dilde güncellenir; elle kurma adımları sayfada kalır.
-
-### Günlük tutma
-
-Günlüğün kendisi [sunucu belgesindedir](devbook/server.md); kalan yer veri erişimine dayanır.
-
-- [ ] **Veritabanına yazmak.** Saklama süresi ayardan gelir; eldeki günlük ekranı düzeye, istek numarasına, kullanıcıya ve zamana göre arar. Veri erişimine dayanır.
 
 ### Arka plan ve zamanlı işler
 
