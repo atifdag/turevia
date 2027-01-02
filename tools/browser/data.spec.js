@@ -361,6 +361,9 @@ test.describe("pano", () => {
     const requests = tile(page, "requests");
     await requests.getByRole("button", { name: "Taleplerin konusu seçenekleri" }).press("Enter");
     const menu = requests.getByRole("dialog");
+    // Açılan menü odağı ilk işe götürür; o an beklenmeden basılan tuş kaybolur.
+    // The menu takes the focus to its first item when it opens; a key pressed before that is lost.
+    await expect(focused(page)).toHaveAccessibleName("Yukarı taşı");
     await menu.getByRole("button", { name: "Başa doğru taşı" }).press("Enter");
     await menu.getByRole("button", { name: "Genişlet" }).press("Enter");
     await expect.poll(() => box(requests)).toContain("--x:7;");
@@ -372,6 +375,7 @@ test.describe("pano", () => {
     await expect(fold).toHaveAttribute("aria-expanded", "false");
     await expect(requests.getByRole("slider")).toBeHidden();
     await requests.getByRole("button", { name: "Taleplerin konusu seçenekleri" }).press("Enter");
+    await expect(focused(page)).toHaveAccessibleName("Yukarı taşı");
     await menu.getByRole("button", { name: "Gizle" }).press("Enter");
     await expect(requests).toHaveCount(0);
     await page.getByRole("button", { name: "Kutu ekle" }).press("Enter");

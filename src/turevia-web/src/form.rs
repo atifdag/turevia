@@ -7,16 +7,16 @@ use leptos::wasm_bindgen::JsCast;
 use turevia_form::{Form, Kind, Submit, Values, Widget};
 use turevia_locale::fill;
 use turevia_messages::{Messages, Words};
-use turevia_theme::Icon;
+use turevia_theme::{ButtonKind, Icon, Tone};
 use turevia_validation::{Error, Input};
 use web_sys::{HtmlElement, Node};
 
 use crate::choice::Options;
 use crate::search_list::left;
 use crate::{
-    CalendarButton, CalendarButtonProps, Checkbox, Checks, ColorBox, FieldFrame, FilePicker,
-    FilePickerProps, IconView, Radios, Range, SearchChecks, SearchSelect, Select, TextBox,
-    Transfer, use_locale,
+    Alert, Button, CalendarButton, CalendarButtonProps, Checkbox, Checks, ColorBox, FieldFrame,
+    FilePicker, FilePickerProps, IconView, Radios, Range, SearchChecks, SearchSelect, Select,
+    TextBox, Transfer, text, use_locale, use_store,
 };
 
 /// `FormView` içindeki form.\
@@ -87,6 +87,14 @@ pub fn FormView(
     /// The sentence for the app's own error codes; the ready one is used if it gives `None`.
     #[prop(optional, into)]
     explain: Option<Callback<Error, Option<String>>>,
+    /// Yarım kalan formun saklanacağı ad; verilmezse form saklanmaz. Saklanan bir taslak varsa
+    /// formun başında kullanıcıya sorulur. Kayıt düzenleyen formda ad, kaydın kısa adını da
+    /// içermelidir.\
+    /// The name under which the unfinished form is kept; it is not kept if it is not given. If there
+    /// is a kept draft, the user is asked at the top of the form. In a form that edits a record the
+    /// name must also have the short name of the record.
+    #[prop(optional, into)]
+    draft: Option<String>,
     /// Alanlar ve düğmeler.\
     /// The fields and buttons.
     children: Children,
@@ -99,6 +107,21 @@ pub fn FormView(
             form.update(|form| form.change_locale(locale));
         }
     });
+    if let Some(name) = draft {
+        let store = use_store();
+        Effect::new(move |before: Option<Option<String>>| {
+            if before.is_none()
+                && let Some(kept) = store.read_draft(&name)
+            {
+                form.update(|form| form.offer_draft(Some(&kept)));
+            }
+            let now = form.with(Form::draft);
+            if before.is_some_and(|before| before != now) {
+                store.write_draft(&name, now.as_deref());
+            }
+            now
+        });
+    }
     let id = StoredValue::new(id);
     let press = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
@@ -117,6 +140,19 @@ pub fn FormView(
     };
     view! {
         <form class="tv-form" novalidate on:submit=press>
+            <Show when=move || form.with(Form::has_draft)>
+                <Alert tone=Tone::Info text=text(|w: &Words| w.draft_found)>
+                    <Button
+                        label=text(|w: &Words| w.draft_drop)
+                        on_press=move || form.update(Form::drop_draft)
+                    />
+                    <Button
+                        label=text(|w: &Words| w.draft_continue)
+                        kind=ButtonKind::Primary
+                        on_press=move || form.update(Form::continue_draft)
+                    />
+                </Alert>
+            </Show>
             <Provider value=Current { id, form, explain }>{children()}</Provider>
         </form>
     }

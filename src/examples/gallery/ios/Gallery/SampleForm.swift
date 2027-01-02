@@ -5,7 +5,7 @@ import Turevia
 /// The form with three steps that shows every kind of field.
 struct SampleForm: View {
     @Environment(\.turevia) private var turevia
-    @State private var form = TureviaForm(sampleForm)
+    @State private var form = TureviaForm(draft: "job", sampleForm)
     @State private var sent: [Detail] = []
     let texts: GalleryTexts
 

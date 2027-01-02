@@ -190,7 +190,7 @@ pub use sheet::SheetView;
 pub use slides::Carousel;
 #[cfg(feature = "export")]
 pub use system::Export;
-pub use system::{Settings, glass, settings, system_locale};
+pub use system::{FileStore, Settings, glass, settings, system_locale};
 pub use table::TableView;
 pub use tabs::Tabs;
 pub use tasks::TaskBoardView;

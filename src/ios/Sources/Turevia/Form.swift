@@ -9,7 +9,15 @@ public final class TureviaForm {
     @ObservationIgnored private let make: (Language) -> PhoneForm
     /// Rust'taki form; ilk kullanılınca kurulur.
     /// The form in Rust; it is built when it is first used.
-    @ObservationIgnored public private(set) lazy var core: PhoneForm = make(phoneLanguage())
+    @ObservationIgnored public private(set) lazy var core: PhoneForm = {
+        let core = make(phoneLanguage())
+        kept = draft.flatMap(store.readDraft)
+        if let kept { core.offerDraft(text: kept) }
+        return core
+    }()
+    @ObservationIgnored private let draft: String?
+    @ObservationIgnored private let store: TureviaStore
+    @ObservationIgnored private var kept: String?
     private var version = 0
 
     /// Odaklanacak alan.
@@ -22,7 +30,20 @@ public final class TureviaForm {
 
     /// `make`, uygulamanın Rust paketindeki, formu kuran işlevdir.
     /// `make` is the function in the app's Rust package that builds the form.
-    public init(_ make: @escaping (Language) -> PhoneForm) {
+    ///
+    /// `draft` verilirse yarım kalan form `store` içinde bu adla saklanır; saklanan taslak varsa
+    /// `TureviaFormView` bunu kullanıcıya sorar. Parola, tek kullanımlık kod, kart numarası ve
+    /// dosyalar saklanmaz. Kayıt düzenleyen formda ad, kaydın kısa adını da içermelidir.
+    /// If `draft` is given, the unfinished form is kept in `store` under this name; if there is a
+    /// kept draft, `TureviaFormView` asks the user about it. A password, a one-time code, a card
+    /// number and files are not kept. In a form that edits a record the name must also have the
+    /// short name of the record.
+    public init(
+        draft: String? = nil, store: TureviaStore = TureviaPhoneStore(),
+        _ make: @escaping (Language) -> PhoneForm
+    ) {
+        self.draft = draft
+        self.store = store
         self.make = make
     }
 
@@ -37,8 +58,18 @@ public final class TureviaForm {
     /// Changes the form and refreshes the screen.
     @discardableResult
     public func change<T>(_ act: (PhoneForm) -> T) -> T {
-        defer { version += 1 }
+        defer {
+            version += 1
+            keep()
+        }
         return act(core)
+    }
+
+    private func keep() {
+        guard let draft else { return }
+        let now = core.draft()
+        if now != kept { store.writeDraft(draft, now) }
+        kept = now
     }
 
     /// Bulunulan adım; ilki sıfırdır.
@@ -138,7 +169,10 @@ public struct TureviaFormView<Content: View>: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: TureviaSize.gap * 2) { content }
+        VStack(alignment: .leading, spacing: TureviaSize.gap * 2) {
+            if form.read({ $0.hasDraft() }) { draftFound }
+            content
+        }
             .frame(maxWidth: .infinity, alignment: .leading)
             .environment(\.shown, Shown(form: form, submit: submit, onFiles: onFiles, onRetry: onRetry))
             .onPreferenceChange(Written.self) { form.written = $0 }
@@ -148,6 +182,18 @@ public struct TureviaFormView<Content: View>: View {
             .onChange(of: form.wanted) { _, name in
                 if let name { scrolling?.scrollTo(FieldPlace(name: name), anchor: .center) }
             }
+    }
+
+    /// Önceki açılıştan kalan taslağı bildirir; kullanıcı sürdürür veya boş başlar.
+    /// Tells of the draft left from the last time; the user continues it or starts empty.
+    private var draftFound: some View {
+        VStack(alignment: .leading, spacing: TureviaSize.gap) {
+            TureviaAlert(turevia.words.draftFound, tone: .info)
+            HStack(spacing: TureviaSize.gap) {
+                TureviaButton(turevia.words.draftContinue, kind: .primary) { form.change { $0.continueDraft() } }
+                TureviaButton(turevia.words.draftDrop) { form.change { $0.dropDraft() } }
+            }
+        }
     }
 
     @MainActor

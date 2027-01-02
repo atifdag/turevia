@@ -262,6 +262,15 @@ turevia_locale::texts! {
         /// Çıkış yap.\
         /// Sign out.
         sign_out,
+        /// Yarım kalan bir kayıt var.\
+        /// There is an unfinished entry.
+        draft_found,
+        /// Yarım kalan kaydı sürdür.\
+        /// Continue the unfinished entry.
+        draft_continue,
+        /// Yarım kalan kaydı bırak, boş başla.\
+        /// Leave the unfinished entry and start empty.
+        draft_drop,
         /// Bugün.\
         /// Today.
         today,

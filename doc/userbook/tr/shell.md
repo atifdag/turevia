@@ -61,7 +61,7 @@ assert_eq!(Shortcut::command("k").label(true), "⌘K");
 - Yerin kısa adı sayfanın adresidir. `Navigation::at` bulunulan yerin bölümünü açık getirir. Başka yere geçilince `show` o yerin bölümlerini açar, ötekileri kapatır; `toggle` ile açılan bölüm o zamana kadar açık kalır.
 - `Menu` pasif satırları atlar; `false` verilen satır pasiftir.
 - `Palette` her sözcüğü işin adında ve bölümünün adında arar, son kullanılanları başa alır.
-- `Panel` boyutu sınırlar içinde tutar; `layout` ve `set_layout` ile kullanıcının seçimini saklayabilirsiniz.
+- `Panel` boyutu sınırlar içinde tutar; kullanıcının seçimini `layout` verir, `set_layout` geri okur. Saklamak için [Tercihler ve taslaklar](store.md) sayfasına bakın.
 - `Shortcut::command` Windows ve Linux'ta Ctrl, Apple'da Cmd demektir.
 
 ## Web'de çerçeve

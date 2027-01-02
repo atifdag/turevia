@@ -11,6 +11,10 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Türkiye için vergi numarası, plaka ve posta kodu, her ülke için kart numarası: `TaxNumberRule`, `PlateRule`, `PostalCodeRule`, `CardNumberRule` ve aynı adlı form alanları.
 - İş günü ve vade hesabı: `turevia-locale` paketinde `WorkDays`. Hafta sonu ve tatiller kuruma göre belirlenir.
 - Bir alanın bütün satırı kaplayıp kaplamadığını söyleyen `Kind::is_wide`.
+- Tercihlerin saklanması: kullanıcının dili, teması ve görünümü sonraki açılışta gelir. Web'de `use_preferences`, masaüstünde `Preferences` ile `FileStore`, Android'de `rememberTureviaPreferences`, iPhone'da `TureviaPreferences`. Kendi saklama yerinizi `Store` veya telefonlarda `TureviaStore` ile verebilirsiniz.
+- Android ve iPhone'da tabloya ad verilince sütunlar ve sayfa boyu saklanır.
+- Form taslağı: yarım kalan form saklanır ve sonraki açılışta kullanıcıya sorulur; kapalı gelir. Parola, tek kullanımlık kod, kart numarası ve dosyalar saklanmaz; başka alanı `Field::private` ile dışarıda bırakırsınız. `remove_drafts` bütün taslakları siler.
+- Kılavuzda [Tercihler ve taslaklar](doc/userbook/tr/store.md) sayfası.
 - Tek kullanımlık kod: `OneTimeCodeRule` kuralı ve `Field::one_time_code` alanı. Telefon ve tarayıcı, SMS'le gelen kodu önerir.
 - Doğrulama uygulamasının kodu: `AuthenticatorKey` kodu sunucuda hesaplar ve denetler, karekoda konacak bağlantıyı verir. Bu parça henüz bağımsız gözden geçirilmedi.
 - `invalid_iban`, `invalid_tax_number`, `invalid_plate`, `invalid_postal_code`, `invalid_card_number` ve `invalid_one_time_code` hata kodları. Hata cümlelerini kendi dilinizde yazıyorsanız bunları da dosyanıza ekleyin.

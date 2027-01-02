@@ -66,7 +66,7 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | `turevia-export` | Kayıtların Excel dosyasına yazılması ve yazdırılacak rapor |
 | `turevia-theme` | Temalar, ölçüler ve simgeler; CSS, Kotlin ve Swift karşılıkları |
 | `turevia-fonts` | Temaların yazı tipleri: Turevia Sans ve Turevia Serif |
-| `turevia-shell` | Gezinme menüsü, menüler, komut paleti, kısayollar, paneller ve bildirimlerin sırası |
+| `turevia-shell` | Gezinme menüsü, menüler, komut paleti, kısayollar, paneller, bildirimlerin sırası ve tercihlerin saklanması |
 | `turevia-screens` | İş panosu, takvim, akış, sohbet, e-posta, not ve kayan kartların davranışı |
 | `turevia-web` | Leptos ile yazılan web parçaları |
 | `turevia-desktop` | Iced ile yazılan masaüstü parçaları; klavye ve ekran okuyucu bağı |

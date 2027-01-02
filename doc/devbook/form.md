@@ -66,6 +66,13 @@ Her alanın form içinde tek bir adı ve bir türü vardır. Tür, doğrulama ku
 - Sunucudan dönen alan hatası `form.reject("email", kod)` ile alana yazılır; kullanıcı alanı değiştirince kalkar.
 - `is_changed`, kaydedilmemiş değişiklik olup olmadığını söyler. Başarılı kayıttan sonra yeniden hayır olur.
 
+## Taslak
+
+- Taslak kapalı gelir; uygulama ad verirse saklanır. Değişen alanlar, dil ve adım yazılır.
+- Parola, tek kullanımlık kod, kart numarası, dosya ve `private` ile işaretlenen alan yazılmaz. Okurken de geçilir; sonradan gizli yapılan alanın eski kaydı alana girmez.
+- Kullanıcı karar verene kadar eski taslak korunur. Form gönderilince eski taslağın yerine gönderilen geçer, başarılı kayıttan sonra taslak silinir.
+- Başka dilde yazılmış taslağın sayısı ve tarihi, yazıldığı dille okunup yeni dile çevrilir. Okunamayan taslak sunulmaz.
+
 ## Adımlar
 
 - Adım adım formda her alan tek bir adımdadır. İleri giderken yalnız o adımın alanları denetlenir; geri dönünce yazılanlar durur.

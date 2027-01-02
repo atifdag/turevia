@@ -20,6 +20,7 @@
 
 - [Doğrulama](validation.md)
 - [Form](form.md)
+- [Tercihler ve taslaklar](store.md)
 - [Veri](data.md)
 - [Uygulama çerçevesi](shell.md)
 - [Hazır ekranlar](screens.md)

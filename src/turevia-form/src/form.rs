@@ -6,6 +6,7 @@ use std::{fmt, mem};
 use turevia_locale::{Date, DateTime, Locale, Time};
 use turevia_validation::{Code, Error, Input};
 
+use crate::draft::Draft;
 use crate::{Field, File, FileState, Kind, Value, Values};
 
 type Reading = Result<Option<Value>, Error>;
@@ -14,7 +15,7 @@ type FormCheck = fn(&Values) -> Option<Code>;
 /// Kutunun içi. Kişisel bilgi olabilir; hata ayıklama çıktısında görünmez.\
 /// The content of the box. It may be personal; it does not appear in debug output.
 #[derive(Clone)]
-enum Content {
+pub(crate) enum Content {
     Text(Input),
     Flag(bool),
     Choice(Option<String>),
@@ -30,9 +31,9 @@ impl fmt::Debug for Content {
 }
 
 #[derive(Debug, Clone)]
-struct Slot {
-    field: Field,
-    content: Content,
+pub(crate) struct Slot {
+    pub(crate) field: Field,
+    pub(crate) content: Content,
     /// Son kaydedilen değer; kaydedilmemiş değişiklik bununla bulunur.\
     /// The last value saved; unsaved changes are found with it.
     saved: Reading,
@@ -143,6 +144,9 @@ pub struct Form {
     step: usize,
     sending: bool,
     next_file: u64,
+    /// Kullanıcının daha karar vermediği, önceki açılıştan kalan taslak.\
+    /// The draft left from the last time, about which the user has not decided yet.
+    offered: Option<Draft>,
 }
 
 impl Form {
@@ -189,6 +193,7 @@ impl Form {
             step: 0,
             sending: false,
             next_file: 0,
+            offered: None,
         }
     }
 
@@ -383,6 +388,95 @@ impl Form {
                 .map(|slot| (slot.field.name, self.value(slot.field.name)))
                 .collect(),
         )
+    }
+
+    /// Yarım kalan formun saklanacak yazısı; saklanacak değişiklik yoksa `None`. Form değişince ve
+    /// kayıt bitince alınıp saklama yerine yazılır.\
+    /// The text to keep for an unfinished form; `None` if there is no change to keep. It is taken
+    /// and written to the store when the form changes and when saving ends.
+    ///
+    /// Yalnız değişen alanlar yazılır. Parola, tek kullanımlık kod, kart numarası, dosyalar ve
+    /// [`Field::private`] ile işaretlenen alanlar yazılmaz. Kullanıcı sunulan taslağa daha karar
+    /// vermediyse o taslak geri verilir, böylece üstüne yazılmaz.\
+    /// Only the changed fields are in it. A password, a one-time code, a card number, files and the
+    /// fields marked with [`Field::private`] are not. If the user has not decided yet about the
+    /// draft that was offered, that draft is given back, so it is not written over.
+    ///
+    /// ```
+    /// use turevia_form::{Field, Form};
+    /// use turevia_locale::Locale;
+    ///
+    /// let new = || Form::new(Locale::ENGLISH, [Field::text("name"), Field::text("note")]);
+    /// let mut form = new();
+    /// assert_eq!(form.draft(), None);
+    /// form.write("name", "Ada");
+    /// let kept = form.draft();
+    ///
+    /// // Uygulama yeniden açıldı: taslak sunulur, kullanıcı sürdürür.
+    /// // The app was opened again: the draft is offered and the user continues.
+    /// let mut form = new();
+    /// form.offer_draft(kept.as_deref());
+    /// assert!(form.has_draft());
+    /// form.continue_draft();
+    /// assert_eq!(form.text("name"), "Ada");
+    /// ```
+    #[must_use]
+    pub fn draft(&self) -> Option<String> {
+        if let Some(draft) = &self.offered {
+            return Some(draft.text());
+        }
+        let slots = self.slots.iter();
+        let changed =
+            slots.filter(|slot| !slot.field.is_private() && slot.read(&self.locale) != slot.saved);
+        Draft::of(self.locale.id, self.step, changed).map(|draft| draft.text())
+    }
+
+    /// Önceki açılıştan kalan taslağı kullanıcıya sunar; alanlara daha yazmaz. Okunamayan veya bu
+    /// forma uymayan taslak yok sayılır.\
+    /// Offers the user the draft left from the last time; it does not write it into the fields yet.
+    /// A draft that cannot be read or does not fit this form is ignored.
+    pub fn offer_draft(&mut self, text: Option<&str>) {
+        let draft = text.and_then(Draft::read);
+        self.offered = draft.filter(|draft| {
+            let mut slots = self.slots.iter();
+            slots.any(|slot| draft.content(slot).is_some())
+        });
+    }
+
+    /// Kullanıcının karar vermesini bekleyen bir taslak var mı?\
+    /// Is there a draft waiting for the user to decide?
+    #[must_use]
+    pub const fn has_draft(&self) -> bool {
+        self.offered.is_some()
+    }
+
+    /// Sunulan taslağı alanlara yazar ve kalınan adıma gider.\
+    /// Writes the offered draft into the fields and goes to the step where it was left.
+    pub fn continue_draft(&mut self) {
+        let Some(draft) = self.offered.take() else {
+            return;
+        };
+        let Some(old) = Locale::from_id(&draft.locale) else {
+            return;
+        };
+        // Sayı ve tarih, yazıldıkları dille okunup bugünkü dile çevrilir.
+        // Numbers and dates are read in the language they were written in and turned into today's.
+        let now = self.locale;
+        self.change_locale(old);
+        for slot in &mut self.slots {
+            if let Some(content) = draft.content(slot) {
+                slot.content = content;
+                slot.changed();
+            }
+        }
+        self.change_locale(now);
+        self.step = draft.step.min(self.step_count() - 1);
+    }
+
+    /// Sunulan taslaktan vazgeçer; form olduğu gibi kalır.\
+    /// Gives up the offered draft; the form stays as it is.
+    pub fn drop_draft(&mut self) {
+        self.offered = None;
     }
 
     /// Kaydedilmemiş değişiklik var mı?\
@@ -757,6 +851,9 @@ impl Form {
             self.go_to(name);
             return Submit::Wrong(name);
         }
+        // Gönderilen form, bekleyen eski taslağın yerine geçer.
+        // A form that is sent takes the place of the old draft that is waiting.
+        self.offered = None;
         self.sending = true;
         Submit::Ready(self.values())
     }

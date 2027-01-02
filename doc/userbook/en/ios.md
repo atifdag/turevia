@@ -459,7 +459,7 @@ struct Items: View {
 - `actions` puts buttons next to a record; more than two are in the menu of one button. `onOpen` turns the title of a record into a button. `tools` puts a button such as “Add” above the list.
 - `draw` lets you draw a value with another part, such as a badge; a value for which you return `nil` is seen as text.
 - If the records come from a server page by page, give the open page and the number of all of them in Rust with `fill_page` instead of `fill`. Each time `table.state.asked` changes, ask for the new page with `Table::query`, and give `busy` while waiting.
-- Turn the column settings into text with `table.core.layout()` and store it; give it back with `setLayout` when the app opens.
+- To bring back the columns the user chose at the next start, give the table a name: `TureviaTable(name: "basket") { … }`. See [Preferences and drafts](store.md).
 
 ## Tree and path bar
 

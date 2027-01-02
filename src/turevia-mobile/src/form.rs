@@ -641,6 +641,38 @@ impl PhoneForm {
         self.lock().finish(saved);
     }
 
+    /// Yarım kalan formun saklanacak yazısı; saklanacak değişiklik yoksa boş. Parola, tek
+    /// kullanımlık kod, kart numarası ve dosyalar yazılmaz.
+    /// The text to keep for an unfinished form; none if there is no change to keep. A password, a
+    /// one-time code, a card number and files are not in it.
+    pub fn draft(&self) -> Option<String> {
+        self.lock().draft()
+    }
+
+    /// Önceki açılıştan kalan taslağı kullanıcıya sunar; okunamayan taslak yok sayılır.
+    /// Offers the user the draft left from the last time; one that cannot be read is ignored.
+    pub fn offer_draft(&self, text: &str) {
+        self.lock().offer_draft(Some(text));
+    }
+
+    /// Kullanıcının karar vermesini bekleyen bir taslak var mı?
+    /// Is there a draft waiting for the user to decide?
+    pub fn has_draft(&self) -> bool {
+        self.lock().has_draft()
+    }
+
+    /// Sunulan taslağı alanlara yazar ve kalınan adıma gider.
+    /// Writes the offered draft into the fields and goes to the step where it was left.
+    pub fn continue_draft(&self) {
+        self.lock().continue_draft();
+    }
+
+    /// Sunulan taslaktan vazgeçer.
+    /// Gives up the offered draft.
+    pub fn drop_draft(&self) {
+        self.lock().drop_draft();
+    }
+
     /// Kaydedilmemiş değişiklik var mı?
     /// Is there an unsaved change?
     pub fn is_changed(&self) -> bool {

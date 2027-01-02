@@ -17,11 +17,10 @@ Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygul
 
 ### Aşamalar
 
-Konular altı aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
+Konular beş aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 0. Isınma | Tercihleri ve taslağı saklamak | Sunucu gerekmez; bugünkü uygulamalar zenginleşir |
 | 1. Sunucunun temeli | Kurulum ayarları, günlük tutma, hata yönetimi, veri erişimi, sınama araçları, tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
 | 2. Kurum ve kullanıcı | Kurumları ayırmak, değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
@@ -29,16 +28,6 @@ Konular altı aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bi
 | 5. Cihaz ve dağıtım | Cihaz yetenekleri, çevrimdışı çalışma, paketleme ve güncelleme, yedek ve veri taşıma | Sahada çalışan telefon uygulaması; müşterinin sunucusuna kurulan ürün |
 
 Yayın: yeni bir paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır; o güne kadar depoda açık durur ama crates.io'ya çıkmaz. Eldeki paketlere eklenen parça, örnek uygulamada göründükten sonra olağan sürümle yayımlanır. Sıra her aşamanın başında yeniden onaylanır.
-
-### Tercihleri ve taslağı saklamak
-
-Bugün tablo, pano ve panel düzenlerini tek satır yazıya çevirip geri okuruz (`layout` ve `set_layout`), web'de bu yazı tarayıcıda saklanır. Öteki ortamlarda ve dil, tema, görünüm için saklamayı uygulama yazar. Bu iş dört ortamda da Turevia'ya geçer.
-
-- [ ] **Saklama yeri.** Kısa adla yazı saklayan ve geri veren tek bir çağrı; arkasında web'de tarayıcının kalıcı alanı, masaüstünde kullanıcının ayar klasöründeki dosya, Android ve iPhone'da uygulamanın ayar deposu durur. Uygulama kendi saklama yerini verebilir; böylece isteyen tercihi sunucusuna da yazar. Saklama başarısız olursa uygulama çalışmayı sürdürür, tercih yalnız o açılışta geçerli kalır.
-- [ ] **Dil, tema ve görünüm.** Uygulama açılırken saklanan seçim yüklenir, kullanıcı değiştirince kendiliğinden saklanır. Saklanan dil artık hazır değilse cihazın dili kullanılır.
-- [ ] **Düzenler.** Tablonun sütunları ve sayfa boyu, panonun kutuları, panelin ve menünün genişliği masaüstünde, Android'de ve iPhone'da da saklanır. Her parçaya verilen kısa ad, saklanan kaydın adıdır. Okunamayan veya eski sürümden kalan kayıt yok sayılır, varsayılan düzen gelir.
-- [ ] **Taslak.** Form isteğe bağlı olarak yarım kalan değerleri saklar; kapalı gelir. Parola ve gizli alanlar ile dosyalar taslağa yazılmaz. Form gönderilince veya kullanıcı vazgeçince taslak silinir; bütün taslakları silen bir çağrı bulunur, uygulama bunu çıkışta çağırır. Saklanan taslak varsa form bunu bildirir ve kullanıcı sürdürmeyi ya da boş başlamayı seçer.
-- [ ] Kılavuzdaki “saklamak uygulamanızın işidir” diyen yerler yeni çağrıyla değiştirilir; dört ortamın sayfasına üç dilde örnek eklenir.
 
 ### Veri erişimi
 

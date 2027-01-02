@@ -56,8 +56,13 @@ import androidx.compose.ui.unit.dp
  * [change].
  */
 @Stable
-class TureviaForm(val core: PhoneForm) {
+class TureviaForm(val core: PhoneForm, private val draft: String? = null, private val store: TureviaStore? = null) {
     private var version by mutableIntStateOf(0)
+    private var kept = draft?.let { store?.readDraft(it) }
+
+    init {
+        kept?.let(core::offerDraft)
+    }
 
     /**
      * Odaklanacak alan.
@@ -78,7 +83,14 @@ class TureviaForm(val core: PhoneForm) {
      * Formu değiştirir ve ekranı yeniler.
      * Changes the form and refreshes the screen.
      */
-    fun <T> change(act: PhoneForm.() -> T): T = core.act().also { version++ }
+    fun <T> change(act: PhoneForm.() -> T): T = core.act().also {
+        version++
+        if (draft != null) {
+            val now = core.draft()
+            if (now != kept) store?.writeDraft(draft, now)
+            kept = now
+        }
+    }
 
     /**
      * Bulunulan adım; ilki sıfırdır.
@@ -114,9 +126,23 @@ class TureviaForm(val core: PhoneForm) {
  * The function in the app's Rust package that builds the form.
  */
 @Composable
-fun rememberTureviaForm(make: (Language) -> PhoneForm): TureviaForm {
-    val language = Turevia.language
-    val form = retain { TureviaForm(make(language)) }
+fun rememberTureviaForm(make: (Language) -> PhoneForm): TureviaForm = formOf(null, make)
+
+/**
+ * Yarım kalırsa [draft] adıyla saklanan form. Saklanan taslak varsa [TureviaFormView] bunu
+ * kullanıcıya sorar. Parola, tek kullanımlık kod, kart numarası ve dosyalar saklanmaz. Kayıt
+ * düzenleyen formda ad, kaydın kısa adını da içermelidir.
+ * A form kept under the name [draft] if it is left unfinished. If there is a kept draft,
+ * [TureviaFormView] asks the user about it. A password, a one-time code, a card number and files
+ * are not kept. In a form that edits a record the name must also have the short name of the record.
+ */
+@Composable
+fun rememberTureviaForm(draft: String, make: (Language) -> PhoneForm): TureviaForm = formOf(draft, make)
+
+@Composable
+private fun formOf(draft: String?, make: (Language) -> PhoneForm): TureviaForm {
+    val (language, store) = Turevia.language to Turevia.store
+    val form = retain(draft) { TureviaForm(make(language), draft, store) }
     remember(form, language) { form.change { changeLanguage(language) } }
     return form
 }
@@ -162,7 +188,24 @@ fun TureviaFormView(
         }
     }
     CompositionLocalProvider(LocalForm provides Shown(form, submit, onFiles, onRetry)) {
-        Column(modifier.fillMaxWidth(), Arrangement.spacedBy(TureviaSize.gap * 2), content = content)
+        Column(modifier.fillMaxWidth(), Arrangement.spacedBy(TureviaSize.gap * 2)) {
+            if (form.read { hasDraft() }) DraftFound(form)
+            content()
+        }
+    }
+}
+
+/**
+ * Önceki açılıştan kalan taslağı bildirir; kullanıcı sürdürür veya boş başlar.
+ * Tells of the draft left from the last time; the user continues it or starts empty.
+ */
+@Composable
+private fun DraftFound(form: TureviaForm) = Column(verticalArrangement = Arrangement.spacedBy(TureviaSize.gap)) {
+    val words = Turevia.words
+    TureviaAlert(words.draftFound, tone = TureviaTone.Info)
+    Row(horizontalArrangement = Arrangement.spacedBy(TureviaSize.gap)) {
+        TureviaButton(words.draftContinue, kind = TureviaButtonKind.Primary) { form.change { continueDraft() } }
+        TureviaButton(words.draftDrop) { form.change { dropDraft() } }
     }
 }
 

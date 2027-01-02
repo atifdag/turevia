@@ -48,7 +48,7 @@ assert_eq!((query.sort[0].0, query.skip, query.size), ("name", 0, 25));
 - Text is sorted by the alphabet of the chosen language. Empty cells are always last.
 - Give the short name of an option cell, which never changes, and its text on the screen separately; the filter looks at the short name.
 - If the records come from a server page by page, use `query` instead of `found`: it gives the searched text, the filters, the sorting and the place of the wanted records.
-- `layout` turns the column settings into one line of text and `set_layout` reads it back. You can keep it in the user's account.
+- `layout` turns the column settings into one line of text and `set_layout` reads it back. For where to keep it, see [Preferences and drafts](store.md).
 
 ## On the web
 

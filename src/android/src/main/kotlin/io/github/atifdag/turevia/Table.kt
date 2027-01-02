@@ -58,10 +58,18 @@ import kotlinx.coroutines.launch
  * ekran görür.
  * The table on the screen. Its records and rules are in [core], in Rust; the screen sees a change
  * made with [change].
+ *
+ * @param name sütunların ve sayfa boyunun [store] içinde saklanacağı ad; verilmezse saklanmaz.
+ * The name under which the columns and the page size are kept in [store]; they are not kept if it
+ * is not given.
  */
 @Stable
-class TureviaTable(val core: PhoneTable) {
+class TureviaTable(val core: PhoneTable, private val name: String? = null, private val store: TureviaStore? = null) {
     private var version by mutableIntStateOf(0)
+
+    init {
+        name?.let { store?.read(it) }?.let(core::setLayout)
+    }
 
     /**
      * Tablonun ekranda görünen hâli.
@@ -76,7 +84,14 @@ class TureviaTable(val core: PhoneTable) {
      * Tabloyu veya kayıtlarını değiştirir ve ekranı yeniler.
      * Changes the table or its records and refreshes the screen.
      */
-    fun <T> change(act: PhoneTable.() -> T): T = core.act().also { version++ }
+    fun <T> change(act: PhoneTable.() -> T): T {
+        val before = core.layout()
+        return core.act().also {
+            version++
+            val now = core.layout()
+            if (name != null && now != before) store?.write(name, now)
+        }
+    }
 }
 
 /**
@@ -88,9 +103,21 @@ class TureviaTable(val core: PhoneTable) {
  * The function in the app's Rust package that builds the table.
  */
 @Composable
-fun rememberTureviaTable(make: (Language) -> PhoneTable): TureviaTable {
-    val language = Turevia.language
-    val table = retain { TureviaTable(make(language)) }
+fun rememberTureviaTable(make: (Language) -> PhoneTable): TureviaTable = tableOf(null, make)
+
+/**
+ * [name] adıyla saklanan tablo: kullanıcının seçtiği sütunlar ve sayfa boyu sonraki açılışta da
+ * gelir. Ad, uygulamada tek olmalıdır.
+ * A table kept under [name]: the columns and the page size the user chose come back at the next
+ * start too. The name must be unique in the app.
+ */
+@Composable
+fun rememberTureviaTable(name: String, make: (Language) -> PhoneTable): TureviaTable = tableOf(name, make)
+
+@Composable
+private fun tableOf(name: String?, make: (Language) -> PhoneTable): TureviaTable {
+    val (language, store) = Turevia.language to Turevia.store
+    val table = retain(name) { TureviaTable(make(language), name, store) }
     remember(table, language) { table.change { changeLanguage(language) } }
     return table
 }

@@ -48,7 +48,7 @@ assert_eq!((query.sort[0].0, query.skip, query.size), ("name", 0, 25));
 - Metin, seçili dilin alfabesine göre sıralanır. Boş hücreler hep sondadır.
 - Seçenek hücresinin değişmeyen kısa adını ve ekrandaki yazısını ayrı verin; filtre kısa ada bakar.
 - Kayıtlar sunucudan sayfa sayfa geliyorsa `found` yerine `query` kullanın: aranan yazıyı, filtreleri, sıralamayı ve istenen kayıtların yerini verir.
-- `layout` sütun ayarlarını tek satır yazıya çevirir, `set_layout` geri okur. Kullanıcının hesabında saklayabilirsiniz.
+- `layout` sütun ayarlarını tek satır yazıya çevirir, `set_layout` geri okur. Nerede saklanacağı [Tercihler ve taslaklar](store.md) sayfasındadır.
 
 ## Web'de
 

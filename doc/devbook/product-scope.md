@@ -29,7 +29,7 @@ Platformlar web, Windows, macOS, Linux, Android ve iPhone'dur; koşulları [plat
 ### Kapsam dışında kalanlar
 
 - Ağ istekleri, oturum yönetimi, önbellek ve veritabanı. Giriş ekranı yalnız ekrandır; kimliği uygulama denetler.
-- Kullanıcının verisini ve ayarlarını saklamak. Kütüphane neyin saklanacağını bildirir, uygulama saklar.
+- Kullanıcının verisini saklamak. Kütüphane yalnız tercihleri, düzenleri ve istenirse yarım kalan formu saklar; kayıtlar uygulamanındır.
 - Yeni bir çizim altyapısı.
 - Tarayıcıda betik kapalıyken çalışan sayfa. Sunucuda hazırlanan sayfa betiksiz okunur, etkileşimi betikle çalışır.
 - Hesap tablosunda formül.

@@ -109,7 +109,27 @@ object Turevia {
      */
     val notices: TureviaNotices
         @Composable @ReadOnlyComposable get() = LocalNotices.current
+
+    /**
+     * Düzenlerin ve yarım kalan formların saklandığı yer.
+     * The place where layouts and unfinished forms are kept.
+     */
+    val store: TureviaStore
+        @Composable @ReadOnlyComposable get() = LocalStore.current
 }
+
+/**
+ * Uygulamanın kökü; temayı, görünümü, dili ve saklama yerini [preferences] verir. Kullanıcının
+ * seçimi sonraki açılışta da geçerlidir.
+ * The root of the app; [preferences] gives the theme, look, language and store. The user's choice
+ * is valid at the next start too.
+ */
+@Composable
+fun Turevia(
+    preferences: TureviaPreferences,
+    modifier: Modifier = Modifier.fillMaxSize(),
+    content: @Composable () -> Unit,
+) = Turevia(preferences.theme, preferences.look, preferences.language, modifier, preferences.store, content)
 
 /**
  * Uygulamanın kökü: temayı, görünümü ve dili içindeki bütün parçalara verir, zemini boyar.
@@ -120,6 +140,10 @@ object Turevia {
  * telefonun dili kullanılır. Material parçaları da aynı renkleri ve yazı tipini alır.
  * Without a theme the first theme is used, without a look the phone's light or dark choice, and
  * without a language the phone's language. Material parts get the same colors and font too.
+ *
+ * @param store düzenlerin ve yarım kalan formların saklandığı yer; verilmezse telefonun ayar deposu.
+ * The place where layouts and unfinished forms are kept; the settings store of the phone if it is
+ * not given.
  */
 @Composable
 fun Turevia(
@@ -127,6 +151,7 @@ fun Turevia(
     look: TureviaLook = TureviaLook.System,
     language: Language? = null,
     modifier: Modifier = Modifier.fillMaxSize(),
+    store: TureviaStore? = null,
     content: @Composable () -> Unit,
 ) {
     val dark = when (look) {
@@ -153,6 +178,7 @@ fun Turevia(
             LocalLanguage provides chosen,
             LocalWords provides words,
             LocalNotices provides notices,
+            LocalStore provides storeOr(store),
             LocalDress provides dress,
             LocalContentColor provides colors.text,
         ) {

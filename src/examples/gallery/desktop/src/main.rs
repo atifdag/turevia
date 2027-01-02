@@ -18,9 +18,9 @@ use gallery_common::{Choices, GalleryTexts, overview};
 use iced::window::{self, Id};
 use iced::{Element, Event, Subscription, Task, event, system, theme};
 use turevia::data::Board;
-use turevia::desktop::{self, Reader, Settings, Ui, WindowWork};
+use turevia::desktop::{self, FileStore, Reader, Settings, Ui, WindowWork};
 use turevia::fonts;
-use turevia::shell::Panel;
+use turevia::shell::{Panel, Store};
 
 use crate::customers::Customers;
 use crate::documents::Documents;
@@ -51,6 +51,10 @@ fn main() -> iced::Result {
 }
 
 struct App {
+    /// Tercihlerin, düzenlerin ve yarım kalan formun saklandığı yer; çizim denemelerinde yoktur.
+    /// The place where preferences, layouts and the unfinished form are kept; there is none in the
+    /// drawing tests.
+    store: Option<FileStore>,
     reader: Reader,
     choices: Choices,
     /// Seçili kurumun sırası.
@@ -115,6 +119,7 @@ impl App {
     fn new() -> Self {
         let choices = Choices::read("", desktop::system_locale());
         Self {
+            store: None,
             reader: Reader::default(),
             window: None,
             maximized: false,
@@ -145,10 +150,25 @@ impl App {
     fn open() -> (Self, Task<Message>) {
         let (_, open) = window::open(desktop::window_settings());
         let system = system::theme().map(Message::System);
-        (
-            Self::new(),
-            Task::batch([open.map(Message::Opened), system]),
-        )
+        let mut app = Self::new();
+        app.restore(FileStore::new("turevia-gallery"));
+        (app, Task::batch([open.map(Message::Opened), system]))
+    }
+
+    /// Önceki açılışta saklananları geri yükler.
+    /// Loads back what was kept the last time.
+    fn restore(&mut self, store: FileStore) {
+        let choices = self.choices.kept(&store);
+        let _ = self.update(Message::Choose(Box::new(choices)));
+        self.customers.open(&store);
+        self.sample.open(&store);
+        if let Some(layout) = store.read("navigation") {
+            self.navigation.set_layout(&layout);
+        }
+        if let Some(layout) = store.read("board") {
+            self.board.set_layout(&layout);
+        }
+        self.store = Some(store);
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
@@ -171,6 +191,9 @@ impl App {
             Message::System(mode) => self.system_dark = Some(mode == theme::Mode::Dark),
             Message::Tab(back) => return desktop::tab(back),
             Message::Choose(choices) => {
+                if let Some(store) = &self.store {
+                    choices.keep(&self.choices, store);
+                }
                 self.choices = *choices;
                 self.sample.change_locale(choices.locale);
                 self.customers.change_locale(&choices.locale);
@@ -178,7 +201,13 @@ impl App {
                 self.outside.change_locale(choices.locale);
                 self.screens = Screens::new(&choices.locale);
             }
-            Message::Sample(event) => return self.sample.update(event).map(Message::Sample),
+            Message::Sample(event) => {
+                let work = self.sample.update(event);
+                if let Some(store) = &self.store {
+                    self.sample.keep(store);
+                }
+                return work.map(Message::Sample);
+            }
             Message::Feedback(event) => {
                 let work = self.feedback.update(event, &self.choices.locale);
                 return work.map(Message::Feedback);
@@ -189,10 +218,18 @@ impl App {
             }
             Message::Customers(event) => {
                 let work = self.customers.update(event, &self.choices.locale);
+                if let Some(store) = &self.store {
+                    self.customers.keep(store);
+                }
                 return work.map(Message::Customers);
             }
             Message::Prices(event) => self.prices.update(event, &self.choices.locale),
-            Message::Board(board) => self.board = board,
+            Message::Board(board) => {
+                if let Some(store) = &self.store {
+                    store.write("board", Some(&board.layout()));
+                }
+                self.board = board;
+            }
             Message::Screens(event) => {
                 let (work, said) = self.screens.update(event, &self.choices.locale);
                 let said = said.map_or_else(Task::none, |text| {
@@ -216,7 +253,12 @@ impl App {
                 }
             }
             Message::Part(tab) => self.tab = tab,
-            Message::Navigation(panel) => self.navigation = panel,
+            Message::Navigation(panel) => {
+                if let Some(store) = &self.store {
+                    store.write("navigation", Some(&panel.layout()));
+                }
+                self.navigation = panel;
+            }
             Message::Window(work) => {
                 return self.window.map_or_else(Task::none, |id| work.run(id));
             }

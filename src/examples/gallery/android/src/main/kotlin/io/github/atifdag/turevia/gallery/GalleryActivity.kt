@@ -40,6 +40,7 @@ import io.github.atifdag.turevia.TureviaTabs
 import io.github.atifdag.turevia.TureviaTheme
 import io.github.atifdag.turevia.chooseLanguage
 import io.github.atifdag.turevia.fillText
+import io.github.atifdag.turevia.rememberTureviaPreferences
 
 class GalleryActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,15 +64,13 @@ internal class Choices(
 
 @Composable
 private fun Gallery() {
-    // Kullanıcı seçene kadar telefonun dili kullanılır.
-    // The phone's language is used until the user chooses one.
-    var language by rememberSaveable { mutableStateOf<String?>(null) }
-    var theme by rememberSaveable { mutableStateOf(TureviaTheme.Plain) }
-    var look by rememberSaveable { mutableStateOf(TureviaLook.System) }
+    // Seçilenler telefonda saklanır; kullanıcı seçene kadar telefonun dili kullanılır.
+    // The choices are kept on the phone; the phone's language is used until the user chooses one.
+    val chosen = rememberTureviaPreferences(TureviaTheme.Plain)
     var page by rememberSaveable { mutableStateOf("overview") }
-    val choices = Choices(theme, look, { language = it }, { theme = it }, { look = it })
+    val choices = Choices(chosen.theme, chosen.look, { chosen.language = chooseLanguage(it) }, { chosen.theme = it }, { chosen.look = it })
 
-    Turevia(theme, look, language?.let { chooseLanguage(it) }) {
+    Turevia(chosen) {
         val texts = galleryTexts()
         when (page) {
             "sign-in" -> SignIn(texts, choices) { page = "overview" }

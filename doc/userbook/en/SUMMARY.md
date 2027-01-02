@@ -20,6 +20,7 @@
 
 - [Validation](validation.md)
 - [Form](form.md)
+- [Preferences and drafts](store.md)
 - [Data](data.md)
 - [Application frame](shell.md)
 - [Ready screens](screens.md)

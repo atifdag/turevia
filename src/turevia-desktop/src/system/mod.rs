@@ -10,6 +10,7 @@ pub(crate) mod glass;
 mod language;
 pub(crate) mod link;
 mod settings;
+mod store;
 
 pub(crate) use clock::now;
 #[cfg(feature = "export")]
@@ -19,3 +20,4 @@ pub(crate) use font::use_system_font;
 pub use glass::glass;
 pub use language::system_locale;
 pub use settings::{Settings, settings};
+pub use store::FileStore;

@@ -1270,6 +1270,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "etcetera"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "de48cc4d1c1d97a20fd819def54b890cadde72ed3ad0c614822a0a433361be96"
+dependencies = [
+ "cfg-if",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "euclid"
 version = "0.22.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4934,6 +4944,7 @@ dependencies = [
  "accesskit_macos",
  "accesskit_unix",
  "accesskit_windows",
+ "etcetera",
  "iced",
  "iced_test",
  "objc2-app-kit 0.3.2",
@@ -5038,6 +5049,7 @@ version = "0.1.4"
 dependencies = [
  "turevia-locale",
  "turevia-messages",
+ "turevia-theme",
 ]
 
 [[package]]

@@ -32,7 +32,7 @@ import io.github.atifdag.turevia.rememberTureviaTable
 @Composable
 internal fun Customers(texts: GalleryTexts) {
     val words = Turevia.words
-    val table = rememberTureviaTable(::customerTable)
+    val table = rememberTureviaTable("customers", ::customerTable)
     // Yeni müşterinin kısa adı boştur.
     // The short name of a new customer is empty.
     var editing by rememberSaveable { mutableStateOf<String?>(null) }

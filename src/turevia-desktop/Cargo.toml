@@ -27,6 +27,9 @@ export = ["dep:turevia-export", "windows-sys/Win32_System_Com", "windows-sys/Win
 
 [dependencies]
 accesskit.workspace = true
+# Kullanıcının ayar klasörünü üç sistemde de bulur.
+# Finds the settings folder of the user on all three systems.
+etcetera = "0.11.0"
 # Iced, yürütücüsü seçilmeden derlenmez. Uygulama `tokio` veya `smol` seçerse o kullanılır.
 # Iced does not compile unless an executor is chosen. If the app picks `tokio` or `smol`, that one
 # is used.

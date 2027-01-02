@@ -459,7 +459,7 @@ struct Items: View {
 - `actions` kaydın yanına düğme koyar; ikiden çok iş tek düğmenin menüsünde durur. `onOpen` kaydın başlığını düğme yapar. `tools` listenin üstüne “Ekle” gibi bir düğme koyar.
 - `draw` bir değeri rozet gibi başka bir parçayla çizmenizi sağlar; `nil` döndürdüğünüz değer yazı olarak görünür.
 - Kayıtlar sunucudan sayfa sayfa geliyorsa Rust'ta `fill` yerine `fill_page` ile açık sayfayı ve hepsinin sayısını verin. `table.state.asked` her değiştiğinde yeni sayfayı `Table::query` ile isteyin, beklerken `busy` verin.
-- Sütun ayarlarını `table.core.layout()` ile yazıya çevirip saklayın, açılışta `setLayout` ile geri verin.
+- Kullanıcının seçtiği sütunların sonraki açılışta gelmesi için tabloya ad verin: `TureviaTable(name: "basket") { … }`. Ayrıntısı [Tercihler ve taslaklar](store.md) sayfasındadır.
 
 ## Ağaç ve konum yolu
 

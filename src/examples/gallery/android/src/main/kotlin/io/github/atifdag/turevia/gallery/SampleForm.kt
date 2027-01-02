@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun SampleForm(texts: GalleryTexts) = TureviaCard {
     val language = Turevia.language
-    val form = rememberTureviaForm(::sampleForm)
+    val form = rememberTureviaForm("job", ::sampleForm)
     val scope = rememberCoroutineScope()
     var sent by remember { mutableStateOf<List<Detail>?>(null) }
 

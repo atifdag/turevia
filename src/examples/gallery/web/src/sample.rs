@@ -48,6 +48,7 @@ pub fn SampleForm() -> impl IntoView {
                 <FormView
                     id="job"
                     form
+                    draft="gallery-job"
                     on_submit=send
                     explain=move |error| explain(error, &locale.get())
                 >

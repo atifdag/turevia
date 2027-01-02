@@ -12,7 +12,7 @@
 - Uygulama dil vermezse ekran parçaları ortamın dilini kullanır: bilgisayarda ve telefonda işletim sisteminin, web'de tarayıcının dil listesindeki ilk hazır dil seçilir. Listede hazır dil yoksa İngilizce kullanılır. Bölge ayrılmaz: `tr-TR` ve `tr-CY` Türkçedir.
 - Sunucuda çizilen web sayfasında dili, tarayıcının gönderdiği `Accept-Language` başlığından sunucu seçer; tarayıcı sayfayı aynı dille devralır.
 - Uygulama sunduğu dilleri bildirebilir; ortamın dili o zaman yalnız onların arasından seçilir. Listeye kendi dilini ekleyebilir, hazır bir dili çıkarabilir. Listede İngilizce yoksa ilk dil onun yerini tutar.
-- Uygulamanın veya kullanıcının seçtiği dil, ortamın dilinden önce gelir. Seçimi saklamak uygulamanın işidir.
+- Uygulamanın veya kullanıcının seçtiği dil, ortamın dilinden önce gelir. Seçimi `Preferences` saklar; saklanan dil artık sunulmuyorsa ortamın diline dönülür.
 - Dil türlerini yalnız bu paket verir; öteki paketler onları kendi adıyla yeniden sunmaz.
 - Sayı, kesir basamaklarıyla birlikte tam sayı olarak tutulur: iki basamakta `1.234,50`, `123450` olur.
 - Para, birimin işareti öne konarak yazılır: `₺1.234,50`. Birim; kodu, işareti ve kesir basamaklarının sayısıdır. Türk lirası, dolar ve avro hazır gelir, uygulama başkasını tanımlar.

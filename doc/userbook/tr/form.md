@@ -154,6 +154,10 @@ Açılan listenin başındaki boş satır seçimi kaldırır. Seçeneklerden bir
 
 `change_locale` doğru okunan sayıyı, tarihi ve saati yeni dilin yazımına çevirir. Okunamayan yazı aynı kalır ve hatası, kullanıcı onu değiştirene kadar durur.
 
+## Yarım kalan form
+
+Kullanıcı formu bitirmeden çıkarsa yazdıkları saklanabilir. `draft` saklanacak yazıyı verir, `offer_draft` sonraki açılışta kullanıcıya sunar. Saklama yeri ve dört ortamın örnekleri [Tercihler ve taslaklar](store.md) sayfasındadır.
+
 ## Sınırlar
 
 - Formda olmayan bir ad kullanırsanız program o adı söyleyerek durur.

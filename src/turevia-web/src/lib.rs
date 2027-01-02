@@ -137,6 +137,7 @@ pub use filter_bar::*;
 pub use flow::FlowEditor;
 pub use form::*;
 pub use frame::*;
+pub use keep::{BrowserStore, provide_store, use_preferences, use_store};
 pub use layout::*;
 pub use look_menu::{LanguageMenu, LookMenu};
 pub use menu::{ContextMenu, MenuButton, MenuItem, SplitButton};
@@ -157,7 +158,7 @@ pub use text_box::*;
 pub use tooltip::*;
 pub use transfer::*;
 pub use tree::{PathBar, TreeView};
-pub use turevia_shell::{NoticeLook, NoticePlace, NoticeStyle};
+pub use turevia_shell::{NoticeLook, NoticePlace, NoticeStyle, Preferences, Store};
 
 use turevia_theme::{Theme, output};
 

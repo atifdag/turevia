@@ -55,6 +55,26 @@ final class FormTests: GalleryCase {
         XCTAssertTrue(app.buttons["İleri"].exists)
     }
 
+    /// Neyi: yarım kalan formun sonraki açılışta sorulması. Niçin: telefon uygulamayı kapatınca
+    /// kullanıcının yazdığı kaybolmamalıdır. Nasıl: ad yazılır, uygulama kapatılıp açılır, taslak
+    /// sürdürülür; bir kez daha açılıp boş başlanır.
+    /// What: an unfinished form is asked about at the next start. Why: what the user typed must not
+    /// be lost when the phone closes the app. How: a name is typed, the app is closed and opened and
+    /// the draft is continued; it is opened once more and started empty.
+    func testAnUnfinishedFormIsAskedAboutAtTheNextStart() {
+        type("Ada Yılmaz", into: "Ad soyad")
+        open(fresh: false)
+        go("Form")
+        let name = app.textFields["Ad soyad"]
+        XCTAssertNotEqual(name.value as? String, "Ada Yılmaz")
+        reach(app.buttons["Sürdür"]).tap()
+        XCTAssertEqual(name.value as? String, "Ada Yılmaz")
+        open(fresh: false)
+        go("Form")
+        reach(app.buttons["Boş başla"]).tap()
+        XCTAssertFalse(app.buttons["Sürdür"].exists)
+    }
+
     /// Neyi: adımlar, arama, tarih penceresi ve dil değişimi. Niçin: adım ve yazılanlar dil
     /// değişince kaybolmamalıdır. Nasıl: ilk adım doldurulur, görüşme seçilir, dil değiştirilir.
     /// What: the steps, searching, the date window and changing the language. Why: the step and what

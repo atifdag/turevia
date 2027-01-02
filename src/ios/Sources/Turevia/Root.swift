@@ -98,10 +98,15 @@ extension EnvironmentValues {
 public struct TureviaRoot<Content: View>: View {
     @Environment(\.colorScheme) private var phone
     @State private var notices = TureviaNotices()
-    private let theme: TureviaTheme
-    private let look: TureviaLook
-    private let language: Language?
+    private let ownTheme: TureviaTheme
+    private let ownLook: TureviaLook
+    private let ownLanguage: Language?
+    private let preferences: TureviaPreferences?
     private let content: Content
+
+    private var theme: TureviaTheme { preferences?.theme ?? ownTheme }
+    private var look: TureviaLook { preferences?.look ?? ownLook }
+    private var language: Language? { preferences.map(\.language) ?? ownLanguage }
 
     public init(
         theme: TureviaTheme = TureviaTheme.allCases[0],
@@ -109,9 +114,22 @@ public struct TureviaRoot<Content: View>: View {
         language: Language? = nil,
         @ViewBuilder content: () -> Content
     ) {
-        self.theme = theme
-        self.look = look
-        self.language = language
+        ownTheme = theme
+        ownLook = look
+        ownLanguage = language
+        preferences = nil
+        self.content = content()
+    }
+
+    /// Temayı, görünümü ve dili `preferences` verir; kullanıcının seçimi sonraki açılışta da
+    /// geçerlidir.
+    /// `preferences` gives the theme, look and language; the user's choice is valid at the next
+    /// start too.
+    public init(_ preferences: TureviaPreferences, @ViewBuilder content: () -> Content) {
+        ownTheme = preferences.theme
+        ownLook = preferences.look
+        ownLanguage = nil
+        self.preferences = preferences
         self.content = content()
     }
 

@@ -13,6 +13,7 @@ homepage.workspace = true
 [dependencies]
 turevia-locale.workspace = true
 turevia-messages.workspace = true
+turevia-theme.workspace = true
 
 [lints]
 workspace = true

@@ -271,6 +271,7 @@ pub struct Field {
     pub(crate) name: &'static str,
     pub(crate) kind: Kind,
     pub(crate) required: bool,
+    pub(crate) private: bool,
     pub(crate) checks: Vec<fn(&Value) -> Option<Code>>,
 }
 
@@ -293,6 +294,7 @@ impl Field {
             name,
             kind,
             required: false,
+            private: false,
             checks: Vec::new(),
         }
     }
@@ -391,6 +393,29 @@ impl Field {
             required: true,
             ..self
         }
+    }
+
+    /// Alanı taslağa yazılmaz yapar. Parola, tek kullanımlık kod, kart numarası ve dosya zaten
+    /// yazılmaz.\
+    /// Keeps the field out of the draft. A password, a one-time code, a card number and files are
+    /// left out already.
+    #[must_use]
+    pub fn private(self) -> Self {
+        Self {
+            private: true,
+            ..self
+        }
+    }
+
+    /// Alan, formun taslağına yazılmıyor mu?\
+    /// Is the field left out of the draft of the form?
+    #[must_use]
+    pub const fn is_private(&self) -> bool {
+        self.private
+            || matches!(
+                self.kind,
+                Kind::Password(_) | Kind::OneTimeCode(_) | Kind::CardNumber | Kind::Files(..)
+            )
     }
 
     /// Okunan değere uygulamanın kuralını ekler. Boş alanda çalışmaz.\

@@ -6,7 +6,7 @@ import Turevia
 /// edited.
 struct Customers: View {
     @Environment(\.turevia) private var turevia
-    @State private var table = TureviaTable { customerTable(language: $0) }
+    @State private var table = TureviaTable(name: "customers") { customerTable(language: $0) }
     @State private var editing: Editing?
     @State private var deleting: TableRecord?
     let texts: GalleryTexts

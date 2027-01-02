@@ -9,12 +9,28 @@ public final class TureviaTable {
     @ObservationIgnored private let make: (Language) -> PhoneTable
     /// Rust'taki tablo; ilk kullanılınca kurulur.
     /// The table in Rust; it is built when it is first used.
-    @ObservationIgnored public private(set) lazy var core: PhoneTable = make(phoneLanguage())
+    @ObservationIgnored public private(set) lazy var core: PhoneTable = {
+        let core = make(phoneLanguage())
+        if let kept = name.flatMap(store.read) { core.setLayout(text: kept) }
+        return core
+    }()
+    @ObservationIgnored private let name: String?
+    @ObservationIgnored private let store: TureviaStore
     private var version = 0
 
     /// `make`, uygulamanın Rust paketindeki, tabloyu kuran işlevdir.
     /// `make` is the function in the app's Rust package that builds the table.
-    public init(_ make: @escaping (Language) -> PhoneTable) {
+    ///
+    /// `name` verilirse kullanıcının seçtiği sütunlar ve sayfa boyu `store` içinde bu adla saklanır
+    /// ve sonraki açılışta gelir. Ad, uygulamada tek olmalıdır.
+    /// If `name` is given, the columns and the page size the user chose are kept in `store` under
+    /// this name and come back at the next start. The name must be unique in the app.
+    public init(
+        name: String? = nil, store: TureviaStore = TureviaPhoneStore(),
+        _ make: @escaping (Language) -> PhoneTable
+    ) {
+        self.name = name
+        self.store = store
         self.make = make
     }
 
@@ -29,7 +45,12 @@ public final class TureviaTable {
     /// Changes the table or its records and refreshes the screen.
     @discardableResult
     public func change<T>(_ act: (PhoneTable) -> T) -> T {
-        defer { version += 1 }
+        let before = core.layout()
+        defer {
+            version += 1
+            let now = core.layout()
+            if let name, now != before { store.write(name, now) }
+        }
         return act(core)
     }
 }

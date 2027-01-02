@@ -476,7 +476,7 @@ impl Overview {
 ```
 
 - Kutuların yeri, boyu ve gizli başlayanlar [veri sayfasındaki](data.md#özet-panosu) gibidir. `Board` uygulamanızın durumunda durur; ileti yeni hâlini verir ve sürüklerken art arda gelir.
-- Yerleşimi `Board::layout` ile yazıya çevirip uygulamanızın ayarlarında saklayın, açılışta `set_layout` ile geri verin.
+- Yerleşimi `Board::layout` ile alıp `FileStore` ile saklayın, açılışta `set_layout` ile geri verin. Örneği [Tercihler ve taslaklar](store.md) sayfasındadır.
 - Kutudaki grafikte `fill` çağırın, kutunun boyuna uzar. Kutuya sığmayabilecek uzun içeriği `Ui::scroll` içine koyun.
 - Dar pencerede kutular alt alta iner ve yalnız menüden taşınır; bunun için bir şey yapmanız gerekmez.
 
@@ -582,7 +582,7 @@ impl Basket {
 - `action` satırın sonuna düğme koyar. `on_open` satırın adını düğme yapar, satıra çift tıklamak da aynı iletiyi gönderir. `on_move` satırların taşınmasını açar; tablo sıralıyken satır taşınmaz.
 - `draw` bir hücreyi rozet olarak çizmenizi sağlar, `tool` üst şeridin sonuna “Ekle” gibi bir düğme koyar. Seçilenleri `Table::picked` verir.
 - Kayıtlar sunucudan sayfa sayfa geliyorsa `total` ile hepsinin sayısını verin; satırlar yalnız açık sayfanın kayıtları olsun. `query` ile yeni sayfayı isteyin, beklerken `busy` verin.
-- Sütun ayarlarını `Table::layout` ile yazıya çevirip uygulamanızın ayarlarında saklayın, açılışta `set_layout` ile geri verin.
+- Sütun ayarlarını `Table::layout` ile alıp `FileStore` ile saklayın, açılışta `set_layout` ile geri verin. Örneği [Tercihler ve taslaklar](store.md) sayfasındadır.
 - Silmeden önce `Dialog::delete` ile sorun; kaydın adını verin, cümleyi ve düğmeleri kütüphane yazar.
 
 ## Hesap tablosu

@@ -3,20 +3,21 @@ import Turevia
 
 @main
 struct GalleryApp: App {
-    // Kullanıcı seçene kadar telefonun dili kullanılır.
-    // The phone's language is used until the user chooses one.
-    @State private var language: String?
-    @State private var theme = TureviaTheme.plain
-    @State private var look = TureviaLook.system
+    // Seçilenler telefonda saklanır; kullanıcı seçene kadar telefonun dili kullanılır.
+    // The choices are kept on the phone; the phone's language is used until the user chooses one.
+    @State private var chosen = TureviaPreferences(first: .plain)
 
     var body: some Scene {
         WindowGroup {
-            TureviaRoot(
-                theme: theme,
-                look: look,
-                language: language.map { chooseLanguage(languages: $0) }
-            ) {
-                GalleryScreen(language: $language, theme: $theme, look: $look)
+            TureviaRoot(chosen) {
+                GalleryScreen(
+                    language: Binding(
+                        get: { chosen.language?.id },
+                        set: { chosen.language = $0.map { chooseLanguage(languages: $0) } }
+                    ),
+                    theme: $chosen.theme,
+                    look: $chosen.look
+                )
             }
         }
     }

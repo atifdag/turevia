@@ -12,7 +12,7 @@ use iced::{Border, Element, Task};
 use turevia_form::{Form, Kind, Submit, Values, Widget};
 use turevia_locale::fill;
 use turevia_messages::{Messages, Words};
-use turevia_theme::{ButtonKind, Icon, size};
+use turevia_theme::{ButtonKind, Icon, Tone, size};
 use turevia_validation::{Error, Input};
 
 use crate::calendar::{DateBox, Moment};
@@ -53,6 +53,8 @@ enum What {
     File(&'static str, FileEvent),
     Submit,
     Back,
+    Continue,
+    Drop,
 }
 
 /// Olaydan sonra uygulamaya kalan iş.\
@@ -168,6 +170,8 @@ impl FormEvent {
                 Submit::Wrong(name) => return (None, go(name)),
                 Submit::Busy => {}
             },
+            What::Continue => form.continue_draft(),
+            What::Drop => form.drop_draft(),
             What::Back => form.back(),
         }
         (answer, Task::none())
@@ -359,6 +363,46 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
             .kind(ButtonKind::Primary)
             .busy(self.form.is_sending())
             .on_press(self.message(What::Submit))
+    }
+
+    /// Önceki açılıştan kalan taslağı bildiren şerit: kullanıcı sürdürür veya boş başlar. Sunulan
+    /// taslak yoksa görünmez.\
+    /// The strip that tells of the draft left from the last time: the user continues it or starts
+    /// empty. It is not shown if no draft is offered.
+    ///
+    /// Taslak, form kurulunca [`Form::offer_draft`] ile sunulur ve her olaydan sonra
+    /// [`Form::draft`] ile alınıp saklanır:\
+    /// The draft is offered with [`Form::offer_draft`] when the form is set up, and taken with
+    /// [`Form::draft`] and kept after each event:
+    ///
+    /// ```
+    /// use iced::Task;
+    /// use turevia_desktop::{FileStore, FormEvent};
+    /// use turevia_form::Form;
+    /// use turevia_shell::Store;
+    ///
+    /// fn open(form: &mut Form, store: &FileStore) {
+    ///     form.offer_draft(store.read_draft("person").as_deref());
+    /// }
+    ///
+    /// fn update(form: &mut Form, store: &FileStore, event: FormEvent) -> Task<FormEvent> {
+    ///     let (_answer, task) = event.apply(form);
+    ///     store.write_draft("person", form.draft().as_deref());
+    ///     task
+    /// }
+    /// ```
+    #[must_use]
+    pub fn draft(&self) -> Option<Element<'a, Message>> {
+        if !self.form.has_draft() {
+            return None;
+        }
+        let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
+        let drop = Button::new(ui, words.draft_drop).on_press(self.message(What::Drop));
+        let go = Button::new(ui, words.draft_continue)
+            .kind(ButtonKind::Primary)
+            .on_press(self.message(What::Continue));
+        let buttons = ui.row(vec![drop.into(), go.into()]);
+        Some(ui.alert(Tone::Info, words.draft_found, Some(buttons.into())))
     }
 
     /// Önceki adıma dönen düğme; ilk adımda görünmez.\

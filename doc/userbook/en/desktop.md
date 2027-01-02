@@ -476,7 +476,7 @@ impl Overview {
 ```
 
 - The places and sizes of the boxes, and the ones that begin hidden, work as on the [data page](data.md#summary-board). `Board` lives in the state of your app; the message gives its new state and comes again and again while dragging.
-- Turn the layout into text with `Board::layout`, keep it in the settings of your app and give it back with `set_layout` when the app opens.
+- Take the layout with `Board::layout`, keep it with `FileStore` and give it back with `set_layout` when the app opens. There is an example in [Preferences and drafts](store.md).
 - Call `fill` on a chart in a box and it grows to the height of the box. Put long content that may not fit into `Ui::scroll`.
 - In a narrow window the boxes go below each other and are moved only from the menu; you do not need to do anything for this.
 
@@ -582,7 +582,7 @@ impl Basket {
 - `action` puts a button at the end of a row. `on_open` turns the name of a row into a button, and double-clicking the row sends the same message. `on_move` lets rows be moved; rows are not moved while the table is sorted.
 - `draw` lets you draw a cell as a badge, and `tool` puts a button such as “Add” at the end of the top bar. `Table::picked` gives the chosen rows.
 - If the records come from a server page by page, give the number of all of them with `total`; the rows must then be only the records of the open page. Ask for the new page with `query`, and give `busy` while waiting.
-- Turn the column settings into text with `Table::layout`, keep it in the settings of your app and give it back with `set_layout` when the app opens.
+- Take the column settings with `Table::layout`, keep them with `FileStore` and give them back with `set_layout` when the app opens. There is an example in [Preferences and drafts](store.md).
 - Ask with `Dialog::delete` before deleting; give the name of the record, and the library writes the sentence and the buttons.
 
 ## Sheet

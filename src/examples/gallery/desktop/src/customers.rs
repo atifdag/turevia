@@ -16,7 +16,7 @@ use turevia::export::Report;
 use turevia::form::{Form, Values, Widget};
 use turevia::locale::{Locale, fill};
 use turevia::messages::Words;
-use turevia::shell::Panel;
+use turevia::shell::{Panel, Store};
 use turevia::theme::{ButtonKind, Icon, Tone};
 
 use crate::export::give;
@@ -75,6 +75,27 @@ impl Customers {
         if let Some((_, form)) = &mut self.editing {
             form.change_locale(*locale);
         }
+    }
+
+    /// Tablonun ve panellerin saklanan düzenini geri yükler.
+    /// Loads back the kept layout of the table and the panels.
+    pub fn open(&mut self, store: &dyn Store) {
+        if let Some(kept) = store.read("customers") {
+            self.table.set_layout(&kept);
+        }
+        for (name, panel) in [("details", &mut self.details), ("result", &mut self.result)] {
+            if let Some(kept) = store.read(name) {
+                panel.set_layout(&kept);
+            }
+        }
+    }
+
+    /// Düzeni saklar; değişmeyen kayıt yeniden yazılmaz.
+    /// Keeps the layout; a record that has not changed is not written again.
+    pub fn keep(&self, store: &dyn Store) {
+        store.write("customers", Some(&self.table.layout()));
+        store.write("details", Some(&self.details.layout()));
+        store.write("result", Some(&self.result.layout()));
     }
 
     pub fn update(&mut self, event: Event, locale: &Locale) -> Task<Event> {

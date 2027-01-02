@@ -53,6 +53,7 @@
 //!   [`File`] and [`FileState`]: the chosen files and how much of them has been sent.
 
 mod calendar;
+mod draft;
 mod field;
 mod files;
 mod form;

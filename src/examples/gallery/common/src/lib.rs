@@ -24,7 +24,7 @@ pub use work::*;
 
 use turevia_locale::Locale;
 use turevia_messages::Words;
-use turevia_shell::{NoticeLook, NoticePlace};
+use turevia_shell::{NoticeLook, NoticePlace, Preferences, Store};
 use turevia_theme::{Look, Theme};
 
 /// Uygulamayı kullanan kurumlar. Adlar uydurmadır.
@@ -91,6 +91,31 @@ impl Choices {
     pub fn write(&self) -> String {
         let (lang, theme, look) = (self.locale.id, self.theme.id, self.look.id());
         format!("lang={lang}&theme={theme}&look={look}")
+    }
+
+    /// Saklanan seçimleri geri yükler; kullanıcı dil seçmediyse eldeki dil kalır.
+    /// Loads back the kept choices; if the user chose no language, the one at hand stays.
+    #[must_use]
+    pub fn kept(self, store: &dyn Store) -> Self {
+        let kept = Preferences::read(store, &Theme::ALL);
+        Self {
+            locale: kept.locale_or(self.locale),
+            theme: kept.theme,
+            look: kept.look,
+        }
+    }
+
+    /// Yeni seçimleri saklar. Dil yalnız değiştirildiyse yazılır; böylece seçmeyen kullanıcı
+    /// cihazının dilini izler.
+    /// Keeps the new choices. The language is written only if it was changed, so a user who chose
+    /// none follows the language of the device.
+    pub fn keep(&self, before: &Self, store: &dyn Store) {
+        let mut kept = Preferences::read(store, &Theme::ALL);
+        if self.locale != before.locale {
+            kept.locale = Some(self.locale);
+        }
+        (kept.theme, kept.look) = (self.theme, self.look);
+        kept.write(store);
     }
 }
 

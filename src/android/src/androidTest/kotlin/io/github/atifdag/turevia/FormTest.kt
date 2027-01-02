@@ -360,6 +360,39 @@ class FormTest {
         assertEquals(tops()[0], tops()[1])
     }
 
+    /**
+     * Neyi: yarım kalan formun saklanması, sorulması ve kaydedilince silinmesi. Niçin: uygulama
+     * kapanınca yazılan kaybolmamalı, parola da telefonda kalmamalıdır. Nasıl: bellekteki bir
+     * saklama yeriyle form doldurulur, aynı yerle ikinci bir form açılıp sürdürülür.
+     * What: an unfinished form is kept, asked about and deleted once saved. Why: what was typed must
+     * not be lost when the app closes, and the password must not stay on the phone. How: a form is
+     * filled with a store in memory, and a second form is opened with the same store and continued.
+     */
+    @Test
+    fun anUnfinishedFormIsAskedAboutAtTheNextStart() {
+        val records = mutableMapOf<String, String>()
+        val store = object : TureviaStore {
+            override fun read(name: String) = records[name]
+            override fun write(name: String, text: String?) {
+                if (text == null) records.remove(name) else records[name] = text
+            }
+            override fun names() = records.keys.toList()
+        }
+        TureviaForm(sampleForm(turkish), "job", store).change {
+            write("name", "Ada")
+            write("password", PASSWORD)
+        }
+        assertTrue("Ada" in records.values.single() && PASSWORD !in records.values.single())
+
+        val again = TureviaForm(sampleForm(turkish), "job", store)
+        screen.setContent { Turevia(language = turkish) { TureviaFormView(again, onSave = {}) {} } }
+        screen.onNodeWithText("Sürdür").performClick()
+        assertEquals("Ada", again.core.field("name").text)
+        screen.onNodeWithText("Sürdür").assertDoesNotExist()
+        store.removeDrafts()
+        assertTrue(records.isEmpty())
+    }
+
     private fun clip(places: List<Uri>) = android.content.ClipData.newRawUri("", places.first()).apply {
         places.drop(1).forEach { addItem(android.content.ClipData.Item(it)) }
     }

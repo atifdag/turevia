@@ -24,6 +24,10 @@
 //!   [`FrameLayout`] and [`Panel`]: panels that change place with the width of the window.
 //! * [`NoticeQueue`]: ekrandaki bildirimlerin sırası.\
 //!   [`NoticeQueue`]: the queue of the notices on the screen.
+//! * [`Store`] ve [`Preferences`]: tercihlerin, düzenlerin ve yarım kalan formların saklandığı
+//!   yer.\
+//!   [`Store`] and [`Preferences`]: the place where preferences, layouts and unfinished forms are
+//!   kept.
 //! * [`Menu`], [`badge_text`] ve [`initials`]: menüde klavyeyle gezinme, köşedeki sayı ve resmi
 //!   olmayan kişinin harfleri.\
 //!   [`Menu`], [`badge_text`] and [`initials`]: walking a menu with the keyboard, the number at a
@@ -58,6 +62,7 @@ mod palette;
 mod panel;
 mod region;
 mod shortcut;
+mod store;
 
 pub use badge::badge_text;
 pub use frame::{FrameLayout, PaneLook, Room};
@@ -69,3 +74,4 @@ pub use palette::{Command, Palette};
 pub use panel::Panel;
 pub use region::Region;
 pub use shortcut::Shortcut;
+pub use store::{Preferences, Store};

@@ -13,6 +13,7 @@ use turevia::desktop::{FormAnswer, FormEvent, FormView, Ui};
 use turevia::form::{FileState, Form, Values, Widget};
 use turevia::locale::Locale;
 use turevia::messages::Words;
+use turevia::shell::Store;
 use turevia::theme::size;
 
 /// Üç adımlı form. Kaydetme ve dosya gönderme taklittir.
@@ -35,6 +36,18 @@ impl Sample {
             form: sample_form(locale),
             sent: None,
         }
+    }
+
+    /// Yarım kalan formu saklama yerinden sunar.
+    /// Offers the unfinished form from the store.
+    pub fn open(&mut self, store: &dyn Store) {
+        self.form.offer_draft(store.read_draft("job").as_deref());
+    }
+
+    /// Formun son hâlini saklar; kaydedilen formun taslağı silinir.
+    /// Keeps the last state of the form; the draft of a saved form is deleted.
+    pub fn keep(&self, store: &dyn Store) {
+        store.write_draft("job", self.form.draft().as_deref());
     }
 
     pub fn change_locale(&mut self, locale: Locale) {
@@ -99,6 +112,9 @@ impl Sample {
             view.fields(fields).into(),
             ui.row(buttons).into(),
         ];
+        if let Some(draft) = view.draft() {
+            parts.insert(1, draft);
+        }
         if let Some(values) = &self.sent {
             parts.push(ui.muted(texts.saved).into());
             parts.push(ui.separator());

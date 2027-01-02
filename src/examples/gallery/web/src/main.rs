@@ -28,7 +28,7 @@ use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
 use turevia::fonts;
 use turevia::theme::{Theme, output::picture};
-use turevia::web::{ThemeRoot, style};
+use turevia::web::{ThemeRoot, style, use_store};
 
 use crate::app::{App, Page};
 
@@ -253,7 +253,22 @@ fn to_address(page: Page, choices: &Choices, is_new: bool) {
 #[component]
 fn Gallery(first: (Page, Choices)) -> impl IntoView {
     let (page, choices) = (RwSignal::new(first.0), RwSignal::new(first.1));
+    // Adreste seçim yoksa son açılıştaki seçim gelir; adres her zaman önce gelir.
+    // If there is no choice in the address, the one from the last time comes; the address always
+    // comes first.
+    let store = use_store();
+    let kept = store.clone();
+    Effect::new(move |_| {
+        let query = window().location().search().unwrap_or_default();
+        if !["lang=", "theme=", "look="]
+            .iter()
+            .any(|key| query.contains(key))
+        {
+            choices.update(|now| *now = now.kept(&*kept));
+        }
+    });
     let change = Callback::new(move |now: Choices| {
+        now.keep(&choices.get_untracked(), &*store);
         choices.set(now);
         to_address(page.get_untracked(), &now, false);
     });

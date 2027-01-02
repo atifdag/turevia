@@ -154,6 +154,10 @@ The empty row at the start of the drop-down list removes the choice. If one of t
 
 `change_locale` rewrites the numbers, dates and times it can read for the new language. Text that cannot be read stays the same, and its error stays until the user changes it.
 
+## An unfinished form
+
+If the user leaves before finishing the form, what they typed can be kept. `draft` gives the text to keep and `offer_draft` offers it to the user at the next start. The store and examples for the four platforms are in [Preferences and drafts](store.md).
+
 ## Limits
 
 - If you use a name that is not in the form, the program stops and says which name.

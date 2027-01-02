@@ -1,7 +1,7 @@
 // Örnek uygulamayı gerçek tarayıcılarda baştan sona sınar.
 // Tests the example app from end to end in real browsers.
 
-import { expect, focused, language, open, pressed, root, tab, test } from "./page.js";
+import { expect, focused, language, open, pressed, reload, root, tab, test } from "./page.js";
 
 // Örnek uygulamanın bütün sayfaları.
 // All pages of the example app.
@@ -54,6 +54,47 @@ test.describe("form", () => {
     await next(page);
     await expect(box(page, "name")).toBeFocused();
     await expect(box(page, "days")).toBeHidden();
+  });
+
+  // Neyi: yarım kalan formun sonraki açılışta sorulması, sürdürülmesi ve kaydedilince silinmesi.
+  // Niçin: kullanıcı yazdığını kaybetmemeli, parolası da tarayıcıda kalmamalıdır. Nasıl: form yarım
+  // bırakılıp sayfa yenilenir, sürdürülüp kaydedilir ve tarayıcının kaydına bakılır.
+  // What: an unfinished form is asked about at the next start, continued, and deleted once saved.
+  // Why: the user must not lose what they typed, and their password must not stay in the browser.
+  // How: the form is left half done and the page is reloaded; it is continued and saved, and the
+  // record in the browser is looked at.
+  test("yarım kalan form sonraki açılışta sorulur, kaydedilince silinir", async ({ page }) => {
+    const record = () => page.evaluate(() => localStorage.getItem("turevia-draft-gallery-job"));
+    await open(page, "/hydrate/?page=form&lang=tr");
+    await fillPerson(page);
+    const kept = await record();
+    expect(kept).toContain("ada@example.com");
+    expect(kept).not.toContain("gizli");
+    await reload(page);
+    await expect(box(page, "name")).toHaveValue("");
+    await page.getByRole("button", { name: "Sürdür" }).click();
+    await expect(page.getByRole("button", { name: "Sürdür" })).toBeHidden();
+    await expect(box(page, "days")).toBeVisible();
+    await reload(page);
+    await page.getByRole("button", { name: "Boş başla" }).click();
+    await expect(box(page, "name")).toHaveValue("");
+    expect(await record()).toBeNull();
+  });
+
+  // Neyi: seçilen dil ve temanın sonraki açılışta gelmesi. Niçin: kullanıcı her girişte yeniden
+  // seçmemelidir. Nasıl: ikisi menüden seçilir ve sayfa, adreste seçim olmadan yeniden açılır.
+  // What: the chosen language and theme come at the next start. Why: the user must not choose again
+  // at every visit. How: both are chosen from the menus and the page is opened again without a
+  // choice in the address.
+  test("seçilen dil ve tema sonraki açılışta gelir", async ({ page }) => {
+    await open(page, "/csr/?page=overview&lang=tr&theme=plain");
+    await page.getByRole("button", { name: "Tema", exact: true }).press("Enter");
+    await page.getByRole("menuitemradio", { name: "Bahar" }).press("Enter");
+    await language(page, "Dil: Türkçe", "العربية");
+    await expect(root(page)).toHaveAttribute("dir", "rtl");
+    await open(page, "/csr/?page=overview");
+    await expect(root(page)).toHaveAttribute("data-theme", "spring");
+    await expect(root(page)).toHaveAttribute("lang", "ar");
   });
 
   // Neyi: yazarken yazımın düzeltilmesi ve imlecin yerinde kalması. Niçin: ortadaki rakamı düzelten
