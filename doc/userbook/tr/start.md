@@ -135,6 +135,7 @@ fn Shop() -> impl IntoView {
     // Açık sayfanın başlığı.
     let title = Signal::derive(move || {
         let words = Words::of(&locale.get());
+        // Başlığı açık sayfanın kısa adına göre seçer.
         let title = if page.get() == "settings" { words.settings } else { words.notes };
         title.to_owned()
     });
@@ -309,7 +310,9 @@ impl App {
             Message::Tab(back) => return desktop::tab(back),
             // Pencere kapanınca programı bitirir.
             Message::Closed => return iced::exit(),
+            // Menüden seçilen sayfayı açar.
             Message::Go(page) => self.page = page,
+            // Düğmeye basılınca sayıyı bir artırır.
             Message::Save => self.count += 1,
             // Yapılacak bir iş yok; ekran yeniden çizilince istek yanıtlanır.
             Message::Reader => {}
@@ -321,8 +324,11 @@ impl App {
     // Uygulamanın dinlediği olaylar; her biri `update` işlevine gider.
     fn listen(&self) -> Subscription<Message> {
         Subscription::batch([
+            // Tab tuşu: klavyeyle parçalar arasında gezmek için.
             desktop::tabs().map(Message::Tab),
+            // Ekran okuyucunun istekleri buradan gelir.
             self.reader.requests().map(|()| Message::Reader),
+            // Pencerenin kapanması: programın bitmesi için.
             window::close_events().map(|_| Message::Closed),
         ])
     }
@@ -340,6 +346,7 @@ impl App {
             // Yeni sayfa için buraya bir satır daha ekleyin.
             NavItem::new("settings", words.settings),
         ];
+        // Her satırın simgesini kısa adına göre seçer.
         let icon = |id: &str| if id == "settings" { Icon::Settings } else { Icon::Note };
         // Basılınca `Message::Save` gönderen düğme.
         let save = Button::new(&ui, words.save)

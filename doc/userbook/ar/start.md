@@ -137,6 +137,7 @@ fn Shop() -> impl IntoView {
     // عنوان الصفحة المفتوحة.
     let title = Signal::derive(move || {
         let words = Words::of(&locale.get());
+        // يختار العنوان حسب الاسم المختصر للصفحة المفتوحة.
         let title = if page.get() == "settings" { words.settings } else { words.notes };
         title.to_owned()
     });
@@ -311,7 +312,9 @@ impl App {
             Message::Tab(back) => return desktop::tab(back),
             // تنهي البرنامج عند إغلاق النافذة.
             Message::Closed => return iced::exit(),
+            // تفتح الصفحة المختارة من القائمة.
             Message::Go(page) => self.page = page,
+            // تزيد الرقم واحدًا عند الضغط على الزر.
             Message::Save => self.count += 1,
             // لا شيء مطلوب؛ يُجاب الطلب عند إعادة رسم الشاشة.
             Message::Reader => {}
@@ -323,8 +326,11 @@ impl App {
     // الأحداث التي يتابعها التطبيق؛ يذهب كل منها إلى الدالة `update`.
     fn listen(&self) -> Subscription<Message> {
         Subscription::batch([
+            // مفتاح Tab: للتنقل بين المكوّنات بلوحة المفاتيح.
             desktop::tabs().map(Message::Tab),
+            // تصل طلبات قارئ الشاشة من هنا.
             self.reader.requests().map(|()| Message::Reader),
+            // إغلاق النافذة: لإنهاء البرنامج.
             window::close_events().map(|_| Message::Closed),
         ])
     }
@@ -342,6 +348,7 @@ impl App {
             // لإضافة صفحة جديدة أضف صفًا آخر هنا.
             NavItem::new("settings", words.settings),
         ];
+        // يختار أيقونة كل صف حسب اسمه المختصر.
         let icon = |id: &str| if id == "settings" { Icon::Settings } else { Icon::Note };
         // زر يرسل `Message::Save` عند الضغط عليه.
         let save = Button::new(&ui, words.save)

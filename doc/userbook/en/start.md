@@ -135,6 +135,7 @@ fn Shop() -> impl IntoView {
     // The title of the open page.
     let title = Signal::derive(move || {
         let words = Words::of(&locale.get());
+        // Chooses the title by the short name of the open page.
         let title = if page.get() == "settings" { words.settings } else { words.notes };
         title.to_owned()
     });
@@ -309,7 +310,9 @@ impl App {
             Message::Tab(back) => return desktop::tab(back),
             // Ends the program when the window is closed.
             Message::Closed => return iced::exit(),
+            // Opens the page chosen in the menu.
             Message::Go(page) => self.page = page,
+            // Adds one to the number when the button is pressed.
             Message::Save => self.count += 1,
             // Nothing to do; the request is answered when the screen is drawn again.
             Message::Reader => {}
@@ -321,8 +324,11 @@ impl App {
     // The events the app listens to; each one goes to `update`.
     fn listen(&self) -> Subscription<Message> {
         Subscription::batch([
+            // The Tab key: for moving between the components with the keyboard.
             desktop::tabs().map(Message::Tab),
+            // The requests of the screen reader arrive here.
             self.reader.requests().map(|()| Message::Reader),
+            // The closing of the window: for ending the program.
             window::close_events().map(|_| Message::Closed),
         ])
     }
@@ -340,6 +346,7 @@ impl App {
             // For a new page, add one more row here.
             NavItem::new("settings", words.settings),
         ];
+        // Chooses the icon of each row by its short name.
         let icon = |id: &str| if id == "settings" { Icon::Settings } else { Icon::Note };
         // A button that sends `Message::Save` when pressed.
         let save = Button::new(&ui, words.save)
