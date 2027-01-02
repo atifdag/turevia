@@ -64,6 +64,12 @@ turevia_locale::texts! {
         /// T.C. kimlik numarası yanlış.\
         /// The Turkish identity number is wrong.
         invalid_identity_number,
+        /// IBAN yanlış.\
+        /// The IBAN is wrong.
+        invalid_iban,
+        /// Tek kullanımlık kod eksik veya fazla; `{ $limit }` hane sayısıdır.\
+        /// The one-time code is too short or too long; `{ $limit }` is the number of digits.
+        invalid_one_time_code,
         /// Sayı okunamadı; `{ $example }` dilin yazımıyla örnek bir sayıdır.\
         /// The number could not be read; `{ $example }` is an example number written the way the
         /// language does.
@@ -1128,6 +1134,8 @@ impl Messages {
             Code::InvalidEmail => self.invalid_email,
             Code::InvalidPhone => self.invalid_phone,
             Code::InvalidIdentityNumber => self.invalid_identity_number,
+            Code::InvalidIban => self.invalid_iban,
+            Code::InvalidOneTimeCode => self.invalid_one_time_code,
             Code::InvalidNumber => self.invalid_number,
             Code::TooSmall => self.too_small,
             Code::TooLarge => self.too_large,

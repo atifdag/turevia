@@ -21,7 +21,7 @@ Konular altı aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bi
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 0. Isınma | Küçük ve bağımsız parçalar, hazır kurallar, iş günü hesabı, tercihleri ve taslağı saklamak | Sunucu gerekmez; bugünkü uygulamalar zenginleşir |
+| 0. Isınma | Hazır kurallar, iş günü hesabı, tercihleri ve taslağı saklamak | Sunucu gerekmez; bugünkü uygulamalar zenginleşir |
 | 1. Sunucunun temeli | Kurulum ayarları, günlük tutma, hata yönetimi, veri erişimi, sınama araçları, tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
 | 2. Kurum ve kullanıcı | Kurumları ayırmak, değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
@@ -29,14 +29,6 @@ Konular altı aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bi
 | 5. Cihaz ve dağıtım | Cihaz yetenekleri, çevrimdışı çalışma, paketleme ve güncelleme, yedek ve veri taşıma | Sahada çalışan telefon uygulaması; müşterinin sunucusuna kurulan ürün |
 
 Yayın: yeni bir paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır; o güne kadar depoda açık durur ama crates.io'ya çıkmaz. Eldeki paketlere eklenen parça, örnek uygulamada göründükten sonra olağan sürümle yayımlanır. Sıra her aşamanın başında yeniden onaylanır.
-
-### Küçük ve bağımsız parçalar
-
-Üçü de ekrana ve veritabanına bağlı değildir; sunucuda da telefonda da aynı çalışır. Her biri sınamaları, üç dilde kılavuz örneği ve değişiklik listesi satırıyla biter.
-
-- [ ] **Para hesabı.** Bugün tutar okunur ve yazılır ama tutarla hesap yapılmaz. `turevia-locale` paketindeki `Currency` türünün yanına hesap eklenir: toplama, çıkarma, adet ile çarpma, yüzde, paya bölme ve kurla çevirme. Tutar, eldeki kuralla aynı biçimde para biriminin en küçük biriminde tam sayı olarak durur. Ara hesap daha ince birimle yapılır; sonuç tek bir yuvarlama kuralıyla en küçük birime iner. Sığmayan sonuç kesilmez, hata olarak döner. Para birimi listesi sabit değildir: kuruşsuz ve üç haneli para birimleri de çalışır. Kabul: 0,10 ile 0,20'nin toplamı tam 0,30 çıkar; 100 liranın üçe bölünmesinde payların toplamı yine 100 liradır.
-- [ ] **IBAN.** `turevia-validation` paketine IBAN kuralı, hata kodu ve üç dilde cümlesi eklenir. Kural boşlukları atar, harfleri büyütür, ülkenin hane sayısını ve denetim basamağını denetler; yazılanı dörder haneli kümelerle düzeltir. `turevia-form` paketine IBAN alanı eklenir; web, masaüstü, Android ve iPhone bu alanı çizer.
-- [ ] **Tek kullanımlık kod.** Telefondaki doğrulama uygulamalarının 30 saniyede bir ürettiği altı haneli kodun kuralı: kodun hesabı, yazılan kodun denetimi ve uygulamaya tanıtmak için karekoda konan bağlantı. Kural başka paket çekmez; sunucu ve telefon aynı tanımı kullanır. Ekrana altı haneli kod kutusu eklenir. Hesap ve giriş işi plana girerse bu parça onun ilk adımı olur.
 
 ### Tercihleri ve taslağı saklamak
 

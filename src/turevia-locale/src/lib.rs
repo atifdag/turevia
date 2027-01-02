@@ -18,6 +18,8 @@
 //!   [`Locale`]: the direction and all the writing habits of a language; this is where to start.
 //! * [`NumberStyle`] ve [`Currency`]: sayı ve para yazımı.\
 //!   [`NumberStyle`] and [`Currency`]: writing numbers and money.
+//! * [`Money`]: para hesabı; toplama, yüzde, paylara bölme ve kur çevirme.\
+//!   [`Money`]: arithmetic with money; sums, percentages, splitting and exchange rates.
 //! * [`Date`], [`Time`] ve [`DateTime`]: gün, saat ve ikisi birlikte.\
 //!   [`Date`], [`Time`] and [`DateTime`]: a day, a time of day and the two together.
 //! * [`search`] ve [`SortKey`]: büyük küçük harfe takılmayan arama ve dilin alfabesine göre
@@ -61,6 +63,7 @@ mod date;
 mod fill;
 pub mod letters;
 mod locale;
+mod money;
 mod number;
 pub mod search;
 mod sort;
@@ -70,6 +73,7 @@ mod time;
 pub use date::{Date, DateOrder, DateStyle, ParseDateError, Weekday};
 pub use fill::{Plurals, Value, fill};
 pub use locale::{Direction, Locale};
+pub use money::{Factor, Money, MoneyError, Rounding};
 pub use number::{Amount, Currency, NumberStyle};
 pub use sort::SortKey;
 pub use texts::Texts;

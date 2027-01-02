@@ -5,8 +5,8 @@ use turevia_form::{Field, Form, Slider, Value, Values};
 use turevia_locale::{Currency, Date, Locale, Weekday};
 use turevia_messages::{CalendarWords, Words};
 use turevia_validation::{
-    Code, CountRule, DateRule, DateTimeRule, Error, FileRule, MoneyRule, NumberRule, TextRule,
-    TimeRule,
+    Code, CountRule, DateRule, DateTimeRule, Error, FileRule, MoneyRule, NumberRule,
+    OneTimeCodeRule, TextRule, TimeRule,
 };
 
 use crate::{GalleryTexts, LANGUAGES};
@@ -15,12 +15,14 @@ use crate::{GalleryTexts, LANGUAGES};
 /// The fields in the steps of the form.
 pub const STEPS: [&[&str]; 3] = [
     &[
-        "name", "email", "phone", "identity", "password", "again", "birthday", "city", "contact",
+        "name", "email", "phone", "identity", "code", "password", "again", "birthday", "city",
+        "contact",
     ],
     &[
         "meeting",
         "wake",
         "wage",
+        "iban",
         "years",
         "level",
         "days",
@@ -46,6 +48,7 @@ pub fn sample_form(locale: Locale) -> Form {
             Field::email("email").required(),
             Field::phone("phone"),
             Field::identity_number("identity"),
+            Field::one_time_code("code", OneTimeCodeRule::new()),
             Field::password("password", password).required(),
             Field::password("again", password).required(),
             Field::date("birthday", DateRule::new().first(first)),
@@ -54,6 +57,7 @@ pub fn sample_form(locale: Locale) -> Form {
             Field::date_time("meeting", DateTimeRule::new()),
             Field::time("wake", TimeRule::new()),
             Field::money("wage", MoneyRule::new(Currency::LIRA).min(0)),
+            Field::iban("iban"),
             Field::number("years", NumberRule::new(1).min(0).max(600)),
             Field::slider("level", Slider::new(0, 100).step(10)),
             Field::choices("days", CountRule::new().min(2)),
@@ -91,6 +95,7 @@ pub fn field_label(name: &str, locale: &Locale) -> &'static str {
         "email" => Words::of(locale).email,
         "phone" => texts.phone,
         "identity" => texts.identity,
+        "code" => texts.one_time,
         "password" => Words::of(locale).password,
         "again" => texts.password_again,
         "birthday" => texts.birthday,
@@ -99,6 +104,7 @@ pub fn field_label(name: &str, locale: &Locale) -> &'static str {
         "meeting" => texts.meeting,
         "wake" => texts.wake,
         "wage" => texts.wage,
+        "iban" => texts.iban,
         "years" => texts.years,
         "level" => texts.level,
         "days" => texts.days,
@@ -173,14 +179,14 @@ pub fn field_options(name: &str, locale: &Locale) -> Vec<(String, String)> {
     pairs.into_iter().map(owned).collect()
 }
 
-/// Gönderilen değerlerin özeti: etiketler ve dilin yazımıyla değerler. Parola yazılmaz.
+/// Gönderilen değerlerin özeti: etiketler ve dilin yazımıyla değerler. Parola ve kod yazılmaz.
 /// A summary of the values sent: the labels and the values as the language writes them. The
-/// password is not written.
+/// password and the code are not written.
 #[must_use]
 pub fn summary(values: &Values, locale: &Locale) -> Vec<(String, String)> {
     let shown = values
         .iter()
-        .filter(|(name, _)| !matches!(*name, "password" | "again" | "news" | "terms"));
+        .filter(|(name, _)| !matches!(*name, "code" | "password" | "again" | "news" | "terms"));
     shown
         .map(|(name, value)| {
             let label = field_label(name, locale).to_owned();

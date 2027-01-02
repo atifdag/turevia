@@ -29,6 +29,43 @@ assert_eq!(search::find(name, "yilmaz").map(|at| &name[at]), Some("Yılmaz"));
 - The first letter decides the direction of a text. A text without letters returns `None`.
 - You supply today's date; the package does not read the computer's clock.
 
+## Arithmetic with money
+
+`Money` carries an amount together with its currency. The calculation is exact to the smallest unit; a result that does not fit is not cut off but returns an error.
+
+```rust
+use turevia::locale::{Currency, Factor, Locale, Money, MoneyError, Rounding};
+
+# fn main() -> Result<(), MoneyError> {
+// 33.33 lira each; the amount is given in kuruş.
+let price = Money::new(3_333, Currency::LIRA);
+// Three are bought and 20 percent VAT is added.
+let net = price.times(3)?;
+let tax = net.times(Factor::percent(20))?;
+assert_eq!(net.plus(tax)?.format(Locale::TURKISH.numbers), "₺119,99");
+
+// No kuruş is lost when 100 lira is split in three.
+let parts = Money::new(10_000, Currency::LIRA).split(3)?;
+assert_eq!(parts.iter().map(|part| part.value).collect::<Vec<_>>(), [3_334, 3_333, 3_333]);
+
+// 250 dollars when 1 dollar is 43.1275 lira.
+let rate = Factor::new(431_275, 4);
+let lira = Money::new(25_000, Currency::DOLLAR).converted(rate, Currency::LIRA, Rounding::HalfUp)?;
+assert_eq!(lira.value, 1_078_188);
+
+// Different currencies are not added; convert first.
+let mixed = price.plus(Money::new(100, Currency::DOLLAR));
+assert_eq!(mixed, Err(MoneyError::DifferentCurrency));
+# Ok(())
+# }
+```
+
+- For a percentage with a fraction, such as 18.5 percent, write `Factor::new(185, 3)`.
+- `times_with` applies several factors together and rounds once. Rounding a quantity and a discount separately leads to a difference of one cent.
+- `share` splits an amount by weights, such as spreading a shipping fee over products. The parts always add up to the amount.
+- You choose how to round. The default, `HalfUp`, takes the exact half up; there are also `HalfEven`, `Down` and `Up`.
+- You define currencies without a smaller unit or with three decimals yourself, with `Currency`.
+
 ## Choosing the language
 
 If you do not give a language, the components use that of the environment: the operating system's on the desktop, the browser's on the web. Languages that are not ready fall back to English. If you let people choose a language, pass their choice to the components yourself; the environment's language is then not used.

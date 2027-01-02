@@ -79,6 +79,27 @@ test.describe("form", () => {
     await expect(box(page, "birthday")).toHaveValue("12/25/1990");
   });
 
+  // Neyi: IBAN'ın ve doğrulama kodunun yazarken kümelere ayrılması. Niçin: bitişik duran uzun numara
+  // okunamaz ve yanlış hesaba para gider. Nasıl: kod ve küçük harfli IBAN tuş tuş yazılır, fazladan
+  // bir rakam basılır, sonra IBAN'ın son rakamı bozulur.
+  // What: the IBAN and the verification code are grouped while typing. Why: a long number without
+  // spaces cannot be read, and money goes to the wrong account. How: the code and an IBAN in small
+  // letters are typed key by key, one digit too many is pressed, then the last digit is spoiled.
+  test("IBAN ve doğrulama kodu yazarken kümelenir, yanlış IBAN bildirilir", async ({ page }) => {
+    await open(page, "/hydrate/?page=form&lang=tr");
+    await expect(box(page, "code")).toHaveAttribute("autocomplete", "one-time-code");
+    await type(page, "code", "0818047");
+    await expect(box(page, "code")).toHaveValue("081 804");
+    await fillPerson(page);
+    await type(page, "iban", "tr3300061005197864578413265");
+    await expect(box(page, "iban")).toHaveValue("TR33 0006 1005 1978 6457 8413 26");
+    expect(await box(page, "iban").evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
+    await page.keyboard.press("Backspace");
+    await page.keyboard.type("7");
+    await page.keyboard.press("Tab");
+    await expect(note(page, "iban")).toContainText("IBAN");
+  });
+
   // Neyi: takvimin klavyeyle kullanılması. Niçin: kapanınca odak kutuya dönmezse klavye kullanan
   // formdaki yerini kaybeder. Nasıl: gün ve ay ileri gidilir, gün seçilir; sonra takvim Esc ile
   // kapatılır.

@@ -269,7 +269,10 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
             own: Shape::new(
                 &self.ui, self.form, &self.id, on_event, explain, name, label,
             ),
-            wide: matches!(kind, Kind::LongText(_) | Kind::Files(..) | Kind::Choices(_)),
+            wide: matches!(
+                kind,
+                Kind::LongText(_) | Kind::Iban | Kind::Files(..) | Kind::Choices(_)
+            ),
         }
     }
 
@@ -453,9 +456,9 @@ impl<Message> FormField<'_, Message> {
         self
     }
 
-    /// Bütün satırı kaplasın mı? Verilmezse uzun metin, dosya ve çoklu seçim kaplar.\
-    /// Should it take the whole row? If it is not given, long text, files and a multiple choice
-    /// do.
+    /// Bütün satırı kaplasın mı? Verilmezse uzun metin, IBAN, dosya ve çoklu seçim kaplar.\
+    /// Should it take the whole row? If it is not given, long text, an IBAN, files and a
+    /// multiple choice do.
     #[must_use]
     pub fn wide(mut self, wide: bool) -> Self {
         self.wide = wide;

@@ -2,6 +2,17 @@
 
 Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananın ne yapması gerektiğini anlatır. En yeni sürüm üsttedir.
 
+## Yayımlanmayanlar
+
+### Eklenenler
+
+- Para hesabı: `turevia-locale` paketinde `Money`. Toplama, çıkarma, adet ve yüzdeyle çarpma, bölme, eşit ve ağırlıklı paylara ayırma, kurla çevirme. Kuruş kaybolmaz, farklı para birimleri karışmaz; yuvarlama yolunu siz seçersiniz.
+- IBAN: `IbanRule` kuralı ve `Field::iban` alanı. Yazarken dörderli kümelere ayrılır, uzunluğu ülkesine göre denetlenir. Numaranın tamamı görünsün diye bütün satırı kaplar; `wide` ile değişir.
+- Tek kullanımlık kod: `OneTimeCodeRule` kuralı ve `Field::one_time_code` alanı. Telefon ve tarayıcı, SMS'le gelen kodu önerir.
+- Doğrulama uygulamasının kodu: `AuthenticatorKey` kodu sunucuda hesaplar ve denetler, karekoda konacak bağlantıyı verir. Bu parça henüz bağımsız gözden geçirilmedi.
+- `invalid_iban` ve `invalid_one_time_code` hata kodları. Hata cümlelerini kendi dilinizde yazıyorsanız bu ikisini de dosyanıza ekleyin.
+- `Keyboard` ve telefonlardaki `FieldKeyboard` türüne `Capitals` ile `Code`. Kotlin'de veya Swift'te `FieldKeyboard` değerlerini tek tek ele alıyorsanız bu ikisini de ekleyin.
+
 ## 0.1.4
 
 Bütün paketler aynı sürüme geçer. Birini güncelliyorsanız ötekileri de 0.1.4 yapın.

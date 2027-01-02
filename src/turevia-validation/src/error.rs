@@ -84,6 +84,12 @@ codes! {
     /// T.C. kimlik numarasının uzunluğu veya rakamları hatalı.\
     /// The Turkish identity number has the wrong length or invalid digits.
     InvalidIdentityNumber = "invalid_identity_number",
+    /// IBAN'ın uzunluğu veya denetim rakamları hatalı.\
+    /// The IBAN has the wrong length or check digits.
+    InvalidIban = "invalid_iban",
+    /// Tek kullanımlık kodun hane sayısı eksik veya fazla.\
+    /// The one-time code has too few or too many digits.
+    InvalidOneTimeCode = "invalid_one_time_code",
     /// Sayı, seçili dilin yazımına veya ondalık basamak sınırına uymuyor.\
     /// The number uses the wrong separators or exceeds the allowed decimal places.
     InvalidNumber = "invalid_number",

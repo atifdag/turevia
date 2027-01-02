@@ -171,6 +171,8 @@ assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 | `EmailRule` | An address of up to 254 characters with a dot in its domain | The address as typed |
 | `PhoneRule` | A number with its country code; without one it is treated as Turkish | `+903120000000` |
 | `IdentityNumberRule` | An 11-digit Turkish ID number whose last two digits match the rest | 11 digits |
+| `IbanRule` | An IBAN whose length fits its country and whose check digits match | The IBAN in capitals without spaces |
+| `OneTimeCodeRule` | A code that comes by SMS, by email or from an authenticator app; six digits unless you change it | The digits without spaces |
 | `NumberRule` | A number written with the language's marks | An integer that includes the decimals |
 | `MoneyRule` | An amount written with or without its currency sign | An integer in the smallest unit, such as cents |
 | `DateRule` | A day that exists, with a four-digit year | Year, month and day |
@@ -180,7 +182,35 @@ assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 
 `CountRule` checks how many were chosen and `FileRule` checks the size and extension of a file, both with `check`.
 
-Arabic and Persian digits are read in numbers, dates, phone numbers and ID numbers.
+Arabic and Persian digits are read in numbers, dates, phone numbers, ID numbers, IBANs and one-time codes.
+
+## Authenticator app codes
+
+The authenticator app on the user's phone produces a six-digit code every 30 seconds. `AuthenticatorKey` works out the same code on the server and checks what the user typed. A code you send by SMS or email is one you make and compare yourself.
+
+```rust
+use turevia::locale::Locale;
+use turevia::validation::{AuthenticatorKey, OneTimeCodeRule, Rule};
+
+// Make 20 random bytes from a secure source for every user; this is only an example.
+let key = AuthenticatorKey::new(b"12345678901234567890").unwrap();
+// Show this link as a QR code; the user scans it with the app on the phone.
+let link = key.link("Örnek Mağaza", "ada@example.com");
+assert!(link.starts_with("otpauth://totp/"));
+
+// The code the user typed; the space in it is removed.
+let typed = OneTimeCodeRule::new().read(&Locale::TURKISH, "287 082").unwrap().unwrap();
+// The time of the server: seconds since 1970.
+let now = 59;
+let used = key.check(&typed, now, None);
+assert_eq!(used, Some(1));
+// Store the number that comes back; the same code is not accepted twice.
+assert_eq!(key.check(&typed, now, used), None);
+```
+
+- Store the key encrypted and do not write it to a log.
+- Limit the number of wrong tries yourself; the package does not count them.
+- The clock of a phone may be a little off, so the code before and the one after are accepted too.
 
 ## Error codes
 
@@ -189,6 +219,8 @@ Arabic and Persian digits are read in numbers, dates, phone numbers and ID numbe
 | `required` | A required field is empty |
 | `too_short`, `too_long` | The text is too short or too long |
 | `invalid_email`, `invalid_phone`, `invalid_identity_number` | The address or number is not written correctly |
+| `invalid_iban` | The IBAN is incomplete or mistyped |
+| `invalid_one_time_code` | The one-time code has too few or too many digits |
 | `invalid_number` | The number does not follow this language's format |
 | `too_small`, `too_large` | The number is outside its limits |
 | `invalid_date` | The day does not exist or is not written correctly |

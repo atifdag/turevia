@@ -259,7 +259,7 @@ public struct TureviaField: View {
             .environment(\.reach, reach(form))
             .preference(key: Written.self, value: state.kind.isWritten ? [name] : [])
             .id(FieldPlace(name: name))
-            .layoutValue(key: Wide.self, value: wide ?? state.kind.isWide)
+            .layoutValue(key: Wide.self, value: wide ?? (state.keyboard == .capitals || state.kind.isWide))
     }
 
     private func reach(_ form: TureviaForm) -> Reach {
@@ -383,6 +383,7 @@ public struct TureviaField: View {
         switch state.keyboard {
         case .email: look.autofill = autofill ?? .emailAddress
         case .phone: look.autofill = autofill ?? .telephoneNumber
+        case .code: look.autofill = autofill ?? .oneTimeCode
         default: look.autofill = autofill
         }
         return look

@@ -8,7 +8,7 @@ Bir uygulamanın kuralı ve davranışı bir kez yazılır; web'de, bilgisayarda
 
 Benzer kütüphanelerden farkı dört noktadadır:
 
-- Türkiye'ye özgü bilgileri tanır: T.C. kimlik numarası, telefon, sayı ve tarih yazımı.
+- Türkiye'ye özgü bilgileri tanır: T.C. kimlik numarası, telefon, IBAN, sayı ve tarih yazımı.
 - Türkçe, İngilizce ve Arapça hazırdır; sağdan sola yazılan dillerde yerleşim baştan sona döner.
 - Klavye, ekran okuyucu ve büyütülmüş yazı her parçanın bitme koşuludur.
 - Parçalar birbirinden ayrı kullanılır. Yalnız doğrulama isteyen bir servis hiçbir ekran kütüphanesi indirmez.

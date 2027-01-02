@@ -15,6 +15,8 @@ Seçim sayısında ve dosyada okunacak yazı yoktur; bu iki kural yalnız `check
 | E-posta | Adı ve alan adı olan, en çok 254 karakterlik adres | `ad@ornek.com` |
 | Telefon | Ülke kodu, alan kodu ve numara. Ülke kodu yazılmazsa Türkiye sayılır. | `+902120000000` |
 | T.C. kimlik numarası | Son iki rakamı ötekilerle tutan 11 rakam | 11 rakam |
+| IBAN | Uzunluğu ülkesine uyan, denetim rakamları tutan numara; listede olmayan ülkede 15 ile 34 karakter | Boşluksuz ve büyük harfli |
+| Tek kullanımlık kod | Hane sayısı tutan rakamlar; verilmezse altı hane | Boşluksuz rakamlar |
 | Sayı | Dilin ondalık ve binlik işaretleriyle yazılmış, sınırlar içindeki sayı | Tam sayı |
 | Para | Birimin işaretiyle veya işaretsiz yazılmış, sınırlar içindeki tutar | Tam sayı; lirada kuruş |
 | Tarih | Takvimde bulunan, verilen ilk ve son günün arasındaki gün | Yıl, ay ve gün |
@@ -37,7 +39,9 @@ Seçim sayısında ve dosyada okunacak yazı yoktur; bu iki kural yalnız `check
 - Telefonun başındaki `00`, `+` sayılır. `+` yalnız başta yazılır, `(0)` ve `+90` sonrasındaki sıfır atılır. En çok 15 rakam yazılır; dolu kutunun ortasına yazılan rakam sondakini silmez. Okurken fazla rakam veya harf atılmaz, numara reddedilir.
 - E-postanın alan adında en az bir nokta bulunur. Bütün alfabelerin harfleri ve onlara bağlı işaretler kabul edilir. Büyük ve küçük harfler yazıldığı gibi saklanır. Kutuda boşluk tuşu yazmaz; yapıştırılan adresin başındaki ve sonundaki boşluk atılır, ortasındaki kalır ve hata alır, çünkü onu atmak iki sözcüğü birleştirip başka bir adres yapardı.
 - Sayı, tarih ve rakamlar [seçilen dilin yazımıyla](locale.md) okunur ve yazılır.
-- E-postanın, telefonun ve kimlik numarasının yalnız biçimi denetlenir; gerçekten var olduğu bilinmez.
+- IBAN yazarken dörderli kümelere, altı ve daha çok haneli tek kullanımlık kod ortadan ikiye ayrılır. Türkçe klavyedeki `ı` ve `İ`, IBAN'da `I` sayılır.
+- E-postanın, telefonun, kimlik numarasının ve IBAN'ın yalnız biçimi denetlenir; gerçekten var olduğu bilinmez.
+- Doğrulama uygulamasının kodu RFC 6238'e göre hesaplanır: SHA-1, 30 saniye, altı hane. Bir önceki ve bir sonraki kod da kabul edilir; kullanılan kod ikinci kez kabul edilmez. Anahtarı üretmek, şifreleyerek saklamak ve deneme sayısını sınırlamak uygulamanın işidir.
 - İstemcideki doğrulama sunucudaki denetimin yerini tutmaz.
 
 ## Hata kodları
@@ -51,6 +55,8 @@ Hata; kodu ve gerekiyorsa sınır değerini taşır. Kullanıcının yazdığı 
 | `invalid_email` | E-posta biçimi yanlış | |
 | `invalid_phone` | Telefon biçimi yanlış | |
 | `invalid_identity_number` | Kimlik numarası yanlış | |
+| `invalid_iban` | IBAN yanlış | |
+| `invalid_one_time_code` | Tek kullanımlık kodun hane sayısı yanlış | Hane sayısı |
 | `invalid_number` | Yazılan sayı okunamadı | Kesir basamaklarının sayısı |
 | `too_small`, `too_large` | Sayı sınırın dışında | Sınır |
 | `invalid_date` | Tarih okunamadı veya takvimde yok | |

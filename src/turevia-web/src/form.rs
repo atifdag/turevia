@@ -160,8 +160,9 @@ pub fn FormField(
     /// If it is not required, should “optional” be written in its label?
     #[prop(default = true)]
     marked: bool,
-    /// Bütün satırı kaplasın mı? Verilmezse uzun metin, dosya ve çoklu seçim kaplar.\
-    /// Should it take the whole row? If it is not given, long text, files and multiple choice do.
+    /// Bütün satırı kaplasın mı? Verilmezse uzun metin, IBAN, dosya ve çoklu seçim kaplar.\
+    /// Should it take the whole row? If it is not given, long text, an IBAN, files and multiple
+    /// choice do.
     #[prop(optional)]
     wide: Option<bool>,
     /// Kutunun altındaki açıklama.\
@@ -234,6 +235,7 @@ pub fn FormField(
     let usual = match kind {
         Kind::Email => Some("email"),
         Kind::Phone => Some("tel"),
+        Kind::OneTimeCode(_) => Some("one-time-code"),
         _ => None,
     };
     let autocomplete =
@@ -242,7 +244,7 @@ pub fn FormField(
     let required = (marked && !matches!(kind, Kind::Slider(_))).then_some(is_required);
     let wide = wide.unwrap_or(matches!(
         kind,
-        Kind::LongText(_) | Kind::Files(..) | Kind::Choices(_)
+        Kind::LongText(_) | Kind::Iban | Kind::Files(..) | Kind::Choices(_)
     ));
     let (list_id, group) = (format!("{id}-search"), id.clone());
     // Kutu çerçevenin içinde kurulur; dışarıda kurulsaydı kimliğini ve etiketini alamazdı.

@@ -137,7 +137,7 @@ pub fn TextBox(
                 inputmode=match keyboard {
                     Keyboard::Email => Some("email"),
                     Keyboard::Phone => Some("tel"),
-                    Keyboard::Digits => Some("numeric"),
+                    Keyboard::Digits | Keyboard::Code => Some("numeric"),
                     Keyboard::Decimal => Some("decimal"),
                     _ => None,
                 }
@@ -148,7 +148,10 @@ pub fn TextBox(
                 prop:value=move || value.get()
                 readonly=move || locked.get()
                 autocomplete=move || autocomplete.get()
-                autocapitalize=left_to_right.then_some("off")
+                autocapitalize=match keyboard {
+                    Keyboard::Capitals => Some("characters"),
+                    _ => left_to_right.then_some("off"),
+                }
                 spellcheck=left_to_right.then_some("false")
                 aria-label=move || naming.label()
                 aria-describedby=move || naming.described_by()

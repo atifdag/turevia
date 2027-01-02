@@ -58,7 +58,7 @@ assert_eq!(form.error("email").unwrap().code.id(), "email_taken");
 
 | Field | Read with |
 | --- | --- |
-| `text`, `text_with`, `long_text`, `password`, `email`, `phone`, `identity_number`, `color` | `values.text(name)` |
+| `text`, `text_with`, `long_text`, `password`, `email`, `phone`, `identity_number`, `iban`, `one_time_code`, `color` | `values.text(name)` |
 | `number`, `money`, `slider` | `values.number(name)` |
 | `date`, `time`, `date_time` | `values.date(name)`, `values.time(name)`, `values.date_time(name)` |
 | `checkbox` | `values.flag(name)` |

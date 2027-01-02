@@ -6,8 +6,9 @@ use std::sync::Arc;
 
 use turevia_locale::{Date, Locale};
 use turevia_validation::{
-    Code, ColorRule, CountRule, DateRule, DateTimeRule, EmailRule, Error, FileRule,
-    IdentityNumberRule, Input, MoneyRule, NumberRule, PhoneRule, Rule, TextRule, TimeRule,
+    Code, ColorRule, CountRule, DateRule, DateTimeRule, EmailRule, Error, FileRule, IbanRule,
+    IdentityNumberRule, Input, MoneyRule, NumberRule, OneTimeCodeRule, PhoneRule, Rule, TextRule,
+    TimeRule,
 };
 
 use crate::{Slider, Value};
@@ -81,6 +82,12 @@ pub enum Kind {
     /// T.C. kimlik numarası.\
     /// Turkish ID number.
     IdentityNumber,
+    /// IBAN.\
+    /// IBAN.
+    Iban,
+    /// SMS'le, e-postayla veya doğrulama uygulamasından gelen tek kullanımlık kod.\
+    /// A one-time code that comes by SMS, by email or from an authenticator app.
+    OneTimeCode(OneTimeCodeRule),
     /// Sayı.\
     /// Number.
     Number(NumberRule),
@@ -128,6 +135,8 @@ impl Kind {
             Self::Email => &EmailRule,
             Self::Phone => &PhoneRule,
             Self::IdentityNumber => &IdentityNumberRule,
+            Self::Iban => &IbanRule,
+            Self::OneTimeCode(rule) => rule,
             Self::Number(rule) => rule,
             Self::Money(rule) => rule,
             Self::Date(rule) => rule,
@@ -151,6 +160,8 @@ impl Kind {
             Self::Email => Keyboard::Email,
             Self::Phone => Keyboard::Phone,
             Self::IdentityNumber => Keyboard::Digits,
+            Self::Iban => Keyboard::Capitals,
+            Self::OneTimeCode(_) => Keyboard::Code,
             Self::Number(rule) if rule.allows_negative() => Keyboard::Text,
             Self::Number(rule) if rule.decimals() == 0 => Keyboard::Digits,
             Self::Money(rule) if rule.allows_negative() => Keyboard::Text,
@@ -160,15 +171,21 @@ impl Kind {
         }
     }
 
-    /// Yazı her dilde soldan sağa mı durur? E-posta, telefon, kimlik numarası, parola ve renk için
-    /// evet.\
-    /// Does the text run left to right in every language? Yes for email, phone, ID number, password
-    /// and color.
+    /// Yazı her dilde soldan sağa mı durur? E-posta, telefon, kimlik numarası, IBAN, tek
+    /// kullanımlık kod, parola ve renk için evet.\
+    /// Does the text run left to right in every language? Yes for email, phone, ID number, IBAN,
+    /// one-time code, password and color.
     #[must_use]
     pub const fn is_left_to_right(&self) -> bool {
         matches!(
             self,
-            Self::Email | Self::Phone | Self::IdentityNumber | Self::Password(_) | Self::Color
+            Self::Email
+                | Self::Phone
+                | Self::IdentityNumber
+                | Self::Iban
+                | Self::OneTimeCode(_)
+                | Self::Password(_)
+                | Self::Color
         )
     }
 
@@ -205,6 +222,12 @@ pub enum Keyboard {
     /// Rakam ve kesir işareti.\
     /// Digits and the decimal mark.
     Decimal,
+    /// Büyük harf ve rakam; telefon yazılanı düzeltmez.\
+    /// Capital letters and digits; the phone does not correct what is typed.
+    Capitals,
+    /// Yalnız rakam; telefon, SMS'le gelen kodu önerir.\
+    /// Only digits; the phone offers the code that came by SMS.
+    Code,
 }
 
 /// Formun bir alanı: adı, türü ve zorunlu olup olmadığı.\
@@ -262,6 +285,12 @@ impl Field {
         /// T.C. kimlik numarası.\
         /// Turkish ID number.
         identity_number() = Kind::IdentityNumber;
+        /// IBAN.\
+        /// IBAN.
+        iban() = Kind::Iban;
+        /// Tek kullanımlık kod.\
+        /// One-time code.
+        one_time_code(rule: OneTimeCodeRule) = Kind::OneTimeCode(rule);
         /// Sayı.\
         /// Number.
         number(rule: NumberRule) = Kind::Number(rule);

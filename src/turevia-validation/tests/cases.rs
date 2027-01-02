@@ -5,8 +5,8 @@ use std::fmt::Display;
 
 use turevia_locale::{Currency, Locale};
 use turevia_validation::{
-    Code, ColorRule, DateRule, DateTimeRule, EmailRule, Error, IdentityNumberRule, MoneyRule,
-    NumberRule, PhoneRule, Rule, TextRule, TimeRule, require,
+    Code, ColorRule, DateRule, DateTimeRule, EmailRule, Error, IbanRule, IdentityNumberRule,
+    MoneyRule, NumberRule, OneTimeCodeRule, PhoneRule, Rule, TextRule, TimeRule, require,
 };
 
 const CASES: &str = include_str!("cases.tsv");
@@ -127,6 +127,8 @@ impl Case<'_> {
             "color" => self.read(&ColorRule),
             "email" => self.read(&EmailRule),
             "phone" => self.read(&PhoneRule),
+            "iban" => self.read(&IbanRule),
+            "one_time_code" => self.read(&OneTimeCodeRule::new()),
             "identity_number" => self.read(&IdentityNumberRule),
             other => panic!("{}. satırda bilinmeyen kural: {other}", self.line),
         }

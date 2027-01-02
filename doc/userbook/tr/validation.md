@@ -171,6 +171,8 @@ assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 | `EmailRule` | Alan adında nokta bulunan, en çok 254 karakterlik adres | Yazıldığı gibi adres |
 | `PhoneRule` | Ülke kodlu numara; kod yazılmazsa Türkiye sayılır | `+903120000000` |
 | `IdentityNumberRule` | Son iki rakamı ötekilerle tutan 11 rakamlı T.C. kimlik numarası | 11 rakam |
+| `IbanRule` | Uzunluğu ülkesine uyan, denetim rakamları tutan IBAN | Boşluksuz, büyük harfli IBAN |
+| `OneTimeCodeRule` | SMS'le, e-postayla veya doğrulama uygulamasından gelen kod; siz değiştirmezseniz altı hane | Boşluksuz rakamlar |
 | `NumberRule` | Dilin işaretleriyle yazılmış sayı | Kesir basamakları dahil tam sayı |
 | `MoneyRule` | Birimin işaretiyle veya işaretsiz yazılmış tutar | En küçük birimle tam sayı; lirada kuruş |
 | `DateRule` | Takvimde bulunan gün; yıl dört rakamdır | Yıl, ay ve gün |
@@ -180,7 +182,35 @@ assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 
 `CountRule` seçilenlerin sayısını, `FileRule` dosyanın boyutunu ve uzantısını `check` ile denetler.
 
-Arap ve Fars rakamları sayı, tarih, telefon ve kimlik numarasında okunur.
+Arap ve Fars rakamları sayı, tarih, telefon, kimlik numarası, IBAN ve tek kullanımlık kodda okunur.
+
+## Doğrulama uygulamasının kodu
+
+Kullanıcının telefonundaki doğrulama uygulaması 30 saniyede bir altı haneli kod üretir. `AuthenticatorKey` aynı kodu sunucuda hesaplar ve kullanıcının yazdığını denetler. SMS veya e-postayla gönderdiğiniz kodu ise kendiniz üretir, kendiniz karşılaştırırsınız.
+
+```rust
+use turevia::locale::Locale;
+use turevia::validation::{AuthenticatorKey, OneTimeCodeRule, Rule};
+
+// Her kullanıcıya güvenli bir kaynaktan rastgele 20 bayt üretin; bu yalnız bir örnektir.
+let key = AuthenticatorKey::new(b"12345678901234567890").unwrap();
+// Bu bağlantıyı karekod olarak gösterin; kullanıcı telefonundaki uygulamayla okutur.
+let link = key.link("Örnek Mağaza", "ada@example.com");
+assert!(link.starts_with("otpauth://totp/"));
+
+// Kullanıcının yazdığı kod; aradaki boşluk atılır.
+let typed = OneTimeCodeRule::new().read(&Locale::TURKISH, "287 082").unwrap().unwrap();
+// Sunucunun saati: 1970'ten bu yana geçen saniye.
+let now = 59;
+let used = key.check(&typed, now, None);
+assert_eq!(used, Some(1));
+// Dönen sayıyı saklayın; aynı kod ikinci kez kabul edilmez.
+assert_eq!(key.check(&typed, now, used), None);
+```
+
+- Anahtarı şifreli saklayın; günlüğe yazmayın.
+- Art arda yanlış deneme sayısını siz sınırlayın; paket denemeleri saymaz.
+- Telefonun saati biraz kayabilir; bir önceki ve bir sonraki kod da kabul edilir.
 
 ## Hata kodları
 
@@ -189,6 +219,8 @@ Arap ve Fars rakamları sayı, tarih, telefon ve kimlik numarasında okunur.
 | `required` | Zorunlu alan boş |
 | `too_short`, `too_long` | Metin kısa veya uzun |
 | `invalid_email`, `invalid_phone`, `invalid_identity_number` | Adres veya numara yanlış yazılmış |
+| `invalid_iban` | IBAN eksik veya yanlış yazılmış |
+| `invalid_one_time_code` | Tek kullanımlık kodun hanesi eksik veya fazla |
 | `invalid_number` | Sayı bu dilin yazımına uymuyor |
 | `too_small`, `too_large` | Sayı sınırın dışında |
 | `invalid_date` | Böyle bir gün yok veya yazım yanlış |
@@ -202,7 +234,7 @@ Yeni sürümler kod ekleyebilir. `match` yazarken `_` kolu bırakın.
 
 ## Sınırlar
 
-- Yalnız yazım denetlenir. Adresin, numaranın veya kişinin gerçekten var olduğu bilinmez.
+- Yalnız yazım denetlenir. Adresin, numaranın, hesabın veya kişinin gerçekten var olduğu bilinmez.
 - Sunucu, gelen değeri kendisi de denetlemelidir.
 - Türkiye ve Kuzey Amerika dışındaki telefonlarda yalnız uzunluğa bakılır. 112 gibi kısa numaralar kabul edilmez.
 - Başka dilin işaretleriyle yazılan sayı çevrilmez, reddedilir. Türkçede `1.234` bin iki yüz otuz dörttür.

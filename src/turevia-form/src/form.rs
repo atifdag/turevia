@@ -859,6 +859,8 @@ fn content(field: &Field, value: Option<Value>, locale: &Locale) -> Content {
             | Kind::Email
             | Kind::Phone
             | Kind::IdentityNumber
+            | Kind::Iban
+            | Kind::OneTimeCode(_)
             | Kind::Color
             | Kind::Own(_),
             Some(Value::Text(value)),

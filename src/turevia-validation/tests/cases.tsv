@@ -30,6 +30,11 @@ phone	tr		""	-
 identity_number	tr		"12345678950"	=12345678950
 identity_number	ar		"١٢٣٤٥٦٧٨٩٥٠"	=12345678950
 identity_number	tr		"12345678951"	!invalid_identity_number
+iban	tr		"tr33 0006 1005 1978 6457 8413 26"	=TR330006100519786457841326
+iban	en		"GB29 NWBK 6016 1331 9268 19"	=GB29NWBK60161331926819
+iban	tr		"TR33 0006 1005 1978 6457 8413 27"	!invalid_iban
+one_time_code	ar		"٠٨١ ٨٠٤"	=081804
+one_time_code	tr		"81804"	!invalid_one_time_code
 number	tr	decimals=2	"1.234,50"	=123450
 number	en	decimals=2	"1,234.50"	=123450
 number	ar	decimals=2	"١٬٢٣٤٫٥٠"	=123450

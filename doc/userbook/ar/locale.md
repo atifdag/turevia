@@ -35,6 +35,47 @@ assert_eq!(search::find(name, "yilmaz").map(|at| &name[at]), Some("Yılmaz"));
 - يحدد الحرف الأول اتجاه النص. النص الخالي من الأحرف يعيد `None`.
 - أنت من يعطي تاريخ اليوم؛ الحزمة لا تقرأ ساعة الجهاز.
 
+## حساب المال
+
+يحمل `Money` المبلغ مع عملته. الحساب دقيق حتى أصغر وحدة؛ والنتيجة التي لا تتسع لا تُقتطع بل يعود خطأ.
+
+</div>
+
+```rust
+use turevia::locale::{Currency, Factor, Locale, Money, MoneyError, Rounding};
+
+# fn main() -> Result<(), MoneyError> {
+// سعر الواحدة 33.33 ليرة؛ ويُعطى المبلغ بالقرش.
+let price = Money::new(3_333, Currency::LIRA);
+// تُشترى ثلاث قطع وتُضاف ضريبة 20 بالمئة.
+let net = price.times(3)?;
+let tax = net.times(Factor::percent(20))?;
+assert_eq!(net.plus(tax)?.format(Locale::TURKISH.numbers), "₺119,99");
+
+// لا يضيع أي قرش عند قسمة 100 ليرة على ثلاثة.
+let parts = Money::new(10_000, Currency::LIRA).split(3)?;
+assert_eq!(parts.iter().map(|part| part.value).collect::<Vec<_>>(), [3_334, 3_333, 3_333]);
+
+// 250 دولارًا حين يساوي الدولار 43.1275 ليرة.
+let rate = Factor::new(431_275, 4);
+let lira = Money::new(25_000, Currency::DOLLAR).converted(rate, Currency::LIRA, Rounding::HalfUp)?;
+assert_eq!(lira.value, 1_078_188);
+
+// لا تُجمع عملتان مختلفتان؛ حوّل إحداهما أولًا.
+let mixed = price.plus(Money::new(100, Currency::DOLLAR));
+assert_eq!(mixed, Err(MoneyError::DifferentCurrency));
+# Ok(())
+# }
+```
+
+<div dir="rtl">
+
+- للنسبة الكسرية مثل 18.5 بالمئة اكتب `Factor::new(185, 3)`.
+- يطبّق `times_with` عدة عوامل معًا ويقرّب مرة واحدة. تقريب الكمية والخصم كلٍّ على حدة يسبب فرق قرش.
+- يوزّع `share` المبلغ حسب الأوزان، مثل توزيع أجرة الشحن على المنتجات. مجموع الحصص يساوي المبلغ دائمًا.
+- أنت تختار طريقة التقريب. الافتراضي `HalfUp` يرفع النصف تمامًا؛ وهناك أيضًا `HalfEven` و`Down` و`Up`.
+- تعرّف بنفسك، باستخدام `Currency`، العملات التي لا وحدة أصغر لها أو ذات الخانات الثلاث.
+
 ## اختيار اللغة
 
 إذا لم تحدد لغة تستخدم المكوّنات لغة البيئة: لغة نظام التشغيل على سطح المكتب ولغة المتصفح في الويب. تُستخدم الإنجليزية للغات غير الجاهزة. إذا كنت تتيح للمستخدم اختيار اللغة فمرّر اختياره إلى المكوّنات بنفسك؛ عندئذ لا تُستخدم لغة البيئة.

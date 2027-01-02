@@ -175,9 +175,15 @@ struct EntryLook {
         case .text: return .default
         case .email: return .emailAddress
         case .phone: return .phonePad
-        case .digits: return .numberPad
+        case .digits, .code: return .numberPad
         case .decimal: return .decimalPad
+        case .capitals: return .asciiCapable
         }
+    }
+
+    var capitals: TextInputAutocapitalization {
+        if keyboard == .capitals { return .characters }
+        return isCorrected ? .sentences : .never
     }
 
     var isCorrected: Bool { keyboard == .text && !plain }
@@ -252,7 +258,7 @@ struct EntryBox<Leading: View, Trailing: View>: View {
             .foregroundStyle(turevia.colors.text)
             .keyboardType(look.keys)
             .textContentType(look.autofill)
-            .textInputAutocapitalization(look.isCorrected ? .sentences : .never)
+            .textInputAutocapitalization(look.capitals)
             .autocorrectionDisabled(!look.isCorrected)
             .multilineTextAlignment(atEnd ? .trailing : .leading)
             .environment(\.layoutDirection, turned ? .leftToRight : direction)

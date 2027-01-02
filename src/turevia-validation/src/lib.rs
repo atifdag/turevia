@@ -17,10 +17,17 @@
 //! | [`EmailRule`] | E-posta adresinin yazımını denetlemek | Check the format of an email address |
 //! | [`PhoneRule`] | Telefon numarasını ülke koduyla saklamak | Store a phone number with its country code |
 //! | [`IdentityNumberRule`] | T.C. kimlik numarasının son iki rakamını denetlemek | Check the last two digits of a Turkish identity number |
+//! | [`IbanRule`] | IBAN'ın uzunluğunu ve denetim rakamlarını denetlemek | Check the length and check digits of an IBAN |
+//! | [`OneTimeCodeRule`] | SMS'le veya doğrulama uygulamasından gelen kodu almak | Take the code that comes by SMS or from an authenticator app |
 //! | [`NumberRule`], [`MoneyRule`] | Ölçü veya para tutarı için alt ve üst sınır belirlemek | Set lower and upper bounds for measurements or amounts |
 //! | [`DateRule`], [`TimeRule`], [`DateTimeRule`] | Randevu günü, saati veya ikisini birlikte denetlemek | Check an appointment date, a time, or both |
 //! | [`ColorRule`] | Renkleri aynı biçimde saklamak | Store colors in a consistent format |
 //! | [`CountRule`], [`FileRule`] | Seçim sayısını, dosya uzantısını veya boyutunu sınırlamak | Limit selections, file extensions or file sizes |
+//!
+//! [`AuthenticatorKey`], telefondaki doğrulama uygulamasının ürettiği kodu hesaplar ve sunucuda
+//! denetler.\
+//! [`AuthenticatorKey`] works out the code an authenticator app produces and checks it on the
+//! server.
 //!
 //! Metin alanları için [`Rule`] kullanın. [`Rule::read`] üç sonuç verir. `Ok(Some(değer))`
 //! saklayabileceğiniz değeri, `Ok(None)` boş alanı, `Err(hata)` ise girişin neden kabul
@@ -131,28 +138,34 @@
 //! assert_eq!(error.code.id(), "too_short");
 //! ```
 
+mod authenticator;
 mod caret;
 mod choice;
 mod color;
 mod date;
 mod email;
 mod error;
+mod iban;
 mod identity;
 mod money;
 mod number;
+mod one_time;
 mod phone;
 mod rule;
 mod text;
 mod time;
 
+pub use authenticator::AuthenticatorKey;
 pub use choice::{CountRule, FileRule};
 pub use color::ColorRule;
 pub use date::DateRule;
 pub use email::EmailRule;
 pub use error::{Code, Error, Limit};
+pub use iban::IbanRule;
 pub use identity::IdentityNumberRule;
 pub use money::MoneyRule;
 pub use number::NumberRule;
+pub use one_time::OneTimeCodeRule;
 pub use phone::PhoneRule;
 pub use rule::{Input, Rule, require};
 pub use text::TextRule;

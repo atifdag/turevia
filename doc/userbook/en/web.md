@@ -192,7 +192,7 @@ fn Join() -> impl IntoView {
 - The form is locked while saving. When it ends, report the result with `finish`. What was written is kept; `finish(true)` counts it as saved.
 - Give the sentences for your own error codes with `explain`.
 - `help` is the explanation below the box and `unit` is the unit next to it. `autocomplete` says what the browser can fill in: `name`, `new-password`.
-- Fields are placed in one to four columns by the width of the page. Long text, files and multiple choice take the whole row; you can change this with `wide`. Put the buttons in `Actions` and write the button of the main action last.
+- Fields are placed in one to four columns by the width of the page. Long text, IBANs, files and multiple choice take the whole row; you can change this with `wide`. Put the buttons in `Actions` and write the button of the main action last.
 - “Optional” is written by itself in the label of a field that is not required.
 
 [`widget`](form.md#choices-and-files) sets how choice fields look.

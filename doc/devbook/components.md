@@ -41,7 +41,7 @@ Her parça, bulunduğu her platformda bu koşulları sağlar:
 
 | Parça | Bulunduğu yer |
 | --- | --- |
-| Metin, çok satırlı metin, parola, e-posta, telefon, T.C. kimlik numarası | Her yerde |
+| Metin, çok satırlı metin, parola, e-posta, telefon, T.C. kimlik numarası, IBAN, tek kullanımlık kod | Her yerde |
 | Sayı, para, tarih, saat, tarih ve saat | Her yerde |
 | Onay kutusu, açma kapama, tek seçim, seçim listesi, aranan liste, çoklu seçim | Her yerde |
 | İki liste arasında taşıma, sürgü, renk seçici | Her yerde |
@@ -202,7 +202,7 @@ Alan çerçevesi ve kutular tek başına da kullanılır. Forma bağlı alan, [a
 | Parça | Davranışı |
 | --- | --- |
 | Alan çerçevesi | Etiketi, açıklamayı ve hatayı kutuya bağlar. Yazı ve seçim kutusunun etiketi kutunun içindedir: boşken ortada durur, kutuya geçilince veya kutu dolunca küçülüp yukarı çıkar. Kutusu olmayan parçaların etiketi üstlerinde durur. Zorunlu olmayan alanın etiketinde “isteğe bağlı” yazar, zorunlu alana ayrıca işaret konmaz. Hata, açıklamanın yerini alır; kutunun çerçevesi ve etiketi de kırmızı olur. Tek satırlık hata satır arasındaki boşluğa sığar, alttaki düğme kaymaz. |
-| Alanların dizilişi | Alanlar genişliğe göre bir ile dört eşit sütuna dizilir; uzun metin, dosya ve çoklu seçim bütün satırı kaplar. Tab sırası okuma sırasıdır. Düğmeler sonda durur, asıl iş en sondadır. |
+| Alanların dizilişi | Alanlar genişliğe göre bir ile dört eşit sütuna dizilir; uzun metin, IBAN, dosya ve çoklu seçim bütün satırı kaplar. Tab sırası okuma sırasıdır. Düğmeler sonda durur, asıl iş en sondadır. |
 | Metin kutusu | Bilginin türüne uygun ekran klavyesini açar. Yazılan düzeltilince imleç aynı iki karakterin arasında kalır. Parolanın yanında göster ve gizle düğmesi bulunur. Paranın birimi kutunun başında yazar; sayı ve para sona yaslanır. |
 | Tarih ve saat kutusu | Yazılabilir; yanındaki düğme takvimi, saat listesini veya ikisini birden açar. Seçince pencere kapanır ve odak kutuya döner; tarih ve saat birlikte seçilirken pencere saat seçilince kapanır. Telefonda sistemin takvimi ve saati açılır. İkisi birlikte istenirse Android'de önce takvim, sonra saat gelir; iPhone'da ikisi aynı pencerede seçilir ve seçim “Tamam” ile biter. Yazılmış saat korunur, saat yoksa uydurulmaz. |
 | Takvim | Tab bir kez durur, tuşlar [form davranışına](form.md#listeler-takvim-ve-sürgü) uyar. Bugün, seçili gün ve seçilemeyen gün renkten başka bir işaretle de ayrılır. Komşu ayın günleri soluk yazılır. Altında “Temizle” ve “Bugün” düğmeleri durur. |

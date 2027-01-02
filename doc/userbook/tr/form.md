@@ -58,7 +58,7 @@ assert_eq!(form.error("email").unwrap().code.id(), "email_taken");
 
 | Alan | Değeri okuyan |
 | --- | --- |
-| `text`, `text_with`, `long_text`, `password`, `email`, `phone`, `identity_number`, `color` | `values.text(ad)` |
+| `text`, `text_with`, `long_text`, `password`, `email`, `phone`, `identity_number`, `iban`, `one_time_code`, `color` | `values.text(ad)` |
 | `number`, `money`, `slider` | `values.number(ad)` |
 | `date`, `time`, `date_time` | `values.date(ad)`, `values.time(ad)`, `values.date_time(ad)` |
 | `checkbox` | `values.flag(ad)` |

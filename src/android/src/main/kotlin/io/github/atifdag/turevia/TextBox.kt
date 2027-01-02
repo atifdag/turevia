@@ -274,6 +274,8 @@ private fun keyboardOf(keyboard: FieldKeyboard) = when (keyboard) {
     FieldKeyboard.PHONE -> plain(KeyboardType.Phone)
     FieldKeyboard.DIGITS -> plain(KeyboardType.Number)
     FieldKeyboard.DECIMAL -> plain(KeyboardType.Decimal)
+    FieldKeyboard.CAPITALS -> plain(KeyboardType.Ascii).copy(capitalization = KeyboardCapitalization.Characters)
+    FieldKeyboard.CODE -> plain(KeyboardType.Number)
 }
 
 /**

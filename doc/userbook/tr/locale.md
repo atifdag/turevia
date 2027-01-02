@@ -29,6 +29,43 @@ assert_eq!(search::find(name, "yilmaz").map(|at| &name[at]), Some("Yılmaz"));
 - Metnin yönünü ilk harfi belirler. Harfi olmayan metin için `None` döner.
 - Bugünün tarihini siz verirsiniz; paket bilgisayarın saatini okumaz.
 
+## Para hesabı
+
+`Money` bir tutarı para birimiyle birlikte taşır. Hesap kuruşuna kadar doğrudur; sonuç sığmazsa kesilmez, hata döner.
+
+```rust
+use turevia::locale::{Currency, Factor, Locale, Money, MoneyError, Rounding};
+
+# fn main() -> Result<(), MoneyError> {
+// Tanesi 33,33 lira; tutar kuruş olarak verilir.
+let price = Money::new(3_333, Currency::LIRA);
+// Üç tane alınır, yüzde 20 KDV eklenir.
+let net = price.times(3)?;
+let tax = net.times(Factor::percent(20))?;
+assert_eq!(net.plus(tax)?.format(Locale::TURKISH.numbers), "₺119,99");
+
+// 100 lira üçe bölününce kuruş kaybolmaz.
+let parts = Money::new(10_000, Currency::LIRA).split(3)?;
+assert_eq!(parts.iter().map(|part| part.value).collect::<Vec<_>>(), [3_334, 3_333, 3_333]);
+
+// 1 dolar 43,1275 lira iken 250 dolar.
+let rate = Factor::new(431_275, 4);
+let lira = Money::new(25_000, Currency::DOLLAR).converted(rate, Currency::LIRA, Rounding::HalfUp)?;
+assert_eq!(lira.value, 1_078_188);
+
+// Farklı para birimleri toplanmaz; önce çevirin.
+let mixed = price.plus(Money::new(100, Currency::DOLLAR));
+assert_eq!(mixed, Err(MoneyError::DifferentCurrency));
+# Ok(())
+# }
+```
+
+- Yüzde 18,5 gibi kesirli yüzde için `Factor::new(185, 3)` yazın.
+- `times_with` birkaç çarpanı birlikte uygular ve bir kez yuvarlar. Miktar ve indirim ayrı ayrı yuvarlanınca kuruş farkı çıkar.
+- `share` tutarı ağırlıklara göre dağıtır: kargo ücretini ürünlere paylaştırmak gibi. Payların toplamı her zaman tutarın kendisidir.
+- Yuvarlama yolunu siz seçersiniz. Varsayılan `HalfUp`, tam ortadaki değeri yukarı alır; `HalfEven`, `Down` ve `Up` da vardır.
+- Kuruşu olmayan ve üç haneli para birimlerini `Currency` ile siz tanımlarsınız.
+
 ## Dilin seçilmesi
 
 Dil vermezseniz ekran parçaları ortamın dilini kullanır: masaüstünde işletim sisteminin, web'de tarayıcının dili. Hazır olmayan dillerde İngilizce kullanılır. Kullanıcıya dil seçtiriyorsanız seçilen dili parçalara siz verin; o zaman ortamın dili kullanılmaz.

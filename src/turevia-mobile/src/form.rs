@@ -167,6 +167,12 @@ pub enum FieldKeyboard {
     /// Rakam ve ondalık ayırıcı.
     /// Digits and the decimal separator.
     Decimal,
+    /// Büyük harf ve rakam; telefon yazılanı düzeltmez.
+    /// Capital letters and digits; the phone does not correct what is typed.
+    Capitals,
+    /// Yalnız rakam; telefon, SMS'le gelen kodu önerir.
+    /// Only digits; the phone offers the code that came by SMS.
+    Code,
 }
 
 /// Dosyanın gönderilme durumu.
@@ -741,6 +747,8 @@ fn keyboard(kind: &Kind) -> FieldKeyboard {
         turevia_form::Keyboard::Phone => FieldKeyboard::Phone,
         turevia_form::Keyboard::Digits => FieldKeyboard::Digits,
         turevia_form::Keyboard::Decimal => FieldKeyboard::Decimal,
+        turevia_form::Keyboard::Capitals => FieldKeyboard::Capitals,
+        turevia_form::Keyboard::Code => FieldKeyboard::Code,
         _ => FieldKeyboard::Text,
     }
 }

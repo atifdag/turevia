@@ -192,7 +192,7 @@ fn Join() -> impl IntoView {
 - Kayıt sürerken form kilitlidir. Bitince `finish` ile sonucu bildirin. Yazılanlar korunur; `finish(true)` onları kaydedilmiş sayar.
 - Kendi hata kodlarınızın cümlesini `explain` ile verin.
 - `help` kutunun altındaki açıklama, `unit` yanındaki birimdir. `autocomplete` tarayıcının dolduracağı bilgiyi söyler: `name`, `new-password`.
-- Alanlar sayfanın genişliğine göre bir ile dört sütuna dizilir. Uzun metin, dosya ve çoklu seçim bütün satırı kaplar; bunu `wide` ile değiştirebilirsiniz. Düğmeleri `Actions` içine koyun, asıl işin düğmesini en sona yazın.
+- Alanlar sayfanın genişliğine göre bir ile dört sütuna dizilir. Uzun metin, IBAN, dosya ve çoklu seçim bütün satırı kaplar; bunu `wide` ile değiştirebilirsiniz. Düğmeleri `Actions` içine koyun, asıl işin düğmesini en sona yazın.
 - Zorunlu olmayan alanın etiketinde “isteğe bağlı” kendiliğinden yazar.
 
 Seçim alanlarının görünüşünü [`widget`](form.md#seçimler-ve-dosyalar) belirler.
