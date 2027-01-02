@@ -8,3 +8,121 @@ Iced 0.15 yayımlanınca başlar; 0.15 henüz geliştirme sürümüdür.
 
 - [ ] `iced`, `iced_test` ve `resvg` birlikte yükseltilir. Iced 0.14, SVG çizimi için `rustybuzz` paketini getirir; paketin bakımı bitmiştir ([RUSTSEC-2026-0206](https://rustsec.org/advisories/RUSTSEC-2026-0206.html)). Bilinen bir güvenlik açığı yoktur. `resvg` 0.48'den başlayarak yerine bakımı süren `harfrust` paketini kullanır.
 - [ ] Yükseltmeden sonra `cargo tree -i rustybuzz` ve `cargo tree -i ttf-parser` ile iki paketin kalıp kalmadığına bakılır. `ttf-parser` paketinin de bakımı bitmiştir ([RUSTSEC-2026-0192](https://rustsec.org/advisories/RUSTSEC-2026-0192.html)); Iced 0.15'in onu bırakıp bırakmadığı bilinmiyor.
+
+## Arayüzün ötesi
+
+Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygulamalar için bir SDK olmaktır: ekran yönetiminin yanında veri erişimi, kurum ayrımı, hesap ve yetki yönetimi, değişiklik izi, ayarlar, günlük tutma ve hata yönetimi gibi her kurumsal uygulamanın yeniden yazdığı işleri hazır verir. Buraya yalnız onaylanan konular yazılır.
+
+İlke: Turevia seçenek sunar, uygulama seçer. Bir işin birden çok geçerli yolu varsa yollar birlikte sunulur; her seçeneğin bir varsayılanı vardır ve sunulan her yol sınanır. Uygulama yalnız istediği parçayı kullanır; bir parça, gerçekten dayandığı parçanın dışında hiçbir şeyi zorunlu kılmaz.
+
+Sıra: küçük parçalar ve tercihleri saklamak hiçbir şeye dayanmaz, ilk onlar yapılır. Sunucu tarafı şu sırayla kurulur: veri erişimi, kurumları ayırmak, değişiklik izi ve ayarlar, hesap ve oturum, modül ve izin, tabloyu sunucuya bağlamak. İçe aktarma ve başlangıç komutu bu sıradan bağımsızdır.
+
+### Küçük ve bağımsız parçalar
+
+Üçü de ekrana ve veritabanına bağlı değildir; sunucuda da telefonda da aynı çalışır. Her biri sınamaları, üç dilde kılavuz örneği ve değişiklik listesi satırıyla biter.
+
+- [ ] **Para hesabı.** Bugün tutar okunur ve yazılır ama tutarla hesap yapılmaz. `turevia-locale` paketindeki `Currency` türünün yanına hesap eklenir: toplama, çıkarma, adet ile çarpma, yüzde, paya bölme ve kurla çevirme. Tutar, eldeki kuralla aynı biçimde para biriminin en küçük biriminde tam sayı olarak durur. Ara hesap daha ince birimle yapılır; sonuç tek bir yuvarlama kuralıyla en küçük birime iner. Sığmayan sonuç kesilmez, hata olarak döner. Para birimi listesi sabit değildir: kuruşsuz ve üç haneli para birimleri de çalışır. Kabul: 0,10 ile 0,20'nin toplamı tam 0,30 çıkar; 100 liranın üçe bölünmesinde payların toplamı yine 100 liradır.
+- [ ] **IBAN.** `turevia-validation` paketine IBAN kuralı, hata kodu ve üç dilde cümlesi eklenir. Kural boşlukları atar, harfleri büyütür, ülkenin hane sayısını ve denetim basamağını denetler; yazılanı dörder haneli kümelerle düzeltir. `turevia-form` paketine IBAN alanı eklenir; web, masaüstü, Android ve iPhone bu alanı çizer.
+- [ ] **Tek kullanımlık kod.** Telefondaki doğrulama uygulamalarının 30 saniyede bir ürettiği altı haneli kodun kuralı: kodun hesabı, yazılan kodun denetimi ve uygulamaya tanıtmak için karekoda konan bağlantı. Kural başka paket çekmez; sunucu ve telefon aynı tanımı kullanır. Ekrana altı haneli kod kutusu eklenir. Hesap ve giriş işi plana girerse bu parça onun ilk adımı olur.
+
+### Tercihleri ve taslağı saklamak
+
+Bugün tablo, pano ve panel düzenlerini tek satır yazıya çevirip geri okuruz (`layout` ve `set_layout`), web'de bu yazı tarayıcıda saklanır. Öteki ortamlarda ve dil, tema, görünüm için saklamayı uygulama yazar. Bu iş dört ortamda da Turevia'ya geçer.
+
+- [ ] **Saklama yeri.** Kısa adla yazı saklayan ve geri veren tek bir çağrı; arkasında web'de tarayıcının kalıcı alanı, masaüstünde kullanıcının ayar klasöründeki dosya, Android ve iPhone'da uygulamanın ayar deposu durur. Uygulama kendi saklama yerini verebilir; böylece isteyen tercihi sunucusuna da yazar. Saklama başarısız olursa uygulama çalışmayı sürdürür, tercih yalnız o açılışta geçerli kalır.
+- [ ] **Dil, tema ve görünüm.** Uygulama açılırken saklanan seçim yüklenir, kullanıcı değiştirince kendiliğinden saklanır. Saklanan dil artık hazır değilse cihazın dili kullanılır.
+- [ ] **Düzenler.** Tablonun sütunları ve sayfa boyu, panonun kutuları, panelin ve menünün genişliği masaüstünde, Android'de ve iPhone'da da saklanır. Her parçaya verilen kısa ad, saklanan kaydın adıdır. Okunamayan veya eski sürümden kalan kayıt yok sayılır, varsayılan düzen gelir.
+- [ ] **Taslak.** Form isteğe bağlı olarak yarım kalan değerleri saklar; kapalı gelir. Parola ve gizli alanlar ile dosyalar taslağa yazılmaz. Form gönderilince veya kullanıcı vazgeçince taslak silinir; bütün taslakları silen bir çağrı bulunur, uygulama bunu çıkışta çağırır. Saklanan taslak varsa form bunu bildirir ve kullanıcı sürdürmeyi ya da boş başlamayı seçer.
+- [ ] Kılavuzdaki “saklamak uygulamanızın işidir” diyen yerler yeni çağrıyla değiştirilir; dört ortamın sayfasına üç dilde örnek eklenir.
+
+### Veri erişimi
+
+Uygulamanın veritabanıyla konuşan katmanıdır; sunucu tarafındaki öteki işlerin temelidir. Sorgu bir kez yazılır ve PostgreSQL, SQL Server ve SQLite üzerinde aynı sonucu verir. Sunucu paketleri ekran paketleriyle aynı sürümü taşır ve birlikte yayımlanır; ana `turevia` paketine girmez, ayrıca eklenir.
+
+- [ ] **Ortak paket.** Sorgu, veritabanına özgü yazı yazmadan kurulur: ekleme, okuma, güncelleme, silme, sayfalı liste ve sayma. Kullanıcının yazdığı metin sorgunun içine eklenmez, değer olarak ayrı verilir. Tablolar tek tanımdan üretilir; tanımda veritabanına özgü sütun türü bulunmaz. Hatalar ortak türlere ayrılır: kayıt zaten var, kayıt bulunamadı, başkası değiştirdi, bağlantı koptu. Birlikte yapılan işler ya hep ya hiç yazılır; biri hata verirse hepsi geri alınır.
+- [ ] **Arama.** Büyük küçük harf ve “i”, “İ” ayrımı veritabanının ayarına bırakılmaz; aranan sütunun yanında `turevia-locale` paketinin arama yazımıyla hazırlanmış ikinci bir sütun tutulur.
+- [ ] **Üç veritabanı paketi.** Her biri ortak sorguyu kendi veritabanının diline çevirir, çalıştırır ve hatasını ortak türe ayırır. Başka bir veritabanının paketi kendi deposunda da yazılabilir; bunun için gereken her şey ortak pakette açıktır. Kullanılacak sürücüler iş başlarken seçilir ve lisans denetiminden geçer.
+- [ ] **Tabloları değiştirmek.** Tablolar yalnız yöneticinin çalıştırdığı komutla değişir. Uygulama açılırken tabloların sürümüne bakar; beklediği sürüm değilse açılmaz ve nedenini yazar. Aynı veritabanında aynı anda tek değişiklik yürür; ikincisi hiçbir şey yapmadan reddedilir. Yarıda kesilen değişiklik geri alınır ve yeniden çalıştırılınca kaldığı sürümden sürer.
+- [ ] **Kabul.** Aynı sınama takımı üç veritabanının gerçeğinde geçer; bir veritabanı ancak o zaman desteklenir sayılır. SQLite dosyayla sınanır; PostgreSQL ve SQL Server için sınama ortamının kurulumu `doc/devbook` altına yazılır.
+- [ ] Kılavuza üç dilde sayfa: tablo tanımlamak, kayıt eklemek ve listelemek, tabloyu yeni sürümde değiştirmek.
+
+### Kurumları ayırmak
+
+Aynı kurulumu birden çok kurum kullanır. Bir kurum adına çalışan hiçbir işlem başka kurumun kaydını okuyamaz, değiştiremez ve var olduğunu öğrenemez. Ayırma yolunu uygulamayı yazan seçer; uygulamanın kodu iki yolda da aynıdır. Veri erişimine dayanır.
+
+- [ ] **Kurum adına erişim.** Kuruma ait tabloya yalnız hangi kurum adına çalışıldığını taşıyan erişimle ulaşılır; bu bilgi verilmeden yazılan sorgu derlenmez. Kurum koşulunu yazılımcı yazmaz, erişim ekler. Kurum bilgisi yalnız veritabanından okunmuş kurum kaydından kurulur; istekle gelen bir numaradan kurulmaz. Başka kurumun kaydına giden istek “kayıt bulunamadı” sonucunu alır.
+- [ ] **Ortak tablolar.** Bütün kurumlar aynı tabloları paylaşır, her satır kurumunu taşır. İlk bu yol yazılır.
+- [ ] **Kuruma ayrı veritabanı.** Her kurumun kendi veritabanı olur; kurum kayıtları ve hesaplar ortak bir veritabanında durur. Tablo değişikliği komutu bütün kurum veritabanlarını sırayla gezer, yarıda kalırsa kaldığı kurumdan sürer ve hangi kurumun hangi sürümde olduğunu gösterir.
+- [ ] **Kurumlar üstü yollar.** Kurum ayrımını aşan işler kapalı bir listede adlarıyla durur: kurumu adresinden bulmak, destek için kurumlara bakmak gibi. Listede olmayan yol yoktur.
+- [ ] **Tek kurumlu uygulama.** Kurum ayrımı istemeyen uygulama aynı paketleri tek kurumla kullanır; ek bir iş yapmaz.
+- [ ] **Kabul.** İki kurumlu veriyle, iki ayırma yolunda ve üç veritabanında: bir kurumun okuma, güncelleme ve silme isteği öteki kurumun hiçbir satırına dokunmaz. Kılavuza üç dilde sayfa eklenir.
+
+### Hesap, giriş ve oturum
+
+Kullanıcıyı tanıyan katmandır. Veri erişimine ve kurum ayrımına dayanır. Şifreleme işleri yazılmaz; bilinen ve denetlenmiş kütüphaneler kullanılır. Paket, bağımsız gözden geçirme bitene kadar “henüz bağımsız gözden geçirilmedi” notuyla yayımlanır; not paketin tanıtımında, kılavuz sayfasında ve [güvenlik bildiriminde](../SECURITY.md) durur.
+
+- [ ] **Hesap ve üyelik.** Kişinin kurulum genelinde tek hesabı vardır; bir e-posta adresi tek hesaba aittir. Hesap kurumlara üyelikle bağlanır ve üyeliği olmayan kurumda hiçbir iş yapamaz. Üyelik yöneticinin e-postayla gönderdiği tek kullanımlık ve süreli davetle kurulur. Kurum yöneticisi üyeliği sonlandırır ama kişinin parolasını değiştiremez; böylece öteki kurumlardaki oturumları ele geçiremez.
+- [ ] **Parolayla giriş.** Parolanın kendisi saklanmaz. Parola en kısa uzunluk ve sızmış parola listesiyle denetlenir. Kayıtlı olmayan, kapatılmış veya üye olmayan hesapta da aynı yanıt aynı sürede döner. Yanlış denemeler hesap ve gelen adres başına sayılır, sınırı aşan bekletilir.
+- [ ] **İkinci adım.** Telefondaki doğrulama uygulamasının kodu, SMS kodu ve e-posta kodu. Kullanılmış kod ikinci kez geçmez. Çok adımlı giriş sunucuda tutulan yarım giriş kaydıyla yürür; bütün adımlar bitmeden oturum açılmaz. SMS ve e-postayı uygulamanın bağladığı hizmet gönderir.
+- [ ] **Yöntemi seçmek ve eklemek.** Her giriş yöntemi ayrı açılır; uygulama kullanmadığı yöntemi derlemeye almaz. Yöntemlerin uyduğu kural açıktır; uygulama kurum dizini veya parolasız giriş gibi kendi yöntemini ekler ve deneme sınırı, giriş kuralları ve değişiklik izi ona da kendiliğinden uygulanır.
+- [ ] **Dış giriş hizmeti.** Microsoft, Google ve aynı kuralı konuşan öteki hizmetlerle giriş. Bir kuruma birden çok hizmet tanımlanır. Dıştan gelen kimlik, eldeki hesapla kendiliğinden birleştirilmez.
+- [ ] **Giriş kuralları.** Sistem hangi yöntemlerin açık olduğunu ve en düşük güvenlik düzeyini belirler; kurum bu kümeden seçer ve yalnız sıkılaştırır. Kapatılan yöntemle açılmış oturumlar düşer.
+- [ ] **Parolayı yenilemek.** E-postaya giden tek kullanımlık bağlantıyla yapılır. Bağlantı ikinci adımı atlatmaz ve oturum açmaz; bütün açık oturumları kapatır.
+- [ ] **Oturum.** Kısa ömürlü bir giriş anahtarı ve her kullanımda yenisiyle değişen bir yenileme anahtarıyla sürer. Yenileme anahtarı ikinci kez gelirse aynı girişten doğan bütün oturumlar kapanır. Çıkış, parola değişimi, üyeliğin sonlanması ve yönetici kapatması oturumu düşürür. Kişi açık oturumlarını görür ve tek tek kapatır. İzin kararı anahtarın içindeki bilgiyle değil sunucudaki kayıtla verilir.
+- [ ] **Ekran tarafı.** Eldeki giriş ekranına ikinci adım, kurum seçme, parola yenileme ve açık oturumlar ekranları eklenir. Oturumu arka planda yenileyen parça dört ortamda da bulunur; anahtarlar cihazın şifreli kasasında durur, tercihlerin saklandığı yerde durmaz.
+- [ ] **Kabul.** Her yöntemin girişi, yanlış kod ve süresi dolmuş kod, çalınan yenileme anahtarının ikinci kullanımı ve hesabın varlığını ele vermeyen yanıt sınanır. Kılavuza üç dilde sayfa eklenir.
+
+### Modül, izin, rol ve menü
+
+Kullanıcının neyi yapabileceğine karar veren katmandır. Kurum, modül, izin, rol, kullanıcı ve menü tek bir yapıdır ve birlikte tasarlanır. Hesap, giriş ve oturuma dayanır.
+
+Bir işlem üç koşul birlikte tutarsa yapılır: kurumda modül açıktır, kullanıcının rollerinden biri izni verir ve kayıt kullanıcının kapsamındadır. Bir menü satırı; modül açıksa, kullanıcının izni varsa ve yönetici satırı kapatmadıysa görünür.
+
+- [ ] **Modül.** Uygulamanın bir bölümüdür. Her modül kendi izinlerini, menü satırlarını ve hazır rollerini kodda bildirir. Bir kurumda hangi modüllerin açık olduğunu varsayılan olarak sistem yöneticisi belirler; uygulama bu işi kurum yöneticisine de açabilir. Modül ayrımı istemeyen uygulama tek modülle çalışır. Kapalı modülün işlemleri çalışmaz, menüsü kimseye görünmez ve rolleri atanamaz. Modülün neden açıldığı (ödeme, abonelik, lisans) uygulamanın işidir; burada yalnız açık olup olmadığı durur.
+- [ ] **İzin.** Her işlem kodda bir kez, kalıcı bir adla tanımlanır ve bir modüle aittir; adı, ekranın adresi değişse de değişmez. Tanımı olmayan işlem çalışmaz. İzin kararı tek bir yerde verilir ve kayıt yazılmadan hemen önce, aynı işin içinde yeniden verilir. Web, telefon ve dış bağlantı aynı karardan geçer.
+- [ ] **Rol.** İzinlerin kümesidir ve kuruma aittir; bir kurumun rolü başka kurumda geçmez. Hazır roller modülden gelir ve her kurumda atanabilir. Rol atayan kişi yalnız kendi düzeyinin altındaki rolü ve kendi izinlerinin içinde kalan izinleri verir.
+- [ ] **Kullanıcı.** Hesabın kurumdaki üyeliği, o kurumdaki rolleridir; rolü olmayan hesap üye değildir.
+- [ ] **Kayda göre izin.** İsteğe bağlıdır; uygulama hangi kapsamları kullanacağını seçer, hiçbirini seçmezse izin işlem düzeyinde kalır. İzin üç kapsamla daraltılır. Kaydı oluşturan: kişi yalnız kendi girdiği kayıtta işlem yapar. Birim: kişi kendi biriminin ve altındaki birimlerin kayıtlarını görür; birimler kurumun içinde bir ağaçtır. Paylaşım: kaydın sahibi onu seçtiği kişilere açar. Kapsam listeyi de süzer; kişi kapsamı dışındaki kaydı listede görmez ve sayısını öğrenemez. İlk kaydı oluşturan ve birim yazılır; paylaşım onlardan sonra gelir.
+- [ ] **Menü.** Menü satırı bir modüle aittir ve bir izne bağlanır. Hazır satırlar modülün bildiriminden gelir. Uygulama menüyü yalnız kodda tutabilir ya da yöneticinin düzenlemesine açabilir. Açarsa yönetici ekrandan satırların sırasını, açık kapalı olmasını ve bağlı izni değiştirir; hazır satırı silemez. Menü yalnız görünürlüğü belirler, erişim kararını izin verir. Kullanıcının göreceği menü sunucuda hesaplanır ve eldeki menü parçasına verilir.
+- [ ] **Ekran tarafı.** İzne göre gizlenen menü satırı ve düğme dört ortamda bulunur. Hazır ekranlar: kurumun modülleri, roller ve rolün izinleri, üyeler ve davet, birim ağacı, menü düzenleme.
+- [ ] **Kabul.** Kapalı modülün işlemi, tanımı olmayan işlem, başka kurumun rolü, kişinin kendinde olmayan izni vermesi ve kapsam dışındaki kayıt reddedilir; yazımdan hemen önce geri alınan rol yazımı durdurur. Kılavuza üç dilde sayfa eklenir.
+
+### Değişiklik izi ve ayarlar
+
+İkisi de veri erişimine ve kurum ayrımına dayanır; hesap ve izin katmanları bunları kullanır.
+
+- [ ] **Değişiklik izi.** Önemli her değişiklik, anlattığı değişiklikle aynı işin içinde kaydedilir; değişiklik yapılıp izi yazılmamış bir durum oluşmaz. Kayıt kuruma bağlıdır ve sıra numarası boşluksuz artar. Uygulama içinden ize yalnız ekleme ve okuma yapılır; silme ve değiştirme yolu yoktur. Kurumlar üstü yolların her kullanımı da ize yazılır.
+- [ ] **İzin içeriği.** Varsayılan olarak kim, ne, ne zaman ve hangi alanın neyden neye değiştiği yazılır. Gizli alanların değeri yazılmaz. Uygulama değerleri yazmamayı seçebilir; o zaman yalnız olayın kendisi kalır.
+- [ ] **Zincir.** Her kayıt bir öncekinin özetini taşır; aradan bir kaydın silinmesi veya değiştirilmesi zinciri bozar ve denetleyen komutla anlaşılır. Varsayılan olarak açıktır, uygulama kapatabilir.
+- [ ] **Ayarlar.** Her ayarın adı, türü, varsayılanı ve sınırı kodda tanımlıdır; modül kendi ayarlarını bildirir, tanımı olmayan ayar yazılamaz ve okunamaz. Değer üç katmandan okunur: kurumun değeri, yoksa sistemin değeri, o da yoksa koddaki varsayılan. Kurum, sistemin çizdiği sınırın dışına çıkamaz; sınırın dışında kalan eski değer uygulanmaz. Gizli ayar şifreli durur, ayrı yoldan yazılır ve hiçbir çıktıda açık görünmez. Her değişiklik ize yazılır.
+- [ ] **Ekran tarafı.** Filtrelenebilen iz listesi ve tanımdan kendiliğinden üretilen ayar formu.
+- [ ] **Kabul.** İzi yazılamayan değişiklik de geri alınır; elle silinen veya değiştirilen iz kaydı denetimde yakalanır; sınırın dışındaki ayar reddedilir. Kılavuza üç dilde sayfa eklenir.
+
+### Tabloyu ve formu sunucuya bağlamak
+
+Bugün ekrandaki tablo, kayıtların hepsi elindeyken çalışır. Büyük listede tablonun durumu sunucuya sorulur ve yalnız istenen sayfa gelir. Veri erişimine dayanır; kayda göre izin varsa liste ve sayı ona göre süzülür.
+
+- [ ] **Ortak soru ve yanıt.** Tablonun araması, filtreleri, sıralaması ve sayfası tek bir soru biçimine; kayıtlar, toplam ve sonraki sayfanın yeri tek bir yanıt biçimine çevrilir. Biçim tek yerde tanımlıdır; web, masaüstü, Android ve iPhone aynısını kullanır. Sunucu, soruda yalnız tablonun bildirdiği sütunlarda aramaya, süzmeye ve sıralamaya izin verir; bildirilmeyen sütun adı reddedilir.
+- [ ] **Sayfalama.** İki yol sunulur: sayfa numarası ve “daha fazla yükle”. Varsayılan sayfa numarasıdır. Çok büyük listede toplam, üst sınıra kadar sayılır ve sınır aşılınca “şu kadardan çok” diye gösterilir.
+- [ ] **Ekrandaki tablo.** Tablo, kayıtlarını getiren işi uygulamadan alır; yüklenirken, boşken ve hata verdiğinde eldeki durumlarını gösterir. Kullanıcı yazarken her harfte soru gitmez, yazma durunca gider; eskiyen yanıt yok sayılır. Dışa aktarma, filtreden geçen bütün kayıtları sunucudan ister.
+- [ ] **Form.** Sunucu, ekrandaki formun tanımını ve kurallarını aynen çalıştırır; tarayıcıyı atlayan istek de denetlenir. Sunucunun bulduğu hata alanın adıyla döner ve ekranda o alanın altına, kullanıcının dilinde yazılır.
+- [ ] **Sunucu tarafı.** Çekirdek hiçbir sunucu kütüphanesine bağlanmaz. Axum için hazır bağlantı ayrı paket olarak gelir; başka kütüphane kullanan aynı çekirdeği kendi bağlar.
+- [ ] **Kabul.** Aynı soru üç veritabanında aynı sayfayı verir; bildirilmeyen sütunla gelen soru reddedilir; sunucunun bulduğu hata dört ortamda doğru alanın altında görünür. Kılavuza üç dilde sayfa eklenir.
+
+### İçe aktarma
+
+Eldeki doğrulama, form ve Excel parçalarına dayanır; sunucuda da ekranda da çalışır.
+
+- [ ] **Okuma.** Excel ve CSV dosyası okunur. Sayı, tutar ve tarih kullanıcının diline göre okunur. Dosyanın boyutu ve satır sayısı sınırlıdır; sınırı uygulama belirler.
+- [ ] **Eşleştirme.** Dosyadaki sütunlar formun alanlarıyla eşleştirilir; adı tutan sütun kendiliğinden eşleşir, kalanını kullanıcı seçer. Zorunlu alanı eşleşmeyen dosya alınmaz.
+- [ ] **Denetim ve rapor.** Her satır alanların kurallarıyla denetlenir. Rapor, hatalı satırın numarasını, alanını ve hatanın cümlesini kullanıcının dilinde verir. Hatalı satırlar, yanlarında hata sütunuyla ayrı bir dosya olarak indirilir.
+- [ ] **Hatalı satırda davranış.** İki yol sunulur. Varsayılan: geçerli satırlar alınır, hatalılar raporlanır. Öteki: tek hatalı satır bütün dosyayı durdurur ve hiçbir satır alınmaz.
+- [ ] **Ekran tarafı.** Dosya seçme, eşleştirme, önizleme ve rapor adımlarından oluşan hazır ekran dört ortamda bulunur.
+- [ ] **Kabul.** Üç dilin yazımıyla hazırlanmış dosyalar aynı kayıtları verir; hatalı satırların raporu ve indirilen dosyası sınanır. Kılavuza üç dilde sayfa eklenir.
+
+### Başlangıç komutu
+
+- [ ] **Yeni uygulama.** Tek komut boş klasöre çalışan bir uygulama kurar. Komut ortamları (web, masaüstü, Android, iPhone) ve dilleri sorar; yanıtlar komut satırında da verilebilir. Kurulan uygulama, kılavuzdaki sıfırdan başlama sayfasının anlattığıyla aynıdır.
+- [ ] **Sonradan eklemek.** Aynı komut var olan uygulamaya yeni bir ortam veya dil ekler; elle değiştirilmiş dosyanın üstüne yazmaz, farkı gösterir.
+- [ ] **Sunucu parçaları.** Veri erişimi, giriş ve izin paketleri yayımlandıkça komut onları da seçenek olarak sunar.
+- [ ] **Kabul.** Komutun kurduğu uygulama her denetimde, seçeneklerin her biriyle derlenir. Sıfırdan başlama sayfası komutu anlatacak biçimde üç dilde güncellenir; elle kurma adımları sayfada kalır.
