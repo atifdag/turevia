@@ -16,6 +16,7 @@ mod prices;
 mod rules;
 mod sample;
 mod screens;
+mod steps;
 
 use gallery_common::{Choices, GalleryTexts, overview};
 use iced::window::{self, Id};
@@ -89,6 +90,7 @@ struct App {
     large: LargeList,
     changes: history::Changes,
     rules: rules::OrgRules,
+    steps: steps::Steps,
     board: Board,
     screens: Screens,
 }
@@ -116,6 +118,7 @@ enum Message {
     Large(large::Event),
     Changes(history::Event),
     Rules(rules::Event),
+    Steps(steps::Event),
     Board(Board),
     Screens(screens::Event),
     Frame(frame::Event),
@@ -151,6 +154,7 @@ impl App {
             large: LargeList::new(),
             changes: history::Changes::new(),
             rules: rules::OrgRules::new(&choices.locale),
+            steps: steps::Steps::new(choices.locale),
             board: overview(),
             screens: Screens::new(&choices.locale),
             org: 0,
@@ -214,6 +218,17 @@ impl App {
         })
     }
 
+    /// Cümle varsa bildirimle söyler.
+    /// Tells the sentence with a notice if there is one.
+    fn say(&mut self, said: Option<&'static str>) -> Task<Message> {
+        let Some(text) = said else {
+            return Task::none();
+        };
+        let say = feedback::Event::Say(text.to_owned());
+        let work = self.feedback.update(say, &self.choices.locale);
+        work.map(Message::Feedback)
+    }
+
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Reopen => {}
@@ -244,6 +259,7 @@ impl App {
                 self.customers.change_locale(&choices.locale);
                 self.prices.change_locale(&choices.locale);
                 self.rules.change_locale(&choices.locale);
+                self.steps.change_locale(choices.locale);
                 self.outside.change_locale(choices.locale);
                 self.screens = Screens::new(&choices.locale);
                 if moved {
@@ -283,11 +299,11 @@ impl App {
             }
             Message::Rules(event) => {
                 let (work, said) = self.rules.update(event, &self.choices.locale);
-                let said = said.map_or_else(Task::none, |text| {
-                    let say = feedback::Event::Say(text.to_owned());
-                    self.feedback.update(say, &self.choices.locale)
-                });
-                return Task::batch([work.map(Message::Rules), said.map(Message::Feedback)]);
+                return Task::batch([work.map(Message::Rules), self.say(said)]);
+            }
+            Message::Steps(event) => {
+                let (work, said) = self.steps.update(event, &self.choices.locale);
+                return Task::batch([work.map(Message::Steps), self.say(said)]);
             }
             Message::Board(board) => {
                 if let Some(store) = &self.store {
@@ -782,6 +798,8 @@ mod tests {
             ("page-about", ar, Page::Settings, 1, (1000.0, 700.0), None),
             ("page-entry", tr, Page::SignIn, 0, (1200.0, 760.0), None),
             ("page-entry-ar", ar, Page::SignIn, 0, (700.0, 760.0), None),
+            ("page-steps", tr, Page::Data, 6, (1400.0, 1900.0), None),
+            ("page-steps-ar", ar, Page::Data, 6, (560.0, 3000.0), None),
             ("page-splash", tr, Page::Splash, 0, (900.0, 600.0), None),
             ("page-tabs-ar", ar, Page::Parts, 2, (1000.0, 700.0), None),
             (

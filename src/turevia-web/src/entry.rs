@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use turevia_form::{Field, Form, Values};
 use turevia_messages::Words;
+use turevia_screens::{LEAST_PASSWORD, password_help, reset_form, sign_in_form};
 use turevia_theme::{ButtonKind, Icon, Tone};
 use turevia_validation::TextRule;
 
@@ -207,14 +208,7 @@ pub fn SignInForm(
     children: Option<Children>,
 ) -> impl IntoView {
     let locale = use_locale();
-    let form = RwSignal::new(Form::new(
-        locale.get_untracked(),
-        [
-            Field::email("email").required(),
-            Field::password("password", TextRule::new()).required(),
-            Field::checkbox("stay"),
-        ],
-    ));
+    let form = RwSignal::new(sign_in_form(locale.get_untracked()));
     let send = move |values: Values| {
         on_submit.run(SignIn {
             email: values.text("email").unwrap_or_default().to_owned(),
@@ -263,20 +257,11 @@ pub fn SignInForm(
     .into_any()
 }
 
-/// Parolada istenen en az karakter sayısı.\
-/// The least number of characters asked for in a password.
-pub(crate) const LEAST: usize = 12;
-
 /// Parolanın en az uzunluğunu söyleyen yazı.\
 /// The text that tells the least length of the password.
 pub(crate) fn least() -> Signal<String> {
     let locale = use_locale();
-    Signal::derive(move || {
-        let locale = locale.get();
-        let count = i64::try_from(LEAST).unwrap_or(i64::MAX);
-        let text = Words::of(&locale).password_length;
-        turevia_locale::fill(text, &locale, &[("count", count.into())])
-    })
+    Signal::derive(move || password_help(&locale.get()))
 }
 
 /// Kayıt formu.\
@@ -318,7 +303,7 @@ pub fn SignUpForm(
         [
             Field::text_with("name", TextRule::new().max(100)).required(),
             Field::email("email").required(),
-            Field::password("password", TextRule::new().min(LEAST).max(128)).required(),
+            Field::password("password", TextRule::new().min(LEAST_PASSWORD).max(128)).required(),
             Field::checkbox("terms").required(),
         ],
     ));
@@ -389,10 +374,7 @@ pub fn ResetForm(
     sign_in: String,
 ) -> impl IntoView {
     let locale = use_locale();
-    let form = RwSignal::new(Form::new(
-        locale.get_untracked(),
-        [Field::email("email").required()],
-    ));
+    let form = RwSignal::new(reset_form(locale.get_untracked()));
     let send =
         move |values: Values| on_submit.run(values.text("email").unwrap_or_default().to_owned());
     let done = move || {

@@ -22,6 +22,9 @@ homepage.workspace = true
 # ground.
 [features]
 default = []
+# Oturum anahtarlarını işletim sisteminin şifreli kasasında tutar.
+# Keeps the session keys in the encrypted vault of the operating system.
+vault = ["dep:keyring"]
 gpu = ["dep:wgpu", "iced/wgpu-bare", "iced/web-colors"]
 export = ["dep:turevia-export", "windows-sys/Win32_System_Com", "windows-sys/Win32_UI_Shell"]
 
@@ -34,6 +37,9 @@ etcetera = "0.11.0"
 # Iced does not compile unless an executor is chosen. If the app picks `tokio` or `smol`, that one
 # is used.
 iced = { workspace = true, features = ["advanced", "svg", "thread-pool", "tiny-skia"] }
+# Windows, macOS ve Linux'un şifreli kasasına aynı yoldan ulaşır.
+# Reaches the encrypted vaults of Windows, macOS and Linux in the same way.
+keyring = { version = "3.6.3", default-features = false, features = ["apple-native", "async-io", "async-secret-service", "crypto-rust", "windows-native"], optional = true }
 turevia-data.workspace = true
 turevia-export = { workspace = true, optional = true }
 turevia-form.workspace = true

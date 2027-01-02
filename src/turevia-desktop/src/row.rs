@@ -70,7 +70,8 @@ impl<'a, Message> Row<'a, Message> {
 
     /// Öğeleri üstten hizalar.\
     /// Aligns the items to the top.
-    pub(crate) fn top(mut self) -> Self {
+    #[must_use]
+    pub fn top(mut self) -> Self {
         self.top = true;
         self
     }

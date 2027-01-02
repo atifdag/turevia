@@ -271,6 +271,14 @@ impl Fields {
         self.0.get(name).map_or("", String::as_str)
     }
 
+    /// Bütün adlar ve yazılar.\
+    /// All the names and the texts.
+    pub fn iter(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.0
+            .iter()
+            .map(|(name, text)| (name.as_str(), text.as_str()))
+    }
+
     /// Yazı `true` mu?\
     /// Is the text `true`?
     #[must_use]

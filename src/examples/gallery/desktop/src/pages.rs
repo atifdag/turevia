@@ -279,6 +279,7 @@ impl App {
                     texts.large_list,
                     texts.stream_changes,
                     texts.org_settings,
+                    texts.entry_steps,
                 ];
                 self.tabbed(ui, texts.data, &names, |tab| match tab {
                     0 => self.customers.view(ui).map(Message::Customers),
@@ -286,7 +287,8 @@ impl App {
                     2 => self.documents.view(ui).map(Message::Documents),
                     3 => self.large.view(ui).map(Message::Large),
                     4 => self.changes.view(ui).map(Message::Changes),
-                    _ => self.rules.view(ui).map(Message::Rules),
+                    5 => self.rules.view(ui).map(Message::Rules),
+                    _ => self.steps.view(ui).map(Message::Steps),
                 })
             }
             Page::Frame => {

@@ -39,9 +39,9 @@
 //! * `theme` ve `fonts`: temalar, renkler, ölçüler, simgeler ve yazı tipleri.\
 //!   `theme` and `fonts`: themes, colors, sizes, icons and fonts.
 //! * `web`: web sayfasının parçaları. `desktop`: Windows, macOS ve Linux parçaları; `gpu` onları
-//!   ekran kartıyla çizer.\
+//!   ekran kartıyla çizer, `vault` oturum anahtarları için sistemin şifreli kasasını açar.\
 //!   `web`: the parts of web pages. `desktop`: the parts for Windows, macOS and Linux; `gpu` draws
-//!   them with the graphics card.
+//!   them with the graphics card and `vault` opens the encrypted vault of the system for session keys.
 //!
 //! # Örnek / Example
 //! Yazılan telefon numarasını okur, yanlışsa nedenini kullanıcının dilinde söyler:\

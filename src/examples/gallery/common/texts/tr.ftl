@@ -425,6 +425,7 @@ items = { $count ->
    *[other] { $count } ürün
 }
 org_settings = Kurum ayarları
+entry_steps = Giriş adımları
 rule_due = Vade günü
 rule_due_help = Yeni faturanın son ödeme gününü belirler.
 rule_currency = Para birimi

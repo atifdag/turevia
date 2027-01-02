@@ -3,6 +3,7 @@
 
 mod rules;
 mod screens;
+mod steps;
 
 use std::collections::HashMap;
 use std::sync::Arc;

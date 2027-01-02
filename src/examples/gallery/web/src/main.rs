@@ -21,6 +21,7 @@ mod profile;
 mod quote;
 mod rules;
 mod sample;
+mod steps;
 mod tasks;
 mod work;
 

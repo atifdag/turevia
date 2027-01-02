@@ -12,6 +12,7 @@ mod prices;
 mod quote;
 mod record;
 mod rules;
+mod steps;
 mod work;
 
 pub use charts::*;
@@ -24,6 +25,7 @@ pub use prices::*;
 pub use quote::*;
 pub use record::*;
 pub use rules::*;
+pub use steps::*;
 pub use work::*;
 
 pub use turevia_audit::History;
@@ -552,6 +554,7 @@ turevia_locale::texts! {
         tax_included,
         items,
         org_settings,
+        entry_steps,
         rule_due,
         rule_due_help,
         rule_currency,

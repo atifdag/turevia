@@ -177,6 +177,28 @@ impl DateTime {
         Self { date, time }
     }
 
+    /// 1970'ten bu yana geçen milisaniyenin gün ve saat karşılığı. `offset`, yerin o andaki saat farkıdır,
+    /// dakikayla; Türkiye için 180.\
+    /// The day and time of the milliseconds since 1970. `offset` is the difference of the place's clock at that
+    /// moment, in minutes; 180 for Türkiye.
+    ///
+    /// ```
+    /// use turevia_locale::{DateTime, Locale};
+    ///
+    /// let moment = DateTime::from_unix(1_798_750_800_000, 180).unwrap();
+    /// assert_eq!(Locale::TURKISH.format_date_time(moment), "01.01.2027 00:00");
+    /// ```
+    #[must_use]
+    pub fn from_unix(milliseconds: i64, offset: i32) -> Option<Self> {
+        let minutes = milliseconds.div_euclid(60_000) + i64::from(offset);
+        let days = i32::try_from(minutes.div_euclid(24 * 60)).ok()?;
+        let of_day = minutes.rem_euclid(24 * 60);
+        let part = |value: i64| u8::try_from(value).ok();
+        let time = Time::new(part(of_day / 60)?, part(of_day % 60)?)?;
+        let date = Date::new(1970, 1, 1)?.add_days(days)?;
+        Some(Self::new(date, time))
+    }
+
     /// Bu an ötekinden sonra mı? `>` işaretinden farkı, sabitlerde de çalışmasıdır.\
     /// Is this moment after the other? Unlike the `>` sign, it also works in constants.
     #[must_use]

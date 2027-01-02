@@ -13,7 +13,7 @@ use turevia::web::{
 
 use crate::{
     board, charts, crm, data, documents, flows, frame, help, loads, office, outside, parts, prices,
-    profile, quote, rules, sample, work,
+    profile, quote, rules, sample, steps, work,
 };
 
 /// Uygulamanın sayfaları; ilki adres boşken açılır.
@@ -426,6 +426,10 @@ pub fn App(
                     view! { <rules::ChangeHistory /> }.into_any(),
                 ),
                 (|t| t.org_settings, view! { <rules::OrgRules /> }.into_any()),
+                (
+                    |t| t.entry_steps,
+                    view! { <steps::EntrySteps /> }.into_any(),
+                ),
             ],
         ),
         Page::Frame => tabbed(

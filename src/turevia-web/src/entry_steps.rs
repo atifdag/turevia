@@ -3,15 +3,17 @@
 //! invitation and the open sessions.
 
 use leptos::prelude::*;
-use turevia_form::{Field, Form, Values};
-use turevia_locale::{Date, DateTime, Time, fill};
+use turevia_form::Values;
+use turevia_locale::DateTime;
 use turevia_messages::Words;
-use turevia_screens::{CodeWay, QrCode, SignedDevice};
+use turevia_screens::{
+    CodeWay, QrCode, SignedDevice, code_form, invitation_detail, invitation_form,
+    new_password_form, spaced_key,
+};
 use turevia_theme::{ButtonKind, Icon, Tone};
-use turevia_validation::{OneTimeCodeRule, TextRule};
 
 use crate::chat::CopyButton;
-use crate::entry::{EntryCard, LEAST, least};
+use crate::entry::{EntryCard, least};
 use crate::{Alert, Badge, Button, FormField, IconButton, IconView, text, use_locale};
 
 /// Girişin ikinci adımı: doğrulama kodunu soran kart. Birden çok yol varsa kişi aralarında geçer.\
@@ -72,10 +74,7 @@ pub fn CodeForm(
 ) -> impl IntoView {
     let locale = use_locale();
     let way = RwSignal::new(ways.first().copied().unwrap_or(CodeWay::App));
-    let make = move || {
-        let code = Field::one_time_code("code", OneTimeCodeRule::new()).required();
-        Form::new(locale.get_untracked(), [code])
-    };
+    let make = move || code_form(locale.get_untracked());
     let form = RwSignal::new(make());
     // Sayfayı sunucu çizerken kod istenmez; tarayıcıda bir kez istenir.
     // No code is asked for while the server draws the page; it is asked for once in the browser.
@@ -89,15 +88,7 @@ pub fn CodeForm(
         let code = values.text("code").unwrap_or_default().to_owned();
         on_submit.run((way.get_untracked(), code));
     };
-    let detail = Signal::derive(move || {
-        let words = Words::of(&locale.get());
-        let text = match way.get() {
-            CodeWay::App => words.code_from_app,
-            CodeWay::Sms => words.code_from_sms,
-            CodeWay::Email => words.code_from_email,
-        };
-        text.to_owned()
-    });
+    let detail = Signal::derive(move || way.get().detail(&locale.get()).to_owned());
     let change = move |next: CodeWay| {
         if next != way.get_untracked() {
             form.set(make());
@@ -108,11 +99,7 @@ pub fn CodeForm(
         }
     };
     let other = move |one: CodeWay| {
-        let label = match one {
-            CodeWay::App => text(|w: &Words| w.use_app),
-            CodeWay::Sms => text(|w: &Words| w.use_sms),
-            CodeWay::Email => text(|w: &Words| w.use_email),
-        };
+        let label = Signal::derive(move || one.switch(&locale.get()).to_owned());
         view! { <Button label kind=ButtonKind::Quiet on_press=move || change(one) /> }
     };
     let others = move || {
@@ -280,21 +267,10 @@ pub fn AuthenticatorSetup(
     error: MaybeProp<String>,
 ) -> impl IntoView {
     let locale = use_locale();
-    let code = Field::one_time_code("code", OneTimeCodeRule::new()).required();
-    let form = RwSignal::new(Form::new(locale.get_untracked(), [code]));
+    let form = RwSignal::new(code_form(locale.get_untracked()));
     let send = move |values: Values| {
         on_submit.run(values.text("code").unwrap_or_default().to_owned());
     };
-    // Okunurken karışmasın diye anahtar dörderli kümelerle yazılır.
-    // The key is written in groups of four so that it is not mixed up while reading.
-    let letters: Vec<char> = setup_key
-        .chars()
-        .filter(|one| !one.is_whitespace())
-        .collect();
-    let groups: Vec<String> = letters
-        .chunks(4)
-        .map(|four| four.iter().collect())
-        .collect();
     view! {
         <EntryCard
             id="set-up"
@@ -311,17 +287,13 @@ pub fn AuthenticatorSetup(
             <QrCodeView value=link label=text(|w: &Words| w.qr_code) />
             <div class="tv-setup-key">
                 <span>{text(|w: &Words| w.setup_key)}</span>
-                <code dir="ltr">{groups.join(" ")}</code>
+                <code dir="ltr">{spaced_key(&setup_key)}</code>
                 <CopyButton value=setup_key />
             </div>
             <FormField name="code" label=text(|w: &Words| w.one_time_code) wide=true />
         </EntryCard>
     }
     .into_any()
-}
-
-fn password_field() -> Field {
-    Field::password("password", TextRule::new().min(LEAST).max(128)).required()
 }
 
 /// E-postadaki bağlantıdan gelen kişinin yeni parolasını yazdığı kart.\
@@ -346,7 +318,7 @@ pub fn NewPasswordForm(
     sign_in: String,
 ) -> impl IntoView {
     let locale = use_locale();
-    let form = RwSignal::new(Form::new(locale.get_untracked(), [password_field()]));
+    let form = RwSignal::new(new_password_form(locale.get_untracked()));
     let send = move |values: Values| {
         on_submit.run(values.text("password").unwrap_or_default().to_owned());
     };
@@ -432,13 +404,7 @@ pub fn InvitationForm(
     error: MaybeProp<String>,
 ) -> impl IntoView {
     let locale = use_locale();
-    let fields = if has_account {
-        Vec::new()
-    } else {
-        let name = Field::text_with("name", TextRule::new().max(100)).required();
-        vec![name, password_field()]
-    };
-    let form = RwSignal::new(Form::new(locale.get_untracked(), fields));
+    let form = RwSignal::new(invitation_form(locale.get_untracked(), has_account));
     let send = move |values: Values| {
         let text = |name| {
             let text = (!has_account).then(|| values.text(name)).flatten();
@@ -449,17 +415,8 @@ pub fn InvitationForm(
             password: text("password"),
         });
     };
-    let detail = Signal::derive(move || {
-        let locale = locale.get();
-        let words = Words::of(&locale);
-        let invited = tenant.as_deref().map(|tenant| {
-            let tenant = [("tenant", tenant.into())];
-            fill(words.invited_by, &locale, &tenant)
-        });
-        let known = has_account.then(|| words.invite_has_account.to_owned());
-        let parts = [invited, known].into_iter().flatten();
-        parts.collect::<Vec<_>>().join(" ")
-    });
+    let detail =
+        Signal::derive(move || invitation_detail(tenant.as_deref(), has_account, &locale.get()));
     view! {
         <EntryCard
             id="invitation"
@@ -508,11 +465,7 @@ pub fn local_time(milliseconds: i64) -> Option<DateTime> {
         return None;
     }
     let at = js_sys::Date::new(&(milliseconds as f64).into());
-    let part = |value: u32| u8::try_from(value).ok();
-    let year = i32::try_from(at.get_full_year()).ok()?;
-    let day = Date::new(year, part(at.get_month() + 1)?, part(at.get_date())?)?;
-    let time = Time::new(part(at.get_hours())?, part(at.get_minutes())?)?;
-    Some(DateTime::new(day, time))
+    DateTime::from_unix(milliseconds, -(at.get_timezone_offset() as i32))
 }
 
 /// Kişinin girdiği cihazlar. Tanımadığı cihazı tek tek veya hepsini birden çıkarır.\
@@ -571,21 +524,12 @@ pub fn DeviceList(
     let row = move |one: SignedDevice| {
         let locale = locale.get();
         let words = Words::of(&locale);
-        let name = if one.name.is_empty() {
-            words.unknown_device.to_owned()
-        } else {
-            one.name
-        };
-        let seen = one.seen.map(|seen| {
-            let seen = locale.format_date_time(seen);
-            fill(words.last_used, &locale, &[("when", seen.as_str().into())])
-        });
-        let address = Some(one.address).filter(|address| !address.is_empty());
-        let close = fill(
-            words.close_session,
-            &locale,
-            &[("device", name.as_str().into())],
+        let (name, seen, close) = (
+            one.title(&locale),
+            one.last_used(&locale),
+            one.close(&locale),
         );
+        let address = Some(one.address).filter(|address| !address.is_empty());
         let (id, own) = (one.id, one.is_own);
         let icon = if one.is_phone {
             Icon::Phone

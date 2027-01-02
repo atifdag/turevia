@@ -53,6 +53,26 @@ final class TableTests: GalleryCase {
         reach(app.buttons["Sonraki sayfa"]).tap()
         XCTAssertTrue(app.staticTexts["11-20 / 10.000+"].waitForExistence(timeout: 5))
     }
+    /// Neyi: açık oturumların tek tek ve birlikte kapatılması, kodun yolunun değişmesi. Niçin: kişi
+    /// tanımadığı cihazı çıkaramazsa hesabı açıkta kalır. Nasıl: bir cihaz, sonra ötekiler kapatılır ve
+    /// SMS yoluna geçilir.
+    /// What: the open sessions are closed alone and together, and the way of the code is changed. Why: if the
+    /// person cannot sign out a device that is not recognized, the account stays exposed. How: one device and
+    /// then the others are closed, and the way is changed to SMS.
+    func testOpenSessionsAreClosed() {
+        reach(app.buttons["Giriş adımları"]).tap()
+        let close = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Oturumu kapat:"))
+        XCTAssertTrue(close.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(close.count, 2)
+        close.firstMatch.tap()
+        XCTAssertEqual(close.count, 1)
+        app.buttons["Öteki oturumları kapat"].tap()
+        XCTAssertEqual(close.count, 0)
+        XCTAssertTrue(app.staticTexts["Bu cihaz"].exists)
+        reach(app.buttons["Kodu SMS ile al"]).tap()
+        XCTAssertTrue(app.buttons["Kodu yeniden gönder"].exists)
+    }
+
     /// Neyi: değişiklik izinin sunucudan gelmesi, arama kutusunun görünmemesi ve ayarın sınırının pencerede
     /// çizilmesi. Niçin: soru arka planda gider, sınır ise ekrandaki yazıya dönüşür; biri kopuksa kullanıcı
     /// boş veya eski bir ekran görür. Nasıl: iki sekme açılır, vadeye en az ve en çok değer yazılır.

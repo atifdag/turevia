@@ -11,6 +11,8 @@ mod language;
 pub(crate) mod link;
 mod settings;
 mod store;
+#[cfg(feature = "vault")]
+mod vault;
 
 pub(crate) use clock::now;
 #[cfg(feature = "export")]
@@ -21,3 +23,5 @@ pub use glass::glass;
 pub use language::system_locale;
 pub use settings::{Settings, settings};
 pub use store::FileStore;
+#[cfg(feature = "vault")]
+pub use vault::Vault;

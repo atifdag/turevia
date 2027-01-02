@@ -429,6 +429,7 @@ items = { $count ->
    *[other] { $count } منتج
 }
 org_settings = إعدادات المؤسسة
+entry_steps = خطوات الدخول
 rule_due = أيام السداد
 rule_due_help = يحدد آخر يوم لسداد الفاتورة الجديدة.
 rule_currency = العملة

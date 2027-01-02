@@ -134,7 +134,7 @@ private struct Records: View {
     var body: some View {
         let tabs = [
             (0, texts.customers), (1, texts.prices), (2, texts.documents), (3, texts.largeList),
-            (4, texts.streamChanges), (5, texts.orgSettings),
+            (4, texts.streamChanges), (5, texts.orgSettings), (6, texts.entrySteps),
         ]
         TureviaTabs(texts.data, tabs: tabs.map { (value: $0.0, name: $0.1) }, selection: $tab) {
             switch tab {
@@ -143,7 +143,8 @@ private struct Records: View {
             case 2: Documents(texts: texts)
             case 3: LargeList(texts: texts)
             case 4: Changes()
-            default: Rules(texts: texts)
+            case 5: Rules(texts: texts)
+            default: Steps(texts: texts)
             }
         }
     }

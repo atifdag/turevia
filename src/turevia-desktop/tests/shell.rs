@@ -8,11 +8,13 @@ use common::{App, Draw};
 use iced::keyboard::{Key, Modifiers, key::Named};
 use iced::{Element, Point, mouse};
 use turevia_desktop::{
-    AppFrame, Button, Collapse, ContextMenu, Dialog, MenuButton, MenuItem, PanelView, Role, SignIn,
-    SignInForm, SplitButton, Tabs, Ui, WindowWork,
+    AppFrame, AuthenticatorSetup, Button, CodeForm, Collapse, ContextMenu, DeviceList, Dialog,
+    FormEvent, MenuButton, MenuItem, PanelView, Role, SignIn, SignInForm, SplitButton, Tabs, Ui,
+    WindowWork,
 };
 use turevia_form::{Form, Submit};
 use turevia_locale::Locale;
+use turevia_screens::{CodeWay, SignedDevice, code_form};
 use turevia_shell::{Command, NavItem, Panel, Region};
 use turevia_theme::{Icon, size};
 
@@ -898,4 +900,67 @@ fn the_screen_stays_while_the_window_is_resized() {
     let mut app = open(1200.0, frame);
     let page = app.relayout((500.0, 600.0));
     assert!(page.nodes.iter().any(|(_, node)| node.role() == Role::Main));
+}
+
+/// Neyi: kodun yolunun değişmesini, kodun yeniden istenmesini, karekodun adını ve açık oturumun kapatılmasını.
+/// Niçin: kişi koda ulaşamazsa hesabına giremez, tanımadığı cihazı çıkaramazsa hesabı açıkta kalır. Nasıl: kartlar
+/// çizilir, düğmelere basılır ve uygulamaya ne söylendiğine bakılır.
+/// What: the way of the code is changed, the code is asked for again, the QR code has a name and an open session is
+/// closed. Why: a person who cannot reach the code cannot enter the account, and if a device that is not recognized
+/// cannot be signed out the account stays exposed. How: the cards are drawn, the buttons are pressed and what the app
+/// is told is looked at.
+#[test]
+fn the_steps_of_signing_in_tell_the_app() {
+    #[derive(Debug, Clone)]
+    enum Did {
+        Form(FormEvent),
+        Way(CodeWay),
+        Close(String),
+        Others,
+    }
+    struct Steps(Form, CodeWay, Vec<SignedDevice>);
+
+    let device = |id: &str, is_own: bool| SignedDevice {
+        id: id.to_owned(),
+        name: "Chrome, Android".to_owned(),
+        is_phone: !is_own,
+        address: String::new(),
+        seen: None,
+        is_own,
+    };
+    let steps = Steps(
+        code_form(Locale::TURKISH),
+        CodeWay::Sms,
+        vec![device("1", true), device("2", false)],
+    );
+    let mut app = App::new(
+        (420.0, 1200.0),
+        steps,
+        |ui, Steps(form, way, devices): &Steps| {
+            let link = "otpauth://totp/Deneme?secret=JBSWY3DP";
+            ui.column(vec![
+                CodeForm::new(ui, form, *way, Did::Form)
+                    .ways([CodeWay::App, CodeWay::Sms], Did::Way)
+                    .into(),
+                AuthenticatorSetup::new(ui, form, link, "JBSWY3DP", Did::Form).into(),
+                DeviceList::new(ui, devices, Did::Close, Did::Others).into(),
+            ])
+            .into()
+        },
+        |steps, did| match did {
+            Did::Form(event) => drop(event.clone().apply::<()>(&mut steps.0)),
+            Did::Way(way) => steps.1 = *way,
+            Did::Close(id) => steps.2.retain(|one| one.id != *id),
+            Did::Others => steps.2.retain(|one| one.is_own),
+        },
+    );
+    assert!(app.has(Role::Image, "Karekod"));
+    let again = app.press_on(Role::Button, "Kodu yeniden gönder");
+    assert!(matches!(again[..], [Did::Way(CodeWay::Sms)]));
+    app.press_on(Role::Button, "Doğrulama uygulamasını kullan");
+    assert_eq!(app.shown.1, CodeWay::App);
+    assert!(!app.has(Role::Button, "Kodu yeniden gönder"));
+    app.press_on(Role::Button, "Oturumu kapat: Chrome, Android");
+    assert_eq!(app.shown.2.len(), 1);
+    assert!(!app.has(Role::Button, "Öteki oturumları kapat"));
 }

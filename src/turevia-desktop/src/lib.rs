@@ -67,6 +67,8 @@
 //!   draws. If it is off, the app chooses how to draw from the features of Iced.
 //! * `export`: Excel'e aktarma ve yazdırma menüsünü ekler.\
 //!   `export`: adds the menu for exporting to Excel and printing.
+//! * `vault`: oturum anahtarlarını işletim sisteminin şifreli kasasında tutan [`Vault`] parçasını açar.\
+//!   `vault`: opens [`Vault`], which keeps session keys in the encrypted vault of the operating system.
 
 mod agenda;
 mod app_frame;
@@ -88,6 +90,7 @@ mod dialog;
 mod edge;
 mod edit_menu;
 mod entry;
+mod entry_steps;
 #[cfg(feature = "export")]
 mod export;
 mod fault;
@@ -128,6 +131,7 @@ mod row;
 mod rtl;
 mod screen;
 mod segments;
+mod session;
 mod setting;
 mod shade;
 mod sheet;
@@ -167,6 +171,10 @@ pub use color_box::ColorBox;
 pub use console::ConsoleView;
 pub use dialog::Dialog;
 pub use entry::{EntryScreen, SignIn, SignInForm, SplashScreen};
+pub use entry_steps::{
+    AuthenticatorSetup, CodeForm, DeviceList, InvitationForm, NewPasswordForm, ResetForm,
+    TenantChoice,
+};
 pub use files::{FileEvent, FilePicker};
 pub use filter_bar::FilterBar;
 pub use flow::FlowEditor;
@@ -192,11 +200,14 @@ pub use remote::{all_records, ask_records};
 pub use row::Row;
 pub use screen::Reader;
 pub use segments::Segments;
+pub use session::session_clock;
 pub use setting::SettingsView;
 pub use sheet::SheetView;
 pub use slides::Carousel;
 #[cfg(feature = "export")]
 pub use system::Export;
+#[cfg(feature = "vault")]
+pub use system::Vault;
 pub use system::{FileStore, Settings, glass, settings, system_locale};
 pub use table::TableView;
 pub use tabs::Tabs;

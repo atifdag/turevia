@@ -1,14 +1,11 @@
 //! Gezinme menüsünü, kişinin baş harflerini ve giriş formunu telefonun ekranına açar.
 //! Opens the navigation menu, the initials of a person and the sign-in form to the phone's screen.
 
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use turevia_form::{Field, Form};
 use turevia_shell::Navigation;
-use turevia_validation::TextRule;
 
 use crate::chart::number;
-use crate::{Language, PhoneForm};
 
 /// Gezinme menüsünün bir satırı: gidilecek yer veya yerleri toplayan bölüm.
 /// A row of the navigation menu: a place to go to or a section that gathers places.
@@ -145,22 +142,6 @@ pub fn fits_bar(items: &[NavItem]) -> bool {
 #[uniffi::export]
 pub fn initials(name: &str) -> String {
     turevia_shell::initials(name)
-}
-
-/// Giriş formu: `email`, `password` ve oturumun açık kalmasını soran `stay`.
-/// The sign-in form: `email`, `password` and `stay`, which asks if the session should stay open.
-#[must_use]
-#[uniffi::export]
-pub fn sign_in_form(language: &Language) -> Arc<PhoneForm> {
-    let form = Form::new(
-        language.locale(),
-        [
-            Field::email("email").required(),
-            Field::password("password", TextRule::new()).required(),
-            Field::checkbox("stay"),
-        ],
-    );
-    Arc::new(PhoneForm::new(form))
 }
 
 #[cfg(test)]

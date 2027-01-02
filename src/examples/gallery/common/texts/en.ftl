@@ -426,6 +426,7 @@ items = { $count ->
    *[other] { $count } items
 }
 org_settings = Organization settings
+entry_steps = Sign-in steps
 rule_due = Days to pay
 rule_due_help = Sets the last payment day of a new invoice.
 rule_currency = Currency

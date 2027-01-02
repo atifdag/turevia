@@ -11,9 +11,11 @@ repository.workspace = true
 homepage.workspace = true
 
 [dependencies]
+turevia-form.workspace = true
 turevia-locale.workspace = true
 turevia-messages.workspace = true
 turevia-theme.workspace = true
+turevia-validation.workspace = true
 
 [lints]
 workspace = true

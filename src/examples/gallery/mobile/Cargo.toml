@@ -9,6 +9,7 @@ repository.workspace = true
 [dependencies]
 gallery-common = { path = "../common" }
 turevia-data.workspace = true
+turevia-locale.workspace = true
 turevia-mobile.workspace = true
 turevia-screens.workspace = true
 turevia-validation.workspace = true

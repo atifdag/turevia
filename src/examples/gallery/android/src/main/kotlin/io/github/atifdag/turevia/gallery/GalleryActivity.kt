@@ -162,6 +162,7 @@ private fun Framed(texts: GalleryTexts, choices: Choices, page: String, go: (Str
                 texts.largeList,
                 texts.streamChanges,
                 texts.orgSettings,
+                texts.entrySteps,
             ) { tab ->
                 when (tab) {
                     0 -> Customers(texts)
@@ -169,7 +170,8 @@ private fun Framed(texts: GalleryTexts, choices: Choices, page: String, go: (Str
                     2 -> Documents(texts)
                     3 -> LargeList(texts)
                     4 -> Changes()
-                    else -> Rules(texts)
+                    5 -> Rules(texts)
+                    else -> Steps(texts)
                 }
             }
             "frame" -> Menus(texts)

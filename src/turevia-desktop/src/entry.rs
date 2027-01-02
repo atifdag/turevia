@@ -6,12 +6,12 @@ use std::rc::Rc;
 use accesskit::Role;
 use iced::widget::{container, space};
 use iced::{Border, Element, Length};
-use turevia_form::{Field, Form, Values};
+use turevia_form::{Form, Values};
 use turevia_locale::{Locale, fill};
 use turevia_messages::Words;
+use turevia_screens::sign_in_form;
 use turevia_shell::{FrameLayout, Panel, Room};
 use turevia_theme::{ButtonKind, Icon, Tone, size};
-use turevia_validation::TextRule;
 
 use crate::app_layout::Areas;
 use crate::bar::{Bar, Tool, Workspace, nothing};
@@ -252,14 +252,7 @@ impl SignIn {
     /// The fields of the sign-in form.
     #[must_use]
     pub fn form(locale: Locale) -> Form {
-        Form::new(
-            locale,
-            [
-                Field::email("email").required(),
-                Field::password("password", TextRule::new()).required(),
-                Field::checkbox("stay"),
-            ],
-        )
+        sign_in_form(locale)
     }
 
     /// Gönderilen formda yazılanlar.\
@@ -354,8 +347,7 @@ impl<'a, Message: Clone + 'a> SignInForm<'a, Message> {
 impl<'a, Message: Clone + 'a> From<SignInForm<'a, Message>> for Element<'a, Message> {
     fn from(own: SignInForm<'a, Message>) -> Self {
         let (ui, view) = (own.ui, own.view);
-        let (words, colors) = (Words::of(&ui.locale), *ui.colors());
-        let gap = size::GAP * 2.0;
+        let words = Words::of(&ui.locale);
         let mut parts = vec![heading(&ui, words.sign_in, Some(words.sign_in_detail))];
         parts.extend(own.error.map(|error| ui.alert(Tone::Danger, &error, None)));
         // Alanlar öteki formlardaki aralıkla dizilir: tek satırlık hata aradaki boşluğa sığar.
@@ -385,42 +377,56 @@ impl<'a, Message: Clone + 'a> From<SignInForm<'a, Message>> for Element<'a, Mess
             let others = others.map(|button| button.wide().height(size::FIELD).into());
             parts.push(ui.column(others.collect()).into());
         }
-        let card = container(ui.column(parts).spacing(gap)).padding(iced::Padding {
-            top: gap * 2.0,
-            right: gap * 2.0,
-            bottom: gap * 2.5,
-            left: gap * 2.0,
-        });
-        let edge = if ui.dark {
-            paint(colors.line)
-        } else {
-            iced::Color::TRANSPARENT
-        };
-        let card = card.width(Length::Fill).style(move |_| {
-            container::background(paint(colors.surface))
-                .border(Border {
-                    color: edge,
-                    width: 1.0,
-                    radius: size::PANEL_RADIUS.into(),
-                })
-                .shadow(shade(0.2, iced::Vector::new(0.0, 2.0), 10.0))
-        });
-        let mut all = vec![card.into()];
-        if let Some(message) = own.sign_up {
+        let after = own.sign_up.map(|message| {
             let sign_up = Button::new(&ui, words.sign_up).kind(ButtonKind::Quiet);
-            let after = vec![
-                ui.muted(words.no_account).into(),
-                sign_up.on_press(message).into(),
-            ];
-            all.push(container(ui.row(after)).center_x(Length::Fill).into());
-        }
-        ui.column(all).spacing(gap).into()
+            (words.no_account, sign_up.on_press(message))
+        });
+        framed(&ui, parts, after)
     }
+}
+
+/// Giriş kartının çerçevesi ve altındaki satır: bir yazı ve bir düğme.\
+/// The frame of an entry card and the line under it: a text and a button.
+pub(crate) fn framed<'a, Message: Clone + 'a>(
+    ui: &Ui,
+    parts: Vec<Element<'a, Message>>,
+    after: Option<(&str, Button<'a, Message>)>,
+) -> Element<'a, Message> {
+    let (colors, gap) = (*ui.colors(), size::GAP * 2.0);
+    let card = container(ui.column(parts).spacing(gap)).padding(iced::Padding {
+        top: gap * 2.0,
+        right: gap * 2.0,
+        bottom: gap * 2.5,
+        left: gap * 2.0,
+    });
+    let edge = if ui.dark {
+        paint(colors.line)
+    } else {
+        iced::Color::TRANSPARENT
+    };
+    let card = card.width(Length::Fill).style(move |_| {
+        container::background(paint(colors.surface))
+            .border(Border {
+                color: edge,
+                width: 1.0,
+                radius: size::PANEL_RADIUS.into(),
+            })
+            .shadow(shade(0.2, iced::Vector::new(0.0, 2.0), 10.0))
+    });
+    let mut all = vec![card.into()];
+    if let Some((text, button)) = after {
+        let mut row = vec![button.into()];
+        if !text.is_empty() {
+            row.insert(0, ui.muted(text.to_owned()).into());
+        }
+        all.push(container(ui.row(row)).center_x(Length::Fill).into());
+    }
+    ui.column(all).spacing(gap).into()
 }
 
 /// Ekranın büyük başlığı ve altındaki satır.\
 /// The large heading of the screen and the line under it.
-fn heading<'a, Message: Clone + 'a>(
+pub(crate) fn heading<'a, Message: Clone + 'a>(
     ui: &Ui,
     title: &str,
     detail: Option<&str>,
