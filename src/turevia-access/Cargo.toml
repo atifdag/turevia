@@ -16,17 +16,25 @@ publish = false
 [features]
 # Kararı veren bölüm; yalnız sunucuda açılır.
 # The part that decides; it is turned on only on the server.
-database = ["dep:turevia-audit", "dep:turevia-db", "dep:turevia-validation"]
+database = ["dep:turevia-db", "turevia-audit/database"]
 # Hesap paketiyle bağlantı: oturumdan karar, üyelik ve rollü davet.
 # The connection with the account package: a decision from a session, membership and invitations with roles.
 account = ["database", "dep:tracing", "dep:turevia-account"]
 
 [dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 tracing = { version = "0.1.45", optional = true, default-features = false, features = ["std"] }
 turevia-account = { workspace = true, optional = true }
-turevia-audit = { workspace = true, optional = true, features = ["database"] }
+turevia-audit.workspace = true
+turevia-data.workspace = true
 turevia-db = { workspace = true, optional = true }
-turevia-validation = { workspace = true, optional = true }
+turevia-form.workspace = true
+turevia-locale.workspace = true
+turevia-messages.workspace = true
+turevia-screens.workspace = true
+turevia-shell.workspace = true
+turevia-validation.workspace = true
 
 [dev-dependencies]
 tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread"] }

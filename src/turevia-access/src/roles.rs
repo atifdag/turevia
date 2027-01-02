@@ -12,28 +12,7 @@ use crate::table::{
     ABOVE, ACCOUNT, BELOW, EXTENT, ID, LEVEL, NAME, PERMISSION, ROLE, ROLE_ID, UNIT, given, placed,
     role_gives, roles, shares, tree, units,
 };
-use crate::{Actor, Extent, Guard, Rights, manage};
-
-/// Kurumda verilebilen bir rol.\
-/// A role that can be given in the tenant.
-#[derive(Debug, Clone, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct Role {
-    /// Kişiye verirken kullanılan anahtarı: hazır rolün adı veya kurumun kendi rolünün numarası.\
-    /// The key used when it is given to a person: the name of a ready role or the number of a role of the tenant
-    /// itself.
-    pub key: String,
-    /// Kurumun kendi rolünün adı; hazır rolde `None`, onun adını ekran kişinin dilinde yazar.\
-    /// The name of a role of the tenant itself; `None` for a ready role, whose name the screen writes in the
-    /// language of the person.
-    pub name: Option<String>,
-    /// Düzeyi.\
-    /// Its level.
-    pub level: u32,
-    /// Verdiği izinlerin adı ve kapsamı.\
-    /// The names and the extents of the permissions it gives.
-    pub gives: Vec<(String, Extent)>,
-}
+use crate::{Actor, Extent, Guard, Rights, Role, manage};
 
 /// Kurumun bir üyesi.\
 /// A member of the tenant.
@@ -282,20 +261,76 @@ impl Guard {
         account: Id,
         wanted: &[String],
     ) -> Result<()> {
+        self.write_member(db, actor, account, Some(wanted), None)
+            .await
+    }
+
+    /// Kişinin rollerini ve birimini birlikte değiştirir; biri kabul edilmezse ikisi de değişmez.\
+    /// Changes the roles and the unit of a person together; if one is not accepted neither changes.
+    ///
+    /// # Errors
+    ///
+    /// [`set_roles`](Self::set_roles) ve [`set_unit`](Self::set_unit) gibi.\
+    /// Like [`set_roles`](Self::set_roles) and [`set_unit`](Self::set_unit).
+    pub async fn set_member<A: Access>(
+        &self,
+        db: &A,
+        actor: &Actor,
+        account: Id,
+        roles: &[String],
+        unit: Option<Id>,
+    ) -> Result<()> {
+        let unit = UnitChange(unit);
+        self.write_member(db, actor, account, Some(roles), Some(unit))
+            .await
+    }
+
+    /// Kişinin rollerini, birimini veya ikisini yazar; verilmeyen olduğu gibi kalır. Bütün denetimler
+    /// kişinin yeni birimiyle yapılır.\
+    /// Writes the roles of a person, their unit or both; what is not given stays as it is. All checks are made with
+    /// the new unit of the person.
+    pub(crate) async fn write_member<A: Access>(
+        &self,
+        db: &A,
+        actor: &Actor,
+        account: Id,
+        wanted: Option<&[String]>,
+        place: Option<UnitChange>,
+    ) -> Result<()> {
         #[cfg(feature = "account")]
-        if let Some(accounts) = &self.accounts {
+        if let (Some(accounts), Some(_)) = (&self.accounts, wanted) {
             accounts.account(account).await?;
         }
         let (mut work, rights) = self.manage(db, actor, &manage::MEMBERS).await?;
-        let target = self
-            .load_person(&mut work, account, rights.open.clone())
-            .await?;
-        if rights.account != Some(account) {
+        let open = rights.open.clone();
+        let target = self.load_person(&mut work, account, open).await?;
+        if wanted.is_none() && !target.is_member() {
+            return Err(Error::new(Kind::NotFound, "there is no such member"));
+        }
+        let wanted = wanted.unwrap_or(&target.roles);
+        let unit = match place {
+            _ if wanted.is_empty() => None,
+            Some(UnitChange(unit)) => unit,
+            None => target.unit,
+        };
+        let gone: Vec<_> = target
+            .roles
+            .iter()
+            .filter(|one| !wanted.contains(one))
+            .collect();
+        let mut new: Vec<&String> = Vec::new();
+        for role in wanted {
+            if !target.roles.contains(role) && !new.contains(&role) {
+                new.push(role);
+            }
+        }
+        let moved = unit != target.unit;
+        if rights.account != Some(account) && (moved || !gone.is_empty() || !new.is_empty()) {
             self.under(&rights, target.level)?;
         }
         let tree = Tree::read(&mut work).await?;
         let table = given::<A::Scope>();
-        for role in target.roles.iter().filter(|one| !wanted.contains(one)) {
+        for role in gone {
             let weight = self
                 .weigh(&mut work, std::slice::from_ref(role), &rights.open)
                 .await?;
@@ -303,28 +338,48 @@ impl Guard {
             work.run(&table.delete(ACCOUNT.is(account).and(ROLE.is(role.as_str()))))
                 .await?;
         }
-        let mut new: Vec<&String> = Vec::new();
-        for role in wanted {
-            if !target.roles.contains(role) && !new.contains(&role) {
-                new.push(role);
-            }
-        }
-        for role in new {
-            self.may_take(&mut work, &rights, &tree, role, target.unit)
-                .await?;
+        for role in &new {
+            self.may_take(&mut work, &rights, &tree, role, unit).await?;
             let add = table.insert().set(&ACCOUNT, account);
-            work.run(&add.set(&ROLE, role.clone())).await?;
+            work.run(&add.set(&ROLE, (*role).clone())).await?;
+        }
+        let own = ACCOUNT.is(account);
+        if let (true, Some(unit)) = (moved, unit) {
+            if !is_unit(&mut work, unit).await? {
+                return Err(not_accepted("unit"));
+            }
+            if !rights.trusted {
+                // Kişide kalan rollerin birim kapsamı yeni birimde geçer; değiştiren orayı da görebilmelidir.
+                // The unit extent of the roles that stay holds in the new unit; the one who changes it must be able
+                // to see that place too.
+                let kept: Vec<_> = target
+                    .roles
+                    .iter()
+                    .filter(|one| wanted.contains(one))
+                    .cloned()
+                    .collect();
+                let kept = self.weigh(&mut work, &kept, &rights.open).await?;
+                tree.may_give(&rights, &kept.gives, Some(unit))?;
+            }
+            let places = placed::<A::Scope>();
+            let write = match target.unit {
+                Some(_) => places.update(own.clone()),
+                None => places.insert().set(&ACCOUNT, account),
+            };
+            work.run(&write.set(&UNIT, unit)).await?;
+        } else if moved {
+            work.run(&placed::<A::Scope>().delete(own.clone())).await?;
         }
         if wanted.is_empty() {
-            let own = ACCOUNT.is(account);
-            work.run(&placed::<A::Scope>().delete_all(own.clone()))
-                .await?;
             work.run(&shares::<A::Scope>().delete_all(own)).await?;
         }
+        let is_member = !wanted.is_empty();
         work.commit().await?;
         #[cfg(feature = "account")]
-        self.follow(&actor.who, db.owner(), account, !wanted.is_empty())
+        self.follow(&actor.who, db.owner(), account, is_member)
             .await?;
+        #[cfg(not(feature = "account"))]
+        let _ = is_member;
         Ok(())
     }
 
@@ -397,6 +452,10 @@ impl Guard {
         Ok(all)
     }
 }
+
+/// Kişinin geçeceği birim; `None` birimden çıkarır.\
+/// The unit the person goes to; `None` takes them out of it.
+pub(crate) struct UnitChange(pub Option<Id>);
 
 /// Hangi birimin hangisinin altında olduğu; kapsam karşılaştırması için.\
 /// Which unit is below which; for comparing extents.

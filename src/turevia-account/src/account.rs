@@ -371,6 +371,18 @@ impl Accounts {
         Ok(row.as_ref().map(read))
     }
 
+    /// Numaraları verilen hesaplar; silinmiş olan listede bulunmaz.\
+    /// The accounts with the given numbers; an erased one is not in the list.
+    ///
+    /// # Errors
+    ///
+    /// Veritabanına ulaşılamazsa.\
+    /// If the database cannot be reached.
+    pub async fn some(&self, ids: impl IntoIterator<Item = Id>) -> Result<Vec<Account>> {
+        let rows = self.db.read(&columns(ID.is_one_of(ids))).await?;
+        Ok(rows.iter().map(read).collect())
+    }
+
     /// Numaraları verilen hesapların adları; iz listesi gibi ekranlarda numara yerine yazılır. Silinmiş kişi ve
     /// hesap numarası olmayan yazı atlanır.\
     /// The names of the accounts with the given numbers; they are written instead of the numbers on screens such

@@ -4,14 +4,16 @@
 use std::sync::{Arc, Mutex};
 
 use turevia_access::{
-    Actor, Extent, Guard, MANAGE, MenuChange, MenuPlace, MenuRow, Module, Permission, ReadyRole,
-    Records, TENANT_UNITS, manage,
+    Actor, Book, Extent, Guard, MANAGE, MenuChange, MenuPlace, MenuRow, Module, Part, Permission,
+    ReadyRole, Records, Screen, TENANT_UNITS, Told, manage,
 };
 use turevia_account::{About, Accounts, Message, NewAccount, Next, Place, Visit};
 use turevia_audit::{Entry, Trail, Who};
 use turevia_db::{
     Access, Across, Column, Db, Id, Result, Schema, TenantDb, TenantTable, Tenanted, Tenants,
 };
+use turevia_form::{Form, Submit};
+use turevia_locale::Locale;
 use turevia_testing::TestDatabase;
 use turevia_validation::Kind;
 
@@ -249,6 +251,26 @@ async fn nobody_gives_more_than_they_have(site: &Site) {
         .await
         .expect("kendi biriminin altına konur");
 
+    // Rol ve birim birlikte değişirken biri kabul edilmezse öteki de değişmez.
+    // When the role and the unit change together and one is not accepted, the other does not change either.
+    let both = async |roles: &[&str], unit| {
+        guard
+            .set_member(north, &chief, cem, &keys(roles), unit)
+            .await
+    };
+    assert_eq!(
+        kind(both(&["sales.clerk"], Some(store)).await),
+        Kind::NotAllowed
+    );
+    assert_eq!(
+        kind(both(&["sales.clerk", "sales.chief"], Some(sales)).await),
+        Kind::NotAllowed
+    );
+    let all = guard.members(north).await.expect("okunur");
+    let own = all.iter().find(|one| one.account == cem).expect("üye");
+    assert_eq!((own.roles.len(), own.unit), (1, Some(west)));
+    both(&["sales.clerk"], Some(sales)).await.expect("değişir");
+
     let add = async |level, gives: &[(&str, Extent)]| {
         let name = format!("Rol {}", Id::new());
         guard.add_role(north, &chief, &name, level, gives).await
@@ -483,7 +505,7 @@ async fn membership_is_the_roles(site: &Site) {
 
 fn names(menu: &[MenuPlace]) -> Vec<&str> {
     let all = menu.iter();
-    all.flat_map(|one| std::iter::once(one.name).chain(names(&one.rows)))
+    all.flat_map(|one| std::iter::once(one.name.as_str()).chain(names(&one.rows)))
         .collect()
 }
 
@@ -511,8 +533,14 @@ async fn the_menu_follows_the_permissions(site: &Site) {
         .await
         .expect("açılır");
     assert_eq!(names(&menu(&actor).await), ["sales", "/customers", "/help"]);
-    let all = names(&menu(&setup).await).len();
-    assert_eq!(all, 5);
+    assert_eq!(
+        menu(&setup)
+            .await
+            .iter()
+            .map(|one| 1 + one.rows.len())
+            .sum::<usize>(),
+        5
+    );
 
     let wanted = [
         MenuChange::new("/help"),
@@ -533,7 +561,7 @@ async fn the_menu_follows_the_permissions(site: &Site) {
     let lines = guard.menu_lines(south).await.expect("okunur");
     let lines: Vec<_> = lines
         .iter()
-        .map(|one| (one.name, one.is_open, one.is_changed))
+        .map(|one| (one.name.as_str(), one.is_open, one.needs.is_some()))
         .collect();
     let changed = [
         ("/help", true, false),
@@ -554,6 +582,153 @@ async fn the_menu_follows_the_permissions(site: &Site) {
         kind(guard.set_menu(south, &setup, &wrong).await),
         Kind::InvalidInput
     );
+}
+
+/// Neden: ekran ile sunucu formu ayrı ayrı kurarsa ekranda yazılan başka kaydedilir; yönetemediği bölümün
+/// kayıtlarını gören kişi de kurumun üyelerini öğrenir. Nasıl: yönetici her bölümü sunucudan alır, yazıya çevirip
+/// okur, formu doldurup kaydeder; okuyan rolündeki kişi hiçbir bölümü açamaz.\
+/// Why: if the screen and the server build the form separately, something else than what was written on the screen is
+/// saved; and a person who sees the records of a part they cannot manage learns the members of the tenant. How: the
+/// administrator takes each part from the server, turns it into text and reads it, fills in the form and saves; a
+/// person with the role of a reader can open no part.
+async fn the_screens_save_what_they_show(site: &Site) {
+    let Site { guard, south, .. } = site;
+    let person = async |name: &str, role: &str| {
+        let id = site.person(name).await;
+        guard
+            .set_roles(south, &setup(), id, &keys(&[role]))
+            .await
+            .expect("verilir");
+        (id.to_string(), Actor::account(id))
+    };
+    let (_, boss) = person("leyla", "manage.administrator").await;
+    let (mert, reader) = person("mert", "sales.reader").await;
+    let book = async |part| {
+        let sent = guard
+            .book(south, &boss, part)
+            .await
+            .expect("okunur")
+            .write();
+        Book::read(&sent).expect("yazı okunur")
+    };
+    for part in [
+        Part::Modules,
+        Part::Roles,
+        Part::Members,
+        Part::Units,
+        Part::Menu,
+    ] {
+        assert_eq!(
+            kind(guard.book(south, &reader, part).await),
+            Kind::NotAllowed
+        );
+    }
+    assert_eq!(
+        kind(guard.book(south, &boss, Part::Modules).await),
+        Kind::NotAllowed
+    );
+    let save = async |part, book: &Book, id: Option<&str>, mut form: Form| {
+        let Submit::Ready(values) = form.submit() else {
+            panic!("form doğru olmalı");
+        };
+        guard.save(south, &boss, part, book, id, &values).await
+    };
+    let tell = |_: Told<'_>| None;
+
+    let roles = book(Part::Roles).await;
+    assert_eq!(roles.highest, 99);
+    let mut form = roles.role_screen(None, &Locale::TURKISH, tell).form;
+    form.write("name", "Satış uzmanı");
+    form.write("level", "30");
+    form.choose("permission:customers.read", Some("unit"));
+    save(Part::Roles, &roles, None, form)
+        .await
+        .expect("rol eklenir");
+    let roles = book(Part::Roles).await;
+    let role = roles
+        .roles
+        .iter()
+        .find(|one| one.name.is_some())
+        .expect("rol")
+        .clone();
+    let gives = [("customers.read".to_owned(), Extent::Unit)];
+    assert_eq!((role.level, role.gives.as_slice()), (30, &gives[..]));
+
+    let units = book(Part::Units).await;
+    let mut form = units.unit_screen(None, &Locale::TURKISH).form;
+    form.write("name", "Liman");
+    save(Part::Units, &units, None, form)
+        .await
+        .expect("birim eklenir");
+
+    let members = book(Part::Members).await;
+    // Yönetici kendi düzeyindeki rolü veremez; ekran onu seçenek olarak göstermez.
+    // The administrator cannot give a role of their own level; the screen does not show it as an option.
+    assert!(!members.givable.contains(&"manage.administrator".to_owned()));
+    let unit = members
+        .units
+        .iter()
+        .find(|one| one.name == "Liman")
+        .expect("birim");
+    let own = members
+        .members
+        .iter()
+        .find(|one| one.account == mert)
+        .expect("üye");
+    assert_eq!(own.email, "mert@example.com");
+    let mut form = members
+        .member_screen(Some(own), &Locale::TURKISH, tell)
+        .form;
+    form.choose_all("roles", [role.key.clone()]);
+    form.choose("unit", Some(&unit.id));
+    save(Part::Members, &members, Some(&mert), form)
+        .await
+        .expect("üye değişir");
+    let mut form = members.member_screen(None, &Locale::TURKISH, tell).form;
+    form.write("email", "nil@example.com");
+    form.choose_all("roles", [role.key.clone()]);
+    save(Part::Members, &members, None, form)
+        .await
+        .expect("davet edilir");
+    let members = book(Part::Members).await;
+    let own = members
+        .members
+        .iter()
+        .find(|one| one.account == mert)
+        .expect("üye");
+    assert_eq!(
+        (&own.roles, &own.unit),
+        (&vec![role.key.clone()], &Some(unit.id.clone()))
+    );
+    assert_eq!(members.invites[0].email, "nil@example.com");
+    let used = guard.remove(south, &boss, Part::Roles, &role.key).await;
+    assert_eq!(kind(used), Kind::InUse);
+    guard
+        .remove(south, &boss, Part::Members, &mert)
+        .await
+        .expect("üyelik biter");
+
+    let mut menu = book(Part::Menu).await;
+    let mut screen = menu.menu_screen(&Locale::TURKISH, tell);
+    let last = menu
+        .menu
+        .iter()
+        .rfind(|one| one.section.is_none())
+        .expect("satır");
+    let last = last.name.clone();
+    let can_rise = |screen: &Screen| {
+        let mut rows = screen.groups[0].settings.iter();
+        rows.any(|one| one.name == last && one.moves.is_some_and(|(up, _)| up))
+    };
+    while can_rise(&screen) {
+        menu.move_row(&mut screen, &last, true, tell);
+    }
+    save(Part::Menu, &menu, None, screen.form)
+        .await
+        .expect("menü yazılır");
+    assert_eq!(book(Part::Menu).await.menu[0].name, last);
+    let own = guard.own_access(south, &boss).await.expect("okunur");
+    assert!(own.has("manage.roles") && !own.has("manage.modules"));
 }
 
 fn empty() -> Schema {
@@ -611,6 +786,7 @@ async fn suite(test: TestDatabase) {
     records_outside_the_extent_are_not_seen(&site).await;
     membership_is_the_roles(&site).await;
     the_menu_follows_the_permissions(&site).await;
+    the_screens_save_what_they_show(&site).await;
 }
 
 #[tokio::test(flavor = "multi_thread")]

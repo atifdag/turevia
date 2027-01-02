@@ -39,7 +39,6 @@ Kullanıcının neyi yapabileceğine karar veren katmandır. Kurum, modül, izin
 Bir işlem üç koşul birlikte tutarsa yapılır: kurumda modül açıktır, kullanıcının rollerinden biri izni verir ve kayıt kullanıcının kapsamındadır. Bir menü satırı; modül açıksa, kullanıcının izni varsa ve yönetici satırı kapatmadıysa görünür.
 
 - [ ] **Ekran tarafı.** İzne göre gizlenen menü satırı ve düğme dört ortamda bulunur. Hazır ekranlar: kurumun modülleri, roller ve rolün izinleri, üyeler ve davet, birim ağacı, menü düzenleme.
-- [ ] **Sunucu yolları.** `turevia-axum` paketinde kişinin izinlerini ve menüsünü veren, yönetim ekranlarının isteklerini karşılayan hazır yollar bulunur.
 - [ ] **Örnek ve kılavuz.** Kayıt tutan örnek izinlerle çalışır. Kılavuza üç dilde sayfa eklenir.
 
 ### İçe aktarma

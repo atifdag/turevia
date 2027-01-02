@@ -1,6 +1,6 @@
 [package]
 name = "turevia-axum"
-description = "Turevia'nın Axum bağlantısı: hata yanıtı, istek numarası, beklenmeyen hatada ayakta kalan sunucu, kullanıcının dili bir kez işlenen kayıt isteği, hesap ve oturum yolları // The Axum connection of Turevia: fault responses, request numbers, a server that stays up after an unexpected error, the language of the user save requests that are done once and the routes of accounts and sessions"
+description = "Turevia'nın Axum bağlantısı: hata yanıtı, istek numarası, beklenmeyen hatada ayakta kalan sunucu, kullanıcının dili bir kez işlenen kayıt isteği, hesap, oturum ve yetki yolları // The Axum connection of Turevia: fault responses, request numbers, a server that stays up after an unexpected error, the language of the user save requests that are done once and the routes of accounts, sessions and permissions"
 keywords = ["axum", "error", "request-id", "idempotency", "server"]
 categories = ["web-programming::http-server"]
 readme = "../../README.md"
@@ -23,13 +23,19 @@ authenticator = ["account", "turevia-account/authenticator"]
 codes = ["account", "turevia-account/codes"]
 external = ["account", "axum/query", "dep:turevia-config", "turevia-account/external"]
 
+# İzin, rol, üye, birim, modül ve menü yolları.
+# The routes of permissions, roles, members, units, modules and the menu.
+access = ["account", "dep:turevia-access", "dep:turevia-form"]
+
 [dependencies]
 axum = { version = "0.8.9", default-features = false }
 tracing = { version = "0.1.45", default-features = false }
+turevia-access = { workspace = true, optional = true, features = ["account"] }
 turevia-account = { workspace = true, optional = true }
 turevia-api.workspace = true
 turevia-config = { workspace = true, optional = true }
 turevia-db.workspace = true
+turevia-form = { workspace = true, optional = true }
 turevia-locale.workspace = true
 turevia-log.workspace = true
 turevia-server.workspace = true
@@ -46,6 +52,10 @@ turevia-sqlite.workspace = true
 [[test]]
 name = "account"
 required-features = ["authenticator", "codes", "external", "password"]
+
+[[test]]
+name = "access"
+required-features = ["access", "password"]
 
 [lints]
 workspace = true

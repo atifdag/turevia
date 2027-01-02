@@ -64,6 +64,7 @@ macro_rules! tables {
                     Table::new(name, COLUMNS).key($key).indexes(INDEXES)
                 }
             }
+            #[cfg_attr(not(feature = "account"), allow(unused_imports))]
             pub(crate) use $make::table as $make;
         )*
 

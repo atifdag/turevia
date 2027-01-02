@@ -12,6 +12,10 @@
 //!   çalışırlar.\
 //!   [`Permission`], [`Module`], [`ReadyRole`] and [`MenuRow`]: what is declared in the code. They work on the
 //!   screen too.
+//! * [`OwnAccess`]: kişinin izinleri ve menüsü; ekran düğmeyi ve satırı bununla gizler.\
+//!   [`OwnAccess`]: the permissions and the menu of the person; the screen hides a button or a row with it.
+//! * [`Book`]: yönetim ekranlarının kayıtları ve formları.\
+//!   [`Book`]: the records and the forms of the management screens.
 //! * `Guard`, `Actor` ve `Grant`: karar, kararı istenen kişi ve kaydın kapsamı; `database` özelliğiyle
 //!   açılır.\
 //!   `Guard`, `Actor` and `Grant`: the decision, the person it is asked for and the extent of the records; they are
@@ -54,7 +58,10 @@ assert!(guard.allow(&db, &actor, &CHANGE).await.is_err());
 "#
 )]
 
+mod book;
 mod define;
+#[cfg(feature = "account")]
+mod desk;
 #[cfg(feature = "database")]
 mod grant;
 #[cfg(feature = "database")]
@@ -65,24 +72,30 @@ mod modules;
 mod person;
 #[cfg(feature = "database")]
 mod roles;
+mod screen;
 #[cfg(feature = "database")]
 mod table;
 #[cfg(feature = "database")]
 mod units;
 
+pub use book::{
+    Book, BookInvite, BookMember, BookUnit, MenuChange, MenuLine, MenuPlace, ModuleState, Offer,
+    OwnAccess, Role,
+};
 pub use define::{
     Extent, Give, MANAGE, MenuRow, Module, ParseExtentError, Permission, ReadyRole, manage,
 };
+#[cfg(feature = "account")]
+pub use desk::Part;
 #[cfg(feature = "database")]
 pub use grant::{Grant, Records, Share};
 #[cfg(feature = "database")]
 pub use guard::{Actor, Guard, Rights};
-#[cfg(feature = "database")]
-pub use modules::{MenuChange, MenuLine, MenuPlace, ModuleState};
 #[cfg(feature = "account")]
 pub use person::Invitation;
 #[cfg(feature = "database")]
-pub use roles::{Member, Role};
+pub use roles::Member;
+pub use screen::{Screen, Told, history_text};
 #[cfg(feature = "database")]
 pub use table::{TENANT_UNITS, UNITS, schema, tenant_schema};
 #[cfg(feature = "database")]

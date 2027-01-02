@@ -8,8 +8,8 @@ use turevia_db::{Access, Error, Id, Result, Together};
 use turevia_validation::Kind;
 
 use crate::guard::Reads;
-use crate::roles::{Tree, is_unit, named, not_accepted};
-use crate::table::{ABOVE, ACCOUNT, BELOW, ID, NAME, PARENT, UNIT, placed, tree, units};
+use crate::roles::{UnitChange, is_unit, named, not_accepted};
+use crate::table::{ABOVE, BELOW, ID, NAME, PARENT, UNIT, placed, tree, units};
 use crate::{Actor, Guard, manage};
 
 /// Kurumun bir birimi.\
@@ -143,41 +143,8 @@ impl Guard {
         account: Id,
         unit: Option<Id>,
     ) -> Result<()> {
-        let (mut work, rights) = self.manage(db, actor, &manage::MEMBERS).await?;
-        let target = self
-            .load_person(&mut work, account, rights.open.clone())
-            .await?;
-        if !target.is_member() {
-            return Err(Error::new(Kind::NotFound, "there is no such member"));
-        }
-        if target.unit == unit {
-            return Ok(());
-        }
-        if rights.account != Some(account) {
-            self.under(&rights, target.level)?;
-        }
-        let table = placed::<A::Scope>();
-        let own = ACCOUNT.is(account);
-        match unit {
-            Some(unit) => {
-                if !is_unit(&mut work, unit).await? {
-                    return Err(not_accepted("unit"));
-                }
-                if !rights.trusted {
-                    let tree = Tree::read(&mut work).await?;
-                    tree.may_give(&rights, &target.gives, Some(unit))?;
-                }
-                let write = match target.unit {
-                    Some(_) => table.update(own),
-                    None => table.insert().set(&ACCOUNT, account),
-                };
-                work.run(&write.set(&UNIT, unit)).await?;
-            }
-            None => {
-                work.run(&table.delete(own)).await?;
-            }
-        }
-        work.commit().await
+        self.write_member(db, actor, account, None, Some(UnitChange(unit)))
+            .await
     }
 }
 

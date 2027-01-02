@@ -14,6 +14,9 @@
 //!   [`begin`] and [`commit`]: doing a save request that is sent again only once.
 //! * `Gate` ve `Signed`: `account` özelliği açılınca hesap ve oturum yolları.\
 //!   `Gate` and `Signed`: the routes of accounts and sessions when the `account` feature is on.
+//! * `AccessRoutes`: `access` özelliği açılınca kişinin izinleri, menüsü ve yönetim ekranları.\
+//!   `AccessRoutes`: the permissions and the menu of the person and the management screens when the `access`
+//!   feature is on.
 //!
 //! # Örnek / Example
 //! ```
@@ -57,6 +60,8 @@
 //! }
 //! ```
 
+#[cfg(feature = "access")]
+mod access;
 #[cfg(feature = "account")]
 mod account;
 mod fail;
@@ -68,6 +73,8 @@ mod requests;
 #[cfg(feature = "account")]
 mod second;
 
+#[cfg(feature = "access")]
+pub use access::AccessRoutes;
 #[cfg(feature = "account")]
 pub use account::{Gate, KEYS_IN_BODY, Signed};
 pub use fail::{Fail, json};

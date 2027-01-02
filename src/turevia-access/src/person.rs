@@ -168,7 +168,7 @@ impl Guard {
         accounts.withdraw(&actor.who, db.owner(), invite).await
     }
 
-    fn own_accounts(&self) -> Result<&Accounts> {
+    pub(crate) fn own_accounts(&self) -> Result<&Accounts> {
         let text = "the accounts were not tied to the guard";
         let accounts = self.accounts.as_ref();
         accounts.ok_or_else(|| Error::new(Kind::Unexpected, text))

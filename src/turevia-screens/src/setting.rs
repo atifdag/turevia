@@ -50,6 +50,11 @@ pub struct SettingLine {
     /// The text of the limit set for the tenants; empty if one can be set but is not. It is `None` if no
     /// limit can be set, and its button is not seen.
     pub limit: Option<String>,
+    /// Sırası değişebilen satırın yukarı ve aşağı taşınıp taşınamayacağı. Sırası sabitse `None` olur ve taşıma
+    /// düğmeleri görünmez.\
+    /// Whether a row whose order can change can be moved up and down. It is `None` if the order is fixed, and the
+    /// buttons that move it are not seen.
+    pub moves: Option<(bool, bool)>,
 }
 
 impl SettingLine {
@@ -64,6 +69,7 @@ impl SettingLine {
             source: String::new(),
             back: None,
             limit: None,
+            moves: None,
         }
     }
 

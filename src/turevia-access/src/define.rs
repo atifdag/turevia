@@ -4,9 +4,12 @@
 use std::fmt;
 use std::str::FromStr;
 
+use serde::{Deserialize, Serialize};
+
 /// Bir iznin hangi kayıtlarda geçtiği; sonraki öncekini kapsar.\
 /// In which records a permission holds; a later one includes the earlier ones.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Extent {
     /// Kişinin kendi girdiği kayıtlar.\
     /// The records the person added.

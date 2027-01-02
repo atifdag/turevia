@@ -1297,6 +1297,114 @@ turevia_locale::texts! {
         /// Oturumun neden kapandığı.\
         /// Why a session was closed.
         reason_service_closed,
+        /// Uygulamanın modülleri.\
+        /// The modules of the app.
+        modules,
+        /// Kapatılamayan modülün notu.\
+        /// The note of a module that cannot be closed.
+        always_open,
+        /// Rollerin başlığı.\
+        /// The title of the roles.
+        roles,
+        /// Tek rol.\
+        /// A single role.
+        role,
+        /// Rol formundaki ad.\
+        /// The name in the form of a role.
+        role_name,
+        /// Rolün düzeyi.\
+        /// The level of a role.
+        role_level,
+        /// Düzeyin açıklaması.\
+        /// The explanation of the level.
+        role_level_help,
+        /// İzinlerin başlığı.\
+        /// The title of the permissions.
+        permissions,
+        /// Tek izin.\
+        /// A single permission.
+        permission,
+        /// İznin hangi kayıtlarda geçtiği.\
+        /// On which records a permission holds.
+        extent,
+        /// İznin verilmediği.\
+        /// That a permission is not given.
+        extent_none,
+        /// İznin kişinin kendi kayıtlarında geçtiği.\
+        /// That a permission holds on the person's own records.
+        extent_own,
+        /// İznin kişinin biriminde geçtiği.\
+        /// That a permission holds in the unit of the person.
+        extent_unit,
+        /// İznin bütün kayıtlarda geçtiği.\
+        /// That a permission holds on all records.
+        extent_all,
+        /// Kurumun üyeleri.\
+        /// The members of the organization.
+        members,
+        /// Kişi davet eden düğme.\
+        /// The button that invites a person.
+        invite,
+        /// Kurumun birimleri.\
+        /// The units of the organization.
+        units,
+        /// Kişinin veya kaydın birimi.\
+        /// The unit of a person or a record.
+        unit,
+        /// Birim formundaki ad.\
+        /// The name in the form of a unit.
+        unit_name,
+        /// Birimin altında durduğu birim.\
+        /// The unit another unit is below.
+        unit_above,
+        /// Menü satırının değiştirilmediği.\
+        /// That a menu row was not changed.
+        menu_as_ready,
+        /// Menü satırını görmek için gereken izin; `{ $name }` izindir.\
+        /// The permission needed to see a menu row; `{ $name }` is the permission.
+        menu_needs,
+        /// Hazır yönetici rolünün adı.\
+        /// The name of the ready administrator role.
+        administrator,
+        /// Hazır yönetim modülünün adı.\
+        /// The name of the ready management module.
+        management,
+        /// Rol yönetme izninin adı.\
+        /// The name of the permission to manage roles.
+        manage_roles,
+        /// Üye yönetme izninin adı.\
+        /// The name of the permission to manage members.
+        manage_members,
+        /// Birim yönetme izninin adı.\
+        /// The name of the permission to manage units.
+        manage_units,
+        /// Menü düzenleme izninin adı.\
+        /// The name of the permission to edit the menu.
+        manage_menu,
+        /// Modül açma izninin adı.\
+        /// The name of the permission to open modules.
+        manage_modules,
+        /// İzdeki bölüm: rollerin izinleri.\
+        /// The section in the record of changes: the permissions of roles.
+        role_permissions,
+        /// İzdeki bölüm: üyelerin rolleri.\
+        /// The section in the record of changes: the roles of members.
+        member_roles,
+        /// İzdeki bölüm: üyelerin birimleri.\
+        /// The section in the record of changes: the units of members.
+        member_units,
+        /// İzdeki bölüm: paylaşılan kayıtlar.\
+        /// The section in the record of changes: the shared records.
+        shared_records,
+        /// İzdeki bölüm: davetle verilen roller.\
+        /// The section in the record of changes: the roles that come with an invitation.
+        invite_roles,
+        /// Açık olup olmadığını tutan alan.\
+        /// The field that holds whether something is open.
+        is_open,
+        /// Satırın menüdeki sırası.\
+        /// The place of a row in the menu.
+        order,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

@@ -10,94 +10,7 @@ use crate::define::Start;
 use crate::guard::{Plain, Reads, rows};
 use crate::roles::not_accepted;
 use crate::table::{IS_OPEN, MODULE, NEEDS, PLACE, ROW, menu, modules};
-use crate::{Actor, Guard, MenuRow, Rights, manage};
-
-/// Bir modülün kurumdaki durumu.\
-/// The state of a module in the tenant.
-#[derive(Debug, Clone, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct ModuleState {
-    /// Modülün adı.\
-    /// The name of the module.
-    pub name: &'static str,
-    /// Açık mı?\
-    /// Is it open?
-    pub is_open: bool,
-    /// Kapatılamaz mı?\
-    /// Can it not be closed?
-    pub is_fixed: bool,
-}
-
-/// Kişinin menüsündeki bir satır.\
-/// A row in the menu of a person.
-#[derive(Debug, Clone, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct MenuPlace {
-    /// Satırın koddaki adı; görünen adını ekran yazar.\
-    /// The name of the row in the code; the screen writes its visible name.
-    pub name: &'static str,
-    /// Bölümün içindeki satırlar; boşsa satır bir yerdir.\
-    /// The rows in the section; if it is empty the row is a place.
-    pub rows: Vec<Self>,
-}
-
-/// Yöneticinin gördüğü bir menü satırı.\
-/// A menu row as the administrator sees it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct MenuLine {
-    /// Satırın koddaki adı.\
-    /// The name of the row in the code.
-    pub name: &'static str,
-    /// Satırın içinde durduğu bölüm.\
-    /// The section the row is in.
-    pub section: Option<&'static str>,
-    /// Satır açık mı?\
-    /// Is the row open?
-    pub is_open: bool,
-    /// Satırı görmek için gereken izin.\
-    /// The permission needed to see the row.
-    pub needs: Option<String>,
-    /// Gereken izin koddakinden farklı mı?\
-    /// Is the needed permission different from the one in the code?
-    pub is_changed: bool,
-}
-
-/// Menü satırında yapılacak değişiklik.\
-/// A change to be made in a menu row.
-#[derive(Debug, Clone, PartialEq, Eq)]
-#[must_use]
-pub struct MenuChange {
-    pub(crate) name: String,
-    pub(crate) is_open: bool,
-    pub(crate) needs: Option<String>,
-}
-
-impl MenuChange {
-    /// Satır açık durur ve koddaki izni ister.\
-    /// The row stays open and needs the permission in the code.
-    pub fn new(name: impl Into<String>) -> Self {
-        Self {
-            name: name.into(),
-            is_open: true,
-            needs: None,
-        }
-    }
-
-    /// Satırı herkesten gizler.\
-    /// Hides the row from everyone.
-    pub const fn closed(mut self) -> Self {
-        self.is_open = false;
-        self
-    }
-
-    /// Satırı görmek için koddakinin yerine bu izin gerekir.\
-    /// This permission is needed to see the row in place of the one in the code.
-    pub fn needs(mut self, permission: impl Into<String>) -> Self {
-        self.needs = Some(permission.into());
-        self
-    }
-}
+use crate::{Actor, Guard, MenuChange, MenuLine, MenuPlace, MenuRow, ModuleState, Rights, manage};
 
 /// Yöneticinin yazdıkları: satırın yeri, açık olup olmadığı ve gereken izin.\
 /// What the administrator wrote: the place of the row, whether it is open and the needed permission.
@@ -114,7 +27,7 @@ impl Guard {
     pub async fn modules<A: Access>(&self, db: &A) -> Result<Vec<ModuleState>> {
         let open = self.open_in(&mut Plain(db)).await?;
         let state = |module: &crate::Module| ModuleState {
-            name: module.name,
+            name: module.name.to_owned(),
             is_open: open.contains(&module.name),
             is_fixed: module.start == Start::Always,
         };
@@ -317,7 +230,7 @@ fn seen(row: &'static MenuRow, rights: &Rights, edits: &Edits) -> Option<MenuPla
     if rows.is_empty() && !row.rows.is_empty() {
         return None;
     }
-    let name = row.name;
+    let name = row.name.to_owned();
     Some(MenuPlace { name, rows })
 }
 
@@ -328,14 +241,11 @@ fn lines(
     all: &mut Vec<MenuLine>,
 ) {
     let edit = edits.get(row.name);
-    let own = row.needs.map(|one| one.name());
-    let needs = edit.and_then(|(_, _, needs)| needs.as_deref());
     all.push(MenuLine {
-        name: row.name,
-        section,
+        name: row.name.to_owned(),
+        section: section.map(str::to_owned),
         is_open: edit.is_none_or(|(_, open, _)| *open),
-        needs: needs.or(own).map(str::to_owned),
-        is_changed: needs.is_some(),
+        needs: edit.and_then(|(_, _, needs)| needs.clone()),
     });
     for one in inner(row, edits) {
         lines(one, Some(row.name), edits, all);
