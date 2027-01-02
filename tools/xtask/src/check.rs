@@ -152,6 +152,9 @@ fn features() -> Outcome {
     }
     let rules = "check -p turevia --features form,messages,theme --target";
     run(cargo(rules).arg(WASM))?;
+    // Ayarların ekranda çalışan bölümü veritabanı olmadan derlenir.
+    // The part of the settings that works on the screen builds without the database.
+    run(cargo("check -p turevia-settings --target").arg(WASM))?;
     for mode in ["leptos/csr", "leptos/hydrate,export"] {
         run(cargo("check -p turevia-web --features").args([mode, "--target", WASM]))?;
     }

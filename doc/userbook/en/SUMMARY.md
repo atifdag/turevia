@@ -33,5 +33,6 @@
 - [Database](database.md)
 - [Keeping tenants apart](tenants.md)
 - [Record of changes](audit.md)
+- [Settings](settings.md)
 - [Connecting the table and the form to a server](records.md)
 - [Testing the app](testing.md)

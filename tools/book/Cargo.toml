@@ -35,6 +35,7 @@ turevia-db.workspace = true
 turevia-log = { workspace = true, features = ["database"] }
 turevia-postgres.workspace = true
 turevia-server.workspace = true
+turevia-settings = { workspace = true, features = ["database"] }
 turevia-shell.workspace = true
 turevia-sqlite.workspace = true
 turevia-sqlserver.workspace = true

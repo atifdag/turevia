@@ -33,5 +33,6 @@
 - [Veritabanı](database.md)
 - [Kurumları ayırmak](tenants.md)
 - [Değişiklik izi](audit.md)
+- [Ayarlar](settings.md)
 - [Tabloyu ve formu sunucuya bağlamak](records.md)
 - [Uygulamayı sınamak](testing.md)

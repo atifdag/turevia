@@ -94,6 +94,15 @@ Kurum ayrımı `turevia-db` içindedir; sorguyu kuran ve tabloyu kuran kod aynı
 - **Yazılar.** Özet, veritabanından okununca değişmeyen yazılar üzerinden alınır. Bu yüzden sondaki boşluk önceden atılır.
 - **Destek.** `Tenants::watched`, destek açılışını izin yazıldığı yere bağlar. Adresten ve kayıttan açılış her istekte olduğu için yalnız günlüğe yazılır.
 
+## Ayarlar
+
+`turevia-settings` paketinin tanım, değer ve form bölümü ekranda da çalışır; tablolar `database` özelliğinin arkasındadır. Tarayıcı için veritabanı olmadan derlendiğine `cargo xtask check features` bakar.
+
+- **Saklama.** Değer, okunur bir yazı olarak durur (`45`, `18.50`, `true`); iz de aynı yazıyı gösterir. Sistemin satırı değeri ve kurumlara çizdiği sınırı, kurumun satırı yalnız değeri tutar.
+- **Okuma.** Sınır yazarken de okurken de uygulanır; sonradan daralan sınırın dışında kalan değer silinmez ama kullanılmaz. Okunamayan sınır ayarı kuruma kapatır.
+- **Sistemin değeri.** Çizilen sınırın içinde olmak zorundadır; yoksa kendi değeri olmayan kurum sınırın dışında çalışırdı.
+- **Form.** Yalnız değişen değer yazılır. Hepsi yazılsaydı kurum, sistemin sonraki değişikliklerini izlemez olurdu.
+
 ## Liste, form ve istek anahtarı
 
 Ekrandaki tablo ve form, sunucuda da aynı tanımla çalışır. Yazıları `turevia-api` hazırlar ve okur, soruyu `turevia-server` veritabanından yanıtlar, `turevia-axum` bunları Axum'a bağlar. Başka bir sunucu kütüphanesi ilk ikisini kendi bağlar.

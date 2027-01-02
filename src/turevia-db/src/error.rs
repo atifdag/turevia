@@ -58,9 +58,11 @@ impl Error {
         }
     }
 
-    /// Sütunun kabul etmediği değer.\
-    /// A value the column does not accept.
-    pub(crate) fn refused(column: &str, error: turevia_validation::Error) -> Self {
+    /// Sütunun veya form alanının kabul etmediği değer; hata, kullanıcıya o alanın altında görünür.\
+    /// A value that a column or a form field does not accept; the error is shown to the user below that
+    /// field.
+    #[must_use]
+    pub fn refused(column: &str, error: turevia_validation::Error) -> Self {
         let mut all = Self::new(Kind::InvalidInput, error).column(column);
         all.0.field = Some(error);
         all

@@ -76,6 +76,7 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | `turevia-db` | Veritabanı katmanı: tek tanımdan tablolar, yazı yazmadan kurulan sorgular, birlikte yapılan işler, sürümlü tablo değişikliği, kurumların kayıtlarını ayırmak; depodan kullanılır |
 | `turevia-postgres`, `turevia-sqlserver`, `turevia-sqlite` | Veritabanı katmanının PostgreSQL, SQL Server ve SQLite bağlantıları; depodan kullanılır |
 | `turevia-audit` | Değişiklik izi: kimin neyi neyden neye değiştirdiği, oynanmış kaydın bulunması; depodan kullanılır |
+| `turevia-settings` | Ayarlar: tek tanım, kurumun ve sistemin değeri, sınırlar, kendiliğinden çıkan form; depodan kullanılır |
 | `turevia-server` | Sunucuda sayfa sayfa liste ve yinelenen kayıt isteğinin tanınması; depodan kullanılır |
 | `turevia-axum` | Sunucu parçalarının Axum bağlantısı: hata yanıtı, istek numarası, kullanıcının dili; depodan kullanılır |
 | `turevia-testing` | Sınama araçları: uydurma veri, geçici veritabanı, elle ilerletilen saat, sahte ileti kutusu, bellekte açılan masaüstü ekranı; depodan kullanılır |

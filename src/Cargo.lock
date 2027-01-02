@@ -5932,6 +5932,7 @@ dependencies = [
  "turevia-log",
  "turevia-postgres",
  "turevia-server",
+ "turevia-settings",
  "turevia-shell",
  "turevia-sqlite",
  "turevia-sqlserver",
@@ -6118,6 +6119,21 @@ dependencies = [
  "tokio",
  "turevia-data",
  "turevia-db",
+ "turevia-locale",
+ "turevia-sqlite",
+ "turevia-testing",
+ "turevia-validation",
+]
+
+[[package]]
+name = "turevia-settings"
+version = "0.1.4"
+dependencies = [
+ "serde_json",
+ "tokio",
+ "turevia-audit",
+ "turevia-db",
+ "turevia-form",
  "turevia-locale",
  "turevia-sqlite",
  "turevia-testing",

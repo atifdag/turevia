@@ -36,6 +36,7 @@ turevia-mobile = { path = "turevia-mobile", version = "0.1.4" }
 turevia-postgres = { path = "turevia-postgres", version = "0.1.4" }
 turevia-screens = { path = "turevia-screens", version = "0.1.4" }
 turevia-server = { path = "turevia-server", version = "0.1.4" }
+turevia-settings = { path = "turevia-settings", version = "0.1.4" }
 turevia-shell = { path = "turevia-shell", version = "0.1.4" }
 turevia-sqlite = { path = "turevia-sqlite", version = "0.1.4" }
 turevia-sqlserver = { path = "turevia-sqlserver", version = "0.1.4" }

@@ -17,11 +17,11 @@ Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygul
 
 ### Aşamalar
 
-Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. İkinci aşamadan kurum ayrımı ve değişiklik izinin sunucu tarafı da bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
+Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. İkinci aşamadan kurum ayrımı ile değişiklik izinin ve ayarların sunucu tarafı da bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 2. Kurum ve kullanıcı | Ayarlar ve izin ekranı, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
+| 2. Kurum ve kullanıcı | İz ve ayar ekranları, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
 | 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
 | 5. Cihaz ve dağıtım | Cihaz yetenekleri, çevrimdışı çalışma, paketleme ve güncelleme, yedek ve veri taşıma | Sahada çalışan telefon uygulaması; müşterinin sunucusuna kurulan ürün |
@@ -58,13 +58,13 @@ Bir işlem üç koşul birlikte tutarsa yapılır: kurumda modül açıktır, ku
 - [ ] **Ekran tarafı.** İzne göre gizlenen menü satırı ve düğme dört ortamda bulunur. Hazır ekranlar: kurumun modülleri, roller ve rolün izinleri, üyeler ve davet, birim ağacı, menü düzenleme.
 - [ ] **Kabul.** Kapalı modülün işlemi, tanımı olmayan işlem, başka kurumun rolü, kişinin kendinde olmayan izni vermesi ve kapsam dışındaki kayıt reddedilir; yazımdan hemen önce geri alınan rol yazımı durdurur. Kılavuza üç dilde sayfa eklenir.
 
-### Ayarlar
+### İz ve ayar ekranları
 
-Veri erişimine, kurum ayrımına ve değişiklik izine dayanır; hesap ve izin katmanları bunu kullanır.
+Değişiklik izi ve ayarlar sunucuda çalışıyor, ayar formu tanımdan kendiliğinden çıkıyor; hazır ekranları eksik.
 
-- [ ] **Ayarlar.** Her ayarın adı, türü, varsayılanı ve sınırı kodda tanımlıdır; modül kendi ayarlarını bildirir, tanımı olmayan ayar yazılamaz ve okunamaz. Değer üç katmandan okunur: kurumun değeri, yoksa sistemin değeri, o da yoksa koddaki varsayılan. Kurum, sistemin çizdiği sınırın dışına çıkamaz; sınırın dışında kalan eski değer uygulanmaz. Gizli ayar şifreli durur, ayrı yoldan yazılır ve hiçbir çıktıda açık görünmez. Her değişiklik ize yazılır.
-- [ ] **Ekran tarafı.** Filtrelenebilen iz listesi ve tanımdan kendiliğinden üretilen ayar formu.
-- [ ] **Kabul.** Sınırın dışındaki ayar reddedilir; değişen her ayarın izi vardır. Kılavuza üç dilde sayfa eklenir.
+- [ ] **İz listesi.** Kişiye, işe, tabloya, kayda ve zamana göre süzülen hazır liste; satırın altında alanların eski ve yeni değeri. Aynı parça bir kaydın sayfasında yalnız o kaydın geçmişini gösterir.
+- [ ] **Ayar ekranı.** Modüllere ayrılmış ayarlar; değerin nereden geldiği, sistemin değerine dönme düğmesi ve sistem yöneticisi için sınır çizme.
+- [ ] **Kabul.** İki ekran dört ortamda ve örnek uygulamada çalışır.
 
 ### İçe aktarma
 
@@ -135,6 +135,7 @@ Uygulamayı işleten kişinin ve dış sistemlerin kullandığı yollardır.
 - [ ] **Şifreli alan.** Tablo tanımında şifreli diye işaretlenen alanın değeri veritabanında şifreli durur ve okunurken açılır. Değer tablosuna ve satırına bağlıdır; başka satıra taşınan değer açılmaz. Şifreleme yazılmaz, bilinen kütüphaneler kullanılır.
 - [ ] **Arama ve tekillik.** Şifreli alanda tam eşleşme araması ve tekillik, değerin anahtarlı özetini tutan ikinci sütunla yapılır. Sıralama ve içinde arama yapılamaz; kılavuz bunu açıkça söyler.
 - [ ] **Anahtar.** Üst anahtar üç yerden gelebilir: sunucudaki dosya (varsayılan), ortam ve uygulamanın bağladığı anahtar hizmeti. Anahtarı değiştiren komut eski veriyi yeni anahtarla yeniden şifreler ve yarıda kalırsa sürer.
+- [ ] **Gizli ayar.** Parola ve hizmet anahtarı gibi ayarlar şifreli durur, ayrı yoldan yazılır ve ekran, günlük ve iz dahil hiçbir çıktıda açık görünmez.
 - [ ] **Kişisel veri.** Kişisel diye işaretlenen alanlar üzerinden bir kişinin bütün verisi dışa verilir ve silinir. Silme değişiklik izini bozmaz; izde kişinin yerinde yalnız numarası kalır.
 - [ ] **Açık rıza.** Rıza metninin sürümü ile kimin ne zaman kabul ettiği ve geri aldığı kaydedilir; metin değişince yeniden sorulur.
 - [ ] **Kabul.** Veritabanında hiçbir şifreli değer açık görünmez; anahtar değişiminden sonra bütün değerler okunur; silinen kişinin verisi hiçbir tabloda kalmaz. Kılavuza üç dilde sayfa eklenir.
