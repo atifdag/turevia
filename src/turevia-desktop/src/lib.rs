@@ -122,6 +122,7 @@ mod popup;
 mod range;
 mod reader;
 mod row;
+mod rtl;
 mod screen;
 mod segments;
 mod shade;

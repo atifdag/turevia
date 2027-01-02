@@ -1731,7 +1731,7 @@ dependencies = [
 
 [[package]]
 name = "gallery-common"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "turevia-data",
  "turevia-form",
@@ -1745,7 +1745,7 @@ dependencies = [
 
 [[package]]
 name = "gallery-desktop"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "gallery-common",
  "iced",
@@ -1755,7 +1755,7 @@ dependencies = [
 
 [[package]]
 name = "gallery-mobile"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "gallery-common",
  "turevia-data",
@@ -1768,7 +1768,7 @@ dependencies = [
 
 [[package]]
 name = "gallery-web"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "console_error_panic_hook",
  "gallery-common",
@@ -4891,7 +4891,7 @@ dependencies = [
 
 [[package]]
 name = "turevia"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "turevia-data",
  "turevia-desktop",
@@ -4909,7 +4909,7 @@ dependencies = [
 
 [[package]]
 name = "turevia-book"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "gallery-common",
  "iced",
@@ -4919,7 +4919,7 @@ dependencies = [
 
 [[package]]
 name = "turevia-data"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "turevia-form",
  "turevia-locale",
@@ -4928,7 +4928,7 @@ dependencies = [
 
 [[package]]
 name = "turevia-desktop"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -4953,7 +4953,7 @@ dependencies = [
 
 [[package]]
 name = "turevia-export"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "turevia-data",
  "turevia-locale",
@@ -4962,21 +4962,21 @@ dependencies = [
 
 [[package]]
 name = "turevia-font-builder"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "fontoxide",
 ]
 
 [[package]]
 name = "turevia-fonts"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "turevia-theme",
 ]
 
 [[package]]
 name = "turevia-form"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "turevia-locale",
  "turevia-validation",
@@ -4984,11 +4984,11 @@ dependencies = [
 
 [[package]]
 name = "turevia-locale"
-version = "0.1.3"
+version = "0.1.4"
 
 [[package]]
 name = "turevia-messages"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "fluent-syntax",
  "turevia-locale",
@@ -4997,7 +4997,7 @@ dependencies = [
 
 [[package]]
 name = "turevia-mobile"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "turevia-data",
  "turevia-export",
@@ -5013,7 +5013,7 @@ dependencies = [
 
 [[package]]
 name = "turevia-phone"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "resvg",
  "turevia-fonts",
@@ -5025,7 +5025,7 @@ dependencies = [
 
 [[package]]
 name = "turevia-screens"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "turevia-locale",
  "turevia-messages",
@@ -5034,7 +5034,7 @@ dependencies = [
 
 [[package]]
 name = "turevia-shell"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "turevia-locale",
  "turevia-messages",
@@ -5042,18 +5042,18 @@ dependencies = [
 
 [[package]]
 name = "turevia-theme"
-version = "0.1.3"
+version = "0.1.4"
 
 [[package]]
 name = "turevia-validation"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "turevia-locale",
 ]
 
 [[package]]
 name = "turevia-web"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "js-sys",
  "leptos",
@@ -6260,7 +6260,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "0.1.3"
+version = "0.1.4"
 
 [[package]]
 name = "xxhash-rust"

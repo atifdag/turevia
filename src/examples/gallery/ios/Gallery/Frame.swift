@@ -171,7 +171,7 @@ struct Splash: View {
 
     var body: some View {
         TureviaSplash(
-            texts.title, error: failed ? texts.splashFailed : nil, note: "0.1.3", onRetry: enter
+            texts.title, error: failed ? texts.splashFailed : nil, note: "0.1.4", onRetry: enter
         ) { Logo(side: 72) }
         .task {
             try? await Task.sleep(for: .milliseconds(1500))

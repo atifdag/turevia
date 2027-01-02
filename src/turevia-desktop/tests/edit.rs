@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use accesskit::{Action, ActionData, ActionRequest, Node, NodeId, Role, TreeId, TreeUpdate};
 use iced::advanced::clipboard::{self, Clipboard};
-use iced::advanced::renderer::Headless;
+use iced::advanced::renderer::{self, Headless};
 use iced::futures::executor::block_on;
 use iced::keyboard::{Key, key::Named};
 use iced::{Element, Event, Font, Pixels, Point, Size, mouse, window};
@@ -125,7 +125,15 @@ impl App {
     fn press(&mut self, button: mouse::Button) {
         let (_, node) = self.find(|node| BOXES.contains(&node.role()));
         let bounds = node.bounds().expect("kutunun yeri");
-        let at = Point::new(bounds.x0 as f32 + 16.0, bounds.y0 as f32 + 14.0);
+        self.press_at(bounds.x0 as f32 + 16.0, button);
+    }
+
+    /// Ekranın tepesindeki kutunun ilk satırına basar.
+    /// Presses the first line of the box at the top of the screen.
+    fn press_at(&mut self, x: f32, button: mouse::Button) {
+        let (_, node) = self.find(|node| BOXES.contains(&node.role()));
+        let bounds = node.bounds().expect("kutunun yeri");
+        let at = Point::new(x, bounds.y0 as f32 + 14.0);
         self.cursor = mouse::Cursor::Available(at);
         for event in [
             mouse::Event::ButtonPressed(button),
@@ -357,6 +365,57 @@ fn a_compact_box_is_as_tall_as_a_button_and_a_hidden_label_is_not_drawn() {
     assert_eq!(size(Role::Button).1, 36.0);
     assert!(size(Role::CheckBox).0 > 80.0);
     assert!(size(Role::Switch).0 < 50.0);
+}
+
+/// Neyi: Arapça kutularda imleç. Niçin: imleç yazının ters ucunda çizilirse veya ok ters yöne
+/// giderse kişi nereye yazdığını göremez. Nasıl: tek satırlık kutuda sol oktan sonra, uzun metinde
+/// sağa dayanan Latin sözün başına basınca bir harf yazılır; çizilen imlecin sağda olduğuna bakılır.
+/// What: the caret in Arabic boxes. Why: if the caret is drawn at the wrong end of the text or an
+/// arrow goes the wrong way, a person cannot see where they write. How: a letter is written in the
+/// one-line box after the left arrow, and in the long text after pressing at the start of a Latin
+/// word aligned to the right; the drawn caret is seen to be on the right.
+#[test]
+fn the_caret_follows_arabic_text() {
+    const ARABIC: fn(&Ui) -> Ui = |ui| Ui {
+        locale: Locale::ARABIC,
+        ..*ui
+    };
+    let mut app = App::new(|ui, text| text_box(&ARABIC(ui), text), "مرحبا");
+    app.press(mouse::Button::Left);
+    for key in [Named::Home, Named::ArrowLeft] {
+        app.key(key);
+    }
+    app.send(iced_test::simulator::press_key(
+        Key::Character("x".into()),
+        Some("x".into()),
+    ));
+    assert_eq!(app.text, "مxرحبا");
+
+    let view: View = |ui, text| long_text(&ARABIC(ui), text);
+    let mut app = App::new(view, "Ada");
+    app.press_at(WINDOW.width - 34.0, mouse::Button::Left);
+    app.send(iced_test::simulator::press_key(
+        Key::Character("x".into()),
+        Some("x".into()),
+    ));
+    assert_eq!(app.text, "xAda");
+
+    let mut app = App::new(view, "");
+    app.press(mouse::Button::Left);
+    let size = Size::new(WINDOW.width as u32, 60);
+    let pixels = app.build(|ui, renderer, _| {
+        let style = renderer::Style::default();
+        ui.draw(
+            renderer,
+            &iced::Theme::Light,
+            &style,
+            mouse::Cursor::Unavailable,
+        );
+        renderer.screenshot(size, 1.0, iced::Color::WHITE)
+    });
+    let dark = |x: u32| pixels[((33 * size.width + x) * 4) as usize] < 90;
+    assert!((5..20).all(|x| !dark(x)));
+    assert!((size.width - 20..size.width - 5).any(dark));
 }
 
 /// Neyi: açık listede Home ve End. Niçin: uzun listede ilk ve son seçeneğe tek tuşla gidilir.

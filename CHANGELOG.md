@@ -2,11 +2,14 @@
 
 Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananın ne yapması gerektiğini anlatır. En yeni sürüm üsttedir.
 
-## Sonraki sürüm
+## 0.1.4
+
+Bütün paketler aynı sürüme geçer. Birini güncelliyorsanız ötekileri de 0.1.4 yapın.
 
 ### Düzeltilenler
 
-- Masaüstünde tek satırlık yazı kutusunda Arapça gibi sağdan sola yazı seçilince seçimin zemini görünmüyordu.
+- Masaüstünde yazı kutularında Arapça gibi sağdan sola yazının imleci yanlış harfte duruyor, seçimin zemini görünmüyor veya yanlış yerde çiziliyordu. Tek satırlık kutuda sol ve sağ ok da ters yöne gidiyordu.
+- Masaüstünde sağdan sola dilde uzun metin kutusundaki Latin satırlar sola dayanıyordu; artık sağa dayanır.
 
 ## 0.1.3
 
