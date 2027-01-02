@@ -19,6 +19,8 @@
 //!   [`Schema`]: moving the tables to a new version.
 //! * [`TenantTable`], [`Tenants`] ve [`TenantDb`]: kurumların kayıtlarını birbirinden ayırmak.\
 //!   [`TenantTable`], [`Tenants`] and [`TenantDb`]: keeping the records of tenants apart.
+//! * [`Keyring`] ve [`Column::sealed`]: veritabanında şifreli duran sütunlar.\
+//!   [`Keyring`] and [`Column::sealed`]: columns that are encrypted in the database.
 //! * [`Driver`], [`Connection`] ve [`Dialect`]: yeni bir veritabanı paketi yazmak.\
 //!   [`Driver`], [`Connection`] and [`Dialect`]: writing a new database package.
 //!
@@ -58,9 +60,12 @@ mod driver;
 mod error;
 mod filter;
 mod id;
+mod person;
 mod pool;
+mod reseal;
 mod schema;
 mod scope;
+mod seal;
 mod select;
 mod sql;
 mod stamp;
@@ -84,8 +89,10 @@ pub use error::{Error, Result};
 pub use filter::Filter;
 pub use id::{Id, ParseIdError};
 pub use pool::Options;
+pub use reseal::{Resealed, TenantReseal};
 pub use schema::{Moved, Schema, Stop};
 pub use scope::{Common, Scope, Tenanted};
+pub use seal::Keyring;
 pub use select::{Row, Select};
 pub use sql::Sql;
 pub use stamp::Stamp;

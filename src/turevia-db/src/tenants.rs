@@ -385,7 +385,7 @@ impl Tenants {
 
     /// Uygulamanın tablolarının durduğu bütün veritabanları.\
     /// All databases where the tables of the app are.
-    async fn places(&self) -> Result<Vec<(Option<Tenant>, Result<Db>)>> {
+    pub(crate) async fn places(&self) -> Result<Vec<(Option<Tenant>, Result<Db>)>> {
         if self.own.is_none() {
             return Ok(vec![(None, Ok(self.db.clone()))]);
         }

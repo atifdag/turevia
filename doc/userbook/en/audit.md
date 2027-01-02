@@ -52,7 +52,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-- Give the number of the person's record, not their name or e-mail. Since entries cannot be deleted they should not carry personal information; define columns such as an identity number with `secret`.
+- Give the number of the person's record, not their name or e-mail. Define a column whose value must never be seen in the record with `secret` and a personal column with `personal`; a personal value goes from the record too [when the data of the person is erased](privacy.md#giving-and-erasing-the-data-of-a-person).
 - A number with decimals is written with them: `12.50`. Of a text longer than 2000 letters only the start is written, and for raw data only the fact that it changed.
 - Always change a recorded table this way. A change made directly with `Db` is not recorded.
 - With `work.quiet()` you make an unimportant change, such as raising a counter, or run a command you wrote yourself, within the same work and without an entry.

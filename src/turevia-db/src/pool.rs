@@ -176,7 +176,7 @@ impl Pool {
 impl Lease {
     async fn answers(&mut self) -> bool {
         let pool = Arc::clone(&self.pool);
-        let mut script = Script::new(pool.driver.dialect());
+        let mut script = Script::new(pool.driver.dialect(), None);
         script.push("SELECT 1");
         let kinds = [Type::Number(0)];
         self.call(Command::Read(&script, &kinds)).await.is_ok()

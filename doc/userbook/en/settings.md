@@ -50,7 +50,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 - A setting is on or off (`flag`), a whole number (`number`), a number with decimals (`decimal`), text (`text`) or an option (`choice`).
 - A value outside the limit is not written. If several settings change together and one cannot be written, none is; the name of the setting is in the error.
-- Do not keep secret values such as a password or the key of a service here; the values are readable in the database and in the record of changes.
+- Do not keep secret values such as a password or the key of a service in these types; the values are readable in the database and in the record of changes. Define them as a [secret setting](privacy.md#secret-settings).
 - The values can be read once at the start of a request and used throughout the work; a value that was read does not change later.
 
 ## The value of a tenant and the limit of the system

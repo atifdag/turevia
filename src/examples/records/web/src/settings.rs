@@ -66,7 +66,10 @@ fn Screen(current: Current) -> impl IntoView {
         spawn_local(async move {
             match server::save_settings(body, locale.get_untracked()).await {
                 Ok(next) => {
-                    form.update(|form| form.finish(true));
+                    form.update(|form| {
+                        form.finish(true);
+                        next.clear_secrets(form);
+                    });
                     saved(next);
                 }
                 Err(fault) => refused(form, &fault),

@@ -1,5 +1,5 @@
-use crate::column::About;
-use crate::{AnyColumn, Bind, Column, Dialect, Error, Id, Result, Stored, Type, Value};
+use crate::column::{About, Around};
+use crate::{AnyColumn, Bind, Column, Dialect, Error, Id, Keyring, Result, Stored, Type, Value};
 
 /// Kurulan komut: yazısı ve ayrı gönderilen değerleri.\
 /// The command being built: its text and the values sent apart from it.
@@ -7,15 +7,31 @@ pub(crate) struct Script<'a> {
     pub dialect: &'a dyn Dialect,
     pub text: String,
     pub binds: Vec<Bind>,
+    /// Şifreli sütunlar için anahtarlar, tablo ve kurum.\
+    /// The keys, the table and the tenant for the sealed columns.
+    pub around: Around<'a>,
+    /// Komutu yazarken çıkan ilk hata; komut gönderilmez.\
+    /// The first error while the command was written; the command is not sent.
+    pub failed: Option<Error>,
 }
 
 impl<'a> Script<'a> {
-    pub fn new(dialect: &'a dyn Dialect) -> Self {
+    pub fn new(dialect: &'a dyn Dialect, keys: Option<&'a Keyring>) -> Self {
         Self {
             dialect,
             text: String::new(),
             binds: Vec::new(),
+            around: Around {
+                keys,
+                table: "",
+                owner: None,
+            },
+            failed: None,
         }
+    }
+
+    pub fn fail(&mut self, error: Error) {
+        self.failed.get_or_insert(error);
     }
 
     pub fn push(&mut self, text: &str) {
@@ -82,6 +98,9 @@ enum Piece {
 pub struct Sql {
     pieces: Vec<Piece>,
     pub(crate) gives: Vec<About>,
+    /// Komutta geçen şifreli sütun.\
+    /// The sealed column used in the command.
+    sealed: Option<&'static str>,
 }
 
 impl Sql {
@@ -91,6 +110,7 @@ impl Sql {
         Self {
             pieces: vec![Piece::Text(text)],
             gives: Vec::new(),
+            sealed: None,
         }
     }
 
@@ -104,6 +124,7 @@ impl Sql {
     /// Yazının bu yerindeki değer; türünü sütun belirler.\
     /// The value at this place of the text; its type is set by the column.
     pub fn value<T: Stored>(mut self, column: &Column<T>, value: impl Into<T::Plain>) -> Self {
+        self.seen(column.about());
         self.pieces.push(Piece::Bind(Bind {
             value: value.into().write(),
             kind: column.about().kind,
@@ -161,10 +182,26 @@ impl Sql {
     /// only for a command that reads.
     pub fn gives(mut self, columns: &[&dyn AnyColumn]) -> Self {
         self.gives = columns.iter().map(|column| column.about()).collect();
+        for column in columns {
+            self.seen(column.about());
+        }
         self
     }
 
+    fn seen(&mut self, column: About) {
+        if column.sealed {
+            self.sealed = Some(column.name);
+        }
+    }
+
     pub(crate) fn write(&self, script: &mut Script<'_>) -> Result<()> {
+        // Değerin açılması için tablosu ve kaydı bilinmelidir; elle yazılan komutta ikisi de bilinmez.
+        // The table and the record must be known for a value to open; neither is known in a command written
+        // by hand.
+        if let Some(name) = self.sealed {
+            let text = format!("the sealed column {name} is read and written only with a table");
+            return Err(Error::wrong(text));
+        }
         for piece in &self.pieces {
             match piece {
                 Piece::Text(text) => script.push(text),

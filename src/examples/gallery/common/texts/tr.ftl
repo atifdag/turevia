@@ -433,3 +433,4 @@ rule_prefix = Fatura numarasının başı
 rule_prefix_help = Örneğin FTR-2026-118.
 rule_remind = Ödeme hatırlatması
 rule_remind_help = Son ödeme gününden bir gün önce gönderilir.
+rule_password = E-posta sunucusunun parolası

@@ -50,7 +50,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 - Ayar; açık kapalı (`flag`), tam sayı (`number`), kesirli sayı (`decimal`), metin (`text`) veya seçenek (`choice`) olur.
 - Sınırın dışındaki değer yazılmaz. Birden çok ayar birlikte değişirken biri yazılamazsa hiçbiri yazılmaz; hatada ayarın adı bulunur.
-- Parola ve hizmet anahtarı gibi gizli değerleri burada tutmayın; değerler veritabanında ve değişiklik izinde açık durur.
+- Parola ve hizmet anahtarı gibi gizli değerleri bu türlerle tutmayın; değerler veritabanında ve değişiklik izinde açık durur. Onları [gizli ayar](privacy.md#gizli-ayar) olarak tanımlayın.
 - Değerler istek başında bir kez okunup iş boyunca kullanılabilir; okunan değer sonradan değişmez.
 
 ## Kurumun değeri ve sistemin sınırı

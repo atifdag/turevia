@@ -64,6 +64,7 @@ impl OrgRules {
                 if let Some(FormAnswer::Save(values)) = answer {
                     self.change(&self.now.changes(&values));
                     self.form.finish(true);
+                    self.now.clear_secrets(&mut self.form);
                     return (task, saved);
                 }
                 return (task, None);

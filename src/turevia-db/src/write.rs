@@ -1,12 +1,13 @@
 use std::marker::PhantomData;
 
-use crate::column::About;
+use crate::column::{About, Around};
+use crate::filter::{Node, Sign};
 use crate::select::within;
 use crate::sql::{Script, whole};
 use crate::table::{Plan, TENANT};
 use crate::{
-    AnyColumn, Bind, Column, Common, Error, Filter, Id, Result, Scope, Select, Stored, Tenanted,
-    Type, Value,
+    AnyColumn, Bind, Column, Common, Error, Filter, Id, Keyring, Result, Row, Scope, Select,
+    Stored, Tenanted, Type, Value,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -122,8 +123,10 @@ impl<S: Scope> Write<S> {
 
     /// Eklenen kaydın bütün sütunları ve değerleri, yanında tutulanlarla.\
     /// All columns and values of the record being added, with those kept next to them.
-    fn whole(&self) -> Result<Vec<(String, Bind)>> {
+    fn whole(&self, keys: Option<&Keyring>) -> Result<Vec<(String, Bind)>> {
         self.known()?;
+        let around = self.around(keys);
+        let record = self.record(None)?;
         let mut all = Vec::new();
         if let Some(owner) = self.owner {
             let (value, kind) = (Value::Id(owner), Type::Id);
@@ -132,11 +135,61 @@ impl<S: Scope> Write<S> {
         for column in self.table.now() {
             let value = self.given(column, None);
             let bind = column.checked(value)?;
-            let beside = column.beside(&bind.value);
-            all.push((column.name.to_owned(), bind));
+            let beside = column.beside(&bind.value, &around)?;
+            all.push((
+                column.name.to_owned(),
+                column.ready(bind, &around, &record)?,
+            ));
             all.extend(beside);
         }
         Ok(all)
+    }
+
+    const fn around<'a>(&self, keys: Option<&'a Keyring>) -> Around<'a> {
+        Around {
+            keys,
+            table: self.table.name,
+            owner: self.owner,
+        }
+    }
+
+    /// Yazılan kaydın anahtarı. Eklenen kayıtta verilen değerlerden, değişende koşuldan okunur; şifreli değer
+    /// yoksa boştur.\
+    /// The key of the record being written. It is read from the given values for a record that is added and
+    /// from the condition for one that changes; it is empty if there is no sealed value.
+    fn record(&self, filter: Option<&Filter>) -> Result<Vec<Value>> {
+        let sealed = |column: &About| column.sealed;
+        if !self.table.now().any(|column| sealed(&column)) {
+            return Ok(Vec::new());
+        }
+        let keys = self.table.keys();
+        let keys: Vec<About> = keys.iter().filter_map(|key| self.table.find(key)).collect();
+        let Some(filter) = filter else {
+            let given = |key: About| Ok(key.checked(self.given(key, None))?.value);
+            return keys.into_iter().map(given).collect();
+        };
+        let set = |key: &&About| self.sets.iter().any(|(one, _)| one.name == key.name);
+        let table = self.table.name;
+        if let Some(key) = keys.iter().find(set) {
+            let text = format!(
+                "{table}.{} cannot change; sealed values are bound to it",
+                key.name
+            );
+            return Err(Error::wrong(text));
+        }
+        let sealed =
+            |(column, set): &&(About, Set)| column.sealed && !matches!(set, Set::To(Value::Empty));
+        let Some((column, _)) = self.sets.iter().find(sealed) else {
+            return Ok(Vec::new());
+        };
+        let own = keys.iter().map(|key| pinned(filter, key.name).cloned());
+        own.collect::<Option<_>>().ok_or_else(|| {
+            let text = format!(
+                "{table}.{} is sealed; the record to change must be given by its key",
+                column.name
+            );
+            Error::wrong(text)
+        })
     }
 
     /// Sütunun yazıldıktan sonraki değeri. `old`, değişen kayıttaki değeridir; kayıt ekleniyorsa `None`.\
@@ -176,7 +229,7 @@ impl<S: Scope> Write<S> {
     pub(crate) fn insert(rows: &[Self], script: &mut Script<'_>) -> Result<()> {
         let mut values = Vec::with_capacity(rows.len());
         for row in rows {
-            values.push(row.whole()?);
+            values.push(row.whole(script.around.keys)?);
         }
         let Some(first) = values.first() else {
             return Ok(());
@@ -198,7 +251,9 @@ impl<S: Scope> Write<S> {
     /// How many values a record sends.
     pub(crate) fn width(&self) -> usize {
         let beside = |column: About| {
-            1 + usize::from(column.searched.is_some()) + usize::from(column.sorted.is_some())
+            1 + usize::from(column.searched.is_some())
+                + usize::from(column.sorted.is_some())
+                + usize::from(column.matched.is_some())
         };
         usize::from(self.owner.is_some()) + self.table.now().map(beside).sum::<usize>()
     }
@@ -215,13 +270,21 @@ impl<S: Scope> Write<S> {
                 script.name(self.table.name);
                 script.push(" SET ");
                 let mut all = Vec::new();
+                let around = self.around(script.around.keys);
+                let record = self.record(Some(&self.filter))?;
                 for (column, set) in &self.sets {
                     match set {
                         Set::To(value) => {
                             let bind = column.checked(value.clone())?;
-                            let beside = column.beside(&bind.value);
+                            let beside = column.beside(&bind.value, &around)?;
+                            let bind = column.ready(bind, &around, &record)?;
                             all.push((column.name.to_owned(), bind, false));
                             all.extend(beside.into_iter().map(|(name, bind)| (name, bind, false)));
+                        }
+                        Set::Add(_) if column.sealed => {
+                            let text =
+                                format!("nothing can be added to the sealed {}", column.name);
+                            return Err(Error::wrong(text));
                         }
                         Set::Add(by) => {
                             let bind = column.checked(Value::Number(*by))?;
@@ -247,7 +310,7 @@ impl<S: Scope> Write<S> {
                 script.name(self.table.name);
             }
         }
-        within(&self.seen()?, self.owner, script);
+        within(&self.table, &self.seen()?, self.owner, script);
         Ok(())
     }
 
@@ -268,6 +331,16 @@ impl<S: Scope> Write<S> {
     }
 }
 
+/// Koşulun tek değere bağladığı sütunun değeri.\
+/// The value of a column the condition ties to a single value.
+fn pinned<'a>(filter: &'a Filter, name: &str) -> Option<&'a Value> {
+    match &filter.0 {
+        Node::Compare(one, Sign::Is, bind) if one == name => Some(&bind.value),
+        Node::All(all) => all.iter().find_map(|filter| pinned(filter, name)),
+        _ => None,
+    }
+}
+
 impl Write {
     /// SQLite tekrar eden sütunu dizindeki bütün sütunlarla söyler; paketin eklediği kurum sütunu
     /// uygulamaya gösterilmez.\
@@ -278,10 +351,67 @@ impl Write {
             let rest = name.strip_prefix(TENANT.name())?.strip_prefix('_')?;
             self.owner.is_some().then(|| rest.to_owned())
         });
-        match own {
+        let error = match own {
             Some(column) => error.column(column),
             None => error,
+        };
+        // Tekliği özet sütunu sağlar; uygulamaya değerin sütunu söylenir.
+        // The digest column keeps the value unique; the app is told the column of the value.
+        let mut name = error.column_name().unwrap_or_default().to_owned();
+        for column in self.table.now().filter(|column| column.matched.is_some()) {
+            name = name.replace(&column.match_name(), column.name);
         }
+        if error.column_name().is_some_and(|told| told != name) {
+            error.column(name)
+        } else {
+            error
+        }
+    }
+
+    /// Anahtar değişirken aynı değerin eski anahtarla yazılmış ikinci kaydını arayan sorgular. Dizin yalnız
+    /// özetleri karşılaştırır, aynı değerin iki anahtardaki özeti ise ayrıdır. `old`, değişen kaydın şimdiki
+    /// hâlidir.\
+    /// Queries that look for a second record of the same value written with an old key while the key is being
+    /// changed. The index only compares digests, and the digests of the same value with two keys differ. `old`
+    /// is the record being changed as it is now.
+    pub(crate) fn twins(&self, old: Option<&Row>) -> Vec<(Select, &'static str)> {
+        let table = self.table;
+        let single = table.now().filter(|column| column.unique);
+        let single = single.map(|column| vec![column.name]);
+        let given = table.indexes.iter();
+        let given = given.filter(|index| index.unique && index.until.is_none());
+        let given = given.map(|index| index.columns.to_vec());
+        let mut all = Vec::new();
+        for names in single.chain(given) {
+            let columns: Vec<About> = names.iter().filter_map(|name| table.find(name)).collect();
+            let Some(sealed) = columns.iter().find(|column| column.matched.is_some()) else {
+                continue;
+            };
+            let set = |column: &About| self.sets.iter().any(|(one, _)| one.name == column.name);
+            if old.is_some() && !columns.iter().any(set) {
+                continue;
+            }
+            let value = |column: &About| {
+                let old = old.and_then(|row| row.value(column.name));
+                column
+                    .checked(self.given(*column, old))
+                    .map(|bind| bind.value)
+            };
+            let values: Result<Vec<Value>> = columns.iter().map(value).collect();
+            // Uymayan değeri yazma kendisi reddeder; boş değer tekliğe girmez.
+            // A value that does not fit is refused by the write itself; an empty one does not count.
+            let Some(values) = values.ok().filter(|all| !all.contains(&Value::Empty)) else {
+                continue;
+            };
+            let same = columns.iter().zip(values);
+            let same = Filter::all(same.map(|(column, value)| column.compare(Sign::Is, value)));
+            let others = match old {
+                Some(_) => same.and(self.filter.clone().not()),
+                None => same,
+            };
+            all.push((Select::owned(table, self.owner).filter(others), sealed.name));
+        }
+        all
     }
 
     /// Koşulun gösterdiği kayıtlar, sürümüne bakılmadan.\

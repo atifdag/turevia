@@ -16,8 +16,8 @@ use turevia_locale::{Date, DateTime, Locale, Time};
 use turevia_validation::Kind;
 
 use crate::{
-    Across, AnyTable, Column, Db, Error, Filter, Fixed, Id, Index, Result, Schema, Select, Sql,
-    Stamp, Stop, Table, TenantDb, TenantTable, Tenants, Write,
+    Across, AnyTable, Column, Db, Error, Filter, Fixed, Id, Index, Keyring, Result, Row, Schema,
+    Select, Sql, Stamp, Stop, Table, TenantDb, TenantTable, Tenants, Write,
 };
 
 /// Bütün sınamaları sırayla çalıştırır. Veritabanı boş olmalıdır; kurulan tablolar içinde kalır.\
@@ -36,7 +36,234 @@ pub async fn all(db: &Db) {
     many(db).await.expect("çok kayıt");
     together(db).await.expect("aynı anda yazma");
     versions(db).await;
+    sealed(db).await.expect("şifreli alan");
     tenants(&Tenants::shared(db)).await;
+}
+
+const P_ID: Column<Id> = Column::new("id");
+const P_CITY: Column<String> = Column::text("city", 40);
+const P_IDENTITY: Column<String> = Column::text("card_no", 20).sealed().matched().unique();
+const P_CODE: Column<Option<i64>> = Column::new("code").sealed().matched();
+const P_BORN: Column<Option<Date>> = Column::new("born").sealed();
+const P_NOTE: Column<Option<String>> = Column::long_text("note").sealed();
+const P_CODES: &[Index] = &[Index::unique(&["city", "code"])];
+const SEALED: Table = Table::new(
+    "sealed_people",
+    &[&P_ID, &P_CITY, &P_IDENTITY, &P_CODE, &P_BORN, &P_NOTE],
+)
+.indexes(P_CODES);
+const SEALED_TENANT: TenantTable = TenantTable::new(
+    "sealed_tenant_people",
+    &[&P_ID, &P_CITY, &P_IDENTITY, &P_CODE, &P_BORN, &P_NOTE],
+)
+.indexes(P_CODES);
+/// Anahtarı numara olmayan tablo.\
+/// A table whose key is not a number.
+const SN_NAME: Column<String> = Column::text("name", 20);
+const SN_PART: Column<i64> = Column::new("part");
+const SN_VALUE: Column<Option<String>> = Column::text("value", 40).sealed();
+const SEALED_NAMES: TenantTable =
+    TenantTable::new("sealed_names", &[&SN_NAME, &SN_PART, &SN_VALUE]).key(&["name", "part"]);
+
+/// Şifreli tablolardaki baytlar, açılmadan.\
+/// The bytes in the sealed table, without opening them.
+async fn stored(db: &Db) -> Result<Vec<Row>> {
+    const IDENTITY: Column<Vec<u8>> = Column::new("card_no");
+    const DIGEST: Column<String> = Column::text("card_no_match", 64);
+    const NOTE: Column<Option<Vec<u8>>> = Column::new("note");
+    let all = Sql::new("SELECT card_no, card_no_match, note FROM sealed_people ORDER BY id");
+    db.read_sql(&all.gives(&[&IDENTITY, &DIGEST, &NOTE])).await
+}
+
+/// Neden: veritabanını ele geçiren biri şifreli değeri görmemeli, uygulama ise onu öteki sütunlar gibi
+/// kullanabilmelidir; anahtar değişince hiçbir değer kaybolmamalıdır. Nasıl: şifreli değerler yazılır,
+/// okunur, aranır ve veritabanındaki baytlarda aranır; sonra anahtar değiştirilir ve eski anahtar
+/// bırakılır.\
+/// Why: someone who gets hold of the database must not see a sealed value, while the app must be able to use
+/// it like the other columns; no value may be lost when the key changes. How: sealed values are written, read
+/// and looked for, and looked for in the bytes in the database; then the key is changed and the old key is
+/// let go.
+async fn sealed(plain: &Db) -> Result<()> {
+    let old = [1; 32];
+    let db = plain.clone().with_keys(Keyring::new(old, &[]));
+    let schema = Schema::new("sealed", &[&SEALED, &SEALED_TENANT, &SEALED_NAMES]);
+    schema.upgrade(&db).await.expect("tablolar kurulur");
+    let person = |id: Id, number: i64| {
+        SEALED
+            .insert()
+            .set(&P_ID, id)
+            .set(&P_CITY, "Ankara")
+            .set(&P_IDENTITY, format!("kimlik-{number}"))
+            .set(&P_CODE, number)
+            .set(&P_BORN, Date::new(1990, 2, 28))
+            .set(&P_NOTE, "gizli not".repeat(500))
+    };
+    let one = Id::new();
+    db.run(&person(one, 1)).await?;
+    let row = db
+        .one(&SEALED.select().filter(P_IDENTITY.is("kimlik-1")))
+        .await?;
+    assert_eq!(row.get(&P_ID), one);
+    assert_eq!(row.get(&P_CODE), Some(1));
+    assert_eq!(row.get(&P_BORN), Date::new(1990, 2, 28));
+    assert_eq!(row.get(&P_NOTE), Some("gizli not".repeat(500)));
+    // Anahtar istenmese de değer açılır.
+    // The value opens even if the key was not asked for.
+    let only = SEALED.select().only(&[&P_CODE]);
+    assert_eq!(db.one(&only).await?.get(&P_CODE), Some(1));
+
+    let count = async |filter| db.count(&SEALED.select().filter(filter)).await;
+    assert_eq!(count(P_CODE.is(1)).await?, 1);
+    assert_eq!(count(P_CODE.is_not(1)).await?, 0);
+    assert_eq!(count(P_CODE.is_not(2)).await?, 1);
+    assert_eq!(count(P_CODE.is_one_of([1, 2])).await?, 1);
+    assert_eq!(count(P_BORN.is_empty()).await?, 0);
+    let again = db.run(&person(Id::new(), 1)).await;
+    let (kind, column) = refused(again);
+    assert_eq!(kind, Kind::AlreadyExists);
+    assert!(column.is_none_or(|column| !column.contains("match")));
+
+    // Veritabanında değer de değerin anahtarsız özeti de bulunmaz.
+    // Neither the value nor a digest made without the key is in the database.
+    for row in stored(&db).await? {
+        for value in &row.values {
+            let text = match value {
+                crate::Value::Bytes(bytes) => String::from_utf8_lossy(bytes).into_owned(),
+                crate::Value::Text(text) => text.clone(),
+                _ => String::new(),
+            };
+            assert!(!text.is_empty() && !text.contains("kimlik") && !text.contains("gizli"));
+        }
+    }
+    let (kind, _) = refused(plain.read(&SEALED.select()).await);
+    assert_eq!(kind, Kind::Unexpected);
+    assert!(plain.run(&person(Id::new(), 7)).await.is_err());
+    assert!(
+        plain
+            .count(&SEALED.select().filter(P_CODE.is(1)))
+            .await
+            .is_err()
+    );
+
+    // Değişiklik kaydı anahtarıyla gösterir; başka kayda taşınan değer açılmaz.
+    // A change points to the record by its key; a value moved to another record does not open.
+    let change = SEALED.update(P_ID.is(one)).set(&P_CODE, 5);
+    assert_eq!(db.run(&change).await?, 1);
+    let loose = SEALED.update_all(P_CITY.is("Ankara"));
+    assert!(db.run(&loose.clone().set(&P_CODE, 5)).await.is_err());
+    assert!(
+        db.run(&SEALED.update(P_ID.is(one)).set(&P_ID, Id::new()))
+            .await
+            .is_err()
+    );
+    assert_eq!(db.run(&loose.set(&P_BORN, None)).await?, 1);
+    let two = Id::new();
+    db.run(&person(two, 2)).await?;
+    const RAW: Column<Vec<u8>> = Column::new("note");
+    let bytes = stored(&db)
+        .await?
+        .iter()
+        .find_map(|row| match row.value("note") {
+            Some(crate::Value::Bytes(bytes)) => Some(bytes.clone()),
+            _ => None,
+        });
+    let bytes = bytes.expect("şifreli not var");
+    db.run_sql(&Sql::new("UPDATE sealed_people SET note = ").value(&RAW, bytes))
+        .await?;
+    assert!(db.read(&SEALED.select()).await.is_err());
+    db.run(&SEALED.update(P_ID.is(one)).set(&P_NOTE, None))
+        .await?;
+    db.run(&SEALED.update(P_ID.is(two)).set(&P_NOTE, None))
+        .await?;
+
+    resealed(plain, &schema, old).await
+}
+
+/// Anahtarın değişmesi; kurumların tabloları ve numarasız anahtarlar da içindedir.\
+/// The change of the key; the tables of tenants and keys that are not numbers are in it too.
+async fn resealed(plain: &Db, schema: &Schema, old: [u8; 32]) -> Result<()> {
+    let db = plain.clone().with_keys(Keyring::new(old, &[]));
+    let tenant = |name: &str| crate::Tenant {
+        id: Id::new(),
+        address: name.to_owned(),
+        name: name.to_owned(),
+        open: true,
+    };
+    let (north, south) = (tenant("kuzey"), tenant("guney"));
+    let in_old = |tenant: &crate::Tenant| TenantDb::new(db.clone(), tenant.clone());
+    let row = |id, number: i64| {
+        SEALED_TENANT
+            .insert()
+            .set(&P_ID, id)
+            .set(&P_CITY, "İzmir")
+            .set(&P_IDENTITY, format!("kimlik-{number}"))
+            .set(&P_CODE, number)
+    };
+    let many: Vec<_> = (0..450).map(|number| row(Id::new(), number)).collect();
+    in_old(&north).insert_all(&many).await?;
+    // Aynı değer iki kurumda ayrı ayrı bulunabilir.
+    // The same value can stand in two tenants apart from each other.
+    in_old(&south).run(&row(Id::new(), 1)).await?;
+    for (name, part) in [("a", 1), ("a", 2), ("b", 1)] {
+        let row = SEALED_NAMES
+            .insert()
+            .set(&SN_NAME, name)
+            .set(&SN_PART, part);
+        let row = row.set(&SN_VALUE, format!("{name}{part}"));
+        in_old(&north).run(&row).await?;
+    }
+
+    let new = [2; 32];
+    let both = plain.clone().with_keys(Keyring::new(new, &[old]));
+    let north_both = TenantDb::new(both.clone(), north.clone());
+    // Değişim bitmeden de eski değer bulunur ve aynısı ikinci kez yazılamaz.
+    // Before the change ends the old value is found too and the same one cannot be written again.
+    let find = SEALED_TENANT.select().filter(P_IDENTITY.is("kimlik-7"));
+    let seven = north_both.one(&find).await?.get(&P_ID);
+    let twin = north_both.run(&row(Id::new(), 7)).await;
+    assert_eq!(
+        refused(twin),
+        (Kind::AlreadyExists, Some("card_no".to_owned()))
+    );
+    let twin = row(Id::new(), 900).set(&P_CODE, 7);
+    assert_eq!(
+        refused(north_both.insert_all(&[twin]).await).0,
+        Kind::AlreadyExists
+    );
+    let same = SEALED_TENANT
+        .update(P_ID.is(seven))
+        .set(&P_IDENTITY, "kimlik-7");
+    assert_eq!(north_both.run(&same).await?, 1);
+    let other = SEALED_TENANT
+        .update(P_ID.is(seven))
+        .set(&P_IDENTITY, "kimlik-8");
+    assert_eq!(refused(north_both.run(&other).await).0, Kind::AlreadyExists);
+
+    let done = schema.reseal(&both).await?;
+    assert!(done.changed >= 450 && done.seen >= done.changed, "{done:?}");
+    assert_eq!(schema.reseal(&both).await?.changed, 0);
+    let db = plain.clone().with_keys(Keyring::new(new, &[]));
+    assert_eq!(db.read(&SEALED.select()).await?.len(), 2);
+    let north = TenantDb::new(db.clone(), north);
+    let rows = north.read(&SEALED_TENANT.select()).await?;
+    let mut codes: Vec<_> = rows.iter().filter_map(|row| row.get(&P_CODE)).collect();
+    codes.sort_unstable();
+    assert_eq!(codes, (0..450).collect::<Vec<_>>());
+    assert_eq!(north.count(&find).await?, 1);
+    let names = north
+        .read(&SEALED_NAMES.select().up(&SN_NAME).up(&SN_PART))
+        .await?;
+    let names: Vec<_> = names.iter().filter_map(|row| row.get(&SN_VALUE)).collect();
+    assert_eq!(names, ["a1", "a2", "b1"]);
+    assert!(
+        plain
+            .clone()
+            .with_keys(Keyring::new(old, &[]))
+            .read(&SEALED.select())
+            .await
+            .is_err()
+    );
+    Ok(())
 }
 
 /// Hatanın türü ve sütunu.\

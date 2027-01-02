@@ -80,6 +80,7 @@ impl OrgRules {
     pub fn save(&self, form: &PhoneForm) {
         let changes = self.now().changes(&form.with(|form| form.values()));
         self.change(&changes);
+        form.with(|form| self.now().clear_secrets(form));
     }
 
     /// Ayarın kendi değerini bırakır ve formdaki kutusunu yeniler.

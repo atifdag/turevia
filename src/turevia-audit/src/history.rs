@@ -293,6 +293,7 @@ impl History {
                     "changed" => words.action_changed,
                     "deleted" => words.action_deleted,
                     "support_opened" => words.action_support,
+                    "person_erased" => words.action_erased,
                     _ => return self.or_id(Told::Action(id), id, locale),
                 };
                 return ready.to_owned();
@@ -359,6 +360,7 @@ impl History {
             "changed" => (Icon::Edit, Tone::Warning, did(words.did_change)),
             "deleted" => (Icon::Delete, Tone::Danger, did(words.did_delete)),
             "support_opened" => (Icon::Shield, Tone::Info, words.did_support.to_owned()),
+            "person_erased" => (Icon::Delete, Tone::Danger, words.did_erase.to_owned()),
             _ => {
                 let title = self.or_id(Told::Action(action), action, locale);
                 (Icon::Info, Tone::Info, title)
@@ -394,6 +396,9 @@ impl History {
         let words = Words::of(locale);
         if field.secret {
             return (String::new(), words.hidden_value.to_owned());
+        }
+        if field.personal && field.before.is_none() && field.after.is_none() {
+            return (String::new(), words.erased_value.to_owned());
         }
         let shown = |value: &Option<String>| {
             let Some(value) = value else {

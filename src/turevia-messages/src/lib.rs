@@ -1024,6 +1024,9 @@ turevia_locale::texts! {
         /// Kurumu destek için açma işinin adı.\
         /// The name of the work of opening a tenant for support.
         action_support,
+        /// Bir kişinin verisini silme işinin adı.\
+        /// The name of the work of erasing the data of a person.
+        action_erased,
         /// Kişinin adından sonra gelen cümle; `{ $subject }` bölümün adıdır.\
         /// The sentence after the name of the person; `{ $subject }` is the name of the section.
         did_add,
@@ -1036,6 +1039,9 @@ turevia_locale::texts! {
         /// Destek veren kişinin adından sonra gelen cümle.\
         /// The sentence after the name of the person who gives support.
         did_support,
+        /// Bir kişinin verisini silen kişinin adından sonra gelen cümle.\
+        /// The sentence after the name of the one who erased the data of a person.
+        did_erase,
         /// Destek veren kişinin adı.\
         /// The name of a person who gives support.
         support_person,
@@ -1045,6 +1051,15 @@ turevia_locale::texts! {
         /// Değişiklik izinde değeri yazılmayan alan.\
         /// A field whose value is not written in the record of changes.
         hidden_value,
+        /// Değişiklik izinde, kişinin verisi silindiği için değeri kalmayan alan.\
+        /// A field in the record of changes whose value is gone because the data of the person was erased.
+        erased_value,
+        /// Gizli ayarın değeri var; değerin kendisi gösterilmez.\
+        /// A secret setting has a value; the value itself is not shown.
+        secret_saved,
+        /// Gizli ayarın değeri yok.\
+        /// A secret setting has no value.
+        secret_missing,
         /// Ayarın değerinin nereden geldiği.\
         /// Where the value of a setting comes from.
         from_default,

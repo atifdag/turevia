@@ -6,12 +6,15 @@ use turevia_validation::Kind;
 use crate::pool::{Command, Lease, Options, Pool, Reply};
 use crate::sql::Script;
 use crate::write::Action;
-use crate::{Driver, Error, Result, Row, Select, Sql, Type, Value, Write};
+use crate::{Driver, Error, Keyring, Result, Row, Select, Sql, Type, Value, Write};
 
 /// Veritabanı. Kopyası aynı bağlantıları kullanır; uygulamada bir tane açılır ve dağıtılır.\
 /// The database. A copy of it uses the same connections; one is opened in an app and handed around.
 #[derive(Clone)]
-pub struct Db(Arc<Pool>);
+pub struct Db {
+    pool: Arc<Pool>,
+    keys: Option<Keyring>,
+}
 
 impl fmt::Debug for Db {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -25,6 +28,7 @@ impl fmt::Debug for Db {
 /// written with [`commit`](Self::commit); if it is let go without that, it is undone.
 pub struct Work {
     lease: Option<Lease>,
+    keys: Option<Keyring>,
     failed: Option<Kind>,
 }
 
@@ -48,12 +52,14 @@ macro_rules! calls {
         pub async fn read($($self)+, select: &Select) -> Result<Vec<Row>> {
             let columns = select.columns();
             let names = columns.iter().map(|column| column.name).collect();
-            let kinds: Vec<Type> = columns.iter().map(|column| column.kind).collect();
-            $own.rows(names, &kinds, |script| {
+            let kinds: Vec<Type> = columns.iter().map(|column| column.stored()).collect();
+            let rows = $own.rows(names, &kinds, |script| {
                 select.write(script);
                 Ok(())
-            })
-            .await
+            });
+            let mut rows = rows.await?;
+            select.open(&mut rows, $own.keys.as_ref())?;
+            Ok(rows)
         }
 
         /// Sorgunun ilk kaydı; yoksa `None`.\
@@ -139,6 +145,7 @@ macro_rules! calls {
         /// records, if a value does not fit its column or if the database cannot be reached.
         pub async fn run($($self)+, write: &Write) -> Result<u64> {
             $own.tied(std::slice::from_ref(write)).await?;
+            $own.single(std::slice::from_ref(write)).await?;
             let count = $own.change(|script| write.write(script)).await;
             let count = count.map_err(|error| write.told(error))?;
             if count > 0 || !matches!(write.action, Action::Update | Action::Delete) {
@@ -161,6 +168,34 @@ macro_rules! calls {
             for (found, count) in Write::links(rows, $own.most_binds()?) {
                 if $own.count(&found).await? < count {
                     return Err($own.failed(missing(found.table.name)));
+                }
+            }
+            Ok(())
+        }
+
+        /// Anahtar değişirken yazılan değer eski anahtarla başka kayıtta da duruyor mu?\
+        /// While the key is being changed, does the written value stand in another record with an old key?
+        async fn single($($self)+, rows: &[Write]) -> Result<()> {
+            if !$own.keys.as_ref().is_some_and(Keyring::has_older) {
+                return Ok(());
+            }
+            for row in rows {
+                let old = match row.action {
+                    Action::Insert => None,
+                    Action::Update | Action::UpdateAll => {
+                        let Some(old) = $own.first(&row.same()).await? else {
+                            continue;
+                        };
+                        Some(old)
+                    }
+                    Action::Delete | Action::DeleteAll => continue,
+                };
+                for (twin, column) in row.twins(old.as_ref()) {
+                    if $own.count(&twin).await? > 0 {
+                        let text = format!("{} already has the same {column}", row.table.name);
+                        let error = Error::new(Kind::AlreadyExists, text).column(column);
+                        return Err($own.failed(error));
+                    }
                 }
             }
             Ok(())
@@ -189,14 +224,15 @@ fn missing(table: &str) -> Error {
 
 async fn rows_on(
     lease: &mut Lease,
+    keys: Option<&Keyring>,
     names: Arc<[&'static str]>,
     kinds: &[Type],
     write: impl FnOnce(&mut Script<'_>) -> Result<()> + Send,
 ) -> Result<Vec<Row>> {
     let pool = lease.pool();
-    let mut script = Script::new(pool.driver.dialect());
+    let mut script = Script::new(pool.driver.dialect(), keys);
     write(&mut script)?;
-    check(&script)?;
+    check(&mut script)?;
     let Reply::Rows(rows) = lease.call(Command::Read(&script, kinds)).await? else {
         return Ok(Vec::new());
     };
@@ -209,19 +245,23 @@ async fn rows_on(
 
 async fn change_on(
     lease: &mut Lease,
+    keys: Option<&Keyring>,
     write: impl FnOnce(&mut Script<'_>) -> Result<()> + Send,
 ) -> Result<u64> {
     let pool = lease.pool();
-    let mut script = Script::new(pool.driver.dialect());
+    let mut script = Script::new(pool.driver.dialect(), keys);
     write(&mut script)?;
-    check(&script)?;
+    check(&mut script)?;
     match lease.call(Command::Run(&script)).await? {
         Reply::Count(count) => Ok(count),
         _ => Ok(0),
     }
 }
 
-fn check(script: &Script<'_>) -> Result<()> {
+fn check(script: &mut Script<'_>) -> Result<()> {
+    if let Some(error) = script.failed.take() {
+        return Err(error);
+    }
     let (count, most) = (script.binds.len(), script.dialect.most_binds());
     if count > most {
         let text = format!("a command sends at most {most} values, this one has {count}");
@@ -237,7 +277,19 @@ impl Db {
     /// [`check`](Self::check) is called to try it at start-up.
     #[must_use]
     pub fn new(driver: impl Driver, options: Options) -> Self {
-        Self(Pool::new(Arc::new(driver), options))
+        Self {
+            pool: Pool::new(Arc::new(driver), options),
+            keys: None,
+        }
+    }
+
+    /// Şifreli sütunların anahtarlarını verir. Şifreli sütunu olan tablo anahtarsız okunamaz ve yazılamaz.\
+    /// Gives the keys of the sealed columns. A table with a sealed column cannot be read or written without
+    /// keys.
+    #[must_use]
+    pub fn with_keys(mut self, keys: Keyring) -> Self {
+        self.keys = Some(keys);
+        self
     }
 
     /// Aynı veritabanına kendi bağlantılarını açan ikinci bir `Db`. Yoğun bir arka iş ana bağlantıları
@@ -247,7 +299,10 @@ impl Db {
     /// too.
     #[must_use]
     pub fn separate(&self, options: Options) -> Self {
-        Self(Pool::new(Arc::clone(&self.0.driver), options))
+        Self {
+            pool: Pool::new(Arc::clone(&self.pool.driver), options),
+            keys: self.keys.clone(),
+        }
     }
 
     /// Veritabanı yanıt veriyor mu? Açılışta ve sağlık denetiminde kullanılır.\
@@ -271,7 +326,7 @@ impl Db {
     /// Veritabanına ulaşılamazsa.\
     /// If the database cannot be reached.
     pub async fn begin(&self) -> Result<Work> {
-        Work::on(self.lease().await?).await
+        Work::on(self.lease().await?, self.keys.clone()).await
     }
 
     /// Çok sayıda kaydı birlikte ekler; biri eklenemezse hiçbiri eklenmez.\
@@ -289,17 +344,21 @@ impl Db {
     }
 
     pub(crate) async fn lease(&self) -> Result<Lease> {
-        self.0.lease().await
+        self.pool.lease().await
     }
 
     /// Havuzun dışında, yalnız bir iş için açılan bağlantı.\
     /// A connection outside the pool, opened for a single piece of work.
     pub(crate) async fn apart(&self) -> Result<Lease> {
-        self.0.apart().await
+        self.pool.apart().await
     }
 
     pub(crate) fn dialect(&self) -> &dyn crate::Dialect {
-        self.0.driver.dialect()
+        self.pool.driver.dialect()
+    }
+
+    pub(crate) const fn keys(&self) -> Option<&Keyring> {
+        self.keys.as_ref()
     }
 
     #[allow(clippy::unnecessary_wraps)]
@@ -318,27 +377,29 @@ impl Db {
         kinds: &[Type],
         write: impl FnOnce(&mut Script<'_>) -> Result<()> + Send,
     ) -> Result<Vec<Row>> {
-        rows_on(&mut self.lease().await?, names, kinds, write).await
+        let keys = self.keys.as_ref();
+        rows_on(&mut self.lease().await?, keys, names, kinds, write).await
     }
 
     async fn change(
         &self,
         write: impl FnOnce(&mut Script<'_>) -> Result<()> + Send,
     ) -> Result<u64> {
-        change_on(&mut self.lease().await?, write).await
+        change_on(&mut self.lease().await?, self.keys.as_ref(), write).await
     }
 
     calls! { self, &self }
 }
 
 impl Work {
-    pub(crate) async fn on(mut lease: Lease) -> Result<Self> {
+    pub(crate) async fn on(mut lease: Lease, keys: Option<Keyring>) -> Result<Self> {
         if let Err(error) = lease.call(Command::Begin).await {
             lease.close();
             return Err(error);
         }
         Ok(Self {
             lease: Some(lease),
+            keys,
             failed: None,
         })
     }
@@ -406,6 +467,7 @@ impl Work {
             return Err(Error::wrong("only records added to one table go together"));
         }
         self.tied(rows).await?;
+        self.single(rows).await?;
         let most = self.most_binds()?;
         let part = (most / first.width()).clamp(1, 500);
         let mut count = 0;
@@ -455,7 +517,8 @@ impl Work {
         kinds: &[Type],
         write: impl FnOnce(&mut Script<'_>) -> Result<()> + Send,
     ) -> Result<Vec<Row>> {
-        let done = rows_on(self.lease()?, names, kinds, write).await;
+        let keys = self.keys.clone();
+        let done = rows_on(self.lease()?, keys.as_ref(), names, kinds, write).await;
         self.note(done)
     }
 
@@ -463,7 +526,8 @@ impl Work {
         &mut self,
         write: impl FnOnce(&mut Script<'_>) -> Result<()> + Send,
     ) -> Result<u64> {
-        let done = change_on(self.lease()?, write).await;
+        let keys = self.keys.clone();
+        let done = change_on(self.lease()?, keys.as_ref(), write).await;
         self.note(done)
     }
 

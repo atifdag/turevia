@@ -1,0 +1,28 @@
+[package]
+name = "turevia-privacy"
+description = "Kişisel veri: bir kişinin bütün verisini dışa verme, değişiklik izini bozmadan silme ve açık rızanın kaydı // Personal data: exporting all the data of a person, erasing it without breaking the record of changes, and the record of consent"
+keywords = ["privacy", "gdpr", "kvkk", "consent", "personal-data"]
+categories = ["database"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[dependencies]
+serde_json = "1.0.157"
+turevia-audit = { workspace = true, features = ["database"] }
+turevia-db.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread"] }
+turevia-locale.workspace = true
+turevia-sqlite.workspace = true
+turevia-testing = { path = "../turevia-testing", features = ["database", "postgres", "sqlserver"] }
+
+[lints]
+workspace = true

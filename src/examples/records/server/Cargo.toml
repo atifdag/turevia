@@ -18,6 +18,7 @@ turevia-db.workspace = true
 turevia-form.workspace = true
 turevia-locale.workspace = true
 turevia-log.workspace = true
+turevia-privacy.workspace = true
 turevia-server.workspace = true
 turevia-settings = { workspace = true, features = ["database"] }
 turevia-sqlite.workspace = true

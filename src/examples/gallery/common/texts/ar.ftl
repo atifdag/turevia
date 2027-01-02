@@ -437,3 +437,4 @@ rule_prefix = بداية رقم الفاتورة
 rule_prefix_help = مثال: INV-2026-118.
 rule_remind = تذكير بالدفع
 rule_remind_help = يرسل قبل يوم من آخر موعد للسداد.
+rule_password = كلمة مرور خادم البريد

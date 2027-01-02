@@ -1,5 +1,6 @@
 use std::marker::PhantomData;
 
+use turevia_config::Secret;
 use turevia_validation::{Code, Error, Limit};
 
 /// Bir ayarın tanımı: kalıcı adı, türü, varsayılanı ve sınırı. Kodda bir kez yazılır; okuma, yazma ve form
@@ -51,6 +52,9 @@ pub(crate) enum Shape {
         default: &'static str,
         options: &'static [&'static str],
     },
+    Secret {
+        most: u16,
+    },
 }
 
 /// Bir ayarın değeri.\
@@ -60,6 +64,9 @@ pub enum Held {
     Flag(bool),
     Number(i64),
     Text(String),
+    /// Gizli değer. Okunan değerlerde boştur; yalnız bir değer bulunduğunu söyler.\
+    /// A secret value. It is empty in the values that are read; it only tells that there is one.
+    Secret(Secret),
 }
 
 /// Sistemin kurumlara çizdiği sınır; koddaki sınırı yalnız daraltır.\
@@ -261,7 +268,45 @@ impl Setting<String> {
     }
 }
 
+impl Setting<Secret> {
+    /// Parola ve hizmet anahtarı gibi gizli ayar; en çok `most` harftir. Değeri veritabanında şifreli durur;
+    /// ekranda, günlükte ve değişiklik izinde görünmez, yalnız girilip girilmediği bilinir. Değeri
+    /// [`Changes::secret`](crate::Changes::secret) yazar,
+    /// [`Settings::system_secret`](crate::Settings::system_secret) ve
+    /// [`Settings::tenant_secret`](crate::Settings::tenant_secret) okur. Veritabanı
+    /// [`Db::with_keys`](https://docs.rs/turevia-db) ile açılmalıdır.\
+    /// A secret setting such as a password or the key of a service, of at most `most` letters. Its value is
+    /// encrypted in the database; it does not show on the screen, in the log or in the record of changes,
+    /// only whether it was entered is known. [`Changes::secret`](crate::Changes::secret) writes the value,
+    /// [`Settings::system_secret`](crate::Settings::system_secret) and
+    /// [`Settings::tenant_secret`](crate::Settings::tenant_secret) read it. The database must be opened
+    /// with [`Db::with_keys`](https://docs.rs/turevia-db).
+    ///
+    /// # Panics
+    ///
+    /// Uzunluk 1 ile 2000 arasında değilse durur.\
+    /// Stops if the length is not between 1 and 2000.
+    #[must_use]
+    pub const fn secret(name: &'static str, most: u16) -> Self {
+        assert!(
+            most >= 1 && most <= 2000,
+            "uzunluk 1 ile 2000 arasında olur"
+        );
+        Self::new(name, Shape::Secret { most })
+    }
+}
+
+impl AnySetting for Setting<Secret> {
+    fn about(&self) -> About {
+        self.about
+    }
+}
+
 impl Shape {
+    pub(crate) const fn is_secret(self) -> bool {
+        matches!(self, Self::Secret { .. })
+    }
+
     pub(crate) fn default(self) -> Held {
         match self {
             Self::Flag(default) => Held::Flag(default),
@@ -269,6 +314,7 @@ impl Shape {
             Self::Text { default, .. } | Self::Choice { default, .. } => {
                 Held::Text(default.to_owned())
             }
+            Self::Secret { .. } => Held::Secret(Secret::new("")),
         }
     }
 
@@ -279,6 +325,7 @@ impl Shape {
             Self::Flag(_) => Held::Flag(text.parse().ok()?),
             Self::Number { decimals, .. } => Held::Number(number(text, decimals)?),
             Self::Text { .. } | Self::Choice { .. } => Held::Text(text.to_owned()),
+            Self::Secret { .. } => Held::Secret(Secret::new("")),
         })
     }
 
@@ -288,6 +335,9 @@ impl Shape {
             (_, Held::Flag(flag)) => flag.to_string(),
             (_, Held::Number(number)) => number.to_string(),
             (_, Held::Text(text)) => text.clone(),
+            // Gizli değerin yazısı hiçbir yere gitmez.
+            // The text of a secret value goes nowhere.
+            (_, Held::Secret(_)) => String::new(),
         }
     }
 
@@ -324,6 +374,12 @@ impl Shape {
                 };
                 if !(open && options.contains(&text.as_str())) {
                     return Err(Error::new(Code::NotAccepted));
+                }
+            }
+            (Self::Secret { most }, Held::Secret(secret)) => {
+                if secret.reveal().chars().count() > usize::from(most) {
+                    let limit = Limit::Length(most.into());
+                    return Err(Error::with_limit(Code::TooLong, limit));
                 }
             }
             _ => return Err(Error::new(Code::NotAccepted)),
@@ -434,6 +490,7 @@ pub(crate) mod sealed {
 
     pub trait Any {}
     impl<T: super::Kept> Any for super::Setting<T> {}
+    impl Any for super::Setting<super::Secret> {}
 }
 
 #[cfg(test)]

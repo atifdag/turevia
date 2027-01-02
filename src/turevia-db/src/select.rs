@@ -1,10 +1,12 @@
 use std::marker::PhantomData;
 use std::sync::Arc;
 
-use crate::column::About;
+use crate::column::{About, Around};
 use crate::sql::{Script, whole};
 use crate::table::{Plan, TENANT};
-use crate::{AnyColumn, Column, Common, Filter, Id, Scope, Stored, Tenanted, Value};
+use crate::{
+    AnyColumn, Column, Common, Filter, Id, Keyring, Result, Scope, Stored, Tenanted, Value,
+};
 
 /// Bir tablonun kayıtlarını okuyan sorgu.\
 /// A query that reads the records of a table.
@@ -100,8 +102,18 @@ impl<S: Scope> Select<S> {
 
     /// Türü bilinmeyen bir sütuna göre sıralar; `down` ise büyükten küçüğe.\
     /// Sorts by a column whose type is not known; from large to small if `down`.
+    ///
+    /// # Panics
+    ///
+    /// Sütun şifreliyse durur; şifreli değerin sırası yoktur.\
+    /// Stops if the column is sealed; an encrypted value has no order.
     pub fn sort(mut self, column: &dyn AnyColumn, down: bool) -> Self {
         let column = column.about();
+        assert!(
+            !column.sealed,
+            "şifreli `{}` sütununa göre sıralanmaz",
+            column.name
+        );
         // Aynı sütun ikinci kez verilirse sıraya etkisi yoktur; SQL Server bunu kabul da etmez.
         // A column given a second time has no effect on the order, and SQL Server does not accept it.
         if !self.order.iter().any(|(one, _)| one.name == column.name) {
@@ -136,10 +148,52 @@ impl<S: Scope> Select<S> {
         self
     }
 
+    /// Okunan sütunlar. Şifreli değer kaydın anahtarı olmadan açılmaz; anahtar istenmediyse de okunur.\
+    /// The columns that are read. A sealed value does not open without the key of the record; the key is read
+    /// even if it was not asked for.
     pub(crate) fn columns(&self) -> Vec<About> {
-        self.only
+        let mut all = self
+            .only
             .clone()
-            .unwrap_or_else(|| self.table.now().collect())
+            .unwrap_or_else(|| self.table.now().collect());
+        if all.iter().any(|column| column.sealed) {
+            let keys = self.table.keys();
+            let keys = keys.into_iter().filter_map(|key| self.table.find(key));
+            let owner = (self.table.owned && self.owner.is_none()).then(|| TENANT.about());
+            for column in keys.chain(owner) {
+                if !all.iter().any(|one| one.name == column.name) {
+                    all.push(column);
+                }
+            }
+        }
+        all
+    }
+
+    /// Okunan satırlardaki şifreli değerleri açar.\
+    /// Opens the sealed values in the rows that were read.
+    pub(crate) fn open(&self, rows: &mut [Row], keys: Option<&Keyring>) -> Result<()> {
+        let columns = self.columns();
+        let sealed = columns.iter().enumerate().filter(|(_, one)| one.sealed);
+        let sealed: Vec<_> = sealed.collect();
+        if sealed.is_empty() {
+            return Ok(());
+        }
+        for row in rows {
+            let given = |name: &str| row.value(name).cloned().unwrap_or(Value::Empty);
+            let record: Vec<Value> = self.table.keys().into_iter().map(given).collect();
+            let owner = self.owner.or_else(|| match row.value(TENANT.name()) {
+                Some(Value::Id(owner)) => Some(*owner),
+                _ => None,
+            });
+            let table = self.table.name;
+            let around = Around { keys, table, owner };
+            for (at, column) in &sealed {
+                if let Value::Bytes(bytes) = &row.values[*at] {
+                    row.values[*at] = around.keys()?.open(&around.place(column, &record), bytes)?;
+                }
+            }
+        }
+        Ok(())
     }
 
     fn head(&self, script: &mut Script<'_>, what: &str) {
@@ -147,7 +201,7 @@ impl<S: Scope> Select<S> {
         script.push(what);
         script.push(" FROM ");
         script.name(self.table.name);
-        within(&self.filter, self.owner, script);
+        within(&self.table, &self.filter, self.owner, script);
     }
 
     pub(crate) fn write(&self, script: &mut Script<'_>) {
@@ -212,7 +266,9 @@ impl<S: Scope> Select<S> {
 /// Koşulu yazar; kurum belliyse öteki koşullar ne olursa olsun yalnız onun kayıtları kalır.\
 /// Writes the condition; if the tenant is known only its records remain whatever the other conditions
 /// are.
-pub(crate) fn within(filter: &Filter, owner: Option<Id>, script: &mut Script<'_>) {
+pub(crate) fn within(table: &Plan, filter: &Filter, owner: Option<Id>, script: &mut Script<'_>) {
+    script.around.table = table.name;
+    script.around.owner = owner;
     if let Some(owner) = owner {
         script.push(" WHERE ");
         TENANT.is(owner).write(script);

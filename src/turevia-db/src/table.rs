@@ -258,6 +258,13 @@ impl<S: Scope> Table<S> {
     }
 }
 
+impl<S: Scope> Table<S> {
+    pub(crate) const fn of(plan: Plan) -> Self {
+        let scope = PhantomData;
+        Self { plan, scope }
+    }
+}
+
 impl Plan {
     /// Bütün sütunlar, çıkarılmış olanlar da.\
     /// All columns, including those taken out.

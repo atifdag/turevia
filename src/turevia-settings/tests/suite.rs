@@ -3,10 +3,12 @@
 #![cfg(feature = "database")]
 
 use turevia_audit::{Entry, Trail, Who};
-use turevia_db::{Across, Db, Result, Schema, Sql, TenantDb, Tenants};
+use turevia_db::{Across, Db, Keyring, Result, Schema, Sql, TenantDb, Tenants};
 use turevia_form::{Submit, Value};
 use turevia_locale::Locale;
-use turevia_settings::{AnySetting, Changes, Setting, Settings, Source, schema, tenant_schema};
+use turevia_settings::{
+    AnySetting, Changes, Secret, Setting, Settings, Source, schema, tenant_schema,
+};
 use turevia_testing::TestDatabase;
 use turevia_validation::{Code, Kind};
 
@@ -17,6 +19,8 @@ const CURRENCY: Setting<String> =
 const REMIND: Setting<bool> = Setting::flag("mail.remind", true);
 const SIGNATURE: Setting<String> = Setting::text("mail.signature", "", 20);
 const SERVER: Setting<String> = Setting::text("mail.server", "localhost", 60).system();
+const PASSWORD: Setting<Secret> = Setting::secret("mail.password", 30);
+const SECRETS: &[&dyn AnySetting] = &[&PASSWORD];
 const UNKNOWN: Setting<bool> = Setting::flag("unknown", false);
 const INVOICE: &[&dyn AnySetting] = &[&DUE_DAYS, &RATE, &CURRENCY];
 const MAIL: &[&dyn AnySetting] = &[&REMIND, &SIGNATURE, &SERVER];
@@ -266,11 +270,106 @@ async fn the_form_comes_from_the_definitions(place: &Place) {
     assert!(place.settings.current("{}").is_none());
 }
 
+/// Neden: bir parola ekranda, günlükte, izde veya veritabanında açık görünürse gizli değildir; kuruma sızan
+/// sistem parolası da bir açıktır. Nasıl: sistemin ve kurumun parolası yazılır, silinir ve boş bırakılır;
+/// geçerli değere, ekrana giden yazıya, ize ve tablodaki baytlara bakılır.\
+/// Why: a password that shows on the screen, in the log, in the record or in the database is not secret. How:
+/// the password of the system and of a tenant is written, deleted and left empty; the value in use, the text
+/// that goes to the screen, the record and the bytes in the table are looked at.
+async fn secrets_are_written_but_never_shown(place: &Place) {
+    let settings = Settings::new(INVOICE).and(MAIL).and(SECRETS);
+    let (trail, who) = (Trail::new(), Who::user("yonetici-1"));
+    let system = async |changes: Changes| {
+        settings
+            .change_system(&place.db, &trail, &who, &changes)
+            .await
+    };
+    let used = async || {
+        let found = settings.tenant_secret(&place.db, &place.north, &PASSWORD);
+        found
+            .await
+            .expect("okunur")
+            .map(|one| one.reveal().to_owned())
+    };
+    assert_eq!(used().await, None);
+    let change = Changes::new().secret(&PASSWORD, "sistem-gizlisi ");
+    assert!(!format!("{change:?}").contains("gizlisi"));
+    system(change).await.expect("yazılır");
+    assert_eq!(used().await.as_deref(), Some("sistem-gizlisi "));
+    let long = system(Changes::new().secret(&PASSWORD, "x".repeat(31))).await;
+    assert_eq!(named(long), "mail.password");
+
+    let now = settings
+        .tenant(&place.db, &place.north)
+        .await
+        .expect("okunur");
+    assert_eq!(now.source(&PASSWORD), Source::System);
+    let mut form = now.form(Locale::TURKISH);
+    assert_eq!(form.value("mail.password"), None);
+    let Submit::Ready(values) = form.submit() else {
+        panic!("form gönderilmeli");
+    };
+    assert!(now.changes(&values).is_empty());
+    let mut form = now.form(Locale::TURKISH);
+    form.set("mail.password", Value::Text("kurum-gizlisi".to_owned()));
+    let Submit::Ready(values) = form.submit() else {
+        panic!("form gönderilmeli");
+    };
+    let change = now.changes(&values);
+    let next = now.change(&change).expect("uyar");
+    assert_eq!(next.source(&PASSWORD), Source::Tenant);
+    for text in [next.write(), format!("{next:?}"), format!("{change:?}")] {
+        assert!(!text.contains("gizlisi"), "{text}");
+    }
+    for value in ["kurum-gizlisi", "kurum-gizlisi-2"] {
+        let change = Changes::new().secret(&PASSWORD, value);
+        let change = settings.change_tenant(&place.db, &place.north, &trail, &who, &change);
+        change.await.expect("yazılır");
+        assert_eq!(used().await.as_deref(), Some(value));
+    }
+    for entry in place.entries().await.iter().take(2) {
+        assert_eq!(entry.record, "mail.password");
+        assert!(
+            entry
+                .fields
+                .iter()
+                .all(|one| one.secret && one.after.is_none())
+        );
+    }
+    const RAW: turevia_db::Column<Vec<u8>> = turevia_db::Column::new("secret");
+    let all = Sql::new("SELECT secret FROM turevia_tenant_settings WHERE secret IS NOT NULL");
+    let all = place
+        .db
+        .read_sql(&all.gives(&[&RAW]))
+        .await
+        .expect("okunur");
+    assert!(!String::from_utf8_lossy(&all[0].get(&RAW)).contains("gizlisi"));
+
+    // Kurumun değeri silinince sistemin değeri, sınır kapanınca da yalnız o geçer.
+    // When the value of the tenant is deleted that of the system is used; when it is closed only that one.
+    let back = settings.reset("mail.password").expect("bilinir");
+    let back = settings.change_tenant(&place.db, &place.north, &trail, &who, &back);
+    back.await.expect("yazılır");
+    assert_eq!(used().await.as_deref(), Some("sistem-gizlisi "));
+    system(Changes::new().fix(&PASSWORD))
+        .await
+        .expect("yazılır");
+    assert_eq!(used().await.as_deref(), Some("sistem-gizlisi "));
+    let own = Changes::new().secret(&PASSWORD, "x");
+    let own = settings.change_tenant(&place.db, &place.north, &trail, &who, &own);
+    assert_eq!(named(own.await), "mail.password");
+    system(Changes::new().reset(&PASSWORD))
+        .await
+        .expect("yazılır");
+    assert_eq!(used().await, None);
+}
+
 async fn suite(db: TestDatabase) {
     for schema in [turevia_audit::schema(), schema()] {
         schema.upgrade(&db).await.expect("tablolar kurulur");
     }
-    let tenants = Tenants::shared(&db);
+    let sealed = db.clone().with_keys(Keyring::new([3; 32], &[]));
+    let tenants = Tenants::shared(&sealed);
     for schema in [turevia_audit::tenant_schema(), tenant_schema()] {
         for one in tenants.upgrade(&schema).await.expect("kurumlar gezilir") {
             one.done.expect("tablolar kurulur");
@@ -283,13 +382,14 @@ async fn suite(db: TestDatabase) {
     }
     let place = Place {
         settings: Settings::new(INVOICE).and(MAIL),
-        db: db.clone(),
+        db: sealed,
         north: open.pop().expect("kuzey"),
         south: open.pop().expect("guney"),
     };
     values_come_from_three_layers(&place).await;
     every_change_is_recorded(&place).await;
     the_form_comes_from_the_definitions(&place).await;
+    secrets_are_written_but_never_shown(&place).await;
 }
 
 fn empty() -> Schema {

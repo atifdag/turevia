@@ -4,7 +4,7 @@
 use turevia_form::{Field, Form};
 use turevia_locale::Locale;
 use turevia_screens::SettingGroup;
-use turevia_settings::{Current, Setting, Settings, Told};
+use turevia_settings::{Current, Secret, Setting, Settings, Told};
 
 use crate::GalleryTexts;
 
@@ -25,11 +25,15 @@ pub const PREFIX: Setting<String> = Setting::text("invoice.prefix", "FTR", 5);
 /// Should a payment reminder be sent?
 pub const REMIND: Setting<bool> = Setting::flag("mail.remind", true);
 
+/// E-posta sunucusunun parolası. Değeri hiçbir ekranda görünmez.
+/// The password of the mail server. Its value is not seen on any screen.
+pub const PASSWORD: Setting<Secret> = Setting::secret("mail.password", 60);
+
 /// Ayarların ilk hâli: sistem yöneticisinin gördüğü varsayılan değerler.
 /// The first state of the settings: the default values the system administrator sees.
 #[must_use]
 pub fn rules() -> Settings {
-    Settings::new(&[&DUE_DAYS, &CURRENCY, &PREFIX, &REMIND])
+    Settings::new(&[&DUE_DAYS, &CURRENCY, &PREFIX, &REMIND, &PASSWORD])
 }
 
 /// Ayar ekranının bölümleri, yazılarıyla.
@@ -63,6 +67,7 @@ fn rule_text(told: Told<'_>, locale: &Locale) -> Option<&'static str> {
         Told::Setting("invoice.currency") => texts.rule_currency,
         Told::Setting("invoice.prefix") => texts.rule_prefix,
         Told::Setting("mail.remind") => texts.rule_remind,
+        Told::Setting("mail.password") => texts.rule_password,
         Told::Help("invoice.due_days") => texts.rule_due_help,
         Told::Help("invoice.prefix") => texts.rule_prefix_help,
         Told::Help("mail.remind") => texts.rule_remind_help,

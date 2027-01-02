@@ -5,7 +5,8 @@ use turevia_locale::{Locale, fill};
 use turevia_messages::SetupWords;
 use turevia_validation::Kind;
 
-use crate::column::{About, Fixed, check_name};
+use crate::column::{About, Around, Fixed, check_name};
+use crate::person::fits_number;
 use crate::pool::{Command, Reply};
 use crate::table::{Plan, TENANT};
 use crate::{
@@ -41,7 +42,7 @@ type Act = Arc<dyn for<'a> Fn(&'a mut Work) -> Wait<'a, ()> + Send + Sync>;
 #[derive(Clone)]
 pub struct Schema {
     name: &'static str,
-    tables: Vec<Plan>,
+    pub(crate) tables: Vec<Plan>,
     steps: Vec<(u32, Act)>,
 }
 
@@ -293,7 +294,14 @@ impl Schema {
         let tables = self.tables.iter().flat_map(|table| {
             let columns = table.abouts().flat_map(|column| {
                 let sorted = column.sorted.map(|(_, since)| since);
-                [Some(column.since), column.until, column.searched, sorted]
+                let matched = column.matched;
+                [
+                    Some(column.since),
+                    column.until,
+                    column.searched,
+                    sorted,
+                    matched,
+                ]
             });
             let indexes = table.indexes.iter();
             let indexes = indexes.flat_map(|index| [Some(index.since), index.until]);
@@ -420,7 +428,8 @@ impl Schema {
         }
         for table in self.tables.iter().filter(|table| table.lives(version)) {
             let filled = table.abouts().filter(|column| {
-                let since = [column.searched, column.sorted.map(|(_, since)| since)];
+                let sorted = column.sorted.map(|(_, since)| since);
+                let since = [column.searched, sorted, column.matched];
                 column.lives(version)
                     && table.start_of(column) < version
                     && since.contains(&Some(version))
@@ -528,6 +537,19 @@ fn check_table(table: &Plan, before: &[Plan]) {
                 "sonradan eklenen bağ {name}.{own} boş kalabilmeli"
             );
         }
+        if column.sealed {
+            let plain = column.searched.is_none() && column.sorted.is_none();
+            assert!(plain, "şifreli {name}.{own} aranamaz ve sıralanamaz");
+            let bare = column.link.is_none() && column.default.is_none() && !column.version;
+            assert!(
+                bare,
+                "şifreli {name}.{own} bağ, sürüm ve varsayılan değer taşımaz"
+            );
+        }
+        assert!(
+            column.sealed || column.matched.is_none(),
+            "{name}.{own} şifreli değil; `matched` gerekmez"
+        );
         let long = matches!(column.kind, Type::LongText | Type::Bytes);
         assert!(
             !(long && column.sorted.is_some()),
@@ -538,9 +560,29 @@ fn check_table(table: &Plan, before: &[Plan]) {
         let found = table.find(one);
         found.unwrap_or_else(|| panic!("{name} tablosunda {one} sütunu yok"))
     };
+    let personal = columns.iter().any(|column| column.personal);
+    let persons = columns.iter().filter(|column| column.person).count();
+    assert!(
+        persons == 1 || (persons == 0 && !personal),
+        "kişisel sütunu olan {name} tablosu kişiyi tek bir `person` sütunuyla gösterir"
+    );
+    for column in columns.iter().filter(|one| one.personal && !one.optional) {
+        let all = table.indexes.iter().filter(|index| index.unique);
+        let single = column.unique
+            || all
+                .into_iter()
+                .any(|one| one.columns.contains(&column.name));
+        assert!(
+            !single || fits_number(column),
+            "tek ve kişisel {name}.{} boş kalabilmeli veya en az 36 harf almalı",
+            column.name
+        );
+    }
     let keys = table.keys();
     for key in &keys {
         let column = find(key);
+        assert!(!column.sealed, "anahtar {name}.{key} şifreli olamaz");
+        assert!(!column.personal, "anahtar {name}.{key} kişisel olamaz");
         assert!(!column.optional, "anahtar {name}.{key} boş kalamaz");
         assert!(column.until.is_none(), "anahtar {name}.{key} çıkarılamaz");
     }
@@ -568,7 +610,15 @@ fn check_table(table: &Plan, before: &[Plan]) {
     let in_index = indexed.iter().flat_map(|index| &index.columns);
     let in_index = in_index.map(|one| (one, INDEXED_TEXT));
     for (one, longest) in keys.iter().map(|one| (one, KEY_TEXT)).chain(in_index) {
-        let most = match find(one).kind {
+        let column = find(one);
+        assert!(
+            !column.sealed || column.matched.is_some(),
+            "şifreli {name}.{one} dizine girmek için `matched` ister"
+        );
+        let most = match column.kind {
+            // Dizine değerin kendisi değil, özeti girer.
+            // The digest goes into the index, not the value itself.
+            _ if column.sealed => 0,
             Type::Text(most) => most,
             Type::LongText | Type::Bytes => u16::MAX,
             _ => 0,
@@ -595,7 +645,7 @@ fn parts(table: &Plan, column: &About) -> Vec<(Part, u32)> {
     let mut all = vec![(
         Part {
             name: column.name.to_owned(),
-            kind: column.kind,
+            kind: column.stored(),
             optional: column.optional,
             default: column.default,
             link: column.link,
@@ -619,6 +669,9 @@ fn parts(table: &Plan, column: &About) -> Vec<(Part, u32)> {
     }
     if let Some((_, since)) = column.sorted {
         beside(column.sort_name(), About::SORT_TYPE, since);
+    }
+    if let Some(since) = column.matched {
+        beside(column.match_name(), About::MATCH_TYPE, since);
     }
     all
 }
@@ -693,13 +746,23 @@ fn create(table: &Plan, version: u32, dialect: &dyn Dialect) -> Vec<String> {
 
 fn create_index(table: &Plan, index: &Indexed, dialect: &dyn Dialect) -> String {
     let unique = if index.unique { "UNIQUE " } else { "" };
-    let owner = index.owned.then(|| TENANT.name());
-    let columns = owner.iter().chain(&index.columns);
-    let columns: Vec<_> = columns.map(|one| dialect.quote(one)).collect();
+    let owner = index.owned.then(|| dialect.quote(TENANT.name()));
+    let real = |column: &About| {
+        if column.sealed {
+            dialect.quote(&column.match_name())
+        } else {
+            dialect.quote(column.name)
+        }
+    };
+    let columns = index.columns.iter().filter_map(|one| table.find(one));
+    let columns: Vec<_> = owner
+        .into_iter()
+        .chain(columns.map(|one| real(&one)))
+        .collect();
     let optional = index.columns.iter().filter_map(|one| table.find(one));
     let optional: Vec<_> = optional
         .filter(|column| column.optional)
-        .map(|column| dialect.quote(column.name))
+        .map(|column| real(&column))
         .collect();
     let except = dialect.unique_except(&optional);
     let except = except.filter(|_| index.unique && !optional.is_empty());
@@ -726,6 +789,9 @@ async fn refill(work: &mut Work, table: &Plan, column: &About, version: u32) -> 
     const PART: u64 = 500;
     let keys = table.full_keys();
     let mut columns: Vec<Any> = keys.iter().copied().map(Any).collect();
+    if table.owned && !keys.iter().any(|key| key.name == TENANT.name()) {
+        columns.push(Any(TENANT.about()));
+    }
     columns.push(Any(*column));
     let columns: Vec<&dyn AnyColumn> = columns.iter().map(|one| one as &dyn AnyColumn).collect();
     let (mut skip, mut count) = (0, 0);
@@ -738,11 +804,21 @@ async fn refill(work: &mut Work, table: &Plan, column: &About, version: u32) -> 
         }
         let rows = work.read(&page).await?;
         for row in &rows {
-            let Some(value) = row.values.last().filter(|value| **value != Value::Empty) else {
+            let value = row.value(column.name);
+            let Some(value) = value.filter(|value| **value != Value::Empty) else {
                 continue;
+            };
+            let owner = match row.value(TENANT.name()) {
+                Some(Value::Id(owner)) => Some(*owner),
+                _ => None,
             };
             count += work
                 .change(|script| {
+                    let around = Around {
+                        keys: script.around.keys,
+                        table: table.name,
+                        owner,
+                    };
                     script.push("UPDATE ");
                     script.name(table.name);
                     script.push(" SET ");
@@ -753,7 +829,11 @@ async fn refill(work: &mut Work, table: &Plan, column: &About, version: u32) -> 
                             .iter()
                             .any(|(part, since)| part.name == *name && *since <= version)
                     };
-                    let beside: Vec<_> = column.beside(value).into_iter().filter(now).collect();
+                    let beside: Vec<_> = column
+                        .beside(value, &around)?
+                        .into_iter()
+                        .filter(now)
+                        .collect();
                     script.list(&beside, |script, (name, bind)| {
                         script.name(name);
                         script.push(" = ");
@@ -781,7 +861,7 @@ async fn refill(work: &mut Work, table: &Plan, column: &About, version: u32) -> 
 
 /// Rust türü bilinmeyen sütun.\
 /// A column whose Rust type is not known.
-struct Any(About);
+pub(crate) struct Any(pub(crate) About);
 
 impl crate::column::sealed::Sealed for Any {}
 

@@ -560,6 +560,7 @@ turevia_locale::texts! {
         rule_prefix_help,
         rule_remind,
         rule_remind_help,
+        rule_password,
     }
     "tr" = "texts/tr.ftl",
     "en" = "texts/en.ftl",

@@ -65,7 +65,10 @@ pub fn OrgRules() -> impl IntoView {
     };
     let save = move |values: Values| {
         change(&now.with_untracked(|now| now.changes(&values)));
-        form.update(|form| form.finish(true));
+        form.update(|form| {
+            form.finish(true);
+            now.with_untracked(|now| now.clear_secrets(form));
+        });
         saved();
     };
     let back = move |name: &'static str| {

@@ -1,3 +1,5 @@
+use turevia_config::Secret;
+
 use crate::setting::{Bound, Held};
 use crate::{AnySetting, Kept, Setting};
 
@@ -56,6 +58,15 @@ impl Changes {
     /// Gives a setting a new value.
     pub fn set<T: Kept>(mut self, setting: &Setting<T>, value: impl Into<T>) -> Self {
         self.put(setting.name(), Some(value.into().take()));
+        self
+    }
+
+    /// Gizli ayarın yeni değeri; boş yazı değeri siler.\
+    /// The new value of a secret setting; an empty text deletes the value.
+    pub fn secret(mut self, setting: &Setting<Secret>, value: impl Into<String>) -> Self {
+        let value = value.into();
+        let held = (!value.is_empty()).then(|| Held::Secret(Secret::new(value)));
+        self.put(setting.name(), held);
         self
     }
 

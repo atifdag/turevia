@@ -1,3 +1,5 @@
+use turevia_db::Id;
+
 use crate::{Field, WhoKind};
 
 /// İşi yapan.\
@@ -72,6 +74,7 @@ pub struct Event {
     pub(crate) subject: String,
     pub(crate) record: String,
     pub(crate) fields: Vec<Field>,
+    pub(crate) person: Option<Id>,
 }
 
 impl Event {
@@ -83,6 +86,7 @@ impl Event {
             subject: String::new(),
             record: String::new(),
             fields: Vec::new(),
+            person: None,
         }
     }
 
@@ -100,9 +104,29 @@ impl Event {
         self.fields.push(Field {
             name: name.into(),
             secret: false,
+            personal: false,
             before: None,
             after: Some(value.into()),
         });
+        self
+    }
+
+    /// Olayın ilgili olduğu kişi. Kişinin verisi silinince olaydaki kişisel değerler de silinir.\
+    /// The person the event is about. The personal values in the event are erased too when the data of the
+    /// person is erased.
+    pub const fn person(mut self, person: Id) -> Self {
+        self.person = Some(person);
+        self
+    }
+
+    /// Olaya kişisel bir bilgi ekler; kişi [`person`](Self::person) ile verilir.\
+    /// Adds a piece of personal information to the event; the person is given with
+    /// [`person`](Self::person).
+    pub fn with_personal(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
+        self = self.with(name, value);
+        if let Some(field) = self.fields.last_mut() {
+            field.personal = true;
+        }
         self
     }
 }

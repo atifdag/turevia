@@ -4443,6 +4443,7 @@ dependencies = [
  "turevia-form",
  "turevia-locale",
  "turevia-log",
+ "turevia-privacy",
  "turevia-server",
  "turevia-settings",
  "turevia-sqlite",
@@ -5941,6 +5942,7 @@ dependencies = [
  "turevia-locale",
  "turevia-log",
  "turevia-postgres",
+ "turevia-privacy",
  "turevia-server",
  "turevia-settings",
  "turevia-shell",
@@ -5972,6 +5974,7 @@ dependencies = [
 name = "turevia-db"
 version = "0.1.4"
 dependencies = [
+ "aws-lc-rs",
  "getrandom 0.4.4",
  "tokio",
  "tracing",
@@ -6114,6 +6117,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "turevia-privacy"
+version = "0.1.4"
+dependencies = [
+ "serde_json",
+ "tokio",
+ "turevia-audit",
+ "turevia-db",
+ "turevia-locale",
+ "turevia-sqlite",
+ "turevia-testing",
+]
+
+[[package]]
 name = "turevia-screens"
 version = "0.1.4"
 dependencies = [
@@ -6142,6 +6158,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "turevia-audit",
+ "turevia-config",
  "turevia-db",
  "turevia-form",
  "turevia-locale",

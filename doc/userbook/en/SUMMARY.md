@@ -34,5 +34,6 @@
 - [Keeping tenants apart](tenants.md)
 - [Record of changes](audit.md)
 - [Settings](settings.md)
+- [Encrypted fields and personal data](privacy.md)
 - [Connecting the table and the form to a server](records.md)
 - [Testing the app](testing.md)

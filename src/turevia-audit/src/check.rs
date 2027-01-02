@@ -150,7 +150,7 @@ impl Trail {
                 // Denetim başladıktan sonra yazılan kaydın sonu bilinmez; yalnız kendisine bakılır.
                 // The end is not known for an entry written after the check started; only the entry
                 // itself is looked at.
-                if !right || (number == last && digest != end) {
+                if !right || !line.is_personal_whole() || (number == last && digest != end) {
                     return broken(Broken::Changed(number));
                 }
                 if !fits(number, digest.as_ref()) {

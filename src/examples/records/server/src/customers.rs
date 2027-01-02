@@ -20,11 +20,14 @@ use turevia_validation::{Fault, Kind};
 use crate::App;
 use crate::changes::who;
 
-const ID: Column<Id> = Column::new("id");
+// Müşteri bir kişidir; adı onun kişisel verisidir.
+// A customer is a person; the name is their personal data.
+const ID: Column<Id> = Column::new("id").person();
 const NAME: Column<String> = Column::text("name", 60)
     .searched()
     .sorted(Locale::TURKISH)
-    .unique();
+    .unique()
+    .personal();
 const CITY: Column<String> = Column::text("city", 20);
 const ORDERS: Column<Option<i64>> = Column::new("orders");
 const TOTAL: Column<Option<i64>> = Column::decimal("total", 2);

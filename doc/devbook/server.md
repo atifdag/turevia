@@ -104,6 +104,18 @@ Kurum ayrımı `turevia-db` içindedir; sorguyu kuran ve tabloyu kuran kod aynı
 - **Sistemin değeri.** Çizilen sınırın içinde olmak zorundadır; yoksa kendi değeri olmayan kurum sınırın dışında çalışırdı.
 - **Form.** Yalnız değişen değer yazılır. Hepsi yazılsaydı kurum, sistemin sonraki değişikliklerini izlemez olurdu.
 
+## Şifreli alan ve kişisel veri
+
+Şifreleme `turevia-db` içindedir, çünkü sorguyu kuran kod şifreli sütunu bilmezse değeri açık yazabilir. Hesabı `aws-lc-rs` yapar; bu depoda şifreleme yazılmaz.
+
+- **Değerin biçimi.** İlk bayt biçimin sürümü, sonraki dört bayt anahtarın numarasıdır; ardından tek kullanımlık sayı ve AES-256-GCM ile şifrelenmiş değer gelir. Her tablonun sütunu için ana anahtardan HKDF ile ayrı anahtar çıkar. Değer kuruma ve kaydın anahtarına bağlanır; bu yüzden şifreli sütunu olan kaydın anahtarı değişmez ve yazma kaydı anahtarıyla seçer.
+- **Özet.** `matched` sütunun yanında `<ad>_match` sütunu durur. HMAC-SHA256 özetine kurum da katılır; iki kurumdaki aynı değer aynı özeti vermez. Anahtar değişirken aranan değer bütün anahtarlarla özetlenir; tekillik de o sırada sorguyla denetlenir.
+- **Anahtar değişimi.** `reseal` kayıtları anahtar sırasıyla parça parça okur, eski numaralı değerleri yeniden yazar. Yeni numaralıyı atladığı için yarıda kalınca baştan çağrılabilir.
+- **Kişi.** `person` sütunu kaydın kime ait olduğunu söyler; kişisel sütunu olup `person` sütunu olmayan tablo kurulurken uygulama durur. Silinecek tabloların listesi elle tutulmaz, tanımdan çıkar.
+- **İz.** Kişisel değerler iz kaydında ayrı sütunda durur. Zincire değerin kendisi değil, rastgele bir sayıyla birlikte alınmış özeti girer; değer silinince zincir bütün kalır ve özetten değer tahmin edilemez.
+- **Gizli ayar.** Değeri taşıyan tür `turevia-config` paketindeki `Secret` türüdür; yazdırılınca yıldız görünür. Ayar ekranına değerin yalnız var olup olmadığı gider.
+- **Sınama.** `suite::sealed` ve `suite::resealed` veritabanındaki ham baytlara bakar; `turevia-privacy` takımı silinen kişinin değerlerini bütün tablolarda ve izde arar.
+
 ## Liste, form ve istek anahtarı
 
 Ekrandaki tablo ve form, sunucuda da aynı tanımla çalışır. Yazıları `turevia-api` hazırlar ve okur, soruyu `turevia-server` veritabanından yanıtlar, `turevia-axum` bunları Axum'a bağlar. Başka bir sunucu kütüphanesi ilk ikisini kendi bağlar.

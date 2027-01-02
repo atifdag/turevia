@@ -1,9 +1,10 @@
 use sha2::{Digest, Sha256};
 use turevia_data::{Cell, Row as Shown};
-use turevia_db::{FieldChange, Row, Scope, Stamp, Type, Value, Write, Zone};
+use turevia_db::{FieldChange, Id, Row, Scope, Stamp, Type, Value, Write, Zone};
 
 use crate::table::{
-    ACTION, AT, DIGEST, FIELDS, NUMBER, RECORD, REQUEST, SUBJECT, WHO, WHO_KIND, entries,
+    ACTION, AT, DIGEST, FIELDS, NUMBER, PERSON, PERSONAL, PERSONAL_DIGEST, RECORD, REQUEST,
+    SUBJECT, WHO, WHO_KIND, entries,
 };
 use crate::{Field, Who, WhoKind, field};
 
@@ -29,8 +30,10 @@ pub struct Entry {
     /// Kimin yaptığı.\
     /// Who did it.
     pub who: Who,
-    /// Ne olduğu: `added`, `changed`, `deleted`, `support_opened` veya uygulamanın kendi olayı.\
-    /// What happened: `added`, `changed`, `deleted`, `support_opened` or an event of the app's own.
+    /// Ne olduğu: `added`, `changed`, `deleted`, `support_opened`,
+    /// `person_erased` veya uygulamanın kendi olayı.\
+    /// What happened: `added`, `changed`, `deleted`, `support_opened`,
+    /// `person_erased` or an event of the app's own.
     pub action: String,
     /// Hangi tabloda.\
     /// In which table.
@@ -55,6 +58,7 @@ impl From<FieldChange> for Field {
         Self {
             name: change.name.to_owned(),
             secret,
+            personal: change.personal && !secret,
             before: text(&change.before),
             after: text(&change.after),
         }
@@ -72,6 +76,10 @@ impl From<&Row> for Entry {
     /// İzin [`Trail::entries`](crate::Trail::entries) ile okunan kaydı.\
     /// The entry read with [`Trail::entries`](crate::Trail::entries).
     fn from(row: &Row) -> Self {
+        let mut fields = field::read(row.get(&FIELDS).as_deref().unwrap_or_default());
+        if let Some(personal) = row.get(&PERSONAL) {
+            field::join(&mut fields, &personal);
+        }
         Self {
             number: row.get(&NUMBER),
             at: row.get(&AT),
@@ -83,7 +91,7 @@ impl From<&Row> for Entry {
             action: row.get(&ACTION),
             subject: row.get(&SUBJECT),
             record: row.get(&RECORD),
-            fields: field::read(row.get(&FIELDS).as_deref().unwrap_or_default()),
+            fields,
         }
     }
 }
@@ -126,6 +134,9 @@ pub(crate) struct Line {
     pub(crate) subject: String,
     pub(crate) record: String,
     pub(crate) fields: Option<String>,
+    pub(crate) person: Option<Id>,
+    pub(crate) personal: Option<String>,
+    pub(crate) personal_digest: Option<String>,
 }
 
 impl Line {
@@ -143,6 +154,9 @@ impl Line {
             subject: String::new(),
             record: String::new(),
             fields: None,
+            person: None,
+            personal: None,
+            personal_digest: None,
         }
     }
 
@@ -158,9 +172,12 @@ impl Line {
         self
     }
 
-    pub(crate) fn fields(mut self, fields: &[Field]) -> Self {
+    pub(crate) fn fields(mut self, mut fields: Vec<Field>, person: Option<Id>) -> Self {
+        self.person = person;
+        self.personal = field::split(&mut fields);
+        self.personal_digest = self.personal.as_deref().map(digest);
         if !fields.is_empty() {
-            self.fields = Some(field::write(fields));
+            self.fields = Some(field::write(&fields));
         }
         self
     }
@@ -176,6 +193,9 @@ impl Line {
             subject: row.get(&SUBJECT),
             record: row.get(&RECORD),
             fields: row.get(&FIELDS),
+            person: row.get(&PERSON),
+            personal: row.get(&PERSONAL),
+            personal_digest: row.get(&PERSONAL_DIGEST),
         }
     }
 
@@ -191,6 +211,9 @@ impl Line {
             .set(&SUBJECT, self.subject.clone())
             .set(&RECORD, self.record.clone())
             .set(&FIELDS, self.fields.clone())
+            .set(&PERSON, self.person)
+            .set(&PERSONAL, self.personal.clone())
+            .set(&PERSONAL_DIGEST, self.personal_digest.clone())
             .set(&DIGEST, digest)
     }
 
@@ -200,7 +223,7 @@ impl Line {
     /// a letter moving from one field to another would give the same digest.
     pub(crate) fn digest(&self, before: &str) -> String {
         let (number, at) = (self.number.to_string(), self.at.0.to_string());
-        let parts = [
+        let mut parts = vec![
             Some(before),
             Some(&number),
             Some(&at),
@@ -212,13 +235,33 @@ impl Line {
             Some(&self.record),
             self.fields.as_deref(),
         ];
+        let person = self.person.map(|person| person.to_string());
+        if person.is_some() || self.personal_digest.is_some() {
+            parts.extend([person.as_deref(), self.personal_digest.as_deref()]);
+        }
         let mut all = Sha256::new();
         for part in parts {
             let length = part.map_or(u64::MAX, |part| part.len() as u64);
             all.update(length.to_be_bytes());
             all.update(part.unwrap_or_default());
         }
-        let bytes = all.finalize();
-        bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+        hex(&all.finalize())
     }
+
+    /// Kişisel değerler silinmediyse özetlerine uyuyor mu?\
+    /// Do the personal values fit their digest, if they were not erased?
+    pub(crate) fn is_personal_whole(&self) -> bool {
+        let Some(personal) = &self.personal else {
+            return true;
+        };
+        self.personal_digest.as_deref() == Some(digest(personal).as_str())
+    }
+}
+
+fn digest(text: &str) -> String {
+    hex(&Sha256::digest(text))
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }

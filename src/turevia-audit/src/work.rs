@@ -1,10 +1,10 @@
 use std::fmt;
 
-use turevia_db::{Access, ChangeKind, Clock, Error, Result, Row, Select, Together, Write};
+use turevia_db::{Access, ChangeKind, Clock, Error, Id, Result, Row, Select, Together, Write};
 use turevia_validation::Kind;
 
 use crate::entry::Line;
-use crate::table::{LAST, LAST_DIGEST, NAME, OWN, heads};
+use crate::table::{LAST, LAST_DIGEST, NAME, OWN, PERSON, PERSONAL, entries, heads};
 use crate::{Event, Field, Trail, Who};
 
 /// İzi kendiliğinden tutulan iş. [`Trail::begin`] ile başlar, [`commit`](Self::commit) ile yazılır;
@@ -22,6 +22,9 @@ pub struct AuditedWork<W: Together> {
     last: i64,
     digest: String,
     lines: Vec<Line>,
+    /// Verisi bu işte silinen kişiler.\
+    /// The persons whose data is erased in this work.
+    forgotten: Vec<Id>,
     failed: Option<Kind>,
 }
 
@@ -73,6 +76,7 @@ impl<W: Together> AuditedWork<W> {
             last: head.get(&LAST),
             digest: head.get(&LAST_DIGEST).unwrap_or_else(seed),
             lines: Vec::new(),
+            forgotten: Vec::new(),
             failed: None,
         })
     }
@@ -128,7 +132,7 @@ impl<W: Together> AuditedWork<W> {
     /// Records an event of the app's own.
     pub fn note(&mut self, event: Event) {
         let line = self.line(&event.action, &event.subject, &event.record);
-        self.lines.push(line.fields(&event.fields));
+        self.lines.push(line.fields(event.fields, event.person));
     }
 
     /// Sorgunun bu iş içindeki kayıtları.\
@@ -140,6 +144,25 @@ impl<W: Together> AuditedWork<W> {
     /// Like [`Db::read`](turevia_db::Db::read).
     pub async fn read(&mut self, select: &Select<W::Scope>) -> Result<Vec<Row>> {
         self.work.read(select).await
+    }
+
+    /// Kişinin bütün izdeki kişisel değerlerini siler; bu işte yazılanlar da değersiz kalır. Kimin neyi ne
+    /// zaman değiştirdiği durur ve zincir bozulmaz; kişinin yerinde yalnız numarası kalır. Silinen kayıt
+    /// sayısını verir.\
+    /// Erases the personal values of a person in the whole record; the ones written in this work are left
+    /// without values too. Who changed what and when stays and the chain does not break; only the number of
+    /// the person is left in their place. It gives the number of entries that were erased.
+    ///
+    /// # Errors
+    ///
+    /// Veritabanına ulaşılamazsa.\
+    /// If the database cannot be reached.
+    pub async fn forget(&mut self, person: Id) -> Result<u64> {
+        let own = PERSON.is(person).and(PERSONAL.is_empty().not());
+        let erase = entries::<W::Scope>().update_all(own).set(&PERSONAL, None);
+        let count = self.work.run(&erase).await?;
+        self.forgotten.push(person);
+        Ok(count)
     }
 
     /// İzi tutulmayan iş: sayaç artırmak gibi önemsiz değişiklikler ve kendi yazdığınız komutlar. Aynı
@@ -182,6 +205,12 @@ impl<W: Together> AuditedWork<W> {
         for line in &mut self.lines {
             self.last += 1;
             line.number = self.last;
+            if line
+                .person
+                .is_some_and(|person| self.forgotten.contains(&person))
+            {
+                line.personal = None;
+            }
             let digest = self.chained.then(|| line.digest(&self.digest));
             if let Some(digest) = &digest {
                 self.digest.clone_from(digest);
@@ -215,7 +244,7 @@ impl<W: Together> AuditedWork<W> {
         let line = self.line(action, change.table, &change.record);
         let fields: Vec<Field> = change.fields.into_iter().map(Field::from).collect();
         let fields = if self.values { fields } else { Vec::new() };
-        self.lines.push(line.fields(&fields));
+        self.lines.push(line.fields(fields, change.person));
         Ok(())
     }
 }

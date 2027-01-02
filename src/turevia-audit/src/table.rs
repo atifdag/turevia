@@ -1,4 +1,4 @@
-use turevia_db::{AnyColumn, Column, Index, Schema, Scope, Table, TenantTable};
+use turevia_db::{AnyColumn, Column, Id, Index, Schema, Scope, Table, TenantTable};
 
 /// İz kaydının sütunları; listeyi süzmek ve sıralamak için.\
 /// The columns of the record of changes, for filtering and sorting a list.
@@ -20,8 +20,10 @@ pub mod column {
     /// İsteğin numarası; günlükteki satırlar bununla bulunur.\
     /// The number of the request; the lines in the log are found with it.
     pub const REQUEST: Column<Option<String>> = Column::text("request", 100);
-    /// Ne olduğu: `added`, `changed`, `deleted`, `support_opened` veya uygulamanın kendi olayı.\
-    /// What happened: `added`, `changed`, `deleted`, `support_opened` or an event of the app's own.
+    /// Ne olduğu: `added`, `changed`, `deleted`, `support_opened`,
+    /// `person_erased` veya uygulamanın kendi olayı.\
+    /// What happened: `added`, `changed`, `deleted`, `support_opened`,
+    /// `person_erased` or an event of the app's own.
     pub const ACTION: Column<String> = Column::text("action", 60);
     /// Hangi tabloda olduğu.\
     /// In which table it happened.
@@ -35,11 +37,39 @@ pub(crate) use column::{ACTION, AT, NUMBER, RECORD, REQUEST, SUBJECT, WHO, WHO_K
 
 pub(crate) const FIELDS: Column<Option<String>> = Column::long_text("fields");
 pub(crate) const DIGEST: Column<Option<String>> = Column::text("digest", 64);
+/// Kaydın ait olduğu kişinin numarası.\
+/// The number of the person the record belongs to.
+pub(crate) const PERSON: Column<Option<Id>> = Column::new("person").since(2);
+/// Kişisel değerler. Kişinin verisi silinince yalnız bu sütun boşalır; zincire girmediği için zincir
+/// bozulmaz.\
+/// The personal values. When the data of the person is erased only this column is emptied; it is not part of
+/// the chain, so the chain does not break.
+pub(crate) const PERSONAL: Column<Option<String>> = Column::long_text("personal").since(2);
+/// Kişisel değerlerin özeti; zincire bu girer.\
+/// The digest of the personal values; this is what goes into the chain.
+pub(crate) const PERSONAL_DIGEST: Column<Option<String>> =
+    Column::text("personal_digest", 64).since(2);
 
 const COLUMNS: &[&dyn AnyColumn] = &[
-    &NUMBER, &AT, &WHO_KIND, &WHO, &REQUEST, &ACTION, &SUBJECT, &RECORD, &FIELDS, &DIGEST,
+    &NUMBER,
+    &AT,
+    &WHO_KIND,
+    &WHO,
+    &REQUEST,
+    &ACTION,
+    &SUBJECT,
+    &RECORD,
+    &FIELDS,
+    &DIGEST,
+    &PERSON,
+    &PERSONAL,
+    &PERSONAL_DIGEST,
 ];
-const INDEXES: &[Index] = &[Index::on(&["at"]), Index::on(&["subject", "record"])];
+const INDEXES: &[Index] = &[
+    Index::on(&["at"]),
+    Index::on(&["subject", "record"]),
+    Index::on(&["person"]).since(2),
+];
 
 /// Ekrandaki listenin sütunlarının veritabanındaki karşılığı; sunucunun liste bağı
 /// [`History::table`](crate::History::table), [`Trail::entries`](crate::Trail::entries) ve bununla

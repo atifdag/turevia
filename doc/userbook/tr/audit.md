@@ -52,7 +52,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-- Kişinin adını veya e-postasını değil, kaydının numarasını verin. İz silinemediği için kişisel bilgi taşımamalıdır; kimlik numarası gibi sütunları `secret` ile tanımlayın.
+- Kişinin adını veya e-postasını değil, kaydının numarasını verin. Değeri izde hiç görünmeyecek sütunu `secret` ile, kişisel sütunu `personal` ile tanımlayın; kişisel değer, [kişinin verisi silinince](privacy.md#kişinin-verisini-vermek-ve-silmek) izden de gider.
 - Kesirli sayı basamağıyla yazılır: `12.50`. 2000 harften uzun metnin yalnız başı, ham bilginin ise yalnız değiştiği yazılır.
 - İzi tutulan tabloyu hep bu yolla değiştirin. `Db` ile doğrudan yapılan değişikliğin izi olmaz.
 - Sayaç artırmak gibi önemsiz bir değişikliği ve kendi yazdığınız komutu `work.quiet()` ile aynı işin içinde, izsiz yaparsınız.

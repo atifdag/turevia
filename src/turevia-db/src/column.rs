@@ -4,8 +4,11 @@ use turevia_locale::{Locale, search};
 use turevia_validation::{Code, Limit};
 
 use crate::filter::{Node, Sign};
+use crate::seal::Place;
 use crate::table::Plan;
-use crate::{Bind, Error, Filter, Result, Shape, Stored, Table, TenantTable, Type, Value};
+use crate::{
+    Bind, Error, Filter, Id, Keyring, Result, Shape, Stored, Table, TenantTable, Type, Value,
+};
 
 /// Bir sütunun tanımı: adı, türü ve davranışı. Tablonun tek tanımı bunlardan oluşur; sorgular ve
 /// okunan kayıtlar da aynı tanımı kullanır.\
@@ -68,6 +71,18 @@ pub struct About {
     pub(crate) unique: bool,
     pub(crate) version: bool,
     pub(crate) secret: bool,
+    /// Değeri veritabanında şifreli durur.\
+    /// Its value is encrypted in the database.
+    pub(crate) sealed: bool,
+    /// Şifreli değerin özetinin eklendiği sürüm.\
+    /// The version the digest of the sealed value was added in.
+    pub(crate) matched: Option<u32>,
+    /// Değeri bir kişiye aittir.\
+    /// Its value belongs to a person.
+    pub(crate) personal: bool,
+    /// Kaydın hangi kişinin olduğunu söyler.\
+    /// Tells which person the record belongs to.
+    pub(crate) person: bool,
     pub(crate) link: Option<&'static Plan>,
     /// Aramanın ve sıralamanın eklendiği sürüm; 0, sütunla birlikte demektir.\
     /// The version search and sorting were added in; 0 means together with the column.
@@ -90,6 +105,16 @@ impl About {
         format!("{}_sort", self.name)
     }
 
+    pub(crate) fn match_name(&self) -> String {
+        format!("{}_match", self.name)
+    }
+
+    /// Veritabanındaki türü; şifreli değer ham bilgidir.\
+    /// Its type in the database; a sealed value is raw data.
+    pub(crate) const fn stored(&self) -> Type {
+        if self.sealed { Type::Bytes } else { self.kind }
+    }
+
     /// Değeri yazılmadan önce denetler. Üç veritabanı uzun metni, sondaki boşluğu ve takvimin dışını
     /// ayrı ele alır; burada tek kural vardır.\
     /// Checks a value before it is written. The three databases treat a long text, a space at the end
@@ -97,7 +122,12 @@ impl About {
     pub(crate) fn checked(&self, value: Value) -> Result<Bind> {
         let value = match value {
             Value::Text(mut text) => {
-                text.truncate(text.trim_end_matches(' ').len());
+                // Yalnız şifrelenen değeri veritabanı karşılaştırmaz; parolanın sonundaki boşluk korunur.
+                // The database never compares a value that is only encrypted; the space at the end of a
+                // password is kept.
+                if !self.sealed || self.matched.is_some() {
+                    text.truncate(text.trim_end_matches(' ').len());
+                }
                 if text.contains('\0') {
                     let error = turevia_validation::Error::new(Code::NotAccepted);
                     return Err(Error::refused(self.name, error));
@@ -123,10 +153,36 @@ impl About {
         })
     }
 
-    /// Aranan ve sıralanan sütunun yanında tutulan yazılar.\
-    /// The texts kept next to a searched and a sorted column.
-    pub(crate) fn beside(&self, value: &Value) -> Vec<(String, Bind)> {
+    /// Veritabanına giden değer; sütun şifreliyse şifrelenmiş hâli.\
+    /// The value that goes to the database; the encrypted one if the column is sealed.
+    pub(crate) fn ready(&self, bind: Bind, around: &Around<'_>, record: &[Value]) -> Result<Bind> {
+        if !self.sealed || bind.value == Value::Empty {
+            let kind = self.stored();
+            return Ok(Bind { kind, ..bind });
+        }
+        let value = around
+            .keys()?
+            .seal(&around.place(self, record), &bind.value)?;
+        Ok(Bind {
+            value: Value::Bytes(value),
+            kind: Type::Bytes,
+        })
+    }
+
+    /// Aranan ve sıralanan sütunun yanında tutulan yazılar ve şifreli değerin özeti.\
+    /// The texts kept next to a searched and a sorted column, and the digest of a sealed value.
+    pub(crate) fn beside(&self, value: &Value, around: &Around<'_>) -> Result<Vec<(String, Bind)>> {
         let mut all = Vec::new();
+        if self.matched.is_some() {
+            let value = if *value == Value::Empty {
+                Value::Empty
+            } else {
+                let all = around.digests(self.name, value)?;
+                all.into_iter().next().map_or(Value::Empty, Value::Text)
+            };
+            let kind = Self::MATCH_TYPE;
+            all.push((self.match_name(), Bind { value, kind }));
+        }
         let mut add = |name: String, kind, make: &dyn Fn(&str) -> String| {
             let value = match value {
                 Value::Text(text) => Value::Text(make(text)),
@@ -144,17 +200,53 @@ impl About {
             };
             add(self.sort_name(), Self::SORT_TYPE, &first);
         }
-        all
+        Ok(all)
     }
 
     pub(crate) fn compare(&self, sign: Sign, value: Value) -> Filter {
         let kind = self.kind;
+        if self.sealed {
+            let not = match sign {
+                Sign::Is => false,
+                Sign::IsNot => true,
+                _ => panic!("şifreli `{}` sütununda büyük küçük aranmaz", self.name),
+            };
+            return self.matching(not, vec![value]);
+        }
         Filter(Node::Compare(
             self.name.to_owned(),
             sign,
             Bind { value, kind },
         ))
     }
+
+    /// Değerlerden birine eşit veya, `not` ise hiçbirine eşit değil.\
+    /// Equal to one of the values or, if `not`, to none of them.
+    pub(crate) fn one_of(&self, values: Vec<Value>) -> Filter {
+        if self.sealed {
+            return self.matching(false, values);
+        }
+        let kind = self.kind;
+        let binds = values.into_iter().map(|value| Bind { value, kind });
+        Filter(Node::OneOf(self.name.to_owned(), binds.collect()))
+    }
+
+    /// Değere eşit.\
+    /// Equal to the value.
+    pub(crate) fn one_value(&self, value: Value) -> Filter {
+        self.compare(Sign::Is, value)
+    }
+
+    fn matching(&self, not: bool, values: Vec<Value>) -> Filter {
+        assert!(
+            self.matched.is_some(),
+            "şifreli `{}` sütununda aramak için `matched` gerekir",
+            self.name
+        );
+        Filter(Node::Match(self.name, not, values))
+    }
+
+    pub(crate) const MATCH_TYPE: Type = Type::Text(64);
 
     pub(crate) const SORT_TYPE: Type = Type::Text(4 * SORTED as u16);
 
@@ -164,6 +256,39 @@ impl About {
                 Some(until) => version < until,
                 None => true,
             }
+    }
+}
+
+/// Şifrelenen değerin çevresi: anahtarlar, tablo ve kurum.\
+/// What is around a value being encrypted: the keys, the table and the tenant.
+pub(crate) struct Around<'a> {
+    pub keys: Option<&'a Keyring>,
+    pub table: &'static str,
+    pub owner: Option<Id>,
+}
+
+impl Around<'_> {
+    pub(crate) fn keys(&self) -> Result<&Keyring> {
+        self.keys.ok_or_else(|| {
+            let text = format!(
+                "{} has sealed columns but the database was opened without keys",
+                self.table
+            );
+            Error::wrong(text)
+        })
+    }
+
+    pub(crate) fn place<'a>(&'a self, column: &About, record: &'a [Value]) -> Place<'a> {
+        Place {
+            table: self.table,
+            column: column.name,
+            owner: self.owner,
+            record,
+        }
+    }
+
+    pub(crate) fn digests(&self, column: &str, value: &Value) -> Result<Vec<String>> {
+        self.keys()?.digests(self.table, column, self.owner, value)
     }
 }
 
@@ -199,6 +324,10 @@ impl<T: Stored> Column<T> {
                 unique: false,
                 version: false,
                 secret: false,
+                sealed: false,
+                matched: None,
+                personal: false,
+                person: false,
                 link: None,
                 searched: None,
                 sorted: None,
@@ -331,14 +460,120 @@ impl<T: Stored> Column<T> {
     }
 
     /// Değeri gizlidir; değişiklik izine yalnız değiştiği yazılır, neyden neye değiştiği yazılmaz.
-    /// Parolanın özeti, kimlik numarası ve sağlık bilgisi gibi sütunlarda kullanılır. Değer veritabanında
-    /// açık durur.\
+    /// Parolanın özeti gibi sütunlarda kullanılır. Değer veritabanında açık durur; şifreli durması için
+    /// [`sealed`](Self::sealed) kullanılır.\
     /// Its value is secret; the record of changes only says that it changed, not from what to what. It is
-    /// used for columns such as a password digest, an identity number and health information. The value is
-    /// not encrypted in the database.
+    /// used for columns such as a password digest. The value is not encrypted in the database;
+    /// [`sealed`](Self::sealed) is used for that.
     #[must_use]
     pub const fn secret(mut self) -> Self {
         self.about.secret = true;
+        self
+    }
+
+    /// Değeri veritabanında şifreli durur ve okunurken açılır. Kimlik numarası ve sağlık bilgisi gibi
+    /// sütunlarda kullanılır. Değer [`secret`](Self::secret) de sayılır; değişiklik izinde görünmez.
+    /// Veritabanı [`Db::with_keys`](crate::Db::with_keys) ile açılmalıdır.\
+    /// Its value is encrypted in the database and opened while it is read. It is used for columns such as an
+    /// identity number and health information. The value counts as [`secret`](Self::secret) too; it does not
+    /// show in the record of changes. The database must be opened with
+    /// [`Db::with_keys`](crate::Db::with_keys).
+    ///
+    /// Şifreli sütuna göre sıralanamaz ve içinde yazı aranamaz. Tam değer
+    /// [`matched`](Self::matched) ile aranır. Değer kaydın anahtarına bağlıdır; bu yüzden değişiklik kaydı
+    /// anahtarıyla göstermelidir ve kaydın anahtarı değiştirilemez.\
+    /// It cannot be sorted by and text cannot be looked for inside it. The whole value is looked for with
+    /// [`matched`](Self::matched). The value is bound to the key of the record; so a change must point to the
+    /// record by its key, and the key of the record cannot be changed.
+    #[must_use]
+    pub const fn sealed(mut self) -> Self {
+        self.about.sealed = true;
+        self.about.secret = true;
+        self
+    }
+
+    /// Şifreli sütunda tam değer aranabilir ve değer tek olabilir. Bunun için yanında, anahtarla hesaplanan
+    /// bir özet tutulur. Özetten değer bulunamaz; yalnız iki kaydın aynı değeri taşıdığı anlaşılır.\
+    /// The whole value can be looked for in a sealed column and the value can be unique. For this a digest
+    /// made with the key is kept next to it. The value cannot be found from the digest; it only shows that
+    /// two records hold the same value.
+    ///
+    /// ```
+    /// use turevia_db::{Column, Id, Table};
+    ///
+    /// const ID: Column<Id> = Column::new("id");
+    /// const IDENTITY: Column<String> = Column::text("identity", 11).sealed().matched().unique();
+    /// const PEOPLE: Table = Table::new("people", &[&ID, &IDENTITY]);
+    ///
+    /// let found = PEOPLE.select().filter(IDENTITY.is("12345678901"));
+    /// # let _ = found;
+    /// ```
+    #[must_use]
+    pub const fn matched(self) -> Self {
+        self.matched_since(0)
+    }
+
+    /// Aramayı, sütun eklendikten sonraki bir sürümde açar; eski kayıtların özeti o sürüme geçerken
+    /// hesaplanır.\
+    /// Turns looking for the whole value on in a version after the column was added; the digests of the old
+    /// records are made while moving to that version.
+    #[must_use]
+    pub const fn matched_since(mut self, version: u32) -> Self {
+        self.about.matched = Some(version);
+        self
+    }
+
+    /// Değeri bir kişiye aittir: ad, telefon, adres gibi. Kişinin verisi bu işarete göre dışa verilir ve
+    /// silinir. Tabloda kişiyi gösteren bir [`person`](Self::person) sütunu da bulunmalıdır.\
+    /// Its value belongs to a person, such as a name, a phone number or an address. The data of a person is
+    /// exported and erased by this mark. The table must also have a [`person`](Self::person) column that
+    /// points to the person.
+    ///
+    /// # Panics
+    ///
+    /// Sütun boş kalamıyorsa ve metin değilse durur; silinen değerin yerine yazacak bir şey olmazdı.\
+    /// Stops if the column cannot stay empty and is not text; there would be nothing to write in place of the
+    /// erased value.
+    #[must_use]
+    pub const fn personal(mut self) -> Self {
+        assert!(
+            T::OPTIONAL || matches!(T::SHAPE, Shape::Text),
+            "kişisel sütun boş kalabilmeli veya metin olmalı"
+        );
+        self.about.personal = true;
+        self
+    }
+
+    /// Kaydın hangi kişinin olduğunu söyleyen sütun: kişinin kendi tablosunda anahtar, ona bağlı tablolarda
+    /// bağ. Kişinin verisi bu sütunla bulunur.\
+    /// The column that tells which person the record belongs to: the key in the person's own table, the link
+    /// in the tables tied to it. The data of a person is found with this column.
+    ///
+    /// ```
+    /// use turevia_db::{Column, Id, Table};
+    ///
+    /// const ID: Column<Id> = Column::new("id").person();
+    /// const NAME: Column<String> = Column::text("name", 120).personal();
+    /// const CUSTOMERS: Table = Table::new("customers", &[&ID, &NAME]);
+    ///
+    /// const NUMBER: Column<Id> = Column::new("id");
+    /// const CUSTOMER: Column<Id> = Column::new("customer").links(&CUSTOMERS).person();
+    /// const STREET: Column<String> = Column::text("street", 200).personal();
+    /// const ADDRESSES: Table = Table::new("addresses", &[&NUMBER, &CUSTOMER, &STREET]);
+    /// # let _ = ADDRESSES;
+    /// ```
+    ///
+    /// # Panics
+    ///
+    /// Sütun [`Id`] değilse durur.\
+    /// Stops if the column is not an [`Id`].
+    #[must_use]
+    pub const fn person(mut self) -> Self {
+        assert!(
+            matches!(T::SHAPE, Shape::Id),
+            "kişi sütununun türü `Id` olur"
+        );
+        self.about.person = true;
         self
     }
 
@@ -446,8 +681,7 @@ impl<T: Stored> Column<T> {
     }
 
     fn compare(&self, sign: Sign, value: impl Into<T::Plain>) -> Filter {
-        let bind = self.plain(value);
-        Filter(Node::Compare(self.about.name.to_owned(), sign, bind))
+        self.about.compare(sign, self.plain(value).value)
     }
 
     /// Değere eşit.\
@@ -494,8 +728,8 @@ impl<T: Stored> Column<T> {
     /// Değerlerden biri; liste boşsa hiçbir kayıt gelmez.\
     /// One of the values; if the list is empty no record comes.
     pub fn is_one_of<V: Into<T::Plain>>(&self, values: impl IntoIterator<Item = V>) -> Filter {
-        let values = values.into_iter().map(|value| self.plain(value)).collect();
-        Filter(Node::OneOf(self.about.name.to_owned(), values))
+        let values = values.into_iter().map(|value| self.plain(value).value);
+        self.about.one_of(values.collect())
     }
 
     /// Boş.\
@@ -537,6 +771,11 @@ impl<T: Stored> Column<T> {
 
 impl About {
     pub(crate) fn find(&self, text: &str, first: bool) -> Filter {
+        assert!(
+            !self.sealed,
+            "şifreli `{}` sütununun içinde aranmaz",
+            self.name
+        );
         let text = text.trim().replace('\0', "\u{FFFD}");
         if text.is_empty() {
             return Filter::all([]);
@@ -589,6 +828,18 @@ pub trait AnyColumn: Sync + sealed::Sealed {
     /// Its type in the database.
     fn kind(&self) -> Type {
         self.about().kind
+    }
+
+    /// Değeri veritabanında şifreli mi durur?\
+    /// Is its value encrypted in the database?
+    fn is_sealed(&self) -> bool {
+        self.about().sealed
+    }
+
+    /// Değeri bir kişiye mi aittir?\
+    /// Does its value belong to a person?
+    fn is_personal(&self) -> bool {
+        self.about().personal
     }
 
     #[doc(hidden)]

@@ -1,6 +1,6 @@
 use crate::select::Row;
 use crate::write::Action;
-use crate::{Error, Result, Scope, Select, Type, Value, Write};
+use crate::{Error, Id, Result, Scope, Select, Type, Value, Write};
 
 /// Bir yazmanın bir kayıtta ne yaptığı; değişiklik izi bundan yazılır. [`Write::change`] verir.\
 /// What a write does to a record; the record of changes is written from it. [`Write::change`] gives it.
@@ -13,6 +13,10 @@ pub struct Change {
     /// Kaydın anahtarı; birden çok sütunsa aralarında `/` bulunur.\
     /// The key of the record; if it has several columns there is a `/` between them.
     pub record: String,
+    /// Kaydın ait olduğu kişi; tabloda [`Column::person`](crate::Column::person) sütunu yoksa `None`.\
+    /// The person the record belongs to; `None` if the table has no
+    /// [`Column::person`](crate::Column::person) column.
+    pub person: Option<Id>,
     /// Ne yapıldığı.\
     /// What was done.
     pub kind: ChangeKind,
@@ -50,6 +54,9 @@ pub struct FieldChange {
     /// Değeri gizli mi? Gizli değer hiçbir çıktıya yazılmaz.\
     /// Is its value secret? A secret value is not written to any output.
     pub secret: bool,
+    /// Değeri bir kişiye mi ait? Kişinin verisi silinince bu değer de silinir.\
+    /// Does its value belong to a person? This value is erased too when the data of the person is erased.
+    pub personal: bool,
     /// Eski değer; eklenen kayıtta boştur.\
     /// The old value; it is empty in a record that is added.
     pub before: Value,
@@ -105,6 +112,7 @@ impl<S: Scope> Write<S> {
         }
         let mut fields = Vec::new();
         let mut keys = Vec::new();
+        let mut person = None;
         for column in self.table.now() {
             let old = before.and_then(|row| row.value(column.name)).cloned();
             let old = old.unwrap_or(Value::Empty);
@@ -113,6 +121,12 @@ impl<S: Scope> Write<S> {
                 ChangeKind::Added => column.checked(self.given(column, None))?.value,
                 ChangeKind::Changed => column.checked(self.given(column, Some(&old)))?.value,
             };
+            if column.person {
+                person = match (&old, &new) {
+                    (Value::Id(id), _) | (_, Value::Id(id)) => Some(*id),
+                    _ => None,
+                };
+            }
             let key = self.table.keys().contains(&column.name);
             if key {
                 let known = if kind == ChangeKind::Added {
@@ -130,6 +144,7 @@ impl<S: Scope> Write<S> {
                     name: column.name,
                     kind: column.kind,
                     secret: column.secret,
+                    personal: column.personal,
                     before: old,
                     after: new,
                 });
@@ -141,6 +156,7 @@ impl<S: Scope> Write<S> {
         Ok(Change {
             table: self.table.name,
             record: record.cloned().collect::<Vec<_>>().join("/"),
+            person,
             kind,
             fields,
         })

@@ -1,17 +1,24 @@
 use turevia_audit::{Trail, Who};
-use turevia_db::{AnyColumn, Column, Db, Error, Result, Row, Schema, Table, TenantDb, TenantTable};
+use turevia_db::{
+    Access, AnyColumn, Column, Db, Error, Result, Row, Schema, Scope, Select, Table, TenantDb,
+    TenantTable,
+};
 use turevia_validation::{Code, Kind};
 
-use crate::current::One;
+use crate::current::{One, Source};
 use crate::setting::{About, Bound, Held};
-use crate::{Changes, Current, Settings};
+use crate::{Changes, Current, Secret, Setting, Settings};
 
 const NAME: Column<String> = Column::text("name", 100);
 const VALUE: Column<Option<String>> = Column::text("value", 2000);
 const LIMITS: Column<Option<String>> = Column::long_text("limits");
 
-const SYSTEM_COLUMNS: &[&dyn AnyColumn] = &[&NAME, &VALUE, &LIMITS];
-const TENANT_COLUMNS: &[&dyn AnyColumn] = &[&NAME, &VALUE];
+/// Gizli ayarın değeri.\
+/// The value of a secret setting.
+const SECRET: Column<Option<String>> = Column::text("secret", 2000).sealed().since(2);
+
+const SYSTEM_COLUMNS: &[&dyn AnyColumn] = &[&NAME, &VALUE, &LIMITS, &SECRET];
+const TENANT_COLUMNS: &[&dyn AnyColumn] = &[&NAME, &VALUE, &SECRET];
 const SYSTEM: Table = Table::new("turevia_settings", SYSTEM_COLUMNS);
 const TENANT: TenantTable = TenantTable::new("turevia_tenant_settings", TENANT_COLUMNS);
 
@@ -33,6 +40,28 @@ pub fn tenant_schema() -> Schema {
     Schema::new("turevia_tenant_settings", &[&TENANT])
 }
 
+/// Gizli değeri bulunan ayarların adlarını bulur; değerler açılmaz.\
+/// Finds the names of the settings that have a secret value; the values are not opened.
+fn kept<S: Scope>(table: Table<S>) -> Select<S> {
+    let own = table.select().filter(SECRET.is_empty().not());
+    own.only(&[&NAME])
+}
+
+fn names(rows: &[Row]) -> Vec<String> {
+    rows.iter().map(|row| row.get(&NAME)).collect()
+}
+
+/// Ayarların gizli olmayan değerlerini okur. Gizli değerler burada okunmaz; anahtarı verilmemiş
+/// uygulamanın öteki ayarları da bu yüzden çalışır.\
+/// Reads the values of the settings that are not secret. The secret ones are not read here; this is also why
+/// the other settings of an app without keys work.
+fn plain<S: Scope>(table: Table<S>) -> Select<S> {
+    let limits = table.columns().any(|column| column.id() == LIMITS.name());
+    let (own, all): (&[&dyn AnyColumn], &[&dyn AnyColumn]) =
+        (&[&NAME, &VALUE], &[&NAME, &VALUE, &LIMITS]);
+    table.select().only(if limits { all } else { own })
+}
+
 fn row<'a>(rows: &'a [Row], name: &str) -> Option<&'a Row> {
     rows.iter().find(|row| row.get(&NAME) == name)
 }
@@ -46,8 +75,21 @@ impl Settings {
     /// Veritabanına ulaşılamazsa.\
     /// If the database cannot be reached.
     pub async fn system(&self, db: &Db) -> Result<Current> {
-        let system = db.read(&SYSTEM.select()).await?;
+        let system = self.layer(db, SYSTEM).await?;
         Ok(self.join(&system, None))
+    }
+
+    /// Bir katmanın satırları ve gizli değeri bulunan ayarları.\
+    /// The rows of a layer and the settings that have a secret value in it.
+    async fn layer<A: Access>(&self, db: &A, table: Table<A::Scope>) -> Result<Layer> {
+        let rows = db.read(&plain(table)).await?;
+        let some = self.abouts().any(|about| about.shape.is_secret());
+        let kept = if some {
+            names(&db.read(&kept(table)).await?)
+        } else {
+            Vec::new()
+        };
+        Ok(Layer { rows, kept })
     }
 
     /// Bir kurumun değerleri. `db` kurumların listesini tutan ortak veritabanıdır.\
@@ -58,17 +100,54 @@ impl Settings {
     /// Veritabanına ulaşılamazsa.\
     /// If the database cannot be reached.
     pub async fn tenant(&self, db: &Db, tenant: &TenantDb) -> Result<Current> {
-        let system = db.read(&SYSTEM.select()).await?;
-        let own = tenant.read(&TENANT.select()).await?;
+        let system = self.layer(db, SYSTEM).await?;
+        let own = self.layer(tenant, TENANT).await?;
         Ok(self.join(&system, Some(&own)))
     }
 
-    fn join(&self, system: &[Row], own: Option<&[Row]>) -> Current {
+    /// Gizli ayarın sistemdeki değeri; girilmediyse `None`.\
+    /// The value of a secret setting in the system; `None` if it was not entered.
+    ///
+    /// # Errors
+    ///
+    /// Veritabanı anahtarsız açıldıysa veya ulaşılamazsa.\
+    /// If the database was opened without keys or cannot be reached.
+    pub async fn system_secret(
+        &self,
+        db: &Db,
+        setting: &Setting<Secret>,
+    ) -> Result<Option<Secret>> {
+        self.known(setting.name())?;
+        revealed(db, SYSTEM, setting.name()).await
+    }
+
+    /// Gizli ayarın kurumda geçerli değeri: kurumun kendi değeri, yoksa sisteminki.\
+    /// The value of a secret setting that is used in the tenant: its own value, otherwise that of the
+    /// system.
+    ///
+    /// # Errors
+    ///
+    /// Veritabanı anahtarsız açıldıysa veya ulaşılamazsa.\
+    /// If the database was opened without keys or cannot be reached.
+    pub async fn tenant_secret(
+        &self,
+        db: &Db,
+        tenant: &TenantDb,
+        setting: &Setting<Secret>,
+    ) -> Result<Option<Secret>> {
+        self.known(setting.name())?;
+        if self.tenant(db, tenant).await?.source(setting) == Source::Tenant {
+            return revealed(tenant, TENANT, setting.name()).await;
+        }
+        revealed(db, SYSTEM, setting.name()).await
+    }
+
+    fn join(&self, system: &Layer, own: Option<&Layer>) -> Current {
         let one = |about: About| {
-            let shared = row(system, about.name);
-            let value = shared.and_then(|row| row.get(&VALUE));
+            let shared = row(&system.rows, about.name);
+            let value = system.value(about);
             let bound = shared.and_then(|row| row.get(&LIMITS));
-            let own = own.and_then(|own| row(own, about.name)?.get(&VALUE));
+            let own = own.and_then(|own| own.value(about));
             let bound = bound.as_deref().map(Bound::read);
             One::find(about, value.as_deref(), bound, own.as_deref())
         };
@@ -96,7 +175,8 @@ impl Settings {
         changes: &Changes,
     ) -> Result<()> {
         let mut work = trail.begin(db, who).await?;
-        let rows = work.read(&SYSTEM.select()).await?;
+        let rows = work.read(&plain(SYSTEM)).await?;
+        let kept = names(&work.read(&kept(SYSTEM)).await?);
         let mut names: Vec<_> = changes.values.iter().map(|(name, _)| *name).collect();
         names.extend(changes.bounds.iter().map(|(name, _)| *name));
         names.sort_unstable();
@@ -105,7 +185,9 @@ impl Settings {
             let about = self.known(name)?;
             let old = row(&rows, name);
             let given = changes.values.iter().find(|(one, _)| *one == name);
+            let secret = about.shape.is_secret();
             let value = match given {
+                _ if secret => None,
                 Some((_, Some(held))) => Some(about.shape.write(held)),
                 Some((_, None)) => None,
                 None => old.and_then(|row| row.get(&VALUE)),
@@ -127,7 +209,12 @@ impl Settings {
             let used = One::find(about, value.as_deref(), None, None).held();
             checked(about, &used, bound.as_ref())?;
             let limits = bound.as_ref().map(Bound::text);
-            let write = match (old, value.is_none() && limits.is_none()) {
+            let hidden = match given {
+                Some((_, held)) => held.is_some(),
+                None => kept.iter().any(|one| one == name),
+            };
+            let empty = value.is_none() && limits.is_none() && !(secret && hidden);
+            let write = match (old, empty) {
                 (None, true) => continue,
                 (Some(_), true) => SYSTEM.delete(NAME.is(name)),
                 (Some(_), false) => SYSTEM
@@ -139,6 +226,10 @@ impl Settings {
                     .set(&NAME, name)
                     .set(&VALUE, value)
                     .set(&LIMITS, limits),
+            };
+            let write = match given {
+                Some((_, held)) if secret && !empty => write.set(&SECRET, hide(held.as_ref())),
+                _ => write,
             };
             work.run(&write).await?;
         }
@@ -167,7 +258,7 @@ impl Settings {
         }
         let system = self.system(db).await?;
         let mut work = trail.begin(tenant, who).await?;
-        let rows = work.read(&TENANT.select()).await?;
+        let rows = work.read(&plain(TENANT)).await?;
         for (name, held) in &changes.values {
             let about = self.known(name)?;
             let bound = system.all.iter().find(|one| one.about.name == *name);
@@ -179,9 +270,18 @@ impl Settings {
                 checked(about, held, bound)?;
             }
             let value = held.as_ref().map(|held| about.shape.write(held));
+            let secret = about.shape.is_secret();
             let write = match (row(&rows, name), &value) {
                 (None, None) => continue,
                 (Some(_), None) => TENANT.delete(NAME.is(*name)),
+                (Some(_), Some(_)) if secret => {
+                    let change = TENANT.update(NAME.is(*name));
+                    change.set(&SECRET, hide(held.as_ref()))
+                }
+                (None, Some(_)) if secret => {
+                    let add = TENANT.insert().set(&NAME, *name);
+                    add.set(&SECRET, hide(held.as_ref()))
+                }
                 (Some(_), Some(_)) => TENANT.update(NAME.is(*name)).set(&VALUE, value),
                 (None, Some(_)) => TENANT.insert().set(&NAME, *name).set(&VALUE, value),
             };
@@ -197,6 +297,40 @@ impl Settings {
             Error::new(Kind::Unexpected, text)
         })
     }
+}
+
+/// Bir katmandan okunanlar.\
+/// What was read from a layer.
+struct Layer {
+    rows: Vec<Row>,
+    kept: Vec<String>,
+}
+
+impl Layer {
+    /// Ayarın bu katmandaki yazısı; gizli ayarda yalnız bir değer bulunduğu söylenir.\
+    /// The text of the setting in this layer; for a secret one it only tells that there is a value.
+    fn value(&self, about: About) -> Option<String> {
+        if about.shape.is_secret() {
+            let some = self.kept.iter().any(|name| name == about.name);
+            return some.then(String::new);
+        }
+        row(&self.rows, about.name)?.get(&VALUE)
+    }
+}
+
+/// Şifrelenip yazılacak değer.\
+/// The value to be encrypted and written.
+fn hide(held: Option<&Held>) -> Option<String> {
+    match held {
+        Some(Held::Secret(secret)) => Some(secret.reveal().to_owned()),
+        _ => None,
+    }
+}
+
+async fn revealed<A: Access>(db: &A, table: Table<A::Scope>, name: &str) -> Result<Option<Secret>> {
+    let one = table.select().filter(NAME.is(name)).only(&[&NAME, &SECRET]);
+    let row = db.first(&one).await?;
+    Ok(row.and_then(|row| row.get(&SECRET)).map(Secret::new))
 }
 
 fn checked(about: About, held: &Held, bound: Option<&Bound>) -> Result<()> {

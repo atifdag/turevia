@@ -8,11 +8,14 @@
 //! cargo run -p records-server -- customers.db
 //! ```
 //!
-//! Dosya adı verilmezse kayıtlar bellekte durur ve sunucu kapanınca silinir.
-//! If no file name is given the records are in memory and are deleted when the server closes.
+//! Dosya adı verilmezse kayıtlar bellekte durur ve sunucu kapanınca silinir. Verilirse şifreli ayarların
+//! anahtarı, yanındaki `customers.db.key` dosyasına yazılır.
+//! If no file name is given the records are in memory and are deleted when the server closes. If one is given
+//! the key of the encrypted settings is written to the file `customers.db.key` next to it.
 
 mod changes;
 mod customers;
+mod person;
 mod settings;
 
 use std::error::Error;
@@ -22,8 +25,9 @@ use axum::routing::{get, post, put};
 use axum::{Router, middleware};
 use turevia_audit::Trail;
 use turevia_axum::requests;
-use turevia_db::{Db, Options};
+use turevia_db::{Common, Db, Keyring, Options};
 use turevia_log::{Format, Levels, Screen, Setup};
+use turevia_privacy::People;
 use turevia_server::{Keys, Listing};
 
 /// Bütün isteklerin ortak kullandıkları.
@@ -35,6 +39,7 @@ struct App {
     customers: Listing,
     trail: Trail,
     changes: Listing,
+    people: People<Common>,
 }
 
 #[tokio::main]
@@ -45,14 +50,24 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .to(Screen::new(Format::Plain))
         .start()?;
     let db = match std::env::args().nth(1) {
-        Some(file) => turevia_sqlite::open(file, Options::default()),
-        None => turevia_sqlite::memory(),
+        Some(file) => {
+            let keys = Keyring::file_or_new(format!("{file}.key"))?;
+            turevia_sqlite::open(file, Options::default()).with_keys(keys)
+        }
+        None => in_memory()?,
     };
     let app = open(db).await?;
     let listener = tokio::net::TcpListener::bind("127.0.0.1:8090").await?;
     println!("http://{}", listener.local_addr()?);
     axum::serve(listener, routes(app)).await?;
     Ok(())
+}
+
+/// Bellekteki kayıtların anahtarı da bellekte durur.
+/// The key of the records in memory is in memory too.
+fn in_memory() -> turevia_db::Result<Db> {
+    let keys = Keyring::read(&Keyring::fresh()?)?;
+    Ok(turevia_sqlite::memory().with_keys(keys))
 }
 
 /// Tabloları kurar ve boşsa örnek müşterilerle doldurur.
@@ -68,6 +83,7 @@ async fn open(db: Db) -> Result<App, Box<dyn Error>> {
         keys: Keys::database(&db, Duration::from_secs(24 * 60 * 60)),
         customers: customers::listing(),
         changes: changes::listing(&trail),
+        people: People::of(&customers::schema()),
         trail,
         db,
     })
@@ -84,6 +100,10 @@ fn routes(app: App) -> Router {
                 .delete(customers::delete),
         )
         .route("/customers/{id}/changes", post(changes::of_customer))
+        .route(
+            "/customers/{id}/person",
+            get(person::export).delete(person::erase),
+        )
         .route("/changes/list", post(changes::list))
         .route("/settings", get(settings::read).put(settings::save))
         .route("/settings/{name}/back", post(settings::back))
@@ -97,7 +117,7 @@ mod tests {
     use axum::body::{Body, to_bytes};
     use axum::http::Request;
     use gallery_common::{
-        DUE_DAYS, History, NAME_TAKEN, customer_form, customer_table, history, rules,
+        DUE_DAYS, History, NAME_TAKEN, PASSWORD, customer_form, customer_table, history, rules,
     };
     use tower::ServiceExt;
     use turevia_api::{Own, REQUEST_KEY, read_answer, read_fault, write_form, write_query};
@@ -130,7 +150,11 @@ mod tests {
     /// filter.
     #[tokio::test]
     async fn a_record_goes_to_the_database_and_back() {
-        let app = routes(open(turevia_sqlite::memory()).await.expect("sunucu açılır"));
+        let app = routes(
+            open(in_memory().expect("anahtar üretilir"))
+                .await
+                .expect("sunucu açılır"),
+        );
         let mut form = customer_form(Locale::ARABIC, None);
         form.write("name", "Umut Ürün");
         form.write("orders", "٧");
@@ -188,7 +212,11 @@ mod tests {
     /// the whole list and the history of the single customer are read in the language of the screen.
     #[tokio::test]
     async fn changes_are_seen_in_the_list() {
-        let app = routes(open(turevia_sqlite::memory()).await.expect("sunucu açılır"));
+        let app = routes(
+            open(in_memory().expect("anahtar üretilir"))
+                .await
+                .expect("sunucu açılır"),
+        );
         let locale = Locale::TURKISH;
         let mut form = customer_form(locale, None);
         form.write("name", "Umut Ürün");
@@ -215,6 +243,13 @@ mod tests {
         );
         form.set("least", Value::Number(10));
         assert_eq!(ask(&app, "PUT", limit, write_form(&form)).await.0, 200);
+        // Yazılan parola ne yanıtta ne de iz listesinde görünür.
+        // The password that is written is seen neither in the answer nor in the list of changes.
+        let mut form = now.form(locale);
+        form.set("mail.password", Value::Text("posta-gizlisi".to_owned()));
+        let (status, body) = ask(&app, "PUT", "/settings", write_form(&form)).await;
+        assert_eq!((status, body.contains("gizlisi")), (200, false), "{body}");
+        assert_eq!(read(body).source(&PASSWORD), Source::System);
         let back = "/settings/invoice.due_days/back";
         let now = read(ask(&app, "POST", back, String::new()).await.1);
         assert_eq!(now.source(&DUE_DAYS), Source::Default);
@@ -227,8 +262,9 @@ mod tests {
         };
         let (_, body) = ask(&app, "POST", "/changes/list", query.clone()).await;
         let all = told(&body);
-        assert_eq!(all.len(), 5);
-        let limited = &all[1];
+        assert!(!body.contains("gizlisi"));
+        assert_eq!(all.len(), 6);
+        let limited = &all[2];
         assert_eq!(limited.record.as_ref().expect("ayar").1, "Vade günü");
         assert_eq!(limited.changes[0].after, "Kurumlarda 10 ile 365 arası");
 
@@ -239,5 +275,17 @@ mod tests {
         assert_eq!(own[0].record.as_ref().expect("müşteri").1, "Umut Ürün");
         let city = &own[0].changes[0];
         assert_eq!((&*city.before, &*city.after), ("Konya", "İzmir"));
+
+        // Müşterinin verisi verilir, silinir ve adı izden de gider.
+        // The data of the customer is given, erased and the name goes from the record of changes too.
+        let person = format!("{path}/person");
+        let (_, body) = ask(&app, "GET", &person, String::new()).await;
+        assert!(body.contains("Umut Ürün"), "{body}");
+        assert_eq!(ask(&app, "DELETE", &person, String::new()).await.0, 200);
+        let (_, body) = ask(&app, "GET", &person, String::new()).await;
+        assert!(!body.contains("Umut Ürün"), "{body}");
+        let query = write_query(&table.query());
+        let (_, body) = ask(&app, "POST", "/changes/list", query).await;
+        assert!(!body.contains("Umut Ürün"), "{body}");
     }
 }

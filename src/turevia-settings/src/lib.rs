@@ -68,6 +68,7 @@ pub use screen::Told;
 pub use setting::{AnySetting, Kept, Setting};
 #[cfg(feature = "database")]
 pub use store::{schema, tenant_schema};
+pub use turevia_config::Secret;
 
 /// Uygulamanın ayar listesi. Listede olmayan ayar okunamaz ve yazılamaz. Her modül kendi listesini verir ve
 /// [`and`](Self::and) ile eklenir.\

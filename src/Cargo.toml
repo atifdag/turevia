@@ -34,6 +34,7 @@ turevia-locale = { path = "turevia-locale", version = "0.1.4" }
 turevia-log = { path = "turevia-log", version = "0.1.4" }
 turevia-mobile = { path = "turevia-mobile", version = "0.1.4" }
 turevia-postgres = { path = "turevia-postgres", version = "0.1.4" }
+turevia-privacy = { path = "turevia-privacy", version = "0.1.4" }
 turevia-screens = { path = "turevia-screens", version = "0.1.4" }
 turevia-server = { path = "turevia-server", version = "0.1.4" }
 turevia-settings = { path = "turevia-settings", version = "0.1.4" }

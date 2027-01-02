@@ -1,4 +1,5 @@
 use serde_json::{Value as Json, json};
+use turevia_config::Secret;
 use turevia_form::{Field, Form, Value, Values};
 use turevia_locale::Locale;
 use turevia_validation::{Code, Error, NumberRule, TextRule};
@@ -117,6 +118,7 @@ impl One {
             }
             Shape::Text { most, .. } => Field::text_with(name, TextRule::new().max(most.into())),
             Shape::Choice { .. } => Field::choice(name).required(),
+            Shape::Secret { most } => Field::password(name, TextRule::new().max(most.into())),
         }
     }
 
@@ -127,6 +129,9 @@ impl One {
             (Held::Text(text), Shape::Choice { .. }) => Value::Choice(text),
             (Held::Text(text), _) if text.is_empty() => return None,
             (Held::Text(text), _) => Value::Text(text),
+            // Gizli ayarın alanı hep boş açılır.
+            // The field of a secret setting always opens empty.
+            (Held::Secret(_), _) => return None,
         })
     }
 }
@@ -224,6 +229,14 @@ impl Current {
             let held = match values.get(name) {
                 Some(Value::Flag(flag)) => Held::Flag(*flag),
                 Some(Value::Number(number)) => Held::Number(*number),
+                // Boş bırakılan gizli alan, değeri değiştirmez.
+                // A secret field left empty does not change the value.
+                Some(Value::Text(text)) if one.about.shape.is_secret() => {
+                    if !text.is_empty() {
+                        changes.put(name, Some(Held::Secret(Secret::new(text.clone()))));
+                    }
+                    continue;
+                }
                 Some(Value::Text(text) | Value::Choice(text)) => Held::Text(text.clone()),
                 None if matches!(one.about.shape, Shape::Flag(_)) => Held::Flag(false),
                 None if matches!(one.about.shape, Shape::Text { .. }) => Held::Text(String::new()),
@@ -271,7 +284,14 @@ impl Current {
             } else {
                 &mut one.system
             };
-            layer.clone_from(held);
+            *layer = match held {
+                Some(Held::Secret(_)) => Some(Held::Secret(Secret::new(""))),
+                held => held.clone(),
+            };
+            if let Some(held) = held {
+                let check = one.about.shape.check(held, None);
+                check.map_err(|error| (*name, error))?;
+            }
         }
         for (name, bound) in &changes.bounds {
             let one = next.all.iter_mut().find(|one| one.about.name == *name);

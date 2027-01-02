@@ -69,8 +69,20 @@ impl One {
                 Source::Tenant => words.from_tenant,
             });
         line.help = tell(Told::Help(name));
+        if self.about.shape.is_secret() {
+            let (saved, missing) = (words.secret_saved, words.secret_missing);
+            if self.source() == Source::Default {
+                line.source = missing.to_owned();
+            } else {
+                let help = line.help.iter().map(String::as_str);
+                line.help = Some(help.chain([saved]).collect::<Vec<_>>().join(" "));
+            }
+        }
         line.back = match (self.source(), tenant) {
             (Source::Tenant, _) => Some(words.back_to_system.to_owned()),
+            (Source::System, false) if self.about.shape.is_secret() => {
+                Some(words.remove.to_owned())
+            }
             (Source::System, false) => Some(words.back_to_default.to_owned()),
             _ => None,
         };
@@ -159,7 +171,7 @@ impl Settings {
             Kept::Record { subject, id } => (subject, tell(Told::Setting(id))),
             Kept::Field { subject, name } => {
                 let text = match name {
-                    "value" => Some(words.value.to_owned()),
+                    "value" | "secret" => Some(words.value.to_owned()),
                     "limits" => Some(words.tenant_limit.to_owned()),
                     _ => None,
                 };
@@ -365,6 +377,18 @@ impl Current {
             match one.value() {
                 Some(value) => form.set(name, value),
                 None => form.clear(name),
+            }
+        }
+    }
+
+    /// Gizli ayarların kutularını boşaltır; kaydedilen parola ekranda kalmaz. Kayıt bittikten sonra
+    /// çağrılır.\
+    /// Empties the boxes of the secret settings; a saved password does not stay on the screen. It is called
+    /// after saving has finished.
+    pub fn clear_secrets(&self, form: &mut Form) {
+        for one in self.all.iter().filter(|one| one.is_open(self.tenant)) {
+            if one.about.shape.is_secret() {
+                form.clear(one.about.name);
             }
         }
     }

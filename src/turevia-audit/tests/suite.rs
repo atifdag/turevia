@@ -25,10 +25,14 @@ const IBAN: Column<Option<String>> = Column::text("iban", 34).secret();
 const VISITS: Column<i64> = Column::new("visits");
 const VERSION: Column<i64> = Column::version("version");
 const PEOPLE: Table = Table::new("people", &[&ID, &NAME, &LIMIT, &IBAN, &VISITS, &VERSION]);
+const M_ID: Column<Id> = Column::new("id").person();
+const PHONE: Column<Option<String>> = Column::text("phone", 20).personal();
+const CITY: Column<String> = Column::text("city", 40);
+const MEMBERS: Table = Table::new("members", &[&M_ID, &PHONE, &CITY]);
 const NOTES: TenantTable = TenantTable::new("notes", &[&ID, &NAME]);
 
 fn shop() -> Schema {
-    Schema::new("shop", &[&PEOPLE])
+    Schema::new("shop", &[&PEOPLE, &MEMBERS])
 }
 
 fn ada() -> Who {
@@ -247,6 +251,65 @@ async fn tampering_is_found(db: &TestDatabase) {
     );
 }
 
+/// Neden: silinen kişinin bilgisi izde kalırsa veri silinmemiş olur; izden satır silinirse iz bozulur.
+/// Nasıl: iki kişinin kaydı değişir, biri unutulur; izin bütün kaldığına, yalnız onun değerlerinin gittiğine
+/// ve duran kişisel değerle oynanınca bunun bulunduğuna bakılır.\
+/// Why: if the information of an erased person stays in the record the data is not erased; if rows are
+/// deleted from the record it breaks. How: the records of two persons change and one is forgotten; the
+/// record must stay whole, only the values of that person must be gone, and tampering with a personal value
+/// that is left must be found.
+async fn a_forgotten_person_leaves_only_a_number(db: &TestDatabase) {
+    let trail = Trail::new();
+    let (one, two) = (Id::new(), Id::new());
+    let mut work = trail.begin::<Db>(db, &ada()).await.expect("iş açılır");
+    for (id, phone) in [(one, "0530 111"), (two, "0530 222")] {
+        let add = MEMBERS.insert().set(&M_ID, id).set(&CITY, "Ankara");
+        let add = add.set(&PHONE, phone.to_owned());
+        work.run(&add).await.expect("eklenir");
+    }
+    let call = Event::new("called").person(one);
+    work.note(
+        call.with_personal("number", "0530 111")
+            .with("minutes", "3"),
+    );
+    work.commit().await.expect("yazılır");
+    let Checked::Whole(mark) = trail.check::<Db>(db, None).await.expect("okunur") else {
+        panic!("iz bütün olmalı");
+    };
+    let values = async || {
+        let entries = all::<Db>(&trail, db).await.into_iter().rev().take(4);
+        let fields = entries.flat_map(|entry| entry.fields);
+        fields.filter_map(|field| field.after).collect::<Vec<_>>()
+    };
+    assert_eq!(
+        values()
+            .await
+            .iter()
+            .filter(|one| one.contains("0530"))
+            .count(),
+        3
+    );
+
+    let mut work = trail.begin::<Db>(db, &ada()).await.expect("iş açılır");
+    let clear = MEMBERS.update(M_ID.is(one)).set(&PHONE, None);
+    work.run(&clear).await.expect("değişir");
+    assert_eq!(work.forget(one).await.expect("unutulur"), 2);
+    work.commit().await.expect("yazılır");
+    let left = values().await;
+    assert!(!left.contains(&"0530 111".to_owned()), "{left:?}");
+    assert!(left.contains(&"0530 222".to_owned()) && left.contains(&"3".to_owned()));
+    let last = all::<Db>(&trail, db).await.pop().expect("iz var");
+    assert_eq!((last.record, last.fields.len()), (one.to_string(), 1));
+    assert!(last.fields[0].personal && last.fields[0].before.is_none());
+    let kept = trail.check::<Db>(db, Some(&mark)).await.expect("okunur");
+    assert!(matches!(kept, Checked::Whole(_)), "{kept:?}");
+
+    let tamper = "UPDATE turevia_audit SET personal = '{}' WHERE personal IS NOT NULL";
+    db.run_sql(&Sql::new(tamper)).await.expect("komut çalışır");
+    let found = trail.check::<Db>(db, None).await.expect("okunur");
+    assert!(matches!(found, Checked::Broken(Broken::Changed(_))));
+}
+
 /// Neden: destek veren kişinin kuruma baktığı o kurumun izinde görünmelidir. Nasıl: kurum destek için
 /// açılır ve izine bakılır; öteki kurumun izi değişmemelidir.\
 /// Why: that a support person looked at a tenant must be seen in the record of that tenant. How: a tenant
@@ -384,6 +447,7 @@ async fn suite(db: TestDatabase) {
         .expect("işler birbirini kilitlemez");
     support_is_recorded(&tenants, &open[0], &open[1]).await;
     the_list_follows_the_clock_of_the_region(&db).await;
+    a_forgotten_person_leaves_only_a_number(&db).await;
     tampering_is_found(&db).await;
 }
 

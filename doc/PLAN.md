@@ -17,11 +17,11 @@ Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygul
 
 ### Aşamalar
 
-Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. İkinci aşamadan kurum ayrımı ile değişiklik izinin ve ayarların sunucu tarafı da bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
+Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. İkinci aşamadan kurum ayrımı, değişiklik izi, ayarlar, şifreli alan ve kişisel veri de bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 2. Kurum ve kullanıcı | Şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
+| 2. Kurum ve kullanıcı | Hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
 | 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
 | 5. Cihaz ve dağıtım | Cihaz yetenekleri, çevrimdışı çalışma, paketleme ve güncelleme, yedek ve veri taşıma | Sahada çalışan telefon uygulaması; müşterinin sunucusuna kurulan ürün |
@@ -121,16 +121,6 @@ Uygulamayı işleten kişinin ve dış sistemlerin kullandığı yollardır.
 - [ ] **Hız sınırı.** Kişi, kurum, anahtar ve gelen adres başına istek sınırı; sınırlar ayardan gelir. Aşan istek, ne zaman yeniden denenebileceğini söyleyen “çok istek” hatasını alır. Birden çok sunucuda ortak sayılır.
 - [ ] **Ekran tarafı.** Bağlantı anahtarlarının yönetimi ve sistemin durumunu gösteren sayfa.
 - [ ] **Kabul.** Veritabanı kesilince hazır yanıtı değişir; iptal edilen anahtar reddedilir; sınırı aşan istek reddedilir, öteki kullanıcının isteği geçer. Kılavuza üç dilde sayfa eklenir.
-
-### Şifreli alan ve kişisel veri
-
-- [ ] **Şifreli alan.** Tablo tanımında şifreli diye işaretlenen alanın değeri veritabanında şifreli durur ve okunurken açılır. Değer tablosuna ve satırına bağlıdır; başka satıra taşınan değer açılmaz. Şifreleme yazılmaz, bilinen kütüphaneler kullanılır.
-- [ ] **Arama ve tekillik.** Şifreli alanda tam eşleşme araması ve tekillik, değerin anahtarlı özetini tutan ikinci sütunla yapılır. Sıralama ve içinde arama yapılamaz; kılavuz bunu açıkça söyler.
-- [ ] **Anahtar.** Üst anahtar üç yerden gelebilir: sunucudaki dosya (varsayılan), ortam ve uygulamanın bağladığı anahtar hizmeti. Anahtarı değiştiren komut eski veriyi yeni anahtarla yeniden şifreler ve yarıda kalırsa sürer.
-- [ ] **Gizli ayar.** Parola ve hizmet anahtarı gibi ayarlar şifreli durur, ayrı yoldan yazılır ve ekran, günlük ve iz dahil hiçbir çıktıda açık görünmez.
-- [ ] **Kişisel veri.** Kişisel diye işaretlenen alanlar üzerinden bir kişinin bütün verisi dışa verilir ve silinir. Silme değişiklik izini bozmaz; izde kişinin yerinde yalnız numarası kalır.
-- [ ] **Açık rıza.** Rıza metninin sürümü ile kimin ne zaman kabul ettiği ve geri aldığı kaydedilir; metin değişince yeniden sorulur.
-- [ ] **Kabul.** Veritabanında hiçbir şifreli değer açık görünmez; anahtar değişiminden sonra bütün değerler okunur; silinen kişinin verisi hiçbir tabloda kalmaz. Kılavuza üç dilde sayfa eklenir.
 
 ### Önbellek
 

@@ -1,5 +1,6 @@
 use turevia_locale::{Date, DateTime, Time};
 
+use crate::column::About;
 use crate::sql::Script;
 use crate::{AnyColumn, Bind, Type, Value, Zone};
 
@@ -35,6 +36,11 @@ pub(crate) enum Sign {
 pub(crate) enum Node {
     Compare(String, Sign, Bind),
     OneOf(String, Vec<Bind>),
+    /// Şifreli sütun değerlerden birine eşit; `true` ise hiçbirine eşit değil. Özet, anahtarlar belli olunca
+    /// hesaplanır.\
+    /// The sealed column is equal to one of the values; to none of them if `true`. The digest is made once
+    /// the keys are known.
+    Match(&'static str, bool, Vec<Value>),
     Empty(String),
     /// Yazının sütunda geçmesi; `true` ise başında.\
     /// The text occurs in the column; at its start if `true`.
@@ -94,12 +100,7 @@ impl Filter {
             Type::Id => text.parse().ok().map(Value::Id),
             _ => None,
         };
-        let values = values.iter().filter_map(read);
-        let binds = values.map(|value| Bind {
-            value,
-            kind: about.kind,
-        });
-        Self(Node::OneOf(about.name.to_owned(), binds.collect()))
+        about.one_of(values.iter().filter_map(read).collect())
     }
 
     /// Türü çalışırken belli olan sayı sütununda iki uç, uçlar içinde.\
@@ -222,6 +223,27 @@ impl Filter {
                 script.name(name);
                 script.push(" IN (");
                 script.list(values, |script, value| script.bind(value.clone()));
+                script.push(")");
+            }
+            Node::Match(name, not, values) => {
+                let mut digests = Vec::new();
+                for value in values {
+                    match script.around.digests(name, value) {
+                        Ok(all) => digests.extend(all),
+                        Err(error) => return script.fail(error),
+                    }
+                }
+                if digests.is_empty() {
+                    return script.push(if *not { "1 = 1" } else { "1 = 0" });
+                }
+                script.name(&format!("{name}_match"));
+                script.push(if *not { " NOT IN (" } else { " IN (" });
+                script.list(&digests, |script, digest| {
+                    script.bind(Bind {
+                        value: Value::Text(digest.clone()),
+                        kind: About::MATCH_TYPE,
+                    });
+                });
                 script.push(")");
             }
             Node::Empty(name) => {

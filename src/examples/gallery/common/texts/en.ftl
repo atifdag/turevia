@@ -434,3 +434,4 @@ rule_prefix = Start of the invoice number
 rule_prefix_help = For example INV-2026-118.
 rule_remind = Payment reminder
 rule_remind_help = Sent one day before the last payment day.
+rule_password = Password of the mail server
