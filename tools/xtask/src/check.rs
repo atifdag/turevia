@@ -228,6 +228,20 @@ pub fn served<'a>(command: &'a mut Command, modules: &Path) -> &'a mut Command {
         .env("NODE_PATH", modules)
 }
 
+/// Örneği sayfasının kendi paketine koyar. Her sayfa ayrı bir uygulamadır; ikisinde de
+/// `MainActivity` bulunabilir. Ortak yazılar üst paketten gelir.
+/// Puts an example into the package of its page. Every page is an app of its own; both may have a
+/// `MainActivity`. The shared texts come from the package above.
+fn in_own_package(page: &str, code: &str) -> String {
+    const SHOP: &str = "package com.example.shop";
+    let name = page.trim_end_matches(".md");
+    code.replacen(
+        &format!("{SHOP}\n"),
+        &format!("{SHOP}.{name}\n\nimport com.example.shop.*\n"),
+        1,
+    )
+}
+
 /// Kitaptaki her Kotlin örneğini ayrı dosyaya yazar.
 /// Writes every Kotlin example in the book into its own file.
 fn kotlin_book(folder: &Path) -> Outcome {
@@ -245,14 +259,14 @@ fn kotlin_book(folder: &Path) -> Outcome {
         fs::copy(&shared, folder.join(name)).map_err(problem)?;
     }
     let pages = rules::pages("tr")?;
-    let examples = pages
-        .iter()
-        .flat_map(|(_, page)| rules::blocks(page, &["kotlin"]));
-    for (number, example) in (1..).zip(examples) {
+    let examples = pages.iter().flat_map(|(name, page)| {
+        rules::blocks(page, &["kotlin"]).map(move |example| (name, example))
+    });
+    for (number, (page, example)) in (1..).zip(examples) {
         let code = example.split_once('\n').map_or("", |(_, code)| code);
         fs::write(
             folder.join(format!("Example{number}.kt")),
-            format!("{code}\n"),
+            format!("{}\n", in_own_package(page, code)),
         )
         .map_err(problem)?;
     }
@@ -297,6 +311,19 @@ fn ios() -> Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Neyi: aynı adlı sınıfı taşıyan iki sayfanın ayrı pakete konması. Niçin: tek pakette ikisi
+    /// çakışır ve kitap derlenmez. Nasıl: bir örnek iki sayfanın adıyla verilir.
+    /// What: two pages with a class of the same name go into separate packages. Why: in one package
+    /// the two clash and the book does not compile. How: one example is given with the names of two
+    /// pages.
+    #[test]
+    fn every_page_of_the_book_has_its_own_package() {
+        let code = "package com.example.shop\n\nclass MainActivity";
+        let start = in_own_package("start.md", code);
+        assert!(start.starts_with("package com.example.shop.start\n\nimport com.example.shop.*\n"));
+        assert_ne!(start, in_own_package("android.md", code));
+    }
 
     /// Neyi: başkasının paketinin bizimkilerden ayrılması. Niçin: lisans denetimi yalnız dışarıdan
     /// gelenlere bakar. Nasıl: ikisi bizim olan üç paketli liste okutulur.
