@@ -307,8 +307,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
             (_, true) => size::GAP,
             _ => size::GAP * 2.0,
         };
-        let content =
-            container(ui.row(items)).padding([(size::BUTTON - size::ICON) / 2.0 - 1.0, side]);
+        let content = container(ui.row(items)).padding([(size::BUTTON - size::ICON) / 2.0, side]);
         let content = if let Some(face) = own.face {
             container(face)
         } else if own.only_icon {

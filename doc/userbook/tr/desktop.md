@@ -105,7 +105,7 @@ Iced, Tab ile gezinmeyi ve ekran okuyucuyu kendisi desteklemez. Yukarıdaki örn
 2. Ekranın tamamını `Reader::screen` ile sarın. İkinci değer, Iced'e verdiğiniz `scale_factor` değeridir.
 3. `Reader::requests` ve `tabs` aboneliklerini açın. `tabs` ile gelen değeri `tab` işlevine verin.
 
-Her pencerenin kendi `Reader` değeri olur. Kendi çizdiğiniz öğeyi `Part` ile sarın: türünü ve adını ekran okuyucu okur, `keys` ona klavye odağı verir, `tip` ipucu ekler.
+Her pencerenin kendi `Reader` değeri olur. Kendi çizdiğiniz öğeyi `Part` ile sarın: türünü ve adını ekran okuyucu okur, `keys` ona klavye odağı verir, `tip` ipucu ekler. Durumunu `selected`, `checked`, `expanded`, `value`, `level` ve `disabled` ile verin. Ekran okuyucunun veya diktenin yazdığını `on_write` ile alın; `TextBox`, `LongText` ve kod kutusu bunu kendisi alır.
 
 ## Düğme ve seçenek
 
@@ -220,7 +220,9 @@ Seçim alanının görünüşünü [`widget`](form.md#seçimler-ve-dosyalar) bel
 - Adımlı formda `fields` içine yalnız o adımın alanlarını yazın, adımların adlarını `steps` ile gösterin. `submit` düğmesi son adıma kadar “İleri” yazar ve sonraki adıma geçer. `back` ilk adımda düğme vermez.
 - `Ui::details`, etiketleri ve değerleri okunur biçimde sıralar.
 
-Kutuları form olmadan da kullanabilirsiniz: `TextBox`, `PasswordBox`, `LongText`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `DateBox`, `Range`, `ColorBox` ve `FilePicker`. Etiketi, açıklamayı ve hatayı `Naming` ile verin.
+Kutuları form olmadan da kullanabilirsiniz: `TextBox`, `PasswordBox`, `LongText`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `DateBox`, `Range`, `ColorBox` ve `FilePicker`. Etiketi, açıklamayı ve hatayı `Naming` ile verin. Etiket yanında zaten yazıyorsa `bare`, araç çubuğunda düğmelerle aynı boyda bir yazı veya seçim kutusu için `compact` kullanın. İkisinde de etiket yazılmaz, ekran okuyucuda okunur.
+
+Yazı kutularına sağ tıklayınca kes, kopyala, yapıştır ve tümünü seç menüsü açılır; menü tuşu ve Shift+F10 da açar. Paroladan kesilmez ve kopyalanmaz. Kutuyu `ContextMenu` ile sararsanız kutunun üstünde onun kendi menüsü açılır.
 
 Ekran okuyucu metin kutusunun adını, değerini ve hatasını okur; imlecin yerini ve seçili harfleri yalnız Windows ve Linux'ta okur.
 

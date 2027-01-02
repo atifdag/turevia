@@ -20,6 +20,7 @@ pub(crate) const DELAY: Duration = Duration::from_millis(500);
 
 type OnKey<'a, Message> = Box<dyn Fn(Named) -> Option<Message> + 'a>;
 type OnLetter<'a, Message> = Box<dyn Fn(char) -> Option<Message> + 'a>;
+type OnWrite<'a, Message> = Box<dyn Fn(String) -> Message + 'a>;
 type OnRing<'a, Message> = Box<dyn Fn(bool) -> Message + 'a>;
 
 /// Parçanın ekran okuyucuya söyledikleri.\
@@ -42,6 +43,9 @@ pub(crate) struct Facts {
     pub read_only: bool,
     pub focusable: bool,
     pub pressable: bool,
+    /// Ekran okuyucu yazısını değiştirebilir mi?\
+    /// Can the screen reader change its text?
+    pub writable: bool,
     /// Kutudaki yazı veya listede seçili olan.\
     /// The text in the box, or what is chosen in the list.
     pub value: Option<String>,
@@ -129,6 +133,9 @@ pub(crate) struct Talk {
     /// Ekran okuyucu bu parçaya basılmasını istedi.\
     /// The screen reader asked for this part to be pressed.
     pub press: bool,
+    /// Ekran okuyucunun bu parçaya yazdığı.\
+    /// What the screen reader wrote to this part.
+    pub text: Option<String>,
 }
 
 /// İçeriğini ekran okuyucuya tanıtan ve istenirse klavye odağı alan sarmal.\
@@ -136,6 +143,19 @@ pub(crate) struct Talk {
 ///
 /// Uygulamanın kendi çizdiği öğeler içindir; hazır parçalar zaten sarılıdır.\
 /// It is for items the app draws itself; the ready parts are already wrapped.
+///
+/// ```
+/// use turevia_desktop::{Part, Role, Ui};
+///
+/// /// Uygulamanın çizdiği hesap tablosunun hücresi.
+/// fn cell<'a>(ui: &Ui, name: String, text: String, chosen: bool) -> iced::Element<'a, String> {
+///     Part::new(Role::TextInput, name, ui.text(text.clone()))
+///         .value(text)
+///         .selected(ui, chosen)
+///         .on_write(|text| text)
+///         .into()
+/// }
+/// ```
 pub struct Part<'a, Message> {
     content: Element<'a, Message>,
     pub(crate) facts: Facts,
@@ -145,6 +165,7 @@ pub struct Part<'a, Message> {
     on_letter: Option<OnLetter<'a, Message>>,
     on_ring: Option<OnRing<'a, Message>>,
     on_press: Option<Message>,
+    on_write: Option<OnWrite<'a, Message>>,
     on_hover: Option<Message>,
     ring: Option<(iced::Color, f32)>,
     /// Çerçeve parçanın içinde mi çizilir?\
@@ -175,6 +196,7 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
             on_letter: None,
             on_ring: None,
             on_press: None,
+            on_write: None,
             on_hover: None,
             ring: None,
             within: false,
@@ -257,6 +279,69 @@ impl<'a, Message: Clone + 'a> Part<'a, Message> {
         self
     }
 
+    /// Ekran okuyucu öğeye yazınca gönderilecek ileti; öğenin yeni yazısını alır.\
+    /// The message to send when the screen reader writes to the item; it takes the new text of the
+    /// item.
+    #[must_use]
+    pub fn on_write(mut self, on_write: impl Fn(String) -> Message + 'a) -> Self {
+        self.facts.writable = true;
+        self.on_write = Some(Box::new(on_write));
+        self
+    }
+
+    /// Öğe seçili mi? Seçilebilen satır, hücre ve düğme içindir.\
+    /// Is the item chosen? It is for a row, a cell and a button that can be chosen.
+    #[must_use]
+    pub fn selected(mut self, ui: &Ui, selected: bool) -> Self {
+        self.facts.selected = Some(selected);
+        self.facts.tell_state(ui);
+        self
+    }
+
+    /// Öğe işaretli mi? Onay kutusu, açma kapama ve seçenek içindir.\
+    /// Is the item ticked? It is for a checkbox, a switch and an option.
+    #[must_use]
+    pub fn checked(mut self, ui: &Ui, checked: bool) -> Self {
+        self.facts.checked = Some(checked);
+        self.facts.tell_state(ui);
+        self
+    }
+
+    /// Öğenin açtığı bölüm açık mı?\
+    /// Is the section the item opens open?
+    #[must_use]
+    pub fn expanded(mut self, ui: &Ui, expanded: bool) -> Self {
+        self.facts.expanded = Some(expanded);
+        self.facts.tell_state(ui);
+        self
+    }
+
+    /// Adından sonra okunan değeri: kutudaki yazı veya seçili olan.\
+    /// Its value read after the name: the text in the box or what is chosen.
+    #[must_use]
+    pub fn value(mut self, text: impl Into<String>) -> Self {
+        self.facts.value = Some(text.into());
+        self
+    }
+
+    /// Ağaçtaki veya iç içe listedeki düzeyi, kardeşleri arasındaki yeri ve kardeş sayısı. Üçü de
+    /// birden başlar.\
+    /// Its level in a tree or a nested list, its place among its siblings and the number of
+    /// siblings. All three start from one.
+    #[must_use]
+    pub const fn level(mut self, level: usize, place: usize, count: usize) -> Self {
+        self.facts.place = Some([level, place, count]);
+        self
+    }
+
+    /// Öğe kullanılamıyor mu? Öyleyse ekran okuyucunun basması ve yazması ileti göndermez.\
+    /// Can the item not be used? If so, a press or a text from the screen reader sends no message.
+    #[must_use]
+    pub const fn disabled(mut self, disabled: bool) -> Self {
+        self.facts.disabled = disabled;
+        self
+    }
+
     /// Fare öğenin üstünde oynayınca gönderilecek ileti. Duran farenin altına kayan öğe göndermez;
     /// yoksa fare, klavyenin durduğu satırı değiştirirdi.\
     /// The message to send when the mouse moves over the item. An item that scrolls under a resting
@@ -328,6 +413,9 @@ struct State {
     /// Ekran okuyucunun isteği; sonraki olayda iletiye çevrilir.\
     /// The screen reader's request; it becomes a message on the next event.
     press: bool,
+    /// Ekran okuyucunun yazdığı; o da sonraki olayda iletiye çevrilir.\
+    /// What the screen reader wrote; it too becomes a message on the next event.
+    text: Option<String>,
     /// Farenin öğenin üstüne geldiği an.\
     /// The moment the mouse came over the item.
     hovered: Option<Instant>,
@@ -423,10 +511,13 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
         let state: &mut State = tree.state.downcast_mut();
         let mut talk = Talk {
             facts: self.facts.clone(),
-            press: false,
+            ..Talk::default()
         };
         operation.custom(self.id.as_ref(), layout.bounds(), &mut talk);
-        state.press |= talk.press;
+        if !self.facts.disabled {
+            state.press |= talk.press;
+            state.text = talk.text.or(state.text.take());
+        }
         operation.traverse(&mut |operation| {
             if self.on_key.is_some() {
                 operation.focusable(self.id.as_ref(), layout.bounds(), state);
@@ -464,6 +555,11 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Part<'_, Message
             && let Some(message) = &self.on_press
         {
             shell.publish(message.clone());
+        }
+        if let Some(text) = state.text.take()
+            && let Some(on_write) = &self.on_write
+        {
+            shell.publish(on_write(text));
         }
         if self.tip.is_some() {
             follow_tip(state, event, cursor.is_over(layout.bounds()), shell);

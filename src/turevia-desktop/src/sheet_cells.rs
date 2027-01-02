@@ -530,7 +530,7 @@ impl Widget<Event, Theme, iced::Renderer> for SheetCells<'_> {
         };
         let told = |facts| Talk {
             facts,
-            press: false,
+            ..Talk::default()
         };
         let mut grid = own(Role::Grid, &self.label);
         grid.focusable = true;

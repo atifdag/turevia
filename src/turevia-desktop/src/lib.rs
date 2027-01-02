@@ -86,6 +86,7 @@ mod color_box;
 mod console;
 mod dialog;
 mod edge;
+mod edit_menu;
 mod entry;
 #[cfg(feature = "export")]
 mod export;

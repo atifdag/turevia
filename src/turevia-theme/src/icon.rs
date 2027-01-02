@@ -55,6 +55,16 @@ macro_rules! eye {
     };
 }
 
+macro_rules! lock {
+    ($shackle:literal) => {
+        concat!(
+            "M6 10.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z",
+            "M12 14v2.5",
+            $shackle
+        )
+    };
+}
+
 icons! {
     /// Ekleme.\
     /// Adding.
@@ -158,6 +168,9 @@ icons! {
     /// Son sayfa.\
     /// Last page.
     Last "last" "M7 6l6 6-6 6M17 6v12",
+    /// Kilitli, değiştirilemez.\
+    /// Locked, it cannot be changed.
+    Lock "lock" lock!("M8 10.5V8a4 4 0 0 1 8 0v2.5"),
     /// E-posta.\
     /// Email.
     Mail "mail" "M4.5 6h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 7l8 6 8-6",
@@ -242,6 +255,9 @@ icons! {
     /// Geri alma.\
     /// Undoing.
     Undo "undo" "M8.5 5L4.5 9l4 4M4.5 9h9.3a5 5 0 0 1 0 10H9",
+    /// Kilidi açık, değiştirilebilir.\
+    /// Unlocked, it can be changed.
+    Unlock "unlock" lock!("M8 10.5V8a4 4 0 0 1 7.7-1.5"),
     /// Yükleme.\
     /// Uploading.
     Upload "upload" "M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14",

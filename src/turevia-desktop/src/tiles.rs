@@ -552,7 +552,7 @@ impl<'a, Message: Clone + 'a> Widget<Act<Message>, Theme, iced::Renderer> for Ti
                     name: item.name.clone(),
                     ..Facts::default()
                 },
-                press: false,
+                ..Talk::default()
             };
             operation.custom(None, layout.bounds(), &mut talk);
             operation.traverse(&mut |operation| {

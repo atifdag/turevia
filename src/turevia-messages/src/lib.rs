@@ -208,9 +208,15 @@ turevia_locale::texts! {
         /// Tümünü seç.\
         /// Select all.
         select_all,
+        /// Kes.\
+        /// Cut.
+        cut,
         /// Kopyala.\
         /// Copy.
         copy,
+        /// Yapıştır.\
+        /// Paste.
+        paste,
         /// İndir.\
         /// Download.
         download,

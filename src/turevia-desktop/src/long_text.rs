@@ -1,14 +1,17 @@
+use std::sync::Arc;
+
 use accesskit::Role;
 use iced::advanced::text::highlighter::PlainText;
 use iced::advanced::widget::{Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, renderer};
 use iced::keyboard::{self, Key, key::Named};
 use iced::widget::text::LineHeight;
-use iced::widget::text_editor::{self, Action, Content, TextEditor};
+use iced::widget::text_editor::{self, Action, Content, Edit, TextEditor};
 use iced::{Border, Element, Event, Font, Length, Padding, Rectangle, Size, Theme, mouse};
 use turevia_theme::{Colors, size};
 use turevia_validation::Input;
 
+use crate::edit_menu::edited;
 use crate::frame::{Casing, INSET, LINE, Naming};
 use crate::part::{Facts, Talk};
 use crate::typed::caret;
@@ -80,6 +83,8 @@ impl<'a, Message: Clone + 'a> From<LongText<'a, Message>> for Element<'a, Messag
     fn from(own: LongText<'a, Message>) -> Self {
         let mut facts = own.naming.facts(Role::MultilineTextInput);
         facts.focusable = true;
+        facts.read_only = own.naming.locked;
+        facts.writable = !own.naming.locked;
         facts.value = Some(own.value.clone());
         let mut casing = Casing::new(&own.ui, &own.naming);
         casing.up = false;
@@ -95,7 +100,8 @@ impl<'a, Message: Clone + 'a> From<LongText<'a, Message>> for Element<'a, Messag
             placeholder: own.placeholder,
             on_submit: own.on_submit,
         };
-        own.naming.noted(&own.ui, true, Element::new(lines))
+        let lines = edited(&own.ui, own.naming.id.clone(), Element::new(lines), true);
+        own.naming.noted(&own.ui, true, lines)
     }
 }
 
@@ -117,6 +123,9 @@ struct State {
     /// Uygulamanın en son bildiği yazı.\
     /// The text the app knew last.
     given: String,
+    /// Ekran okuyucunun yazdığı; sonraki olayda kutuya konur.\
+    /// What the screen reader wrote; it is put in the box on the next event.
+    text: Option<String>,
 }
 
 impl<Message> Lines<'_, Message> {
@@ -156,6 +165,12 @@ impl<Message> Lines<'_, Message> {
     }
 }
 
+/// Yazının yerine yenisini koyan işler.\
+/// The actions that put a new text in place of the old one.
+pub(crate) fn rewrite(text: String) -> Vec<Action> {
+    vec![Action::SelectAll, Action::Edit(Edit::Paste(Arc::new(text)))]
+}
+
 /// Shift'siz Enter mi?\
 /// Is it Enter without Shift?
 fn sends(event: &Event) -> bool {
@@ -185,6 +200,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Lines<'_, Messag
         tree::State::new(State {
             content: Content::with_text(&self.value),
             given: self.value.clone(),
+            text: None,
         })
     }
 
@@ -231,11 +247,12 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Lines<'_, Messag
     ) {
         let mut talk = Talk {
             facts: self.facts.clone(),
-            press: false,
+            ..Talk::default()
         };
-        let state: &State = tree.state.downcast_ref();
+        let state: &mut State = tree.state.downcast_mut();
         talk.facts.caret = Some(caret(&self.value, state.content.cursor()));
         operation.custom(None, layout.bounds(), &mut talk);
+        state.text = talk.text.or(state.text.take());
         let mut editor = self.editor(&state.content);
         operation.traverse(&mut |operation| {
             let editor = widget_mut(&mut editor);
@@ -263,7 +280,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Lines<'_, Messag
             }
         }
         let state: &mut State = tree.state.downcast_mut();
-        let mut actions = Vec::new();
+        let mut actions = state.text.take().map_or_else(Vec::new, rewrite);
         let mut own = Shell::new(&mut actions);
         if shell.is_event_captured() {
             own.capture_event();

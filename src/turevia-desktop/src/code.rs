@@ -20,6 +20,7 @@ use turevia_screens::Language;
 use turevia_theme::{Icon, size};
 use turevia_validation::Input;
 
+use crate::edit_menu::edited;
 use crate::local::{Local, Wish};
 use crate::pad::{EDGE, MONO, Pad, Paints, Palette, ROW, TEXT, advance, measure};
 use crate::ui::{Ui, paint};
@@ -487,7 +488,7 @@ fn pad<'a>(
         on_action: Event::Act,
         bind,
     };
-    row![numbers, Element::from(pad)].into()
+    row![numbers, edited(ui, None, pad, true)].into()
 }
 
 fn bind(press: KeyPress) -> Option<Binding<Event>> {

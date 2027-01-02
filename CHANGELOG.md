@@ -2,6 +2,23 @@
 
 Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananın ne yapması gerektiğini anlatır. En yeni sürüm üsttedir.
 
+## Sonraki sürüm
+
+### Eklenenler
+
+- Masaüstünde yazı kutularının sağ tık menüsü: kes, kopyala, yapıştır ve tümünü seç. Tek satırlık kutuda, uzun metinde, parolada, kod ve konsol kutusunda kendiliğinden bulunur; menü tuşu ve Shift+F10 ile de açılır. Kutuyu `ContextMenu` ile sardıysanız kutunun üstünde artık bu menü açılır.
+- Masaüstünde `Naming::compact`: yazı ve seçim kutusu düğmelerle aynı boyda, 36 piksel çizilir.
+- Masaüstünde `Part` ile sarılan öğenin durumu verilebilir: `selected`, `checked`, `expanded`, `value`, `level` ve `disabled`. Ekran okuyucunun yazdığı `on_write` ile alınır; yazı kutuları bunu kendisi alır.
+- Kilitli ve kilidi açık simgeleri: `Icon::Lock` ve `Icon::Unlock`.
+- `cut` ve `paste` sözleri. Kendi dilinizi eklediyseniz karşılıklarını dosyanıza yazın.
+
+### Düzeltilenler
+
+- Masaüstünde `bare` verilen onay kutusu ve açma kapama, etiketini yine de yazıyordu.
+- Masaüstünde açık seçim listesinde Home ve End ilk ve son seçeneğe gitmiyordu.
+- Masaüstünde kilitli tek satırlık yazı kutusu klavyeyle yine de değişiyor, değiştirilemediği ekran okuyucuya bildirilmiyordu.
+- Masaüstünde düğme, ortak ölçüden 2 piksel alçak çiziliyordu; artık 36 pikseldir.
+
 ## 0.1.2
 
 Bütün paketler aynı sürüme geçer. Birini güncelliyorsanız ötekileri de 0.1.2 yapın.

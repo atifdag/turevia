@@ -105,7 +105,7 @@ Iced itself supports neither moving with Tab nor screen readers. The example abo
 2. Wrap the whole screen with `Reader::screen`. The second value is the `scale_factor` you give to Iced.
 3. Turn on the `Reader::requests` and `tabs` subscriptions. Pass the value from `tabs` to the `tab` function.
 
-Each window has its own `Reader`. Wrap an element you draw yourself with `Part`: screen readers read its role and name, `keys` gives it keyboard focus, and `tip` adds a tooltip.
+Each window has its own `Reader`. Wrap an element you draw yourself with `Part`: screen readers read its role and name, `keys` gives it keyboard focus, and `tip` adds a tooltip. Give its state with `selected`, `checked`, `expanded`, `value`, `level` and `disabled`. Take what the screen reader or dictation writes with `on_write`; `TextBox`, `LongText` and the code box take it by themselves.
 
 ## Buttons and choices
 
@@ -220,7 +220,9 @@ fn update(form: &mut Form, event: FormEvent) -> Task<FormEvent> {
 - In a form with steps, write only the fields of that step in `fields` and show the names of the steps with `steps`. Until the last step the `submit` button says “Next” and goes to the next step. `back` gives no button on the first step.
 - `Ui::details` lists labels and values for reading.
 
-You can also use the boxes without a form: `TextBox`, `PasswordBox`, `LongText`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `DateBox`, `Range`, `ColorBox` and `FilePicker`. Give the label, the explanation and the error with `Naming`.
+You can also use the boxes without a form: `TextBox`, `PasswordBox`, `LongText`, `Checkbox`, `Radios`, `Checks`, `Select`, `SearchSelect`, `SearchChecks`, `Transfer`, `DateBox`, `Range`, `ColorBox` and `FilePicker`. Give the label, the explanation and the error with `Naming`. If the label is already written beside the box use `bare`; for a text or select box as tall as the buttons in a toolbar use `compact`. In both the label is not written but read by the screen reader.
+
+Right-clicking a text box opens a menu with cut, copy, paste and select all; the menu key and Shift+F10 open it too. A password cannot be cut or copied. If you wrap the box with `ContextMenu`, its own menu opens over the box.
 
 The screen reader reads the name, the value and the error of a text box; it reads the place of the caret and the selected letters only on Windows and Linux.
 

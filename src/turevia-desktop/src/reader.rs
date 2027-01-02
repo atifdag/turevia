@@ -6,8 +6,8 @@ use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use accesskit::{
-    Action, ActionRequest, Affine, Invalid, Live, Node, NodeId, Rect, Role, Toggled, TreeId,
-    TreeInfo, TreeUpdate,
+    Action, ActionData, ActionRequest, Affine, Invalid, Live, Node, NodeId, Rect, Role, Toggled,
+    TreeId, TreeInfo, TreeUpdate,
 };
 use iced::advanced::widget::operation::{Focusable, Scrollable};
 use iced::advanced::widget::{Id, Operation};
@@ -72,18 +72,22 @@ pub(crate) fn read_here(
 }
 
 /// Ekran okuyucunun isteğini ekrana iletir. Basma isteği, ekran bir sonraki olayı alınca
-/// uygulamanın iletisine dönüşür.\
+/// uygulamanın iletisine dönüşür; yazma isteği de o anda kutuya yazılır.\
 /// Passes the screen reader's request to the screen. A press request becomes the app's message when
-/// the screen receives its next event.
+/// the screen receives its next event; a request to write is written to the box at that moment too.
 pub fn answer(request: &ActionRequest, size: Size, operate: impl FnOnce(&mut dyn Operation)) {
     let action = match request.action {
         // Windows, açılıp kapanan parçaya basmak yerine onun açılmasını veya kapanmasını ister.
         // Windows asks for a part that opens and closes to be opened or closed, not pressed.
         Action::Click | Action::Expand | Action::Collapse => Action::Click,
-        Action::Focus => Action::Focus,
+        Action::Focus | Action::SetValue => request.action,
         _ => return,
     };
-    operate(&mut Walk::new(size, Some((request.target_node.0, action))));
+    let mut walk = Walk::new(size, Some((request.target_node.0, action)));
+    if let Some(ActionData::Value(text)) = &request.data {
+        walk.text = Some(text.to_string());
+    }
+    operate(&mut walk);
 }
 
 struct Item {
@@ -117,6 +121,9 @@ struct Walk {
     used: HashSet<u64>,
     focus: usize,
     wish: Option<(u64, Action)>,
+    /// Ekran okuyucunun kutuya yazılmasını istediği yazı.\
+    /// The text the screen reader wants written to the box.
+    text: Option<String>,
 }
 
 impl Walk {
@@ -142,6 +149,7 @@ impl Walk {
             used: HashSet::from([WINDOW]),
             focus: 0,
             wish,
+            text: None,
         }
     }
 
@@ -357,13 +365,17 @@ impl Walk {
         }
     }
 
-    /// Odak listedeyken okunacak satır. Açılan liste pencerenin üstünde, ağacın sonundadır.\
+    /// Odak listedeyken okunacak satır. Açılan liste pencerenin üstünde, ağacın sonundadır. Yazı
+    /// kutusunun menüsü açıkken odak kutuda kalır; o zaman menünün satırı okunur.\
     /// The row to read while the focus is on a list. A list that opens is above the window, at the
-    /// end of the tree.
+    /// end of the tree. While the menu of a text box is open the focus stays in the box; then the
+    /// row of the menu is read.
     fn active(&self, focus: usize) -> Option<usize> {
         let current = |index: &usize| self.items[*index].facts.current;
         self.inner(focus, &current).or_else(|| {
-            let open = self.items[focus].facts.expanded == Some(true);
+            let menu = |item: &Item| item.facts.role == Role::Menu;
+            let open = self.items[focus].facts.expanded == Some(true)
+                || self.items[focus].is_written() && self.items.iter().any(menu);
             (0..self.items.len()).rev().filter(|_| open).find(current)
         })
     }
@@ -411,6 +423,10 @@ impl Item {
         } else {
             node.set_value(facts.state.as_str());
         }
+    }
+
+    fn is_written(&self) -> bool {
+        self.is_typed() || self.facts.role == Role::PasswordInput
     }
 
     fn is_typed(&self) -> bool {
@@ -551,8 +567,11 @@ impl Item {
         if facts.focusable {
             node.add_action(Action::Focus);
         }
-        if facts.pressable {
+        if facts.pressable && !facts.disabled {
             node.add_action(Action::Click);
+        }
+        if facts.writable && !facts.disabled {
+            node.add_action(Action::SetValue);
         }
         if let Some(bounds) = self.bounds {
             node.set_bounds(Rect {
@@ -652,6 +671,9 @@ impl Operation for Walk {
         if let Some(talk) = state.downcast_mut::<Talk>() {
             let index = self.add(std::mem::take(&mut talk.facts), bounds, Vec::new());
             talk.press = self.wished(index, Action::Click);
+            if self.wished(index, Action::SetValue) {
+                talk.text = self.text.take();
+            }
             self.next = Some(index);
         }
     }
@@ -832,7 +854,7 @@ mod tests {
                     expanded: Some(false),
                     ..Facts::default()
                 },
-                press: false,
+                ..Talk::default()
             };
             let bounds = Rectangle::with_size(size);
             let screen = read("Deneme", size, 1.0, |walk| {

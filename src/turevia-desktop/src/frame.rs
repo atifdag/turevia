@@ -56,6 +56,7 @@ pub struct Naming {
     /// Kutu tablo hücresini doldurur; köşeleri düzdür.\
     /// The box fills a table cell; its corners are straight.
     snug: bool,
+    compact: bool,
     pub(crate) locked: bool,
 }
 
@@ -102,6 +103,17 @@ impl Naming {
         self
     }
 
+    /// Yazı ve seçim kutusu düğme yüksekliğinde çizilir; araç çubuğu ve süzgeç satırı içindir. Bu
+    /// boya etiket sığmadığı için yazılmaz, yalnız ekran okuyucuda okunur.\
+    /// The text box and the select box are drawn as tall as a button; it is for a toolbar and a
+    /// filter row. The label does not fit this height, so it is not written and only read by the
+    /// screen reader.
+    #[must_use]
+    pub fn compact(mut self) -> Self {
+        self.compact = true;
+        self.bare()
+    }
+
     /// Okunur ama değiştirilemez mi?\
     /// Can it be read but not changed?
     #[must_use]
@@ -131,6 +143,22 @@ impl Naming {
     pub(crate) fn snug(mut self) -> Self {
         self.snug = true;
         self
+    }
+
+    /// Kutunun yüksekliği.\
+    /// The height of the box.
+    pub(crate) const fn height(&self) -> f32 {
+        if self.compact {
+            size::BUTTON
+        } else {
+            size::FIELD
+        }
+    }
+
+    /// Etiketi yalnız ekran okuyucuya mı verilir?\
+    /// Is its label only given to the screen reader?
+    pub(crate) const fn is_bare(&self) -> bool {
+        self.bare
     }
 
     pub(crate) fn name(&self) -> &str {

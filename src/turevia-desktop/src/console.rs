@@ -16,6 +16,7 @@ use turevia_theme::size;
 use turevia_validation::Input;
 
 use crate::code::{HEIGHT, TOLD};
+use crate::edit_menu::edited;
 use crate::local::{Local, Wish};
 use crate::pad::{Pad, Paints, Palette};
 use crate::stay::Stay;
@@ -155,6 +156,7 @@ impl<'a, Message: Clone + 'a> ConsoleView<'a, Message> {
             on_action: Event::Act,
             bind,
         };
+        let pad = edited(ui, None, pad, true);
         let area = ui.bare_scroll(pad).width(Length::Fill);
         let area = Stay::new(area.height(Length::Fill));
         let label = Words::of(&ui.locale).write_command;

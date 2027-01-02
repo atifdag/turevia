@@ -436,7 +436,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Cells<'
         };
         let told = |facts| Talk {
             facts,
-            press: false,
+            ..Talk::default()
         };
         let mut groups = layout.children();
         let (Some(heads), Some(edges)) = (groups.next(), groups.next()) else {

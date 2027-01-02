@@ -145,6 +145,21 @@ pub(crate) enum Step {
     Pick(Option<usize>),
 }
 
+impl Step {
+    /// Tuşun menüdeki işi.\
+    /// What the key does in a menu.
+    pub(crate) const fn of(key: Named) -> Option<Self> {
+        Some(match key {
+            Named::ArrowUp => Self::Key(MenuKey::Up),
+            Named::ArrowDown => Self::Key(MenuKey::Down),
+            Named::Home => Self::Key(MenuKey::First),
+            Named::End => Self::Key(MenuKey::Last),
+            Named::Enter | Named::Space => Self::Pick(None),
+            _ => return None,
+        })
+    }
+}
+
 /// Açılan menünün satırları.\
 /// The rows of a menu that opens.
 #[derive(Clone)]
@@ -187,22 +202,12 @@ impl<Message: Clone> Rows<Message> {
             rows.push(self.row(at, item, menu.at() == at));
         }
         let rows = container(Column::with_children(rows)).padding(EDGE);
-        let keys = |key| {
-            Some(match key {
-                Named::ArrowUp => Step::Key(MenuKey::Up),
-                Named::ArrowDown => Step::Key(MenuKey::Down),
-                Named::Home => Step::Key(MenuKey::First),
-                Named::End => Step::Key(MenuKey::Last),
-                Named::Enter | Named::Space => Step::Pick(None),
-                _ => return None,
-            })
-        };
         let content = Snug {
             content: ui.bare_scroll(rows).width(Length::Fill).into(),
             width: self.width(),
         };
         Part::new(Role::Menu, self.label.clone(), Element::new(content))
-            .keys(ui, keys)
+            .keys(ui, Step::of)
             .letters(|letter| Some(Step::Key(MenuKey::Letter(letter))))
             .without_ring()
             .id(id)

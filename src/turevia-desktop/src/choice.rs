@@ -123,8 +123,18 @@ impl Ui {
         height: f32,
         message: Option<Message>,
     ) -> Element<'a, Message> {
-        let ink = self.colors().text;
         let content = container(self.row(vec![mark, words])).center_y(height);
+        self.pressable(content, message)
+    }
+
+    /// Kendi görünüşü olmayan, basılabilen içerik.\
+    /// Content that can be pressed and has no look of its own.
+    fn pressable<'a, Message: Clone + 'a>(
+        &self,
+        content: impl Into<Element<'a, Message>>,
+        message: Option<Message>,
+    ) -> Element<'a, Message> {
+        let ink = self.colors().text;
         button(content)
             .padding(0)
             .on_press_maybe(message)
@@ -192,14 +202,16 @@ impl<'a, Message: Clone + 'a> From<Checkbox<Message>> for Element<'a, Message> {
         };
         let mark = ui.mark(mark, own.checked, naming.is_wrong());
         let message = (!naming.locked).then_some(own.message);
-        let drawn = if own.crossed && own.checked {
+        let drawn = if naming.is_bare() {
+            ui.pressable(container(mark).center_y(naming.height()), message.clone())
+        } else if own.crossed && own.checked {
             let words = ui.crossed(naming.name());
             ui.written_option(mark, words, size::BUTTON, message.clone())
         } else {
             let height = if own.crossed {
                 size::BUTTON
             } else {
-                size::FIELD
+                naming.height()
             };
             ui.option(mark, naming.name(), height, message.clone())
         };

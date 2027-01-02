@@ -321,7 +321,7 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
             ui.icon(Icon::ChevronDown, colors.muted),
         ]);
         let drawn = container(row)
-            .center_y(size::FIELD)
+            .center_y(naming.height())
             .width(Length::Fill)
             .padding([0.0, INSET])
             .style(move |_| {
@@ -348,9 +348,16 @@ impl<'a, Message: Clone + 'a> Shown<'a, Message> {
             } else {
                 named
             };
-            // Kapalı listenin bırakacağı bir şey yoktur; Esc içinde durduğu pencereye kalır.
-            // A closed list has nothing to let go of; Esc is left to the window it is in.
-            let key = key(named).filter(|key| open || *key != Key::Escape);
+            // Kapalı listenin bırakacağı ve gezilecek bir şeyi yoktur; Esc, Home ve End içinde
+            // durduğu pencereye kalır. Aranan listede Home ve End yazının imlecini taşır.
+            // A closed list has nothing to let go of or to walk through; Esc, Home and End are left
+            // to the window it is in. In a searched list Home and End move the caret of the text.
+            let key = match named {
+                Named::Home => Some(Key::Home),
+                Named::End => Some(Key::End),
+                named => key(named),
+            };
+            let key = key.filter(|key| open || !matches!(key, Key::Escape | Key::Home | Key::End));
             key.map(Event::Key)
         })
         .letters(|letter| Some(Event::Letter(letter)))

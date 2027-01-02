@@ -15,6 +15,7 @@ use iced::{Border, Color, Element, Event, Font, Length, Pixels, Rectangle, Size,
 use turevia_screens::{CodeLines, CodePart, ConsoleKind, Language};
 use turevia_theme::Colors;
 
+use crate::long_text::rewrite;
 use crate::part::{Facts, Talk};
 use crate::short::write;
 use crate::typed::caret;
@@ -180,6 +181,11 @@ pub(crate) struct Pad<Message> {
     pub bind: Bind<Message>,
 }
 
+/// Ekran okuyucunun yazdığı; sonraki olayda yazının yerine konur.\
+/// What the screen reader wrote; it takes the place of the text on the next event.
+#[derive(Default)]
+struct Written(Option<String>);
+
 type Editor<'e, Message> = TextEditor<'e, Painter, Message>;
 
 impl<Message: Clone + 'static> Pad<Message> {
@@ -253,8 +259,11 @@ impl<Message: Clone + 'static> Widget<Message, Theme, iced::Renderer> for Pad<Me
     }
 
     fn tag(&self) -> tree::Tag {
-        struct Own;
-        tree::Tag::of::<Own>()
+        tree::Tag::of::<Written>()
+    }
+
+    fn state(&self) -> tree::State {
+        tree::State::new(Written::default())
     }
 
     fn size(&self) -> Size<Length> {
@@ -292,12 +301,15 @@ impl<Message: Clone + 'static> Widget<Message, Theme, iced::Renderer> for Pad<Me
                 value: Some(self.told.clone()),
                 caret: Some(caret(&self.told, text.cursor())),
                 read_only: self.read_only,
+                writable: !self.read_only,
                 focusable: true,
                 ..Facts::default()
             },
-            press: false,
+            ..Talk::default()
         };
         operation.custom(None, layout.bounds(), &mut talk);
+        let written: &mut Written = tree.state.downcast_mut();
+        written.0 = talk.text.or(written.0.take());
         let mut editor = self.editor(&text);
         operation.traverse(&mut |operation| {
             let editor = widget_mut(&mut editor);
@@ -316,6 +328,10 @@ impl<Message: Clone + 'static> Widget<Message, Theme, iced::Renderer> for Pad<Me
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
+        let written: &mut Written = tree.state.downcast_mut();
+        for action in written.0.take().map_or_else(Vec::new, rewrite) {
+            shell.publish((self.on_action)(action));
+        }
         let text = self.text.borrow();
         let mut editor = self.editor(&text);
         widget_mut(&mut editor).update(

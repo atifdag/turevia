@@ -12,6 +12,7 @@ use turevia_theme::{Icon, size};
 use turevia_validation::Input;
 
 use crate::Button;
+use crate::edit_menu::edited;
 use crate::frame::{Casing, INSET, LINE, Naming};
 use crate::local::{Local, Wish};
 use crate::part::{Facts, Talk};
@@ -213,7 +214,8 @@ impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message
         let colors = *ui.colors();
         let mut casing = Casing::new(&ui, &own.naming);
         casing.up = !own.placeholder.is_empty();
-        let above = casing.above(size::FIELD);
+        let height = own.naming.height();
+        let above = casing.above(height);
         let end = own.number != ui.rtl();
         // Baştaki işaretin yanında yazı içerlemez.
         // Next to a sign at the start the text is not set in.
@@ -237,7 +239,7 @@ impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message
             .padding(Padding {
                 top: above,
                 right,
-                bottom: size::FIELD - above - size::TEXT * LINE,
+                bottom: height - above - size::TEXT * LINE,
                 left,
             })
             .align_x(if end {
@@ -261,6 +263,8 @@ impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message
         }
         let mut facts = own.naming.facts(own.role);
         facts.focusable = true;
+        facts.read_only = own.naming.locked;
+        facts.writable = !own.naming.locked;
         facts.expanded = own.expanded;
         facts.tell_state(&ui);
         if own.secret {
@@ -274,13 +278,15 @@ impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message
             value: own.value,
             facts,
             rtl: ui.rtl(),
+            height,
             casing,
             on_edit: own.on_edit,
             on_submit: own.on_submit,
             on_click: own.on_click,
             on_key: own.on_key,
         };
-        own.naming.noted(&ui, true, Element::new(frame))
+        let frame = edited(&ui, own.naming.id.clone(), Element::new(frame), false);
+        own.naming.noted(&ui, true, frame)
     }
 }
 
@@ -371,6 +377,7 @@ struct Frame<'a, Message> {
     value: Input,
     facts: Facts,
     rtl: bool,
+    height: f32,
     casing: Casing,
     on_edit: Box<dyn Fn(Input) -> Message + 'a>,
     on_submit: Option<Message>,
@@ -388,6 +395,9 @@ struct State {
     /// The text changed; a selection going on with the mouse is let go. Iced keeps the start of the
     /// selection by the old text, and the program stops if the new one is shorter.
     changed: bool,
+    /// Ekran okuyucunun yazdığı; sonraki olayda uygulamaya gönderilir.\
+    /// What the screen reader wrote; it is sent to the app on the next event.
+    text: Option<String>,
 }
 
 impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Message> {
@@ -400,6 +410,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
             given: self.value.clone(),
             sent: false,
             changed: false,
+            text: None,
         })
     }
 
@@ -445,7 +456,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
         let (mut start, mut end) = (0.0_f32, 0.0_f32);
         // Yazının yanındaki işaret, etiketin altındaki yazıyla aynı hizada durur.
         // A sign next to the text lines up with the text under the label.
-        let lift = self.casing.above(size::FIELD) - (size::FIELD - size::TEXT * LINE) / 2.0;
+        let lift = self.casing.above(self.height) - (self.height - size::TEXT * LINE) / 2.0;
         let mut nodes = Vec::new();
         for (side, tree) in self.sides.iter_mut().zip(rest) {
             let node = side.item.as_widget_mut().layout(tree, renderer, &loose);
@@ -461,7 +472,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
             };
             *taken += own.width;
             let down = if side.beside { lift } else { 0.0 };
-            let y = (size::FIELD - own.height) / 2.0 + down;
+            let y = (self.height - own.height) / 2.0 + down;
             nodes.push(node.move_to(Point::new(at, y)));
         }
         let room = (width - start - end).max(0.0);
@@ -472,7 +483,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
             .layout(&mut first[0], renderer, &room);
         let place = Point::new(if self.rtl { end } else { start }, 0.0);
         nodes.insert(0, input.move_to(place));
-        layout::Node::with_children(Size::new(width, size::FIELD), nodes)
+        layout::Node::with_children(Size::new(width, self.height), nodes)
     }
 
     fn operate(
@@ -484,7 +495,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
     ) {
         let mut talk = Talk {
             facts: self.facts.clone(),
-            press: false,
+            ..Talk::default()
         };
         let input: &Inner = tree.children[0].state.downcast_ref();
         if let Some(text) = &talk.facts.value {
@@ -497,6 +508,8 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
             talk.facts.caret = Some([count(start), count(end)]);
         }
         operation.custom(None, layout.bounds(), &mut talk);
+        let state: &mut State = tree.state.downcast_mut();
+        state.text = talk.text.or(state.text.take());
         let (first, rest) = tree.children.split_at_mut(1);
         let mut places = layout.children();
         let place = places.next().expect("kutunun yeri");
@@ -522,6 +535,14 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
+        let state: &mut State = tree.state.downcast_mut();
+        if let Some(text) = state.text.take() {
+            // Tek satırlık kutu, yapıştırılan yazıdaki gibi satır sonlarını almaz.
+            // A box of one line does not take line ends, as with a pasted text.
+            let text = text.chars().filter(|letter| !letter.is_control());
+            state.sent = true;
+            shell.publish((self.on_edit)(Input::at_end(text.collect::<String>())));
+        }
         let (first, rest) = tree.children.split_at_mut(1);
         let mut places = layout.children();
         let place = places.next().expect("kutunun yeri");
@@ -598,6 +619,10 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
         state.sent |= !own.is_empty();
         let submit = self.on_submit.clone();
         shell.merge(own, |typed| match typed {
+            // Kilitli kutu yazılanı almaz; eski yazı gönderilir ki ekranda o kalsın.
+            // A locked box does not take what is typed; the old text is sent so that it stays on
+            // the screen.
+            Typed::Text(_) if self.facts.read_only => (self.on_edit)(self.value.clone()),
             Typed::Text(text) => (self.on_edit)(written(text, caret)),
             Typed::Submit => submit.clone().expect("Enter yalnız iletisi varsa dinlenir"),
         });
