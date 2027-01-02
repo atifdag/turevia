@@ -10,14 +10,14 @@
      not load in the browser. -->
 
 <script type="module">
-import init, * as bindings from './gallery-web-0c91d105283206ab.js';
+import init, * as bindings from './gallery-web-c34e02fe9e65b783.js';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: './gallery-web-542fdebe51fe053c_bg.wasm' });
+    wasm = await init({ module_or_path: './gallery-web-8870f3e4c9ad7700_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
