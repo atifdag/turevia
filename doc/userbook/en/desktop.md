@@ -761,6 +761,7 @@ fn actions<'a>(ui: &Ui, name: &str) -> Element<'a, Message> {
 
 - A row without a message is seen but cannot be pressed. Put the row that deletes the record at the bottom and set it apart with `danger` and `separated`.
 - Use `checked` for rows of which one is chosen and `shortcut` for an action that also has a key. The button itself keeps whether the menu is open.
+- Use `MenuItem::heading` for a heading that cannot be pressed and `detail` for a small line below the text. The name and address of the person at the top of an account menu are written this way.
 
 ## Tree and path bar
 

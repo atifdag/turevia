@@ -686,6 +686,7 @@ struct Shop: View {
 - The opened menu closes when the user presses outside it, swipes it towards its edge or makes the back gesture of the screen reader.
 - When the place changes, the previous page and what was written in it are kept.
 - If you give `logo`, your drawing of 32 units stands in place of the name; the screen reader still reads the name.
+- To have the name and address of the person at the top of the account menu, write `.heading("Ada Brook", detail: "ada@example.com")` as its first row; this row cannot be pressed.
 - Give the short names of the pages that scroll inside themselves with `fixed`.
 
 ## Tabs and menus

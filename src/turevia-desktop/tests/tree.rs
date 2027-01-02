@@ -5,7 +5,7 @@ mod common;
 
 use std::time::Instant;
 
-use accesskit::TreeUpdate;
+use accesskit::{Node, TreeUpdate};
 use common::{find, focused, screen, ui};
 use iced::keyboard::key::Named;
 use iced::{Element, Event, window};
@@ -74,6 +74,37 @@ fn a_menu_is_walked_and_gives_the_focus_back() {
     assert!(screen.key(menu(false), Named::Escape).is_empty());
     screen.send(menu(false), redraw());
     assert_eq!(focused(&screen.read(menu(false))), "İşlemler");
+}
+
+/// Neyi: hesap menüsünün üstündeki ad. Niçin: basılabilir görünen ama iş yapmayan satır yanıltır,
+/// okunmayan ad da hangi hesapta olduğunu söylemez. Nasıl: başlıklı menü açılır, klavyenin başlığı
+/// atladığına ve ekran okuyucunun adı ile adresi okuduğuna bakılır.
+/// What: the name at the top of an account menu. Why: a row that looks pressable but does nothing
+/// misleads, and a name that is not read does not tell which account it is. How: a menu with a
+/// heading is opened; the keyboard must skip it and the screen reader must read the name and address.
+#[test]
+fn the_heading_of_a_menu_is_read_but_not_pressed() {
+    let account = || -> Element<'_, u8> {
+        let items = vec![
+            MenuItem::heading("Ada Brook").detail("ada@example.com"),
+            MenuItem::new("Ayarlar").on_press(1).separated(),
+            MenuItem::new("Çıkış").on_press(2),
+        ];
+        MenuButton::person(&ui(Locale::TURKISH), "Ada Brook", items).into()
+    };
+    let mut screen = screen();
+    screen.tab(account());
+    screen.key(account(), Named::Enter);
+    screen.send(account(), redraw());
+    let tree = screen.read(account());
+    assert_eq!(current(&tree), "Ayarlar");
+    for name in ["Ada Brook", "ada@example.com"] {
+        let is_name =
+            |(_, node): &(_, Node)| node.role() == Role::Label && node.value() == Some(name);
+        assert!(tree.nodes.iter().any(is_name), "{name}");
+    }
+    screen.key(account(), Named::ArrowUp);
+    assert_eq!(current(&screen.read(account())), "Çıkış");
 }
 
 /// Neyi: menüden açılan onay penceresinin odağı. Niçin: menü odağı düğmeye, pencere kendine çeker;

@@ -686,6 +686,7 @@ struct Shop: View {
 - Açılan menü, dışına basınca, kenarına doğru kaydırınca veya ekran okuyucunun geri hareketiyle kapanır.
 - Yer değişince önceki sayfa ve içinde yazılanlar korunur.
 - `logo` verirseniz adın yerine 32 birimlik çiziminiz durur; ekran okuyucu yine adı okur.
+- Hesap menüsünün üstünde kişinin adı ve adresi dursun diye ilk satıra `.heading("Ada Brook", detail: "ada@example.com")` yazın; bu satıra basılmaz.
 - Kendi içinde kayan sayfaların kısa adlarını `fixed` ile verin.
 
 ## Sekmeler ve menüler

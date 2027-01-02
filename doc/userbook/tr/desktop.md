@@ -761,6 +761,7 @@ fn actions<'a>(ui: &Ui, name: &str) -> Element<'a, Message> {
 
 - İletisi olmayan satır görünür ama basılamaz. Kaydı silen satırı en alta koyup `danger` ve `separated` ile ayırın.
 - Biri seçili olan satırlarda `checked`, tuşu da olan işte `shortcut` kullanın. Menünün açık olup olmadığını düğme kendisi tutar.
+- Basılamayan başlık için `MenuItem::heading`, yazının altına küçük bir satır için `detail` kullanın. Hesap menüsünün üstünde kişinin adı ve adresi böyle yazılır.
 
 ## Ağaç ve konum yolu
 

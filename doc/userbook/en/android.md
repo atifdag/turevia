@@ -777,6 +777,7 @@ fun Shop(texts: ShopTexts, signOut: () -> Unit) {
 - The back gesture closes the open menu first, then returns to the first place, and from there leaves the app.
 - When the place changes, the scroll position of the previous page and what is kept with `rememberSaveable` stay.
 - If you give `logo`, your drawing of 32 units stands in place of the name; the screen reader still reads the name.
+- To have the name and address of the person at the top of the account menu, write `TureviaMenuItem.heading("Ada Brook", "ada@example.com")` as its first row; this row cannot be pressed.
 - Give `fixed` for a page that scrolls inside itself.
 
 ## Tabs and menus

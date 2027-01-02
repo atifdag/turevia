@@ -132,6 +132,9 @@ fn Shop() -> impl IntoView {
 - What is in the top bar aligns itself to the regions below and slides together with the panes. As room runs out the texts are hidden first and the buttons stay; on a phone you can open the panes from the command search.
 - `tools` adds buttons to the end of the top bar and `status` adds a status bar at the bottom. `commands` and `on_command` add your own actions to the search.
 - `LanguageMenu` and `LookMenu` are ready menus for the top bar; put them inside `tools`. The first chooses the language, the second the look (System, Light, Dark) and the themes with their color dots. Your app stores the choice.
+- To have the name and address of the person at the top of the account menu, write `MenuItem::heading("Ada Brook").detail("ada@example.com")` as its first row. The heading cannot be pressed and the keyboard skips it; the screen reader reads it as the name of the section.
+- The `logo` stands 32 pixels high and its width grows with its own shape. A wide emblem is not squeezed; write a `viewBox` on the `svg` element.
+- The “skip to page” link does not change the address; it can be used in an app that writes its route as `#/…` too.
 - You can put buttons in `tools` as well. So that the bar stays in one row on a phone, give the button an icon on the web: on a narrow screen only the icon is seen and a screen reader reads its name. If a button without an icon does not fit, the bar goes down to a second row.
 - `SplitButton`, `ContextMenu`, `Tabs`, `Collapse`, `PanelView` and `Avatar` are used without the frame too. Give your own shortcuts with `use_shortcuts`.
 

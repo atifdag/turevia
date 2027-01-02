@@ -732,6 +732,9 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
     [aria-selected=true] > .tv-day, .tv-row[aria-selected=true] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 
+.tv-menu [role=group] { display: grid; }
+.tv-menu-heading { padding: calc(var(--tv-gap) / 2) var(--tv-gap); font-weight: 600; overflow-wrap: anywhere; }
+.tv-menu small { display: block; color: var(--tv-muted); font-size: var(--tv-small-text); font-weight: 400; overflow-wrap: anywhere; }
 .tv-menu { display: grid; min-inline-size: 12rem; max-inline-size: min(24rem, 100vw); padding: calc(var(--tv-gap) / 2); }
 .tv-menu .tv-row { justify-content: flex-start; text-align: start; }
 .tv-menu .tv-row:focus { outline: none; background: color-mix(in srgb, var(--tv-surface), var(--tv-text) var(--tv-press)); }
@@ -776,7 +779,10 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
 .tv-brand { display: inline-flex; align-items: center; gap: var(--tv-gap); min-inline-size: 0; font-size: 1.0625rem; font-weight: 600; }
 .tv-brand > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv-top .tv-brand { min-inline-size: 2rem; }
-.tv-brand :is(svg, img) { flex: none; inline-size: 2rem; block-size: 2rem; }
+/* Geniş amblem ezilmez: yüksekliği sabittir, eni kendi oranından gelir. */
+/* A wide emblem is not squeezed: its height is fixed and its width comes from its own ratio. */
+.tv-brand :is(svg, img) { flex: none; inline-size: auto; max-inline-size: min(10rem, 30vw); block-size: 2rem; object-fit: contain; }
+.tv-brand svg:not([viewBox]) { inline-size: 2rem; }
 .tv-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(var(--tv-gap) / 2); margin-inline-start: auto; }
 .tv-top > .tv-command-trigger {
     min-inline-size: var(--tv-button);

@@ -777,6 +777,7 @@ fun Shop(texts: ShopTexts, signOut: () -> Unit) {
 - Geri hareketi önce açık menüyü kapatır, sonra ilk yere döner, oradan uygulamadan çıkar.
 - Yer değişince önceki sayfanın kaydırılan yeri ve `rememberSaveable` ile tutulanlar korunur.
 - `logo` verirseniz adın yerine 32 birimlik çiziminiz durur; ekran okuyucu yine adı okur.
+- Hesap menüsünün üstünde kişinin adı ve adresi dursun diye ilk satıra `TureviaMenuItem.heading("Ada Brook", "ada@example.com")` yazın; bu satıra basılmaz.
 - Kendi içinde kayan bir sayfa için `fixed` verin.
 
 ## Sekmeler ve menüler

@@ -44,8 +44,10 @@ pub fn AppFrame(
     /// The name of the app.
     #[prop(into)]
     name: Signal<String>,
-    /// Adın önünde duran logo.\
-    /// The logo in front of the name.
+    /// Adın önünde duran logo. Yüksekliği sabittir, eni kendi biçimine göre büyür; `svg` öğesine
+    /// `viewBox` yazın.\
+    /// The logo in front of the name. Its height is fixed and its width grows with its own shape;
+    /// write a `viewBox` on the `svg` element.
     #[prop(optional, into)]
     logo: Option<ViewFn>,
     /// Gezinme menüsü. Yerin kısa adı sayfanın adresidir.\
@@ -208,7 +210,17 @@ pub fn AppFrame(
                 }
             }
         >
-            <a class="tv-skip" href="#tv-page">
+            // Adres değişmez; yoksa yolunu `#/…` ile yazan uygulama başka sayfaya geçerdi.
+            // The address does not change; otherwise an app that writes its route as `#/…` would go
+            // to another page.
+            <a
+                class="tv-skip"
+                href="#tv-page"
+                on:click=move |event| {
+                    event.prevent_default();
+                    focus_first(node.get_untracked().as_deref(), "#tv-page");
+                }
+            >
                 {text(|w: &Words| w.skip_to_page)}
             </a>
             <header

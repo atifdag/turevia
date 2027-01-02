@@ -69,8 +69,8 @@ impl<'a, Message: Clone + 'a> EntryScreen<'a, Message> {
         }
     }
 
-    /// Adın önünde duran 32 birimlik logo.\
-    /// The logo of 32 units in front of the name.
+    /// Adın önünde duran logo; 32 birim yüksek olmalıdır, eni daha geniş olabilir.\
+    /// The logo in front of the name; it must be 32 units high and can be wider.
     #[must_use]
     pub fn logo(mut self, logo: impl Into<Element<'a, Message>>) -> Self {
         self.logo = Once::new(Some(logo.into()));

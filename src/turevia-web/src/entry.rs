@@ -16,8 +16,8 @@ pub fn EntryScreen(
     /// The name of the app.
     #[prop(into)]
     name: Signal<String>,
-    /// Adın önünde duran logo.\
-    /// The logo in front of the name.
+    /// Adın önünde duran logo. Yüksekliği sabittir, eni kendi biçimine göre büyür.\
+    /// The logo in front of the name. Its height is fixed and its width grows with its own shape.
     #[prop(optional, into)]
     logo: Option<ViewFn>,
     /// Üstte sonda duran düğmeler, örneğin dil seçimi.\

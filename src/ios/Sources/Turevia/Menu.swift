@@ -12,6 +12,8 @@ import UIKit
 ///   Should it be separated from the previous ones with a line?
 /// - `enabled`: basılamayan satır yine görünür.
 ///   A row that cannot be pressed is still seen.
+/// - `detail`: yazının altındaki küçük satır.
+///   The small line below the text.
 public struct TureviaMenuItem {
     let label: String
     let icon: TureviaIcon?
@@ -19,6 +21,10 @@ public struct TureviaMenuItem {
     let danger: Bool
     let separated: Bool
     let enabled: Bool
+    let detail: String?
+    /// Basılamayan başlık mı?
+    /// Is it a heading that cannot be pressed?
+    private(set) var heading = false
     /// Simgenin yerinde duran renk noktası.
     /// The dot of color that stands in place of the icon.
     var swatch: Color?
@@ -31,15 +37,29 @@ public struct TureviaMenuItem {
         danger: Bool = false,
         separated: Bool = false,
         enabled: Bool = true,
+        detail: String? = nil,
         action: @escaping () -> Void
     ) {
         self.label = label
+        self.detail = detail
         self.icon = icon
         self.checked = checked
         self.danger = danger
         self.separated = separated
         self.enabled = enabled
         self.action = action
+    }
+
+    /// Basılamayan başlık; ardındaki satırlar onun bölümüdür. Hesap menüsünün üstündeki ad için
+    /// kullanılır.
+    /// A heading that cannot be pressed; the rows after it are its section. It is used for the name
+    /// at the top of an account menu.
+    public static func heading(
+        _ label: String, detail: String? = nil, separated: Bool = false
+    ) -> TureviaMenuItem {
+        var item = TureviaMenuItem(label, separated: separated, enabled: false, detail: detail) {}
+        item.heading = true
+        return item
     }
 }
 
@@ -49,6 +69,27 @@ private struct MenuRows: View {
     let items: [TureviaMenuItem]
 
     var body: some View {
+        ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
+            if let first = section.first, first.heading {
+                Section([first.label, first.detail].compactMap { $0 }.joined(separator: "\n")) {
+                    rows(section.dropFirst())
+                }
+            } else {
+                rows(section[...])
+            }
+        }
+    }
+
+    /// Her başlık yeni bir bölüm açar.
+    /// Every heading opens a new section.
+    private var sections: [[TureviaMenuItem]] {
+        items.reduce(into: []) { all, item in
+            if item.heading || all.isEmpty { all.append([]) }
+            all[all.count - 1].append(item)
+        }
+    }
+
+    private func rows(_ items: ArraySlice<TureviaMenuItem>) -> some View {
         ForEach(Array(items.enumerated()), id: \.offset) { _, item in
             if item.separated { Divider() }
             row(item).disabled(!item.enabled)
@@ -60,7 +101,10 @@ private struct MenuRows: View {
         if let checked = item.checked {
             Toggle(isOn: Binding(get: { checked }, set: { _ in item.action() })) { text(item) }
         } else {
-            Button(role: item.danger ? .destructive : nil, action: item.action) { text(item) }
+            Button(role: item.danger ? .destructive : nil, action: item.action) {
+                text(item)
+                if let detail = item.detail { Text(detail) }
+            }
         }
     }
 

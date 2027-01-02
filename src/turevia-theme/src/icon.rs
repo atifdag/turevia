@@ -87,6 +87,9 @@ icons! {
     /// Takvim.\
     /// Calendar.
     Calendar "calendar" "M5.5 6h13a1 1 0 0 1 1 1v11.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4.5 10.5h15M8.5 3.8V8M15.5 3.8V8",
+    /// Banka veya kredi kartı.\
+    /// A bank or credit card.
+    Card "card" "M4.5 5.5h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 9.8h17M7 14.5h3.5",
     /// Grafik.\
     /// Chart.
     Chart "chart" "M4.5 19.5h15M7.5 16v-5M12 16V5M16.5 16V8.5",
@@ -120,6 +123,9 @@ icons! {
     /// Bilgisayar, sistemin seçimi.\
     /// Computer, the system's choice.
     Computer "computer" "M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 16v3.5M8.5 19.5h7",
+    /// Adres defteri, rehber.\
+    /// An address book.
+    Contacts "contacts" "M7.5 4h10a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 8h3M5 12h3M5 16h3M13 7.8a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM9.8 16.4c.3-1.7 1.5-2.5 3.2-2.5s2.9.8 3.2 2.5",
     /// Kopyalama.\
     /// Copying.
     Copy "copy" "M10 9h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM5.5 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.5",
@@ -168,6 +174,9 @@ icons! {
     /// Son sayfa.\
     /// Last page.
     Last "last" "M7 6l6 6-6 6M17 6v12",
+    /// Bağlantı.\
+    /// A link.
+    Link "link" "M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1",
     /// Kilitli, değiştirilemez.\
     /// Locked, it cannot be changed.
     Lock "lock" lock!("M8 10.5V8a4 4 0 0 1 8 0v2.5"),
@@ -183,6 +192,9 @@ icons! {
     /// Azaltma.\
     /// Decreasing.
     Minus "minus" "M5 12h14",
+    /// Para, ödeme.\
+    /// Money, a payment.
+    Money "money" "M4.5 6.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM6.5 12h.01M17.5 12h.01",
     /// Koyu görünüm.\
     /// Dark look.
     Moon "moon" "M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z",
@@ -219,6 +231,9 @@ icons! {
     /// Yanıtlama.\
     /// Replying.
     Reply "reply" "M10 6l-5.5 5.5L10 17M4.5 11.5H13a6.5 6.5 0 0 1 6.5 6.5",
+    /// Lokanta, yemek.\
+    /// A restaurant, food.
+    Restaurant "restaurant" "M7.5 4v16M5 4v4.5a2.5 2.5 0 0 0 5 0V4M16.5 20v-6.5H14V9c0-2.8 1-4.4 2.5-5z",
     /// Büyüyen pencereyi eski boyuna döndürme.\
     /// Taking a window that has grown back to its old size.
     Restore "restore" "M6 8.5h8.5a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1zM8.5 8.5V6a1 1 0 0 1 1-1H18a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1h-2.5",
@@ -234,6 +249,9 @@ icons! {
     /// Ayarlar.\
     /// Settings.
     Settings "settings" "M4.5 8h7.9M17 8h2.5M4.5 16H7M11.6 16h7.9M14.7 5.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM9.3 13.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z",
+    /// Kalkan: yönetim, güvenlik ve yetki.\
+    /// A shield: administration, security and permission.
+    Shield "shield" "M12 3.8l7 2.6v5.1c0 4.3-2.9 7.3-7 8.9-4.1-1.6-7-4.6-7-8.9V6.4zM9 12l2.2 2.2 3.9-4.2",
     /// Gösterme.\
     /// Showing.
     Show "show" eye!(""),
@@ -264,6 +282,9 @@ icons! {
     /// Kişi.\
     /// Person.
     User "user" "M12 4.5a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6zM4.8 19.8c.6-3.4 3.5-5.2 7.2-5.2s6.6 1.8 7.2 5.2",
+    /// Kişiler, ekip.\
+    /// People, a team.
+    Users "users" "M9 5.5a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6zM2.8 19c.5-3 2.9-4.6 6.2-4.6s5.7 1.6 6.2 4.6M15.8 5.8a3.3 3.3 0 0 1 0 6M17.6 14.8c2 .6 3.3 2 3.6 4.2",
     /// Uyarı.\
     /// Warning.
     Warning "warning" "M12 4.2l8.8 15.3H3.2zM12 10v4.3M12 17h.01",

@@ -32,6 +32,8 @@ use crate::{Button, IconButton, IconView, text};
 #[derive(Clone, Debug)]
 pub struct MenuItem {
     label: String,
+    detail: Option<String>,
+    heading: bool,
     icon: Option<Icon>,
     swatch: Option<Theme>,
     shortcut: Option<Shortcut>,
@@ -49,6 +51,8 @@ impl MenuItem {
     pub fn new(label: impl Into<String>, run: impl Fn() + Send + Sync + 'static) -> Self {
         Self {
             label: label.into(),
+            detail: None,
+            heading: false,
             icon: None,
             swatch: None,
             shortcut: None,
@@ -58,6 +62,32 @@ impl MenuItem {
             line: false,
             run: Callback::new(move |()| run()),
         }
+    }
+
+    /// Basılamayan başlık; ardındaki satırlar onun bölümüdür. Hesap menüsünün üstündeki ad için
+    /// kullanılır.\
+    /// A heading that cannot be pressed; the rows after it are its section. It is used for the name
+    /// at the top of an account menu.
+    ///
+    /// ```
+    /// use turevia_web::MenuItem;
+    ///
+    /// let person = MenuItem::heading("Ada Brook").detail("ada@example.com");
+    /// ```
+    #[must_use]
+    pub fn heading(label: impl Into<String>) -> Self {
+        Self {
+            heading: true,
+            ..Self::new(label, || ())
+        }
+    }
+
+    /// Yazının altındaki küçük satır.\
+    /// The small line below the text.
+    #[must_use]
+    pub fn detail(mut self, detail: impl Into<String>) -> Self {
+        self.detail = Some(detail.into());
+        self
     }
 
     /// Başındaki simge.\
@@ -128,6 +158,10 @@ pub(crate) fn is_apple() -> bool {
 /// The text of the rows and whether they can be pressed.
 type Rows<'a> = &'a [(&'a str, bool)];
 
+/// Satırlar ve menüdeki sıraları.\
+/// The rows and their places in the menu.
+type Numbered = Vec<(usize, MenuItem)>;
+
 /// Menünün satırları. Açılınca basılabilen ilk satıra odaklanır.\
 /// The rows of the menu. On opening it focuses the first row that can be pressed.
 #[component]
@@ -141,7 +175,7 @@ fn MenuList(
     let node = NodeRef::<Div>::new();
     let rows: Vec<_> = items
         .iter()
-        .map(|item| (item.label.clone(), !item.disabled))
+        .map(|item| (item.label.clone(), !item.disabled && !item.heading))
         .collect();
     let with_rows = move |work: &dyn Fn(Rows<'_>) -> Menu| {
         let rows: Vec<_> = rows.iter().map(|(text, on)| (text.as_str(), *on)).collect();
@@ -204,6 +238,19 @@ fn MenuList(
     };
     let apple = is_apple();
     let row = move |(at, item): (usize, MenuItem)| {
+        let detail = item
+            .detail
+            .map(|detail| view! { <small dir="auto">{detail}</small> });
+        if item.heading {
+            return view! {
+                {item.line.then(|| view! { <hr class="tv-separator" /> })}
+                <div class="tv-menu-heading">
+                    <span dir="auto">{item.label}</span>
+                    {detail}
+                </div>
+            }
+            .into_any();
+        }
         let run = item.run;
         let class = if item.danger {
             "tv-row tv-menu-danger"
@@ -255,15 +302,37 @@ fn MenuList(
                 }
             >
                 {front}
-                <span class="tv-row-text" dir="auto">{item.label}</span>
+                <span class="tv-row-text" dir="auto">{item.label}{detail}</span>
                 {shortcut}
                 {mark}
             </button>
         }
+        .into_any()
     };
     let bare = items
         .iter()
         .all(|item| item.icon.is_none() && item.swatch.is_none());
+    // Başlık ile ardındaki satırlar bir bölümdür; ekran okuyucu bölüme girerken adını okur.
+    // A heading and the rows after it are a section; the screen reader reads its name on entering.
+    let mut all: Vec<(Option<String>, Numbered)> = Vec::new();
+    for (at, item) in items.into_iter().enumerate() {
+        if item.heading || all.is_empty() {
+            let name = [Some(item.label.as_str()), item.detail.as_deref()];
+            let name = name.into_iter().flatten().collect::<Vec<_>>().join(", ");
+            all.push((item.heading.then_some(name), Vec::new()));
+        }
+        if let Some((_, rows)) = all.last_mut() {
+            rows.push((at, item));
+        }
+    }
+    let sections = all.into_iter().map(|(name, rows)| {
+        let rows = rows.into_iter().map(row).collect_view();
+        match name {
+            Some(name) => view! { <div role="group" aria-label=name>{rows}</div> }.into_any(),
+            None => rows.into_any(),
+        }
+    });
+    let sections = sections.collect_view();
     view! {
         <div
             node_ref=node
@@ -272,7 +341,7 @@ fn MenuList(
             aria-label=move || label.get()
             on:keydown=press
         >
-            {items.into_iter().enumerate().map(row).collect_view()}
+            {sections}
         </div>
     }
     .into_any()

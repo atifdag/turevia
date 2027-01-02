@@ -52,6 +52,8 @@ const EDGE: f32 = size::GAP / 2.0;
 #[derive(Debug, Clone)]
 pub struct MenuItem<Message> {
     label: String,
+    detail: Option<String>,
+    heading: bool,
     icon: Option<Icon>,
     shortcut: Option<Shortcut>,
     checked: Option<bool>,
@@ -68,6 +70,8 @@ impl<Message> MenuItem<Message> {
     pub fn new(label: impl Into<String>) -> Self {
         Self {
             label: label.into(),
+            detail: None,
+            heading: false,
             icon: None,
             shortcut: None,
             checked: None,
@@ -75,6 +79,39 @@ impl<Message> MenuItem<Message> {
             danger: false,
             line: false,
             message: None,
+        }
+    }
+
+    /// Basılamayan başlık; hesap menüsünün üstündeki ad için kullanılır.\
+    /// A heading that cannot be pressed; it is used for the name at the top of an account menu.
+    ///
+    /// ```
+    /// use turevia_desktop::MenuItem;
+    ///
+    /// let person = MenuItem::<()>::heading("Ada Brook").detail("ada@example.com");
+    /// ```
+    #[must_use]
+    pub fn heading(label: impl Into<String>) -> Self {
+        Self {
+            heading: true,
+            ..Self::new(label)
+        }
+    }
+
+    /// Yazının altındaki küçük satır.\
+    /// The small line below the text.
+    #[must_use]
+    pub fn detail(mut self, detail: impl Into<String>) -> Self {
+        self.detail = Some(detail.into());
+        self
+    }
+
+    /// Ekran okuyucunun okuduğu yazı.\
+    /// The text the screen reader reads.
+    fn told(&self) -> String {
+        match &self.detail {
+            Some(detail) => format!("{}, {detail}", self.label),
+            None => self.label.clone(),
         }
     }
 
@@ -180,7 +217,7 @@ impl<Message: Clone> Rows<Message> {
 
     fn names(&self) -> Vec<(&str, bool)> {
         let rows = self.items.iter();
-        let name = |item: &'_ MenuItem<Message>| item.message.is_some();
+        let name = |item: &'_ MenuItem<Message>| item.message.is_some() && !item.heading;
         rows.map(|item| (item.label.as_str(), name(item))).collect()
     }
 
@@ -230,13 +267,29 @@ impl<Message: Clone> Rows<Message> {
                 long(&words, size::SMALL_TEXT) + size::GAP
             });
             let icons = icons as f32 * (size::ICON + size::GAP);
-            long(&item.label, size::TEXT) + shortcut + icons
+            let detail = item.detail.as_ref();
+            let detail = detail.map_or(0.0, |detail| long(detail, size::SMALL_TEXT));
+            long(&item.label, size::TEXT).max(detail) + shortcut + icons
         });
         rows.fold(0.0, f32::max) + (size::GAP + EDGE) * 2.0
     }
 
     fn row<'a>(&self, at: usize, item: &MenuItem<Message>, current: bool) -> Element<'a, Step> {
         let (ui, colors) = (&self.ui, self.ui.colors());
+        let words = |label: Short<'a, Step>| -> Element<'a, Step> {
+            let detail = item.detail.as_ref();
+            let detail = detail.map(|one| Short::new(ui, one.clone()).color(colors.muted).small());
+            match detail {
+                Some(detail) => Column::new().push(label).push(detail).into(),
+                None => label.into(),
+            }
+        };
+        let label = Short::new(ui, item.label.clone());
+        if item.heading {
+            return container(words(label.strong()))
+                .padding([EDGE, size::GAP])
+                .into();
+        }
         let on = item.message.is_some();
         let ink = if item.danger {
             colors.danger
@@ -247,7 +300,7 @@ impl<Message: Clone> Rows<Message> {
         let mut content = Vec::new();
         content.extend(item.swatch.map(swatch));
         content.extend(item.icon.map(|icon| ui.painted_icon(icon, ink)));
-        content.push(Short::new(ui, item.label.clone()).ink(ink).into());
+        content.push(words(label.ink(ink)));
         if let Some(shortcut) = &item.shortcut {
             let words = shortcut.label(cfg!(target_os = "macos"));
             content.push(ui.muted(words).size(size::SMALL_TEXT).into());
@@ -267,7 +320,7 @@ impl<Message: Clone> Rows<Message> {
         } else {
             Role::MenuItem
         };
-        let mut part = Part::new(role, item.label.clone(), line.draw(ui));
+        let mut part = Part::new(role, item.told(), line.draw(ui));
         part.facts.checked = item.checked;
         part.facts.current = current;
         part.facts.disabled = !on;
@@ -433,6 +486,8 @@ impl<Message: Clone> MenuButton<Message> {
     pub(crate) fn map<Other: Clone>(self, change: impl Fn(Message) -> Other) -> MenuButton<Other> {
         let items = self.rows.items.into_iter().map(|item| MenuItem {
             label: item.label,
+            detail: item.detail,
+            heading: item.heading,
             icon: item.icon,
             shortcut: item.shortcut,
             checked: item.checked,

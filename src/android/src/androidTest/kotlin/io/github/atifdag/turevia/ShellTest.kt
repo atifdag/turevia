@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
@@ -226,6 +228,27 @@ class ShellTest {
         key(KeyEvent.KEYCODE_DPAD_RIGHT)
         assertEquals(1, tab)
         screen.onNodeWithText("ثان").assertIsSelected()
+    }
+
+    /**
+     * Neyi: hesap menüsünün üstündeki ad. Niçin: basılabilir görünen ama iş yapmayan satır yanıltır.
+     * Nasıl: menü açılır; ad ile adresin tek başlık olarak okunduğuna ve basılamadığına bakılır.
+     * What: the name at the top of an account menu. Why: a row that looks pressable but does nothing
+     * misleads. How: the menu is opened; the name and the address must be read as one heading that
+     * cannot be pressed.
+     */
+    @Test
+    fun theHeadingOfAMenuIsReadButNotPressed() {
+        show {
+            TureviaPersonMenu(
+                "Ada",
+                listOf(TureviaMenuItem.heading("Ada Brook", "ada@example.com"), TureviaMenuItem("Çıkış") {}),
+            )
+        }
+        screen.onNodeWithContentDescription("Ada").performClick()
+        val name = screen.onNode(hasText("Ada Brook") and hasText("ada@example.com"))
+        name.assertIsDisplayed().assertHasNoClickAction()
+        screen.onNodeWithText("Çıkış").assertHasClickAction()
     }
 
     /**

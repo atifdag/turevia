@@ -358,7 +358,10 @@ pub fn App(
         let settings = move || go.run(Page::Settings);
         let out = move || go.run(Page::SignIn);
         vec![
-            MenuItem::new(texts.profile, profile).icon(Icon::User),
+            MenuItem::heading("Ada Brook").detail("ada@example.com"),
+            MenuItem::new(texts.profile, profile)
+                .icon(Icon::User)
+                .separated(),
             MenuItem::new(words.settings, settings).icon(Icon::Settings),
             MenuItem::new(words.sign_out, out).separated(),
         ]

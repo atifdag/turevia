@@ -171,8 +171,10 @@ impl App {
             choose(Choices { look, ..choices })
         };
         let person = vec![
+            MenuItem::heading("Ada Brook").detail("ada@example.com"),
             MenuItem::new(words.settings)
                 .icon(Icon::Settings)
+                .separated()
                 .on_press(Message::Go(Page::Settings)),
             MenuItem::new(words.sign_out)
                 .separated()

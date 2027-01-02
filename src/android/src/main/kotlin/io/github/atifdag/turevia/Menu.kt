@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
@@ -39,10 +40,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
@@ -59,6 +62,8 @@ import androidx.compose.ui.unit.round
  * Should it be separated from the previous ones with a line?
  * @param enabled basılamayan satır yine görünür.
  * A row that cannot be pressed is still seen.
+ * @param detail yazının altındaki küçük satır.
+ * The small line below the text.
  */
 class TureviaMenuItem(
     val label: String,
@@ -67,13 +72,42 @@ class TureviaMenuItem(
     val danger: Boolean = false,
     val separated: Boolean = false,
     val enabled: Boolean = true,
+    val detail: String? = null,
     val onPress: () -> Unit,
 ) {
+    /**
+     * Basılamayan başlık mı?
+     * Is it a heading that cannot be pressed?
+     */
+    internal var heading = false
+        private set
+
     /**
      * Baştaki dairenin rengi; tema seçilen satır içindir.
      * The color of the disc at the start; it is for a row that chooses a theme.
      */
     internal var swatch: Color? = null
+
+    companion object {
+        /**
+         * Basılamayan başlık; hesap menüsünün üstündeki ad için kullanılır.
+         * A heading that cannot be pressed; it is used for the name at the top of an account menu.
+         */
+        fun heading(label: String, detail: String? = null, separated: Boolean = false) =
+            TureviaMenuItem(label, separated = separated, enabled = false, detail = detail) {}
+                .apply { heading = true }
+    }
+}
+
+/**
+ * Satırın yazısı ve altındaki küçük satır.
+ * The text of a row and the small line below it.
+ */
+@Composable
+private fun MenuText(item: TureviaMenuItem) = Column {
+    val weight = if (item.heading) FontWeight.SemiBold else null
+    Text(item.label, fontWeight = weight, style = MaterialTheme.typography.bodyMedium)
+    item.detail?.let { Text(it, color = Turevia.colors.muted, style = MaterialTheme.typography.bodySmall) }
 }
 
 /**
@@ -96,6 +130,13 @@ internal fun MenuList(label: String, items: List<TureviaMenuItem>, open: Boolean
         ) {
             for (item in items) {
                 if (item.separated) TureviaSeparator(Modifier.padding(vertical = TureviaSize.gap / 2))
+                if (item.heading) {
+                    val room = Modifier.padding(MenuDefaults.DropdownMenuItemContentPadding)
+                    Box(room.padding(vertical = TureviaSize.gap).semantics(mergeDescendants = true) { heading() }) {
+                        MenuText(item)
+                    }
+                    continue
+                }
                 val swatch = item.swatch
                 val leading: (@Composable () -> Unit)? = when {
                     swatch != null -> {
@@ -113,7 +154,7 @@ internal fun MenuList(label: String, items: List<TureviaMenuItem>, open: Boolean
                 }
                 val ink = if (item.danger) colors.danger else colors.text
                 DropdownMenuItem(
-                    { Text(item.label, style = MaterialTheme.typography.bodyMedium) },
+                    { MenuText(item) },
                     {
                         onClose()
                         item.onPress()

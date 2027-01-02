@@ -350,6 +350,44 @@ test.describe("çerçeve", () => {
     await expect(target).toBeFocused();
   });
 
+  // Neyi: hesap menüsündeki ad. Niçin: başlık satır gibi davranırsa klavye boşa basar, bölümün adı
+  // okunmazsa hangi hesap olduğu bilinmez. Nasıl: menü açılır, odağın ilk satırda olduğuna ve yukarı
+  // okun başlığı atladığına bakılır.
+  // What: the name in the account menu. Why: if the heading acts like a row the keyboard presses for
+  // nothing, and if the name of the section is not read it is not known which account it is. How: the
+  // menu is opened; the focus must be on the first row and the up arrow must skip the heading.
+  test("hesap menüsünün başlığı okunur ama basılmaz", async ({ page }) => {
+    await at(page, "frame");
+    await page.getByRole("button", { name: "Ada Brook" }).press("ArrowDown");
+    const section = page.getByRole("menu").getByRole("group", { name: "Ada Brook, ada@example.com" });
+    await expect(section.getByRole("menuitem")).toHaveCount(3);
+    await expect(focused(page)).toHaveText("Profil");
+    await page.keyboard.press("ArrowUp");
+    await expect(focused(page)).toHaveText("Çıkış yap");
+  });
+
+  // Neyi: “sayfaya geç” bağlantısı ve geniş amblem. Niçin: yolunu adresin sonunda taşıyan uygulamada
+  // bağlantı sayfayı değiştirir; kareye sıkışan amblem okunmaz. Nasıl: bağlantıya basılıp adresin
+  // aynı kaldığına ve odağa bakılır, logonun biçimi genişletilip eni ölçülür.
+  // What: the “skip to page” link and a wide emblem. Why: in an app that carries its route at the end
+  // of the address the link changes the page; an emblem squeezed into a square cannot be read. How:
+  // the link is pressed and the address and the focus are checked, then the shape of the logo is
+  // made wider and its width is measured.
+  test("sayfaya geçmek adresi değiştirmez, geniş amblem ezilmez", async ({ page }) => {
+    await open(page, "/hydrate/?page=frame&lang=tr#/orders");
+    await page.locator(".tv-skip").press("Enter");
+    await expect(page.locator("#tv-page")).toBeFocused();
+    expect(new URL(page.url()).hash).toBe("#/orders");
+    const logo = page.locator(".tv-top .tv-brand > svg");
+    const size = async () => {
+      const { width, height } = await logo.boundingBox();
+      return [Math.round(width), Math.round(height)];
+    };
+    expect(await size()).toEqual([32, 32]);
+    await logo.evaluate((svg) => svg.setAttribute("viewBox", "0 0 96 32"));
+    expect(await size()).toEqual([96, 32]);
+  });
+
   // Neyi: panelin boyutlanması ve kapanması. Niçin: kenarı yalnız fareyle çekilen panel klavye
   // kullananın ekranını kaplar. Nasıl: genişlik okla ve fareyle değiştirilir, çift tıklamayla eski
   // boya döner; panel kapatılıp kısayolla açılır.
