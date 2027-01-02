@@ -11,11 +11,11 @@ Iced 0.15 yayımlanınca başlar; 0.15 henüz geliştirme sürümüdür.
 
 ## Arayüzün ötesi
 
-Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygulamalar için bir SDK olmaktır: ekran yönetiminin yanında veri erişimi, kurum ayrımı, hesap ve yetki yönetimi, değişiklik izi, ayarlar, günlük tutma ve hata yönetimi gibi her kurumsal uygulamanın yeniden yazdığı işleri hazır verir. Ölçüt şudur: bir kaynak planlama, müşteri ilişkileri veya insan kaynakları uygulaması, bir sanal mağaza, bir telefon uygulaması ve bir veritabanı yönetim aracı gibi birbirinden farklı ürünler, hem ekranları hem sunucu tarafıyla bu SDK kullanılarak yazılabilmelidir. Buraya yalnız onaylanan konular yazılır.
+Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygulamalar için bir SDK olmaktır: ekran yönetiminin yanında veri erişimi, kurum ayrımı, hesap ve yetki yönetimi, değişiklik izi, ayarlar, günlük tutma ve hata yönetimi gibi her kurumsal uygulamanın yeniden yazdığı işleri hazır verir. Ölçüt şudur: bir kaynak planlama, müşteri ilişkileri veya insan kaynakları uygulaması, bir sanal mağaza, bir telefon uygulaması bir veritabanı yönetim aracı, içinde akış ve onay bulunan bir belge yönetim sistemi ve bir talep yönetim sistemi gibi birbirinden farklı ürünler, hem ekranları hem sunucu tarafıyla bu SDK kullanılarak yazılabilmelidir. Buraya yalnız onaylanan konular yazılır.
 
 İlke: Turevia seçenek sunar, uygulama seçer. Bir işin birden çok geçerli yolu varsa yollar birlikte sunulur; her seçeneğin bir varsayılanı vardır ve sunulan her yol sınanır. Uygulama yalnız istediği parçayı kullanır; bir parça, gerçekten dayandığı parçanın dışında hiçbir şeyi zorunlu kılmaz.
 
-Sıra: küçük parçalar ve tercihleri saklamak hiçbir şeye dayanmaz, ilk onlar yapılır. Sunucu tarafı şu sırayla kurulur: günlük tutma ve hata yönetimi, veri erişimi, kurumları ayırmak, değişiklik izi ve ayarlar, hesap ve oturum, modül ve izin, tabloyu sunucuya bağlamak, arka plan işleri, bildirim, dosya deposu, izleme ve dış bağlantı. İçe aktarma ve başlangıç komutu bu sıradan bağımsızdır.
+Sıra: küçük parçalar ve tercihleri saklamak hiçbir şeye dayanmaz, ilk onlar yapılır. Sunucu tarafı şu sırayla kurulur: günlük tutma ve hata yönetimi, veri erişimi, kurumları ayırmak, değişiklik izi ve ayarlar, hesap ve oturum, modül ve izin, tabloyu sunucuya bağlamak, arka plan işleri, bildirim, dosya deposu, izleme ve dış bağlantı. İçe aktarma ve başlangıç komutu bu sıradan bağımsızdır. Öteki konular, dayandıkları katman bittikten sonra önem sırasıyla alınır; sıra her adımın başında yeniden onaylanır.
 
 ### Küçük ve bağımsız parçalar
 
@@ -197,3 +197,126 @@ Uygulamayı işleten kişinin ve dış sistemlerin kullandığı yollardır.
 - [ ] **Hız sınırı.** Kişi, kurum, anahtar ve gelen adres başına istek sınırı; sınırlar ayardan gelir. Aşan istek, ne zaman yeniden denenebileceğini söyleyen “çok istek” hatasını alır. Birden çok sunucuda ortak sayılır.
 - [ ] **Ekran tarafı.** Bağlantı anahtarlarının yönetimi ve sistemin durumunu gösteren sayfa.
 - [ ] **Kabul.** Veritabanı kesilince hazır yanıtı değişir; iptal edilen anahtar reddedilir; sınırı aşan istek reddedilir, öteki kullanıcının isteği geçer. Kılavuza üç dilde sayfa eklenir.
+
+### Şifreli alan ve kişisel veri
+
+- [ ] **Şifreli alan.** Tablo tanımında şifreli diye işaretlenen alanın değeri veritabanında şifreli durur ve okunurken açılır. Değer tablosuna ve satırına bağlıdır; başka satıra taşınan değer açılmaz. Şifreleme yazılmaz, bilinen kütüphaneler kullanılır.
+- [ ] **Arama ve tekillik.** Şifreli alanda tam eşleşme araması ve tekillik, değerin anahtarlı özetini tutan ikinci sütunla yapılır. Sıralama ve içinde arama yapılamaz; kılavuz bunu açıkça söyler.
+- [ ] **Anahtar.** Üst anahtar üç yerden gelebilir: sunucudaki dosya (varsayılan), ortam ve uygulamanın bağladığı anahtar hizmeti. Anahtarı değiştiren komut eski veriyi yeni anahtarla yeniden şifreler ve yarıda kalırsa sürer.
+- [ ] **Kişisel veri.** Kişisel diye işaretlenen alanlar üzerinden bir kişinin bütün verisi dışa verilir ve silinir. Silme değişiklik izini bozmaz; izde kişinin yerinde yalnız numarası kalır.
+- [ ] **Açık rıza.** Rıza metninin sürümü ile kimin ne zaman kabul ettiği ve geri aldığı kaydedilir; metin değişince yeniden sorulur.
+- [ ] **Kabul.** Veritabanında hiçbir şifreli değer açık görünmez; anahtar değişiminden sonra bütün değerler okunur; silinen kişinin verisi hiçbir tabloda kalmaz. Kılavuza üç dilde sayfa eklenir.
+
+### Önbellek
+
+- [ ] **Ortak çağrı.** Değer kısa adla konur, okunur ve süresi dolunca düşer. İki yer sunulur: sunucunun belleği (varsayılan) ve uygulamanın bağladığı ortak önbellek hizmeti.
+- [ ] **Kurum ayrımı.** Önbellekteki ad kendiliğinden kurumu taşır; bir kurumun değeri ötekine görünmez.
+- [ ] **Yenileme.** Kayıt değişince ilgili değer silinir; birden çok sunucuda silme hepsine ulaşır. İzin ve ayar okuması önbelleği kullanır; izin kararı yazımdan hemen önce yine veritabanından verilir.
+- [ ] **Kabul.** Değişen kayıt bütün sunucularda eski değeriyle görünmez; bir kurum ötekinin değerini okuyamaz. Kılavuza üç dilde sayfa eklenir.
+
+### Genel arama
+
+- [ ] **Bildirim.** Modül, aranacak kayıt türlerini ve alanlarını bildirir. Sonuç; kaydın türünü, başlığını, kısa açıklamasını ve gidilecek yerini taşır.
+- [ ] **İzin.** Yalnız kullanıcının kurumundaki, görmeye izni olan ve kapsamına giren kayıtlar listelenir.
+- [ ] **Arama yolu.** İki yol sunulur: veritabanında arama (varsayılan) ve uygulamanın bağladığı arama hizmeti.
+- [ ] **Ekran tarafı.** Eldeki komut paletine ve üst çubuktaki aramaya bağlanır; soru, yazma durunca gider.
+- [ ] **Kabul.** Üç veritabanında aynı sonuç; izni olmayan kayıt ve başka kurumun kaydı sonuçta çıkmaz. Kılavuza üç dilde sayfa eklenir.
+
+### Yedek ve veri taşıma
+
+- [ ] **Dışa verme.** Bir kurumun bütün kayıtları ve dosyaları tek pakete yazılır. Paketin biçimi veritabanı türünden bağımsızdır.
+- [ ] **Geri yükleme.** Paket boş bir kuruma yüklenir. Paketin tablo sürümü eskiyse tablo değişiklikleri uygulanır; yeniyse yükleme reddedilir.
+- [ ] **Güvenlik.** Paket şifrelidir ve anahtarı ayrı verilir. İşi yalnız yetkili başlatır; başlatma ve bitiş ize yazılır.
+- [ ] **Çalışma.** Arka plan işi olarak yürür, ilerlemesini gösterir ve yarıda kalırsa sürer.
+- [ ] **Kabul.** Bir veritabanı türünden alınan kurum, başka türdeki kurulumda aynı kayıtlar ve dosyalarla açılır. Kılavuza üç dilde sayfa eklenir.
+
+### Hazır kurallar ve ortak kayıtlar
+
+- [ ] **Kurallar.** Vergi numarası, plaka, posta kodu ve kart numarası kuralları; hata kodları ve üç dilde cümleleriyle. Kart numarası yalnız denetlenir, saklanmaz. Kurallar ülkeye göre çalışır; ilk Türkiye yazılır, başka ülke eklenebilir.
+- [ ] **Adres.** Ülke, il, ilçe ve açık adres; il ve ilçe listesi ayrı veri olarak gelir. Adres alanı dört ortamda bulunur.
+- [ ] **Kişi ve kuruluş.** Ad ve iletişim bilgilerini taşıyan hazır kayıt türleri; kişisel alanları şifreli alanla saklanır. Uygulama bu türleri kullanmak zorunda değildir.
+- [ ] **Kabul.** Her kuralın geçerli ve geçersiz örnekleri; adres alanı dört ortamda. Kılavuza üç dilde örnek eklenir.
+
+### Takvim ve belge numarası
+
+- [ ] **İş günü.** Hafta sonu günleri ve resmi tatiller kuruma göre tanımlanır; kurum kendi tatilini ekler. Hesaplar: belli sayıda iş günü sonrası, iki tarih arasındaki iş günü ve vade tarihi.
+- [ ] **Belge numarası.** Seri; ön ek, yıl ve basamak sayısıyla tanımlanır, kurum ve yıl başına ilerler. İki yol sunulur. Boşluksuz (varsayılan): numara kayıtla aynı işin içinde alınır, geri alınan iş numara harcamaz. Hızlı: numara önceden alınır, arada boşluk kalabilir.
+- [ ] **Kabul.** Aynı anda gelen yüz kayıt yüz ardışık numara alır; tatile denk gelen vade sonraki iş gününe kayar. Kılavuza üç dilde sayfa eklenir.
+
+### Onay süreci
+
+- [ ] **Tanım.** Süreç adımlardan oluşur. Her adımı kimin onaylayacağı role, birimin yöneticisine veya belli bir kişiye göre belirlenir; adım bir koşula bağlanabilir, örneğin tutar bir sınırı aşınca. Süreç kodda tanımlanır ya da uygulama yöneticinin ekrandan düzenlemesine açar.
+- [ ] **İşlemler.** Onaylamak, gerekçesiyle geri çevirmek, düzeltme istemek ve devretmek. Süre dolunca hatırlatma gider ve iş üst kişiye geçer. Kişinin kendi talebini onaylayıp onaylayamayacağını uygulama seçer; varsayılan onaylayamamasıdır.
+- [ ] **Kayıt.** Her adım ize yazılır; onay bekleyen kişiye bildirim gider.
+- [ ] **Ekran tarafı.** Eldeki akış ekranı sürece bağlanır; bekleyen onaylar listesi eklenir.
+- [ ] **Kabul.** Koşullu adım, geri çevirme, süre dolunca devretme ve yetkisiz onayın reddi sınanır. Kılavuza üç dilde sayfa eklenir.
+
+### Özet ve rapor
+
+- [ ] **Özet sorusu.** Kayıtlar bir alana veya tarihe (gün, ay, yıl) göre gruplanır; toplam, sayı, ortalama, en az ve en çok hesaplanır. Filtreler tablo sorusuyla aynıdır. Hesap veritabanında yapılır ve kayda göre izin uygulanır.
+- [ ] **Çıktı.** Sonuç eldeki grafiğe, özet kartına, panoya ve tabloya verilir; Excel'e ve PDF'e aktarılır.
+- [ ] **Rapor tanımı.** Rapor saklanır, paylaşılır ve zamanlı olarak e-postayla gönderilir.
+- [ ] **Rapor kurucu.** İsteğe bağlıdır: kullanıcı ekrandan alan, grup ve filtre seçerek kendi raporunu kurar.
+- [ ] **Kabul.** Aynı özet üç veritabanında aynı sonucu verir; kapsam dışındaki kayıt toplama girmez. Kılavuza üç dilde sayfa eklenir.
+
+### Çevrimdışı çalışma
+
+- [ ] **Düzeyler.** Üç düzey sunulur, uygulama seçer. Yalnız okuma (varsayılan): son görülen kayıtlar bağlantı yokken de görünür. Bekleyen işlemler: bağlantısız girilen kayıt sıraya girer, bağlantı gelince gönderilir. İki yönlü eşitleme: cihaz ve sunucu birbirinin değişikliğini alır. İlk iki düzey önce yazılır; üçüncüsü ayrı bir kararla başlar.
+- [ ] **Çakışma.** Kayıt arada sunucuda değiştiyse üç yol sunulur: kullanıcıya sormak (varsayılan), son yazanın kazanması, sunucunun kazanması.
+- [ ] **Güvenlik.** Cihazdaki veri şifreli durur ve çıkışta silinir. Gönderilen her işlem sunucuda izin ve kurallarla yeniden denetlenir.
+- [ ] **Ekran tarafı.** Bağlantı durumu, bekleyen işlem sayısı ve çakışmayı çözme ekranı.
+- [ ] **Kabul.** Bağlantısız girilen kayıt bağlantı gelince bir kez işlenir; çakışan kayıt sessizce ezilmez. Kılavuza üç dilde sayfa eklenir.
+
+### Cihaz yetenekleri
+
+- [ ] **Parmak izi ve yüz.** Uygulama açılırken ve hassas işlemden önce kişi yeniden doğrulanır. Oturum anahtarı cihazın kasasında durur ve bununla açılır. Parolanın yerini almaz.
+- [ ] **Kamera.** Barkod ve karekod okuma ile belge fotoğrafı; form alanı olarak kullanılır.
+- [ ] **Konum.** O anki konumu alan form alanı.
+- [ ] **Ortamlar.** Android ve iPhone'da tam çalışır. Web'de ve masaüstünde cihazın verdiği kadarı çalışır; yetenek yoksa alan elle girişe döner. İzin isteme metinleri üç dilde hazırdır.
+- [ ] **Kabul.** Her yetenek gerçek cihazda sınanır; izin verilmeyen durumda alan elle girişle çalışır. Kılavuza üç dilde sayfa eklenir.
+
+### Belge ve barkod
+
+- [ ] **Belge şablonu.** Fatura ve makbuz gibi belgeler; başlık, alıcı, satır tablosu, toplamlar ve alt bilgiden kurulur. Kurumun logosu ve bilgileri kendiliğinden gelir. Uzun tablo sayfalara bölünür ve sayfa numarası alır. Şablon kodda tanımlanır ya da uygulama yöneticinin düzenlemesine açar.
+- [ ] **Üretim.** PDF hem sunucuda hem cihazda üretilir; eldeki yazdırma raporunun üstüne kurulur.
+- [ ] **Barkod ve karekod.** Yaygın türler üretilir; ekranda, belgede ve etikette kullanılır.
+- [ ] **Kabul.** Aynı belge üç dilde doğru yazımla ve Arapçada doğru yönde çıkar; üretilen barkod okunur. Kılavuza üç dilde sayfa eklenir.
+
+### Paketleme ve güncelleme
+
+- [ ] **Paketleme komutu.** Tek komut masaüstü için Windows kurulum dosyasını, Mac uygulama paketini ve Linux paketini; telefon için mağaza paketlerini hazırlar. İmza anahtarları uygulamanındır; komut anahtarı depoya yazmaz.
+- [ ] **Güncelleme.** Masaüstü uygulaması yeni sürümü denetler. İki yol sunulur: yalnız haber vermek (varsayılan) ve indirip kurmak. İndirilen paket, imzası doğrulanmadan kurulmaz.
+- [ ] **Sunucu.** Sunucu uygulamasını tek dosya ve kapsayıcı olarak paketleyen örnek.
+- [ ] **Kabul.** Üç masaüstü ortamında kurulum ve güncelleme; imzası bozuk paketin reddi. Kılavuza üç dilde sayfa eklenir.
+
+### Dış bağlantı belgesi ve olay bildirimi
+
+- [ ] **Belge.** Dışa açılan işlemlerin soruları, yanıtları, hata türleri ve gerektirdiği izinler koddan, yaygın OpenAPI biçiminde üretilir. Belgeyi gösteren sayfa isteğe bağlıdır.
+- [ ] **Sürüm.** Dış bağlantının sürümü adreste durur; eski sürüm belli bir süre desteklenir.
+- [ ] **Olay bildirimi.** Kurum yöneticisi olayı seçer ve adresi verir. İleti imzalanır, alıcı imzayı doğrular. Gönderilemeyen ileti arka plan işiyle yeniden denenir; gönderim geçmişi ekranda görünür. Sunucunun iç ağındaki adreslere gönderim engellenir.
+- [ ] **Kabul.** Belge koddaki işlemlerle birebir uyuşur; imzası tutmayan ileti alıcı örneğinde reddedilir; iç ağ adresi kabul edilmez. Kılavuza üç dilde sayfa eklenir.
+
+### Sınama araçları ve örnek veri
+
+- [ ] **Örnek veri.** Gerçekçi ama uydurma kişi, kuruluş, adres, telefon, IBAN, tutar ve tarih; üç dilde. Aynı başlangıç değeri aynı veriyi üretir. Üretilen değerler eldeki kurallardan geçer.
+- [ ] **Sunucu sınaması.** Geçici veritabanı, hazır kurum ve kullanıcı, elle ilerletilen saat ve gönderilen e-posta ile SMS'i okumaya yarayan sahte kutu.
+- [ ] **Ekran sınaması.** Eldeki ekran sınama yardımcıları uygulamayı yazana açılır; ekran okuyucunun gördüğü yapı denetlenir.
+- [ ] **Kabul.** Kılavuzdaki sınama örnekleri bu araçlarla yazılır ve denetimde çalışır. Kılavuza üç dilde sayfa eklenir.
+
+### Kurulum ayarları
+
+Çalışırken değişen ayarlardan ayrıdır: bunlar uygulama açılırken okunur ve değişmesi yeniden başlatma ister.
+
+- [ ] **Kaynaklar.** Değer dosyadan, ortamdan ve komut satırından okunur; hangisinin önce geldiği bellidir.
+- [ ] **Tanım.** Her değerin adı, türü ve varsayılanı kodda tanımlıdır. Eksik veya yanlış değer açılışta adıyla ve nedeniyle söylenir; uygulama yarım açılmaz. Tanınmayan ad uyarı verir.
+- [ ] **Gizli değer.** Günlükte ve hata iletisinde görünmez; ayrı bir gizli dosyadan veya uygulamanın bağladığı gizli bilgi hizmetinden okunabilir.
+- [ ] **Örnek dosya.** Bütün değerleri açıklamalarıyla taşıyan örnek ayar dosyası komutla üretilir.
+- [ ] **Kabul.** Eksik ve yanlış değerin iletisi; öncelik sırası; gizli değerin hiçbir çıktıda görünmemesi. Kılavuza üç dilde sayfa eklenir.
+
+### Örnek ürünler
+
+Hedefin ölçütünü sınar: SDK ile birbirinden farklı ürünler yazılabilmelidir.
+
+- [ ] **Üç küçük ürün.** Müşteri takibi: kurum, rol, liste, form ve içe aktarma. Küçük mağaza: ürün, sepet, sipariş, bildirim ve belge. Saha uygulaması: telefon, çevrimdışı çalışma ve kamera.
+- [ ] **Kural.** Her biri yalnız yayımlanan paketlerle yazılır. Üründe eksik çıkan şey üründe değil SDK'da giderilir.
+- [ ] **Bakım.** Ürünler denetimde derlenir ve sınanır; kılavuz örneklerini onlardan alır. Yeni bir katman bitince ilgili ürüne eklenir.
