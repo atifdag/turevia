@@ -15,7 +15,20 @@ Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygul
 
 İlke: Turevia seçenek sunar, uygulama seçer. Bir işin birden çok geçerli yolu varsa yollar birlikte sunulur; her seçeneğin bir varsayılanı vardır ve sunulan her yol sınanır. Uygulama yalnız istediği parçayı kullanır; bir parça, gerçekten dayandığı parçanın dışında hiçbir şeyi zorunlu kılmaz.
 
-Sıra: küçük parçalar ve tercihleri saklamak hiçbir şeye dayanmaz, ilk onlar yapılır. Sunucu tarafı şu sırayla kurulur: günlük tutma ve hata yönetimi, veri erişimi, kurumları ayırmak, değişiklik izi ve ayarlar, hesap ve oturum, modül ve izin, tabloyu sunucuya bağlamak, arka plan işleri, bildirim, dosya deposu, izleme ve dış bağlantı. İçe aktarma ve başlangıç komutu bu sıradan bağımsızdır. Öteki konular, dayandıkları katman bittikten sonra önem sırasıyla alınır; sıra her adımın başında yeniden onaylanır.
+### Aşamalar
+
+Konular altı aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
+
+| Aşama | Konular | Bitince yazılabilen |
+| --- | --- | --- |
+| 0. Isınma | Küçük ve bağımsız parçalar, hazır kurallar, iş günü hesabı, tercihleri ve taslağı saklamak | Sunucu gerekmez; bugünkü uygulamalar zenginleşir |
+| 1. Sunucunun temeli | Kurulum ayarları, günlük tutma, hata yönetimi, veri erişimi, sınama araçları, tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
+| 2. Kurum ve kullanıcı | Kurumları ayırmak, değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
+| 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
+| 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
+| 5. Cihaz ve dağıtım | Cihaz yetenekleri, çevrimdışı çalışma, paketleme ve güncelleme, yedek ve veri taşıma | Sahada çalışan telefon uygulaması; müşterinin sunucusuna kurulan ürün |
+
+Yayın: yeni bir paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır; o güne kadar depoda açık durur ama crates.io'ya çıkmaz. Eldeki paketlere eklenen parça, örnek uygulamada göründükten sonra olağan sürümle yayımlanır. Sıra her aşamanın başında yeniden onaylanır.
 
 ### Küçük ve bağımsız parçalar
 
@@ -37,7 +50,7 @@ Bugün tablo, pano ve panel düzenlerini tek satır yazıya çevirip geri okuruz
 
 ### Veri erişimi
 
-Uygulamanın veritabanıyla konuşan katmanıdır; sunucu tarafındaki öteki işlerin temelidir. Sorgu bir kez yazılır ve PostgreSQL, SQL Server ve SQLite üzerinde aynı sonucu verir. Sunucu paketleri ekran paketleriyle aynı sürümü taşır ve birlikte yayımlanır; ana `turevia` paketine girmez, ayrıca eklenir.
+Uygulamanın veritabanıyla konuşan katmanıdır; sunucu tarafındaki öteki işlerin temelidir. Sorgu bir kez yazılır ve PostgreSQL, SQL Server ve SQLite üzerinde aynı sonucu verir. Üç veritabanı baştan birlikte yazılır ve sınanır; tasarım tek bir veritabanına göre biçimlenmez. Sunucu paketleri ekran paketleriyle aynı sürümü taşır ve birlikte yayımlanır; ana `turevia` paketine girmez, ayrıca eklenir.
 
 - [ ] **Ortak paket.** Sorgu, veritabanına özgü yazı yazmadan kurulur: ekleme, okuma, güncelleme, silme, sayfalı liste ve sayma. Kullanıcının yazdığı metin sorgunun içine eklenmez, değer olarak ayrı verilir. Tablolar tek tanımdan üretilir; tanımda veritabanına özgü sütun türü bulunmaz. Hatalar ortak türlere ayrılır: kayıt zaten var, kayıt bulunamadı, başkası değiştirdi, bağlantı koptu. Birlikte yapılan işler ya hep ya hiç yazılır; biri hata verirse hepsi geri alınır.
 - [ ] **Arama.** Büyük küçük harf ve “i”, “İ” ayrımı veritabanının ayarına bırakılmaz; aranan sütunun yanında `turevia-locale` paketinin arama yazımıyla hazırlanmış ikinci bir sütun tutulur.
@@ -59,7 +72,7 @@ Aynı kurulumu birden çok kurum kullanır. Bir kurum adına çalışan hiçbir 
 
 ### Hesap, giriş ve oturum
 
-Kullanıcıyı tanıyan katmandır. Veri erişimine ve kurum ayrımına dayanır. Şifreleme işleri yazılmaz; bilinen ve denetlenmiş kütüphaneler kullanılır. Paket, bağımsız gözden geçirme bitene kadar “henüz bağımsız gözden geçirilmedi” notuyla yayımlanır; not paketin tanıtımında, kılavuz sayfasında ve [güvenlik bildiriminde](../SECURITY.md) durur.
+Kullanıcıyı tanıyan katmandır. Veri erişimine ve kurum ayrımına dayanır. Şifreleme işleri yazılmaz; bilinen ve denetlenmiş kütüphaneler kullanılır. Paket, örnek üründe çalıştığı görülünce yayımlanır ve bağımsız gözden geçirme bitene kadar “henüz bağımsız gözden geçirilmedi” notunu taşır; not paketin tanıtımında, kılavuz sayfasında ve [güvenlik bildiriminde](../SECURITY.md) durur.
 
 - [ ] **Hesap ve üyelik.** Kişinin kurulum genelinde tek hesabı vardır; bir e-posta adresi tek hesaba aittir. Hesap kurumlara üyelikle bağlanır ve üyeliği olmayan kurumda hiçbir iş yapamaz. Üyelik yöneticinin e-postayla gönderdiği tek kullanımlık ve süreli davetle kurulur. Kurum yöneticisi üyeliği sonlandırır ama kişinin parolasını değiştiremez; böylece öteki kurumlardaki oturumları ele geçiremez.
 - [ ] **Parolayla giriş.** Parolanın kendisi saklanmaz. Parola en kısa uzunluk ve sızmış parola listesiyle denetlenir. Kayıtlı olmayan, kapatılmış veya üye olmayan hesapta da aynı yanıt aynı sürede döner. Yanlış denemeler hesap ve gelen adres başına sayılır, sınırı aşan bekletilir.
