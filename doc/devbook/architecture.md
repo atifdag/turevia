@@ -23,6 +23,7 @@ Bağımlılık hep aşağı doğrudur: ekran davranışı bilir, davranış ekra
 | Ekran | `web`, `desktop`, `mobile` | Davranış, görünüm ve bir ekran kütüphanesi |
 | Görünüm | `theme`, `fonts` | Hiçbir pakete |
 | Davranış | `form`, `data`, `shell`, `screens`, `export` | Kurallara |
+| Sunucu | `config` | Kurallara |
 | Kurallar | `locale`, `validation`, `messages` | `locale` hiçbir pakete, ötekiler ona |
 
 Seçme, sıralama, taşıma, grafiği yerleştirme ve bir tuşun ne yapacağı gibi kararlar davranış katmanındadır ve ekran açmadan sınanır. Ekran paketi yalnız çizer, olayı iletir ve sonucu gösterir.
@@ -44,9 +45,11 @@ Seçme, sıralama, taşıma, grafiği yerleştirme ve bir tuşun ne yapacağı g
 | `turevia-web` | Leptos ile yazılan ekran parçaları | Kurallar, davranış, görünüm | crates.io |
 | `turevia-desktop` | Iced ile yazılan ekran parçaları | Kurallar, davranış, görünüm | crates.io |
 | `turevia-mobile` | UniFFI ile kuralları, yazıları ve davranışı Kotlin'e ve Swift'e açar | Kurallar, davranış | Yayımlanmaz |
+| `turevia-config` | Uygulamanın açılırken okuduğu ayarları tanımlar, kaynaklardan okur, eksik ve yanlış değeri anlatır | locale, messages | Örnek üründe çalışınca |
 | `turevia` | Paketleri özellik adıyla açar; kendi kodu yoktur | Seçilenler | crates.io |
 
 - Kurallar katmanı, `form`, `data`, `shell`, `screens` ve `theme` başka üreticinin paketine bağlı değildir. `export` yalnız dosya biçimlerinin gerektirdiği paketleri kullanır.
+- Sunucu paketleri ekran ve görünüm paketlerine bağlanmaz; `turevia` giriş paketine girmez, ayrıca eklenir. Bir sunucu paketi, bir örnek üründe baştan sona çalıştığı görülene kadar `publish = false` taşır. Ortak davranışları [sunucu belgesindedir](server.md).
 - Leptos'a yalnız `turevia-web`, Iced'e yalnız `turevia-desktop`, UniFFI'ye yalnız `turevia-mobile` ve onun kodunu üreten `tools/phone` bağlıdır.
 - Yazı tipi dosyaları büyüktür ve kendi lisansını taşır; bu yüzden ayrı pakettedir ve istemeyen uygulamaya inmez.
 

@@ -24,3 +24,7 @@
 - [Data](data.md)
 - [Application frame](shell.md)
 - [Ready screens](screens.md)
+
+# Server
+
+- [Startup settings](config.md)

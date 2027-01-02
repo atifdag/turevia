@@ -21,7 +21,7 @@ Konular beş aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 1. Sunucunun temeli | Kurulum ayarları, günlük tutma, hata yönetimi, veri erişimi, sınama araçları, tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
+| 1. Sunucunun temeli | Günlük tutma, hata yönetimi, veri erişimi, sınama araçları, tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
 | 2. Kurum ve kullanıcı | Kurumları ayırmak, değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
 | 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
@@ -299,16 +299,6 @@ Bir kaydın belli durumlardan geçmesini, birine atanmasını ve onaylanmasını
 - [ ] **Sunucu sınaması.** Geçici veritabanı, hazır kurum ve kullanıcı, elle ilerletilen saat ve gönderilen e-posta ile SMS'i okumaya yarayan sahte kutu.
 - [ ] **Ekran sınaması.** Eldeki ekran sınama yardımcıları uygulamayı yazana açılır; ekran okuyucunun gördüğü yapı denetlenir.
 - [ ] **Kabul.** Kılavuzdaki sınama örnekleri bu araçlarla yazılır ve denetimde çalışır. Kılavuza üç dilde sayfa eklenir.
-
-### Kurulum ayarları
-
-Çalışırken değişen ayarlardan ayrıdır: bunlar uygulama açılırken okunur ve değişmesi yeniden başlatma ister.
-
-- [ ] **Kaynaklar.** Değer dosyadan, ortamdan ve komut satırından okunur; hangisinin önce geldiği bellidir.
-- [ ] **Tanım.** Her değerin adı, türü ve varsayılanı kodda tanımlıdır. Eksik veya yanlış değer açılışta adıyla ve nedeniyle söylenir; uygulama yarım açılmaz. Tanınmayan ad uyarı verir.
-- [ ] **Gizli değer.** Günlükte ve hata iletisinde görünmez; ayrı bir gizli dosyadan veya uygulamanın bağladığı gizli bilgi hizmetinden okunabilir.
-- [ ] **Örnek dosya.** Bütün değerleri açıklamalarıyla taşıyan örnek ayar dosyası komutla üretilir.
-- [ ] **Kabul.** Eksik ve yanlış değerin iletisi; öncelik sırası; gizli değerin hiçbir çıktıda görünmemesi. Kılavuza üç dilde sayfa eklenir.
 
 ### Örnek ürünler
 

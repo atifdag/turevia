@@ -1,0 +1,22 @@
+[package]
+name = "turevia-config"
+description = "Uygulamanın açılırken okuduğu ayarlar: dosya, ortam ve komut satırı, gizli değerler, açık hata iletileri // Settings an app reads when it starts: file, environment and command line, secrets, clear error messages"
+keywords = ["config", "settings", "environment", "secrets", "server"]
+categories = ["config"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[dependencies]
+toml = { version = "1.2.3", default-features = false, features = ["parse", "serde", "std"] }
+turevia-locale.workspace = true
+turevia-messages.workspace = true
+
+[lints]
+workspace = true

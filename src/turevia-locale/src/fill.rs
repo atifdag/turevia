@@ -28,6 +28,12 @@ impl From<&str> for Value {
     }
 }
 
+impl From<String> for Value {
+    fn from(text: String) -> Self {
+        text.as_str().into()
+    }
+}
+
 /// Dilde sayıya göre değişen biçimler.\
 /// The forms that change with the number in a language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

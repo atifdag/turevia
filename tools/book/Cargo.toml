@@ -19,6 +19,7 @@ gallery-common = { path = "../../src/examples/gallery/common" }
 iced = { workspace = true, features = ["thread-pool", "tiny-skia", "wayland", "x11"] }
 leptos.workspace = true
 turevia = { path = "../../src/turevia", features = ["desktop", "export", "fonts", "form", "messages", "theme", "web"] }
+turevia-config.workspace = true
 
 [lints]
 workspace = true

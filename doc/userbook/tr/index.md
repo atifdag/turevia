@@ -15,3 +15,4 @@ Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 - [Tercihler ve taslaklar](store.md): dili, temayı, düzenleri ve yarım kalan formu sonraki açılışa taşımak
 - [Uygulama çerçevesi](shell.md): gezinme menüsü, menüler, komut paleti, paneller, giriş ve açılış ekranları
 - [Hazır ekranlar](screens.md): iş panosu, takvim, akış, sohbet, e-posta, notlar ve kayan kartlar
+- [Kurulum ayarları](config.md): uygulamanın açılırken okuduğu değerler, gizli değerler ve örnek ayar dosyası

@@ -24,3 +24,7 @@
 - [Veri](data.md)
 - [Uygulama çerçevesi](shell.md)
 - [Hazır ekranlar](screens.md)
+
+# Sunucu
+
+- [Kurulum ayarları](config.md)

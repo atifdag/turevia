@@ -4925,6 +4925,16 @@ dependencies = [
  "iced",
  "leptos",
  "turevia",
+ "turevia-config",
+]
+
+[[package]]
+name = "turevia-config"
+version = "0.1.4"
+dependencies = [
+ "toml",
+ "turevia-locale",
+ "turevia-messages",
 ]
 
 [[package]]

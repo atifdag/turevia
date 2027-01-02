@@ -70,11 +70,12 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | `turevia-screens` | İş panosu, takvim, akış, sohbet, e-posta, not ve kayan kartların davranışı |
 | `turevia-web` | Leptos ile yazılan web parçaları |
 | `turevia-desktop` | Iced ile yazılan masaüstü parçaları; klavye ve ekran okuyucu bağı |
+| `turevia-config` | Uygulamanın açılırken okuduğu ayarlar: dosya, ortam ve komut satırı, gizli değerler; depodan kullanılır |
 | `turevia-mobile` | Kuralları ve yazıları UniFFI ile Kotlin'e ve Swift'e açan köprü; depodan kullanılır |
 
 Android parçaları Jetpack Compose ile yazılmıştır ve [`src/android`](https://github.com/atifdag/turevia/blob/main/src/android) klasöründedir; iPhone parçaları SwiftUI ile yazılmıştır ve [`src/ios`](https://github.com/atifdag/turevia/blob/main/src/ios) klasöründedir.
 
-`turevia-web`, `turevia-desktop` ve `turevia-mobile` dışındaki paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Platformların koşulları [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
+Ekran ve sunucu paketleri dışındaki paketler başka üreticinin paketine bağlı değildir ve Rust'ın çalıştığı her yerde kullanılır. Platformların koşulları [platformlar belgesindedir](https://github.com/atifdag/turevia/blob/main/doc/devbook/platforms.md).
 
 ## Belgeler
 

@@ -1046,6 +1046,80 @@ turevia_locale::texts! {
     "ar" = "texts/calendar/ar.ftl",
 }
 
+turevia_locale::texts! {
+    /// Sunucuyu kuran kişinin gördüğü cümleler: eksik veya yanlış ayar ve örnek ayar dosyası.\
+    /// The sentences the person who installs the server sees: missing or wrong settings and the
+    /// sample settings file.
+    pub struct SetupWords {
+        /// Uygulama açılamadı; düzeltilecek ayarların başlığı.\
+        /// The app could not start; the heading of the settings to correct.
+        failed,
+        /// Zorunlu ayar verilmemiş.\
+        /// A required setting is not given.
+        missing,
+        /// Değer türüne uymuyor; `{ $expected }` beklenendir.\
+        /// The value does not fit its type; `{ $expected }` is what is expected.
+        wrong,
+        /// Gizli değer türüne uymuyor; değer yazılmaz.\
+        /// A secret value does not fit its type; the value is not written.
+        wrong_secret,
+        /// Gizli değer komut satırında verilmiş.\
+        /// A secret value is given on the command line.
+        secret_on_command_line,
+        /// Dosya veya gizli bilgi hizmeti okunamadı.\
+        /// A file or the secret service could not be read.
+        unreadable,
+        /// Ayar dosyasının bir satırı bozuk.\
+        /// A line of the settings file is broken.
+        broken_file,
+        /// Tanınmayan ayar adı.\
+        /// A setting name that is not known.
+        unknown,
+        /// Komut satırı.\
+        /// The command line.
+        command_line,
+        /// Ortam değişkeni.\
+        /// An environment variable.
+        environment,
+        /// Dosya.\
+        /// A file.
+        file,
+        /// Uygulamanın bağladığı gizli bilgi hizmeti.\
+        /// The secret service the app has connected.
+        service,
+        /// Yazı beklenir.\
+        /// Text is expected.
+        expect_text,
+        /// Aralıktaki tam sayı beklenir.\
+        /// A whole number in a range is expected.
+        expect_range,
+        /// Doğru veya yanlış beklenir.\
+        /// True or false is expected.
+        expect_yes_no,
+        /// Süre beklenir.\
+        /// A duration is expected.
+        expect_duration,
+        /// Sayılanlardan biri beklenir.\
+        /// One of the listed values is expected.
+        expect_choice,
+        /// Örnek ayar dosyasının ilk satırı.\
+        /// The first line of the sample settings file.
+        sample_heading,
+        /// Örnek dosyada ayarın türü.\
+        /// The type of a setting in the sample file.
+        sample_expected,
+        /// Örnek dosyada zorunlu ayar.\
+        /// A required setting in the sample file.
+        sample_required,
+        /// Örnek dosyada gizli ayar.\
+        /// A secret setting in the sample file.
+        sample_secret,
+    }
+    "tr" = "texts/setup/tr.ftl",
+    "en" = "texts/setup/en.ftl",
+    "ar" = "texts/setup/ar.ftl",
+}
+
 impl CalendarWords {
     /// Türkçe adlar.\
     /// Turkish names.
