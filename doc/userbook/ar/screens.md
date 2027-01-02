@@ -11,23 +11,34 @@ use shop::ShopTexts;
 use turevia::locale::{Date, Locale, Weekday};
 use turevia::screens::{Agenda, Event, Note, NoteAct, NoteList, TaskBoard, TaskCard, TaskStep};
 
+// نصوص التطبيق بلغة الواجهة.
 let texts = ShopTexts::of(&Locale::TURKISH);
 
+// الأعمدة والمهام التي فيها بأسمائها المختصرة.
 let mut board = TaskBoard::new([("todo", vec!["offer", "contract"]), ("done", vec![])]);
+// ينقل المهمة إلى العمود التالي؛ يُستخدم للنقل بلوحة المفاتيح.
 board.step("offer", TaskStep::Forward);
+// موضع العمود والمهمة؛ يبدأ العدّ من الصفر.
 assert_eq!(board.place("offer"), Some((1, 0)));
 
 let day = |day| Date::new(2026, 12, day).unwrap();
+// حدث يمتد من العاشر إلى الخامس عشر من الشهر.
 let events = [Event::days("fair", texts.event_fair, day(10), day(15))];
+// تقويم يعرض شهر ذلك اليوم؛ يبدأ الأسبوع يوم الاثنين.
 let agenda = Agenda::new(day(10), Weekday::Monday);
+// أسابيع الشهر. تظهر ثلاثة أحداث على الأكثر في اليوم ويُحسب الباقي.
 let weeks = agenda.weeks(&events, 3);
 assert_eq!(weeks[1].strips.len(), 1);
+// أحداث ذلك اليوم.
 assert_eq!(Agenda::on(&events, day(12)).len(), 1);
 
+// يحتفظ تطبيقك بالملاحظات.
 let mut notes = Vec::new();
 let note = Note { id: "1".to_owned(), title: texts.note_week.to_owned(), ..Note::default() };
+// يطبّق ما فعله المستخدم على القائمة: يحفظ الملاحظة ثم يثبّتها في الأعلى.
 NoteAct::Save(note).apply(&mut notes);
 NoteAct::Pin("1".to_owned()).apply(&mut notes);
+// تأتي الملاحظات المثبّتة منفصلة عن غيرها.
 let (pinned, _) = NoteList::default().found(&notes);
 assert_eq!(pinned[0].title, texts.note_week);
 ```
@@ -47,22 +58,30 @@ use turevia::web::{MailView, NotesView, TaskBoardView, text, use_locale};
 
 #[component]
 fn Office() -> impl IntoView {
+    // لغة الواجهة الحالية.
     let locale = use_locale();
+    // أعمدة اللوحة والمهام التي فيها.
     let board = RwSignal::new(TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]));
+    // يحوّل الاسم المختصر للعمود إلى عنوانه.
     let title = move |column: String| {
         let words = Words::of(&locale.get());
         if column == "done" { words.done } else { words.waiting }.to_owned()
     };
+    // ما يظهر على بطاقة المهمة. إن لم تعطِ شيئًا آخر يُرسم العنوان فقط.
     let card = |id: String| TaskCard { title: id, ..TaskCard::default() };
+    // يحتفظ تطبيقك بالسجلات؛ تبدأ هنا فارغة.
     let mails = RwSignal::new(Vec::<Mail>::new());
     let notes = RwSignal::new(Vec::<Note>::new());
     view! {
         <TaskBoardView label=text(|w: &Words| w.todos) board title card />
+        // يطبّق `apply` ما فعله المستخدم على القائمة. ومن هنا أيضًا تُبلغ الخادم.
         <MailView id="mail" mails on_act=move |act: MailAct| mails.update(|all| act.apply(all)) />
         <NotesView
             id="notes"
             notes
+            // الاسم المختصر للملاحظة الجديدة؛ يجب أن يختلف لكل ملاحظة.
             new_id=move |()| format!("note-{}", notes.with(Vec::len))
+            // يصل الحفظ والحذف والتثبيت إلى هنا.
             on_act=move |act: NoteAct| notes.update(|all| act.apply(all))
         />
     }

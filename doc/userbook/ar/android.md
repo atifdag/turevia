@@ -54,15 +54,19 @@ use std::collections::HashMap;
 
 use turevia_mobile::{Language, texts};
 
+// يفتح دوال Rust أمام Kotlin وSwift.
 uniffi::setup_scaffolding!();
 
+// نصوص تطبيقك. لإضافة نص جديد اكتب اسمه هنا وفي ملفات الترجمة الثلاثة.
 turevia::locale::texts! {
+    // كل اسم هو سطر في ملف الترجمة.
     pub struct ShopTexts { basket, price, tax_included, items }
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
 }
 
+// تأخذ الشاشة النصوص باللغة المختارة من هذه الدالة.
 #[uniffi::export]
 pub fn shop_texts(language: &Language) -> HashMap<String, String> {
     texts::<ShopTexts>(language)
@@ -82,8 +86,11 @@ use turevia_phone::Phone;
 use turevia_theme::Theme;
 
 fn main() -> std::process::ExitCode {
+    // اسم حزمة Rust والسمات المستخدمة.
     Phone::new("shop-mobile", &Theme::ALL)
+        // يحوّل النصوص إلى النوع `ShopTexts` المستخدم في Kotlin وSwift.
         .texts::<ShopTexts>("com.example.shop", "ShopTexts")
+        // يجهّز ملفات Android أو iPhone.
         .run()
 }
 ```
@@ -162,27 +169,37 @@ import io.github.atifdag.turevia.TureviaCard
 import io.github.atifdag.turevia.TureviaIcon
 import io.github.atifdag.turevia.fillText
 
+// الشاشة التي تعمل عند فتح التطبيق.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // يستخدم التطبيق الشاشة كاملة.
         enableEdgeToEdge()
+        // يعطي السمة والمظهر واللغة للشاشة كلها.
         setContent { Turevia { Basket() } }
     }
 }
 
+// صفحة السلة.
 @Composable
 fun Basket() {
     val language = Turevia.language
+    // نصوصك باللغة المختارة.
     val texts = remember(language) { ShopTexts(shopTexts(language)) }
+    // تكون صحيحة أثناء الحفظ. تتحدّث الشاشة تلقائيًا عند تغيّرها.
     var saving by remember { mutableStateOf(false) }
+    // يبقى بعيدًا عن النتوء والشريط السفلي.
     Column(Modifier.safeDrawingPadding()) {
         Text(texts.basket, style = MaterialTheme.typography.titleLarge)
         TureviaCard {
+            // يضع الرقم مكان `count`؛ وتختار اللغة صيغة المفرد أو الجمع.
             Text(fillText(texts.items, language, mapOf("count" to TextValue.Number(3))))
             TureviaButton(
                 Turevia.words.save,
+                // يظهر ملوّنًا لأنه الإجراء الرئيسي في الشاشة.
                 kind = TureviaButtonKind.Primary,
                 icon = TureviaIcon.Save,
+                // ما دامت صحيحة يعرض الزر أيقونة دوّارة ولا يمكن الضغط عليه ثانية.
                 busy = saving,
             ) { saving = true }
         }
@@ -214,12 +231,16 @@ import io.github.atifdag.turevia.TureviaIconButton
 import io.github.atifdag.turevia.TureviaLook
 import io.github.atifdag.turevia.TureviaSegments
 
+// القيمة `look` هي المظهر المحدد؛ وتُبلغ `onLook` بالاختيار الجديد.
 @Composable
 fun Tools(look: TureviaLook, onLook: (TureviaLook) -> Unit, onDelete: () -> Unit) {
     val words = Turevia.words
+    // نصوص الخيارات: النظام وفاتح وداكن.
     val names = listOf(words.system, words.light, words.dark)
     Row {
+        // خيارات متجاورة؛ أحدها محدد دائمًا.
         TureviaSegments(words.look, TureviaLook.entries.zip(names), look, onSelect = onLook)
+        // زر تظهر أيقونته فقط؛ ويقرأ قارئ الشاشة نصه.
         TureviaIconButton(TureviaIcon.Delete, words.delete, onClick = onDelete)
     }
 }
@@ -251,11 +272,15 @@ use std::sync::Arc;
 use turevia::form::{Field, Form};
 use turevia_mobile::PhoneForm;
 
+// لغة النموذج وحقوله وقواعده. تأخذها الشاشة من هنا.
 #[uniffi::export]
 pub fn join_form(language: &Language) -> Arc<PhoneForm> {
     Arc::new(PhoneForm::new(Form::new(language.locale(), [
+        // حقل بريد إلكتروني إلزامي.
         Field::email("email").required(),
+        // حقل تاريخ اختياري.
         Field::date("birthday", Default::default()),
+        // حقل إلزامي يُختار من قائمة.
         Field::choice("city").required(),
     ])))
 }
@@ -280,16 +305,24 @@ import io.github.atifdag.turevia.TureviaSubmit
 import io.github.atifdag.turevia.TureviaWidget
 import io.github.atifdag.turevia.rememberTureviaForm
 
+// تأخذ `onSave` ما كُتب وتُبلغ بالنتيجة عند الانتهاء.
 @Composable
 fun Join(texts: ShopTexts, onSave: (Map<String, FieldValue>, (Boolean) -> Unit) -> Unit) {
+    // يُبنى مرة واحدة بدالة Rust؛ وتتغيّر نصوصه مع اللغة.
     val form = rememberTureviaForm(::joinForm)
+    // الخيارات: القيمة المخزّنة أولًا ثم النص الظاهر.
     val cities = listOf("ankara" to texts.ankara, "izmir" to texts.izmir)
+    // يحفظ فقط إذا كانت كل الحقول صحيحة. وتُبلغ بالنتيجة عبر `finish`.
     TureviaFormView(form, onSave = { onSave(form.core.values(), form::finish) }) {
+        // تأتي الحقول متجاورة في الشاشة العريضة.
         TureviaFields {
+            // يحدد الحقل نفسه نوع المربع وخطأه.
             TureviaField("email", Turevia.words.email)
             TureviaField("birthday", texts.birthday)
+            // يُبحث في الخيارات بالكتابة.
             TureviaField("city", texts.city, options = cities, widget = TureviaWidget.Search)
         }
+        // الزر الذي يرسل النموذج؛ وينتظر أثناء الإرسال.
         TureviaSubmit(Turevia.words.save)
     }
 }
@@ -337,19 +370,27 @@ import io.github.atifdag.turevia.TureviaConfirm
 @Composable
 fun EmptyBasket(texts: ShopTexts, empty: () -> Unit, restore: () -> Unit) {
     val words = Turevia.words
+    // الإشعارات التي تظهر على الشاشة.
     val notices = Turevia.notices
+    // هل نافذة التأكيد مفتوحة.
     var asking by rememberSaveable { mutableStateOf(false) }
+    // لا يحذف فورًا بل يسأل أولًا.
     TureviaButton(words.delete) { asking = true }
     if (asking) {
         TureviaConfirm(
             title = texts.basket,
             text = texts.taxIncluded,
+            // نص زر التأكيد.
             action = words.delete,
+            // يعمل عندما يؤكد المستخدم.
             onConfirm = {
                 asking = false
+                // تطبيقك هو الذي ينفّذ الحذف.
                 empty()
+                // في الإشعار زر «تراجع» أيضًا.
                 notices.show(texts.basket, action = words.undo, onAction = restore)
             },
+            // يعمل عندما يلغي المستخدم.
             onClose = { asking = false },
         )
     }
@@ -388,14 +429,20 @@ use turevia::data::{Chart, ChartKind, ColumnKind};
 use turevia::locale::Currency;
 use turevia_mobile::PhoneChart;
 
+// تجهّز Rust المخطط ويرسمه الهاتف.
 #[uniffi::export]
 pub fn sales_chart(language: &Language) -> PhoneChart {
     let locale = language.locale();
+    // نصوص التطبيق بلغة الواجهة.
     let texts = ShopTexts::of(&locale);
+    // تُكتب الأرقام على أنها مبالغ مالية.
     let money = ColumnKind::Money(Currency::LIRA);
+    // مخطط يعرض سنتين في أعمدة متجاورة.
     let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        // مبيعات كل مدينة في السنتين بأصغر وحدة نقدية.
         .with(texts.izmir, [18_400_000, 21_500_000])
         .with(texts.ankara, [14_200_000, 16_900_000]);
+    // يجهّز الأرقام أيضًا بكتابة اللغة المختارة.
     PhoneChart::new(&chart, &locale)
 }
 ```
@@ -420,13 +467,18 @@ import io.github.atifdag.turevia.changeBetween
 @Composable
 fun Sales(texts: ShopTexts) {
     val language = Turevia.language
+    // يُجهَّز المخطط من جديد فقط عند تغيّر اللغة.
     val chart = remember(language) { salesChart(language) }
+    // بطاقة الملخص: رقم كبير والتغيّر وخط صغير.
     TureviaSummary(
         texts.items,
         value = "384",
+        // يحسب الفرق كنسبة مئوية؛ ويكون الإعداد الأخير صحيحًا لقيمة يُستحسن انخفاضها.
         change = changeBetween(before = 326, now = 384, about = texts.lastYear, lowerIsBetter = false),
+        // نقاط الخط الصغير.
         values = listOf(298, 326, 384),
     )
+    // يرسم المخطط المُعدّ في Rust.
     TureviaCard { TureviaChart(texts.items, chart) }
 }
 ```
@@ -452,21 +504,27 @@ use turevia::data::{Cell, Column, Row, Table};
 use turevia::locale::Currency;
 use turevia_mobile::PhoneTable;
 
+// أعمدة الجدول وعناوينه وسجلاته.
 #[uniffi::export]
 pub fn basket_table(language: &Language) -> Arc<PhoneTable> {
     let name = Column::text("name");
+    // يظهر العمود `filtered` في شريط التصفية.
     let price = Column::money("price", Currency::LIRA).filtered();
     let table = Table::new([name, price]);
+    // يحوّل الاسم المختصر للعمود إلى العنوان الظاهر في الشاشة.
     let table = PhoneTable::new(table, language.locale(), |column, locale| {
         let texts = ShopTexts::of(locale);
         if column == "price" { texts.price } else { texts.basket }
     });
+    // يُعطى المبلغ بأصغر وحدة: 4_550 تعني 45.50 ليرة.
     table.fill(vec![Row::new("A-100", [Cell::from("A-100"), Cell::from(4_550)])]);
     Arc::new(table)
 }
 
+// يستدعي زر الحذف في الشاشة هذه الدالة.
 #[uniffi::export]
 pub fn delete_item(table: &PhoneTable, id: &str) {
+    // تبقى كل السجلات ما عدا السجل المعطى.
     table.with(|_, rows| rows.retain(|row| row.id != id));
 }
 ```
@@ -495,15 +553,23 @@ import io.github.atifdag.turevia.rememberTureviaTable
 
 @Composable
 fun Items(texts: ShopTexts) {
+    // يُبنى مرة واحدة بدالة Rust؛ وتتغيّر نصوصه مع اللغة.
     val table = rememberTureviaTable(::basketTable)
+    // السجل المطلوب حذفه؛ ومن دونه تكون النافذة مغلقة.
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    // الإجراء في قائمة الصف؛ تُظهره `danger` بالأحمر.
     val delete = TureviaRowAction(Turevia.words.delete, TureviaIcon.Delete, danger = true) { deleting = it }
+    // مربع البحث وعوامل التصفية؛ تستخدم حالة الجدول نفسها.
     TureviaFilterBar(table)
+    // الجدول نفسه؛ تضع `pickable` مربع اختيار في الصفوف.
     TureviaTableView(texts.basket, table, actions = listOf(delete), pickable = true)
+    // تُفتح نافذة التأكيد إذا اختير سجل للحذف.
     table.state.records.firstOrNull { it.id == deleting }?.let { record ->
+        // يأتي العنوان والشرح والأزرار جاهزة.
         TureviaConfirmDelete(
             record.title,
             onDelete = {
+                // يحذف السجل بدالة Rust ويحدّث الشاشة.
                 table.change { deleteItem(this, record.id) }
                 deleting = null
             },
@@ -535,17 +601,23 @@ use std::sync::Arc;
 use turevia::data::{Tree, TreeItem};
 use turevia_mobile::PhoneTree;
 
+// الحالة الأولى للشجرة.
 #[uniffi::export]
 pub fn file_tree(_language: &Language) -> Arc<PhoneTree> {
+    // مجلد فيه ملف واحد.
     let year = TreeItem::branch("2026", "2026", [TreeItem::leaf("bill", "bill.pdf")]);
+    // مجلد يُحمَّل محتواه عندما يفتحه المستخدم.
     let items = vec![year, TreeItem::later("2025", "2025")];
     Arc::new(PhoneTree::new(Tree::default(), items))
 }
 
+// تضع الملفات التي تصل لاحقًا في المجلد.
 #[uniffi::export]
 pub fn fill_folder(tree: &PhoneTree, id: &str, files: Vec<String>) {
     tree.with(|_, items| {
+        // يحوّل كل اسم إلى صف ملف في الشجرة.
         let files = files.into_iter().map(|name| TreeItem::leaf(name.as_str(), name.as_str()));
+        // يجد المجلد الذي فُتح ويملؤه.
         if let Some(folder) = items.iter_mut().find(|item| item.id == id) {
             *folder = TreeItem::branch(id, folder.label.as_str(), files);
         }
@@ -570,15 +642,22 @@ import io.github.atifdag.turevia.TureviaTreeView
 import io.github.atifdag.turevia.rememberTureviaTree
 import kotlinx.coroutines.launch
 
+// الدالة `load` هي دالتك التي تجلب ملفات المجلد.
 @Composable
 fun Files(texts: ShopTexts, load: suspend (String) -> List<String>) {
+    // يُبنى مرة واحدة بدالة Rust؛ وتتغيّر نصوصه مع اللغة.
     val tree = rememberTureviaTree(::fileTree)
+    // يبدأ الأعمال التي تجري في الخلفية.
     val scope = rememberCoroutineScope()
     TureviaCard {
+        // الطريق إلى الصف المحدد؛ يمكن الضغط على الأسماء.
         TureviaPath(tree)
+        // الشجرة. يعمل ما بين القوسين عند فتح المجلد أول مرة.
         TureviaTreeView(texts.items, tree) { folder ->
             scope.launch {
+                // يجلب المحتوى؛ ولا تتجمد الشاشة أثناء ذلك.
                 val files = load(folder)
+                // يضع الملفات في المجلد بدالة Rust.
                 tree.change { fillFolder(this, folder, files) }
             }
         }
@@ -609,15 +688,21 @@ use turevia::locale::Currency;
 use turevia::validation::{MoneyRule, TextRule};
 use turevia_mobile::PhoneSheet;
 
+// أعمدة الجدول القابل للتحرير وسجلاته.
 #[uniffi::export]
 pub fn stock_sheet(language: &Language) -> Arc<PhoneSheet> {
+    // لا يمكن أن يقل السعر عن صفر.
     let price = MoneyRule::new(Currency::LIRA).min(0);
     let columns = [
+        // عمود نصي لا يمكن تركه فارغًا.
         SheetColumn::new("name", SheetKind::Text(TextRule::new())).required(),
         SheetColumn::new("price", SheetKind::Money(price)),
     ];
+    // يُعطى المبلغ بأصغر وحدة: 4_550 تعني 45.50 ليرة.
     let rows = [Row::new("A-100", [Cell::from("A-100"), Cell::from(4_550)])];
+    // تضع `growing` صفًا فارغًا في النهاية لسجل جديد.
     let sheet = Sheet::new(columns, rows).growing();
+    // يحوّل الاسم المختصر للعمود إلى العنوان الظاهر في الشاشة.
     let heading = |column: &str, locale: &_| {
         let texts = ShopTexts::of(locale);
         if column == "price" { texts.price } else { texts.basket }
@@ -625,11 +710,14 @@ pub fn stock_sheet(language: &Language) -> Arc<PhoneSheet> {
     Arc::new(PhoneSheet::new(sheet, language.locale(), heading))
 }
 
+// تعمل عندما يحفظ المستخدم.
 #[uniffi::export]
 pub fn keep_stock(sheet: &PhoneSheet) {
     sheet.with(|sheet| {
         let changes = sheet.changes();
+        // عدد التغييرات. هنا ترسلها إلى الخادم.
         println!("{}", changes.count());
+        // بعد الحفظ أعطِ الجدول السجلات القادمة من الخادم، فتُمحى علامات التغيير.
         sheet.set_rows([Row::new("A-100", [Cell::from("A-100"), Cell::from(5_000)])]);
     });
 }
@@ -650,8 +738,11 @@ import io.github.atifdag.turevia.rememberTureviaSheet
 
 @Composable
 fun Stock(texts: ShopTexts) {
+    // يُبنى مرة واحدة بدالة Rust؛ وتتغيّر نصوصه مع اللغة.
     val sheet = rememberTureviaSheet(::stockSheet)
+    // الجدول القابل للتحرير. الضغط على القيمة يحرّر تلك الخلية.
     TureviaSheetView(texts.items, sheet) {
+        // يعطي التغييرات لدالة Rust عندما يحفظ المستخدم.
         sheet.change { keepStock(this) }
     }
 }
@@ -681,10 +772,12 @@ import io.github.atifdag.turevia.rememberTureviaTable
 
 @Composable
 fun Report(texts: ShopTexts) {
+    // يُبنى مرة واحدة بدالة Rust؛ وتتغيّر نصوصه مع اللغة.
     val table = rememberTureviaTable(::basketTable)
     TureviaTableView(
         texts.basket,
         table,
+        // زر التصدير؛ يُجهَّز التقرير عند اختيار Excel أو PDF.
         tools = { TureviaExport { table.core.report(texts.basket) } },
     )
 }
@@ -720,24 +813,32 @@ import io.github.atifdag.turevia.TureviaPersonMenu
 @Composable
 fun Shop(texts: ShopTexts, signOut: () -> Unit) {
     val words = Turevia.words
+    // الاسم المختصر للصفحة المفتوحة.
     var page by rememberSaveable { mutableStateOf("basket") }
+    // الشريط العلوي والقائمة والصفحة معًا.
     TureviaApp(
         texts.title,
+        // صفوف القائمة؛ الصف الذي يحوي صفوفًا يُفتح ويُغلق.
         items = listOf(
             NavItem("basket", texts.basket),
             NavItem("stock", texts.items, listOf(NavItem("report", words.details))),
         ),
         current = page,
+        // يختار أيقونة كل صف حسب اسمه المختصر.
         icon = { if (it == "settings") TureviaIcon.Settings else TureviaIcon.Folder },
+        // يعمل عند اختيار صف من القائمة.
         onGo = { page = it },
+        // الصفوف في أسفل القائمة تمامًا.
         pinned = listOf(NavItem("settings", words.settings)),
         tools = {
+            // قائمة المستخدم؛ يظهر على زرها الحرفان الأولان من الاسم.
             TureviaPersonMenu(
                 "Ada Brook",
                 listOf(TureviaMenuItem(words.signOut, onPress = signOut)),
             )
         },
     ) {
+        // يرسم الصفحة المختارة من القائمة.
         when (page) {
             "settings" -> Settings(texts)
             else -> TureviaPageHeader(texts.basket)
@@ -774,11 +875,17 @@ import io.github.atifdag.turevia.TureviaTabs
 @Composable
 fun Order(texts: ShopTexts, save: () -> Unit, copy: () -> Unit) {
     val words = Turevia.words
+    // علامة التبويب المفتوحة.
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // تُستخدم الصفوف نفسها في قائمتين.
     val more = listOf(TureviaMenuItem(words.copy, TureviaIcon.Copy, onPress = copy))
+    // علامات التبويب: القيمة أولًا ثم النص.
     TureviaTabs(texts.basket, listOf(0 to texts.items, 1 to words.details), tab, { tab = it }) {
+        // الإجراء الرئيسي على الزر والبقية خلف السهم بجانبه.
         TureviaSplitButton(words.save, more, onClick = save)
+        // القائمة التي تُفتح بالضغط المطوّل.
         TureviaContextMenu(more) { Text("A-1042") }
+        // قسم يُفتح ويُغلق عند الضغط على عنوانه.
         TureviaCollapse(texts.taxIncluded) { Text("%20") }
     }
 }
@@ -800,13 +907,17 @@ import io.github.atifdag.turevia.TureviaSplash
 import io.github.atifdag.turevia.rememberTureviaForm
 import io.github.atifdag.turevia.signInForm
 
+// تخبر `error` بسبب فشل الدخول؛ أعطِ `null` إن لم يوجد.
 @Composable
 fun Enter(texts: ShopTexts, error: String?, signIn: (email: String, password: String) -> Unit) {
+    // نموذج الدخول الجاهز: البريد وكلمة المرور.
     val form = rememberTureviaForm(::signInForm)
+    // تخطيط الشاشة واسم التطبيق.
     TureviaEntryScreen(texts.title) {
         TureviaSignIn(
             form,
             onSignIn = {
+                // يقرأ ما كُتب ويسلّم الدخول إلى تطبيقك.
                 form.read { signIn(field("email").text, field("password").text) }
             },
             error = error,
@@ -814,6 +925,7 @@ fun Enter(texts: ShopTexts, error: String?, signIn: (email: String, password: St
     }
 }
 
+// الشاشة الظاهرة أثناء تجهيز التطبيق؛ وعند الخطأ يظهر زر إعادة المحاولة.
 @Composable
 fun Starting(texts: ShopTexts, error: String?, retry: () -> Unit) {
     TureviaSplash(texts.title, error = error, onRetry = retry)
@@ -836,14 +948,18 @@ import io.github.atifdag.turevia.TureviaSettingsCard
 
 @Composable
 fun Settings(texts: ShopTexts) {
+    // تُكتب كل لغة باسمها.
     val languages = listOf("tr" to "Türkçe", "en" to "English")
+    // بطاقة الإعدادات؛ في كل صف إعداد واحد.
     TureviaSettingsCard(
         {
             TureviaSetting(Turevia.words.language) {
+                // الدالة `saveLanguage` هي دالتك: تحفظ الاختيار وتغيّر اللغة.
                 TureviaLanguageMenu(languages, short = false) { saveLanguage(it) }
             }
         },
     )
+    // اسم التطبيق وإصداره ورخص ما يستخدمه.
     TureviaAbout(texts.title, copyright = "© 2026 Example", licenses = listOf("Turevia, MIT" to "…"))
 }
 ```
@@ -866,27 +982,35 @@ use turevia::locale::DateTime;
 use turevia::screens::{Chat, ChatMessage, Delivery, TaskBoard, TaskCard};
 use turevia_mobile::{PhoneBoard, PhoneChats};
 
+// أعمدة لوحة المهام وعناوينها وبطاقاتها.
 #[uniffi::export]
 pub fn job_board(language: &Language) -> Arc<PhoneBoard> {
     let texts = ShopTexts::of(&language.locale());
+    // الأعمدة والمهام التي فيها بأسمائها المختصرة.
     let board = TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]);
+    // أسماء الأعمدة الظاهرة على الشاشة.
     let titles = [("todo", texts.column_todo), ("done", texts.column_done)];
     let titles = titles.map(|(id, title)| (id.to_owned(), title.to_owned()));
+    // ما يظهر على بطاقة المهمة؛ يبقى ما لم يُكتب فارغًا.
     let card = TaskCard { title: texts.task_offer.to_owned(), ..TaskCard::default() };
     Arc::new(PhoneBoard::new(board, titles, [("offer".to_owned(), card)]))
 }
 
+// المحادثات. في التطبيق الحقيقي تأتي من الخادم.
 #[uniffi::export]
 pub fn team_chats(_language: &Language) -> Arc<PhoneChats> {
     let (id, name) = ("lina".to_owned(), "Lina Noor".to_owned());
     Arc::new(PhoneChats::new(vec![Chat { id, name, messages: Vec::new(), unread: 0 }]))
 }
 
+// تضيف الرسالة المكتوبة إلى المحادثة.
 #[uniffi::export]
 pub fn add_message(chats: &PhoneChats, chat: &str, id: String, text: String) {
     let at: DateTime = now();
+    // تعني `from: None` أن المستخدم هو من كتب الرسالة.
     let message = ChatMessage { id, from: None, text, at, delivery: Delivery::Sending };
     chats.with(|chats| {
+        // تُضاف الرسالة إلى المحادثة المفتوحة فقط.
         for one in chats.iter_mut().filter(|one| one.id == chat) {
             one.messages.push(message.clone());
         }
@@ -910,20 +1034,28 @@ import io.github.atifdag.turevia.TureviaChat
 import io.github.atifdag.turevia.rememberTureviaScreen
 import java.util.UUID
 
+// الدالة `open` هي دالتك التي تفتح البطاقة المضغوطة.
 @Composable
 fun Jobs(texts: ShopTexts, open: (String) -> Unit) {
+    // يُبنى مرة واحدة بدالة Rust؛ وتتغيّر نصوصه مع اللغة.
     val board = rememberTureviaScreen(make = ::jobBoard)
+    // لوحة المهام. يحفظ تطبيقك الموضع الجديد عند نقل البطاقة.
     TureviaBoardView(texts.items, board, onOpen = open) { card ->
         saveJob(card, board.core.placeText(card))
     }
 }
 
+// القيمة `today` هي تاريخ اليوم؛ وتُكتب أيام الرسائل وفقًا لها.
 @Composable
 fun Team(today: Day, deliver: (chat: String, id: String) -> Unit) {
     val chats = rememberTureviaScreen(make = ::teamChats)
+    // المحادثات. تعيد `onRetry` إرسال الرسالة التي لم تُرسل.
     TureviaChat(chats, today, onRetry = deliver) { chat, text ->
+        // يعطي كل رسالة اسمًا مختصرًا خاصًا بها.
         val id = UUID.randomUUID().toString()
+        // تظهر الرسالة فورًا على أنها قيد الإرسال.
         chats.change { addMessage(this, chat, id, text) }
+        // يرسلها تطبيقك إلى الخادم.
         deliver(chat, id)
     }
 }

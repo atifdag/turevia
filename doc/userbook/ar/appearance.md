@@ -19,13 +19,20 @@
 ```rust
 use turevia::theme::{Color, Theme, output};
 
+// ابدأ من سمة جاهزة وغيّر ما تريده فقط.
 let mut shop = Theme::SPRING;
+// الاسم المختصر للسمة؛ يجب أن يختلف عن أسماء السمات الأخرى.
 shop.id = "shop";
+// اسم الخط الذي ستستخدمه.
 shop.font = Some("Shop Sans");
+// يزيل النقوش الزخرفية.
 shop.motifs = &[];
+// لون التمييز في المظهر الفاتح.
 shop.light.accent = Color::hex("#1F6F43");
+// يتحقق من تميّز النصوص عن خلفيتها.
 assert_eq!(shop.check(), Ok(()));
 
+// يحوّل السمات إلى نص الأنماط الذي يوضع في الصفحة.
 let css = output::css(&[shop, Theme::TUREVIA]);
 assert!(css.contains("--tv-font:\"Shop Sans\";"));
 assert!(css.contains("--tv-accent:light-dark(#1F6F43,"));
@@ -54,8 +61,10 @@ assert!(css.contains("--tv-accent:light-dark(#1F6F43,"));
 ```rust
 use turevia::theme::{SPRING_PICTURE, Theme, output};
 
+// يجعل السمة تأخذ صورتها من العنوان الذي تقدّمه.
 let css = output::picture(&Theme::SPRING, "/pictures/spring.webp");
 assert!(css.contains("/pictures/spring.webp"));
+// الصورة نفسها داخل الحزمة؛ يمكنك كتابتها في ملف وتقديمها.
 assert!(!SPRING_PICTURE.is_empty());
 ```
 
@@ -68,7 +77,9 @@ assert!(!SPRING_PICTURE.is_empty());
 ```rust
 use turevia::theme::Icon;
 
+// لكل أيقونة اسم مختصر لا يتغيّر.
 assert_eq!(Icon::Save.id(), "save");
+// رسم الأيقونة؛ يمكن وضعه في الصفحة من دون مكوّن أيضًا.
 assert!(Icon::Save.svg().starts_with("<svg"));
 ```
 
@@ -83,11 +94,14 @@ assert!(Icon::Save.svg().starts_with("<svg"));
 ```rust
 use turevia::fonts;
 
+// نص الأنماط الذي يحمّل الخطوط من العنوان `/fonts`.
 let css = fonts::css(&fonts::ALL, "/fonts");
 assert!(css.contains("/fonts/TureviaSans-Regular.woff2"));
 
+// اسم الملف ومحتواه؛ قدّم هذا الملف من العنوان نفسه.
 let (file, bytes) = fonts::TUREVIA_SANS.web[0];
 assert_eq!(file, "TureviaSans-Regular.woff2");
+// رخصة الخط موجودة في الحزمة أيضًا.
 assert!(!bytes.is_empty() && !fonts::TUREVIA_SANS.license.is_empty());
 ```
 

@@ -13,34 +13,47 @@ use turevia::messages::Words;
 use turevia::shell::{Menu, MenuKey, NavItem, Navigation, Palette, Command, Panel, Shortcut};
 
 let locale = Locale::TURKISH;
+// The app's texts and the ready words.
 let (texts, words) = (ShopTexts::of(&locale), Words::of(&locale));
+// The rows of the menu; the short name is the address of the page.
 let items = [
     NavItem::new("/", texts.board_view),
+    // A section that opens and closes, with the pages in it.
     NavItem::section("sales", texts.sales, [
         NavItem::new("/customers", texts.customers),
         NavItem::new("/orders", texts.order_list),
     ]),
 ];
+// The section of the current page comes open, so four rows are visible.
 let mut navigation = Navigation::at(&items, "/orders");
 assert_eq!(navigation.rows(&items).len(), 4);
+// Searching the menu; it ignores case.
 navigation.search("MÜŞ");
+// The row that is found stays together with its section.
 let labels: Vec<_> = navigation.rows(&items).iter().map(|row| row.item.label.as_str()).collect();
 assert_eq!(labels, [texts.sales, texts.customers]);
 
+// The text of each row and whether it can be pressed.
 let rows = [(words.copy, true), (words.edit, false), (words.delete, true)];
 let mut menu = Menu::new(&rows);
+// The down arrow skips the row that cannot be pressed.
 menu.press(MenuKey::Down, &rows);
 assert_eq!(menu.at(), 2);
 
+// The actions to appear in the command search.
 let commands = [Command::new("/orders", texts.order_list), Command::new("dark", words.dark).group(words.look)];
 let mut palette = Palette::default();
+// The first letters of the words are enough; the group name is searched too.
 palette.search("gör koyu");
 assert_eq!(palette.found(&commands)[0].id, "dark");
 
+// The first, the smallest and the largest size.
 let mut panel = Panel::new(300, 220, 480);
+// A size over the limit comes down to the largest one.
 panel.resize(900);
 assert_eq!(panel.size(), 480);
 
+// The value is true on an Apple computer; the shortcut is written accordingly.
 assert_eq!(Shortcut::command("k").label(false), "Ctrl+K");
 assert_eq!(Shortcut::command("k").label(true), "⌘K");
 ```
@@ -63,31 +76,46 @@ use turevia::web::{AppFrame, FramePane, MenuButton, MenuItem, PageHeader, text, 
 
 #[component]
 fn Shop() -> impl IntoView {
+    // The current language of the interface.
     let locale = use_locale();
+    // The short name of the open page.
     let page = RwSignal::new("/basket".to_owned());
+    // The rows of the menu. Their names change with the language.
     let items = Signal::derive(move || {
         vec![NavItem::new("/basket", ShopTexts::of(&locale.get()).basket)]
     });
+    // The rows at the very bottom of the menu.
     let pinned = Signal::derive(move || {
         vec![NavItem::new("/settings", Words::of(&locale.get()).settings)]
     });
+    // The rows of the menu on the page.
     let actions = Signal::derive(move || {
+        // Write the work to do in place of `|| ()`.
         let copy = MenuItem::new(Words::of(&locale.get()).copy, || ());
+        // The icon of the row and the shortcut shown beside it.
         vec![copy.icon(Icon::Copy).shortcut(Shortcut::command("C"))]
     });
+    // The size of the details pane and whether it is open.
     let details = RwSignal::new(Panel::DETAILS);
+    // The inside of the details pane.
     let chosen = || view! { <p>{text(|t: &ShopTexts| t.basket)}</p> };
     view! {
         <AppFrame
+            // The name shown in the title bar.
             name=text(|t: &ShopTexts| t.basket)
             items
             pinned
+            // The icon of each row in the menu.
             icon=|id: String| if id == "/settings" { Icon::Settings } else { Icon::Home }
             current=page
+            // Runs when a row of the menu is chosen.
             on_go=move |id| page.set(id)
+            // `remember` keeps the size of the pane in the browser under this name.
             details=FramePane::new(details, chosen).remember("shop-details")
+            // The state of the menu is kept too.
             remember="shop-menu"
         >
+            // The page itself starts here.
             <PageHeader title=text(|t: &ShopTexts| t.basket) />
             <MenuButton label=text(|w: &Words| w.options) items=actions />
         </AppFrame>
@@ -116,13 +144,18 @@ use turevia::web::{EntryScreen, SignIn, SignInForm, text};
 
 #[component]
 fn Enter() -> impl IntoView {
+    // True while the work goes on; the button cannot be pressed again.
     let busy = RwSignal::new(false);
+    // Runs only when the fields are filled in correctly.
     let send = move |typed: SignIn| {
+        // This is where you check the password on the server.
         busy.set(true);
         // typed.email, typed.password, typed.stay
     };
     view! {
+        // The layout of the screen and the name of the app.
         <EntryScreen name=text(|t: &ShopTexts| t.basket)>
+            // `reset` and `sign_up` are the addresses of the password reset and sign up pages.
             <SignInForm busy on_submit=send reset="/reset" sign_up="/sign-up" />
         </EntryScreen>
     }

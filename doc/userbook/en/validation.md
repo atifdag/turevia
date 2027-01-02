@@ -20,10 +20,13 @@ use turevia::locale::Locale;
 use turevia::validation::{Code, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
+// Reads what the user typed and brings it to the one form to be stored.
 assert_eq!(PhoneRule.read(&locale, "0312 000 00 00"), Ok(Some("+903120000000".to_owned())));
 
+// An incomplete number gives an error.
 let error = PhoneRule.read(&locale, "0312").unwrap_err();
 assert_eq!(error.code, Code::InvalidPhone);
+// The fixed short name of the error; it is for the server or the log.
 assert_eq!(error.code.id(), "invalid_phone");
 ```
 
@@ -33,14 +36,18 @@ Numbers are stored as integers: with two decimals, `1,234.50` becomes `123450`. 
 use turevia::locale::{Date, Locale};
 use turevia::validation::{Code, DateRule, Limit, NumberRule, Rule};
 
+// A number with two decimals between 0 and 10,000. The limits are written in the smallest unit too.
 let price = NumberRule::new(2).min(0).max(1_000_000);
+// The same number is read in the way each language writes it.
 assert_eq!(price.read(&Locale::TURKISH, "1.234,50"), Ok(Some(123_450)));
 assert_eq!(price.read(&Locale::ENGLISH, "1,234.50"), Ok(Some(123_450)));
 
 let today = Date::new(2026, 12, 25).unwrap();
+// A date after today is not accepted.
 let birthday = DateRule::new().last(today);
 let error = birthday.read(&Locale::TURKISH, "26.12.2026").unwrap_err();
 assert_eq!(error.code, Code::TooLate);
+// The error carries the limit that was passed too; it is shown in the sentence.
 assert_eq!(error.limit, Some(Limit::Date(today)));
 ```
 
@@ -51,10 +58,12 @@ use turevia::locale::Locale;
 use turevia::validation::{Code, EmailRule, Error, Rule, require};
 
 fn email(text: &str) -> Result<String, Error> {
+    // The rules accept an empty text; `require` turns it into an error.
     require(EmailRule.read(&Locale::TURKISH, text)?)
 }
 
 assert_eq!(email("ada@example.com"), Ok("ada@example.com".to_owned()));
+// A required field left empty.
 assert_eq!(email("").unwrap_err().code, Code::Required);
 ```
 
@@ -67,13 +76,18 @@ use turevia::locale::Locale;
 use turevia::validation::{Input, NumberRule, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
+// The earlier text with the caret's place, then what the user has just typed.
 let input = PhoneRule.edit(&locale, &Input::new("0312", 4), Input::new("03125", 5));
+// The space is put in by itself and the caret moves with it.
 assert_eq!(input.text, "0312 5");
 assert_eq!(input.caret, 6);
+// When the user leaves the field the number is written in its tidy form.
 assert_eq!(PhoneRule.tidy(&locale, "0312 500 00 00"), "+90 312 500 00 00");
 
 let price = NumberRule::new(2);
+// On entering the field the thousands signs go away, so editing is easier.
 assert_eq!(price.focus(&locale, "1.234,50"), "1234,50");
+// They come back on leaving the field.
 assert_eq!(price.tidy(&locale, "1234,5"), "1.234,50");
 ```
 
@@ -84,6 +98,7 @@ use turevia::locale::Locale;
 use turevia::validation::{NumberRule, Rule};
 
 let price = NumberRule::new(2);
+// When the language of the interface changes, the text in the field is turned into the new writing.
 assert_eq!(price.rewrite("1.234,50", &Locale::TURKISH, &Locale::ENGLISH), "1,234.50");
 ```
 
@@ -96,8 +111,10 @@ use turevia::messages::Messages;
 use turevia::locale::Locale;
 use turevia::validation::{PhoneRule, Rule};
 
+// The same error is told in its own sentence in every language.
 for locale in [Locale::TURKISH, Locale::ENGLISH, Locale::ARABIC] {
     let error = PhoneRule.read(&locale, "0312").unwrap_err();
+    // The sentence comes ready and has the example number in it.
     let message = Messages::of(&locale).text(&error, &locale).unwrap();
     assert!(message.contains("+90 312 000 00 00"));
 }
@@ -115,16 +132,23 @@ use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plur
 use turevia::locale::{TimeStyle, Weekday};
 use turevia::validation::{Code, Error};
 
+// Your own language, with how it writes numbers, dates and times.
 const GERMAN: Locale = Locale {
     id: "de",
+    // The direction of the writing.
     direction: Direction::LeftToRight,
+    // The decimal sign is a comma and the thousands sign a dot.
     numbers: NumberStyle { decimal: ',', group: '.' },
+    // Dates are written in the order day, month, year.
     dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+    // The 24 hour form; morning and afternoon are not marked.
     times: TimeStyle { separator: ':', halves: None },
+    // The first day of the week.
     week_start: Weekday::Monday,
     plurals: Plurals::One,
     alphabet: Locale::ENGLISH.alphabet,
 };
+// The sentences you do not write stay in English.
 const MESSAGES: Messages = Messages {
     required: "Bitte ausfüllen.",
     ..Messages::ENGLISH
@@ -132,8 +156,10 @@ const MESSAGES: Messages = Messages {
 
 assert_eq!(MESSAGES.text(&Error::new(Code::Required), &GERMAN).unwrap(), "Bitte ausfüllen.");
 
+// Your own error code; for example the server did not accept this name.
 let taken = Error::new(Code::Custom("name_taken"));
 assert_eq!(taken.code.id(), "name_taken");
+// Your own code has no ready sentence; your app writes it.
 assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 ```
 

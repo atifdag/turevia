@@ -11,23 +11,34 @@ use shop::ShopTexts;
 use turevia::locale::{Date, Locale, Weekday};
 use turevia::screens::{Agenda, Event, Note, NoteAct, NoteList, TaskBoard, TaskCard, TaskStep};
 
+// Uygulamanın kendi yazıları, arayüzün dilinde.
 let texts = ShopTexts::of(&Locale::TURKISH);
 
+// Sütunlar ve içlerindeki işler, kısa adlarıyla.
 let mut board = TaskBoard::new([("todo", vec!["offer", "contract"]), ("done", vec![])]);
+// İşi sonraki sütuna taşır; klavyeyle taşımak için kullanılır.
 board.step("offer", TaskStep::Forward);
+// Sütunun ve işin sırası; saymaya sıfırdan başlanır.
 assert_eq!(board.place("offer"), Some((1, 0)));
 
 let day = |day| Date::new(2026, 12, day).unwrap();
+// Ayın 10'undan 15'ine kadar süren bir olay.
 let events = [Event::days("fair", texts.event_fair, day(10), day(15))];
+// O günün ayını gösteren takvim; hafta pazartesi başlar.
 let agenda = Agenda::new(day(10), Weekday::Monday);
+// Ayın haftaları. Bir günde en çok üç olay görünür, kalanlar sayılır.
 let weeks = agenda.weeks(&events, 3);
 assert_eq!(weeks[1].strips.len(), 1);
+// O gün süren olaylar.
 assert_eq!(Agenda::on(&events, day(12)).len(), 1);
 
+// Notları uygulamanız saklar.
 let mut notes = Vec::new();
 let note = Note { id: "1".to_owned(), title: texts.note_week.to_owned(), ..Note::default() };
+// Kullanıcının yaptığını listeye işler: önce kaydeder, sonra başa tutturur.
 NoteAct::Save(note).apply(&mut notes);
 NoteAct::Pin("1".to_owned()).apply(&mut notes);
+// Tutturulan notlar ötekilerden ayrı gelir.
 let (pinned, _) = NoteList::default().found(&notes);
 assert_eq!(pinned[0].title, texts.note_week);
 ```
@@ -47,22 +58,30 @@ use turevia::web::{MailView, NotesView, TaskBoardView, text, use_locale};
 
 #[component]
 fn Office() -> impl IntoView {
+    // Arayüzün o anki dili.
     let locale = use_locale();
+    // Panonun sütunları ve içlerindeki işler.
     let board = RwSignal::new(TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]));
+    // Sütunun kısa adını başlığa çevirir.
     let title = move |column: String| {
         let words = Words::of(&locale.get());
         if column == "done" { words.done } else { words.waiting }.to_owned()
     };
+    // İşin kartında görünenler. Başka bilgi vermezseniz yalnız başlık çizilir.
     let card = |id: String| TaskCard { title: id, ..TaskCard::default() };
+    // Kayıtları uygulamanız tutar; burada boş başlar.
     let mails = RwSignal::new(Vec::<Mail>::new());
     let notes = RwSignal::new(Vec::<Note>::new());
     view! {
         <TaskBoardView label=text(|w: &Words| w.todos) board title card />
+        // `apply`, kullanıcının yaptığını listeye işler. Sunucuya da burada bildirirsiniz.
         <MailView id="mail" mails on_act=move |act: MailAct| mails.update(|all| act.apply(all)) />
         <NotesView
             id="notes"
             notes
+            // Yeni nota verilecek kısa ad; her notta ayrı olmalıdır.
             new_id=move |()| format!("note-{}", notes.with(Vec::len))
+            // Kaydetme, silme ve tutturma buraya gelir.
             on_act=move |act: NoteAct| notes.update(|all| act.apply(all))
         />
     }

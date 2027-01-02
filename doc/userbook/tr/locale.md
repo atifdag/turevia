@@ -5,16 +5,22 @@
 ```rust
 use turevia::locale::{Currency, Date, Direction, Locale, Time, search};
 
+// Dilin sayı, tarih ve saat yazımı bu değerde durur.
 let locale = Locale::TURKISH;
+// Olmayan bir gün verilirse, örneğin 30 Şubat, `None` döner.
 let day = Date::new(2026, 12, 25).unwrap();
 
 assert_eq!(locale.dates.format(day), "25.12.2026");
 assert_eq!(locale.times.format(Time::new(14, 30).unwrap()), "14:30");
+// İkinci değer ondalık basamak sayısıdır: 123_450, 1.234,50 olur.
 assert_eq!(locale.numbers.format(123_450, 2), "1.234,50");
+// Para kuruş olarak verilir ve simgesiyle yazılır.
 assert_eq!(Currency::LIRA.format(123_450, locale.numbers), "₺1.234,50");
+// Yazının yönünü ilk harfinden anlar.
 assert_eq!(Direction::of("مرحبا"), Some(Direction::RightToLeft));
 
 let name = "Işık Yılmaz";
+// Arama büyük küçük harfe ve Türkçe harflere takılmaz; bulunan yerin aralığını verir.
 assert_eq!(search::find(name, "yilmaz").map(|at| &name[at]), Some("Yılmaz"));
 ```
 
@@ -30,7 +36,9 @@ Dil vermezseniz ekran parçaları ortamın dilini kullanır: masaüstünde işle
 ```rust
 use turevia::locale::Locale;
 
+// Tarayıcının dil sıralamasını okur ve ilk uygun dili seçer.
 assert_eq!(Locale::choose("tr-TR,tr;q=0.9,en;q=0.8"), Locale::TURKISH);
+// Almanca hazır olmadığı için İngilizce gelir.
 assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 ```
 
@@ -54,8 +62,11 @@ items = { $count ->
 
 ```rust,ignore
 // src/lib.rs
+// Çeviri dosyalarını okur ve her yazıyı bir alana çevirir.
 turevia::locale::texts! {
+    // Her ad, çeviri dosyasındaki bir satırdır. Eksik çeviri derlemeyi durdurur.
     pub struct ShopTexts { basket, price, tax_included, items }
+    // Her dilin kısa adı ve dosyası.
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
@@ -70,10 +81,13 @@ use turevia::locale::{Locale, fill};
 use turevia::messages::Words;
 
 let locale = Locale::ENGLISH;
+// Turevia ile gelen hazır söz.
 assert_eq!(Words::of(&locale).save, "Save");
 
+// Kendi yazılarınız, seçili dilde.
 let texts = ShopTexts::of(&locale);
 assert_eq!(texts.basket, "Basket");
+// Yazının içindeki `count` yerine sayıyı koyar; tekil ve çoğul biçimi dil seçer.
 assert_eq!(fill(texts.items, &locale, &[("count", 3.into())]), "3 items");
 ```
 
@@ -90,14 +104,18 @@ Dosyaya yalnız değiştirdiğiniz sözleri yazın, kalanı temel aldığınız 
 use turevia::locale::{Locale, NumberStyle, Plurals};
 use turevia::messages::Words;
 
+// Yeni dil: yalnız farklı olanlar yazılır, kalanı Türkçeden alınır.
 const GERMAN: Locale = Locale {
     id: "de",
+    // Ondalık işareti virgül, binlik işareti nokta.
     numbers: NumberStyle { decimal: ',', group: '.' },
+    // Tekil yalnız bir için kullanılır.
     plurals: Plurals::One,
     alphabet: Locale::ENGLISH.alphabet,
     ..Locale::TURKISH
 };
 
+// Değiştirilen ve eklenen hazır sözler. Dosyada yazılmayan söz olduğu gibi kalır.
 static WORDS: [(&str, Words); 2] = [
     ("tr", Words::TURKISH.with(
         include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/texts/words.tr.ftl")),
@@ -108,7 +126,9 @@ static WORDS: [(&str, Words); 2] = [
 ];
 
 fn main() {
+    // Uygulamanın sunduğu diller. Program açılırken bir kez çağrılır.
     Locale::offer(&[Locale::TURKISH, Locale::ENGLISH, GERMAN]);
+    // Hazır sözlerin yerine sizinkileri koyar.
     Words::replace(&WORDS);
 
     assert_eq!(Locale::choose("de-DE"), GERMAN);

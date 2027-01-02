@@ -9,16 +9,22 @@
 ```rust
 use turevia::locale::{Currency, Date, Direction, Locale, Time, search};
 
+// تحمل هذه القيمة طريقة اللغة في كتابة الأرقام والتواريخ والأوقات.
 let locale = Locale::TURKISH;
+// إذا أُعطي يوم غير موجود مثل 30 فبراير تُعاد `None`.
 let day = Date::new(2026, 12, 25).unwrap();
 
 assert_eq!(locale.dates.format(day), "25.12.2026");
 assert_eq!(locale.times.format(Time::new(14, 30).unwrap()), "14:30");
+// القيمة الثانية هي عدد المنازل العشرية: تصبح 123_450 هكذا 1.234,50.
 assert_eq!(locale.numbers.format(123_450, 2), "1.234,50");
+// يُعطى المبلغ بأصغر وحدة ويُكتب مع رمزه.
 assert_eq!(Currency::LIRA.format(123_450, locale.numbers), "₺1.234,50");
+// يعرف اتجاه النص من حرفه الأول.
 assert_eq!(Direction::of("مرحبا"), Some(Direction::RightToLeft));
 
 let name = "Işık Yılmaz";
+// يتجاهل البحث حالة الحروف والحروف التركية؛ ويعطي نطاق الموضع المطابق.
 assert_eq!(search::find(name, "yilmaz").map(|at| &name[at]), Some("Yılmaz"));
 ```
 
@@ -38,7 +44,9 @@ assert_eq!(search::find(name, "yilmaz").map(|at| &name[at]), Some("Yılmaz"));
 ```rust
 use turevia::locale::Locale;
 
+// يقرأ ترتيب اللغات في المتصفح ويختار أول لغة مناسبة.
 assert_eq!(Locale::choose("tr-TR,tr;q=0.9,en;q=0.8"), Locale::TURKISH);
+// تُستخدم الإنجليزية لأن الألمانية غير جاهزة.
 assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 ```
 
@@ -66,8 +74,11 @@ items = { $count ->
 
 ```rust,ignore
 // src/lib.rs
+// يقرأ ملفات الترجمة ويحوّل كل نص إلى حقل.
 turevia::locale::texts! {
+    // كل اسم هو سطر في ملف الترجمة. الترجمة الناقصة توقف البناء.
     pub struct ShopTexts { basket, price, tax_included, items }
+    // الاسم المختصر لكل لغة وملفها.
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
@@ -82,10 +93,13 @@ use turevia::locale::{Locale, fill};
 use turevia::messages::Words;
 
 let locale = Locale::ENGLISH;
+// كلمة جاهزة تأتي مع Turevia.
 assert_eq!(Words::of(&locale).save, "Save");
 
+// نصوصك باللغة المختارة.
 let texts = ShopTexts::of(&locale);
 assert_eq!(texts.basket, "Basket");
+// يضع الرقم مكان `count`؛ وتختار اللغة صيغة المفرد أو الجمع.
 assert_eq!(fill(texts.items, &locale, &[("count", 3.into())]), "3 items");
 ```
 
@@ -106,14 +120,18 @@ assert_eq!(fill(texts.items, &locale, &[("count", 3.into())]), "3 items");
 use turevia::locale::{Locale, NumberStyle, Plurals};
 use turevia::messages::Words;
 
+// لغة جديدة: تُكتب الفروق فقط ويؤخذ الباقي من التركية.
 const GERMAN: Locale = Locale {
     id: "de",
+    // علامة الكسر فاصلة وعلامة الآلاف نقطة.
     numbers: NumberStyle { decimal: ',', group: '.' },
+    // تُستخدم صيغة المفرد للعدد واحد فقط.
     plurals: Plurals::One,
     alphabet: Locale::ENGLISH.alphabet,
     ..Locale::TURKISH
 };
 
+// الكلمات الجاهزة المعدّلة والمضافة. تبقى الكلمة غير المكتوبة في الملف كما هي.
 static WORDS: [(&str, Words); 2] = [
     ("tr", Words::TURKISH.with(
         include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/texts/words.tr.ftl")),
@@ -124,7 +142,9 @@ static WORDS: [(&str, Words); 2] = [
 ];
 
 fn main() {
+    // اللغات التي يقدّمها التطبيق. يُستدعى مرة واحدة عند بدء البرنامج.
     Locale::offer(&[Locale::TURKISH, Locale::ENGLISH, GERMAN]);
+    // يضع كلماتك مكان الكلمات الجاهزة.
     Words::replace(&WORDS);
 
     assert_eq!(Locale::choose("de-DE"), GERMAN);

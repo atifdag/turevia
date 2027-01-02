@@ -15,13 +15,20 @@ The seasonal themes scatter small drawings on the background of the web page. Pu
 ```rust
 use turevia::theme::{Color, Theme, output};
 
+// Start from a ready theme and change only what you want.
 let mut shop = Theme::SPRING;
+// The short name of the theme; it must differ from the other themes.
 shop.id = "shop";
+// The name of the typeface you will use.
 shop.font = Some("Shop Sans");
+// Removes the decorative patterns.
 shop.motifs = &[];
+// The accent color in the light look.
 shop.light.accent = Color::hex("#1F6F43");
+// Checks that the texts can be told from their ground.
 assert_eq!(shop.check(), Ok(()));
 
+// Turns the themes into the style text to put on the page.
 let css = output::css(&[shop, Theme::TUREVIA]);
 assert!(css.contains("--tv-font:\"Shop Sans\";"));
 assert!(css.contains("--tv-accent:light-dark(#1F6F43,"));
@@ -42,8 +49,10 @@ A photo can also cover the ground of a web page that has no menu. Add the text o
 ```rust
 use turevia::theme::{SPRING_PICTURE, Theme, output};
 
+// Makes the theme take its picture from the address you serve.
 let css = output::picture(&Theme::SPRING, "/pictures/spring.webp");
 assert!(css.contains("/pictures/spring.webp"));
+// The picture itself is in the package; you can write it to a file and serve it.
 assert!(!SPRING_PICTURE.is_empty());
 ```
 
@@ -52,7 +61,9 @@ assert!(!SPRING_PICTURE.is_empty());
 ```rust
 use turevia::theme::Icon;
 
+// Every icon has a short name that does not change.
 assert_eq!(Icon::Save.id(), "save");
+// The drawing of the icon; it can be put on the page without a component too.
 assert!(Icon::Save.svg().starts_with("<svg"));
 ```
 
@@ -63,11 +74,14 @@ An icon takes the colour of the text around it. `Icon::ALL` lists every icon. If
 ```rust
 use turevia::fonts;
 
+// The style text that loads the typefaces from the `/fonts` address.
 let css = fonts::css(&fonts::ALL, "/fonts");
 assert!(css.contains("/fonts/TureviaSans-Regular.woff2"));
 
+// The name and the content of the file; serve this file at the same address.
 let (file, bytes) = fonts::TUREVIA_SANS.web[0];
 assert_eq!(file, "TureviaSans-Regular.woff2");
+// The license of the typeface is in the package too.
 assert!(!bytes.is_empty() && !fonts::TUREVIA_SANS.license.is_empty());
 ```
 

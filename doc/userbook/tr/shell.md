@@ -13,34 +13,47 @@ use turevia::messages::Words;
 use turevia::shell::{Menu, MenuKey, NavItem, Navigation, Palette, Command, Panel, Shortcut};
 
 let locale = Locale::TURKISH;
+// Uygulamanın yazıları ve hazır sözler.
 let (texts, words) = (ShopTexts::of(&locale), Words::of(&locale));
+// Menünün satırları; kısa ad, sayfanın adresidir.
 let items = [
     NavItem::new("/", texts.board_view),
+    // Açılıp kapanan bölüm ve içindeki sayfalar.
     NavItem::section("sales", texts.sales, [
         NavItem::new("/customers", texts.customers),
         NavItem::new("/orders", texts.order_list),
     ]),
 ];
+// Bulunulan sayfanın bölümü açık gelir; bu yüzden dört satır görünür.
 let mut navigation = Navigation::at(&items, "/orders");
 assert_eq!(navigation.rows(&items).len(), 4);
+// Menüde arama; büyük küçük harf ayırmaz.
 navigation.search("MÜŞ");
+// Bulunan satır, bölümüyle birlikte kalır.
 let labels: Vec<_> = navigation.rows(&items).iter().map(|row| row.item.label.as_str()).collect();
 assert_eq!(labels, [texts.sales, texts.customers]);
 
+// Her satırın yazısı ve basılabilir olup olmadığı.
 let rows = [(words.copy, true), (words.edit, false), (words.delete, true)];
 let mut menu = Menu::new(&rows);
+// Aşağı ok, basılamayan satırı atlar.
 menu.press(MenuKey::Down, &rows);
 assert_eq!(menu.at(), 2);
 
+// Komut aramasında çıkacak işler.
 let commands = [Command::new("/orders", texts.order_list), Command::new("dark", words.dark).group(words.look)];
 let mut palette = Palette::default();
+// Sözcüklerin ilk harfleri yeter; bölüm adında da aranır.
 palette.search("gör koyu");
 assert_eq!(palette.found(&commands)[0].id, "dark");
 
+// İlk, en küçük ve en büyük boyut.
 let mut panel = Panel::new(300, 220, 480);
+// Sınırı aşan boyut en büyüğe iner.
 panel.resize(900);
 assert_eq!(panel.size(), 480);
 
+// Değer, Apple bilgisayarda doğru olur; kısayol ona göre yazılır.
 assert_eq!(Shortcut::command("k").label(false), "Ctrl+K");
 assert_eq!(Shortcut::command("k").label(true), "⌘K");
 ```
@@ -63,31 +76,46 @@ use turevia::web::{AppFrame, FramePane, MenuButton, MenuItem, PageHeader, text, 
 
 #[component]
 fn Shop() -> impl IntoView {
+    // Arayüzün o anki dili.
     let locale = use_locale();
+    // Açık olan sayfanın kısa adı.
     let page = RwSignal::new("/basket".to_owned());
+    // Menünün satırları. Dil değişince adları da değişir.
     let items = Signal::derive(move || {
         vec![NavItem::new("/basket", ShopTexts::of(&locale.get()).basket)]
     });
+    // Menünün en altında duran satırlar.
     let pinned = Signal::derive(move || {
         vec![NavItem::new("/settings", Words::of(&locale.get()).settings)]
     });
+    // Sayfadaki menünün satırları.
     let actions = Signal::derive(move || {
+        // `|| ()` yerine yapılacak işi yazın.
         let copy = MenuItem::new(Words::of(&locale.get()).copy, || ());
+        // Satırın simgesi ve sağında görünen kısayol.
         vec![copy.icon(Icon::Copy).shortcut(Shortcut::command("C"))]
     });
+    // Ayrıntı panelinin boyutu ve açık olup olmadığı.
     let details = RwSignal::new(Panel::DETAILS);
+    // Ayrıntı panelinin içi.
     let chosen = || view! { <p>{text(|t: &ShopTexts| t.basket)}</p> };
     view! {
         <AppFrame
+            // Üst çubukta görünen ad.
             name=text(|t: &ShopTexts| t.basket)
             items
             pinned
+            // Menüdeki her satırın simgesi.
             icon=|id: String| if id == "/settings" { Icon::Settings } else { Icon::Home }
             current=page
+            // Menüden bir satır seçilince çalışır.
             on_go=move |id| page.set(id)
+            // `remember`, panelin boyutunu bu adla tarayıcıda saklar.
             details=FramePane::new(details, chosen).remember("shop-details")
+            // Menünün durumu da saklanır.
             remember="shop-menu"
         >
+            // Sayfanın içi buradan başlar.
             <PageHeader title=text(|t: &ShopTexts| t.basket) />
             <MenuButton label=text(|w: &Words| w.options) items=actions />
         </AppFrame>
@@ -116,13 +144,18 @@ use turevia::web::{EntryScreen, SignIn, SignInForm, text};
 
 #[component]
 fn Enter() -> impl IntoView {
+    // İş sürerken doğru olur; düğme yeniden basılamaz.
     let busy = RwSignal::new(false);
+    // Yalnız alanlar doğru doldurulunca çalışır.
     let send = move |typed: SignIn| {
+        // Parolayı sunucuda burada denetlersiniz.
         busy.set(true);
         // typed.email, typed.password, typed.stay
     };
     view! {
+        // Ekranın düzeni ve uygulamanın adı.
         <EntryScreen name=text(|t: &ShopTexts| t.basket)>
+            // `reset` ve `sign_up`, parola yenileme ve kayıt sayfalarının adresleridir.
             <SignInForm busy on_submit=send reset="/reset" sign_up="/sign-up" />
         </EntryScreen>
     }

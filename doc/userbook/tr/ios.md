@@ -45,15 +45,19 @@ use std::collections::HashMap;
 
 use turevia_mobile::{Language, texts};
 
+// Rust işlevlerini Kotlin ve Swift'e açar.
 uniffi::setup_scaffolding!();
 
+// Uygulamanızın yazıları. Yeni yazı için adını buraya ve üç çeviri dosyasına ekleyin.
 turevia::locale::texts! {
+    // Her ad, çeviri dosyasındaki bir satırdır.
     pub struct ShopTexts { basket, price, tax_included, items }
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
 }
 
+// Ekran, yazıları seçili dilde bu işlevden alır.
 #[uniffi::export]
 pub fn shop_texts(language: &Language) -> HashMap<String, String> {
     texts::<ShopTexts>(language)
@@ -69,8 +73,11 @@ use turevia_phone::Phone;
 use turevia_theme::Theme;
 
 fn main() -> std::process::ExitCode {
+    // Rust paketinin adı ve kullanılacak temalar.
     Phone::new("shop-mobile", &Theme::ALL)
+        // Yazıları Kotlin ve Swift'te kullanılacak `ShopTexts` türüne çevirir.
         .texts::<ShopTexts>("com.example.shop", "ShopTexts")
+        // Android veya iPhone dosyalarını hazırlar.
         .run()
 }
 ```
@@ -92,25 +99,34 @@ Projede “Add Package Dependencies” ve “Add Local” seçeneklerini açın,
 import SwiftUI
 import Turevia
 
+// Uygulama açılınca çalışan bölüm.
 @main
 struct ShopApp: App {
     var body: some Scene {
+        // Bütün ekrana temayı, görünümü ve dili verir.
         WindowGroup { TureviaRoot { Basket() } }
     }
 }
 
+// Sepet sayfası.
 struct Basket: View {
+    // Seçili tema, dil ve hazır sözler buradan gelir.
     @Environment(\.turevia) private var turevia
+    // Kayıt sürerken doğru olur. Değişince ekran kendiliğinden yenilenir.
     @State private var saving = false
 
     var body: some View {
         let language = turevia.language
+        // Kendi yazılarınız, seçili dilde.
         let texts = ShopTexts(shopTexts(language: language))
         let count = ["count": TextValue.number(number: 3)]
         VStack(alignment: .leading) {
+            // Başlık, temanın yazı tipiyle.
             Text(texts.basket).font(turevia.font(TureviaSize.title, strong: true))
             TureviaCard {
+                // Yazıdaki `count` yerine sayıyı koyar; tekil ve çoğul biçimi dil seçer.
                 Text(fillText(text: texts.items, language: language, values: count))
+                // `busy` doğruyken düğme dönen simge gösterir ve yeniden basılamaz.
                 TureviaButton(turevia.words.save, kind: .primary, icon: .save, busy: saving) {
                     saving = true
                 }
@@ -136,15 +152,21 @@ import Turevia
 
 struct Tools: View {
     @Environment(\.turevia) private var turevia
+    // Seçili görünüm; değeri ekranı açan bölümde durur.
     @Binding var look: TureviaLook
+    // Silme düğmesine basılınca çalışır.
     let onDelete: () -> Void
 
     var body: some View {
         let words = turevia.words
+        // Seçeneklerin yazıları: Sistem, Açık, Koyu.
         let names = [words.system, words.light, words.dark]
+        // Seçenekler: önce saklanan değer, sonra görünen yazı.
         let options = zip(TureviaLook.allCases, names).map { (value: $0, name: $1) }
         HStack {
+            // Yan yana duran seçenekler; biri hep seçilidir.
             TureviaSegments(words.look, options: options, selection: $look)
+            // Yalnız simgesi görünen düğme; yazısını ekran okuyucu okur.
             TureviaIconButton(.delete, label: words.delete, action: onDelete)
         }
     }
@@ -174,11 +196,15 @@ use std::sync::Arc;
 use turevia::form::{Field, Form};
 use turevia_mobile::PhoneForm;
 
+// Formun dili, alanları ve kuralları. Ekran bunları buradan alır.
 #[uniffi::export]
 pub fn join_form(language: &Language) -> Arc<PhoneForm> {
     Arc::new(PhoneForm::new(Form::new(language.locale(), [
+        // Zorunlu e-posta alanı.
         Field::email("email").required(),
+        // İsteğe bağlı tarih alanı.
         Field::date("birthday", Default::default()),
+        // Listeden seçilen, zorunlu alan.
         Field::choice("city").required(),
     ])))
 }
@@ -192,19 +218,28 @@ import Turevia
 
 struct Join: View {
     @Environment(\.turevia) private var turevia
+    // Rust'taki işlevle bir kez kurulur; dil değişince yazıları da değişir.
     @State private var form = TureviaForm(joinForm)
     let texts: ShopTexts
+    // Yazılanları alır ve bitince sonucu bildirir.
     let onSave: ([String: FieldValue], @escaping (Bool) -> Void) -> Void
 
     var body: some View {
+        // Seçenekler: önce saklanan değer, sonra görünen yazı.
         let cities = [(value: "ankara", name: texts.ankara), (value: "izmir", name: texts.izmir)]
+        // Aşağı kaydırılabilen sayfa; adını ekran okuyucu okur.
         TureviaScroll(texts.basket) {
+            // Yalnız bütün alanlar doğruysa kaydeder. Sonucu `finish` ile bildirirsiniz.
             TureviaFormView(form, onSave: { onSave(form.core.values(), form.finish) }) {
+                // Geniş ekranda alanlar yan yana gelir.
                 TureviaFields {
+                    // Kutunun türünü ve hatasını alanın kendisi belirler.
                     TureviaField("email", label: turevia.words.email)
                     TureviaField("birthday", label: texts.birthday)
+                    // Seçenekler yazarak aranır.
                     TureviaField("city", label: texts.city, options: cities, widget: .search)
                 }
+                // Formu gönderen düğme; gönderme sürerken bekler.
                 TureviaSubmit(turevia.words.save)
             }
         }
@@ -240,22 +275,28 @@ import Turevia
 
 struct EmptyBasket: View {
     @Environment(\.turevia) private var turevia
+    // Onay penceresinin açık olup olmadığı.
     @State private var asking = false
     let texts: ShopTexts
+    // Sepeti boşaltan ve geri getiren kendi işlevleriniz.
     let empty: () -> Void
     let restore: () -> Void
 
     var body: some View {
         let words = turevia.words
+        // Hemen silmez, önce sorar.
         TureviaButton(words.delete) { asking = true }
+            // Onay penceresi.
             .tureviaConfirm(
                 texts.basket,
                 text: texts.taxIncluded,
                 action: words.delete,
                 isPresented: $asking
             ) {
+                // Kullanıcı onaylayınca çalışır.
                 asking = false
                 empty()
+                // Bildirimde “Geri al” düğmesi de bulunur.
                 turevia.notices.show(texts.basket, action: words.undo, onAction: restore)
             }
     }
@@ -290,14 +331,20 @@ use turevia::data::{Chart, ChartKind, ColumnKind};
 use turevia::locale::Currency;
 use turevia_mobile::PhoneChart;
 
+// Grafiği Rust hazırlar, telefon çizer.
 #[uniffi::export]
 pub fn sales_chart(language: &Language) -> PhoneChart {
     let locale = language.locale();
+    // Uygulamanın kendi yazıları, arayüzün dilinde.
     let texts = ShopTexts::of(&locale);
+    // Sayılar para olarak yazılır.
     let money = ColumnKind::Money(Currency::LIRA);
+    // İki yılı yan yana sütunlarla gösteren grafik.
     let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        // Her şehrin iki yıldaki satışı, kuruş olarak.
         .with(texts.izmir, [18_400_000, 21_500_000])
         .with(texts.ankara, [14_200_000, 16_900_000]);
+    // Sayıları da seçili dilin yazımıyla hazırlar.
     PhoneChart::new(&chart, &locale)
 }
 ```
@@ -313,13 +360,17 @@ struct Sales: View {
     let texts: ShopTexts
 
     var body: some View {
+        // Özet kartı: büyük sayı, değişim ve küçük çizgi.
         TureviaSummary(
             texts.items,
             value: "384",
+            // Farkı yüzde olarak hesaplar; azalması iyi olan değerde son ayar doğru olur.
             change: changeBetween(before: 326, now: 384, about: texts.lastYear, lowerIsBetter: false),
+            // Küçük çizginin noktaları.
             values: [298, 326, 384]
         )
         TureviaCard {
+            // Rust'ta hazırlanan grafiği çizer.
             TureviaChart(texts.items, salesChart(language: turevia.language))
         }
     }
@@ -343,21 +394,27 @@ use turevia::data::{Cell, Column, Row, Table};
 use turevia::locale::Currency;
 use turevia_mobile::PhoneTable;
 
+// Tablonun sütunları, başlıkları ve kayıtları.
 #[uniffi::export]
 pub fn basket_table(language: &Language) -> Arc<PhoneTable> {
     let name = Column::text("name");
+    // `filtered` olan sütun filtre çubuğunda görünür.
     let price = Column::money("price", Currency::LIRA).filtered();
     let table = Table::new([name, price]);
+    // Sütunun kısa adını, ekranda görünen başlığa çevirir.
     let table = PhoneTable::new(table, language.locale(), |column, locale| {
         let texts = ShopTexts::of(locale);
         if column == "price" { texts.price } else { texts.basket }
     });
+    // Para kuruş olarak verilir: 4_550, 45,50 TL demektir.
     table.fill(vec![Row::new("A-100", [Cell::from("A-100"), Cell::from(4_550)])]);
     Arc::new(table)
 }
 
+// Ekrandaki silme düğmesi bu işlevi çağırır.
 #[uniffi::export]
 pub fn delete_item(table: &PhoneTable, id: &str) {
+    // Verilen kayıt dışındakiler kalır.
     table.with(|_, rows| rows.retain(|row| row.id != id));
 }
 ```
@@ -370,18 +427,26 @@ import Turevia
 
 struct Items: View {
     @Environment(\.turevia) private var turevia
+    // Rust'taki işlevle bir kez kurulur; dil değişince yazıları da değişir.
     @State private var table = TureviaTable { basketTable(language: $0) }
+    // Silinmesi sorulan kayıt; yoksa pencere kapalıdır.
     @State private var deleting: TableRecord?
     let texts: ShopTexts
 
     var body: some View {
+        // Satırın menüsündeki iş; `danger` onu kırmızı gösterir.
         let delete = TureviaRowAction(turevia.words.delete, icon: .delete, danger: true) { id in
             deleting = table.state.records.first { $0.id == id }
         }
+        // Pencere, silinecek kayıt varken açık durur.
         let asking = Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
+        // Arama kutusu ve filtreler; tabloyla aynı bilgiyi kullanır.
         TureviaFilterBar(table)
+        // Tablonun kendisi; `pickable` satırlara seçme kutusu koyar.
         TureviaTableView(texts.basket, table: table, actions: [delete], pickable: true)
+            // Başlık, açıklama ve düğmeler hazır gelir.
             .tureviaConfirmDelete(deleting?.title ?? "", isPresented: asking) {
+                // Kaydı Rust'taki işlevle siler ve ekranı yeniler.
                 if let id = deleting?.id { table.change { deleteItem(table: $0, id: id) } }
                 deleting = nil
             }
@@ -407,17 +472,23 @@ use std::sync::Arc;
 use turevia::data::{Tree, TreeItem};
 use turevia_mobile::PhoneTree;
 
+// Ağacın ilk durumu.
 #[uniffi::export]
 pub fn file_tree(_language: &Language) -> Arc<PhoneTree> {
+    // İçinde bir dosya olan klasör.
     let year = TreeItem::branch("2026", "2026", [TreeItem::leaf("bill", "bill.pdf")]);
+    // İçeriği, kullanıcı açınca yüklenecek klasör.
     let items = vec![year, TreeItem::later("2025", "2025")];
     Arc::new(PhoneTree::new(Tree::default(), items))
 }
 
+// Sonradan gelen dosyaları klasöre koyar.
 #[uniffi::export]
 pub fn fill_folder(tree: &PhoneTree, id: &str, files: Vec<String>) {
     tree.with(|_, items| {
+        // Gelen her adı ağaçta bir dosya satırına çevirir.
         let files = files.into_iter().map(|name| TreeItem::leaf(name.as_str(), name.as_str()));
+        // Açılan klasörü bulur ve içini doldurur.
         if let Some(folder) = items.iter_mut().find(|item| item.id == id) {
             *folder = TreeItem::branch(id, folder.label.as_str(), files);
         }
@@ -432,16 +503,22 @@ import SwiftUI
 import Turevia
 
 struct Files: View {
+    // Rust'taki işlevle bir kez kurulur; dil değişince yazıları da değişir.
     @State private var tree = TureviaTree { fileTree(language: $0) }
     let texts: ShopTexts
+    // Klasörün dosyalarını getiren kendi işleviniz.
     let load: (String) async -> [String]
 
     var body: some View {
         TureviaCard {
+            // Seçili satıra giden yol; adlara basılabilir.
             TureviaPath(tree)
+            // Ağaç; `onLoad`, klasör ilk açıldığında çalışır.
             TureviaTreeView(texts.items, tree: tree, onLoad: { folder in
                 Task {
+                    // İçeriği getirir; bu sırada ekran donmaz.
                     let files = await load(folder)
+                    // Gelen dosyaları Rust'taki işlevle klasöre koyar.
                     tree.change { fillFolder(tree: $0, id: folder, files: files) }
                 }
             })
@@ -469,15 +546,21 @@ use turevia::locale::Currency;
 use turevia::validation::{MoneyRule, TextRule};
 use turevia_mobile::PhoneSheet;
 
+// Düzenlenen tablonun sütunları ve kayıtları.
 #[uniffi::export]
 pub fn stock_sheet(language: &Language) -> Arc<PhoneSheet> {
+    // Fiyat sıfırdan küçük olamaz.
     let price = MoneyRule::new(Currency::LIRA).min(0);
     let columns = [
+        // Boş bırakılamayan metin sütunu.
         SheetColumn::new("name", SheetKind::Text(TextRule::new())).required(),
         SheetColumn::new("price", SheetKind::Money(price)),
     ];
+    // Para kuruş olarak verilir: 4_550, 45,50 TL demektir.
     let rows = [Row::new("A-100", [Cell::from("A-100"), Cell::from(4_550)])];
+    // `growing`, sona yeni kayıt için boş bir satır koyar.
     let sheet = Sheet::new(columns, rows).growing();
+    // Sütunun kısa adını, ekranda görünen başlığa çevirir.
     let heading = |column: &str, locale: &_| {
         let texts = ShopTexts::of(locale);
         if column == "price" { texts.price } else { texts.basket }
@@ -485,11 +568,14 @@ pub fn stock_sheet(language: &Language) -> Arc<PhoneSheet> {
     Arc::new(PhoneSheet::new(sheet, language.locale(), heading))
 }
 
+// Kullanıcı kaydedince çalışır.
 #[uniffi::export]
 pub fn keep_stock(sheet: &PhoneSheet) {
     sheet.with(|sheet| {
         let changes = sheet.changes();
+        // Değişikliklerin sayısı. Burada onları sunucuya gönderirsiniz.
         println!("{}", changes.count());
+        // Kaydettikten sonra sunucudan gelen kayıtları tabloya verin; değişiklik işaretleri silinir.
         sheet.set_rows([Row::new("A-100", [Cell::from("A-100"), Cell::from(5_000)])]);
     });
 }
@@ -502,11 +588,14 @@ import SwiftUI
 import Turevia
 
 struct Stock: View {
+    // Rust'taki işlevle bir kez kurulur; dil değişince yazıları da değişir.
     @State private var sheet = TureviaSheet { stockSheet(language: $0) }
     let texts: ShopTexts
 
     var body: some View {
+        // Düzenlenen tablo. Değere basınca o kutu düzenlenir.
         TureviaSheetView(texts.items, sheet: sheet) {
+            // Kullanıcı kaydedince değişiklikleri Rust'taki işleve verir.
             sheet.change { keepStock(sheet: $0) }
         }
     }
@@ -528,11 +617,13 @@ import SwiftUI
 import Turevia
 
 struct Report: View {
+    // Rust'taki işlevle bir kez kurulur; dil değişince yazıları da değişir.
     @State private var table = TureviaTable { basketTable(language: $0) }
     let texts: ShopTexts
 
     var body: some View {
         TureviaTableView(texts.basket, table: table, tools: {
+            // Dışa aktarma düğmesi; rapor, Excel veya PDF seçilince hazırlanır.
             TureviaExport { table.core.report(title: texts.basket) }
         })
     }
@@ -554,29 +645,37 @@ import Turevia
 
 struct Shop: View {
     @Environment(\.turevia) private var turevia
+    // Açık olan sayfanın kısa adı.
     @State private var page = "basket"
     let texts: ShopTexts
     let signOut: () -> Void
 
     var body: some View {
         let words = turevia.words
+        // Üst çubuk, menü ve sayfa bir arada.
         TureviaApp(
             texts.title,
+            // Menünün satırları; içinde satır bulunan satır açılıp kapanır.
             items: [
                 NavItem(id: "basket", label: texts.basket),
                 NavItem(
                     id: "stock", label: texts.items,
                     items: [NavItem(id: "report", label: words.details)]),
             ],
+            // Menüden seçim yapılınca bu değer değişir.
             current: $page,
+            // Menünün en altında duran satırlar.
             pinned: [NavItem(id: "settings", label: words.settings)],
+            // Her satırın simgesini kısa adına göre seçer.
             icon: { $0 == "settings" ? .settings : .folder }
         ) { place in
+            // Menüden seçilen sayfayı çizer.
             switch place {
             case "settings": Settings(texts: texts)
             default: TureviaPageHeader(texts.basket)
             }
         } tools: {
+            // Kullanıcının menüsü; düğmesinde adının baş harfleri yazar.
             TureviaPersonMenu("Ada Brook", items: [TureviaMenuItem(words.signOut, action: signOut)])
         }
     }
@@ -597,6 +696,7 @@ import Turevia
 
 struct Order: View {
     @Environment(\.turevia) private var turevia
+    // Açık olan sekme.
     @State private var tab = 0
     let texts: ShopTexts
     let save: () -> Void
@@ -604,11 +704,16 @@ struct Order: View {
 
     var body: some View {
         let words = turevia.words
+        // Aynı satırlar iki menüde kullanılır.
         let more = [TureviaMenuItem(words.copy, icon: .copy, action: copy)]
+        // Sekmeler: önce değeri, sonra yazısı.
         let tabs = [(value: 0, name: texts.items), (value: 1, name: words.details)]
         TureviaTabs(texts.basket, tabs: tabs, selection: $tab) {
+            // Asıl iş düğmede, öteki işler yanındaki okta.
             TureviaSplitButton(words.save, items: more, action: save)
+            // Basılı tutunca açılan menü.
             TureviaContextMenu(more) { Text("A-1042") }
+            // Başlığına basınca açılıp kapanan bölüm.
             TureviaCollapse(texts.taxIncluded) { Text("%20") }
         }
     }
@@ -628,13 +733,17 @@ import Turevia
 
 struct Enter: View {
     let texts: ShopTexts
+    // Hazır giriş formu: e-posta ve parola.
     @State private var form = TureviaForm { signInForm(language: $0) }
+    // Girişin neden olmadığını söyler; yoksa `nil` verin.
     let error: String?
     let signIn: (_ email: String, _ password: String) -> Void
 
     var body: some View {
+        // Ekranın düzeni ve uygulamanın adı.
         TureviaEntryScreen(texts.title) {
             TureviaSignIn(form, error: error, onSignIn: {
+                // Yazılanları okur ve giriş işini uygulamanıza verir.
                 let (email, password) = form.read {
                     ($0.field(name: "email").text, $0.field(name: "password").text)
                 }
@@ -650,6 +759,7 @@ struct Starting: View {
     let retry: () -> Void
 
     var body: some View {
+        // Uygulama hazırlanırken görünen ekran; hata varsa yeniden deneme düğmesi çıkar.
         TureviaSplash(texts.title, error: error, onRetry: retry)
     }
 }
@@ -668,12 +778,16 @@ struct Settings: View {
     @Environment(\.turevia) private var turevia
 
     var body: some View {
+        // Her dil kendi adıyla yazılır.
         let languages = [(value: "tr", name: "Türkçe"), (value: "en", name: "English")]
+        // Ayarlar kartı; her satırda bir ayar durur.
         TureviaSettingsCard {
             TureviaSetting(turevia.words.language) {
+                // `saveLanguage` sizin işlevinizdir: seçimi saklar ve dili değiştirir.
                 TureviaLanguageMenu(languages, short: false) { saveLanguage($0) }
             }
         }
+        // Uygulamanın adı, sürümü ve kullandıklarının lisansları.
         TureviaAbout(texts.title, copyright: "© 2026 Example", licenses: [(title: "Turevia, MIT", text: "…")])
     }
 }
@@ -695,27 +809,35 @@ use turevia::locale::DateTime;
 use turevia::screens::{Chat, ChatMessage, Delivery, TaskBoard, TaskCard};
 use turevia_mobile::{PhoneBoard, PhoneChats};
 
+// İş panosunun sütunları, başlıkları ve kartları.
 #[uniffi::export]
 pub fn job_board(language: &Language) -> Arc<PhoneBoard> {
     let texts = ShopTexts::of(&language.locale());
+    // Sütunlar ve içlerindeki işler, kısa adlarıyla.
     let board = TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]);
+    // Sütunların ekranda görünen adları.
     let titles = [("todo", texts.column_todo), ("done", texts.column_done)];
     let titles = titles.map(|(id, title)| (id.to_owned(), title.to_owned()));
+    // İşin kartında görünenler; yazılmayanlar boş kalır.
     let card = TaskCard { title: texts.task_offer.to_owned(), ..TaskCard::default() };
     Arc::new(PhoneBoard::new(board, titles, [("offer".to_owned(), card)]))
 }
 
+// Sohbetler. Gerçek uygulamada sunucudan gelir.
 #[uniffi::export]
 pub fn team_chats(_language: &Language) -> Arc<PhoneChats> {
     let (id, name) = ("lina".to_owned(), "Lina Noor".to_owned());
     Arc::new(PhoneChats::new(vec![Chat { id, name, messages: Vec::new(), unread: 0 }]))
 }
 
+// Yazılan iletiyi sohbete ekler.
 #[uniffi::export]
 pub fn add_message(chats: &PhoneChats, chat: &str, id: String, text: String) {
     let at: DateTime = now();
+    // `from: None`, iletiyi kullanıcının kendisinin yazdığını söyler.
     let message = ChatMessage { id, from: None, text, at, delivery: Delivery::Sending };
     chats.with(|chats| {
+        // İleti yalnız açık olan sohbete eklenir.
         for one in chats.iter_mut().filter(|one| one.id == chat) {
             one.messages.push(message.clone());
         }
@@ -730,11 +852,14 @@ import SwiftUI
 import Turevia
 
 struct Jobs: View {
+    // Rust'taki işlevle bir kez kurulur; dil değişince yazıları da değişir.
     @State private var board = TureviaScreenData { jobBoard(language: $0) }
     let texts: ShopTexts
+    // Basılan kartı açan kendi işleviniz.
     let open: (String) -> Void
 
     var body: some View {
+        // İş panosu. Kart taşınınca yeni yerini uygulamanız saklar.
         TureviaBoardView(texts.items, board: board, onOpen: open) { card in
             saveJob(card, board.core.placeText(card: card))
         }
@@ -743,12 +868,17 @@ struct Jobs: View {
 
 struct Team: View {
     @State private var chats = TureviaScreenData { teamChats(language: $0) }
+    // Bugünün tarihi; iletilerin günü ona göre yazılır.
     let today: Day
+    // Sunucuya uygulamanız gönderir.
     let deliver: (_ chat: String, _ id: String) -> Void
 
     var body: some View {
+        // Sohbetler. `onRetry`, gönderilemeyen iletiyi yeniden gönderir.
         TureviaChat(chats, today: today, onRetry: deliver) { chat, text in
+            // Her iletiye ayrı bir kısa ad verir.
             let id = UUID().uuidString
+            // İleti hemen “gönderiliyor” olarak görünür.
             chats.change { addMessage(chats: $0, chat: chat, id: id, text: text) }
             deliver(chat, id)
         }

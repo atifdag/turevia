@@ -18,24 +18,32 @@ use turevia::form::{Field, Form, Submit};
 use turevia::locale::Locale;
 use turevia::validation::Code;
 
+// Formun dili ve alanları. Alan adları uygulamanın içinde kalır, ekranda görünmez.
 let mut form = Form::new(Locale::TURKISH, [
     Field::text("name").required(),
     Field::email("email").required(),
     Field::checkbox("news"),
 ]);
 
+// Kullanıcı yazdıkça parçalar bunu çağırır.
 form.write("name", "Ada");
 form.write("email", "ada@");
+// Kullanıcı alandan çıkınca alan denetlenir.
 form.leave("email");
 assert_eq!(form.error("email").unwrap().code, Code::InvalidEmail);
+// Hatalı alan varken gönderilmez; ilk hatalı alanın adı döner.
 assert_eq!(form.submit(), Submit::Wrong("email"));
 
+// Kullanıcı hatayı düzeltir.
 form.write("email", "ada@example.com");
+// Bütün alanlar doğruysa değerler gelir; onları sunucuya gönderin.
 let Submit::Ready(values) = form.submit() else { panic!() };
 assert_eq!(values.text("email"), Some("ada@example.com"));
 assert!(!values.flag("news"));
 
+// Sunucu kaydı kabul etmedi. Yazılanlar formda kalır.
 form.finish(false);
+// Hatayı ilgili alanın altında gösterir.
 form.reject("email", Code::Custom("email_taken"));
 assert_eq!(form.error("email").unwrap().code.id(), "email_taken");
 ```
@@ -68,21 +76,29 @@ use turevia::form::{Field, Form};
 use turevia::locale::Locale;
 use turevia::validation::{Code, TextRule};
 
+// En az 8 karakter.
 let password = TextRule::new().min(8);
+// Alanların kendi kuralları.
 let mut form = Form::new(Locale::TURKISH, [
     Field::email("email").required(),
     Field::password("password", password).required(),
     Field::password("again", password).required(),
 ])
+// İki alanı birlikte denetleyen kendi kuralınız. Hata “again” alanında görünür.
 .check("again", |values| {
     let same = values.text("password") == values.text("again");
+    // Parolalar aynı değilse bu hata kodu döner; cümlesini siz yazarsınız.
     (!same).then_some(Code::Custom("passwords_differ"))
 })
+// İlk adımda e-posta, ikincide parolalar sorulur.
 .steps([vec!["email"], vec!["password", "again"]]);
 
+// E-posta boşken ikinci adıma geçilmez.
 assert_eq!(form.next_step(), Err("email"));
+// Alan doldurulunca sonraki adım açılır.
 form.write("email", "ada@example.com");
 assert_eq!(form.next_step(), Ok(()));
+// Bulunulan adım ve adım sayısı. Saymaya sıfırdan başlanır.
 assert_eq!((form.step(), form.step_count()), (1, 2));
 ```
 
@@ -95,20 +111,29 @@ use turevia::form::{Field, FileState, Form};
 use turevia::locale::Locale;
 use turevia::validation::{Code, CountRule, FileRule};
 
+// En çok 5 MB olan PDF dosyaları.
 let papers = FileRule::new().max_size(5 * 1024 * 1024).kinds(&["pdf"]);
 let mut form = Form::new(Locale::TURKISH, [
+    // Tek seçim.
     Field::choice("city").required(),
+    // En az iki gün seçilmelidir.
     Field::choices("days", CountRule::new().min(2)),
+    // En çok üç dosya eklenebilir.
     Field::files("papers", papers, CountRule::new().max(3)),
 ]);
 
+// Listeden bir şehir seçer.
 form.choose("city", Some("ankara"));
+// Günü seçer; yeniden çağrılırsa seçimi kaldırır.
 form.toggle("days", "monday");
 form.toggle("days", "friday");
 
+// Dosyayı adı ve boyutuyla ekler; içeriğini siz gönderirsiniz.
 let id = form.add_file("papers", "report.pdf", 2048).unwrap();
+// Dosyanın yüzde 40'ı gönderildi.
 form.set_file("papers", id, FileState::Sending(40));
 
+// PDF olmayan dosya listeye girmez, hatası alanın altında görünür.
 assert_eq!(form.add_file("papers", "photo.png", 2048), None);
 assert_eq!(form.error("papers").unwrap().code, Code::WrongFileType);
 ```

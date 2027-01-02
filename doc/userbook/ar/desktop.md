@@ -21,76 +21,113 @@ use turevia::fonts;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Theme};
 
+// ما يحتفظ به التطبيق.
 #[derive(Default)]
 struct App {
+    // الاتصال بقارئ الشاشة.
     reader: Reader,
+    // تكون صحيحة أثناء الحفظ.
     saving: bool,
 }
 
+// الأحداث التي قد تقع في التطبيق. يصل كل حدث إلى الدالة `update`.
 #[derive(Debug, Clone)]
 enum Message {
+    // فُتحت النافذة.
     Opened(Id),
+    // طلب قارئ الشاشة شيئًا.
     Reader,
+    // ضُغط مفتاح Tab؛ تكون القيمة `true` إذا كان Shift مضغوطًا أيضًا.
     Tab(bool),
+    // ضُغط زر «حفظ».
     Save,
+    // أُغلقت النافذة.
     Closed,
 }
 
+// يُعدّ التطبيق ويشغّله: يستدعي Iced الدوال أدناه عند الحاجة.
 fn main() -> iced::Result {
     let mut app = iced::daemon(App::open, App::update, App::view)
+        // عنوان النافذة.
         .title(|_: &App, _| ShopTexts::of(&ui().locale).basket.to_owned())
+        // يعطي ألوان السمة للنافذة أيضًا.
         .theme(|_: &App, _| ui().iced())
+        // الأحداث المطلوب متابعتها.
         .subscription(App::listen);
+    // يحمّل الخطوط الجاهزة بشكليها العادي والعريض.
     for family in fonts::ALL {
         app = app.font(family.regular).font(family.semibold);
     }
     app.run()
 }
 
+// السمة والمظهر. للمظهر الداكن اكتب `true` بدل `false`. تأتي اللغة من الحاسوب.
 fn ui() -> Ui {
     Ui::new(Theme::TUREVIA, false)
 }
 
 impl App {
+    // البداية: تفتح النافذة وتعطي القيم الأولى.
     fn open() -> (Self, Task<Message>) {
         let (_, open) = window::open(window::Settings {
+            // تبقى النافذة مخفية حتى يتصل قارئ الشاشة.
             visible: false,
             ..window::Settings::default()
         });
+        // يصل `Message::Opened` عند فتح النافذة.
         (Self::default(), open.map(Message::Opened))
     }
 
+    // تعالج الحدث وتغيّر القيم، ثم تُرسم الشاشة من جديد.
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            // تصل قارئ الشاشة أولًا ثم تُظهر النافذة.
             Message::Opened(id) => {
                 let show = window::set_mode(id, window::Mode::Windowed);
+                // تحفظ `chain` الترتيب: لا تظهر النافذة قبل اكتمال الاتصال.
                 return self.reader.attach(id).chain(show);
             }
+            // تنتقل بلوحة المفاتيح إلى المكوّن التالي أو السابق.
             Message::Tab(back) => return desktop::tab(back),
+            // هنا تبدأ الحفظ؛ ينتقل الزر إلى حالة الانتظار.
             Message::Save => self.saving = true,
+            // تنهي البرنامج عند إغلاق النافذة.
             Message::Closed => return iced::exit(),
+            // لا شيء مطلوب؛ يُجاب الطلب عند إعادة رسم الشاشة.
             Message::Reader => {}
         }
+        // لا عمل آخر بعد ذلك.
         Task::none()
     }
 
+    // الأحداث التي يتابعها التطبيق؛ يذهب كل منها إلى الدالة `update`.
     fn listen(&self) -> Subscription<Message> {
         Subscription::batch([
+            // مفتاح Tab: للتنقل بين المكوّنات بلوحة المفاتيح.
             desktop::tabs().map(Message::Tab),
+            // تصل طلبات قارئ الشاشة من هنا.
             self.reader.requests().map(|()| Message::Reader),
+            // إغلاق النافذة: لإنهاء البرنامج.
             window::close_events().map(|_| Message::Closed),
         ])
     }
 
+    // ترسم الشاشة بحسب القيم الحالية.
     fn view(&self, _window: Id) -> Element<'_, Message> {
+        // تأخذ كل المكوّنات السمة واللغة من هنا.
         let ui = ui();
         let title = ShopTexts::of(&ui.locale).basket;
         let save = Button::new(&ui, Words::of(&ui.locale).save)
+            // يظهر ملوّنًا لأنه الإجراء الرئيسي في الشاشة.
             .kind(ButtonKind::Primary)
             .icon(Icon::Save)
+            // أثناء العمل يعرض الزر أيقونة دوّارة ولا يمكن الضغط عليه ثانية.
             .busy(self.saving)
+            // من دون هذا السطر لا يمكن الضغط على الزر.
             .on_press(Message::Save);
+        // خلفية النافذة وفوقها بطاقة. للخلفية الزجاجية أعطِ `true` بدل `false`.
         let content = ui.ground(false, ui.card(save));
+        // تعطي الشاشة للنافذة ولقارئ الشاشة. القيمة `1.0` هي نسبة التكبير.
         self.reader.screen(title, 1.0, content)
     }
 }
@@ -123,18 +160,26 @@ use turevia::desktop::{Button, Segments, Ui};
 use turevia::messages::Words;
 use turevia::theme::{Icon, Look};
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Clone)]
 enum Message {
+    // اختير مظهر: النظام أو فاتح أو داكن.
     Look(Look),
+    // ضُغط زر الحذف.
     Delete,
 }
 
+// القيمة `look` هي المظهر المحدد الآن.
 fn tools<'a>(ui: &Ui, look: Look) -> Element<'a, Message> {
     let words = Words::of(&ui.locale);
+    // نصوص الخيارات بترتيب `Look::ALL` نفسه.
     let names = [words.system, words.light, words.dark].map(str::to_owned);
     let options = Look::ALL.into_iter().zip(names);
+    // يضع المكوّنات جنبًا إلى جنب.
     ui.row(vec![
+        // خيارات متجاورة؛ أحدها محدد دائمًا.
         Segments::new(ui, words.look, options, &look, Message::Look).into(),
+        // زر تظهر أيقونته فقط؛ ويقرأ قارئ الشاشة نصه.
         Button::only_icon(ui, Icon::Delete, words.delete)
             .on_press(Message::Delete)
             .into(),
@@ -171,42 +216,61 @@ use turevia::form::{Field, Form, Widget};
 use turevia::locale::Locale;
 use turevia::messages::Words;
 
+// لغة النموذج وحقوله وقواعده.
 fn join(locale: Locale) -> Form {
     Form::new(locale, [
+        // حقل بريد إلكتروني إلزامي.
         Field::email("email").required(),
+        // حقل تاريخ اختياري.
         Field::date("birthday", Default::default()),
+        // حقل إلزامي يُختار من قائمة.
         Field::choice("city").required(),
     ])
 }
 
+// ترسم الشاشة بحسب القيم الحالية.
 fn view<'a>(ui: &Ui, form: &'a Form) -> Element<'a, FormEvent> {
     let texts = ShopTexts::of(&ui.locale);
+    // الخيارات: القيمة المخزّنة أولًا ثم النص الظاهر.
     let cities = [("ankara", texts.ankara), ("izmir", texts.izmir)];
     let cities = cities.map(|(id, name)| (id.to_owned(), name.to_owned()));
+    // “join” هو الاسم المختصر للنموذج؛ يميّز بين نموذجين في النافذة نفسها.
     let view = FormView::new(ui, form, "join", |event| event);
+    // يضع المكوّنات بعضها تحت بعض.
     ui.column(vec![
+        // تأتي الحقول متجاورة إن اتّسع المكان.
         view.fields([
+            // يحدد الحقل نفسه نوع المربع وخطأه.
             view.field("email", Words::of(&ui.locale).email),
             view.field("birthday", texts.birthday),
             view.field("city", texts.city)
                 .options(cities.to_vec())
+                // يُبحث في الخيارات بالكتابة.
                 .widget(Widget::Search),
         ])
         .into(),
+        // الزر الذي يرسل النموذج.
         view.submit(Words::of(&ui.locale).save),
     ])
     .into()
 }
 
+// تعالج الأحداث القادمة من النموذج.
 fn update(form: &mut Form, event: FormEvent) -> Task<FormEvent> {
+    // `answer` هو العمل المتبقي عليك؛ و`task` ينقل التركيز إلى الحقل المناسب.
     let (answer, task) = event.apply(form);
     match answer {
+        // كل الحقول صحيحة؛ القيم جاهزة للإرسال.
         Some(FormAnswer::Save(values)) => {
+            // هنا ترسل القيمة إلى الخادم.
             let _email = values.text("email");
+            // يُبلغ بانتهاء الحفظ؛ أعطِ `false` إن فشل.
             form.finish(true);
         }
+        // يريد المستخدم إضافة ملف؛ هنا تفتح نافذة اختيار الملفات.
         Some(FormAnswer::Choose { name, .. }) => {
             let chosen = vec!["report.pdf".into()];
+            // يضيف الملفات المختارة إلى النموذج؛ ولا يُضاف ما يخالف القواعد.
             let _added = add_files(form, name, chosen);
         }
         _ => {}
@@ -253,32 +317,45 @@ use turevia::desktop::{Button, Dialog, Notice, NoticeEvent, Notices, Ui};
 use turevia::messages::Words;
 use turevia::theme::ButtonKind;
 
+// ما تحتفظ به الشاشة.
 #[derive(Default)]
 struct Basket {
+    // الإشعارات التي تظهر في زاوية الشاشة.
     notices: Notices<Message>,
+    // هل نافذة التأكيد مفتوحة.
     asking: bool,
 }
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Debug, Clone)]
 enum Message {
+    // فتح نافذة التأكيد أو إغلاقها.
     Ask(bool),
+    // أكّد المستخدم الحذف.
     Empty,
+    // ضغط المستخدم زر «تراجع».
     Restore,
+    // أحداث الإشعار نفسه، مثل انتهاء مدته.
     Notice(NoticeEvent),
 }
 
 impl Basket {
+    // تعالج الحدث وتغيّر القيم، ثم تُرسم الشاشة من جديد.
     fn update(&mut self, ui: &Ui, message: Message) {
         match message {
             Message::Ask(asking) => self.asking = asking,
             Message::Empty => {
                 self.asking = false;
                 let undo = Words::of(&ui.locale).undo;
+                // إشعار بانتهاء العمل.
                 let emptied = Notice::success(ShopTexts::of(&ui.locale).basket);
+                // يضيف زر «تراجع» إلى الإشعار ويعرضه.
                 self.notices.show(emptied.action(undo, Message::Restore));
             }
+            // هنا تستعيد ما حُذف.
             Message::Restore => {}
             Message::Notice(event) => {
+                // إذا ضُغط زر الإشعار تُعالج رسالته.
                 if let Some(message) = self.notices.update(event) {
                     self.update(ui, message);
                 }
@@ -286,15 +363,22 @@ impl Basket {
         }
     }
 
+    // ترسم الشاشة بحسب القيم الحالية.
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
         let (texts, words) = (ShopTexts::of(&ui.locale), Words::of(&ui.locale));
+        // لا يحذف فورًا بل يسأل أولًا.
         let page = Button::new(ui, words.delete).on_press(Message::Ask(true));
+        // توجد النافذة فقط أثناء طرح السؤال.
         let dialog = self.asking.then(|| {
+            // يظهر بالأحمر لأن الإجراء يصعب التراجع عنه.
             let delete = Button::new(ui, words.delete).kind(ButtonKind::Danger);
             let delete = delete.on_press(Message::Empty);
+            // العنوان والشرح وزر التأكيد والرسالة المرسلة عند الإلغاء.
             Dialog::confirm(ui, texts.basket, texts.tax_included, delete, Message::Ask(false))
         });
+        // يعرض الإشعارات في زاوية الصفحة.
         let page = ui.with_notices(page, &self.notices, Message::Notice);
+        // يفتح نافذة التأكيد فوق الصفحة.
         ui.with_dialog(page, dialog)
     }
 }
@@ -327,19 +411,28 @@ use turevia::data::{Change, Chart, ChartKind, ColumnKind};
 use turevia::desktop::{ChartView, Ui};
 use turevia::locale::Currency;
 
+// لا شيء يُضغط عليه في هذه الشاشة.
 #[derive(Debug, Clone)]
 enum Message {}
 
 fn sales(ui: &Ui) -> Element<'_, Message> {
     let texts = ShopTexts::of(&ui.locale);
+    // تُكتب الأرقام على أنها مبالغ مالية.
     let money = ColumnKind::Money(Currency::LIRA);
+    // مخطط يعرض سنتين في أعمدة متجاورة.
     let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        // مبيعات كل مدينة في السنتين بأصغر وحدة نقدية.
         .with(texts.izmir, [18_400_000, 21_500_000])
+        // تُكتب القيمة المجهولة `None` وتبقى فارغة في المخطط.
         .with(texts.ankara, [Some(9_200_000), None]);
+    // يجهّز المبلغ بطريقة كتابة لغة الواجهة.
     let total = Currency::LIRA.format(21_500_000, ui.locale.numbers);
+    // يحسب الفرق عن السنة السابقة كنسبة مئوية.
     let change = Change::between(18_400_000, 21_500_000, "2025");
     ui.column(vec![
+        // بطاقة الملخص: رقم كبير والتغيّر ونقاط الخط الصغير.
         ui.summary("2026", &total, change.as_ref(), &[184, 190, 215]),
+        // المخطط داخل بطاقة؛ يمكن فتح القيم نفسها كجدول أيضًا.
         ui.card(ChartView::new(ui, texts.sales, chart)),
     ])
     .into()
@@ -358,33 +451,42 @@ use shop::ShopTexts;
 use turevia::data::{Board, Tile};
 use turevia::desktop::{BoardView, Ui};
 
+// ما تحتفظ به الشاشة.
 struct Overview {
     board: Board,
 }
 
 impl Overview {
+    // الترتيب الأول للوحة.
     fn new() -> Self {
         Self {
             board: Board::new([
+                // بالترتيب: الاسم المختصر والموضع من اليسار ومن الأعلى والعرض والارتفاع. للوحة 12 عمودًا.
                 Tile::new("sales", 0, 0, 8, 6).least(4, 4),
                 Tile::new("orders", 8, 0, 4, 6),
+                // يبدأ مخفيًا؛ يضيفه المستخدم بزر «إضافة مربع».
                 Tile::new("stock", 0, 6, 12, 4).hidden(),
             ]),
         }
     }
 
+    // يصل الترتيب الجديد عندما ينقل المستخدم صندوقًا. احفظه هنا إن أردت.
     fn update(&mut self, board: Board) {
         self.board = board;
     }
 
+    // ترسم الشاشة بحسب القيم الحالية.
     fn view(&self, ui: &Ui) -> Element<'_, Board> {
         let texts = ShopTexts::of(&ui.locale);
+        // يحوّل الاسم المختصر للصندوق إلى العنوان الظاهر عليه.
         let title = move |id: &str| match id {
             "sales" => texts.sales.to_owned(),
             "orders" => texts.order_list.to_owned(),
             _ => texts.stock.to_owned(),
         };
+        // تحصل الدالة التي ترسم الصناديق على نسخة من السمة واللغة.
         let own = *ui;
+        // ترسم محتوى الصندوق؛ يمكنك وضع مخطط أو جدول هنا.
         let draw = move |id: &str| own.text(title(id)).into();
         BoardView::new(ui, texts.board, &self.board, title, draw, |board| board).into()
     }
@@ -407,31 +509,43 @@ use turevia::locale::Currency;
 use turevia::messages::Words;
 use turevia::theme::Icon;
 
+// ما تحتفظ به الشاشة.
 struct Basket {
+    // الترتيب والتصفية والصفحة.
     table: Table,
+    // السجلات.
     rows: Vec<Row>,
+    // الاسم المختصر للسجل المطلوب حذفه.
     deleting: Option<String>,
 }
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Debug, Clone)]
 enum Message {
+    // رتّب المستخدم أو صفّى أو غيّر الصفحة.
     Table(Table),
+    // طُلب حذف سجل.
     Ask(String),
+    // تراجع المستخدم.
     Keep,
+    // أكّد المستخدم الحذف.
     Delete,
 }
 
 impl Basket {
     fn new() -> Self {
         let name = Column::text("name");
+        // يظهر العمود `filtered` في شريط التصفية.
         let price = Column::money("price", Currency::LIRA).filtered();
         Self {
             table: Table::new([name, price]),
+            // يُعطى المبلغ بأصغر وحدة: 4_550 تعني 45.50 ليرة.
             rows: vec![Row::new("A-100", [Cell::from("A-100"), Cell::from(4_550)])],
             deleting: None,
         }
     }
 
+    // تعالج الحدث وتغيّر القيم، ثم تُرسم الشاشة من جديد.
     fn update(&mut self, message: Message) {
         match message {
             Message::Table(table) => self.table = table,
@@ -439,17 +553,21 @@ impl Basket {
             Message::Keep => self.deleting = None,
             Message::Delete => {
                 let id = self.deleting.take();
+                // تبقى كل السجلات ما عدا السجل المؤكد حذفه.
                 self.rows.retain(|row| Some(&row.id) != id.as_ref());
             }
         }
     }
 
+    // ترسم الشاشة بحسب القيم الحالية.
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
         let texts = ShopTexts::of(&ui.locale);
+        // يحوّل الاسم المختصر للعمود إلى العنوان الظاهر في الشاشة.
         let heading = move |column: &str| {
             if column == "price" { texts.price } else { texts.basket }.to_owned()
         };
         let delete = Words::of(&ui.locale).delete;
+        // الجدول نفسه: اسمه وحالته وسجلاته وعناوينه.
         let table = TableView::new(
             ui,
             texts.basket,
@@ -458,13 +576,18 @@ impl Basket {
             heading,
             Message::Table,
         )
+        // يوجد مربع اختيار في بداية الصفوف.
         .pickable()
+        // الإجراء في القائمة عند نهاية كل صف.
         .action(Icon::Delete, delete, |id| Message::Ask(id.to_owned()));
         let page = ui.column(vec![
+            // مربع البحث وعوامل التصفية؛ تستخدم حالة الجدول نفسها.
             FilterBar::new(ui, &self.table, heading, Message::Table).into(),
             table.into(),
         ]);
+        // تُجهَّز نافذة التأكيد إن وُجد سجل للحذف.
         let dialog = self.deleting.as_deref().map(|name| {
+            // يأتي العنوان والشرح والأزرار جاهزة.
             Dialog::delete(ui, name, Message::Delete, Message::Keep)
         });
         ui.with_dialog(page, dialog)
@@ -490,45 +613,60 @@ use turevia::desktop::{SheetView, Ui};
 use turevia::locale::Currency;
 use turevia::validation::{MoneyRule, TextRule};
 
+// ما تحتفظ به الشاشة.
 struct Prices {
     sheet: Sheet,
 }
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Debug, Clone)]
 enum Edited {
+    // غيّر المستخدم خلية.
     Sheet(Sheet),
+    // يريد المستخدم الحفظ.
     Save(SheetChanges),
 }
 
 impl Prices {
     fn new() -> Self {
+        // لا يمكن أن يقل السعر عن صفر.
         let price = MoneyRule::new(Currency::LIRA).min(0);
+        // الاسم المختصر لكل عمود والقيمة التي يقبلها.
         let columns = [
+            // عمود نصي لا يمكن تركه فارغًا.
             SheetColumn::new("product", SheetKind::Text(TextRule::new())).required(),
             SheetColumn::new("price", SheetKind::Money(price)),
         ];
+        // يُعطى المبلغ بأصغر وحدة: 4_550 تعني 45.50 ليرة.
         let rows = [Row::new("1", ["A-100".into(), 4_250.into()])];
         Self {
+            // تضع `growing` صفًا فارغًا في النهاية لسجل جديد.
             sheet: Sheet::new(columns, rows).growing(),
         }
     }
 
+    // تعالج الحدث وتغيّر القيم، ثم تُرسم الشاشة من جديد.
     fn update(&mut self, edited: Edited) {
         match edited {
             Edited::Sheet(sheet) => self.sheet = sheet,
             Edited::Save(changes) => {
+                // عدد التغييرات. هنا ترسلها إلى الخادم.
                 println!("{}", changes.count());
                 let rows = [Row::new("1", ["A-100".into(), 4_500.into()])];
+                // بعد الحفظ أعطِ الجدول السجلات القادمة من الخادم، فتُمحى علامات التغيير.
                 self.sheet.set_rows(rows);
             }
         }
     }
 
+    // ترسم الشاشة بحسب القيم الحالية.
     fn view(&self, ui: &Ui) -> Element<'_, Edited> {
         let texts = ShopTexts::of(&ui.locale);
+        // يحوّل الاسم المختصر للعمود إلى العنوان الظاهر في الشاشة.
         let heading = move |id: &'static str| {
             if id == "price" { texts.price } else { texts.basket }.to_owned()
         };
+        // الرسائل المرسلة عند التغيير وعند الحفظ.
         let (change, save) = (Edited::Sheet, Edited::Save);
         SheetView::new(ui, texts.basket, &self.sheet, heading, change, save).into()
     }
@@ -554,24 +692,31 @@ use turevia::desktop::{Export, MenuButton, TableView, Ui};
 use turevia::export::Report;
 use turevia::locale::Locale;
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Debug, Clone)]
 enum Stock {
+    // رتّب المستخدم أو صفّى أو غيّر الصفحة.
     Table(Table),
+    // طُلب التصدير: Excel أو PDF.
     Export(Export),
 }
 
+// يحوّل الاسم المختصر للعمود إلى العنوان الظاهر في الشاشة.
 fn heading(locale: &Locale) -> impl Fn(&str) -> String + 'static {
     let texts = ShopTexts::of(locale);
     move |column| if column == "price" { texts.price } else { texts.basket }.to_owned()
 }
 
+// الجدول وقائمة التصدير فوقه.
 fn stock<'a>(ui: &Ui, table: &Table, rows: &'a [Row]) -> Element<'a, Stock> {
     let title = ShopTexts::of(&ui.locale).basket;
     TableView::new(ui, title, table, rows, heading(&ui.locale), Stock::Table)
+        // يضع قائمة التصدير الجاهزة فوق الجدول.
         .tool(MenuButton::export(ui, Stock::Export))
         .into()
 }
 
+// تجهّز التقرير وتقدّمه للمستخدم.
 fn give(
     export: Export,
     table: &Table,
@@ -579,7 +724,9 @@ fn give(
     locale: &Locale,
 ) -> io::Result<Option<PathBuf>> {
     let title = ShopTexts::of(locale).basket;
+    // تدخل التقريرَ الأعمدةُ الظاهرة والسجلاتُ التي تجتاز التصفية.
     let report = Report::of_table(title, table, rows, heading(locale), locale);
+    // يُكتب ملف Excel في مجلد التنزيلات؛ ولملف PDF تُفتح صفحة الطباعة.
     export.give(&report, locale)
 }
 ```
@@ -600,23 +747,32 @@ use turevia::locale::fill;
 use turevia::messages::Words;
 use turevia::theme::Icon;
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Debug, Clone)]
 enum Message {
     Edit,
     Delete,
 }
 
+// القيمة `name` هي اسم السجل الذي تخصه القائمة.
 fn actions<'a>(ui: &Ui, name: &str) -> Element<'a, Message> {
+    // الكلمات الجاهزة بلغة الواجهة.
     let words = Words::of(&ui.locale);
+    // صفوف القائمة.
     let items = vec![
+        // نص الصف وأيقونته والرسالة المرسلة عند الضغط عليه.
         MenuItem::new(words.edit).icon(Icon::Edit).on_press(Message::Edit),
         MenuItem::new(words.delete)
             .icon(Icon::Delete)
+            // يظهر صف الحذف بالأحمر.
             .danger()
+            // يُفصل عن الصفوف الأخرى بخط.
             .separated()
             .on_press(Message::Delete),
     ];
+    // الاسم الذي يقرؤه قارئ الشاشة؛ يخبر لأي سجل هذه القائمة.
     let label = fill(words.options_of, &ui.locale, &[("name", name.into())]);
+    // الزر ذو النقاط الثلاث.
     MenuButton::only_icon(ui, Icon::More, label, items).into()
 }
 ```
@@ -632,39 +788,55 @@ use shop::ShopTexts;
 use turevia::data::{Tree, TreeItem, path};
 use turevia::desktop::{TreeView, Ui};
 
+// ما تحتفظ به الشاشة.
 struct Files {
+    // صفوف الشجرة.
     items: Vec<TreeItem>,
+    // أي مجلد مفتوح وأي صف محدد.
     tree: Tree,
 }
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Debug, Clone)]
 enum Message {
+    // فتح المستخدم مجلدًا أو أغلقه أو اختار صفًا.
     Tree(Tree),
+    // ضُغط اسم في المسار.
     Go(String),
+    // فُتح مجلد لم يُحمَّل محتواه بعد.
     Load(String),
 }
 
 impl Files {
+    // تعالج الحدث وتغيّر القيم، ثم تُرسم الشاشة من جديد.
     fn update(&mut self, message: Message) {
         match message {
             Message::Tree(tree) => self.tree = tree,
             Message::Go(id) => self.tree.choose(&id, &self.items),
             Message::Load(id) => {
+                // يجد المجلد الذي فُتح.
                 let found = self.items.iter_mut().find(|item| item.id == id);
+                // في التطبيق الحقيقي يأتي المحتوى من القرص أو الخادم؛ هنا يوضع مجلد فارغ.
                 found.map(|item| *item = TreeItem::branch(id.as_str(), item.label.clone(), []));
             }
         }
     }
 
+    // ترسم الشاشة بحسب القيم الحالية.
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        // يجد الطريق إلى الصف المحدد.
         let found = self.tree.chosen().and_then(|id| path(&self.items, id));
         let step = |item: &&TreeItem| (item.id.clone(), item.label.clone());
+        // خطوات المسار: الاسم المختصر والنص الظاهر.
         let steps = found.iter().flatten().map(step).collect();
         let files = ShopTexts::of(&ui.locale).documents;
         let tree = TreeView::new(ui, files, self.items.clone(), &self.tree, Message::Tree)
+            // يطلب المحتوى عند فتح المجلد أول مرة.
             .on_load(|id| Message::Load(id.to_owned()))
+            // تتمرر الشجرة الأطول داخل نفسها.
             .max_height(320.0);
         ui.column(vec![
+            // شريط المسار؛ تدخل الخطوات التي لا تتسع في قائمة.
             ui.path(steps, |id| Message::Go(id.to_owned())),
             tree.into(),
         ])
@@ -702,68 +874,99 @@ use turevia::messages::Words;
 use turevia::shell::{NavItem, Panel};
 use turevia::theme::{Icon, Look, Theme};
 
+// ما يحتفظ به التطبيق.
 struct Shop {
+    // السمة واللغة.
     ui: Ui,
+    // المظهر المختار: النظام أو فاتح أو داكن.
     look: Look,
+    // الاسم المختصر للصفحة المفتوحة.
     page: String,
+    // عرض القائمة وهل هي مفتوحة.
     navigation: Panel,
+    // نافذة التطبيق.
     window: Id,
+    // هل تملأ النافذة الشاشة كلها.
     maximized: bool,
+    // هل يظهر ما خلف النافذة ضبابيًا.
     glass: bool,
 }
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Debug, Clone)]
 enum Message {
+    // اختيرت صفحة من القائمة.
     Go(String),
+    // وُسّعت القائمة أو ضُيّقت أو أُخفيت.
     Navigation(Panel),
+    // نُقلت النافذة أو كُبّرت أو صُغّرت أو أُغلقت.
     Window(WindowWork),
     Language(Locale),
     Look(Look),
     Theme(Theme),
+    // يريد المستخدم تسجيل الخروج.
     SignOut,
 }
 
 impl Shop {
+    // تعالج الحدث وتغيّر القيم، ثم تُرسم الشاشة من جديد.
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Go(page) => self.page = page,
             Message::Navigation(panel) => self.navigation = panel,
+            // يجعل نظام التشغيل ينفّذ العمل على النافذة.
             Message::Window(work) => return work.run(self.window),
+            // يتغيّر اتجاه التخطيط مع اللغة.
             Message::Language(locale) => self.ui.locale = locale,
             Message::Look(look) => self.look = look,
             Message::Theme(theme) => self.ui.theme = theme,
+            // هنا تنهي الجلسة.
             Message::SignOut => {}
         }
         Task::none()
     }
 
+    // ترسم الشاشة بحسب القيم الحالية.
     fn view(&self) -> Element<'_, Message> {
         let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
         let texts = ShopTexts::of(&ui.locale);
+        // صفوف القائمة.
         let items = vec![
             NavItem::new("home", texts.board_view),
+            // قسم يُفتح ويُغلق وفيه صفحاته.
             NavItem::section("sales", texts.sales, [
                 NavItem::new("customers", texts.customers),
                 NavItem::new("orders", texts.order_list),
             ]),
         ];
+        // يختار أيقونة كل صف حسب اسمه المختصر.
         let icon = |id: &str| match id {
             "home" => Icon::Home,
             "settings" => Icon::Settings,
             _ => Icon::Folder,
         };
+        // في قائمة اللغات تُكتب كل لغة باسمها.
         let languages = [(Locale::TURKISH, "Türkçe"), (Locale::ENGLISH, "English")];
         let themes = vec![(Theme::TUREVIA, "Turevia".to_owned())];
+        // صفوف قائمة المستخدم.
         let person = vec![MenuItem::new(words.sign_out).on_press(Message::SignOut)];
+        // محتوى الصفحة؛ فيه هنا العنوان فقط.
         let page = ui.page_header(texts.board_view, None, Vec::new());
+        // الشريط العلوي والقائمة والصفحة معًا.
         AppFrame::new(ui, texts.title, items, &self.page, icon, Message::Go, page)
+            // الصفوف في أسفل القائمة تمامًا.
             .pinned(vec![NavItem::new("settings", words.settings)])
+            // الأزرار في نهاية الشريط العلوي: اللغة والمظهر والمستخدم.
             .tool(ui.language_menu(languages, Message::Language))
             .tool(ui.look_menu(self.look, Message::Look, themes, Message::Theme))
             .tool(MenuButton::person(ui, "Ada Brook", person))
+            // شريط الحالة في الأسفل. تُبقي `on_glass` النص مقروءًا على الزجاج.
             .status(vec![ui.on_glass(self.glass).muted(texts.connected).into()])
+            // يرسل رسالة عند تغيّر حجم القائمة.
             .navigation(self.navigation, Message::Navigation)
+            // يرسم الإطار عنوان النافذة وأزرارها أيضًا.
             .window(self.maximized, Message::Window)
+            // إذا كانت الخلفية الزجاجية مفعّلة يُرسم الإطار وفقًا لها.
             .glass(self.glass)
             .into()
     }
@@ -790,12 +993,16 @@ use turevia::desktop::{Button, Collapse, ContextMenu, MenuItem, PanelView, Split
 use turevia::messages::Words;
 use turevia::shell::{Panel, Shortcut};
 
+// ما تحتفظ به الشاشة.
 struct Order {
+    // علامة التبويب المفتوحة.
     tab: usize,
+    // حجم لوحة المساعدة.
     panel: Panel,
     address: String,
 }
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Debug, Clone)]
 enum Message {
     Tab(usize),
@@ -806,17 +1013,24 @@ enum Message {
 
 fn order<'a>(ui: &Ui, order: &Order) -> Element<'a, Message> {
     let (texts, words) = (ShopTexts::of(&ui.locale), Words::of(&ui.locale));
+    // تُستخدم الصفوف نفسها في قائمتين.
     let copy = || vec![MenuItem::new(words.copy).on_press(Message::Copy)];
     let save = Button::new(ui, words.save).on_press(Message::Save);
     let page = ui.column(vec![
+        // الإجراء الرئيسي على الزر والبقية خلف السهم بجانبه.
         SplitButton::new(ui, save, copy()).into(),
+        // القائمة التي تُفتح بالنقر بالزر الأيمن.
         ContextMenu::new(ui, words.options, copy(), ui.text("A-1042")).into(),
+        // قسم يُفتح ويُغلق عند الضغط على عنوانه؛ ويبدأ مفتوحًا مع `open`.
         Collapse::new(ui, texts.customer_address, ui.text(order.address.clone())).open().into(),
     ]);
     let help = ui.text(texts.delivered);
+    // الصفحة وبجانبها لوحة يمكن تغيير حجمها.
     let page = PanelView::new(ui, words.details, order.panel, Message::Panel, page, help);
+    // علامات التبويب: القيمة أولًا ثم النص.
     let tabs = [(0, texts.orders.to_owned()), (1, texts.past.to_owned())];
     let page = Tabs::new(ui, texts.orders, tabs, &order.tab, Message::Tab, page);
+    // يكون الاختصار Ctrl+S على Windows وLinux و⌘S على Mac.
     ui.with_shortcuts(page, [(Shortcut::command("S"), Message::Save)])
 }
 ```
@@ -836,37 +1050,49 @@ use turevia::desktop::{
 };
 use turevia::form::Form;
 
+// ما تحتفظ به الشاشة.
 struct Enter {
     form: Form,
+    // تكون صحيحة إذا كان البريد أو كلمة المرور خطأ.
     wrong: bool,
 }
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Debug, Clone)]
 enum Message {
+    // حدث من النموذج.
     Form(FormEvent),
+    // ردّ الخادم: هل قُبل الدخول.
     Answer(bool),
+    // ضُغط زر نسيان كلمة المرور.
     Forgot,
+    // طُلبت إعادة المحاولة في شاشة البدء.
     Retry,
 }
 
 impl Enter {
     fn new(ui: &Ui) -> Self {
+        // نموذج الدخول الجاهز: البريد وكلمة المرور وخيار البقاء متصلًا.
         let form = SignIn::form(ui.locale);
         Self { form, wrong: false }
     }
 
+    // تعالج الحدث وتغيّر القيم، ثم تُرسم الشاشة من جديد.
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Form(event) => {
                 let (answer, work) = event.apply(&mut self.form);
                 if let Some(FormAnswer::Save(values)) = answer {
+                    // يعطي ما كُتب كحقول منفصلة.
                     let typed = SignIn::read(&values);
                     // typed.email, typed.password, typed.stay
+                    // يقبل المثال أي كلمة مرور. في التطبيق الحقيقي يأتي الرد من الخادم.
                     return Task::done(Message::Answer(!typed.password.is_empty()));
                 }
                 return work.map(Message::Form);
             }
             Message::Answer(right) => {
+                // تنتهي حالة انتظار الزر.
                 self.form.finish(right);
                 self.wrong = !right;
             }
@@ -875,21 +1101,27 @@ impl Enter {
         Task::none()
     }
 
+    // ترسم الشاشة بحسب القيم الحالية.
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
         let texts = ShopTexts::of(&ui.locale);
         let card = SignInForm::new(ui, &self.form, Message::Form)
+            // اكتب جملة لا تكشف هل البريد مسجّل.
             .error(self.wrong.then(|| texts.sign_in_failed.to_owned()))
             .forgot(Message::Forgot);
         EntryScreen::new(ui, texts.title, card)
+            // التعريف بجانب النموذج في النافذة العريضة.
             .aside(texts.slogan, texts.slogan_detail)
             .into()
     }
 }
 
+// شاشة البدء الظاهرة أثناء تجهيز التطبيق.
 fn starting<'a>(ui: &Ui, failed: bool) -> Element<'a, Message> {
     let texts = ShopTexts::of(&ui.locale);
+    // اكتمل 40 بالمئة من العمل. أعطِ `None` إن لم يكن معروفًا.
     let screen = SplashScreen::new(ui, texts.title).progress(Some(40));
     if failed {
+        // يخبر بما حدث ويضع زر إعادة المحاولة.
         screen.failed(texts.splash_failed, Message::Retry).into()
     } else {
         screen.into()
@@ -913,18 +1145,27 @@ use iced::Element;
 use turevia::desktop::{ChatView, CodeEditor, ConsoleView, LogView, TaskBoardView, Ui};
 use turevia::screens::{Chat, Console, Language, Log, TaskBoard, TaskCard};
 
+// الأحداث التي قد تقع في الشاشة.
 #[derive(Debug, Clone)]
 enum Message {
+    // نقل المستخدم مهمة على اللوحة.
     Board(TaskBoard),
+    // فُتحت محادثة؛ تُعدّ مقروءة.
     Read(String),
+    // أُرسلت رسالة: الاسم المختصر للمحادثة والنص.
     Send(String, String),
+    // إعادة محاولة رسالة لم تُرسل: المحادثة والرسالة.
     Retry(String, String),
+    // تغيّر النص في محرر الشيفرة.
     Code(String),
+    // كُتب أمر في الطرفية.
     Run(String),
 }
 
+// يحتفظ تطبيقك بالسجلات؛ وترسمها الشاشات.
 struct Office {
     board: TaskBoard,
+    // من الاسم المختصر للمهمة إلى ما يظهر على بطاقتها.
     cards: HashMap<String, TaskCard>,
     chats: Vec<Chat>,
     code: String,
@@ -933,17 +1174,25 @@ struct Office {
 }
 
 impl Office {
+    // ترسم الشاشة بحسب القيم الحالية.
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
         let texts = ShopTexts::of(&ui.locale);
+        // يحوّل الاسم المختصر للعمود إلى عنوانه.
         let title = move |column: &str| {
             if column == "done" { texts.column_done } else { texts.column_todo }.to_owned()
         };
+        // تُرسم المهمة التي لا بطاقة لها ببطاقة فارغة.
         let card = |id: &str| self.cards.get(id).cloned().unwrap_or_default();
         ui.column(vec![
+            // لوحة المهام.
             TaskBoardView::new(ui, texts.work, &self.board, title, card, Message::Board).into(),
+            // قائمة المحادثات والمحادثة المفتوحة.
             ChatView::new(ui, &self.chats, Message::Read, Message::Send, Message::Retry).into(),
+            // محرر شيفرة ملوّن؛ هنا لكتابة SQL.
             CodeEditor::new(ui, texts.code, Language::Sql, &*self.code, Message::Code).into(),
+            // طرفية تُكتب فيها الأوامر وتظهر النتائج.
             ConsoleView::new(ui, texts.console, &self.console, Message::Run).into(),
+            // سجل تُضاف أسطر جديدة إلى نهايته.
             LogView::new(ui, texts.server_log, &self.log).height(240.0).into(),
         ])
         .into()

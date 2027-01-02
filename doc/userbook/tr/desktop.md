@@ -17,76 +17,113 @@ use turevia::fonts;
 use turevia::messages::Words;
 use turevia::theme::{ButtonKind, Icon, Theme};
 
+// Uygulamanın aklında tuttukları.
 #[derive(Default)]
 struct App {
+    // Ekran okuyucuyla bağlantı.
     reader: Reader,
+    // Kayıt sürerken doğru olur.
     saving: bool,
 }
 
+// Uygulamada olabilecek olaylar. Her olay `update` işlevine gelir.
 #[derive(Debug, Clone)]
 enum Message {
+    // Pencere açıldı.
     Opened(Id),
+    // Ekran okuyucu bir şey istedi.
     Reader,
+    // Tab tuşuna basıldı; Shift de basılıysa `true` gelir.
     Tab(bool),
+    // “Kaydet” düğmesine basıldı.
     Save,
+    // Pencere kapandı.
     Closed,
 }
 
+// Uygulamayı kurar ve başlatır: aşağıdaki işlevleri Iced gerektikçe çağırır.
 fn main() -> iced::Result {
     let mut app = iced::daemon(App::open, App::update, App::view)
+        // Pencerenin başlığı.
         .title(|_: &App, _| ShopTexts::of(&ui().locale).basket.to_owned())
+        // Temanın renklerini pencereye de verir.
         .theme(|_: &App, _| ui().iced())
+        // Dinlenecek olaylar.
         .subscription(App::listen);
+    // Hazır yazı tiplerini normal ve kalın biçimiyle yükler.
     for family in fonts::ALL {
         app = app.font(family.regular).font(family.semibold);
     }
     app.run()
 }
 
+// Tema ve görünüm. Koyu görünüm için `false` yerine `true` yazın. Dil bilgisayardan gelir.
 fn ui() -> Ui {
     Ui::new(Theme::TUREVIA, false)
 }
 
 impl App {
+    // Başlangıç: pencereyi açar ve ilk değerleri verir.
     fn open() -> (Self, Task<Message>) {
         let (_, open) = window::open(window::Settings {
+            // Pencere, ekran okuyucu bağlanana kadar gizli durur.
             visible: false,
             ..window::Settings::default()
         });
+        // Pencere açılınca `Message::Opened` gelir.
         (Self::default(), open.map(Message::Opened))
     }
 
+    // Olayı işler ve değerleri değiştirir. Sonra ekran yeniden çizilir.
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            // Önce ekran okuyucuyu bağlar, sonra pencereyi gösterir.
             Message::Opened(id) => {
                 let show = window::set_mode(id, window::Mode::Windowed);
+                // `chain` sırayı korur: bağlantı bitmeden pencere görünmez.
                 return self.reader.attach(id).chain(show);
             }
+            // Klavyeyle sonraki veya önceki parçaya geçer.
             Message::Tab(back) => return desktop::tab(back),
+            // => Kaydı burada başlatırsınız; düğme bekleme durumuna geçer.
             Message::Save => self.saving = true,
+            // => Pencere kapanınca programı bitirir.
             Message::Closed => return iced::exit(),
+            // => Yapılacak bir iş yok; ekran yeniden çizilince istek yanıtlanır.
             Message::Reader => {}
         }
+        // Arkadan yapılacak başka iş yok.
         Task::none()
     }
 
+    // Uygulamanın dinlediği olaylar; her biri `update` işlevine gider.
     fn listen(&self) -> Subscription<Message> {
         Subscription::batch([
+            // Tab tuşu: klavyeyle parçalar arasında gezmek için.
             desktop::tabs().map(Message::Tab),
+            // Ekran okuyucunun istekleri buradan gelir.
             self.reader.requests().map(|()| Message::Reader),
+            // Pencerenin kapanması: programın bitmesi için.
             window::close_events().map(|_| Message::Closed),
         ])
     }
 
+    // Ekranı o anki değerlere göre çizer.
     fn view(&self, _window: Id) -> Element<'_, Message> {
+        // Bütün parçalar temayı ve dili buradan alır.
         let ui = ui();
         let title = ShopTexts::of(&ui.locale).basket;
         let save = Button::new(&ui, Words::of(&ui.locale).save)
+            // Ekrandaki asıl iş olduğu için renkli görünür.
             .kind(ButtonKind::Primary)
             .icon(Icon::Save)
+            // İş sürerken düğme dönen simge gösterir ve yeniden basılamaz.
             .busy(self.saving)
+            // Bu satır yazılmazsa düğmeye basılamaz.
             .on_press(Message::Save);
+        // Pencerenin zemini ve üstünde bir kart. Cam zemin için `false` yerine `true` verin.
         let content = ui.ground(false, ui.card(save));
+        // Ekranı pencereye ve ekran okuyucuya verir. `1.0` büyütme oranıdır.
         self.reader.screen(title, 1.0, content)
     }
 }
@@ -115,18 +152,26 @@ use turevia::desktop::{Button, Segments, Ui};
 use turevia::messages::Words;
 use turevia::theme::{Icon, Look};
 
+// Ekranda olabilecek olaylar.
 #[derive(Clone)]
 enum Message {
+    // Görünüm seçildi: Sistem, Açık veya Koyu.
     Look(Look),
+    // Silme düğmesine basıldı.
     Delete,
 }
 
+// `look`, şu an seçili olan görünümdür.
 fn tools<'a>(ui: &Ui, look: Look) -> Element<'a, Message> {
     let words = Words::of(&ui.locale);
+    // Seçeneklerin yazıları; sıraları `Look::ALL` ile aynıdır.
     let names = [words.system, words.light, words.dark].map(str::to_owned);
     let options = Look::ALL.into_iter().zip(names);
+    // Parçaları yan yana dizer.
     ui.row(vec![
+        // Yan yana duran seçenekler; biri hep seçilidir.
         Segments::new(ui, words.look, options, &look, Message::Look).into(),
+        // Yalnız simgesi görünen düğme; yazısını ekran okuyucu okur.
         Button::only_icon(ui, Icon::Delete, words.delete)
             .on_press(Message::Delete)
             .into(),
@@ -159,42 +204,61 @@ use turevia::form::{Field, Form, Widget};
 use turevia::locale::Locale;
 use turevia::messages::Words;
 
+// Formun dili, alanları ve kuralları.
 fn join(locale: Locale) -> Form {
     Form::new(locale, [
+        // Zorunlu e-posta alanı.
         Field::email("email").required(),
+        // İsteğe bağlı tarih alanı.
         Field::date("birthday", Default::default()),
+        // Listeden seçilen, zorunlu alan.
         Field::choice("city").required(),
     ])
 }
 
+// Ekranı o anki değerlere göre çizer.
 fn view<'a>(ui: &Ui, form: &'a Form) -> Element<'a, FormEvent> {
     let texts = ShopTexts::of(&ui.locale);
+    // Seçenekler: önce saklanan değer, sonra görünen yazı.
     let cities = [("ankara", texts.ankara), ("izmir", texts.izmir)];
     let cities = cities.map(|(id, name)| (id.to_owned(), name.to_owned()));
+    // “join” formun kısa adıdır; aynı pencerede iki form varsa onları ayırır.
     let view = FormView::new(ui, form, "join", |event| event);
+    // Parçaları alt alta dizer.
     ui.column(vec![
+        // Yer varsa alanlar yan yana gelir.
         view.fields([
+            // Kutunun türünü ve hatasını alanın kendisi belirler.
             view.field("email", Words::of(&ui.locale).email),
             view.field("birthday", texts.birthday),
             view.field("city", texts.city)
                 .options(cities.to_vec())
+                // Seçenekler yazarak aranır.
                 .widget(Widget::Search),
         ])
         .into(),
+        // Formu gönderen düğme.
         view.submit(Words::of(&ui.locale).save),
     ])
     .into()
 }
 
+// Formdan gelen olayları işler.
 fn update(form: &mut Form, event: FormEvent) -> Task<FormEvent> {
+    // `answer` size kalan iştir; `task` odağı gereken alana götürür.
     let (answer, task) = event.apply(form);
     match answer {
+        // Bütün alanlar doğru; değerler gönderilmeye hazır.
         Some(FormAnswer::Save(values)) => {
+            // Değeri sunucuya burada gönderirsiniz.
             let _email = values.text("email");
+            // Kaydın bittiğini bildirir; olmadıysa `false` verin.
             form.finish(true);
         }
+        // Kullanıcı dosya eklemek istedi; dosya seçme penceresini burada açarsınız.
         Some(FormAnswer::Choose { name, .. }) => {
             let chosen = vec!["report.pdf".into()];
+            // Seçilen dosyaları forma ekler; kurala uymayan eklenmez.
             let _added = add_files(form, name, chosen);
         }
         _ => {}
@@ -237,32 +301,45 @@ use turevia::desktop::{Button, Dialog, Notice, NoticeEvent, Notices, Ui};
 use turevia::messages::Words;
 use turevia::theme::ButtonKind;
 
+// Ekranın aklında tuttukları.
 #[derive(Default)]
 struct Basket {
+    // Ekranın köşesinde beliren bildirimler.
     notices: Notices<Message>,
+    // Onay penceresinin açık olup olmadığı.
     asking: bool,
 }
 
+// Ekranda olabilecek olaylar.
 #[derive(Debug, Clone)]
 enum Message {
+    // Onay penceresi açılsın veya kapansın.
     Ask(bool),
+    // Kullanıcı silmeyi onayladı.
     Empty,
+    // Kullanıcı “Geri al” düğmesine bastı.
     Restore,
+    // Bildirimin kendi olayları; örneğin süresinin dolması.
     Notice(NoticeEvent),
 }
 
 impl Basket {
+    // Olayı işler ve değerleri değiştirir. Sonra ekran yeniden çizilir.
     fn update(&mut self, ui: &Ui, message: Message) {
         match message {
             Message::Ask(asking) => self.asking = asking,
             Message::Empty => {
                 self.asking = false;
                 let undo = Words::of(&ui.locale).undo;
+                // İş bitti bildirimi.
                 let emptied = Notice::success(ShopTexts::of(&ui.locale).basket);
+                // Bildirime “Geri al” düğmesi ekler ve gösterir.
                 self.notices.show(emptied.action(undo, Message::Restore));
             }
+            // => Silinenleri burada geri getirirsiniz.
             Message::Restore => {}
             Message::Notice(event) => {
+                // Bildirimdeki düğmeye basıldıysa onun iletisi işlenir.
                 if let Some(message) = self.notices.update(event) {
                     self.update(ui, message);
                 }
@@ -270,15 +347,22 @@ impl Basket {
         }
     }
 
+    // Ekranı o anki değerlere göre çizer.
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
         let (texts, words) = (ShopTexts::of(&ui.locale), Words::of(&ui.locale));
+        // Hemen silmez, önce sorar.
         let page = Button::new(ui, words.delete).on_press(Message::Ask(true));
+        // Pencere yalnız soru sorulurken vardır.
         let dialog = self.asking.then(|| {
+            // Geri dönüşü zor iş olduğu için kırmızı görünür.
             let delete = Button::new(ui, words.delete).kind(ButtonKind::Danger);
             let delete = delete.on_press(Message::Empty);
+            // Başlık, açıklama, onay düğmesi ve vazgeçince gönderilecek ileti.
             Dialog::confirm(ui, texts.basket, texts.tax_included, delete, Message::Ask(false))
         });
+        // Bildirimleri sayfanın köşesinde gösterir.
         let page = ui.with_notices(page, &self.notices, Message::Notice);
+        // Onay penceresini sayfanın üstünde açar.
         ui.with_dialog(page, dialog)
     }
 }
@@ -309,19 +393,28 @@ use turevia::data::{Change, Chart, ChartKind, ColumnKind};
 use turevia::desktop::{ChartView, Ui};
 use turevia::locale::Currency;
 
+// Bu ekranda basılacak bir şey yok.
 #[derive(Debug, Clone)]
 enum Message {}
 
 fn sales(ui: &Ui) -> Element<'_, Message> {
     let texts = ShopTexts::of(&ui.locale);
+    // Sayılar para olarak yazılır.
     let money = ColumnKind::Money(Currency::LIRA);
+    // İki yılı yan yana sütunlarla gösteren grafik.
     let chart = Chart::new(ChartKind::Columns, money, ["2025", "2026"])
+        // Her şehrin iki yıldaki satışı, kuruş olarak.
         .with(texts.izmir, [18_400_000, 21_500_000])
+        // Bilinmeyen değer `None` yazılır; grafikte boş kalır.
         .with(texts.ankara, [Some(9_200_000), None]);
+    // Tutarı arayüzün dilindeki yazımla hazırlar.
     let total = Currency::LIRA.format(21_500_000, ui.locale.numbers);
+    // Önceki yıla göre farkı yüzde olarak hesaplar.
     let change = Change::between(18_400_000, 21_500_000, "2025");
     ui.column(vec![
+        // Özet kartı: büyük sayı, değişim ve küçük çizginin noktaları.
         ui.summary("2026", &total, change.as_ref(), &[184, 190, 215]),
+        // Kart içinde grafik; aynı değerler tablo olarak da açılabilir.
         ui.card(ChartView::new(ui, texts.sales, chart)),
     ])
     .into()
@@ -340,33 +433,42 @@ use shop::ShopTexts;
 use turevia::data::{Board, Tile};
 use turevia::desktop::{BoardView, Ui};
 
+// Ekranın aklında tuttukları.
 struct Overview {
     board: Board,
 }
 
 impl Overview {
+    // Panonun ilk düzeni.
     fn new() -> Self {
         Self {
             board: Board::new([
+                // Sırasıyla: kısa ad, soldan ve üstten yeri, eni ve boyu. Pano 12 sütundur.
                 Tile::new("sales", 0, 0, 8, 6).least(4, 4),
                 Tile::new("orders", 8, 0, 4, 6),
+                // Gizli başlar; kullanıcı “Kutu ekle” düğmesiyle açar.
                 Tile::new("stock", 0, 6, 12, 4).hidden(),
             ]),
         }
     }
 
+    // Kullanıcı kutu taşıyınca yeni düzen gelir. Saklamak isterseniz burada saklayın.
     fn update(&mut self, board: Board) {
         self.board = board;
     }
 
+    // Ekranı o anki değerlere göre çizer.
     fn view(&self, ui: &Ui) -> Element<'_, Board> {
         let texts = ShopTexts::of(&ui.locale);
+        // Kutunun kısa adını, üstünde görünen başlığa çevirir.
         let title = move |id: &str| match id {
             "sales" => texts.sales.to_owned(),
             "orders" => texts.order_list.to_owned(),
             _ => texts.stock.to_owned(),
         };
+        // Kutuları çizen işleve tema ve dilin bir kopyası verilir.
         let own = *ui;
+        // Kutunun içini çizer; buraya grafik veya tablo koyabilirsiniz.
         let draw = move |id: &str| own.text(title(id)).into();
         BoardView::new(ui, texts.board, &self.board, title, draw, |board| board).into()
     }
@@ -389,31 +491,43 @@ use turevia::locale::Currency;
 use turevia::messages::Words;
 use turevia::theme::Icon;
 
+// Ekranın aklında tuttukları.
 struct Basket {
+    // Sıralama, filtre ve sayfa bilgisi.
     table: Table,
+    // Kayıtlar.
     rows: Vec<Row>,
+    // Silinmesi sorulan kaydın kısa adı.
     deleting: Option<String>,
 }
 
+// Ekranda olabilecek olaylar.
 #[derive(Debug, Clone)]
 enum Message {
+    // Kullanıcı sıraladı, filtreledi veya sayfa değiştirdi.
     Table(Table),
+    // Bir kaydın silinmesi istendi.
     Ask(String),
+    // Kullanıcı vazgeçti.
     Keep,
+    // Kullanıcı silmeyi onayladı.
     Delete,
 }
 
 impl Basket {
     fn new() -> Self {
         let name = Column::text("name");
+        // `filtered` olan sütun filtre çubuğunda görünür.
         let price = Column::money("price", Currency::LIRA).filtered();
         Self {
             table: Table::new([name, price]),
+            // Para kuruş olarak verilir: 4_550, 45,50 TL demektir.
             rows: vec![Row::new("A-100", [Cell::from("A-100"), Cell::from(4_550)])],
             deleting: None,
         }
     }
 
+    // Olayı işler ve değerleri değiştirir. Sonra ekran yeniden çizilir.
     fn update(&mut self, message: Message) {
         match message {
             Message::Table(table) => self.table = table,
@@ -421,17 +535,21 @@ impl Basket {
             Message::Keep => self.deleting = None,
             Message::Delete => {
                 let id = self.deleting.take();
+                // Onaylanan kayıt dışındakiler kalır.
                 self.rows.retain(|row| Some(&row.id) != id.as_ref());
             }
         }
     }
 
+    // Ekranı o anki değerlere göre çizer.
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
         let texts = ShopTexts::of(&ui.locale);
+        // Sütunun kısa adını, ekranda görünen başlığa çevirir.
         let heading = move |column: &str| {
             if column == "price" { texts.price } else { texts.basket }.to_owned()
         };
         let delete = Words::of(&ui.locale).delete;
+        // Tablonun kendisi: adı, bilgisi, kayıtları ve başlıkları.
         let table = TableView::new(
             ui,
             texts.basket,
@@ -440,13 +558,18 @@ impl Basket {
             heading,
             Message::Table,
         )
+        // Satırların başında seçme kutusu bulunur.
         .pickable()
+        // Her satırın sonundaki menüde duran iş.
         .action(Icon::Delete, delete, |id| Message::Ask(id.to_owned()));
         let page = ui.column(vec![
+            // Arama kutusu ve filtreler; tabloyla aynı bilgiyi kullanır.
             FilterBar::new(ui, &self.table, heading, Message::Table).into(),
             table.into(),
         ]);
+        // Silinecek kayıt varsa onay penceresi hazırlanır.
         let dialog = self.deleting.as_deref().map(|name| {
+            // Başlık, açıklama ve düğmeler hazır gelir.
             Dialog::delete(ui, name, Message::Delete, Message::Keep)
         });
         ui.with_dialog(page, dialog)
@@ -472,45 +595,60 @@ use turevia::desktop::{SheetView, Ui};
 use turevia::locale::Currency;
 use turevia::validation::{MoneyRule, TextRule};
 
+// Ekranın aklında tuttukları.
 struct Prices {
     sheet: Sheet,
 }
 
+// Ekranda olabilecek olaylar.
 #[derive(Debug, Clone)]
 enum Edited {
+    // Kullanıcı bir kutuyu değiştirdi.
     Sheet(Sheet),
+    // Kullanıcı kaydetmek istedi.
     Save(SheetChanges),
 }
 
 impl Prices {
     fn new() -> Self {
+        // Fiyat sıfırdan küçük olamaz.
         let price = MoneyRule::new(Currency::LIRA).min(0);
+        // Her sütunun kısa adı ve kabul ettiği değer.
         let columns = [
+            // Boş bırakılamayan metin sütunu.
             SheetColumn::new("product", SheetKind::Text(TextRule::new())).required(),
             SheetColumn::new("price", SheetKind::Money(price)),
         ];
+        // Para kuruş olarak verilir: 4_550, 45,50 TL demektir.
         let rows = [Row::new("1", ["A-100".into(), 4_250.into()])];
         Self {
+            // `growing`, sona yeni kayıt için boş bir satır koyar.
             sheet: Sheet::new(columns, rows).growing(),
         }
     }
 
+    // Olayı işler ve değerleri değiştirir. Sonra ekran yeniden çizilir.
     fn update(&mut self, edited: Edited) {
         match edited {
             Edited::Sheet(sheet) => self.sheet = sheet,
             Edited::Save(changes) => {
+                // Değişikliklerin sayısı. Burada onları sunucuya gönderirsiniz.
                 println!("{}", changes.count());
                 let rows = [Row::new("1", ["A-100".into(), 4_500.into()])];
+                // Kaydettikten sonra sunucudan gelen kayıtları tabloya verin; değişiklik işaretleri silinir.
                 self.sheet.set_rows(rows);
             }
         }
     }
 
+    // Ekranı o anki değerlere göre çizer.
     fn view(&self, ui: &Ui) -> Element<'_, Edited> {
         let texts = ShopTexts::of(&ui.locale);
+        // Sütunun kısa adını, ekranda görünen başlığa çevirir.
         let heading = move |id: &'static str| {
             if id == "price" { texts.price } else { texts.basket }.to_owned()
         };
+        // Değişince ve kaydedince gönderilecek iletiler.
         let (change, save) = (Edited::Sheet, Edited::Save);
         SheetView::new(ui, texts.basket, &self.sheet, heading, change, save).into()
     }
@@ -536,24 +674,31 @@ use turevia::desktop::{Export, MenuButton, TableView, Ui};
 use turevia::export::Report;
 use turevia::locale::Locale;
 
+// Ekranda olabilecek olaylar.
 #[derive(Debug, Clone)]
 enum Stock {
+    // Kullanıcı sıraladı, filtreledi veya sayfa değiştirdi.
     Table(Table),
+    // Dışa aktarma istendi: Excel veya PDF.
     Export(Export),
 }
 
+// Sütunun kısa adını, ekranda görünen başlığa çevirir.
 fn heading(locale: &Locale) -> impl Fn(&str) -> String + 'static {
     let texts = ShopTexts::of(locale);
     move |column| if column == "price" { texts.price } else { texts.basket }.to_owned()
 }
 
+// Tablo ve üstündeki dışa aktarma menüsü.
 fn stock<'a>(ui: &Ui, table: &Table, rows: &'a [Row]) -> Element<'a, Stock> {
     let title = ShopTexts::of(&ui.locale).basket;
     TableView::new(ui, title, table, rows, heading(&ui.locale), Stock::Table)
+        // Tablonun üstüne hazır dışa aktarma menüsünü koyar.
         .tool(MenuButton::export(ui, Stock::Export))
         .into()
 }
 
+// Raporu hazırlar ve kullanıcıya verir.
 fn give(
     export: Export,
     table: &Table,
@@ -561,7 +706,9 @@ fn give(
     locale: &Locale,
 ) -> io::Result<Option<PathBuf>> {
     let title = ShopTexts::of(locale).basket;
+    // Ekranda görünen sütunlar ve filtreden geçen kayıtlar rapora girer.
     let report = Report::of_table(title, table, rows, heading(locale), locale);
+    // Excel dosyası İndirilenler klasörüne yazılır; PDF için yazdırma sayfası açılır.
     export.give(&report, locale)
 }
 ```
@@ -582,23 +729,32 @@ use turevia::locale::fill;
 use turevia::messages::Words;
 use turevia::theme::Icon;
 
+// Ekranda olabilecek olaylar.
 #[derive(Debug, Clone)]
 enum Message {
     Edit,
     Delete,
 }
 
+// `name`, menünün ait olduğu kaydın adıdır.
 fn actions<'a>(ui: &Ui, name: &str) -> Element<'a, Message> {
+    // Hazır sözler, arayüzün dilinde.
     let words = Words::of(&ui.locale);
+    // Menünün satırları.
     let items = vec![
+        // Satırın yazısı, simgesi ve basılınca gönderilecek ileti.
         MenuItem::new(words.edit).icon(Icon::Edit).on_press(Message::Edit),
         MenuItem::new(words.delete)
             .icon(Icon::Delete)
+            // Silme satırı kırmızı görünür.
             .danger()
+            // Öteki satırlardan bir çizgiyle ayrılır.
             .separated()
             .on_press(Message::Delete),
     ];
+    // Ekran okuyucunun okuduğu ad; hangi kaydın menüsü olduğunu söyler.
     let label = fill(words.options_of, &ui.locale, &[("name", name.into())]);
+    // Üç noktalı düğme.
     MenuButton::only_icon(ui, Icon::More, label, items).into()
 }
 ```
@@ -614,39 +770,55 @@ use shop::ShopTexts;
 use turevia::data::{Tree, TreeItem, path};
 use turevia::desktop::{TreeView, Ui};
 
+// Ekranın aklında tuttukları.
 struct Files {
+    // Ağacın satırları.
     items: Vec<TreeItem>,
+    // Hangi klasörün açık, hangi satırın seçili olduğu.
     tree: Tree,
 }
 
+// Ekranda olabilecek olaylar.
 #[derive(Debug, Clone)]
 enum Message {
+    // Kullanıcı bir klasörü açtı, kapattı veya bir satırı seçti.
     Tree(Tree),
+    // Yoldaki bir ada basıldı.
     Go(String),
+    // İçeriği henüz yüklenmemiş bir klasör açıldı.
     Load(String),
 }
 
 impl Files {
+    // Olayı işler ve değerleri değiştirir. Sonra ekran yeniden çizilir.
     fn update(&mut self, message: Message) {
         match message {
             Message::Tree(tree) => self.tree = tree,
             Message::Go(id) => self.tree.choose(&id, &self.items),
             Message::Load(id) => {
+                // Açılan klasörü bulur.
                 let found = self.items.iter_mut().find(|item| item.id == id);
+                // Gerçek uygulamada içerik diskten veya sunucudan gelir; burada boş klasör konur.
                 found.map(|item| *item = TreeItem::branch(id.as_str(), item.label.clone(), []));
             }
         }
     }
 
+    // Ekranı o anki değerlere göre çizer.
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
+        // Seçili satıra giden yolu bulur.
         let found = self.tree.chosen().and_then(|id| path(&self.items, id));
         let step = |item: &&TreeItem| (item.id.clone(), item.label.clone());
+        // Yolun adımları: kısa ad ve görünen yazı.
         let steps = found.iter().flatten().map(step).collect();
         let files = ShopTexts::of(&ui.locale).documents;
         let tree = TreeView::new(ui, files, self.items.clone(), &self.tree, Message::Tree)
+            // Klasör ilk açıldığında içeriğini ister.
             .on_load(|id| Message::Load(id.to_owned()))
+            // Daha uzun ağaç kendi içinde kayar.
             .max_height(320.0);
         ui.column(vec![
+            // Konum yolu; sığmayan adımlar menüye girer.
             ui.path(steps, |id| Message::Go(id.to_owned())),
             tree.into(),
         ])
@@ -684,68 +856,99 @@ use turevia::messages::Words;
 use turevia::shell::{NavItem, Panel};
 use turevia::theme::{Icon, Look, Theme};
 
+// Uygulamanın aklında tuttukları.
 struct Shop {
+    // Tema ve dil.
     ui: Ui,
+    // Görünüm seçimi: Sistem, Açık veya Koyu.
     look: Look,
+    // Açık olan sayfanın kısa adı.
     page: String,
+    // Menünün genişliği ve açık olup olmadığı.
     navigation: Panel,
+    // Uygulamanın penceresi.
     window: Id,
+    // Pencere bütün ekranı kaplıyor mu.
     maximized: bool,
+    // Pencerenin arkası bulanık görünüyor mu.
     glass: bool,
 }
 
+// Ekranda olabilecek olaylar.
 #[derive(Debug, Clone)]
 enum Message {
+    // Menüden bir sayfa seçildi.
     Go(String),
+    // Menü genişletildi, daraltıldı veya gizlendi.
     Navigation(Panel),
+    // Pencere taşındı, büyütüldü, küçültüldü veya kapatıldı.
     Window(WindowWork),
     Language(Locale),
     Look(Look),
     Theme(Theme),
+    // Kullanıcı çıkış yapmak istedi.
     SignOut,
 }
 
 impl Shop {
+    // Olayı işler ve değerleri değiştirir. Sonra ekran yeniden çizilir.
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Go(page) => self.page = page,
             Message::Navigation(panel) => self.navigation = panel,
+            // Pencereyle ilgili işi işletim sistemine yaptırır.
             Message::Window(work) => return work.run(self.window),
+            // Dil değişince yerleşimin yönü de değişir.
             Message::Language(locale) => self.ui.locale = locale,
             Message::Look(look) => self.look = look,
             Message::Theme(theme) => self.ui.theme = theme,
+            // => Oturumu burada kapatırsınız.
             Message::SignOut => {}
         }
         Task::none()
     }
 
+    // Ekranı o anki değerlere göre çizer.
     fn view(&self) -> Element<'_, Message> {
         let (ui, words) = (&self.ui, Words::of(&self.ui.locale));
         let texts = ShopTexts::of(&ui.locale);
+        // Menünün satırları.
         let items = vec![
             NavItem::new("home", texts.board_view),
+            // Açılıp kapanan bölüm ve içindeki sayfalar.
             NavItem::section("sales", texts.sales, [
                 NavItem::new("customers", texts.customers),
                 NavItem::new("orders", texts.order_list),
             ]),
         ];
+        // Her satırın simgesini kısa adına göre seçer.
         let icon = |id: &str| match id {
             "home" => Icon::Home,
             "settings" => Icon::Settings,
             _ => Icon::Folder,
         };
+        // Dil menüsünde her dil kendi adıyla yazılır.
         let languages = [(Locale::TURKISH, "Türkçe"), (Locale::ENGLISH, "English")];
         let themes = vec![(Theme::TUREVIA, "Turevia".to_owned())];
+        // Kullanıcı menüsünün satırları.
         let person = vec![MenuItem::new(words.sign_out).on_press(Message::SignOut)];
+        // Sayfanın içi; burada yalnız başlığı var.
         let page = ui.page_header(texts.board_view, None, Vec::new());
+        // Üst çubuk, menü ve sayfa bir arada.
         AppFrame::new(ui, texts.title, items, &self.page, icon, Message::Go, page)
+            // Menünün en altında duran satırlar.
             .pinned(vec![NavItem::new("settings", words.settings)])
+            // Üst çubuğun sonundaki düğmeler: dil, görünüm ve kullanıcı.
             .tool(ui.language_menu(languages, Message::Language))
             .tool(ui.look_menu(self.look, Message::Look, themes, Message::Theme))
             .tool(MenuButton::person(ui, "Ada Brook", person))
+            // Alttaki durum çubuğu. `on_glass`, yazıyı camda okunur kılar.
             .status(vec![ui.on_glass(self.glass).muted(texts.connected).into()])
+            // Menünün boyutu değişince ileti gönderir.
             .navigation(self.navigation, Message::Navigation)
+            // Pencerenin başlığını ve düğmelerini de çerçeve çizer.
             .window(self.maximized, Message::Window)
+            // Cam zemin açıksa çerçeve ona göre çizilir.
             .glass(self.glass)
             .into()
     }
@@ -772,12 +975,16 @@ use turevia::desktop::{Button, Collapse, ContextMenu, MenuItem, PanelView, Split
 use turevia::messages::Words;
 use turevia::shell::{Panel, Shortcut};
 
+// Ekranın aklında tuttukları.
 struct Order {
+    // Açık olan sekme.
     tab: usize,
+    // Yardım panelinin boyutu.
     panel: Panel,
     address: String,
 }
 
+// Ekranda olabilecek olaylar.
 #[derive(Debug, Clone)]
 enum Message {
     Tab(usize),
@@ -788,17 +995,24 @@ enum Message {
 
 fn order<'a>(ui: &Ui, order: &Order) -> Element<'a, Message> {
     let (texts, words) = (ShopTexts::of(&ui.locale), Words::of(&ui.locale));
+    // Aynı satırlar iki menüde kullanılır.
     let copy = || vec![MenuItem::new(words.copy).on_press(Message::Copy)];
     let save = Button::new(ui, words.save).on_press(Message::Save);
     let page = ui.column(vec![
+        // Asıl iş düğmede, öteki işler yanındaki okta.
         SplitButton::new(ui, save, copy()).into(),
+        // Sağ tıklayınca açılan menü.
         ContextMenu::new(ui, words.options, copy(), ui.text("A-1042")).into(),
+        // Başlığına basınca açılıp kapanan bölüm; `open` ile açık başlar.
         Collapse::new(ui, texts.customer_address, ui.text(order.address.clone())).open().into(),
     ]);
     let help = ui.text(texts.delivered);
+    // Sayfa ve yanında boyutu değişen panel.
     let page = PanelView::new(ui, words.details, order.panel, Message::Panel, page, help);
+    // Sekmeler: önce değeri, sonra yazısı.
     let tabs = [(0, texts.orders.to_owned()), (1, texts.past.to_owned())];
     let page = Tabs::new(ui, texts.orders, tabs, &order.tab, Message::Tab, page);
+    // Kısayol Windows ve Linux'ta Ctrl+S, Mac'te ⌘S olur.
     ui.with_shortcuts(page, [(Shortcut::command("S"), Message::Save)])
 }
 ```
@@ -818,37 +1032,49 @@ use turevia::desktop::{
 };
 use turevia::form::Form;
 
+// Ekranın aklında tuttukları.
 struct Enter {
     form: Form,
+    // E-posta veya parola yanlış çıktıysa doğru olur.
     wrong: bool,
 }
 
+// Ekranda olabilecek olaylar.
 #[derive(Debug, Clone)]
 enum Message {
+    // Formdan gelen olay.
     Form(FormEvent),
+    // Sunucunun yanıtı: giriş kabul edildi mi.
     Answer(bool),
+    // “Parolamı unuttum” düğmesine basıldı.
     Forgot,
+    // Açılış ekranında yeniden denemek istendi.
     Retry,
 }
 
 impl Enter {
     fn new(ui: &Ui) -> Self {
+        // Hazır giriş formu: e-posta, parola ve oturum açık kalsın seçeneği.
         let form = SignIn::form(ui.locale);
         Self { form, wrong: false }
     }
 
+    // Olayı işler ve değerleri değiştirir. Sonra ekran yeniden çizilir.
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Form(event) => {
                 let (answer, work) = event.apply(&mut self.form);
                 if let Some(FormAnswer::Save(values)) = answer {
+                    // Yazılanları ayrı alanlar olarak verir.
                     let typed = SignIn::read(&values);
                     // typed.email, typed.password, typed.stay
+                    // Örnekte her parola kabul edilir. Gerçek uygulamada yanıt sunucudan gelir.
                     return Task::done(Message::Answer(!typed.password.is_empty()));
                 }
                 return work.map(Message::Form);
             }
             Message::Answer(right) => {
+                // Düğmenin bekleme durumu biter.
                 self.form.finish(right);
                 self.wrong = !right;
             }
@@ -857,21 +1083,27 @@ impl Enter {
         Task::none()
     }
 
+    // Ekranı o anki değerlere göre çizer.
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
         let texts = ShopTexts::of(&ui.locale);
         let card = SignInForm::new(ui, &self.form, Message::Form)
+            // E-postanın kayıtlı olup olmadığını belli etmeyen bir cümle yazın.
             .error(self.wrong.then(|| texts.sign_in_failed.to_owned()))
             .forgot(Message::Forgot);
         EntryScreen::new(ui, texts.title, card)
+            // Geniş pencerede formun yanında duran tanıtım.
             .aside(texts.slogan, texts.slogan_detail)
             .into()
     }
 }
 
+// Uygulama hazırlanırken görünen açılış ekranı.
 fn starting<'a>(ui: &Ui, failed: bool) -> Element<'a, Message> {
     let texts = ShopTexts::of(&ui.locale);
+    // İşin yüzde 40'ı bitti. Süre bilinmiyorsa `None` verin.
     let screen = SplashScreen::new(ui, texts.title).progress(Some(40));
     if failed {
+        // Ne olduğunu söyler ve yeniden deneme düğmesi koyar.
         screen.failed(texts.splash_failed, Message::Retry).into()
     } else {
         screen.into()
@@ -895,18 +1127,27 @@ use iced::Element;
 use turevia::desktop::{ChatView, CodeEditor, ConsoleView, LogView, TaskBoardView, Ui};
 use turevia::screens::{Chat, Console, Language, Log, TaskBoard, TaskCard};
 
+// Ekranda olabilecek olaylar.
 #[derive(Debug, Clone)]
 enum Message {
+    // Kullanıcı panoda bir iş taşıdı.
     Board(TaskBoard),
+    // Bir sohbet açıldı; okundu sayılır.
     Read(String),
+    // İleti gönderildi: sohbetin kısa adı ve yazı.
     Send(String, String),
+    // Gönderilemeyen ileti yeniden denensin: sohbet ve ileti.
     Retry(String, String),
+    // Kod düzenleyicisindeki yazı değişti.
     Code(String),
+    // Konsola bir komut yazıldı.
     Run(String),
 }
 
+// Kayıtları uygulamanız tutar; ekranlar onları çizer.
 struct Office {
     board: TaskBoard,
+    // İşin kısa adından kartında görünenlere.
     cards: HashMap<String, TaskCard>,
     chats: Vec<Chat>,
     code: String,
@@ -915,17 +1156,25 @@ struct Office {
 }
 
 impl Office {
+    // Ekranı o anki değerlere göre çizer.
     fn view(&self, ui: &Ui) -> Element<'_, Message> {
         let texts = ShopTexts::of(&ui.locale);
+        // Sütunun kısa adını başlığa çevirir.
         let title = move |column: &str| {
             if column == "done" { texts.column_done } else { texts.column_todo }.to_owned()
         };
+        // Kartı bulunamayan iş boş kartla çizilir.
         let card = |id: &str| self.cards.get(id).cloned().unwrap_or_default();
         ui.column(vec![
+            // İş panosu.
             TaskBoardView::new(ui, texts.work, &self.board, title, card, Message::Board).into(),
+            // Sohbet listesi ve açık sohbet.
             ChatView::new(ui, &self.chats, Message::Read, Message::Send, Message::Retry).into(),
+            // Renkli kod düzenleyicisi; burada SQL yazılır.
             CodeEditor::new(ui, texts.code, Language::Sql, &*self.code, Message::Code).into(),
+            // Komut yazılan ve sonucu gösteren konsol.
             ConsoleView::new(ui, texts.console, &self.console, Message::Run).into(),
+            // Sonuna yeni satırlar eklenen günlük.
             LogView::new(ui, texts.server_log, &self.log).height(240.0).into(),
         ])
         .into()

@@ -36,19 +36,29 @@ use turevia::web::{Button, Card, ThemeRoot, style, text};
 
 #[component]
 fn App() -> impl IntoView {
+    // المظهر الفاتح أو الداكن؛ تتبع القيمة `System` إعداد الحاسوب.
     let look = RwSignal::new(Look::System);
+    // تكون صحيحة أثناء الحفظ.
     let saving = RwSignal::new(false);
     view! {
+        // الخطوط والألوان والمقاسات.
         <style inner_html=fonts::css(&fonts::ALL, "/fonts") + &style(&Theme::ALL)></style>
+        // توضع كل المكوّنات داخل هذا.
         <ThemeRoot theme=Theme::TUREVIA look>
+            // صندوق بإطار.
             <Card>
                 <Button
+                    // نص الزر؛ يتغيّر هو أيضًا مع اللغة.
                     label=text(|w: &Words| w.save)
+                    // يظهر ملوّنًا لأنه الإجراء الرئيسي في الشاشة.
                     kind=ButtonKind::Primary
                     icon=Icon::Save
+                    // أثناء العمل يعرض الزر أيقونة دوّارة ولا يمكن الضغط عليه ثانية.
                     busy=saving
+                    // يعمل عند الضغط على الزر.
                     on_press=move || saving.set(true)
                 />
+                // الزر بلا نوع يدل على الإجراء الثانوي.
                 <Button label=text(|w: &Words| w.cancel) on_press=move || saving.set(false) />
             </Card>
         </ThemeRoot>
@@ -89,23 +99,32 @@ use turevia::web::{IconButton, Segments, Tooltip, text, use_locale};
 
 #[component]
 fn Tools() -> impl IntoView {
+    // لغة الواجهة الحالية.
     let locale = use_locale();
     let look = RwSignal::new(Look::System);
+    // الخيارات: القيمة أولًا ثم النص الظاهر على الشاشة.
     let options = Signal::derive(move || {
+        // الكلمات الجاهزة بلغة الواجهة.
         let words = Words::of(&locale.get());
         let names = [words.system, words.light, words.dark].map(str::to_owned);
         Look::ALL.into_iter().zip(names).collect::<Vec<_>>()
     });
     view! {
+        // خيارات متجاورة؛ أحدها محدد دائمًا.
         <Segments
             name="look"
             label=text(|w: &Words| w.look)
             options
+            // القيمة المختارة.
             selected=look
+            // يعمل عندما يضغط المستخدم على خيار آخر.
             on_select=move |value| look.set(value)
         />
+        // زر تظهر أيقونته فقط؛ ويقرأ قارئ الشاشة نصه.
         <IconButton icon=Icon::Delete label=text(|w: &Words| w.delete) on_press=|| () />
+        // تلميح يُفتح عند المرور فوقه أو الوصول إليه بلوحة المفاتيح.
         <Tooltip id="price-tip" text=text(|t: &ShopTexts| t.tax_included)>
+            // تربط `aria-describedby` التلميح بقارئ الشاشة.
             <a href="/price" aria-describedby="price-tip">{text(|t: &ShopTexts| t.price)}</a>
         </Tooltip>
     }
@@ -136,34 +155,47 @@ use turevia::web::{Actions, Button, FormField, FormView, text};
 
 #[component]
 fn Join() -> impl IntoView {
+    // لغة النموذج وحقوله وقواعده.
     let form = RwSignal::new(Form::new(Locale::ENGLISH, [
+        // حقل بريد إلكتروني إلزامي.
         Field::email("email").required(),
+        // حقل تاريخ اختياري.
         Field::date("birthday", Default::default()),
+        // حقل إلزامي يُختار من قائمة.
         Field::choice("city").required(),
     ]));
     let ankara = text(|t: &ShopTexts| t.ankara);
     let izmir = text(|t: &ShopTexts| t.izmir);
+    // الخيارات: القيمة المخزّنة أولًا ثم النص الظاهر.
     let cities = Signal::derive(move || {
         vec![("ankara".to_owned(), ankara.get()), ("izmir".to_owned(), izmir.get())]
     });
     view! {
+        // يعمل فقط إذا كانت كل الحقول صحيحة.
         <FormView id="join" form on_submit=move |values: Values| {
+            // هنا ترسل القيمة إلى الخادم.
             let _email = values.text("email");
+            // يُبلغ بانتهاء الحفظ؛ أعطِ `false` إن فشل.
             form.update(|form| form.finish(true));
         }>
+            // يحدد الحقل نفسه نوع المربع وتسميته وخطأه.
             <FormField name="email" label=text(|w: &Words| w.email) />
             <FormField name="birthday" label=text(|t: &ShopTexts| t.birthday) />
             <FormField
                 name="city"
                 label=text(|t: &ShopTexts| t.city)
                 options=cities
+                // يُبحث في الخيارات بالكتابة.
                 widget=Widget::Search
             />
+            // الأزرار في أسفل النموذج.
             <Actions>
                 <Button
                     label=text(|w: &Words| w.save)
                     kind=ButtonKind::Primary
+                    // يرسل هذا الزر ومفتاح Enter النموذج.
                     submit=true
+                    // ينتظر الزر أثناء الإرسال.
                     busy=Signal::derive(move || form.with(Form::is_sending))
                 />
             </Actions>
@@ -207,26 +239,35 @@ use turevia::web::{Button, Confirm, Notice, text, use_locale, use_notices};
 #[component]
 fn EmptyBasket() -> impl IntoView {
     let locale = use_locale();
+    // الإشعارات التي تظهر في زاوية الشاشة.
     let notices = use_notices();
+    // هل نافذة التأكيد مفتوحة.
     let asking = RwSignal::new(false);
+    // يعمل عندما يؤكد المستخدم.
     let empty = move || {
         asking.set(false);
+        // تُقرأ اللغة في تلك اللحظة ويُكتب الإشعار بها.
         let undo = Words::of(&locale.get_untracked()).undo;
         let basket = ShopTexts::of(&locale.get_untracked()).basket;
+        // إشعار بانتهاء العمل؛ اكتب عمل زر التراجع مكان `|| ()`.
         notices.show(Notice::success(basket).action(undo, || ()));
     };
     view! {
         <Button
             label=text(|w: &Words| w.delete)
             icon=Icon::Delete
+            // لا يحذف فورًا بل يسأل أولًا.
             on_press=move || asking.set(true)
         />
+        // نافذة التأكيد.
         <Confirm
             open=asking
             title=text(|t: &ShopTexts| t.basket)
             text=text(|t: &ShopTexts| t.tax_included)
+            // نص زر التأكيد.
             action=text(|w: &Words| w.delete)
             on_confirm=empty
+            // يعمل عند الإلغاء أو الضغط على Esc.
             on_close=move || asking.set(false)
         />
     }

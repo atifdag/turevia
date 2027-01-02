@@ -13,34 +13,47 @@ use turevia::messages::Words;
 use turevia::shell::{Menu, MenuKey, NavItem, Navigation, Palette, Command, Panel, Shortcut};
 
 let locale = Locale::TURKISH;
+// نصوص التطبيق والكلمات الجاهزة.
 let (texts, words) = (ShopTexts::of(&locale), Words::of(&locale));
+// صفوف القائمة؛ الاسم المختصر هو عنوان الصفحة.
 let items = [
     NavItem::new("/", texts.board_view),
+    // قسم يُفتح ويُغلق وفيه صفحاته.
     NavItem::section("sales", texts.sales, [
         NavItem::new("/customers", texts.customers),
         NavItem::new("/orders", texts.order_list),
     ]),
 ];
+// يأتي قسم الصفحة الحالية مفتوحًا، لذا تظهر أربعة صفوف.
 let mut navigation = Navigation::at(&items, "/orders");
 assert_eq!(navigation.rows(&items).len(), 4);
+// البحث في القائمة؛ يتجاهل حالة الحروف.
 navigation.search("MÜŞ");
+// يبقى الصف المطابق مع قسمه.
 let labels: Vec<_> = navigation.rows(&items).iter().map(|row| row.item.label.as_str()).collect();
 assert_eq!(labels, [texts.sales, texts.customers]);
 
+// نص كل صف وهل يمكن الضغط عليه.
 let rows = [(words.copy, true), (words.edit, false), (words.delete, true)];
 let mut menu = Menu::new(&rows);
+// يتخطى السهم السفلي الصف الذي لا يمكن الضغط عليه.
 menu.press(MenuKey::Down, &rows);
 assert_eq!(menu.at(), 2);
 
+// الإجراءات التي ستظهر في البحث عن الأوامر.
 let commands = [Command::new("/orders", texts.order_list), Command::new("dark", words.dark).group(words.look)];
 let mut palette = Palette::default();
+// تكفي الحروف الأولى من الكلمات؛ ويُبحث في اسم المجموعة أيضًا.
 palette.search("gör koyu");
 assert_eq!(palette.found(&commands)[0].id, "dark");
 
+// الحجم الابتدائي والأصغر والأكبر.
 let mut panel = Panel::new(300, 220, 480);
+// يُخفض الحجم المتجاوز للحد إلى الأكبر.
 panel.resize(900);
 assert_eq!(panel.size(), 480);
 
+// تكون القيمة صحيحة على حواسيب Apple؛ ويُكتب الاختصار وفقًا لذلك.
 assert_eq!(Shortcut::command("k").label(false), "Ctrl+K");
 assert_eq!(Shortcut::command("k").label(true), "⌘K");
 ```
@@ -63,31 +76,46 @@ use turevia::web::{AppFrame, FramePane, MenuButton, MenuItem, PageHeader, text, 
 
 #[component]
 fn Shop() -> impl IntoView {
+    // لغة الواجهة الحالية.
     let locale = use_locale();
+    // الاسم المختصر للصفحة المفتوحة.
     let page = RwSignal::new("/basket".to_owned());
+    // صفوف القائمة. تتغيّر أسماؤها مع اللغة.
     let items = Signal::derive(move || {
         vec![NavItem::new("/basket", ShopTexts::of(&locale.get()).basket)]
     });
+    // الصفوف في أسفل القائمة تمامًا.
     let pinned = Signal::derive(move || {
         vec![NavItem::new("/settings", Words::of(&locale.get()).settings)]
     });
+    // صفوف القائمة في الصفحة.
     let actions = Signal::derive(move || {
+        // اكتب العمل المطلوب مكان `|| ()`.
         let copy = MenuItem::new(Words::of(&locale.get()).copy, || ());
+        // أيقونة الصف والاختصار الظاهر بجانبه.
         vec![copy.icon(Icon::Copy).shortcut(Shortcut::command("C"))]
     });
+    // حجم لوحة التفاصيل وهل هي مفتوحة.
     let details = RwSignal::new(Panel::DETAILS);
+    // محتوى لوحة التفاصيل.
     let chosen = || view! { <p>{text(|t: &ShopTexts| t.basket)}</p> };
     view! {
         <AppFrame
+            // الاسم الظاهر في الشريط العلوي.
             name=text(|t: &ShopTexts| t.basket)
             items
             pinned
+            // أيقونة كل صف في القائمة.
             icon=|id: String| if id == "/settings" { Icon::Settings } else { Icon::Home }
             current=page
+            // يعمل عند اختيار صف من القائمة.
             on_go=move |id| page.set(id)
+            // تحفظ `remember` حجم اللوحة في المتصفح بهذا الاسم.
             details=FramePane::new(details, chosen).remember("shop-details")
+            // تُحفظ حالة القائمة أيضًا.
             remember="shop-menu"
         >
+            // يبدأ محتوى الصفحة من هنا.
             <PageHeader title=text(|t: &ShopTexts| t.basket) />
             <MenuButton label=text(|w: &Words| w.options) items=actions />
         </AppFrame>
@@ -116,13 +144,18 @@ use turevia::web::{EntryScreen, SignIn, SignInForm, text};
 
 #[component]
 fn Enter() -> impl IntoView {
+    // تكون صحيحة أثناء العمل؛ فلا يمكن الضغط على الزر ثانية.
     let busy = RwSignal::new(false);
+    // يعمل فقط عندما تُملأ الحقول بشكل صحيح.
     let send = move |typed: SignIn| {
+        // هنا تتحقق من كلمة المرور على الخادم.
         busy.set(true);
         // typed.email, typed.password, typed.stay
     };
     view! {
+        // تخطيط الشاشة واسم التطبيق.
         <EntryScreen name=text(|t: &ShopTexts| t.basket)>
+            // العنوانان `reset` و`sign_up` لصفحتي استعادة كلمة المرور والتسجيل.
             <SignInForm busy on_submit=send reset="/reset" sign_up="/sign-up" />
         </EntryScreen>
     }

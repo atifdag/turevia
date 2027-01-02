@@ -15,13 +15,20 @@ Mevsim temalarının web sayfasında zemine küçük çizimler serpilir. `motifs
 ```rust
 use turevia::theme::{Color, Theme, output};
 
+// Hazır bir temadan başlayıp yalnız istediğinizi değiştirin.
 let mut shop = Theme::SPRING;
+// Temanın kısa adı; öteki temalarınkinden ayrı olmalıdır.
 shop.id = "shop";
+// Kullanacağınız yazı tipinin adı.
 shop.font = Some("Shop Sans");
+// Süs desenlerini kaldırır.
 shop.motifs = &[];
+// Açık görünümdeki vurgu rengi.
 shop.light.accent = Color::hex("#1F6F43");
+// Yazıların zemininden ayırt edildiğini denetler.
 assert_eq!(shop.check(), Ok(()));
 
+// Temaları sayfaya konacak stil metnine çevirir.
 let css = output::css(&[shop, Theme::TUREVIA]);
 assert!(css.contains("--tv-font:\"Shop Sans\";"));
 assert!(css.contains("--tv-accent:light-dark(#1F6F43,"));
@@ -42,8 +49,10 @@ Menüsü olmayan web sayfasının zeminini fotoğraf da kaplayabilir. `output::p
 ```rust
 use turevia::theme::{SPRING_PICTURE, Theme, output};
 
+// Temanın resmini, sunduğunuz adresten aldırır.
 let css = output::picture(&Theme::SPRING, "/pictures/spring.webp");
 assert!(css.contains("/pictures/spring.webp"));
+// Resmin kendisi pakettedir; dosyaya yazıp sunabilirsiniz.
 assert!(!SPRING_PICTURE.is_empty());
 ```
 
@@ -52,7 +61,9 @@ assert!(!SPRING_PICTURE.is_empty());
 ```rust
 use turevia::theme::Icon;
 
+// Her simgenin değişmeyen kısa bir adı vardır.
 assert_eq!(Icon::Save.id(), "save");
+// Simgenin çizimi; parça kullanmadan da sayfaya konabilir.
 assert!(Icon::Save.svg().starts_with("<svg"));
 ```
 
@@ -63,11 +74,14 @@ Simge, bulunduğu yazının rengini alır. `Icon::ALL` bütün simgeleri verir. 
 ```rust
 use turevia::fonts;
 
+// Yazı tiplerini `/fonts` adresinden yükleyen stil metni.
 let css = fonts::css(&fonts::ALL, "/fonts");
 assert!(css.contains("/fonts/TureviaSans-Regular.woff2"));
 
+// Dosyanın adı ve içeriği; bu dosyayı aynı adreste sunun.
 let (file, bytes) = fonts::TUREVIA_SANS.web[0];
 assert_eq!(file, "TureviaSans-Regular.woff2");
+// Yazı tipinin lisansı da pakettedir.
 assert!(!bytes.is_empty() && !fonts::TUREVIA_SANS.license.is_empty());
 ```
 

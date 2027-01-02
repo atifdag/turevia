@@ -20,10 +20,13 @@ use turevia::locale::Locale;
 use turevia::validation::{Code, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
+// Kullanıcının yazdığını okur ve saklanacak tek biçime getirir.
 assert_eq!(PhoneRule.read(&locale, "0312 000 00 00"), Ok(Some("+903120000000".to_owned())));
 
+// Eksik numara hata verir.
 let error = PhoneRule.read(&locale, "0312").unwrap_err();
 assert_eq!(error.code, Code::InvalidPhone);
+// Hatanın değişmeyen kısa adı; sunucuya veya günlüğe yazmak içindir.
 assert_eq!(error.code.id(), "invalid_phone");
 ```
 
@@ -33,14 +36,18 @@ Sayı tam sayı olarak saklanır: iki basamaklı kuralda `1.234,50`, `123450` ol
 use turevia::locale::{Date, Locale};
 use turevia::validation::{Code, DateRule, Limit, NumberRule, Rule};
 
+// İki ondalıklı, 0 ile 10.000 arası sayı. Sınırlar da en küçük birimle yazılır.
 let price = NumberRule::new(2).min(0).max(1_000_000);
+// Aynı sayı her dilin kendi yazımıyla okunur.
 assert_eq!(price.read(&Locale::TURKISH, "1.234,50"), Ok(Some(123_450)));
 assert_eq!(price.read(&Locale::ENGLISH, "1,234.50"), Ok(Some(123_450)));
 
 let today = Date::new(2026, 12, 25).unwrap();
+// Bugünden sonraki tarih kabul edilmez.
 let birthday = DateRule::new().last(today);
 let error = birthday.read(&Locale::TURKISH, "26.12.2026").unwrap_err();
 assert_eq!(error.code, Code::TooLate);
+// Hata, aşılan sınırı da taşır; cümlede gösterilir.
 assert_eq!(error.limit, Some(Limit::Date(today)));
 ```
 
@@ -51,10 +58,12 @@ use turevia::locale::Locale;
 use turevia::validation::{Code, EmailRule, Error, Rule, require};
 
 fn email(text: &str) -> Result<String, Error> {
+    // Kurallar boş yazıyı kabul eder; `require` onu hataya çevirir.
     require(EmailRule.read(&Locale::TURKISH, text)?)
 }
 
 assert_eq!(email("ada@example.com"), Ok("ada@example.com".to_owned()));
+// Boş bırakılan zorunlu alan.
 assert_eq!(email("").unwrap_err().code, Code::Required);
 ```
 
@@ -67,13 +76,18 @@ use turevia::locale::Locale;
 use turevia::validation::{Input, NumberRule, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
+// Önceki yazı ve imlecin yeri, sonra kullanıcının yeni yazdığı.
 let input = PhoneRule.edit(&locale, &Input::new("0312", 4), Input::new("03125", 5));
+// Boşluk kendiliğinden girer, imleç de onunla kayar.
 assert_eq!(input.text, "0312 5");
 assert_eq!(input.caret, 6);
+// Kullanıcı alandan çıkınca numara düzgün biçimde yazılır.
 assert_eq!(PhoneRule.tidy(&locale, "0312 500 00 00"), "+90 312 500 00 00");
 
 let price = NumberRule::new(2);
+// Alana girince binlik noktaları kalkar; düzeltmek kolaylaşır.
 assert_eq!(price.focus(&locale, "1.234,50"), "1234,50");
+// Alandan çıkınca geri gelir.
 assert_eq!(price.tidy(&locale, "1234,5"), "1.234,50");
 ```
 
@@ -84,6 +98,7 @@ use turevia::locale::Locale;
 use turevia::validation::{NumberRule, Rule};
 
 let price = NumberRule::new(2);
+// Arayüzün dili değişince, alandaki yazı yeni dilin yazımına çevrilir.
 assert_eq!(price.rewrite("1.234,50", &Locale::TURKISH, &Locale::ENGLISH), "1,234.50");
 ```
 
@@ -96,8 +111,10 @@ use turevia::messages::Messages;
 use turevia::locale::Locale;
 use turevia::validation::{PhoneRule, Rule};
 
+// Aynı hata her dilde kendi cümlesiyle söylenir.
 for locale in [Locale::TURKISH, Locale::ENGLISH, Locale::ARABIC] {
     let error = PhoneRule.read(&locale, "0312").unwrap_err();
+    // Cümle hazır gelir; örnek numarayı da içine koyar.
     let message = Messages::of(&locale).text(&error, &locale).unwrap();
     assert!(message.contains("+90 312 000 00 00"));
 }
@@ -115,16 +132,23 @@ use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plur
 use turevia::locale::{TimeStyle, Weekday};
 use turevia::validation::{Code, Error};
 
+// Kendi diliniz: sayı, tarih ve saat yazımıyla birlikte.
 const GERMAN: Locale = Locale {
     id: "de",
+    // Yazının yönü.
     direction: Direction::LeftToRight,
+    // Ondalık işareti virgül, binlik işareti nokta.
     numbers: NumberStyle { decimal: ',', group: '.' },
+    // Tarih gün, ay, yıl sırasıyla yazılır.
     dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+    // 24 saatlik yazım; öğleden önce ve sonra ayrılmaz.
     times: TimeStyle { separator: ':', halves: None },
+    // Haftanın ilk günü.
     week_start: Weekday::Monday,
     plurals: Plurals::One,
     alphabet: Locale::ENGLISH.alphabet,
 };
+// Yazmadığınız cümleler İngilizce kalır.
 const MESSAGES: Messages = Messages {
     required: "Bitte ausfüllen.",
     ..Messages::ENGLISH
@@ -132,8 +156,10 @@ const MESSAGES: Messages = Messages {
 
 assert_eq!(MESSAGES.text(&Error::new(Code::Required), &GERMAN).unwrap(), "Bitte ausfüllen.");
 
+// Kendi hata kodunuz; örneğin sunucu bu adı kabul etmedi.
 let taken = Error::new(Code::Custom("name_taken"));
 assert_eq!(taken.code.id(), "name_taken");
+// Kendi kodunuzun hazır cümlesi yoktur; onu uygulamanız yazar.
 assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 ```
 

@@ -5,16 +5,22 @@ The `locale` feature gives you number and date formats, writing direction and se
 ```rust
 use turevia::locale::{Currency, Date, Direction, Locale, Time, search};
 
+// This value holds how the language writes numbers, dates and times.
 let locale = Locale::TURKISH;
+// If a day that does not exist is given, such as February 30, `None` is returned.
 let day = Date::new(2026, 12, 25).unwrap();
 
 assert_eq!(locale.dates.format(day), "25.12.2026");
 assert_eq!(locale.times.format(Time::new(14, 30).unwrap()), "14:30");
+// The second value is the number of decimals: 123_450 becomes 1.234,50.
 assert_eq!(locale.numbers.format(123_450, 2), "1.234,50");
+// Money is given in the smallest unit and written with its sign.
 assert_eq!(Currency::LIRA.format(123_450, locale.numbers), "₺1.234,50");
+// Tells the direction of a text from its first letter.
 assert_eq!(Direction::of("مرحبا"), Some(Direction::RightToLeft));
 
 let name = "Işık Yılmaz";
+// The search ignores case and Turkish letters; it gives the range of the match.
 assert_eq!(search::find(name, "yilmaz").map(|at| &name[at]), Some("Yılmaz"));
 ```
 
@@ -30,7 +36,9 @@ If you do not give a language, the components use that of the environment: the o
 ```rust
 use turevia::locale::Locale;
 
+// Reads the language order of the browser and picks the first one that fits.
 assert_eq!(Locale::choose("tr-TR,tr;q=0.9,en;q=0.8"), Locale::TURKISH);
+// English is used because German is not ready.
 assert_eq!(Locale::choose("de-DE"), Locale::ENGLISH);
 ```
 
@@ -54,8 +62,11 @@ items = { $count ->
 
 ```rust,ignore
 // src/lib.rs
+// Reads the translation files and turns every text into a field.
 turevia::locale::texts! {
+    // Each name is one line in the translation file. A missing translation stops the build.
     pub struct ShopTexts { basket, price, tax_included, items }
+    // The short name and the file of each language.
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
@@ -70,10 +81,13 @@ use turevia::locale::{Locale, fill};
 use turevia::messages::Words;
 
 let locale = Locale::ENGLISH;
+// A ready word that comes with Turevia.
 assert_eq!(Words::of(&locale).save, "Save");
 
+// Your own texts in the chosen language.
 let texts = ShopTexts::of(&locale);
 assert_eq!(texts.basket, "Basket");
+// Puts the number in place of `count`; the language picks the singular or the plural form.
 assert_eq!(fill(texts.items, &locale, &[("count", 3.into())]), "3 items");
 ```
 
@@ -90,14 +104,18 @@ Write only the words you change; the rest come from the language you start from.
 use turevia::locale::{Locale, NumberStyle, Plurals};
 use turevia::messages::Words;
 
+// A new language: only the differences are written and the rest is taken from Turkish.
 const GERMAN: Locale = Locale {
     id: "de",
+    // The decimal sign is a comma and the thousands sign a dot.
     numbers: NumberStyle { decimal: ',', group: '.' },
+    // The singular is used only for one.
     plurals: Plurals::One,
     alphabet: Locale::ENGLISH.alphabet,
     ..Locale::TURKISH
 };
 
+// The ready words that are changed and added. A word not written in the file stays as it is.
 static WORDS: [(&str, Words); 2] = [
     ("tr", Words::TURKISH.with(
         include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/texts/words.tr.ftl")),
@@ -108,7 +126,9 @@ static WORDS: [(&str, Words); 2] = [
 ];
 
 fn main() {
+    // The languages the app offers. It is called once when the program starts.
     Locale::offer(&[Locale::TURKISH, Locale::ENGLISH, GERMAN]);
+    // Puts your words in place of the ready ones.
     Words::replace(&WORDS);
 
     assert_eq!(Locale::choose("de-DE"), GERMAN);

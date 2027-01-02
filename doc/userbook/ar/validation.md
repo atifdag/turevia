@@ -28,10 +28,13 @@ use turevia::locale::Locale;
 use turevia::validation::{Code, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
+// يقرأ ما كتبه المستخدم ويحوّله إلى الصيغة الوحيدة التي تُخزَّن.
 assert_eq!(PhoneRule.read(&locale, "0312 000 00 00"), Ok(Some("+903120000000".to_owned())));
 
+// الرقم الناقص يعطي خطأ.
 let error = PhoneRule.read(&locale, "0312").unwrap_err();
 assert_eq!(error.code, Code::InvalidPhone);
+// الاسم المختصر الثابت للخطأ؛ وهو للخادم أو للسجل.
 assert_eq!(error.code.id(), "invalid_phone");
 ```
 
@@ -45,14 +48,18 @@ assert_eq!(error.code.id(), "invalid_phone");
 use turevia::locale::{Date, Locale};
 use turevia::validation::{Code, DateRule, Limit, NumberRule, Rule};
 
+// رقم بمنزلتين عشريتين بين 0 و10,000. تُكتب الحدود أيضًا بأصغر وحدة.
 let price = NumberRule::new(2).min(0).max(1_000_000);
+// يُقرأ الرقم نفسه بطريقة كتابته في كل لغة.
 assert_eq!(price.read(&Locale::TURKISH, "1.234,50"), Ok(Some(123_450)));
 assert_eq!(price.read(&Locale::ENGLISH, "1,234.50"), Ok(Some(123_450)));
 
 let today = Date::new(2026, 12, 25).unwrap();
+// لا يُقبل تاريخ بعد اليوم.
 let birthday = DateRule::new().last(today);
 let error = birthday.read(&Locale::TURKISH, "26.12.2026").unwrap_err();
 assert_eq!(error.code, Code::TooLate);
+// يحمل الخطأ الحد الذي تم تجاوزه أيضًا؛ ويظهر في الجملة.
 assert_eq!(error.limit, Some(Limit::Date(today)));
 ```
 
@@ -67,10 +74,12 @@ use turevia::locale::Locale;
 use turevia::validation::{Code, EmailRule, Error, Rule, require};
 
 fn email(text: &str) -> Result<String, Error> {
+    // تقبل القواعد النص الفارغ؛ وتحوّله `require` إلى خطأ.
     require(EmailRule.read(&Locale::TURKISH, text)?)
 }
 
 assert_eq!(email("ada@example.com"), Ok("ada@example.com".to_owned()));
+// حقل إلزامي تُرك فارغًا.
 assert_eq!(email("").unwrap_err().code, Code::Required);
 ```
 
@@ -87,13 +96,18 @@ use turevia::locale::Locale;
 use turevia::validation::{Input, NumberRule, PhoneRule, Rule};
 
 let locale = Locale::TURKISH;
+// النص السابق مع موضع المؤشر، ثم ما كتبه المستخدم الآن.
 let input = PhoneRule.edit(&locale, &Input::new("0312", 4), Input::new("03125", 5));
+// تُضاف المسافة تلقائيًا ويتحرك المؤشر معها.
 assert_eq!(input.text, "0312 5");
 assert_eq!(input.caret, 6);
+// عند مغادرة الحقل يُكتب الرقم بصيغة مرتبة.
 assert_eq!(PhoneRule.tidy(&locale, "0312 500 00 00"), "+90 312 500 00 00");
 
 let price = NumberRule::new(2);
+// عند دخول الحقل تختفي علامات الآلاف فيسهل التعديل.
 assert_eq!(price.focus(&locale, "1.234,50"), "1234,50");
+// وتعود عند مغادرة الحقل.
 assert_eq!(price.tidy(&locale, "1234,5"), "1.234,50");
 ```
 
@@ -108,6 +122,7 @@ use turevia::locale::Locale;
 use turevia::validation::{NumberRule, Rule};
 
 let price = NumberRule::new(2);
+// عند تغيّر لغة الواجهة يُحوَّل النص في الحقل إلى كتابة اللغة الجديدة.
 assert_eq!(price.rewrite("1.234,50", &Locale::TURKISH, &Locale::ENGLISH), "1,234.50");
 ```
 
@@ -124,8 +139,10 @@ use turevia::messages::Messages;
 use turevia::locale::Locale;
 use turevia::validation::{PhoneRule, Rule};
 
+// يُعبَّر عن الخطأ نفسه بجملته في كل لغة.
 for locale in [Locale::TURKISH, Locale::ENGLISH, Locale::ARABIC] {
     let error = PhoneRule.read(&locale, "0312").unwrap_err();
+    // تأتي الجملة جاهزة وفيها الرقم المثال.
     let message = Messages::of(&locale).text(&error, &locale).unwrap();
     assert!(message.contains("+90 312 000 00 00"));
 }
@@ -147,16 +164,23 @@ use turevia::locale::{DateOrder, DateStyle, Direction, Locale, NumberStyle, Plur
 use turevia::locale::{TimeStyle, Weekday};
 use turevia::validation::{Code, Error};
 
+// لغتك الخاصة مع طريقة كتابة الأرقام والتواريخ والأوقات.
 const GERMAN: Locale = Locale {
     id: "de",
+    // اتجاه الكتابة.
     direction: Direction::LeftToRight,
+    // علامة الكسر فاصلة وعلامة الآلاف نقطة.
     numbers: NumberStyle { decimal: ',', group: '.' },
+    // يُكتب التاريخ بترتيب اليوم ثم الشهر ثم السنة.
     dates: DateStyle { order: DateOrder::DayMonthYear, separator: '.' },
+    // صيغة 24 ساعة؛ بلا تمييز بين الصباح والمساء.
     times: TimeStyle { separator: ':', halves: None },
+    // أول يوم في الأسبوع.
     week_start: Weekday::Monday,
     plurals: Plurals::One,
     alphabet: Locale::ENGLISH.alphabet,
 };
+// تبقى الجمل التي لا تكتبها بالإنجليزية.
 const MESSAGES: Messages = Messages {
     required: "Bitte ausfüllen.",
     ..Messages::ENGLISH
@@ -164,8 +188,10 @@ const MESSAGES: Messages = Messages {
 
 assert_eq!(MESSAGES.text(&Error::new(Code::Required), &GERMAN).unwrap(), "Bitte ausfüllen.");
 
+// رمز خطأ خاص بك؛ مثلًا لم يقبل الخادم هذا الاسم.
 let taken = Error::new(Code::Custom("name_taken"));
 assert_eq!(taken.code.id(), "name_taken");
+// ليس لرمزك جملة جاهزة؛ يكتبها تطبيقك.
 assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 ```
 

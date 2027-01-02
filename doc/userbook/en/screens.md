@@ -11,23 +11,34 @@ use shop::ShopTexts;
 use turevia::locale::{Date, Locale, Weekday};
 use turevia::screens::{Agenda, Event, Note, NoteAct, NoteList, TaskBoard, TaskCard, TaskStep};
 
+// The app's own texts in the language of the interface.
 let texts = ShopTexts::of(&Locale::TURKISH);
 
+// The columns and the tasks in them, by their short names.
 let mut board = TaskBoard::new([("todo", vec!["offer", "contract"]), ("done", vec![])]);
+// Moves the task to the next column; it is used for moving with the keyboard.
 board.step("offer", TaskStep::Forward);
+// The position of the column and of the task; counting starts at zero.
 assert_eq!(board.place("offer"), Some((1, 0)));
 
 let day = |day| Date::new(2026, 12, day).unwrap();
+// An event that lasts from the 10th to the 15th of the month.
 let events = [Event::days("fair", texts.event_fair, day(10), day(15))];
+// A calendar that shows the month of that day; the week starts on Monday.
 let agenda = Agenda::new(day(10), Weekday::Monday);
+// The weeks of the month. At most three events show on a day and the rest are counted.
 let weeks = agenda.weeks(&events, 3);
 assert_eq!(weeks[1].strips.len(), 1);
+// The events of that day.
 assert_eq!(Agenda::on(&events, day(12)).len(), 1);
 
+// Your app keeps the notes.
 let mut notes = Vec::new();
 let note = Note { id: "1".to_owned(), title: texts.note_week.to_owned(), ..Note::default() };
+// Applies what the user did to the list: first saves the note, then pins it to the top.
 NoteAct::Save(note).apply(&mut notes);
 NoteAct::Pin("1".to_owned()).apply(&mut notes);
+// Pinned notes come apart from the others.
 let (pinned, _) = NoteList::default().found(&notes);
 assert_eq!(pinned[0].title, texts.note_week);
 ```
@@ -47,22 +58,30 @@ use turevia::web::{MailView, NotesView, TaskBoardView, text, use_locale};
 
 #[component]
 fn Office() -> impl IntoView {
+    // The current language of the interface.
     let locale = use_locale();
+    // The columns of the board and the tasks in them.
     let board = RwSignal::new(TaskBoard::new([("todo", vec!["offer"]), ("done", vec![])]));
+    // Turns the short name of a column into its title.
     let title = move |column: String| {
         let words = Words::of(&locale.get());
         if column == "done" { words.done } else { words.waiting }.to_owned()
     };
+    // What shows on the card of a task. If you give nothing else, only the title is drawn.
     let card = |id: String| TaskCard { title: id, ..TaskCard::default() };
+    // Your app keeps the records; they start empty here.
     let mails = RwSignal::new(Vec::<Mail>::new());
     let notes = RwSignal::new(Vec::<Note>::new());
     view! {
         <TaskBoardView label=text(|w: &Words| w.todos) board title card />
+        // `apply` applies what the user did to the list. This is also where you tell the server.
         <MailView id="mail" mails on_act=move |act: MailAct| mails.update(|all| act.apply(all)) />
         <NotesView
             id="notes"
             notes
+            // The short name for a new note; it must differ for every note.
             new_id=move |()| format!("note-{}", notes.with(Vec::len))
+            // Saving, deleting and pinning arrive here.
             on_act=move |act: NoteAct| notes.update(|all| act.apply(all))
         />
     }

@@ -26,24 +26,32 @@ use turevia::form::{Field, Form, Submit};
 use turevia::locale::Locale;
 use turevia::validation::Code;
 
+// لغة النموذج وحقوله. تبقى أسماء الحقول داخل التطبيق ولا تظهر على الشاشة.
 let mut form = Form::new(Locale::TURKISH, [
     Field::text("name").required(),
     Field::email("email").required(),
     Field::checkbox("news"),
 ]);
 
+// تستدعي المكوّنات هذا أثناء كتابة المستخدم.
 form.write("name", "Ada");
 form.write("email", "ada@");
+// يُفحص الحقل عندما يغادره المستخدم.
 form.leave("email");
 assert_eq!(form.error("email").unwrap().code, Code::InvalidEmail);
+// لا يُرسل ما دام حقل خاطئًا؛ يُعاد اسم أول حقل خاطئ.
 assert_eq!(form.submit(), Submit::Wrong("email"));
 
+// يصحّح المستخدم الخطأ.
 form.write("email", "ada@example.com");
+// إن صحّت الحقول كلها تصل القيم؛ أرسلها إلى الخادم.
 let Submit::Ready(values) = form.submit() else { panic!() };
 assert_eq!(values.text("email"), Some("ada@example.com"));
 assert!(!values.flag("news"));
 
+// لم يقبل الخادم السجل. يبقى ما كُتب في النموذج.
 form.finish(false);
+// يعرض الخطأ تحت الحقل المعني.
 form.reject("email", Code::Custom("email_taken"));
 assert_eq!(form.error("email").unwrap().code.id(), "email_taken");
 ```
@@ -80,21 +88,29 @@ use turevia::form::{Field, Form};
 use turevia::locale::Locale;
 use turevia::validation::{Code, TextRule};
 
+// 8 أحرف على الأقل.
 let password = TextRule::new().min(8);
+// قواعد الحقول نفسها.
 let mut form = Form::new(Locale::TURKISH, [
     Field::email("email").required(),
     Field::password("password", password).required(),
     Field::password("again", password).required(),
 ])
+// قاعدتك التي تفحص حقلين معًا. يظهر الخطأ على الحقل “again”.
 .check("again", |values| {
     let same = values.text("password") == values.text("again");
+    // إن اختلفت كلمتا المرور يُعاد رمز الخطأ هذا؛ وتكتب أنت جملته.
     (!same).then_some(Code::Custom("passwords_differ"))
 })
+// تسأل الخطوة الأولى عن البريد والثانية عن كلمتي المرور.
 .steps([vec!["email"], vec!["password", "again"]]);
 
+// لا يُنتقل إلى الخطوة الثانية والبريد فارغ.
 assert_eq!(form.next_step(), Err("email"));
+// تُفتح الخطوة التالية بعد ملء الحقل.
 form.write("email", "ada@example.com");
 assert_eq!(form.next_step(), Ok(()));
+// الخطوة الحالية وعدد الخطوات. يبدأ العدّ من الصفر.
 assert_eq!((form.step(), form.step_count()), (1, 2));
 ```
 
@@ -111,20 +127,29 @@ use turevia::form::{Field, FileState, Form};
 use turevia::locale::Locale;
 use turevia::validation::{Code, CountRule, FileRule};
 
+// ملفات PDF لا تتجاوز 5 ميغابايت.
 let papers = FileRule::new().max_size(5 * 1024 * 1024).kinds(&["pdf"]);
 let mut form = Form::new(Locale::TURKISH, [
+    // اختيار واحد.
     Field::choice("city").required(),
+    // يجب اختيار يومين على الأقل.
     Field::choices("days", CountRule::new().min(2)),
+    // يمكن إضافة ثلاثة ملفات على الأكثر.
     Field::files("papers", papers, CountRule::new().max(3)),
 ]);
 
+// يختار مدينة من القائمة.
 form.choose("city", Some("ankara"));
+// يختار اليوم؛ وإن استُدعي مرة أخرى يلغي الاختيار.
 form.toggle("days", "monday");
 form.toggle("days", "friday");
 
+// يضيف الملف باسمه وحجمه؛ وترسل المحتوى أنت.
 let id = form.add_file("papers", "report.pdf", 2048).unwrap();
+// أُرسل 40 بالمئة من الملف.
 form.set_file("papers", id, FileState::Sending(40));
 
+// لا يُضاف الملف الذي ليس PDF؛ ويظهر خطؤه تحت الحقل.
 assert_eq!(form.add_file("papers", "photo.png", 2048), None);
 assert_eq!(form.error("papers").unwrap().code, Code::WrongFileType);
 ```

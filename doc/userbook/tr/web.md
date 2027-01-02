@@ -28,19 +28,29 @@ use turevia::web::{Button, Card, ThemeRoot, style, text};
 
 #[component]
 fn App() -> impl IntoView {
+    // Açık veya koyu görünüm; `System` bilgisayarın ayarını izler.
     let look = RwSignal::new(Look::System);
+    // Kayıt sürerken doğru olur.
     let saving = RwSignal::new(false);
     view! {
+        // Yazı tipleri, renkler ve ölçüler.
         <style inner_html=fonts::css(&fonts::ALL, "/fonts") + &style(&Theme::ALL)></style>
+        // Bütün parçalar bunun içinde durur.
         <ThemeRoot theme=Theme::TUREVIA look>
+            // Çerçeveli kutu.
             <Card>
                 <Button
+                    // Düğmenin yazısı; dil değişince o da değişir.
                     label=text(|w: &Words| w.save)
+                    // Ekrandaki asıl iş olduğu için renkli görünür.
                     kind=ButtonKind::Primary
                     icon=Icon::Save
+                    // İş sürerken düğme dönen simge gösterir ve yeniden basılamaz.
                     busy=saving
+                    // Düğmeye basılınca çalışır.
                     on_press=move || saving.set(true)
                 />
+                // Türü yazılmayan düğme ikinci işi gösterir.
                 <Button label=text(|w: &Words| w.cancel) on_press=move || saving.set(false) />
             </Card>
         </ThemeRoot>
@@ -77,23 +87,32 @@ use turevia::web::{IconButton, Segments, Tooltip, text, use_locale};
 
 #[component]
 fn Tools() -> impl IntoView {
+    // Arayüzün o anki dili.
     let locale = use_locale();
     let look = RwSignal::new(Look::System);
+    // Seçenekler: önce değer, sonra ekranda görünen yazı.
     let options = Signal::derive(move || {
+        // Hazır sözler, arayüzün dilinde.
         let words = Words::of(&locale.get());
         let names = [words.system, words.light, words.dark].map(str::to_owned);
         Look::ALL.into_iter().zip(names).collect::<Vec<_>>()
     });
     view! {
+        // Yan yana duran seçenekler; biri hep seçilidir.
         <Segments
             name="look"
             label=text(|w: &Words| w.look)
             options
+            // Seçili değer.
             selected=look
+            // Kullanıcı başka bir seçeneğe basınca çalışır.
             on_select=move |value| look.set(value)
         />
+        // Yalnız simgesi görünen düğme; yazısını ekran okuyucu okur.
         <IconButton icon=Icon::Delete label=text(|w: &Words| w.delete) on_press=|| () />
+        // Üzerine gelince veya klavyeyle durunca açılan ipucu.
         <Tooltip id="price-tip" text=text(|t: &ShopTexts| t.tax_included)>
+            // `aria-describedby`, ipucunu ekran okuyucuya bağlar.
             <a href="/price" aria-describedby="price-tip">{text(|t: &ShopTexts| t.price)}</a>
         </Tooltip>
     }
@@ -120,34 +139,47 @@ use turevia::web::{Actions, Button, FormField, FormView, text};
 
 #[component]
 fn Join() -> impl IntoView {
+    // Formun dili, alanları ve kuralları.
     let form = RwSignal::new(Form::new(Locale::ENGLISH, [
+        // Zorunlu e-posta alanı.
         Field::email("email").required(),
+        // İsteğe bağlı tarih alanı.
         Field::date("birthday", Default::default()),
+        // Listeden seçilen, zorunlu alan.
         Field::choice("city").required(),
     ]));
     let ankara = text(|t: &ShopTexts| t.ankara);
     let izmir = text(|t: &ShopTexts| t.izmir);
+    // Seçenekler: önce saklanan değer, sonra görünen yazı.
     let cities = Signal::derive(move || {
         vec![("ankara".to_owned(), ankara.get()), ("izmir".to_owned(), izmir.get())]
     });
     view! {
+        // Yalnız bütün alanlar doğruysa çalışır.
         <FormView id="join" form on_submit=move |values: Values| {
+            // Değeri sunucuya burada gönderirsiniz.
             let _email = values.text("email");
+            // Kaydın bittiğini bildirir; olmadıysa `false` verin.
             form.update(|form| form.finish(true));
         }>
+            // Kutunun türünü, etiketini ve hatasını alanın kendisi belirler.
             <FormField name="email" label=text(|w: &Words| w.email) />
             <FormField name="birthday" label=text(|t: &ShopTexts| t.birthday) />
             <FormField
                 name="city"
                 label=text(|t: &ShopTexts| t.city)
                 options=cities
+                // Seçenekler yazarak aranır.
                 widget=Widget::Search
             />
+            // Formun altındaki düğmeler.
             <Actions>
                 <Button
                     label=text(|w: &Words| w.save)
                     kind=ButtonKind::Primary
+                    // Bu düğme ve Enter tuşu formu gönderir.
                     submit=true
+                    // Gönderme sürerken düğme bekler.
                     busy=Signal::derive(move || form.with(Form::is_sending))
                 />
             </Actions>
@@ -187,26 +219,35 @@ use turevia::web::{Button, Confirm, Notice, text, use_locale, use_notices};
 #[component]
 fn EmptyBasket() -> impl IntoView {
     let locale = use_locale();
+    // Ekranın köşesinde beliren bildirimler.
     let notices = use_notices();
+    // Onay penceresinin açık olup olmadığı.
     let asking = RwSignal::new(false);
+    // Kullanıcı onaylayınca çalışır.
     let empty = move || {
         asking.set(false);
+        // Dil o anda okunur; bildirim bu dilde yazılır.
         let undo = Words::of(&locale.get_untracked()).undo;
         let basket = ShopTexts::of(&locale.get_untracked()).basket;
+        // İş bitti bildirimi; “Geri al” düğmesine yapılacak işi `|| ()` yerine yazın.
         notices.show(Notice::success(basket).action(undo, || ()));
     };
     view! {
         <Button
             label=text(|w: &Words| w.delete)
             icon=Icon::Delete
+            // Hemen silmez, önce sorar.
             on_press=move || asking.set(true)
         />
+        // Onay penceresi.
         <Confirm
             open=asking
             title=text(|t: &ShopTexts| t.basket)
             text=text(|t: &ShopTexts| t.tax_included)
+            // Onaylayan düğmenin yazısı.
             action=text(|w: &Words| w.delete)
             on_confirm=empty
+            // Vazgeçilince veya Esc'e basılınca çalışır.
             on_close=move || asking.set(false)
         />
     }

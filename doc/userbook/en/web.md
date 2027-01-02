@@ -28,19 +28,29 @@ use turevia::web::{Button, Card, ThemeRoot, style, text};
 
 #[component]
 fn App() -> impl IntoView {
+    // Light or dark look; `System` follows the setting of the computer.
     let look = RwSignal::new(Look::System);
+    // True while saving goes on.
     let saving = RwSignal::new(false);
     view! {
+        // The typefaces, the colors and the sizes.
         <style inner_html=fonts::css(&fonts::ALL, "/fonts") + &style(&Theme::ALL)></style>
+        // All components stand inside this.
         <ThemeRoot theme=Theme::TUREVIA look>
+            // A framed box.
             <Card>
                 <Button
+                    // The text of the button; it changes with the language too.
                     label=text(|w: &Words| w.save)
+                    // It is colored because it is the main action on the screen.
                     kind=ButtonKind::Primary
                     icon=Icon::Save
+                    // While the work goes on the button shows a turning icon and cannot be pressed again.
                     busy=saving
+                    // Runs when the button is pressed.
                     on_press=move || saving.set(true)
                 />
+                // A button without a kind shows the second action.
                 <Button label=text(|w: &Words| w.cancel) on_press=move || saving.set(false) />
             </Card>
         </ThemeRoot>
@@ -77,23 +87,32 @@ use turevia::web::{IconButton, Segments, Tooltip, text, use_locale};
 
 #[component]
 fn Tools() -> impl IntoView {
+    // The current language of the interface.
     let locale = use_locale();
     let look = RwSignal::new(Look::System);
+    // The options: first the value, then the text shown on the screen.
     let options = Signal::derive(move || {
+        // Ready words in the language of the interface.
         let words = Words::of(&locale.get());
         let names = [words.system, words.light, words.dark].map(str::to_owned);
         Look::ALL.into_iter().zip(names).collect::<Vec<_>>()
     });
     view! {
+        // Options side by side; one is always chosen.
         <Segments
             name="look"
             label=text(|w: &Words| w.look)
             options
+            // The chosen value.
             selected=look
+            // Runs when the user presses another option.
             on_select=move |value| look.set(value)
         />
+        // A button that shows only its icon; the screen reader reads its text.
         <IconButton icon=Icon::Delete label=text(|w: &Words| w.delete) on_press=|| () />
+        // A tooltip that opens on hover or keyboard focus.
         <Tooltip id="price-tip" text=text(|t: &ShopTexts| t.tax_included)>
+            // `aria-describedby` ties the tooltip to the screen reader.
             <a href="/price" aria-describedby="price-tip">{text(|t: &ShopTexts| t.price)}</a>
         </Tooltip>
     }
@@ -120,34 +139,47 @@ use turevia::web::{Actions, Button, FormField, FormView, text};
 
 #[component]
 fn Join() -> impl IntoView {
+    // The language, the fields and the rules of the form.
     let form = RwSignal::new(Form::new(Locale::ENGLISH, [
+        // A required email field.
         Field::email("email").required(),
+        // An optional date field.
         Field::date("birthday", Default::default()),
+        // A required field chosen from a list.
         Field::choice("city").required(),
     ]));
     let ankara = text(|t: &ShopTexts| t.ankara);
     let izmir = text(|t: &ShopTexts| t.izmir);
+    // The options: first the stored value, then the text shown.
     let cities = Signal::derive(move || {
         vec![("ankara".to_owned(), ankara.get()), ("izmir".to_owned(), izmir.get())]
     });
     view! {
+        // Runs only if all fields are right.
         <FormView id="join" form on_submit=move |values: Values| {
+            // This is where you send the value to the server.
             let _email = values.text("email");
+            // Tells that saving has ended; give `false` if it failed.
             form.update(|form| form.finish(true));
         }>
+            // The field itself decides the kind of box, its label and its error.
             <FormField name="email" label=text(|w: &Words| w.email) />
             <FormField name="birthday" label=text(|t: &ShopTexts| t.birthday) />
             <FormField
                 name="city"
                 label=text(|t: &ShopTexts| t.city)
                 options=cities
+                // The options are searched by typing.
                 widget=Widget::Search
             />
+            // The buttons at the bottom of the form.
             <Actions>
                 <Button
                     label=text(|w: &Words| w.save)
                     kind=ButtonKind::Primary
+                    // This button and the Enter key send the form.
                     submit=true
+                    // The button waits while the form is being sent.
                     busy=Signal::derive(move || form.with(Form::is_sending))
                 />
             </Actions>
@@ -187,26 +219,35 @@ use turevia::web::{Button, Confirm, Notice, text, use_locale, use_notices};
 #[component]
 fn EmptyBasket() -> impl IntoView {
     let locale = use_locale();
+    // The notices that appear at the corner of the screen.
     let notices = use_notices();
+    // Whether the confirmation dialog is open.
     let asking = RwSignal::new(false);
+    // Runs when the user confirms.
     let empty = move || {
         asking.set(false);
+        // The language is read at that moment; the notice is written in it.
         let undo = Words::of(&locale.get_untracked()).undo;
         let basket = ShopTexts::of(&locale.get_untracked()).basket;
+        // The notice that the work is done; write what “Undo” should do in place of `|| ()`.
         notices.show(Notice::success(basket).action(undo, || ()));
     };
     view! {
         <Button
             label=text(|w: &Words| w.delete)
             icon=Icon::Delete
+            // It does not delete at once; it asks first.
             on_press=move || asking.set(true)
         />
+        // The confirmation dialog.
         <Confirm
             open=asking
             title=text(|t: &ShopTexts| t.basket)
             text=text(|t: &ShopTexts| t.tax_included)
+            // The text of the confirming button.
             action=text(|w: &Words| w.delete)
             on_confirm=empty
+            // Runs on cancel or when Esc is pressed.
             on_close=move || asking.set(false)
         />
     }
