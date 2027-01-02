@@ -64,9 +64,12 @@ Projenin ana klasöründe `index.html` dosyasını oluşturun:
 <html>
 <head>
 <meta charset="utf-8">
+<!-- Sayfa telefonda da ekrana sığar. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop</title>
+<!-- Trunk, Rust programını derleyip sayfaya buradan ekler. -->
 <link data-trunk rel="rust" data-wasm-opt="0" data-no-demangle>
+<!-- Tarayıcının kenar boşluğunu kaldırır. -->
 <style>body { margin: 0; }</style>
 </head>
 <body></body>
@@ -83,60 +86,82 @@ pattern_preload = ""
 `src/main.rs` dosyasının içini bununla değiştirin:
 
 ```rust,no_run
+// Leptos sayfayı çizer ve değişince yeniler.
 use leptos::mount::mount_to_body;
 use leptos::prelude::*;
+// Turevia: hazır sözler, menü satırları, tema ve web parçaları.
 use turevia::messages::Words;
 use turevia::shell::NavItem;
 use turevia::theme::{ButtonKind, Icon, Look, Theme};
 use turevia::web::{AppFrame, Button, Card, PageHeader, ThemeRoot, style, text, use_locale};
 
+// Program başlayınca sayfayı çizer.
 fn main() {
     mount_to_body(App);
 }
 
+// En dıştaki parça: temayı, görünümü ve dili bütün sayfaya verir.
 #[component]
 fn App() -> impl IntoView {
+    // Açık veya koyu görünüm; `System` bilgisayarın ayarını izler.
     let look = RwSignal::new(Look::System);
     view! {
+        // Parçaların renkleri ve ölçüleri.
         <style inner_html=style(&Theme::ALL)></style>
+        // Bütün parçalar bunun içinde durur.
         <ThemeRoot theme=Theme::TUREVIA look>
             <Shop />
         </ThemeRoot>
     }
 }
 
+// Uygulamanın kendisi: menü, başlık ve sayfa.
 #[component]
 fn Shop() -> impl IntoView {
     let locale = use_locale();
+    // Açık olan sayfanın kısa adı. Değişince ekran kendiliğinden yenilenir.
     let page = RwSignal::new("notes".to_owned());
+    // Menünün satırları. Dil değişince adları da değişir.
     let items = Signal::derive(move || {
+        // Hazır sözler, seçili dilde.
         let words = Words::of(&locale.get());
         vec![
+            // Önce sayfanın kısa adı, sonra menüde görünen yazı.
             NavItem::new("notes", words.notes),
+            // Yeni sayfa için buraya bir satır daha ekleyin.
             NavItem::new("settings", words.settings),
         ]
     });
+    // Açık sayfanın başlığı.
     let title = Signal::derive(move || {
         let words = Words::of(&locale.get());
         let title = if page.get() == "settings" { words.settings } else { words.notes };
         title.to_owned()
     });
+    // Düğmeye kaç kez basıldığı.
     let count = RwSignal::new(0);
     view! {
+        // Üst çubuğu, menüyü ve sayfanın yerini çizer.
         <AppFrame
             name="Shop"
             items
             icon=|id: String| if id == "settings" { Icon::Settings } else { Icon::Note }
+            // Menüde seçili görünen satır.
             current=page
+            // Menüden bir satır seçilince çalışır.
             on_go=move |id| page.set(id)
         >
+            // Sayfanın içi buradan başlar.
             <PageHeader title />
             <Card>
                 <p>{count}</p>
                 <Button
+                    // Düğmenin yazısı; dil değişince o da değişir.
                     label=text(|w: &Words| w.save)
+                    // Ekrandaki asıl iş olduğu için renkli görünür.
                     kind=ButtonKind::Primary
                     icon=Icon::Save
+                    // Düğmeye basılınca çalışır.
                     on_press=move || count.update(|count| *count += 1)
                 />
             </Card>
@@ -191,76 +216,109 @@ cargo add turevia --features desktop,fonts,gpu
 `src/main.rs` dosyasının içini bununla değiştirin:
 
 ```rust,no_run
+// Iced pencereyi açar ve ekranı çizer.
 use iced::window::{self, Id};
 use iced::{Element, Subscription, Task};
+// Turevia: masaüstü parçaları, yazı tipleri, hazır sözler, menü satırları ve tema.
 use turevia::desktop::{self, AppFrame, Button, Reader, Ui};
 use turevia::fonts;
 use turevia::messages::Words;
 use turevia::shell::NavItem;
 use turevia::theme::{ButtonKind, Icon, Theme};
 
+// Pencerenin ve üst çubuğun adı.
 const NAME: &str = "Shop";
 
+// Uygulamayı kurar ve başlatır: aşağıdaki dört işlevi Iced gerektikçe çağırır.
 fn main() -> iced::Result {
+    // Sırasıyla: başlangıç, olayları işleme ve çizim.
     let mut app = iced::daemon(App::open, App::update, App::view)
         .title(|_: &App, _| NAME.to_owned())
+        // Temanın renklerini pencereye de verir.
         .theme(|_: &App, _| ui().iced())
         .subscription(App::listen);
+    // Hazır yazı tiplerini yükler.
     for family in fonts::ALL {
         app = app.font(family.regular).font(family.semibold);
     }
     app.run()
 }
 
+// Tema ve görünüm. Koyu görünüm için `false` yerine `true` yazın. Dil bilgisayardan gelir.
 fn ui() -> Ui {
     Ui::new(Theme::TUREVIA, false)
 }
 
+// Uygulamanın aklında tuttukları.
 struct App {
+    // Ekran okuyucuyla bağlantı.
     reader: Reader,
+    // Açık olan sayfanın kısa adı.
     page: String,
+    // Düğmeye kaç kez basıldığı.
     count: u32,
 }
 
+// Uygulamada olabilecek olaylar. Her olay `update` işlevine gelir.
 #[derive(Debug, Clone)]
 enum Message {
+    // Pencere açıldı.
     Opened(Id),
+    // Ekran okuyucu bir şey istedi.
     Reader,
+    // Tab tuşuna basıldı; Shift de basılıysa `true` gelir.
     Tab(bool),
+    // Pencere kapandı.
     Closed,
+    // Menüden bir sayfa seçildi.
     Go(String),
+    // “Kaydet” düğmesine basıldı.
     Save,
 }
 
 impl App {
+    // Başlangıç: pencereyi açar ve ilk değerleri verir.
     fn open() -> (Self, Task<Message>) {
+        // Pencereyi açma işi; Iced bunu program başlayınca yapar.
         let (_, open) = window::open(window::Settings {
+            // Pencere, ekran okuyucu bağlanana kadar gizli durur.
             visible: false,
+            // Boyut gibi öteki ayarlar olağan değerinde kalır.
             ..window::Settings::default()
         });
+        // İlk değerler: “Notlar” sayfası açık, sayı sıfır.
         let app = Self {
             reader: Reader::default(),
             page: "notes".to_owned(),
             count: 0,
         };
+        // Pencere açılınca `Message::Opened` gelir.
         (app, open.map(Message::Opened))
     }
 
+    // Olan biteni işler ve değerleri değiştirir. Sonra ekran yeniden çizilir.
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            // Önce ekran okuyucuyu bağlar, sonra pencereyi gösterir.
             Message::Opened(id) => {
                 let show = window::set_mode(id, window::Mode::Windowed);
+                // `chain` sırayı korur: bağlantı bitmeden pencere görünmez.
                 return self.reader.attach(id).chain(show);
             }
+            // Klavyeyle sonraki veya önceki parçaya geçer.
             Message::Tab(back) => return desktop::tab(back),
+            // Pencere kapanınca programı bitirir.
             Message::Closed => return iced::exit(),
             Message::Go(page) => self.page = page,
             Message::Save => self.count += 1,
+            // Yapılacak bir iş yok; ekran yeniden çizilince istek yanıtlanır.
             Message::Reader => {}
         }
+        // Arkadan yapılacak başka iş yok.
         Task::none()
     }
 
+    // Uygulamanın dinlediği olaylar; her biri `update` işlevine gider.
     fn listen(&self) -> Subscription<Message> {
         Subscription::batch([
             desktop::tabs().map(Message::Tab),
@@ -269,20 +327,32 @@ impl App {
         ])
     }
 
+    // Ekranı o anki değerlere göre çizer.
     fn view(&self, _window: Id) -> Element<'_, Message> {
+        // Bütün parçalar temayı ve dili buradan alır.
         let ui = ui();
+        // Hazır sözler, arayüzün dilinde.
         let words = Words::of(&ui.locale);
+        // Menünün satırları ve simgeleri.
         let items = vec![
+            // Önce sayfanın kısa adı, sonra menüde görünen yazı.
             NavItem::new("notes", words.notes),
+            // Yeni sayfa için buraya bir satır daha ekleyin.
             NavItem::new("settings", words.settings),
         ];
         let icon = |id: &str| if id == "settings" { Icon::Settings } else { Icon::Note };
+        // Basılınca `Message::Save` gönderen düğme.
         let save = Button::new(&ui, words.save)
+            // Ekrandaki asıl iş olduğu için renkli görünür.
             .kind(ButtonKind::Primary)
             .icon(Icon::Save)
+            // Bu satır yazılmazsa düğmeye basılamaz.
             .on_press(Message::Save);
+        // Sayfanın içi: kart içinde sayı ve düğme.
         let page = ui.card(ui.column(vec![ui.text(self.count.to_string()).into(), save.into()]));
+        // Üst çubuk, menü ve sayfa bir arada.
         let frame = AppFrame::new(&ui, NAME, items, &self.page, icon, Message::Go, page);
+        // Ekranı pencereye ve ekran okuyucuya verir. `1.0` büyütme oranıdır.
         self.reader.screen(NAME, 1.0, frame)
     }
 }
@@ -368,12 +438,15 @@ texts/ar.ftl    basket = السلة
 `Cargo.toml` dosyasının yanına `uniffi.toml` dosyasını koyun:
 
 ```toml
+# Üretilecek Kotlin kodunun ayarları.
 [bindings.kotlin]
+# Android uygulamanızın paket adıyla aynı olsun.
 package_name = "com.example.shop"
 android = true
 generate_immutable_records = true
 kotlin_target_version = "2.0"
 
+# Üretilecek Swift kodunun ayarları.
 [bindings.swift]
 module_name = "ShopCore"
 ffi_module_name = "ShopCoreFFI"
@@ -387,15 +460,19 @@ use std::collections::HashMap;
 
 use turevia_mobile::{Language, texts};
 
+// Rust işlevlerini Kotlin ve Swift'e açar.
 uniffi::setup_scaffolding!();
 
+// Uygulamanızın yazıları. Yeni yazı için adını buraya ve üç çeviri dosyasına ekleyin.
 turevia::locale::texts! {
+    // Her ad, çeviri dosyasındaki bir satırdır.
     pub struct ShopTexts { basket }
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
 }
 
+// Ekran, yazıları seçili dilde bu işlevden alır.
 #[uniffi::export]
 pub fn shop_texts(language: &Language) -> HashMap<String, String> {
     texts::<ShopTexts>(language)
@@ -410,8 +487,11 @@ use turevia_phone::Phone;
 use turevia_theme::Theme;
 
 fn main() -> std::process::ExitCode {
+    // Rust paketinin adı ve kullanılacak temalar.
     Phone::new("shop-mobile", &Theme::ALL)
+        // Yazıları Kotlin ve Swift'te kullanılacak `ShopTexts` türüne çevirir.
         .texts::<ShopTexts>("com.example.shop", "ShopTexts")
+        // Android veya iPhone dosyalarını hazırlar.
         .run()
 }
 ```
@@ -441,6 +521,7 @@ cargo run --example phone -- android
 `gradle.properties`:
 
 ```properties
+# Hazırlık komutunun ürettiği dosyaların yeri.
 turevia.generated=../shop-mobile/target/phone/shop-mobile/android
 android.useAndroidX=true
 ```
@@ -454,6 +535,7 @@ pluginManagement {
         mavenCentral()
     }
 }
+// Kitaplıkların indirileceği yerler.
 dependencyResolutionManagement {
     repositories {
         google()
@@ -462,6 +544,7 @@ dependencyResolutionManagement {
 }
 rootProject.name = "shop"
 
+// Turevia'nın Android parçaları, indirdiğiniz depodan gelir.
 include(":turevia")
 project(":turevia").projectDir = file("../turevia/src/android")
 ```
@@ -470,6 +553,7 @@ project(":turevia").projectDir = file("../turevia/src/android")
 
 ```text
 buildscript {
+    // Kotlin sürümü, aşağıdaki Compose eklentisiyle aynı olmalıdır.
     dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21") }
 }
 plugins {
@@ -485,12 +569,16 @@ android {
     }
     buildToolsVersion = "37.0.0"
     defaultConfig {
+        // Uygulamanın telefondaki kimliği; kendi adınızla değiştirin.
         applicationId = "com.example.shop"
+        // Android 11 ve üstü.
         minSdk = 30
         targetSdk = 36
+        // Her yeni sürümde artırın.
         versionCode = 1
         versionName = "0.1.0"
     }
+    // Ekranlar Compose ile çizilir.
     buildFeatures { compose = true }
 }
 
@@ -505,6 +593,7 @@ dependencies {
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- `android:label`, telefonda simgenin altında görünen addır. -->
     <application
         android:label="Shop"
         android:supportsRtl="true"
@@ -512,6 +601,7 @@ dependencies {
         <activity
             android:name=".MainActivity"
             android:exported="true">
+            <!-- Uygulamayı telefonun uygulama listesine koyar. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -548,27 +638,37 @@ import io.github.atifdag.turevia.TureviaButtonKind
 import io.github.atifdag.turevia.TureviaCard
 import io.github.atifdag.turevia.TureviaIcon
 
+// Uygulama açılınca çalışan ekran.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Uygulama ekranın tamamını kullanır.
         enableEdgeToEdge()
+        // `Turevia` temayı, görünümü ve dili bütün ekrana verir.
         setContent { Turevia { Shop() } }
     }
 }
 
+// Uygulamanın sayfası.
 @Composable
 fun Shop() {
     val language = Turevia.language
+    // Kendi yazılarınız, seçili dilde.
     val texts = remember(language) { ShopTexts(shopTexts(language)) }
+    // Değişince ekran kendiliğinden yenilenir.
     var count by remember { mutableIntStateOf(0) }
+    // Çentiğin ve alt çubuğun altında kalmaz, kenarda boşluk bırakır.
     Column(Modifier.safeDrawingPadding().padding(16.dp)) {
         Text(texts.basket, style = MaterialTheme.typography.titleLarge)
         TureviaCard {
             Text(count.toString())
             TureviaButton(
+                // Hazır söz; çevirisi kendiliğinden gelir.
                 Turevia.words.save,
+                // Ekrandaki asıl iş olduğu için renkli görünür.
                 kind = TureviaButtonKind.Primary,
                 icon = TureviaIcon.Save,
+                // Düğmeye basılınca çalışır.
             ) { count += 1 }
         }
     }
@@ -607,23 +707,30 @@ Sonra Xcode'da:
 import SwiftUI
 import Turevia
 
+// Uygulama açılınca çalışan bölüm.
 @main
 struct ShopApp: App {
     var body: some Scene {
+        // `TureviaRoot` temayı, görünümü ve dili bütün ekrana verir.
         WindowGroup { TureviaRoot { Shop() } }
     }
 }
 
+// Uygulamanın sayfası.
 struct Shop: View {
+    // Seçili tema, dil ve hazır sözler buradan gelir.
     @Environment(\.turevia) private var turevia
+    // Değişince ekran kendiliğinden yenilenir.
     @State private var count = 0
 
     var body: some View {
+        // Kendi yazılarınız, seçili dilde.
         let texts = ShopTexts(shopTexts(language: turevia.language))
         VStack(alignment: .leading) {
             Text(texts.basket).font(turevia.font(TureviaSize.title, strong: true))
             TureviaCard {
                 Text(String(count))
+                // Yazısı hazır sözden gelir; basılınca sayı artar.
                 TureviaButton(turevia.words.save, kind: .primary, icon: .save) { count += 1 }
             }
         }

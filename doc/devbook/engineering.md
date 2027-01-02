@@ -73,7 +73,7 @@ Depodaki araçlar Rust ile yazılır ve `cargo xtask` ile çalışır; yalnız t
 - Kodda belge göndermesi, kanonik belgede iş planı göndermesi bulunmaması.
 - Türkçe kod açıklamasının altında İngilizcesinin bulunması.
 - Çeviri dosyalarının yalnız hazır yazıların ve örnek uygulamanın paketinde durması, aynı sözün iki kez çevrilmemesi.
-- Üç dilin kitabında aynı sayfaların ve aynı kod örneklerinin bulunması, içindekilerin bütün sayfaları aynı sırayla vermesi.
+- Üç dilin kitabında aynı sayfaların ve aynı kod örneklerinin bulunması, içindekilerin bütün sayfaları aynı sırayla vermesi. Koddaki açıklamalar sayfanın dilinde yazılır ve karşılaştırmaya girmez.
 - Giriş paketinin her özelliğinin tek başına ve birlikte derlenmesi.
 - Yalnız doğrulama seçildiğinde bağımlılık listesinde başka üreticinin paketi varsa hata verilmesi.
 - Web parçalarının Chrome, Firefox ve WebKit'te baştan sona test edilmesi, sunucuda ve tarayıcıda aynı HTML'i vermesi. Testler Playwright ile yazılır ve `tools/browser` klasöründedir. `PATH` üzerindeki Chrome kullanılır, bulunmazsa indirilir. Firefox her zaman Playwright'ın indirdiğidir, çünkü kurulu Firefox'ta çift tıklama, sürükleme, dokunma ve yazdırma görünümü güvenilir biçimde taklit edilemez. WebKit, Safari'nin sayfayı çizen bölümüdür ve o da indirilir, çünkü Safari testlerle yönetilemez.

@@ -256,9 +256,11 @@ fn slash_words(line: &str) -> Option<&str> {
 }
 
 /// Üç dilin kitabında aynı sayfalar ve aynı kod bulunur, içindekiler bütün sayfaları aynı sırayla
-/// verir; çevirisi veya içindekilere yazılması unutulan sayfa burada görünür.
+/// verir; çevirisi veya içindekilere yazılması unutulan sayfa burada görünür. Koddaki açıklamalar
+/// sayfanın dilindedir, karşılaştırmaya girmez.
 /// The book has the same pages and the same code in all three languages, and the contents list all
-/// pages in the same order; a page left untranslated or out of the contents shows up here.
+/// pages in the same order; a page left untranslated or out of the contents shows up here. The
+/// comments in the code are in the language of the page and are left out of the comparison.
 pub fn book() -> Outcome {
     println!("> üç dilin kitabı");
     let turkish = pages("tr")?;
@@ -287,7 +289,7 @@ pub fn book() -> Outcome {
             ));
         }
         for ((name, text), (_, original)) in book.iter().zip(&turkish) {
-            if !blocks(text, &LANGUAGE_TAGS).eq(blocks(original, &LANGUAGE_TAGS)) {
+            if code(text) != code(original) {
                 return Err(format!(
                     "doc/userbook/{language}/{name} örnekleri Türkçe kitapla aynı değil"
                 ));
@@ -333,6 +335,15 @@ pub fn blocks<'a>(page: &'a str, languages: &'a [&str]) -> impl Iterator<Item = 
         let tag = block.lines().next().unwrap_or_default();
         languages.iter().any(|language| tag.starts_with(language))
     })
+}
+
+/// Sayfadaki kodun satırları, açıklama satırları olmadan.
+/// The lines of the code on a page, without the comment lines.
+fn code(page: &str) -> Vec<&str> {
+    blocks(page, &LANGUAGE_TAGS)
+        .flat_map(str::lines)
+        .filter(|line| !line.trim_start().starts_with("//"))
+        .collect()
 }
 
 #[cfg(test)]
@@ -458,5 +469,18 @@ mod tests {
             "a\n\n```rust\nlet a = 1;\n```\n\n```text\nb\n```\n\n```kotlin\nval c = 1\n```\n";
         let found: Vec<_> = blocks(page, &["rust", "kotlin"]).collect();
         assert_eq!(found, ["rust\nlet a = 1;", "kotlin\nval c = 1"]);
+    }
+
+    /// Neyi: açıklaması çevrilen kodun aynı, kendisi değişen kodun ayrı sayılması. Niçin: her dilin
+    /// sayfası açıklamayı kendi dilinde verir, kod ise ayrışmamalıdır. Nasıl: yalnız açıklaması ve
+    /// yalnız kodu değişen iki sayfa verilir.
+    /// What: code with a translated comment counts as the same, changed code as different. Why: the
+    /// page of each language comments in its own language, but the code must not drift apart. How:
+    /// one page with only the comment changed and one with only the code changed are given.
+    #[test]
+    fn comments_are_left_out_when_code_is_compared() {
+        let turkish = "a\n\n```rust\n    // Sayı.\nlet a = 1;\n```\n";
+        assert_eq!(code(turkish), code(&turkish.replace("Sayı", "Number")));
+        assert_ne!(code(turkish), code(&turkish.replace("= 1", "= 2")));
     }
 }

@@ -8,7 +8,7 @@ Bütün paketler aynı sürüme geçer. Birini güncelliyorsanız ötekileri de 
 
 ### Eklenenler
 
-- Kullanım kitabında [sıfırdan başlama sayfası](doc/userbook/tr/start.md): boş klasörden web sayfası, masaüstü, Android ve iPhone uygulaması kurmak. Komutlar ve kodun tamamı üç dilde de vardır.
+- Kullanım kitabında [sıfırdan başlama sayfası](doc/userbook/tr/start.md): boş klasörden web sayfası, masaüstü, Android ve iPhone uygulaması kurmak. Komutlar, kodun tamamı ve kodun içindeki açıklamalar üç dilde de vardır.
 
 ### Düzeltilenler
 

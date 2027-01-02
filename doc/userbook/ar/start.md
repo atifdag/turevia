@@ -66,9 +66,12 @@ cargo add turevia --features web
 <html>
 <head>
 <meta charset="utf-8">
+<!-- تتّسع الصفحة لشاشة الهاتف أيضًا. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop</title>
+<!-- يبني Trunk برنامج Rust ويضيفه إلى الصفحة من هنا. -->
 <link data-trunk rel="rust" data-wasm-opt="0" data-no-demangle>
+<!-- يزيل هامش المتصفح. -->
 <style>body { margin: 0; }</style>
 </head>
 <body></body>
@@ -85,60 +88,82 @@ pattern_preload = ""
 ضع هذا مكان محتوى الملف `src/main.rs`:
 
 ```rust,no_run
+// يرسم Leptos الصفحة ويحدّثها عند التغيير.
 use leptos::mount::mount_to_body;
 use leptos::prelude::*;
+// Turevia: الكلمات الجاهزة وصفوف القائمة والسمة ومكوّنات الويب.
 use turevia::messages::Words;
 use turevia::shell::NavItem;
 use turevia::theme::{ButtonKind, Icon, Look, Theme};
 use turevia::web::{AppFrame, Button, Card, PageHeader, ThemeRoot, style, text, use_locale};
 
+// يرسم الصفحة عند بدء البرنامج.
 fn main() {
     mount_to_body(App);
 }
 
+// المكوّن الخارجي: يعطي السمة والمظهر واللغة للصفحة كلها.
 #[component]
 fn App() -> impl IntoView {
+    // المظهر الفاتح أو الداكن؛ تتبع القيمة `System` إعداد الحاسوب.
     let look = RwSignal::new(Look::System);
     view! {
+        // ألوان المكوّنات ومقاساتها.
         <style inner_html=style(&Theme::ALL)></style>
+        // توضع كل المكوّنات داخل هذا.
         <ThemeRoot theme=Theme::TUREVIA look>
             <Shop />
         </ThemeRoot>
     }
 }
 
+// التطبيق نفسه: القائمة والعنوان والصفحة.
 #[component]
 fn Shop() -> impl IntoView {
     let locale = use_locale();
+    // الاسم المختصر للصفحة المفتوحة. تتحدّث الشاشة تلقائيًا عند تغيّره.
     let page = RwSignal::new("notes".to_owned());
+    // صفوف القائمة. تتغيّر أسماؤها مع اللغة.
     let items = Signal::derive(move || {
+        // الكلمات الجاهزة باللغة المختارة.
         let words = Words::of(&locale.get());
         vec![
+            // الاسم المختصر للصفحة أولًا، ثم النص الظاهر في القائمة.
             NavItem::new("notes", words.notes),
+            // لإضافة صفحة جديدة أضف صفًا آخر هنا.
             NavItem::new("settings", words.settings),
         ]
     });
+    // عنوان الصفحة المفتوحة.
     let title = Signal::derive(move || {
         let words = Words::of(&locale.get());
         let title = if page.get() == "settings" { words.settings } else { words.notes };
         title.to_owned()
     });
+    // عدد مرات الضغط على الزر.
     let count = RwSignal::new(0);
     view! {
+        // يرسم الشريط العلوي والقائمة ومكان الصفحة.
         <AppFrame
             name="Shop"
             items
             icon=|id: String| if id == "settings" { Icon::Settings } else { Icon::Note }
+            // الصف الظاهر محددًا في القائمة.
             current=page
+            // يعمل عند اختيار صف من القائمة.
             on_go=move |id| page.set(id)
         >
+            // يبدأ محتوى الصفحة من هنا.
             <PageHeader title />
             <Card>
                 <p>{count}</p>
                 <Button
+                    // نص الزر؛ يتغيّر هو أيضًا مع اللغة.
                     label=text(|w: &Words| w.save)
+                    // يظهر ملوّنًا لأنه الإجراء الرئيسي في الشاشة.
                     kind=ButtonKind::Primary
                     icon=Icon::Save
+                    // يعمل عند الضغط على الزر.
                     on_press=move || count.update(|count| *count += 1)
                 />
             </Card>
@@ -193,76 +218,109 @@ cargo add turevia --features desktop,fonts,gpu
 ضع هذا مكان محتوى الملف `src/main.rs`:
 
 ```rust,no_run
+// يفتح Iced النافذة ويرسم الشاشة.
 use iced::window::{self, Id};
 use iced::{Element, Subscription, Task};
+// Turevia: مكوّنات سطح المكتب والخطوط والكلمات الجاهزة وصفوف القائمة والسمة.
 use turevia::desktop::{self, AppFrame, Button, Reader, Ui};
 use turevia::fonts;
 use turevia::messages::Words;
 use turevia::shell::NavItem;
 use turevia::theme::{ButtonKind, Icon, Theme};
 
+// الاسم في النافذة والشريط العلوي.
 const NAME: &str = "Shop";
 
+// يُعدّ التطبيق ويشغّله: يستدعي Iced الدوال الأربع أدناه عند الحاجة.
 fn main() -> iced::Result {
+    // بالترتيب: البداية ومعالجة الأحداث والرسم.
     let mut app = iced::daemon(App::open, App::update, App::view)
         .title(|_: &App, _| NAME.to_owned())
+        // يعطي ألوان السمة للنافذة أيضًا.
         .theme(|_: &App, _| ui().iced())
         .subscription(App::listen);
+    // يحمّل الخطوط الجاهزة.
     for family in fonts::ALL {
         app = app.font(family.regular).font(family.semibold);
     }
     app.run()
 }
 
+// السمة والمظهر. للمظهر الداكن اكتب `true` بدل `false`. تأتي اللغة من الحاسوب.
 fn ui() -> Ui {
     Ui::new(Theme::TUREVIA, false)
 }
 
+// ما يحتفظ به التطبيق.
 struct App {
+    // الاتصال بقارئ الشاشة.
     reader: Reader,
+    // الاسم المختصر للصفحة المفتوحة.
     page: String,
+    // عدد مرات الضغط على الزر.
     count: u32,
 }
 
+// الأحداث التي قد تقع في التطبيق. يصل كل حدث إلى الدالة `update`.
 #[derive(Debug, Clone)]
 enum Message {
+    // فُتحت النافذة.
     Opened(Id),
+    // طلب قارئ الشاشة شيئًا.
     Reader,
+    // ضُغط مفتاح Tab؛ تكون القيمة `true` إذا كان Shift مضغوطًا أيضًا.
     Tab(bool),
+    // أُغلقت النافذة.
     Closed,
+    // اختيرت صفحة من القائمة.
     Go(String),
+    // ضُغط زر «حفظ».
     Save,
 }
 
 impl App {
+    // البداية: تفتح النافذة وتعطي القيم الأولى.
     fn open() -> (Self, Task<Message>) {
+        // مهمة فتح النافذة؛ ينفّذها Iced عند بدء البرنامج.
         let (_, open) = window::open(window::Settings {
+            // تبقى النافذة مخفية حتى يتصل قارئ الشاشة.
             visible: false,
+            // تبقى الإعدادات الأخرى مثل الحجم على قيمها المعتادة.
             ..window::Settings::default()
         });
+        // القيم الأولى: صفحة «الملاحظات» مفتوحة والرقم صفر.
         let app = Self {
             reader: Reader::default(),
             page: "notes".to_owned(),
             count: 0,
         };
+        // يصل `Message::Opened` عند فتح النافذة.
         (app, open.map(Message::Opened))
     }
 
+    // تعالج ما حدث وتغيّر القيم، ثم تُرسم الشاشة من جديد.
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            // تصل قارئ الشاشة أولًا ثم تُظهر النافذة.
             Message::Opened(id) => {
                 let show = window::set_mode(id, window::Mode::Windowed);
+                // تحفظ `chain` الترتيب: لا تظهر النافذة قبل اكتمال الاتصال.
                 return self.reader.attach(id).chain(show);
             }
+            // تنتقل بلوحة المفاتيح إلى المكوّن التالي أو السابق.
             Message::Tab(back) => return desktop::tab(back),
+            // تنهي البرنامج عند إغلاق النافذة.
             Message::Closed => return iced::exit(),
             Message::Go(page) => self.page = page,
             Message::Save => self.count += 1,
+            // لا شيء مطلوب؛ يُجاب الطلب عند إعادة رسم الشاشة.
             Message::Reader => {}
         }
+        // لا عمل آخر بعد ذلك.
         Task::none()
     }
 
+    // الأحداث التي يتابعها التطبيق؛ يذهب كل منها إلى الدالة `update`.
     fn listen(&self) -> Subscription<Message> {
         Subscription::batch([
             desktop::tabs().map(Message::Tab),
@@ -271,20 +329,32 @@ impl App {
         ])
     }
 
+    // ترسم الشاشة بحسب القيم الحالية.
     fn view(&self, _window: Id) -> Element<'_, Message> {
+        // تأخذ كل المكوّنات السمة واللغة من هنا.
         let ui = ui();
+        // الكلمات الجاهزة بلغة الواجهة.
         let words = Words::of(&ui.locale);
+        // صفوف القائمة وأيقوناتها.
         let items = vec![
+            // الاسم المختصر للصفحة أولًا، ثم النص الظاهر في القائمة.
             NavItem::new("notes", words.notes),
+            // لإضافة صفحة جديدة أضف صفًا آخر هنا.
             NavItem::new("settings", words.settings),
         ];
         let icon = |id: &str| if id == "settings" { Icon::Settings } else { Icon::Note };
+        // زر يرسل `Message::Save` عند الضغط عليه.
         let save = Button::new(&ui, words.save)
+            // يظهر ملوّنًا لأنه الإجراء الرئيسي في الشاشة.
             .kind(ButtonKind::Primary)
             .icon(Icon::Save)
+            // من دون هذا السطر لا يمكن الضغط على الزر.
             .on_press(Message::Save);
+        // محتوى الصفحة: الرقم والزر داخل بطاقة.
         let page = ui.card(ui.column(vec![ui.text(self.count.to_string()).into(), save.into()]));
+        // الشريط العلوي والقائمة والصفحة معًا.
         let frame = AppFrame::new(&ui, NAME, items, &self.page, icon, Message::Go, page);
+        // تعطي الشاشة للنافذة ولقارئ الشاشة. القيمة `1.0` هي نسبة التكبير.
         self.reader.screen(NAME, 1.0, frame)
     }
 }
@@ -370,12 +440,15 @@ texts/ar.ftl    basket = السلة
 ضع الملف `uniffi.toml` بجانب `Cargo.toml`:
 
 ```toml
+# إعدادات شيفرة Kotlin التي ستُنتج.
 [bindings.kotlin]
+# اجعله مطابقًا لاسم حزمة تطبيق Android.
 package_name = "com.example.shop"
 android = true
 generate_immutable_records = true
 kotlin_target_version = "2.0"
 
+# إعدادات شيفرة Swift التي ستُنتج.
 [bindings.swift]
 module_name = "ShopCore"
 ffi_module_name = "ShopCoreFFI"
@@ -389,15 +462,19 @@ use std::collections::HashMap;
 
 use turevia_mobile::{Language, texts};
 
+// يفتح دوال Rust أمام Kotlin وSwift.
 uniffi::setup_scaffolding!();
 
+// نصوص تطبيقك. لإضافة نص جديد اكتب اسمه هنا وفي ملفات الترجمة الثلاثة.
 turevia::locale::texts! {
+    // كل اسم هو سطر في ملف الترجمة.
     pub struct ShopTexts { basket }
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
 }
 
+// تأخذ الشاشة النصوص باللغة المختارة من هذه الدالة.
 #[uniffi::export]
 pub fn shop_texts(language: &Language) -> HashMap<String, String> {
     texts::<ShopTexts>(language)
@@ -412,8 +489,11 @@ use turevia_phone::Phone;
 use turevia_theme::Theme;
 
 fn main() -> std::process::ExitCode {
+    // اسم حزمة Rust والسمات المستخدمة.
     Phone::new("shop-mobile", &Theme::ALL)
+        // يحوّل النصوص إلى النوع `ShopTexts` المستخدم في Kotlin وSwift.
         .texts::<ShopTexts>("com.example.shop", "ShopTexts")
+        // يجهّز ملفات Android أو iPhone.
         .run()
 }
 ```
@@ -443,6 +523,7 @@ cargo run --example phone -- android
 `gradle.properties`:
 
 ```properties
+# مكان الملفات التي ينتجها أمر التجهيز.
 turevia.generated=../shop-mobile/target/phone/shop-mobile/android
 android.useAndroidX=true
 ```
@@ -456,6 +537,7 @@ pluginManagement {
         mavenCentral()
     }
 }
+// الأماكن التي تُنزَّل منها المكتبات.
 dependencyResolutionManagement {
     repositories {
         google()
@@ -464,6 +546,7 @@ dependencyResolutionManagement {
 }
 rootProject.name = "shop"
 
+// تأتي مكوّنات Turevia لنظام Android من المستودع الذي نزّلته.
 include(":turevia")
 project(":turevia").projectDir = file("../turevia/src/android")
 ```
@@ -472,6 +555,7 @@ project(":turevia").projectDir = file("../turevia/src/android")
 
 ```text
 buildscript {
+    // يجب أن يكون إصدار Kotlin مطابقًا لإضافة Compose أدناه.
     dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21") }
 }
 plugins {
@@ -487,12 +571,16 @@ android {
     }
     buildToolsVersion = "37.0.0"
     defaultConfig {
+        // معرّف التطبيق على الهاتف؛ غيّره إلى اسمك.
         applicationId = "com.example.shop"
+        // Android 11 وما بعده.
         minSdk = 30
         targetSdk = 36
+        // زِده مع كل إصدار جديد.
         versionCode = 1
         versionName = "0.1.0"
     }
+    // تُرسم الشاشات باستخدام Compose.
     buildFeatures { compose = true }
 }
 
@@ -507,6 +595,7 @@ dependencies {
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- القيمة `android:label` هي الاسم الظاهر تحت الأيقونة على الهاتف. -->
     <application
         android:label="Shop"
         android:supportsRtl="true"
@@ -514,6 +603,7 @@ dependencies {
         <activity
             android:name=".MainActivity"
             android:exported="true">
+            <!-- يضع التطبيق في قائمة تطبيقات الهاتف. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -550,27 +640,37 @@ import io.github.atifdag.turevia.TureviaButtonKind
 import io.github.atifdag.turevia.TureviaCard
 import io.github.atifdag.turevia.TureviaIcon
 
+// الشاشة التي تعمل عند فتح التطبيق.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // يستخدم التطبيق الشاشة كاملة.
         enableEdgeToEdge()
+        // يعطي `Turevia` السمة والمظهر واللغة للشاشة كلها.
         setContent { Turevia { Shop() } }
     }
 }
 
+// صفحة التطبيق.
 @Composable
 fun Shop() {
     val language = Turevia.language
+    // نصوصك باللغة المختارة.
     val texts = remember(language) { ShopTexts(shopTexts(language)) }
+    // تتحدّث الشاشة تلقائيًا عند تغيّر هذه القيمة.
     var count by remember { mutableIntStateOf(0) }
+    // يبقى بعيدًا عن النتوء والشريط السفلي ويترك هامشًا.
     Column(Modifier.safeDrawingPadding().padding(16.dp)) {
         Text(texts.basket, style = MaterialTheme.typography.titleLarge)
         TureviaCard {
             Text(count.toString())
             TureviaButton(
+                // كلمة جاهزة تأتي ترجمتها تلقائيًا.
                 Turevia.words.save,
+                // يظهر ملوّنًا لأنه الإجراء الرئيسي في الشاشة.
                 kind = TureviaButtonKind.Primary,
                 icon = TureviaIcon.Save,
+                // يعمل عند الضغط على الزر.
             ) { count += 1 }
         }
     }
@@ -609,23 +709,30 @@ cargo run --example phone -- ios
 import SwiftUI
 import Turevia
 
+// الجزء الذي يعمل عند فتح التطبيق.
 @main
 struct ShopApp: App {
     var body: some Scene {
+        // يعطي `TureviaRoot` السمة والمظهر واللغة للشاشة كلها.
         WindowGroup { TureviaRoot { Shop() } }
     }
 }
 
+// صفحة التطبيق.
 struct Shop: View {
+    // تأتي السمة المختارة واللغة والكلمات الجاهزة من هنا.
     @Environment(\.turevia) private var turevia
+    // تتحدّث الشاشة تلقائيًا عند تغيّر هذه القيمة.
     @State private var count = 0
 
     var body: some View {
+        // نصوصك باللغة المختارة.
         let texts = ShopTexts(shopTexts(language: turevia.language))
         VStack(alignment: .leading) {
             Text(texts.basket).font(turevia.font(TureviaSize.title, strong: true))
             TureviaCard {
                 Text(String(count))
+                // نصه كلمة جاهزة؛ ويزداد الرقم عند الضغط عليه.
                 TureviaButton(turevia.words.save, kind: .primary, icon: .save) { count += 1 }
             }
         }

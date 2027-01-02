@@ -64,9 +64,12 @@ Create `index.html` in the main folder of the project:
 <html>
 <head>
 <meta charset="utf-8">
+<!-- The page fits the screen on a phone too. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop</title>
+<!-- Trunk builds the Rust program and adds it to the page here. -->
 <link data-trunk rel="rust" data-wasm-opt="0" data-no-demangle>
+<!-- Removes the margin of the browser. -->
 <style>body { margin: 0; }</style>
 </head>
 <body></body>
@@ -83,60 +86,82 @@ pattern_preload = ""
 Replace the contents of `src/main.rs` with this:
 
 ```rust,no_run
+// Leptos draws the page and updates it on changes.
 use leptos::mount::mount_to_body;
 use leptos::prelude::*;
+// Turevia: ready words, menu rows, the theme and the web components.
 use turevia::messages::Words;
 use turevia::shell::NavItem;
 use turevia::theme::{ButtonKind, Icon, Look, Theme};
 use turevia::web::{AppFrame, Button, Card, PageHeader, ThemeRoot, style, text, use_locale};
 
+// Draws the page when the program starts.
 fn main() {
     mount_to_body(App);
 }
 
+// The outermost component: it gives the theme, the look and the language to the whole page.
 #[component]
 fn App() -> impl IntoView {
+    // Light or dark look; `System` follows the setting of the computer.
     let look = RwSignal::new(Look::System);
     view! {
+        // Colors and sizes of the components.
         <style inner_html=style(&Theme::ALL)></style>
+        // All components stand inside this.
         <ThemeRoot theme=Theme::TUREVIA look>
             <Shop />
         </ThemeRoot>
     }
 }
 
+// The app itself: the menu, the title and the page.
 #[component]
 fn Shop() -> impl IntoView {
     let locale = use_locale();
+    // The short name of the open page. The screen updates by itself when it changes.
     let page = RwSignal::new("notes".to_owned());
+    // The rows of the menu. Their names change with the language.
     let items = Signal::derive(move || {
+        // Ready words in the chosen language.
         let words = Words::of(&locale.get());
         vec![
+            // First the short name of the page, then the text shown in the menu.
             NavItem::new("notes", words.notes),
+            // For a new page, add one more row here.
             NavItem::new("settings", words.settings),
         ]
     });
+    // The title of the open page.
     let title = Signal::derive(move || {
         let words = Words::of(&locale.get());
         let title = if page.get() == "settings" { words.settings } else { words.notes };
         title.to_owned()
     });
+    // How many times the button was pressed.
     let count = RwSignal::new(0);
     view! {
+        // Draws the title bar, the menu and the place of the page.
         <AppFrame
             name="Shop"
             items
             icon=|id: String| if id == "settings" { Icon::Settings } else { Icon::Note }
+            // The row shown as selected in the menu.
             current=page
+            // Runs when a row of the menu is chosen.
             on_go=move |id| page.set(id)
         >
+            // The page itself starts here.
             <PageHeader title />
             <Card>
                 <p>{count}</p>
                 <Button
+                    // The text of the button; it changes with the language too.
                     label=text(|w: &Words| w.save)
+                    // It is colored because it is the main action on the screen.
                     kind=ButtonKind::Primary
                     icon=Icon::Save
+                    // Runs when the button is pressed.
                     on_press=move || count.update(|count| *count += 1)
                 />
             </Card>
@@ -191,76 +216,109 @@ cargo add turevia --features desktop,fonts,gpu
 Replace the contents of `src/main.rs` with this:
 
 ```rust,no_run
+// Iced opens the window and draws the screen.
 use iced::window::{self, Id};
 use iced::{Element, Subscription, Task};
+// Turevia: desktop components, typefaces, ready words, menu rows and the theme.
 use turevia::desktop::{self, AppFrame, Button, Reader, Ui};
 use turevia::fonts;
 use turevia::messages::Words;
 use turevia::shell::NavItem;
 use turevia::theme::{ButtonKind, Icon, Theme};
 
+// The name in the window and the title bar.
 const NAME: &str = "Shop";
 
+// Sets up and starts the app: Iced calls the four functions below when needed.
 fn main() -> iced::Result {
+    // In order: the start, handling events and drawing.
     let mut app = iced::daemon(App::open, App::update, App::view)
         .title(|_: &App, _| NAME.to_owned())
+        // Gives the colors of the theme to the window too.
         .theme(|_: &App, _| ui().iced())
         .subscription(App::listen);
+    // Loads the ready typefaces.
     for family in fonts::ALL {
         app = app.font(family.regular).font(family.semibold);
     }
     app.run()
 }
 
+// Theme and look. For the dark look write `true` instead of `false`. The language comes from the computer.
 fn ui() -> Ui {
     Ui::new(Theme::TUREVIA, false)
 }
 
+// What the app remembers.
 struct App {
+    // The connection to the screen reader.
     reader: Reader,
+    // The short name of the open page.
     page: String,
+    // How many times the button was pressed.
     count: u32,
 }
 
+// The events that can happen in the app. Every event arrives at `update`.
 #[derive(Debug, Clone)]
 enum Message {
+    // The window was opened.
     Opened(Id),
+    // The screen reader asked for something.
     Reader,
+    // The Tab key was pressed; `true` if Shift was held too.
     Tab(bool),
+    // The window was closed.
     Closed,
+    // A page was chosen in the menu.
     Go(String),
+    // The “Save” button was pressed.
     Save,
 }
 
 impl App {
+    // The start: opens the window and gives the first values.
     fn open() -> (Self, Task<Message>) {
+        // The work of opening the window; Iced does it when the program starts.
         let (_, open) = window::open(window::Settings {
+            // The window stays hidden until the screen reader is connected.
             visible: false,
+            // The other settings, such as the size, keep their usual values.
             ..window::Settings::default()
         });
+        // The first values: the “Notes” page is open and the number is zero.
         let app = Self {
             reader: Reader::default(),
             page: "notes".to_owned(),
             count: 0,
         };
+        // `Message::Opened` arrives when the window is open.
         (app, open.map(Message::Opened))
     }
 
+    // Handles what happened and changes the values. The screen is drawn again afterwards.
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            // Connects the screen reader first, then shows the window.
             Message::Opened(id) => {
                 let show = window::set_mode(id, window::Mode::Windowed);
+                // `chain` keeps the order: the window does not appear before the connection is made.
                 return self.reader.attach(id).chain(show);
             }
+            // Moves to the next or the previous component with the keyboard.
             Message::Tab(back) => return desktop::tab(back),
+            // Ends the program when the window is closed.
             Message::Closed => return iced::exit(),
             Message::Go(page) => self.page = page,
             Message::Save => self.count += 1,
+            // Nothing to do; the request is answered when the screen is drawn again.
             Message::Reader => {}
         }
+        // No other work is left to do.
         Task::none()
     }
 
+    // The events the app listens to; each one goes to `update`.
     fn listen(&self) -> Subscription<Message> {
         Subscription::batch([
             desktop::tabs().map(Message::Tab),
@@ -269,20 +327,32 @@ impl App {
         ])
     }
 
+    // Draws the screen from the current values.
     fn view(&self, _window: Id) -> Element<'_, Message> {
+        // All components take the theme and the language from here.
         let ui = ui();
+        // Ready words in the language of the interface.
         let words = Words::of(&ui.locale);
+        // The rows of the menu and their icons.
         let items = vec![
+            // First the short name of the page, then the text shown in the menu.
             NavItem::new("notes", words.notes),
+            // For a new page, add one more row here.
             NavItem::new("settings", words.settings),
         ];
         let icon = |id: &str| if id == "settings" { Icon::Settings } else { Icon::Note };
+        // A button that sends `Message::Save` when pressed.
         let save = Button::new(&ui, words.save)
+            // It is colored because it is the main action on the screen.
             .kind(ButtonKind::Primary)
             .icon(Icon::Save)
+            // Without this line the button cannot be pressed.
             .on_press(Message::Save);
+        // The page itself: the number and the button in a card.
         let page = ui.card(ui.column(vec![ui.text(self.count.to_string()).into(), save.into()]));
+        // The title bar, the menu and the page together.
         let frame = AppFrame::new(&ui, NAME, items, &self.page, icon, Message::Go, page);
+        // Gives the screen to the window and the screen reader. `1.0` is the zoom.
         self.reader.screen(NAME, 1.0, frame)
     }
 }
@@ -368,12 +438,15 @@ texts/ar.ftl    basket = السلة
 Put `uniffi.toml` next to `Cargo.toml`:
 
 ```toml
+# Settings of the Kotlin code to be made.
 [bindings.kotlin]
+# Keep it the same as the package name of your Android app.
 package_name = "com.example.shop"
 android = true
 generate_immutable_records = true
 kotlin_target_version = "2.0"
 
+# Settings of the Swift code to be made.
 [bindings.swift]
 module_name = "ShopCore"
 ffi_module_name = "ShopCoreFFI"
@@ -387,15 +460,19 @@ use std::collections::HashMap;
 
 use turevia_mobile::{Language, texts};
 
+// Opens the Rust functions to Kotlin and Swift.
 uniffi::setup_scaffolding!();
 
+// The texts of your app. For a new text, add its name here and to the three translation files.
 turevia::locale::texts! {
+    // Each name is one line in the translation file.
     pub struct ShopTexts { basket }
     "en" = "texts/en.ftl",
     "tr" = "texts/tr.ftl",
     "ar" = "texts/ar.ftl",
 }
 
+// The screen takes the texts in the chosen language from this function.
 #[uniffi::export]
 pub fn shop_texts(language: &Language) -> HashMap<String, String> {
     texts::<ShopTexts>(language)
@@ -410,8 +487,11 @@ use turevia_phone::Phone;
 use turevia_theme::Theme;
 
 fn main() -> std::process::ExitCode {
+    // The name of the Rust package and the themes to use.
     Phone::new("shop-mobile", &Theme::ALL)
+        // Turns the texts into the `ShopTexts` type used in Kotlin and Swift.
         .texts::<ShopTexts>("com.example.shop", "ShopTexts")
+        // Prepares the files for Android or iPhone.
         .run()
 }
 ```
@@ -441,6 +521,7 @@ Create the `shop-android` folder next to `shop-mobile` and write five files into
 `gradle.properties`:
 
 ```properties
+# The place of the files that the prepare command makes.
 turevia.generated=../shop-mobile/target/phone/shop-mobile/android
 android.useAndroidX=true
 ```
@@ -454,6 +535,7 @@ pluginManagement {
         mavenCentral()
     }
 }
+// The places the libraries are downloaded from.
 dependencyResolutionManagement {
     repositories {
         google()
@@ -462,6 +544,7 @@ dependencyResolutionManagement {
 }
 rootProject.name = "shop"
 
+// The Android components of Turevia come from the repository you downloaded.
 include(":turevia")
 project(":turevia").projectDir = file("../turevia/src/android")
 ```
@@ -470,6 +553,7 @@ project(":turevia").projectDir = file("../turevia/src/android")
 
 ```text
 buildscript {
+    // The Kotlin version must be the same as the Compose plugin below.
     dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21") }
 }
 plugins {
@@ -485,12 +569,16 @@ android {
     }
     buildToolsVersion = "37.0.0"
     defaultConfig {
+        // The identity of the app on the phone; change it to your own.
         applicationId = "com.example.shop"
+        // Android 11 and later.
         minSdk = 30
         targetSdk = 36
+        // Increase it with every new version.
         versionCode = 1
         versionName = "0.1.0"
     }
+    // The screens are drawn with Compose.
     buildFeatures { compose = true }
 }
 
@@ -505,6 +593,7 @@ dependencies {
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- `android:label` is the name shown under the icon on the phone. -->
     <application
         android:label="Shop"
         android:supportsRtl="true"
@@ -512,6 +601,7 @@ dependencies {
         <activity
             android:name=".MainActivity"
             android:exported="true">
+            <!-- Puts the app into the app list of the phone. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -548,27 +638,37 @@ import io.github.atifdag.turevia.TureviaButtonKind
 import io.github.atifdag.turevia.TureviaCard
 import io.github.atifdag.turevia.TureviaIcon
 
+// The screen that runs when the app opens.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The app uses the whole screen.
         enableEdgeToEdge()
+        // `Turevia` gives the theme, the look and the language to the whole screen.
         setContent { Turevia { Shop() } }
     }
 }
 
+// The page of the app.
 @Composable
 fun Shop() {
     val language = Turevia.language
+    // Your own texts in the chosen language.
     val texts = remember(language) { ShopTexts(shopTexts(language)) }
+    // The screen updates by itself when this changes.
     var count by remember { mutableIntStateOf(0) }
+    // Stays clear of the notch and the bottom bar and leaves a margin.
     Column(Modifier.safeDrawingPadding().padding(16.dp)) {
         Text(texts.basket, style = MaterialTheme.typography.titleLarge)
         TureviaCard {
             Text(count.toString())
             TureviaButton(
+                // A ready word; its translation comes by itself.
                 Turevia.words.save,
+                // It is colored because it is the main action on the screen.
                 kind = TureviaButtonKind.Primary,
                 icon = TureviaIcon.Save,
+                // Runs when the button is pressed.
             ) { count += 1 }
         }
     }
@@ -607,23 +707,30 @@ Then in Xcode:
 import SwiftUI
 import Turevia
 
+// The part that runs when the app opens.
 @main
 struct ShopApp: App {
     var body: some Scene {
+        // `TureviaRoot` gives the theme, the look and the language to the whole screen.
         WindowGroup { TureviaRoot { Shop() } }
     }
 }
 
+// The page of the app.
 struct Shop: View {
+    // The chosen theme, the language and the ready words come from here.
     @Environment(\.turevia) private var turevia
+    // The screen updates by itself when this changes.
     @State private var count = 0
 
     var body: some View {
+        // Your own texts in the chosen language.
         let texts = ShopTexts(shopTexts(language: turevia.language))
         VStack(alignment: .leading) {
             Text(texts.basket).font(turevia.font(TureviaSize.title, strong: true))
             TureviaCard {
                 Text(String(count))
+                // Its text is a ready word; the number goes up when pressed.
                 TureviaButton(turevia.words.save, kind: .primary, icon: .save) { count += 1 }
             }
         }
