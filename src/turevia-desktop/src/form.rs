@@ -269,10 +269,7 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
             own: Shape::new(
                 &self.ui, self.form, &self.id, on_event, explain, name, label,
             ),
-            wide: matches!(
-                kind,
-                Kind::LongText(_) | Kind::Iban | Kind::Files(..) | Kind::Choices(_)
-            ),
+            wide: kind.is_wide(),
         }
     }
 

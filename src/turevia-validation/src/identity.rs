@@ -2,8 +2,8 @@
 //! The Turkish identity number rule.
 
 use turevia_locale::Locale;
-use turevia_locale::letters::{is_blank, is_digit, plain_digits};
 
+use crate::signs::{edit_digits, read_digits, values};
 use crate::{Code, Error, Input, Rule};
 
 /// Numaranın rakam sayısı.\
@@ -38,26 +38,11 @@ impl Rule for IdentityNumberRule {
     /// Removes everything except digits. When one more digit is typed into a full box, the box does
     /// not change.
     fn edit(&self, _: &Locale, before: &Input, after: Input) -> Input {
-        let mut digits = plain_digits(&after.text);
-        digits.retain(|letter| letter.is_ascii_digit());
-        if digits.len() > LENGTH
-            && let Some(unchanged) = after.unchanged(before)
-        {
-            return unchanged;
-        }
-        after.corrected(before, digits, is_digit)
+        edit_digits(before, &after, |_| LENGTH, str::to_owned)
     }
 
     fn read(&self, _: &Locale, text: &str) -> Result<Option<String>, Error> {
-        let mut digits = plain_digits(text);
-        digits.retain(|letter| !is_blank(letter));
-        if digits.is_empty() {
-            Ok(None)
-        } else if is_identity_number(&digits) {
-            Ok(Some(digits))
-        } else {
-            Err(Error::new(Code::InvalidIdentityNumber))
-        }
+        read_digits(text, Code::InvalidIdentityNumber, is_identity_number)
     }
 
     fn tidy(&self, locale: &Locale, text: &str) -> String {
@@ -70,11 +55,11 @@ impl Rule for IdentityNumberRule {
 
 /// Onuncu rakam ilk dokuzundan, on birinci rakam ilk onundan hesaplanır.\
 /// The tenth digit is calculated from the first nine, the eleventh from the first ten.
-fn is_identity_number(text: &str) -> bool {
-    let digits: Option<Vec<u32>> = text.chars().map(|letter| letter.to_digit(10)).collect();
-    let Some(digits) = digits.filter(|digits| digits.len() == LENGTH && digits[0] != 0) else {
+pub(crate) fn is_identity_number(text: &str) -> bool {
+    let digits = values(text);
+    if digits.len() != LENGTH || digits[0] == 0 {
         return false;
-    };
+    }
     let odd: u32 = digits[..9].iter().step_by(2).sum();
     let even: u32 = digits[1..8].iter().step_by(2).sum();
     // Çift sıradakilerin toplamı en çok 36'dır; 40 eklemek kalanı değiştirmez, eksiye düşürmez.
@@ -87,6 +72,8 @@ fn is_identity_number(text: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use turevia_locale::letters::plain_digits;
+
     use super::*;
 
     const TR: &Locale = &Locale::TURKISH;

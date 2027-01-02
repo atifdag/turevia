@@ -8,9 +8,12 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 - Para hesabı: `turevia-locale` paketinde `Money`. Toplama, çıkarma, adet ve yüzdeyle çarpma, bölme, eşit ve ağırlıklı paylara ayırma, kurla çevirme. Kuruş kaybolmaz, farklı para birimleri karışmaz; yuvarlama yolunu siz seçersiniz.
 - IBAN: `IbanRule` kuralı ve `Field::iban` alanı. Yazarken dörderli kümelere ayrılır, uzunluğu ülkesine göre denetlenir. Numaranın tamamı görünsün diye bütün satırı kaplar; `wide` ile değişir.
+- Türkiye için vergi numarası, plaka ve posta kodu, her ülke için kart numarası: `TaxNumberRule`, `PlateRule`, `PostalCodeRule`, `CardNumberRule` ve aynı adlı form alanları.
+- İş günü ve vade hesabı: `turevia-locale` paketinde `WorkDays`. Hafta sonu ve tatiller kuruma göre belirlenir.
+- Bir alanın bütün satırı kaplayıp kaplamadığını söyleyen `Kind::is_wide`.
 - Tek kullanımlık kod: `OneTimeCodeRule` kuralı ve `Field::one_time_code` alanı. Telefon ve tarayıcı, SMS'le gelen kodu önerir.
 - Doğrulama uygulamasının kodu: `AuthenticatorKey` kodu sunucuda hesaplar ve denetler, karekoda konacak bağlantıyı verir. Bu parça henüz bağımsız gözden geçirilmedi.
-- `invalid_iban` ve `invalid_one_time_code` hata kodları. Hata cümlelerini kendi dilinizde yazıyorsanız bu ikisini de dosyanıza ekleyin.
+- `invalid_iban`, `invalid_tax_number`, `invalid_plate`, `invalid_postal_code`, `invalid_card_number` ve `invalid_one_time_code` hata kodları. Hata cümlelerini kendi dilinizde yazıyorsanız bunları da dosyanıza ekleyin.
 - `Keyboard` ve telefonlardaki `FieldKeyboard` türüne `Capitals` ile `Code`. Kotlin'de veya Swift'te `FieldKeyboard` değerlerini tek tek ele alıyorsanız bu ikisini de ekleyin.
 
 ## 0.1.4

@@ -22,6 +22,8 @@
 //!   [`Money`]: arithmetic with money; sums, percentages, splitting and exchange rates.
 //! * [`Date`], [`Time`] ve [`DateTime`]: gün, saat ve ikisi birlikte.\
 //!   [`Date`], [`Time`] and [`DateTime`]: a day, a time of day and the two together.
+//! * [`WorkDays`]: iş günü ve vade hesabı.\
+//!   [`WorkDays`]: counting work days and due dates.
 //! * [`search`] ve [`SortKey`]: büyük küçük harfe takılmayan arama ve dilin alfabesine göre
 //!   sıralama.\
 //!   [`search`] and [`SortKey`]: searching that does not stumble over capital letters, and sorting
@@ -69,6 +71,7 @@ pub mod search;
 mod sort;
 mod texts;
 mod time;
+mod work_days;
 
 pub use date::{Date, DateOrder, DateStyle, ParseDateError, Weekday};
 pub use fill::{Plurals, Value, fill};
@@ -80,3 +83,4 @@ pub use texts::Texts;
 #[doc(hidden)]
 pub use texts::{check_known, find_text, read_texts, text_or};
 pub use time::{DateTime, ParseDateTimeError, ParseTimeError, Time, TimeStyle};
+pub use work_days::WorkDays;

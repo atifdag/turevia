@@ -259,7 +259,7 @@ public struct TureviaField: View {
             .environment(\.reach, reach(form))
             .preference(key: Written.self, value: state.kind.isWritten ? [name] : [])
             .id(FieldPlace(name: name))
-            .layoutValue(key: Wide.self, value: wide ?? (state.keyboard == .capitals || state.kind.isWide))
+            .layoutValue(key: Wide.self, value: wide ?? state.wide)
     }
 
     private func reach(_ form: TureviaForm) -> Reach {
@@ -406,13 +406,6 @@ extension FieldKind {
     fileprivate var isSlider: Bool {
         if case .slider = self { return true }
         return false
-    }
-
-    fileprivate var isWide: Bool {
-        switch self {
-        case .longText, .files, .choices: return true
-        default: return false
-        }
     }
 
     fileprivate var isWritten: Bool {

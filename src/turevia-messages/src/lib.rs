@@ -67,6 +67,18 @@ turevia_locale::texts! {
         /// IBAN yanlış.\
         /// The IBAN is wrong.
         invalid_iban,
+        /// Vergi numarası yanlış.\
+        /// The tax number is wrong.
+        invalid_tax_number,
+        /// Plaka yanlış; `{ $example }` örnek plakadır.\
+        /// The number plate is wrong; `{ $example }` is an example plate.
+        invalid_plate,
+        /// Posta kodu yanlış.\
+        /// The postal code is wrong.
+        invalid_postal_code,
+        /// Kart numarası yanlış.\
+        /// The card number is wrong.
+        invalid_card_number,
         /// Tek kullanımlık kod eksik veya fazla; `{ $limit }` hane sayısıdır.\
         /// The one-time code is too short or too long; `{ $limit }` is the number of digits.
         invalid_one_time_code,
@@ -1135,6 +1147,10 @@ impl Messages {
             Code::InvalidPhone => self.invalid_phone,
             Code::InvalidIdentityNumber => self.invalid_identity_number,
             Code::InvalidIban => self.invalid_iban,
+            Code::InvalidTaxNumber => self.invalid_tax_number,
+            Code::InvalidPlate => self.invalid_plate,
+            Code::InvalidPostalCode => self.invalid_postal_code,
+            Code::InvalidCardNumber => self.invalid_card_number,
             Code::InvalidOneTimeCode => self.invalid_one_time_code,
             Code::InvalidNumber => self.invalid_number,
             Code::TooSmall => self.too_small,
@@ -1175,6 +1191,7 @@ impl Messages {
                 example_number(locale, decimals)
             }
             (Code::InvalidNumber, _) => example_number(locale, 0),
+            (Code::InvalidPlate, _) => "34 ABC 123".to_owned(),
             (Code::InvalidEmail, _) => self.email_example.to_owned(),
             (Code::InvalidPhone, _) => "+90 312 000 00 00".to_owned(),
             (Code::InvalidColor, _) => "#1A2B3C".to_owned(),

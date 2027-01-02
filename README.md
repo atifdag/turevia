@@ -58,8 +58,8 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | Paket | Görevi |
 | --- | --- |
 | `turevia` | Giriş paketi. `locale`, `validation`, `messages`, `form`, `data`, `export`, `shell`, `screens`, `theme`, `fonts`, `web`, `desktop` ve `gpu` özelliklerinden seçileni açar. |
-| `turevia-locale` | Dillerin yönü, sayı, para, tarih ve saat yazımı, para hesabı, takvim, arama, çeviri dosyaları |
-| `turevia-validation` | Metin, e-posta, telefon, T.C. kimlik numarası, IBAN, tek kullanımlık kod, sayı, para, tarih, saat, renk, seçim ve dosya kuralları; hata kodları |
+| `turevia-locale` | Dillerin yönü, sayı, para, tarih ve saat yazımı, para hesabı, iş günü hesabı, takvim, arama, çeviri dosyaları |
+| `turevia-validation` | Metin, e-posta, telefon, T.C. kimlik numarası, IBAN, vergi numarası, plaka, posta kodu, kart numarası, tek kullanımlık kod, sayı, para, tarih, saat, renk, seçim ve dosya kuralları; hata kodları |
 | `turevia-messages` | Türkçe, İngilizce ve Arapça hazır hata cümleleri ve “Kaydet” gibi ortak sözler |
 | `turevia-form` | Alanların değeri, görünen hata, gönderme ve adımlar; liste, takvim ve sürgü davranışı |
 | `turevia-data` | Tablonun aranması, süzülmesi, sıralanması, sayfaları, seçimi ve sütun ayarları; grafiklerin ölçüleri, ağaç, konum yolu, pano ve hesap tablosu |

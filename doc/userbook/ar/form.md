@@ -68,7 +68,7 @@ assert_eq!(form.error("email").unwrap().code.id(), "email_taken");
 
 | الحقل | تُقرأ قيمته عبر |
 | --- | --- |
-| `text`، `text_with`، `long_text`، `password`، `email`، `phone`، `identity_number`، `iban`، `one_time_code`، `color` | `values.text(name)` |
+| `text`، `text_with`، `long_text`، `password`، `email`، `phone`، `identity_number`، `iban`، `tax_number`، `plate`، `postal_code`، `card_number`، `one_time_code`، `color` | `values.text(name)` |
 | `number`، `money`، `slider` | `values.number(name)` |
 | `date`، `time`، `date_time` | `values.date(name)`، `values.time(name)`، `values.date_time(name)` |
 | `checkbox` | `values.flag(name)` |

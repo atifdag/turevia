@@ -21,7 +21,7 @@ Konular altı aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bi
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 0. Isınma | Hazır kurallar, iş günü hesabı, tercihleri ve taslağı saklamak | Sunucu gerekmez; bugünkü uygulamalar zenginleşir |
+| 0. Isınma | Tercihleri ve taslağı saklamak | Sunucu gerekmez; bugünkü uygulamalar zenginleşir |
 | 1. Sunucunun temeli | Kurulum ayarları, günlük tutma, hata yönetimi, veri erişimi, sınama araçları, tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
 | 2. Kurum ve kullanıcı | Kurumları ayırmak, değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
@@ -235,18 +235,17 @@ Uygulamayı işleten kişinin ve dış sistemlerin kullandığı yollardır.
 - [ ] **Çalışma.** Arka plan işi olarak yürür, ilerlemesini gösterir ve yarıda kalırsa sürer.
 - [ ] **Kabul.** Bir veritabanı türünden alınan kurum, başka türdeki kurulumda aynı kayıtlar ve dosyalarla açılır. Kılavuza üç dilde sayfa eklenir.
 
-### Hazır kurallar ve ortak kayıtlar
+### Ortak kayıtlar
 
-- [ ] **Kurallar.** Vergi numarası, plaka, posta kodu ve kart numarası kuralları; hata kodları ve üç dilde cümleleriyle. Kart numarası yalnız denetlenir, saklanmaz. Kurallar ülkeye göre çalışır; ilk Türkiye yazılır, başka ülke eklenebilir.
 - [ ] **Adres.** Ülke, il, ilçe ve açık adres; il ve ilçe listesi ayrı veri olarak gelir. Adres alanı dört ortamda bulunur.
 - [ ] **Kişi ve kuruluş.** Ad ve iletişim bilgilerini taşıyan hazır kayıt türleri; kişisel alanları şifreli alanla saklanır. Uygulama bu türleri kullanmak zorunda değildir.
-- [ ] **Kabul.** Her kuralın geçerli ve geçersiz örnekleri; adres alanı dört ortamda. Kılavuza üç dilde örnek eklenir.
+- [ ] **Kabul.** Adres alanı dört ortamda aynı il ve ilçeleri gösterir. Kılavuza üç dilde örnek eklenir.
 
 ### Takvim ve belge numarası
 
-- [ ] **İş günü.** Hafta sonu günleri ve resmi tatiller kuruma göre tanımlanır; kurum kendi tatilini ekler. Hesaplar: belli sayıda iş günü sonrası, iki tarih arasındaki iş günü ve vade tarihi.
+- [ ] **Kurumun tatilleri.** Kurum kendi tatilini ekrandan ekler ve veritabanında saklar; hesap `turevia-locale` paketindeki `WorkDays` ile yapılır.
 - [ ] **Belge numarası.** Seri; ön ek, yıl ve basamak sayısıyla tanımlanır, kurum ve yıl başına ilerler. İki yol sunulur. Boşluksuz (varsayılan): numara kayıtla aynı işin içinde alınır, geri alınan iş numara harcamaz. Hızlı: numara önceden alınır, arada boşluk kalabilir.
-- [ ] **Kabul.** Aynı anda gelen yüz kayıt yüz ardışık numara alır; tatile denk gelen vade sonraki iş gününe kayar. Kılavuza üç dilde sayfa eklenir.
+- [ ] **Kabul.** Aynı anda gelen yüz kayıt yüz ardışık numara alır; kurumun eklediği tatil vade hesabına girer. Kılavuza üç dilde sayfa eklenir.
 
 ### İş akışı ve onay
 

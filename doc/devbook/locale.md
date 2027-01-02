@@ -17,6 +17,7 @@
 - Sayı, kesir basamaklarıyla birlikte tam sayı olarak tutulur: iki basamakta `1.234,50`, `123450` olur.
 - Para, birimin işareti öne konarak yazılır: `₺1.234,50`. Birim; kodu, işareti ve kesir basamaklarının sayısıdır. Türk lirası, dolar ve avro hazır gelir, uygulama başkasını tanımlar.
 - Para hesabı tam sayıyla yapılır: toplama, çarpma, yüzde, bölme, paylaştırma ve kurla çevirme. Yuvarlama sonuçta bir kez olur. Paylar toplanınca tutarın kendisi çıkar. Farklı para birimleri toplanmaz; sığmayan sonuç kesilmez, hata döner.
+- İş günü hesabı kurumun hafta sonuna ve tatillerine göre yapılır. Türkiye'nin günü değişmeyen resmi tatilleri hazırdır; dini bayramları kurum ekler, çünkü günleri her yıl değişir. Vade tatile denk gelirse sonraki iş gününe kayar.
 - Saat 24 saatlik yazılışıyla her dilde okunur; 12 saatlik dilde yanındaki işaret (`AM`, `PM`, `ص`, `م`) de okunur. Saniye tutulmaz.
 - Tarih ile saat tek değer olarak `2026-12-25T14:30` biçiminde saklanır. Saat dilimi tutulmaz; değer kullanıcının yazdığı yerel saattir.
 - Takvim Miladidir. Ay eklenince gün yeni ayda yoksa ayın son günü alınır: 31 Ocak'tan bir ay sonrası 28 Şubat'tır.

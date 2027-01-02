@@ -234,6 +234,9 @@ pub struct FieldState {
     /// Her dilde soldan sağa mı yazılır?
     /// Is it written left to right in every language?
     pub left_to_right: bool,
+    /// Bütün satırı kaplar mı?
+    /// Does it take the whole row?
+    pub wide: bool,
     /// Kutudaki yazı.
     /// The text in the box.
     pub text: String,
@@ -454,6 +457,7 @@ impl PhoneForm {
             required: field.is_required(),
             keyboard: keyboard(kind),
             left_to_right: kind.is_left_to_right(),
+            wide: kind.is_wide(),
             caret: units(&input),
             text: input.text,
             error: form.error(name).map(|error| self.told(error, locale)),

@@ -18,6 +18,8 @@
 //! | [`PhoneRule`] | Telefon numarasını ülke koduyla saklamak | Store a phone number with its country code |
 //! | [`IdentityNumberRule`] | T.C. kimlik numarasının son iki rakamını denetlemek | Check the last two digits of a Turkish identity number |
 //! | [`IbanRule`] | IBAN'ın uzunluğunu ve denetim rakamlarını denetlemek | Check the length and check digits of an IBAN |
+//! | [`TaxNumberRule`], [`PlateRule`], [`PostalCodeRule`] | Türkiye'deki vergi numarasını, plakayı ve posta kodunu denetlemek | Check a Turkish tax number, number plate or postal code |
+//! | [`CardNumberRule`] | Kart numarasındaki yazım yanlışını yakalamak | Catch a typing mistake in a card number |
 //! | [`OneTimeCodeRule`] | SMS'le veya doğrulama uygulamasından gelen kodu almak | Take the code that comes by SMS or from an authenticator app |
 //! | [`NumberRule`], [`MoneyRule`] | Ölçü veya para tutarı için alt ve üst sınır belirlemek | Set lower and upper bounds for measurements or amounts |
 //! | [`DateRule`], [`TimeRule`], [`DateTimeRule`] | Randevu günü, saati veya ikisini birlikte denetlemek | Check an appointment date, a time, or both |
@@ -139,6 +141,7 @@
 //! ```
 
 mod authenticator;
+mod business;
 mod caret;
 mod choice;
 mod color;
@@ -152,10 +155,12 @@ mod number;
 mod one_time;
 mod phone;
 mod rule;
+mod signs;
 mod text;
 mod time;
 
 pub use authenticator::AuthenticatorKey;
+pub use business::{CardNumberRule, PlateRule, PostalCodeRule, TaxNumberRule};
 pub use choice::{CountRule, FileRule};
 pub use color::ColorRule;
 pub use date::DateRule;

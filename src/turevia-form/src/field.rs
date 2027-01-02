@@ -6,9 +6,9 @@ use std::sync::Arc;
 
 use turevia_locale::{Date, Locale};
 use turevia_validation::{
-    Code, ColorRule, CountRule, DateRule, DateTimeRule, EmailRule, Error, FileRule, IbanRule,
-    IdentityNumberRule, Input, MoneyRule, NumberRule, OneTimeCodeRule, PhoneRule, Rule, TextRule,
-    TimeRule,
+    CardNumberRule, Code, ColorRule, CountRule, DateRule, DateTimeRule, EmailRule, Error, FileRule,
+    IbanRule, IdentityNumberRule, Input, MoneyRule, NumberRule, OneTimeCodeRule, PhoneRule,
+    PlateRule, PostalCodeRule, Rule, TaxNumberRule, TextRule, TimeRule,
 };
 
 use crate::{Slider, Value};
@@ -85,6 +85,18 @@ pub enum Kind {
     /// IBAN.\
     /// IBAN.
     Iban,
+    /// Vergi numarası.\
+    /// Tax number.
+    TaxNumber(TaxNumberRule),
+    /// Araç plakası.\
+    /// Vehicle number plate.
+    Plate,
+    /// Posta kodu.\
+    /// Postal code.
+    PostalCode,
+    /// Banka veya kredi kartı numarası.\
+    /// Bank or credit card number.
+    CardNumber,
     /// SMS'le, e-postayla veya doğrulama uygulamasından gelen tek kullanımlık kod.\
     /// A one-time code that comes by SMS, by email or from an authenticator app.
     OneTimeCode(OneTimeCodeRule),
@@ -136,6 +148,10 @@ impl Kind {
             Self::Phone => &PhoneRule,
             Self::IdentityNumber => &IdentityNumberRule,
             Self::Iban => &IbanRule,
+            Self::TaxNumber(rule) => rule,
+            Self::Plate => &PlateRule,
+            Self::PostalCode => &PostalCodeRule,
+            Self::CardNumber => &CardNumberRule,
             Self::OneTimeCode(rule) => rule,
             Self::Number(rule) => rule,
             Self::Money(rule) => rule,
@@ -159,8 +175,10 @@ impl Kind {
         match self {
             Self::Email => Keyboard::Email,
             Self::Phone => Keyboard::Phone,
-            Self::IdentityNumber => Keyboard::Digits,
-            Self::Iban => Keyboard::Capitals,
+            Self::IdentityNumber | Self::TaxNumber(_) | Self::PostalCode | Self::CardNumber => {
+                Keyboard::Digits
+            }
+            Self::Iban | Self::Plate => Keyboard::Capitals,
             Self::OneTimeCode(_) => Keyboard::Code,
             Self::Number(rule) if rule.allows_negative() => Keyboard::Text,
             Self::Number(rule) if rule.decimals() == 0 => Keyboard::Digits,
@@ -171,10 +189,10 @@ impl Kind {
         }
     }
 
-    /// Yazı her dilde soldan sağa mı durur? E-posta, telefon, kimlik numarası, IBAN, tek
-    /// kullanımlık kod, parola ve renk için evet.\
-    /// Does the text run left to right in every language? Yes for email, phone, ID number, IBAN,
-    /// one-time code, password and color.
+    /// Yazı her dilde soldan sağa mı durur? E-posta, telefon, parola, renk ve kimlik, hesap veya kart
+    /// gibi numaralar için evet.\
+    /// Does the text run left to right in every language? Yes for email, phone, password, color and
+    /// numbers such as those of an identity, an account or a card.
     #[must_use]
     pub const fn is_left_to_right(&self) -> bool {
         matches!(
@@ -183,9 +201,25 @@ impl Kind {
                 | Self::Phone
                 | Self::IdentityNumber
                 | Self::Iban
+                | Self::TaxNumber(_)
+                | Self::Plate
+                | Self::PostalCode
+                | Self::CardNumber
                 | Self::OneTimeCode(_)
                 | Self::Password(_)
                 | Self::Color
+        )
+    }
+
+    /// Alan bütün satırı kaplar mı? Uzun metin, IBAN, dosya ve çoklu seçim için evet; dar sütunda
+    /// tamamı görünmezdi.\
+    /// Does the field take the whole row? Yes for long text, IBAN, files and a multiple choice; they
+    /// would not be seen whole in a narrow column.
+    #[must_use]
+    pub const fn is_wide(&self) -> bool {
+        matches!(
+            self,
+            Self::LongText(_) | Self::Iban | Self::Files(..) | Self::Choices(_)
         )
     }
 
@@ -288,6 +322,18 @@ impl Field {
         /// IBAN.\
         /// IBAN.
         iban() = Kind::Iban;
+        /// Vergi numarası.\
+        /// Tax number.
+        tax_number(rule: TaxNumberRule) = Kind::TaxNumber(rule);
+        /// Araç plakası.\
+        /// Vehicle number plate.
+        plate() = Kind::Plate;
+        /// Posta kodu.\
+        /// Postal code.
+        postal_code() = Kind::PostalCode;
+        /// Banka veya kredi kartı numarası. Değeri saklamayın.\
+        /// Bank or credit card number. Do not store the value.
+        card_number() = Kind::CardNumber;
         /// Tek kullanımlık kod.\
         /// One-time code.
         one_time_code(rule: OneTimeCodeRule) = Kind::OneTimeCode(rule);

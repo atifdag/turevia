@@ -41,7 +41,7 @@ Her parça, bulunduğu her platformda bu koşulları sağlar:
 
 | Parça | Bulunduğu yer |
 | --- | --- |
-| Metin, çok satırlı metin, parola, e-posta, telefon, T.C. kimlik numarası, IBAN, tek kullanımlık kod | Her yerde |
+| Metin, çok satırlı metin, parola, e-posta, telefon, T.C. kimlik numarası, IBAN, vergi numarası, plaka, posta kodu, kart numarası, tek kullanımlık kod | Her yerde |
 | Sayı, para, tarih, saat, tarih ve saat | Her yerde |
 | Onay kutusu, açma kapama, tek seçim, seçim listesi, aranan liste, çoklu seçim | Her yerde |
 | İki liste arasında taşıma, sürgü, renk seçici | Her yerde |

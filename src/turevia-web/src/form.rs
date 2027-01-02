@@ -236,16 +236,15 @@ pub fn FormField(
         Kind::Email => Some("email"),
         Kind::Phone => Some("tel"),
         Kind::OneTimeCode(_) => Some("one-time-code"),
+        Kind::CardNumber => Some("cc-number"),
+        Kind::PostalCode => Some("postal-code"),
         _ => None,
     };
     let autocomplete =
         MaybeProp::derive(move || autocomplete.get().or_else(|| usual.map(str::to_owned)));
     let days = kind.days();
     let required = (marked && !matches!(kind, Kind::Slider(_))).then_some(is_required);
-    let wide = wide.unwrap_or(matches!(
-        kind,
-        Kind::LongText(_) | Kind::Iban | Kind::Files(..) | Kind::Choices(_)
-    ));
+    let wide = wide.unwrap_or(kind.is_wide());
     let (list_id, group) = (format!("{id}-search"), id.clone());
     // Kutu çerçevenin içinde kurulur; dışarıda kurulsaydı kimliğini ve etiketini alamazdı.
     // The box is made inside the frame; made outside, it would not get its identity and label.

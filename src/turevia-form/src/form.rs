@@ -860,6 +860,10 @@ fn content(field: &Field, value: Option<Value>, locale: &Locale) -> Content {
             | Kind::Phone
             | Kind::IdentityNumber
             | Kind::Iban
+            | Kind::TaxNumber(_)
+            | Kind::Plate
+            | Kind::PostalCode
+            | Kind::CardNumber
             | Kind::OneTimeCode(_)
             | Kind::Color
             | Kind::Own(_),

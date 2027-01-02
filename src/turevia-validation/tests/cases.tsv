@@ -33,6 +33,14 @@ identity_number	tr		"12345678951"	!invalid_identity_number
 iban	tr		"tr33 0006 1005 1978 6457 8413 26"	=TR330006100519786457841326
 iban	en		"GB29 NWBK 6016 1331 9268 19"	=GB29NWBK60161331926819
 iban	tr		"TR33 0006 1005 1978 6457 8413 27"	!invalid_iban
+tax_number	tr		"454 053 69 20"	=4540536920
+tax_number	tr		"4540536921"	!invalid_tax_number
+plate	tr		"34 abc 123"	=34ABC123
+plate	tr		"82 A 1234"	!invalid_plate
+postal_code	tr		"06420"	=06420
+postal_code	tr		"00420"	!invalid_postal_code
+card_number	tr		"4111 1111 1111 1111"	=4111111111111111
+card_number	tr		"4111 1111 1111 1112"	!invalid_card_number
 one_time_code	ar		"٠٨١ ٨٠٤"	=081804
 one_time_code	tr		"81804"	!invalid_one_time_code
 number	tr	decimals=2	"1.234,50"	=123450

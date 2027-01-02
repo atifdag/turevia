@@ -172,6 +172,10 @@ assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 | `PhoneRule` | Ülke kodlu numara; kod yazılmazsa Türkiye sayılır | `+903120000000` |
 | `IdentityNumberRule` | Son iki rakamı ötekilerle tutan 11 rakamlı T.C. kimlik numarası | 11 rakam |
 | `IbanRule` | Uzunluğu ülkesine uyan, denetim rakamları tutan IBAN | Boşluksuz, büyük harfli IBAN |
+| `TaxNumberRule` | Türkiye'deki 10 rakamlı vergi numarası; isterseniz T.C. kimlik numarası da | 10 veya 11 rakam |
+| `PlateRule` | Türkiye'deki araç plakası | `34ABC123` |
+| `PostalCodeRule` | İl koduyla başlayan 5 rakamlı posta kodu | 5 rakam |
+| `CardNumberRule` | Son rakamı tutan kart numarası; değeri saklamayın | Boşluksuz rakamlar |
 | `OneTimeCodeRule` | SMS'le, e-postayla veya doğrulama uygulamasından gelen kod; siz değiştirmezseniz altı hane | Boşluksuz rakamlar |
 | `NumberRule` | Dilin işaretleriyle yazılmış sayı | Kesir basamakları dahil tam sayı |
 | `MoneyRule` | Birimin işaretiyle veya işaretsiz yazılmış tutar | En küçük birimle tam sayı; lirada kuruş |
@@ -220,6 +224,7 @@ assert_eq!(key.check(&typed, now, used), None);
 | `too_short`, `too_long` | Metin kısa veya uzun |
 | `invalid_email`, `invalid_phone`, `invalid_identity_number` | Adres veya numara yanlış yazılmış |
 | `invalid_iban` | IBAN eksik veya yanlış yazılmış |
+| `invalid_tax_number`, `invalid_plate`, `invalid_postal_code`, `invalid_card_number` | Vergi numarası, plaka, posta kodu veya kart numarası yanlış yazılmış |
 | `invalid_one_time_code` | Tek kullanımlık kodun hanesi eksik veya fazla |
 | `invalid_number` | Sayı bu dilin yazımına uymuyor |
 | `too_small`, `too_large` | Sayı sınırın dışında |

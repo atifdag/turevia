@@ -66,6 +66,31 @@ assert_eq!(mixed, Err(MoneyError::DifferentCurrency));
 - Yuvarlama yolunu siz seçersiniz. Varsayılan `HalfUp`, tam ortadaki değeri yukarı alır; `HalfEven`, `Down` ve `Up` da vardır.
 - Kuruşu olmayan ve üç haneli para birimlerini `Currency` ile siz tanımlarsınız.
 
+## İş günü ve vade
+
+`WorkDays` bir kurumun hafta sonunu ve tatillerini taşır; teslim, vade ve izin gününü bununla hesaplarsınız.
+
+```rust
+use turevia::locale::{Date, WorkDays};
+
+// Günü değişmeyen resmi tatiller hazırdır; bayramı siz eklersiniz.
+let days = WorkDays::turkish().holiday(Date::new(2027, 3, 9).unwrap());
+
+// Pazartesi verilen sipariş üç iş gününde gönderilir; salı tatildir.
+let order = Date::new(2027, 3, 8).unwrap();
+assert_eq!(days.add(order, 3), Date::new(2027, 3, 12));
+
+// 30 gün vadeli fatura 23 Nisan'a denk gelir, sonraki iş gününe kayar.
+let invoice = Date::new(2027, 3, 24).unwrap();
+assert_eq!(days.due(invoice, 30), Date::new(2027, 4, 26));
+
+// Başlangıç günü sayılmaz, bitiş günü sayılır.
+assert_eq!(days.between(order, Date::new(2027, 3, 12).unwrap()), 3);
+```
+
+- Hafta sonunu `weekend`, her yıl yinelenen kurum tatilini `yearly` ile belirlersiniz.
+- Hiç iş günü yoksa veya takvim biterse `None` döner.
+
 ## Dilin seçilmesi
 
 Dil vermezseniz ekran parçaları ortamın dilini kullanır: masaüstünde işletim sisteminin, web'de tarayıcının dili. Hazır olmayan dillerde İngilizce kullanılır. Kullanıcıya dil seçtiriyorsanız seçilen dili parçalara siz verin; o zaman ortamın dili kullanılmaz.

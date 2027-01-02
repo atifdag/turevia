@@ -2,8 +2,8 @@
 //! The one-time code rule.
 
 use turevia_locale::Locale;
-use turevia_locale::letters::{is_blank, is_digit, plain_digits};
 
+use crate::signs::{edit_digits, grouped, read_digits};
 use crate::{Code, Error, Input, Limit, Rule};
 
 /// Girişte ve onayda istenen, yalnız rakamdan oluşan kod. SMS'le, e-postayla veya telefondaki
@@ -66,12 +66,11 @@ impl OneTimeCodeRule {
 
     /// Altı ve daha çok haneli kod ortadan bölünür.\
     /// A code of six or more digits is split in the middle.
-    fn grouped(self, mut digits: String) -> String {
-        let half = self.length().div_ceil(2);
-        if self.length() >= 6 && digits.len() > half {
-            digits.insert(half, ' ');
+    fn shown(self, digits: &str) -> String {
+        if self.length() < 6 {
+            return digits.to_owned();
         }
-        digits
+        grouped(digits, &[self.length().div_ceil(2)])
     }
 }
 
@@ -82,32 +81,24 @@ impl Rule for OneTimeCodeRule {
     /// Removes everything except digits and splits the code in the middle. When one more digit is
     /// typed into a full box, the box does not change.
     fn edit(&self, _: &Locale, before: &Input, after: Input) -> Input {
-        let mut digits = plain_digits(&after.text);
-        digits.retain(|letter| letter.is_ascii_digit());
-        if digits.len() > self.length()
-            && let Some(unchanged) = after.unchanged(before)
-        {
-            return unchanged;
-        }
-        after.corrected(before, self.grouped(digits), is_digit)
+        edit_digits(
+            before,
+            &after,
+            |_| self.length(),
+            |digits| self.shown(digits),
+        )
     }
 
     fn read(&self, _: &Locale, text: &str) -> Result<Option<String>, Error> {
-        let mut digits = plain_digits(text);
-        digits.retain(|letter| !is_blank(letter));
-        if digits.is_empty() {
-            return Ok(None);
-        }
-        if digits.len() == self.length() && digits.bytes().all(|one| one.is_ascii_digit()) {
-            return Ok(Some(digits));
-        }
         let limit = Limit::Length(self.length());
-        Err(Error::with_limit(Code::InvalidOneTimeCode, limit))
+        let is_right = |digits: &str| digits.len() == self.length();
+        read_digits(text, Code::InvalidOneTimeCode, is_right)
+            .map_err(|error| Error::with_limit(error.code, limit))
     }
 
     fn tidy(&self, locale: &Locale, text: &str) -> String {
         match self.read(locale, text) {
-            Ok(value) => self.grouped(value.unwrap_or_default()),
+            Ok(value) => self.shown(&value.unwrap_or_default()),
             Err(_) => text.to_owned(),
         }
     }

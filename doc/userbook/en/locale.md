@@ -66,6 +66,31 @@ assert_eq!(mixed, Err(MoneyError::DifferentCurrency));
 - You choose how to round. The default, `HalfUp`, takes the exact half up; there are also `HalfEven`, `Down` and `Up`.
 - You define currencies without a smaller unit or with three decimals yourself, with `Currency`.
 
+## Work days and due dates
+
+`WorkDays` holds the weekend and the holidays of an institution; use it for deliveries, due dates and days of leave.
+
+```rust
+use turevia::locale::{Date, WorkDays};
+
+// Public holidays with a fixed day are ready; you add the religious ones.
+let days = WorkDays::turkish().holiday(Date::new(2027, 3, 9).unwrap());
+
+// An order given on Monday ships in three work days; Tuesday is a holiday.
+let order = Date::new(2027, 3, 8).unwrap();
+assert_eq!(days.add(order, 3), Date::new(2027, 3, 12));
+
+// An invoice due in 30 days falls on 23 April and moves to the next work day.
+let invoice = Date::new(2027, 3, 24).unwrap();
+assert_eq!(days.due(invoice, 30), Date::new(2027, 4, 26));
+
+// The first day is not counted, the last one is.
+assert_eq!(days.between(order, Date::new(2027, 3, 12).unwrap()), 3);
+```
+
+- Set the weekend with `weekend` and a holiday that comes back every year with `yearly`.
+- `None` is returned if there is no work day or the calendar ends.
+
 ## Choosing the language
 
 If you do not give a language, the components use that of the environment: the operating system's on the desktop, the browser's on the web. Languages that are not ready fall back to English. If you let people choose a language, pass their choice to the components yourself; the environment's language is then not used.

@@ -87,6 +87,18 @@ codes! {
     /// IBAN'ın uzunluğu veya denetim rakamları hatalı.\
     /// The IBAN has the wrong length or check digits.
     InvalidIban = "invalid_iban",
+    /// Vergi numarasının uzunluğu veya rakamları hatalı.\
+    /// The tax number has the wrong length or invalid digits.
+    InvalidTaxNumber = "invalid_tax_number",
+    /// Plakanın yazımı hatalı.\
+    /// The number plate is not written correctly.
+    InvalidPlate = "invalid_plate",
+    /// Posta kodunun uzunluğu veya il kodu hatalı.\
+    /// The postal code has the wrong length or province code.
+    InvalidPostalCode = "invalid_postal_code",
+    /// Kart numarasının uzunluğu veya rakamları hatalı.\
+    /// The card number has the wrong length or invalid digits.
+    InvalidCardNumber = "invalid_card_number",
     /// Tek kullanımlık kodun hane sayısı eksik veya fazla.\
     /// The one-time code has too few or too many digits.
     InvalidOneTimeCode = "invalid_one_time_code",

@@ -2,8 +2,8 @@
 //! The IBAN rule.
 
 use turevia_locale::Locale;
-use turevia_locale::letters::{is_blank, is_digit, plain_digit};
 
+use crate::signs::{clean, grouped, plain};
 use crate::{Code, Error, Input, Rule};
 
 /// IBAN kullanan ülkelerin kodu ve IBAN'larının karakter sayısı.\
@@ -56,7 +56,7 @@ impl Rule for IbanRule {
         {
             return unchanged;
         }
-        after.corrected(before, grouped(&kept), |letter| {
+        after.corrected(before, grouped(&kept, &[4]), |letter| {
             plain(letter).is_ascii_alphanumeric()
         })
     }
@@ -74,39 +74,10 @@ impl Rule for IbanRule {
 
     fn tidy(&self, locale: &Locale, text: &str) -> String {
         match self.read(locale, text) {
-            Ok(value) => grouped(&value.unwrap_or_default()),
+            Ok(value) => grouped(&value.unwrap_or_default(), &[4]),
             Err(_) => text.to_owned(),
         }
     }
-}
-
-/// Boşlukları atar, harfleri büyütür ve rakamları tek biçime getirir.\
-/// Removes blanks, makes letters capital and brings digits to a single form.
-fn clean(text: &str) -> String {
-    let kept = text.chars().filter(|letter| !is_blank(*letter));
-    kept.map(plain).collect()
-}
-
-/// Türkçe klavyede küçük `i` büyüyünce `İ` olur; IBAN'da ikisi de `I` sayılır.\
-/// On a Turkish keyboard the capital of a small `i` keeps its dot, and there is an `i` without a
-/// dot; in an IBAN both count as `I`.
-fn plain(letter: char) -> char {
-    match letter {
-        'ı' | 'İ' => 'I',
-        _ if is_digit(letter) => plain_digit(letter),
-        _ => letter.to_ascii_uppercase(),
-    }
-}
-
-fn grouped(text: &str) -> String {
-    let mut result = String::with_capacity(text.len() * 5 / 4);
-    for (index, letter) in text.chars().enumerate() {
-        if index > 0 && index % 4 == 0 {
-            result.push(' ');
-        }
-        result.push(letter);
-    }
-    result
 }
 
 /// Ülkenin IBAN'ındaki karakter sayısı; ülke listede yoksa `None`.\

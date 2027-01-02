@@ -33,7 +33,7 @@ Her alanın form içinde tek bir adı ve bir türü vardır. Tür, doğrulama ku
 
 | Tür | Değeri |
 | --- | --- |
-| `text`, `long_text`, `email`, `phone`, `identity_number`, `iban`, `one_time_code`, `color` | Metin |
+| `text`, `long_text`, `email`, `phone`, `identity_number`, `iban`, `tax_number`, `plate`, `postal_code`, `card_number`, `one_time_code`, `color` | Metin |
 | `password` | Metin; baştaki ve sondaki boşluk da parolanın parçasıdır |
 | `number`, `slider` | Tam sayı; sürgü hiç boş kalmaz |
 | `money` | En küçük birimle tam sayı |

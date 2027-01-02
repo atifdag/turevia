@@ -172,6 +172,10 @@ assert_eq!(MESSAGES.text(&taken, &GERMAN), None);
 | `PhoneRule` | A number with its country code; without one it is treated as Turkish | `+903120000000` |
 | `IdentityNumberRule` | An 11-digit Turkish ID number whose last two digits match the rest | 11 digits |
 | `IbanRule` | An IBAN whose length fits its country and whose check digits match | The IBAN in capitals without spaces |
+| `TaxNumberRule` | A 10-digit Turkish tax number; a Turkish ID number too if you want | 10 or 11 digits |
+| `PlateRule` | A Turkish vehicle number plate | `34ABC123` |
+| `PostalCodeRule` | A 5-digit Turkish postal code that starts with a province code | 5 digits |
+| `CardNumberRule` | A card number whose last digit matches; do not store the value | The digits without spaces |
 | `OneTimeCodeRule` | A code that comes by SMS, by email or from an authenticator app; six digits unless you change it | The digits without spaces |
 | `NumberRule` | A number written with the language's marks | An integer that includes the decimals |
 | `MoneyRule` | An amount written with or without its currency sign | An integer in the smallest unit, such as cents |
@@ -220,6 +224,7 @@ assert_eq!(key.check(&typed, now, used), None);
 | `too_short`, `too_long` | The text is too short or too long |
 | `invalid_email`, `invalid_phone`, `invalid_identity_number` | The address or number is not written correctly |
 | `invalid_iban` | The IBAN is incomplete or mistyped |
+| `invalid_tax_number`, `invalid_plate`, `invalid_postal_code`, `invalid_card_number` | The tax number, plate, postal code or card number is mistyped |
 | `invalid_one_time_code` | The one-time code has too few or too many digits |
 | `invalid_number` | The number does not follow this language's format |
 | `too_small`, `too_large` | The number is outside its limits |

@@ -16,6 +16,10 @@ Seçim sayısında ve dosyada okunacak yazı yoktur; bu iki kural yalnız `check
 | Telefon | Ülke kodu, alan kodu ve numara. Ülke kodu yazılmazsa Türkiye sayılır. | `+902120000000` |
 | T.C. kimlik numarası | Son iki rakamı ötekilerle tutan 11 rakam | 11 rakam |
 | IBAN | Uzunluğu ülkesine uyan, denetim rakamları tutan numara; listede olmayan ülkede 15 ile 34 karakter | Boşluksuz ve büyük harfli |
+| Vergi numarası | Son rakamı ötekilerle tutan 10 rakam; istenirse T.C. kimlik numarası da | Rakamlar |
+| Plaka | 01 ile 81 arası il kodu, bir ile üç harf ve rakamlar; Q, W, X ve Türkçeye özgü harfler olmaz | `34ABC123` |
+| Posta kodu | İl koduyla başlayan 5 rakam | 5 rakam |
+| Kart numarası | Son rakamı tutan 12 ile 19 rakam; uygulama değeri saklamaz | Boşluksuz rakamlar |
 | Tek kullanımlık kod | Hane sayısı tutan rakamlar; verilmezse altı hane | Boşluksuz rakamlar |
 | Sayı | Dilin ondalık ve binlik işaretleriyle yazılmış, sınırlar içindeki sayı | Tam sayı |
 | Para | Birimin işaretiyle veya işaretsiz yazılmış, sınırlar içindeki tutar | Tam sayı; lirada kuruş |
@@ -56,6 +60,10 @@ Hata; kodu ve gerekiyorsa sınır değerini taşır. Kullanıcının yazdığı 
 | `invalid_phone` | Telefon biçimi yanlış | |
 | `invalid_identity_number` | Kimlik numarası yanlış | |
 | `invalid_iban` | IBAN yanlış | |
+| `invalid_tax_number` | Vergi numarası yanlış | |
+| `invalid_plate` | Plaka yanlış | |
+| `invalid_postal_code` | Posta kodu yanlış | |
+| `invalid_card_number` | Kart numarası yanlış | |
 | `invalid_one_time_code` | Tek kullanımlık kodun hane sayısı yanlış | Hane sayısı |
 | `invalid_number` | Yazılan sayı okunamadı | Kesir basamaklarının sayısı |
 | `too_small`, `too_large` | Sayı sınırın dışında | Sınır |

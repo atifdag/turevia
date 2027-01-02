@@ -257,10 +257,7 @@ fun TureviaField(
         }
     }
     var inside by remember { mutableStateOf(false) }
-    // IBAN dar sütuna sığmaz; numaranın tamamı görünmelidir.
-    // An IBAN does not fit in a narrow column; the whole number must be seen.
-    val iban = state.keyboard == FieldKeyboard.CAPITALS
-    val whole = wide ?: (iban || kind is FieldKind.LongText || kind is FieldKind.Files || kind is FieldKind.Choices)
+    val whole = wide ?: state.wide
     Box(
         modifier
             .then(if (whole) Wide else Modifier)
