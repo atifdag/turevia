@@ -80,7 +80,7 @@ fn main() -> std::process::ExitCode {
 cargo run --example phone -- android
 ```
 
-Run this command again when you change the Rust code, the themes or the translation files. While trying things out, building for the emulator only is faster: add `x86_64` to the end of the command.
+Run this command again when you change the Rust code, the themes or the translation files. While trying things out, building for the emulator only is faster: add `x86_64` to the end of the command, or `arm64-v8a` on a Mac with Apple silicon.
 
 - Add your own theme to the list you pass instead of `Theme::ALL`. The first theme is used when none is chosen. A theme whose text cannot be told apart from its background stops the command, which names the color.
 - The ready typefaces come along by themselves. Put your own typeface in the `assets/fonts` folder of the application: if the theme calls it `My Font`, the files are `MyFont-Regular.ttf` and `MyFont-SemiBold.ttf`.

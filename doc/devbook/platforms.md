@@ -41,6 +41,6 @@ Kotlin parçaları `src/android/` klasöründe bir Gradle kitaplığı, Swift pa
 
 Android için Rust, Android SDK, NDK, JDK ve Gradle; iPhone için Mac, Rust ve Xcode gerekir. Derlenmiş hazır kitaplık dağıtılmaz. Örnek uygulama aynı yolu izler, adımları kullanım kitabı anlatır.
 
-En düşük Android sürümü `src/android/build.gradle.kts` dosyasında yazar; Rust kitaplığı da o sürüme göre derlenir. Android kitaplığı gerçek telefon (`arm64-v8a`) ve sanal telefon (`x86_64`) için üretilir. Uygulama küçültülünce köprünün gerektirdiği kurallar kitaplıkla birlikte gelir.
+En düşük Android sürümü `src/android/build.gradle.kts` dosyasında yazar; Rust kitaplığı da o sürüme göre derlenir. Android kitaplığı gerçek telefon (`arm64-v8a`) ve sanal telefon (`x86_64`, Apple işlemcili Mac'te `arm64-v8a`) için üretilir. Uygulama küçültülünce köprünün gerektirdiği kurallar kitaplıkla birlikte gelir.
 
 Bir Swift paketi kendi klasörünün dışındaki kaynağı derlemez. Bu yüzden hazırlık programı `src/ios/` içindeki parçaları, üretilen kodu, yazı tiplerini, simgeleri ve Rust kitaplığını tek pakette toplar; uygulama yalnız bu paketi ekler ve `Turevia` modülünü kullanır. En düşük iOS sürümü `src/ios/Package.swift` dosyasında yazar.

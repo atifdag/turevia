@@ -2,6 +2,7 @@
 
 Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 
+- [Sıfırdan başlamak](start.md): boş klasörden web sayfası, masaüstü ve telefon uygulaması kurmak, adım adım komutlarla
 - [Dil, sayı ve tarih](locale.md): sayı ve tarihi kullanıcının dilinde yazmak, her dilde aramak
 - [Görünüm](appearance.md): temalar, simgeler ve yazı tipi
 - [Web parçaları](web.md): düğme, seçenek, ipucu ve yerleşim parçalarını Leptos ile kullanmak

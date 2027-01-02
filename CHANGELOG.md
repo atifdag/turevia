@@ -6,6 +6,10 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 Bütün paketler aynı sürüme geçer. Birini güncelliyorsanız ötekileri de 0.1.4 yapın.
 
+### Eklenenler
+
+- Kullanım kitabında [sıfırdan başlama sayfası](doc/userbook/tr/start.md): boş klasörden web sayfası, masaüstü, Android ve iPhone uygulaması kurmak. Komutlar ve kodun tamamı üç dilde de vardır.
+
 ### Düzeltilenler
 
 - Masaüstünde yazı kutularında Arapça gibi sağdan sola yazının imleci yanlış harfte duruyor, seçimin zemini görünmüyor veya yanlış yerde çiziliyordu. Tek satırlık kutuda sol ve sağ ok da ters yöne gidiyordu.

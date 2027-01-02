@@ -2,6 +2,7 @@
 
 [Türkçe](../tr/index.md) | English | [العربية](../ar/index.md)
 
+- [Starting from scratch](start.md): build a web page, a desktop app and a phone app from an empty folder, command by command
 - [Language, numbers and dates](locale.md): write numbers and dates in the user's language, search in every language
 - [Appearance](appearance.md): themes, icons and the typeface
 - [Web components](web.md): use buttons, choices, tooltips and layout components with Leptos

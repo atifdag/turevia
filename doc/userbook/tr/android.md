@@ -80,7 +80,7 @@ fn main() -> std::process::ExitCode {
 cargo run --example phone -- android
 ```
 
-Rust kodunu, temaları veya çeviri dosyalarını değiştirince bu komutu yeniden çalıştırın. Denerken yalnız sanal telefon için derlemek daha hızlıdır: komutun sonuna `x86_64` ekleyin.
+Rust kodunu, temaları veya çeviri dosyalarını değiştirince bu komutu yeniden çalıştırın. Denerken yalnız sanal telefon için derlemek daha hızlıdır: komutun sonuna `x86_64`, Apple işlemcili Mac'te `arm64-v8a` ekleyin.
 
 - Kendi temanızı `Theme::ALL` yerine verdiğiniz listeye ekleyin. İlk tema, seçim yapılmamışsa kullanılır. Yazısı zemininden ayırt edilmeyen tema komutu durdurur ve rengin adını söyler.
 - Hazır yazı tipleri kendiliğinden gelir. Kendi yazı tipinizi uygulamanın `assets/fonts` klasörüne koyun: temada adı `My Font` ise dosyalar `MyFont-Regular.ttf` ve `MyFont-SemiBold.ttf` olur.

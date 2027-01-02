@@ -2,6 +2,8 @@
 
 [Giriş](index.md)
 
+[Sıfırdan başlamak](start.md)
+
 # Temel
 
 - [Dil, sayı ve tarih](locale.md)

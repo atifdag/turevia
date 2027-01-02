@@ -2,6 +2,8 @@
 
 [Introduction](index.md)
 
+[Starting from scratch](start.md)
+
 # Foundations
 
 - [Language, numbers and dates](locale.md)
