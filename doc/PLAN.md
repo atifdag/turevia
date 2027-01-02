@@ -17,22 +17,20 @@ Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygul
 
 ### Aşamalar
 
-Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. İkinci aşamadan kurum ayrımı, değişiklik izi, ayarlar, şifreli alan ve kişisel veri de bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
+Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. İkinci aşamadan kurum ayrımı, değişiklik izi, ayarlar, şifreli alan, kişisel veri, hesap, giriş ve oturum da bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 2. Kurum ve kullanıcı | Hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
+| 2. Kurum ve kullanıcı | Modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
 | 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
 | 5. Cihaz ve dağıtım | Cihaz yetenekleri, çevrimdışı çalışma, paketleme ve güncelleme, yedek ve veri taşıma | Sahada çalışan telefon uygulaması; müşterinin sunucusuna kurulan ürün |
 
 Yayın: yeni bir paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır; o güne kadar depoda açık durur ama crates.io'ya çıkmaz. Eldeki paketlere eklenen parça, örnek uygulamada göründükten sonra olağan sürümle yayımlanır. Sıra her aşamanın başında yeniden onaylanır.
 
-### Hesap, giriş ve oturum
+### Hesap paketinin bağımsız gözden geçirilmesi
 
-Kullanıcıyı tanıyan katmandır. Veri erişimine ve kurum ayrımına dayanır. Hesap, parola, ikinci adım, davet, parola yenileme, giriş kuralları, dış hizmetle giriş ve oturumun sunucu tarafı `turevia-account` paketinde, ekranları dört ortamda bitti; kalan iş aşağıdadır. Şifreleme işleri yazılmaz; bilinen ve denetlenmiş kütüphaneler kullanılır. Paket, örnek üründe çalıştığı görülünce yayımlanır ve bağımsız gözden geçirme bitene kadar “henüz bağımsız gözden geçirilmedi” notunu taşır; not paketin tanıtımında, kılavuz sayfasında ve [güvenlik bildiriminde](../SECURITY.md) durur.
-
-- [ ] **Kılavuz.** Üç dilde sayfa eklenir.
+- [ ] `turevia-account` paketini ve ona dayanan giriş yollarını dışarıdan bir güvenlik uzmanı inceler. O güne kadar paketin tanıtımı, kılavuz sayfası ve [güvenlik bildirimi](../SECURITY.md) “henüz bağımsız gözden geçirilmedi” notunu taşır.
 
 ### Modül, izin, rol ve menü
 

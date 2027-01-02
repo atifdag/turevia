@@ -35,5 +35,6 @@
 - [Record of changes](audit.md)
 - [Settings](settings.md)
 - [Encrypted fields and personal data](privacy.md)
+- [Accounts and signing in](account.md)
 - [Connecting the table and the form to a server](records.md)
 - [Testing the app](testing.md)

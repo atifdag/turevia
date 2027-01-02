@@ -26,15 +26,15 @@ iced = { workspace = true, features = ["thread-pool", "tiny-skia", "wayland", "x
 leptos.workspace = true
 tracing = "0.1.45"
 tokio = { version = "1.55.1", default-features = false, features = ["macros", "net", "rt-multi-thread"] }
-turevia = { path = "../../src/turevia", features = ["desktop", "export", "fonts", "form", "messages", "theme", "web"] }
+turevia = { path = "../../src/turevia", features = ["desktop", "export", "fonts", "form", "messages", "theme", "vault", "web"] }
 turevia-api.workspace = true
 turevia-audit = { workspace = true, features = ["database"] }
-turevia-axum.workspace = true
+turevia-axum = { workspace = true, features = ["authenticator", "codes", "external", "password"] }
 turevia-config.workspace = true
 turevia-db.workspace = true
 turevia-log = { workspace = true, features = ["database"] }
 turevia-postgres.workspace = true
-turevia-account = { workspace = true, features = ["authenticator", "codes", "external"] }
+turevia-account = { workspace = true, features = ["authenticator", "codes", "external", "password"] }
 turevia-privacy.workspace = true
 turevia-server.workspace = true
 turevia-settings = { workspace = true, features = ["database"] }

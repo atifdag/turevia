@@ -35,5 +35,6 @@
 - [Değişiklik izi](audit.md)
 - [Ayarlar](settings.md)
 - [Şifreli alan ve kişisel veri](privacy.md)
+- [Hesap ve giriş](account.md)
 - [Tabloyu ve formu sunucuya bağlamak](records.md)
 - [Uygulamayı sınamak](testing.md)

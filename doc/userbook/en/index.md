@@ -23,5 +23,6 @@
 - [Record of changes](audit.md): writing who changed what from what to what together with the change, the app's own events, finding an entry that was tampered with
 - [Settings](settings.md): rules that change while the app runs, the values of the tenant and the system, limits, a form that comes from the definitions by itself
 - [Encrypted fields and personal data](privacy.md): encrypted columns, the key and changing it, secret settings, giving and erasing the data of a person, consent
+- [Accounts and signing in](account.md): signing in with a password or an external service, the second step, invitations, open sessions, the sign-in rules of an organization, the sign-in screens in four environments
 - [Connecting the table and the form to a server](records.md): a list that comes page by page, a form checked on the server, recognizing a repeated request, Axum
 - [Testing the app](testing.md): made-up data, a temporary database, a clock moved by hand, a fake mailbox, opening a screen in memory

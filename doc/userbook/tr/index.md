@@ -23,5 +23,6 @@ Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 - [Değişiklik izi](audit.md): kimin neyi neyden neye değiştirdiğini değişiklikle birlikte yazmak, uygulamanın kendi olayları, oynanmış kaydı bulmak
 - [Ayarlar](settings.md): çalışırken değişen kurallar, kurumun ve sistemin değeri, sınırlar, tanımdan kendiliğinden çıkan form
 - [Şifreli alan ve kişisel veri](privacy.md): şifreli sütun, anahtar ve değiştirilmesi, gizli ayar, kişinin verisini vermek ve silmek, açık rıza
+- [Hesap ve giriş](account.md): parolayla ve dış hizmetle giriş, ikinci adım, davet, açık oturumlar, kurumun giriş kuralları, dört ortamda giriş ekranları
 - [Tabloyu ve formu sunucuya bağlamak](records.md): sayfa sayfa gelen liste, sunucuda denetlenen form, yinelenen isteği tanımak, Axum
 - [Uygulamayı sınamak](testing.md): uydurma veri, geçici veritabanı, elle ilerletilen saat, sahte ileti kutusu, ekranı bellekte açmak
