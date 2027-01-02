@@ -21,6 +21,7 @@ turevia-validation = { git = "https://github.com/atifdag/turevia" }
 | `NotAllowed` | Kullanıcının izni yok | Bildirim veya sayfa |
 | `NotFound` | Kayıt yok veya kullanıcı göremez | Bildirim veya sayfa |
 | `AlreadyExists` | Aynı kayıt var | Bildirim |
+| `InUse` | Başka kayıtlar kullandığı için silinemez | Bildirim |
 | `ChangedByOther` | Kaydı başkası değiştirdi | Bildirim |
 | `TooManyRequests` | Kısa sürede çok istek geldi | Bildirim |
 | `Temporary` | Bağlantı koptu veya hizmet kapalı | Bildirim veya “Yeniden dene” düğmeli sayfa |

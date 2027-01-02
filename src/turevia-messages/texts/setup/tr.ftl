@@ -22,3 +22,7 @@ sample_heading = Örnek ayar dosyası. Değiştirmek istediğiniz satırın baş
 sample_expected = Değeri: { $expected }.
 sample_required = Zorunlu.
 sample_secret = Gizli. Dosyaya yazmak yerine { $name } ortam değişkeniyle verin veya { $file } satırına değeri taşıyan dosyanın yerini yazın.
+schema_old = Veritabanının sürümü { $found }, uygulama { $wanted } bekliyor. Uygulamayı durdurun ve tabloları güncelleyen komutu çalıştırın.
+schema_new = Veritabanının sürümü { $found }, uygulama yalnız { $wanted } sürümünü tanıyor. Uygulamanın yeni sürümünü kurun.
+schema_busy = Bu veritabanında başka bir güncelleme sürüyor. Hiçbir şey değiştirilmedi; öteki bitince yeniden deneyin.
+schema_failed = Veritabanında { $version } sürümüne geçilemedi ve yapılanlar geri alındı: { $reason }

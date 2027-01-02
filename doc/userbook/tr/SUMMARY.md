@@ -30,3 +30,4 @@
 - [Kurulum ayarları](config.md)
 - [Günlük tutmak](log.md)
 - [Hata yönetimi](faults.md)
+- [Veritabanı](database.md)

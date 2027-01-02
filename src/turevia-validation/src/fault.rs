@@ -56,6 +56,9 @@ kinds! {
     /// Aynı kayıt zaten var.\
     /// The same record already exists.
     AlreadyExists = "already_exists",
+    /// Kaydı başka kayıtlar kullanıyor; silinemez.\
+    /// Other records use this one; it cannot be deleted.
+    InUse = "in_use",
     /// Kaydı bu sırada başkası değiştirdi.\
     /// Someone else changed the record in the meantime.
     ChangedByOther = "changed_by_other",

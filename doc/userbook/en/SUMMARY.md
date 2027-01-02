@@ -30,3 +30,4 @@
 - [Startup settings](config.md)
 - [Keeping a log](log.md)
 - [Handling errors](faults.md)
+- [Database](database.md)

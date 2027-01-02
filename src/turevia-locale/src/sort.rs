@@ -71,6 +71,31 @@ impl Locale {
     }
 }
 
+impl SortKey {
+    /// Sıradaki yerin yazısı. İki yazının bayt bayt karşılaştırması, iki yerin karşılaştırmasıyla aynı
+    /// sonucu verir; veritabanında sıralanan sütunun yanında tutulur. Her harf dört işaret tutar.\
+    /// The text of the place in the order. Comparing two texts byte by byte gives the same result as
+    /// comparing the two places; in a database it is kept next to the sorted column. Every letter
+    /// takes four signs.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    ///
+    /// let place = |name| Locale::TURKISH.sort_key(name).text();
+    /// assert!(place("Cem") < place("Çınar") && place("Çınar") < place("Deniz"));
+    /// assert!(place("Ilgaz") < place("İnci"));
+    /// ```
+    #[must_use]
+    pub fn text(&self) -> String {
+        const SIGNS: &[u8; 64] =
+            b"-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+        let whole = |(group, place): &(u8, u32)| (u32::from(*group) << 21) | (place & 0x1F_FFFF);
+        let signs =
+            |whole: u32| [18, 12, 6, 0].map(|at| char::from(SIGNS[(whole >> at & 63) as usize]));
+        self.0.iter().map(whole).flat_map(signs).collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,6 +105,11 @@ mod tests {
         let mut names = sorted.to_vec();
         names.reverse();
         names.sort_by_cached_key(|name| locale.sort_key(name));
+        assert_eq!(names, sorted);
+        // Veritabanında tutulan yazı da aynı sırayı verir.
+        // The text kept in a database gives the same order too.
+        names.reverse();
+        names.sort_by_cached_key(|name| locale.sort_key(name).text());
         assert_eq!(names, sorted);
     }
 

@@ -35,6 +35,22 @@ pub fn find(text: &str, query: &str) -> Option<Range<usize>> {
     Some(letters[first].0..end)
 }
 
+/// Metnin aramada karşılaştırılan yazımı: büyük küçük harf ve dört “i” ayrılmaz. Veritabanında aranan
+/// sütunun yanında tutulur; aranan da aynı yazıma çevrilir.\
+/// The form of a text that is compared in a search: capitals and the four “i” letters are not told
+/// apart. In a database it is kept next to the searched column; what is searched is turned into the
+/// same form.
+///
+/// ```
+/// use turevia_locale::search;
+///
+/// assert!(search::folded("Işık Yılmaz").contains(&search::folded("YILMAZ")));
+/// ```
+#[must_use]
+pub fn folded(text: &str) -> String {
+    text.chars().map(fold).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

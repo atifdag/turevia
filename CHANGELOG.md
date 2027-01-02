@@ -19,6 +19,9 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Ortak hata türleri: `turevia-validation` paketinde `Fault`, `Kind` ve `Retry`. Her türün cümlesi üç dilde hazırdır. Dört ortamda sayfada `FaultView`, `Ui::fault` ve `TureviaFault`, bildirimde `Notice::fault` ve `notices.show`, formda `receive` ile gösterilir.
 - Beklenmeyen hatada uygulama yerine hata ekranı ve hata kodu: web'de `catch_crashes`, masaüstünde `Crash::catch`, telefonlarda `TureviaCrashes`.
 - Yeni paket `turevia-api`: sunucunun hata yanıtı, istek anahtarı ve cihazda oluşan hatanın sunucuya bildirilmesi. Şimdilik depodan alınır; kılavuzda [Hata yönetimi](doc/userbook/tr/faults.md) sayfası anlatır.
+- Yeni paket `turevia-db`: tek tanımdan tablolar, yazı yazmadan kurulan sorgular, birlikte yapılan işler ve sürümlü tablo değişikliği. `turevia-postgres`, `turevia-sqlserver` ve `turevia-sqlite` paketleriyle üç veritabanında aynı sonucu verir. Şimdilik depodan alınır; kılavuzda [Veritabanı](doc/userbook/tr/database.md) sayfası anlatır.
+- `in_use` hata türü: başka kayıtların kullandığı, bu yüzden silinemeyen kayıt. Cümleleri kendi dilinizde yazıyorsanız `fault_in_use` sözünü de ekleyin.
+- `turevia-locale` paketinde `folded` ve `SortKey::text`: veritabanında aranacak ve sıralanacak yazıyı hazırlar.
 - `not_accepted` hata kodu: sunucunun kabul etmediği, nedeni tanınmayan alan. Hata cümlelerini kendi dilinizde yazıyorsanız bunu ve `fault_…`, `reopen` sözlerini de dosyanıza ekleyin.
 - Yer tutuculu yazıya `String` de verilebilir.
 - Kılavuzda [Tercihler ve taslaklar](doc/userbook/tr/store.md) sayfası.

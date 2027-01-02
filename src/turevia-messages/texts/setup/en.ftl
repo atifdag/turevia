@@ -22,3 +22,7 @@ sample_heading = Sample settings file. Remove the mark at the start of a line yo
 sample_expected = Value: { $expected }.
 sample_required = Required.
 sample_secret = Secret. Instead of writing it here, give it with the environment variable { $name }, or write the place of the file that holds it on the { $file } line.
+schema_old = The database is at version { $found }, the app expects { $wanted }. Stop the app and run the command that updates the tables.
+schema_new = The database is at version { $found }, the app knows only version { $wanted }. Install the new version of the app.
+schema_busy = Another update is running on this database. Nothing was changed; try again when the other one ends.
+schema_failed = The database could not move to version { $version } and what was done was undone: { $reason }

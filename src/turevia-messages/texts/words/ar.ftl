@@ -280,6 +280,7 @@ fault_sign_in_required = انتهت جلستك. سجّل الدخول من جد�
 fault_not_allowed = ليس لديك إذن للقيام بذلك.
 fault_not_found = لم يُعثر على السجل.
 fault_already_exists = هذا السجل موجود من قبل.
+fault_in_use = تستخدم سجلات أخرى هذا السجل، لذلك لا يمكن حذفه.
 fault_changed_by_other = غيّر شخص آخر السجل بعد أن فتحته. حدّث ثم حاول من جديد.
 fault_too_many_requests = حاولت مرات كثيرة. انتظر قليلًا ثم حاول من جديد.
 fault_temporary = يتعذر الاتصال الآن. حاول من جديد بعد قليل.

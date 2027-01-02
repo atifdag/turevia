@@ -1,0 +1,37 @@
+[package]
+name = "turevia-postgres"
+description = "turevia-db için PostgreSQL bağlantısı // The PostgreSQL connection for turevia-db"
+keywords = ["database", "postgres", "turevia"]
+categories = ["database"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[features]
+default = ["tls"]
+# Veritabanıyla şifreli bağlantı.
+# An encrypted connection to the database.
+tls = ["dep:rustls", "dep:rustls-native-certs", "dep:tokio-postgres-rustls"]
+
+[dependencies]
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std", "tls12"], optional = true }
+rustls-native-certs = { version = "0.8.5", optional = true }
+tokio = { version = "1.55.1", default-features = false, features = ["net", "rt"] }
+tokio-postgres = "0.7.19"
+tokio-postgres-rustls = { version = "0.14.0", default-features = false, optional = true }
+turevia-db.workspace = true
+turevia-locale.workspace = true
+turevia-validation.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread"] }
+turevia-db = { workspace = true, features = ["suite"] }
+
+[lints]
+workspace = true

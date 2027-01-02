@@ -970,6 +970,9 @@ turevia_locale::texts! {
         /// Aynı kayıt zaten var.\
         /// The same record already exists.
         fault_already_exists,
+        /// Kaydı başka kayıtlar kullanıyor; silinemez.\
+        /// Other records use this one; it cannot be deleted.
+        fault_in_use,
         /// Kaydı başkası değiştirmiş.\
         /// Someone else changed the record.
         fault_changed_by_other,
@@ -1150,6 +1153,18 @@ turevia_locale::texts! {
         /// Örnek dosyada gizli ayar.\
         /// A secret setting in the sample file.
         sample_secret,
+        /// Veritabanı uygulamadan eski.\
+        /// The database is older than the app.
+        schema_old,
+        /// Veritabanı uygulamadan yeni.\
+        /// The database is newer than the app.
+        schema_new,
+        /// Veritabanında başka bir güncelleme sürüyor.\
+        /// Another update is running on the database.
+        schema_busy,
+        /// Yeni sürüme geçilemedi.\
+        /// The database could not move to the new version.
+        schema_failed,
     }
     "tr" = "texts/setup/tr.ftl",
     "en" = "texts/setup/en.ftl",
@@ -1265,6 +1280,7 @@ impl Words {
             Kind::NotAllowed => self.fault_not_allowed,
             Kind::NotFound => self.fault_not_found,
             Kind::AlreadyExists => self.fault_already_exists,
+            Kind::InUse => self.fault_in_use,
             Kind::ChangedByOther => self.fault_changed_by_other,
             Kind::TooManyRequests => self.fault_too_many_requests,
             Kind::Temporary => self.fault_temporary,

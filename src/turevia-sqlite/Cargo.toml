@@ -1,0 +1,27 @@
+[package]
+name = "turevia-sqlite"
+description = "turevia-db için SQLite bağlantısı: tek dosyada duran veritabanı // The SQLite connection for turevia-db: a database in a single file"
+keywords = ["database", "sqlite", "turevia"]
+categories = ["database"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[dependencies]
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+tokio = { version = "1.55.1", default-features = false, features = ["rt"] }
+turevia-db.workspace = true
+turevia-validation.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread"] }
+turevia-db = { workspace = true, features = ["suite"] }
+
+[lints]
+workspace = true

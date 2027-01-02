@@ -1,0 +1,33 @@
+[package]
+name = "turevia-db"
+description = "Veritabanı katmanı: tek tanımdan tablolar, yazı yazmadan kurulan sorgular, birlikte yapılan işler ve sürümlü tablo değişikliği; PostgreSQL, SQL Server ve SQLite'ta aynı sonuç // A database layer: tables from a single definition, queries built without writing SQL, work done together and versioned table changes; the same result on PostgreSQL, SQL Server and SQLite"
+keywords = ["database", "postgres", "sqlserver", "sqlite", "migration"]
+categories = ["database"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[features]
+# Veritabanı paketlerinin ortak sınama takımı; yeni bir veritabanı paketi de bununla sınanır.
+# The shared tests of the database packages; a new database package is tested with them too.
+suite = []
+
+[dependencies]
+getrandom = "0.4"
+tokio = { version = "1.55.1", default-features = false, features = ["rt", "sync", "time"] }
+tracing = { version = "0.1.45", default-features = false, features = ["std"] }
+turevia-locale.workspace = true
+turevia-messages.workspace = true
+turevia-validation.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

@@ -21,24 +21,13 @@ Konular beş aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 1. Sunucunun temeli | Günlük tutma, hata yönetimi, veri erişimi, sınama araçları, tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
+| 1. Sunucunun temeli | Günlüğün veritabanı yeri, sınama araçları, tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
 | 2. Kurum ve kullanıcı | Kurumları ayırmak, değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
 | 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
 | 5. Cihaz ve dağıtım | Cihaz yetenekleri, çevrimdışı çalışma, paketleme ve güncelleme, yedek ve veri taşıma | Sahada çalışan telefon uygulaması; müşterinin sunucusuna kurulan ürün |
 
 Yayın: yeni bir paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır; o güne kadar depoda açık durur ama crates.io'ya çıkmaz. Eldeki paketlere eklenen parça, örnek uygulamada göründükten sonra olağan sürümle yayımlanır. Sıra her aşamanın başında yeniden onaylanır.
-
-### Veri erişimi
-
-Uygulamanın veritabanıyla konuşan katmanıdır; sunucu tarafındaki öteki işlerin temelidir. Sorgu bir kez yazılır ve PostgreSQL, SQL Server ve SQLite üzerinde aynı sonucu verir. Üç veritabanı baştan birlikte yazılır ve sınanır; tasarım tek bir veritabanına göre biçimlenmez. Sunucu paketleri ekran paketleriyle aynı sürümü taşır ve birlikte yayımlanır; ana `turevia` paketine girmez, ayrıca eklenir.
-
-- [ ] **Ortak paket.** Sorgu, veritabanına özgü yazı yazmadan kurulur: ekleme, okuma, güncelleme, silme, sayfalı liste ve sayma. Kullanıcının yazdığı metin sorgunun içine eklenmez, değer olarak ayrı verilir. Tablolar tek tanımdan üretilir; tanımda veritabanına özgü sütun türü bulunmaz. Hatalar ortak türlere ayrılır: kayıt zaten var, kayıt bulunamadı, başkası değiştirdi, bağlantı koptu. Birlikte yapılan işler ya hep ya hiç yazılır; biri hata verirse hepsi geri alınır.
-- [ ] **Arama.** Büyük küçük harf ve “i”, “İ” ayrımı veritabanının ayarına bırakılmaz; aranan sütunun yanında `turevia-locale` paketinin arama yazımıyla hazırlanmış ikinci bir sütun tutulur.
-- [ ] **Üç veritabanı paketi.** Her biri ortak sorguyu kendi veritabanının diline çevirir, çalıştırır ve hatasını ortak türe ayırır. Başka bir veritabanının paketi kendi deposunda da yazılabilir; bunun için gereken her şey ortak pakette açıktır. Kullanılacak sürücüler iş başlarken seçilir ve lisans denetiminden geçer.
-- [ ] **Tabloları değiştirmek.** Tablolar yalnız yöneticinin çalıştırdığı komutla değişir. Uygulama açılırken tabloların sürümüne bakar; beklediği sürüm değilse açılmaz ve nedenini yazar. Aynı veritabanında aynı anda tek değişiklik yürür; ikincisi hiçbir şey yapmadan reddedilir. Yarıda kesilen değişiklik geri alınır ve yeniden çalıştırılınca kaldığı sürümden sürer.
-- [ ] **Kabul.** Aynı sınama takımı üç veritabanının gerçeğinde geçer; bir veritabanı ancak o zaman desteklenir sayılır. SQLite dosyayla sınanır; PostgreSQL ve SQL Server için sınama ortamının kurulumu `doc/devbook` altına yazılır.
-- [ ] Kılavuza üç dilde sayfa: tablo tanımlamak, kayıt eklemek ve listelemek, tabloyu yeni sürümde değiştirmek.
 
 ### Kurumları ayırmak
 

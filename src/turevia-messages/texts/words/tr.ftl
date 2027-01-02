@@ -275,6 +275,7 @@ fault_sign_in_required = Oturumunuz kapandı. Yeniden giriş yapın.
 fault_not_allowed = Bu işlem için izniniz yok.
 fault_not_found = Kayıt bulunamadı.
 fault_already_exists = Bu kayıt zaten var.
+fault_in_use = Bu kaydı başka kayıtlar kullanıyor; silinemez.
 fault_changed_by_other = Siz açtıktan sonra kaydı başkası değiştirdi. Yenileyip tekrar deneyin.
 fault_too_many_requests = Çok sık denediniz. Biraz bekleyip tekrar deneyin.
 fault_temporary = Şu anda bağlanılamıyor. Biraz sonra tekrar deneyin.

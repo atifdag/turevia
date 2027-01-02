@@ -34,10 +34,39 @@ Kuran kişinin gördüğü bütün cümleler `turevia-messages` paketindeki `Set
 Yapılamayan iş her yerde `turevia-validation` paketindeki `Fault` ile anlatılır: tür, kabul edilmeyen alanlar, hata kodu ve gerekiyorsa bekleme süresi. Sorgu, tablo adı ve iç adres için yeri yoktur. Yanıta çevirmek `turevia-api` paketinin işidir; bu paket ekranda ve sunucuda ortaktır, ağ isteği göndermez ve sunucu kütüphanesine bağlanmaz.
 
 - **Yanıt.** JSON ile yazılır: `kind`, `code`, `wait` ve `fields`. Ekran tanımadığı türü beklenmeyen hata, tanımadığı alan kodunu `not_accepted` sayar; eski ekran yeni sunucuyla çalışmayı sürdürür. Yazı hata yanıtı değilse tür durum sayısından anlaşılır; hiç yanıt gelmemesi geçici hatadır.
-- **Durum sayısı.** Geçersiz girdi ve uygulamanın kendi türü 422, giriş gerekli 401, izin yok 403, bulunamadı 404, zaten var 409, başkası değiştirdi 412, çok istek 429, beklenmeyen 500, geçici 503.
+- **Durum sayısı.** Geçersiz girdi ve uygulamanın kendi türü 422, giriş gerekli 401, izin yok 403, bulunamadı 404, zaten var ve kullanımda 409, başkası değiştirdi 412, çok istek 429, beklenmeyen 500, geçici 503.
 - **Hata kodu.** İsteğin numarasıdır. `turevia-log` paketindeki `fault` ayrıntıyı günlüğe yazar, yanıta yalnız türü ve kodu koyar.
 - **Gösterim.** Alan hatası alanın altında, kısa süren hata bildirimde, yüklenemeyen sayfa içeriğin yerinde görünür. Hata bildirimi kullanıcı kapatana kadar kalır. Oturum düşünce giriş ekranı sayfanın üstüne açılır.
 - **Yeniden deneme.** Yalnız geçici hatada yapılır. Bekleme her seferinde iki katına çıkar ve yarısı kadar rastgele değişir; böylece kapanan hizmet açılınca bütün ekranlar aynı anda gelmez. Hizmet süre verdiyse ondan erken denenmez.
 - **İstek anahtarı.** 24 işaretlidir, tahmin edilemez ve iş başlarken bir kez üretilir.
 - **Beklenmeyen hata.** Web'de duran sayfanın üstüne hata ekranı gelir; masaüstünde ve sunucuda `Crash::catch` işi durdurur, uygulama açık kalır. Android'de uygulama kapanmadan önce hata saklanır; iPhone'da yalnız sistem kütüphanelerinin hatası saklanabilir.
 - **Cihazdan gelen bildirim.** En çok 20 bildirim saklanır, her yazı 4000 harfte kesilir. Gönderirken eklenen bildirim silinmez. Sunucu gelen yazıyı güvenilmez sayar: uzun ve bozuk yazıyı okumaz.
+
+## Veritabanı
+
+`turevia-db` tabloları tanımlar, sorguyu kurar, bağlantıları paylaştırır ve tabloları yeni sürüme geçirir; hiçbir veritabanına bağlanmaz. Bağlantıyı `turevia-postgres`, `turevia-sqlserver` ve `turevia-sqlite` açar. Aynı uygulama hangisiyle çalışacağını kurulum ayarından seçebilir.
+
+- **Tanım.** Tablo ve sütun sabittir, adları derlenirken denetlenir: küçük harf, rakam ve `_`. Tanımdaki çelişki uygulamanın ilk çalıştırılışında durdurur. Veritabanına özgü tür yoktur; kesirli sayı en küçük birimle, an milisaniyeyle tutulur.
+- **Değer.** Komutun yazısına değer eklenmez, hep ayrı gönderilir. `Sql` ile yazılan komutun yazısı yalnız sabit olabilir. Uzunluk ve zorunluluk veritabanına gitmeden denetlenir.
+- **Arama ve sıra.** Veritabanının dil ayarına bırakılmaz. Aranan sütunun yanında `{ad}_search`, sıralananın yanında `{ad}_sort` sütunu tutulur; ikisini de `turevia-locale` hazırlar. Yardımcı sütun sonradan eklenince eski kayıtlar için güncellemede doldurulur. Boşlar her iki yönde sondadır ve sıra anahtarla tamamlanır.
+- **Birlikte yapılan iş.** `commit` çağrılmadan bırakılan iş geri alınır. Veritabanında başarısız olan komuttan sonra iş bitmiş sayılır: sonraki komut çalışmaz, `commit` hata verir. Hiç gönderilmeyen yanlış değer ve bulunamayan kayıt işi bozmaz.
+- **Bağlantılar.** En çok 10 bağlantı açılır. Yanıtı alınmamış bağlantı yeniden kullanılmaz; 30 saniye boş duran bağlantı verilmeden önce yoklanır. Süresi dolan iş geçici hatadır. Günlüğe komutun yazısı ve süresi düşer, değerleri düşmez.
+- **Hata.** Tür ortak takımdandır. Tekrar eden sütun, dizinin adından anlaşılır: `uq_{tablo}_{sütunlar}`. Hatanın ayrıntısındaki kayıt değeri alınmaz.
+- **Sürüm.** Tabloların sürümü tanımlardaki en büyük `since`, `until` veya adım sayısıdır ve `turevia_schema` tablosunda durur. Uygulama açılırken yalnız denetler; tabloları yöneticinin komutu değiştirir. Her sürüm tek işte yazılır: ekle, adımları çalıştır, yardımcı sütunları doldur, çıkar, sürümü yaz. Güncelleme hakkı ayrı bir bağlantıda tutulur; ikinci güncelleme beklemeden reddedilir.
+- **Şifreli bağlantı.** Başka bilgisayardaki sunucuya varsayılan olarak şifreli bağlanılır ve sertifika denetlenir; denetimi kapatan bir seçenek yoktur.
+- **Yeni veritabanı.** `Driver`, `Connection` ve `Dialect` yazılır, `suite` özelliğindeki ortak takımdan geçirilir. Takım geçmeden o veritabanı desteklenir sayılmaz.
+
+Ortak takım SQLite'ta olağan sınamalarla koşulur. Öteki ikisi gerçek sunucu ister; takım kendine boş bir veritabanı açar ve sonunda siler:
+
+```bash
+docker run -d --rm --name turevia-test-postgres -e POSTGRES_PASSWORD=Turevia-Test-1 -p 127.0.0.1:55432:5432 postgres:18
+docker run -d --rm --name turevia-test-sqlserver -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=Turevia-Test-1 -p 127.0.0.1:51433:1433 mcr.microsoft.com/mssql/server:2025-latest
+```
+
+`src` klasöründe:
+
+```bash
+TUREVIA_TEST_POSTGRES='postgres://postgres:Turevia-Test-1@localhost:55432/postgres' cargo test -p turevia-postgres -- --include-ignored
+TUREVIA_TEST_SQLSERVER='sqlserver://sa:Turevia-Test-1@localhost:51433/master' cargo test -p turevia-sqlserver -- --include-ignored
+docker stop turevia-test-postgres turevia-test-sqlserver
+```

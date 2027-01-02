@@ -1,0 +1,35 @@
+[package]
+name = "turevia-sqlserver"
+description = "turevia-db için SQL Server bağlantısı // The SQL Server connection for turevia-db"
+keywords = ["database", "sqlserver", "mssql", "turevia"]
+categories = ["database"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[features]
+default = ["tls"]
+# Veritabanıyla şifreli bağlantı.
+# An encrypted connection to the database.
+tls = ["tiberius/rustls"]
+
+[dependencies]
+tiberius = { version = "0.13.0", default-features = false, features = ["tds73"] }
+tokio = { version = "1.55.1", default-features = false, features = ["net"] }
+tokio-util = { version = "0.7.20", features = ["compat"] }
+turevia-db.workspace = true
+turevia-locale.workspace = true
+turevia-validation.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread"] }
+turevia-db = { workspace = true, features = ["suite"] }
+
+[lints]
+workspace = true

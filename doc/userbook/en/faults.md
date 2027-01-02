@@ -21,6 +21,7 @@ turevia-validation = { git = "https://github.com/atifdag/turevia" }
 | `NotAllowed` | The user has no permission | A notice or a page |
 | `NotFound` | There is no record, or the user cannot see it | A notice or a page |
 | `AlreadyExists` | The same record exists | A notice |
+| `InUse` | It cannot be deleted because other records use it | A notice |
 | `ChangedByOther` | Someone else changed the record | A notice |
 | `TooManyRequests` | Too many requests in a short time | A notice |
 | `Temporary` | The connection was lost or the service is closed | A notice, or a page with a “Retry” button |

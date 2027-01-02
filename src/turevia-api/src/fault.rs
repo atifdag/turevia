@@ -24,7 +24,7 @@ pub const fn status(kind: Kind) -> u16 {
         Kind::SignInRequired => 401,
         Kind::NotAllowed => 403,
         Kind::NotFound => 404,
-        Kind::AlreadyExists => 409,
+        Kind::AlreadyExists | Kind::InUse => 409,
         Kind::ChangedByOther => 412,
         Kind::TooManyRequests => 429,
         Kind::Unexpected => 500,
@@ -181,7 +181,13 @@ mod tests {
             }
             let read = read_fault(status(*kind), &write_fault(&fault), Own::default());
             assert_eq!(read, fault);
-            assert_eq!(read_fault(status(*kind), "", Own::default()).kind, *kind);
+            // İki tür aynı durum sayısını taşır; yazısı okunamayan yanıtta ilki sayılır.
+            // Two kinds have the same status number; the first is taken if the text cannot be read.
+            let bare = match kind {
+                Kind::InUse => Kind::AlreadyExists,
+                kind => *kind,
+            };
+            assert_eq!(read_fault(status(*kind), "", Own::default()).kind, bare);
         }
     }
 
