@@ -200,6 +200,9 @@ fn every_code_has_a_case() {
         // Parola listesi yalnız sunucuda bulunur.
         // The list of passwords is only on the server.
         Code::LeakedPassword,
+        // Kodun doğru olup olmadığını yalnız sunucu bilir.
+        // Only the server knows whether the code is right.
+        Code::WrongOneTimeCode,
     ];
     for code in Code::ALL.iter().filter(|code| !chosen.contains(code)) {
         let expected = format!("!{}", code.id());

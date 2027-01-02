@@ -100,7 +100,7 @@ pub fn field_label(name: &str, locale: &Locale) -> &'static str {
         "email" => Words::of(locale).email,
         "phone" => texts.phone,
         "identity" => texts.identity,
-        "code" => texts.one_time,
+        "code" => Words::of(locale).second_step,
         "password" => Words::of(locale).password,
         "again" => texts.password_again,
         "birthday" => texts.birthday,

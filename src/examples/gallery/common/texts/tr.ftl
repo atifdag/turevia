@@ -16,7 +16,6 @@ step_send = Gönderme
 phone = Telefon
 phone_help = Türkiye dışındaysanız ülke kodunu yazın.
 identity = T.C. kimlik numarası
-one_time = Doğrulama kodu
 password_help = En az 8 karakter.
 password_again = Parola, yeniden
 passwords_differ = İki parola aynı değil.

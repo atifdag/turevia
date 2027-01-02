@@ -41,12 +41,17 @@
 //! assert_eq!(read_fault(number, &body, own), fault);
 //! ```
 
+mod account;
 mod fault;
 mod form;
 mod id;
 mod query;
 mod report;
 
+pub use account::{
+    Fields, Returned, SessionInfo, SessionKeys, SignInStep, read_returned, read_sessions,
+    read_step, write_returned, write_sessions, write_step,
+};
 pub use fault::{Own, read_fault, status, write_fault};
 pub use form::{read_form, write_form};
 pub use id::{REQUEST_KEY, new_code, new_request_key};

@@ -32,8 +32,8 @@ pub fn EntryScreen(
     /// The sentence of the introduction.
     #[prop(optional, into)]
     detail: MaybeProp<String>,
-    /// Ortadaki bölüm; `SignInForm`, `SignUpForm` veya `ResetForm`.\
-    /// The part in the middle; `SignInForm`, `SignUpForm` or `ResetForm`.
+    /// Ortadaki bölüm; `SignInForm`, `CodeForm` veya `ResetForm` gibi.\
+    /// The part in the middle, such as `SignInForm`, `CodeForm` or `ResetForm`.
     children: Children,
 ) -> impl IntoView {
     let aside = move || {
@@ -114,7 +114,7 @@ impl std::fmt::Debug for SignUp {
 /// Üç formun ortak kartı: başlık, uyarı, alanlar, düğme ve altındaki bağlantı.\
 /// The card shared by the three forms: heading, warning, fields, button and the link below.
 #[component]
-fn EntryCard(
+pub(crate) fn EntryCard(
     id: &'static str,
     form: RwSignal<Form>,
     title: Signal<String>,
@@ -265,7 +265,19 @@ pub fn SignInForm(
 
 /// Parolada istenen en az karakter sayısı.\
 /// The least number of characters asked for in a password.
-const LEAST: usize = 12;
+pub(crate) const LEAST: usize = 12;
+
+/// Parolanın en az uzunluğunu söyleyen yazı.\
+/// The text that tells the least length of the password.
+pub(crate) fn least() -> Signal<String> {
+    let locale = use_locale();
+    Signal::derive(move || {
+        let locale = locale.get();
+        let count = i64::try_from(LEAST).unwrap_or(i64::MAX);
+        let text = Words::of(&locale).password_length;
+        turevia_locale::fill(text, &locale, &[("count", count.into())])
+    })
+}
 
 /// Kayıt formu.\
 /// The sign up form.
@@ -317,12 +329,7 @@ pub fn SignUpForm(
             password: values.text("password").unwrap_or_default().to_owned(),
         });
     };
-    let least = Signal::derive(move || {
-        let locale = locale.get();
-        let count = i64::try_from(LEAST).unwrap_or(i64::MAX);
-        let text = Words::of(&locale).password_length;
-        turevia_locale::fill(text, &locale, &[("count", count.into())])
-    });
+    let least = least();
     view! {
         <EntryCard
             id="sign-up"

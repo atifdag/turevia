@@ -4,7 +4,9 @@
 use axum::extract::{Path, State};
 use axum::response::Response;
 use turevia_api::{read_query, write_answer};
-use turevia_audit::{Entry, History, LISTED, Told, Trail, Who, column, name_rows, records_in};
+use turevia_audit::{
+    Entry, History, LISTED, Told, Trail, column, name_rows, people_in, records_in,
+};
 use turevia_axum::{Fail, json};
 use turevia_db::Zone;
 use turevia_server::Listing;
@@ -14,12 +16,6 @@ use crate::{App, customers};
 /// Saatler ve gün süzgeci bu bölgenin saatiyledir.
 /// The times and the day filter are in the clock of this region.
 const ZONE: Zone = Zone::fixed(3 * 60);
-
-/// Değişikliği yapan. Örnekte giriş yapılmadığı için hep aynı kişidir.
-/// The one who makes the change. As there is no signing in in the example it is always the same person.
-pub fn who() -> Who {
-    Who::user("ada")
-}
 
 pub fn listing(trail: &Trail) -> Listing {
     Listing::new(History::table(), trail.entries(), LISTED).zone(ZONE)
@@ -46,10 +42,13 @@ async fn answer(app: &App, listing: &Listing, body: &str) -> Result<Response, Fa
     let query = read_query(body, listing.table())?;
     let row = |found: &_| Entry::from(found).row(ZONE);
     let mut answer = listing.answer(&app.db, &query, row).await?;
-    // İzde yalnız kaydın numarası durur; adlar tek sorguyla okunur.
-    // Only the number of the record is in the record of changes; the names are read with one query.
+    // İzde yalnız kaydın numarası durur; adlar birer sorguyla okunur.
+    // Only the number of the record is in the record of changes; the names are read with one query each.
     let names = customers::names(&app.db, records_in(&answer.rows, "customers")).await?;
+    let accounts = app.gate.accounts();
+    let people = accounts.names(people_in(&answer.rows)).await?;
     name_rows(&mut answer.rows, |told| match told {
+        Told::User(id) => people.get(id).cloned(),
         Told::Record {
             subject: "customers",
             id,

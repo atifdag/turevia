@@ -5,7 +5,7 @@ use std::sync::Arc;
 use turevia_data::{Cell, Column, Filter, Row, Table};
 use turevia_locale::{Date, DateTime, Locale, fill};
 use turevia_messages::Words;
-use turevia_screens::Moment;
+use turevia_screens::{Moment, device_name};
 use turevia_theme::{Icon, Tone};
 
 use crate::{Field, WhoKind, field};
@@ -19,6 +19,10 @@ const SUBJECT: usize = 3;
 const RECORD: usize = 4;
 const KIND: usize = 5;
 const FIELDS: usize = 6;
+
+/// `turevia-account` paketinin hesap tablosu.\
+/// The table of accounts of the `turevia-account` package.
+const ACCOUNTS: &str = "turevia_accounts";
 
 /// Ekranda adı yazılacak şey. İz yalnız kısa adları ve numaraları tutar; okunur yazıyı uygulama verir.\
 /// Something whose name is written on the screen. The record keeps only short names and numbers; the app
@@ -294,7 +298,10 @@ impl History {
                     "deleted" => words.action_deleted,
                     "support_opened" => words.action_support,
                     "person_erased" => words.action_erased,
-                    _ => return self.or_id(Told::Action(id), id, locale),
+                    _ => match account_event(id, words) {
+                        Some((text, _, _)) => text,
+                        None => return self.or_id(Told::Action(id), id, locale),
+                    },
                 };
                 return ready.to_owned();
             }
@@ -304,7 +311,18 @@ impl History {
     }
 
     fn or_id(&self, told: Told<'_>, id: &str, locale: &Locale) -> String {
-        (self.tell)(told, locale).unwrap_or_else(|| id.to_owned())
+        let words = Words::of(locale);
+        (self.tell)(told, locale).unwrap_or_else(|| {
+            let ready = match told {
+                Told::Subject(ACCOUNTS) => words.accounts,
+                Told::Subject("turevia_account_links") => words.invites,
+                Told::Field { subject, name } if of_account(subject) => {
+                    account_field(name, words).unwrap_or(id)
+                }
+                _ => id,
+            };
+            ready.to_owned()
+        })
     }
 
     fn who(&self, row: &Row, locale: &Locale) -> String {
@@ -315,12 +333,16 @@ impl History {
             WhoKind::Job => Told::Job(id),
             WhoKind::Support => Told::Support(id),
         };
+        let words = Words::of(locale);
         let name = if label.is_empty() {
             (self.tell)(told, locale)
         } else {
             Some(label.to_owned())
         };
-        let words = Words::of(locale);
+        // Giriş denemesini yapanın kim olduğu bilinmez.
+        // It is not known who tried to sign in.
+        let unknown = told == Told::Job("sign_in");
+        let name = name.or_else(|| unknown.then(|| words.not_signed_in.to_owned()));
         let named = |text, name: &str| fill(text, locale, &[("name", name.into())]);
         match (kind, name) {
             (WhoKind::Support, name) => named(words.support_person, name.as_deref().unwrap_or(id)),
@@ -361,10 +383,13 @@ impl History {
             "deleted" => (Icon::Delete, Tone::Danger, did(words.did_delete)),
             "support_opened" => (Icon::Shield, Tone::Info, words.did_support.to_owned()),
             "person_erased" => (Icon::Delete, Tone::Danger, words.did_erase.to_owned()),
-            _ => {
-                let title = self.or_id(Told::Action(action), action, locale);
-                (Icon::Info, Tone::Info, title)
-            }
+            _ => match account_event(action, words) {
+                Some((title, icon, tone)) => (icon, tone, title.to_owned()),
+                None => {
+                    let title = self.or_id(Told::Action(action), action, locale);
+                    (Icon::Info, Tone::Info, title)
+                }
+            },
         };
         let mut moment = Moment::new(icon, title, *at).tone(tone);
         let who = self.who(row, locale);
@@ -411,7 +436,11 @@ impl History {
                 name,
                 value,
             };
-            (self.tell)(told, locale).unwrap_or_else(|| local(value, locale))
+            let ready = || {
+                let ready = of_account(subject).then(|| account_value(name, value, words));
+                ready.flatten().unwrap_or_else(|| local(value, locale))
+            };
+            (self.tell)(told, locale).unwrap_or_else(ready)
         };
         // Eklenen kaydın ve olayın eski değeri yoktur; yalnız değişende “boştu” demenin anlamı vardır.
         // A record that was added and an event have no old value; saying “it was empty” makes sense only
@@ -464,12 +493,92 @@ fn ids(rows: &[Row], place: usize) -> impl Iterator<Item = &str> {
         .filter(|id| !id.is_empty())
 }
 
-/// Satırlarda geçen kişilerin numaraları. Sunucu adlarını tek sorguyla okur ve [`name_rows`] ile yazar.\
-/// The numbers of the people in the rows. The server reads their names with one query and writes them with
-/// [`name_rows`].
+/// `turevia-account` paketinin yazdığı olayların yazısı, simgesi ve rengi.\
+/// The text, the icon and the color of the events written by the `turevia-account` package.
+fn account_event(action: &str, words: &Words) -> Option<(&'static str, Icon, Tone)> {
+    Some(match action {
+        "signed_in" => (words.event_signed_in, Icon::User, Tone::Info),
+        "sign_in_failed" => (words.event_sign_in_failed, Icon::Warning, Tone::Warning),
+        "sessions_closed" => (words.event_sessions_closed, Icon::SignOut, Tone::Info),
+        "password_reset_asked" => (words.event_reset_asked, Icon::Lock, Tone::Info),
+        "second_step_added" => (words.event_second_added, Icon::Shield, Tone::Success),
+        "second_step_removed" => (words.event_second_removed, Icon::Shield, Tone::Warning),
+        "invited" => (words.event_invited, Icon::Mail, Tone::Info),
+        "invite_withdrawn" => (words.event_invite_withdrawn, Icon::Mail, Tone::Warning),
+        "invite_accepted" => (words.event_invite_accepted, Icon::Mail, Tone::Success),
+        "identity_added" => (words.event_identity_added, Icon::User, Tone::Success),
+        "identity_removed" => (words.event_identity_removed, Icon::User, Tone::Warning),
+        _ => return None,
+    })
+}
+
+/// Bölüm `turevia-account` paketinin mi?\
+/// Is the section of the `turevia-account` package?
+fn of_account(subject: &str) -> bool {
+    matches!(subject, ACCOUNTS | "turevia_account_links")
+}
+
+/// Hesap olaylarındaki alanın adı.\
+/// The name of a field in an event of an account.
+fn account_field(name: &str, words: &Words) -> Option<&'static str> {
+    Some(match name {
+        "method" => words.field_method,
+        "way" => words.field_way,
+        "device" => words.field_device,
+        "address" => words.field_address,
+        "tenant" => words.field_tenant,
+        "service" => words.field_service,
+        "reason" => words.field_reason,
+        "count" => words.field_count,
+        "is_open" => words.field_open,
+        "is_system" => words.field_system,
+        "email" => words.email,
+        "name" => words.full_name,
+        "language" => words.language,
+        "password" => words.password,
+        _ => return None,
+    })
+}
+
+/// Hesap olaylarındaki değerin yazısı: giriş yolu, kapanma nedeni ve cihazın okunur adı.\
+/// The text of a value in an event of an account: the way to sign in, why it was closed and the readable name of
+/// the device.
+fn account_value(name: &str, value: &str, words: &Words) -> Option<String> {
+    let text = match (name, value) {
+        ("device", _) => {
+            let name = device_name(value);
+            return Some(if name.is_empty() {
+                words.unknown_device.to_owned()
+            } else {
+                name
+            });
+        }
+        ("method", "password") => words.password,
+        ("method", "external") => words.way_external,
+        ("method" | "way", "authenticator") => words.way_app,
+        ("method" | "way", "sms") => words.way_sms,
+        ("method" | "way", "email") => words.email,
+        ("reason", "signed_out") => words.reason_signed_out,
+        ("reason", "closed") => words.reason_closed,
+        ("reason", "key_used_twice") => words.reason_used_twice,
+        ("reason", "password_changed") => words.reason_password_changed,
+        ("reason", "account_closed") => words.reason_account_closed,
+        ("reason", "account_ended") => words.reason_account_ended,
+        ("reason", "membership_ended") => words.reason_membership_ended,
+        ("reason", "rules_changed") => words.reason_rules_changed,
+        ("reason", "service_closed") => words.reason_service_closed,
+        _ => return None,
+    };
+    Some(text.to_owned())
+}
+
+/// Satırlarda geçen kişilerin numaraları: değiştirenler ve değişen hesaplar. Sunucu adlarını tek sorguyla okur
+/// ve [`name_rows`] ile yazar.\
+/// The numbers of the people in the rows: the ones who changed something and the accounts that changed. The server
+/// reads their names with one query and writes them with [`name_rows`].
 #[must_use]
 pub fn people_in(rows: &[Row]) -> BTreeSet<&str> {
-    ids(rows, WHO).collect()
+    ids(rows, WHO).chain(records_in(rows, ACCOUNTS)).collect()
 }
 
 /// Satırlarda geçen, verilen tablodaki kayıtların numaraları.\
@@ -510,10 +619,14 @@ pub fn name_rows(rows: &mut [Row], tell: impl Fn(Told<'_>) -> Option<String>) {
             WhoKind::Support => tell(Told::Support(who)),
             WhoKind::Job => tell(Told::Job(who)),
         };
+        // Değişen kayıt hesapsa adı kişinin adıdır.
+        // If the record that changed is an account, its name is the name of the person.
+        let person = (subject == ACCOUNTS).then_some(Told::User(record));
         let record = tell(Told::Record {
             subject,
             id: record,
         });
+        let record = record.or_else(|| person.and_then(&tell));
         for (place, name) in [(WHO, who), (RECORD, record)] {
             if let (Some(name), Some(Cell::Choice(_, label))) = (name, row.cells.get_mut(place)) {
                 *label = name;

@@ -10,9 +10,10 @@ repository.workspace = true
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
 gallery-common = { path = "../../gallery/common" }
 tokio = { version = "1.55.1", default-features = false, features = ["macros", "net", "rt-multi-thread", "time"] }
+turevia-account = { workspace = true, features = ["authenticator"] }
 turevia-api.workspace = true
 turevia-audit = { workspace = true, features = ["database"] }
-turevia-axum.workspace = true
+turevia-axum = { workspace = true, features = ["authenticator", "password"] }
 turevia-data.workspace = true
 turevia-db.workspace = true
 turevia-form.workspace = true

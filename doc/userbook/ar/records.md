@@ -464,3 +464,5 @@ cargo run -p records-server -- customers.db
 ```bash
 trunk serve
 ```
+
+يُفتح المثال بتسجيل الدخول: البريد `ada@example.com` وكلمة المرور `mavi kedi dokuz tepe`. يُكتب رابط كلمة المرور المنسية في نافذة الخادم بدل إرساله بالبريد.

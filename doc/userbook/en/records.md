@@ -464,3 +464,5 @@ cargo run -p records-server -- customers.db
 ```bash
 trunk serve
 ```
+
+The example opens with a sign-in: the email is `ada@example.com` and the password is `mavi kedi dokuz tepe`. The link for a forgotten password is written in the window where the server runs, not sent by email.

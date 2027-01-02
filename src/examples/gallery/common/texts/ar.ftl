@@ -16,7 +16,6 @@ step_send = الإرسال
 phone = الهاتف
 phone_help = خارج تركيا اكتب رمز البلد.
 identity = رقم الهوية التركية
-one_time = رمز التحقق
 password_help = 8 أحرف على الأقل.
 password_again = كلمة المرور مرة أخرى
 passwords_differ = كلمتا المرور غير متطابقتين.

@@ -62,6 +62,7 @@ mod notices;
 mod palette;
 mod panel;
 mod region;
+mod renewal;
 mod shortcut;
 mod store;
 
@@ -75,5 +76,6 @@ pub use notices::{NoticeLook, NoticePlace, NoticeQueue, NoticeStyle, Shown};
 pub use palette::{Command, Palette};
 pub use panel::Panel;
 pub use region::Region;
+pub use renewal::{renew_after, renew_again_after};
 pub use shortcut::Shortcut;
 pub use store::{Preferences, Store};

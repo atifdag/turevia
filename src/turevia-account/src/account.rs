@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fmt;
 use std::time::Duration;
 
@@ -233,6 +234,13 @@ impl Accounts {
         self
     }
 
+    /// Hesapların saatine göre şimdi; anahtarların ve oturumların süresi bu saatle ölçülür.\
+    /// Now by the clock of the accounts; the time of the keys and the sessions is measured with this clock.
+    #[must_use]
+    pub fn now(&self) -> Stamp {
+        self.clock.now()
+    }
+
     /// Parolanın kuralı.\
     /// The rule of passwords.
     #[cfg(feature = "password")]
@@ -358,6 +366,27 @@ impl Accounts {
         };
         let row = self.db.first(&columns(EMAIL.is(email))).await?;
         Ok(row.as_ref().map(read))
+    }
+
+    /// Numaraları verilen hesapların adları; iz listesi gibi ekranlarda numara yerine yazılır. Silinmiş kişi ve
+    /// hesap numarası olmayan yazı atlanır.\
+    /// The names of the accounts with the given numbers; they are written instead of the numbers on screens such
+    /// as the record of changes. An erased person and a text that is not an account number are left out.
+    ///
+    /// # Errors
+    ///
+    /// Veritabanına ulaşılamazsa.\
+    /// If the database cannot be reached.
+    pub async fn names<'a>(
+        &self,
+        ids: impl IntoIterator<Item = &'a str>,
+    ) -> Result<HashMap<String, String>> {
+        let ids = ids.into_iter().filter_map(|id| id.parse::<Id>().ok());
+        let found = ACCOUNTS.select().filter(ID.is_one_of(ids));
+        let rows = self.db.read(&found.only(&[&ID, &NAME])).await?;
+        let names = rows.iter().map(|row| (row.get(&ID), row.get(&NAME)));
+        let names = names.filter(|(_, name)| !name.is_empty());
+        Ok(names.map(|(id, name)| (id.to_string(), name)).collect())
     }
 
     /// Adını ve iletilerinin dilini değiştirir.\

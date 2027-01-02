@@ -226,6 +226,7 @@ assert_eq!(key.check(&typed, now, used), None);
 | `invalid_iban` | IBAN eksik veya yanlış yazılmış |
 | `invalid_tax_number`, `invalid_plate`, `invalid_postal_code`, `invalid_card_number` | Vergi numarası, plaka, posta kodu veya kart numarası yanlış yazılmış |
 | `invalid_one_time_code` | Tek kullanımlık kodun hanesi eksik veya fazla |
+| `wrong_one_time_code` | Tek kullanımlık kod yanlış veya süresi dolmuş; sunucu söyler |
 | `invalid_number` | Sayı bu dilin yazımına uymuyor |
 | `too_small`, `too_large` | Sayı sınırın dışında |
 | `invalid_date` | Böyle bir gün yok veya yazım yanlış |

@@ -8,7 +8,8 @@ use turevia::form::Form;
 use turevia::locale::Locale;
 use turevia::validation::{Fault, Kind};
 use turevia_api::{
-    Own, REQUEST_KEY, new_request_key, read_answer, read_fault, write_form, write_query,
+    Fields, Own, REQUEST_KEY, SessionInfo, SignInStep, new_request_key, read_answer, read_fault,
+    read_sessions, read_step, write_form, write_query,
 };
 
 /// Uygulamanın kendi alan hataları; sunucudan gelince tanınsın diye verilir.
@@ -47,6 +48,39 @@ async fn send(
     } else {
         Err(read_fault(status, &text, OWN))
     }
+}
+
+/// Girişin ve hesabın istekleri. Anahtarlar çerezde gider; burada hiç görünmez.
+/// The requests of signing in and of the account. The keys go in cookies and are never seen here.
+pub async fn account(path: &str, fields: Fields, locale: Locale) -> Result<String, Fault> {
+    let path = format!("/account/{path}");
+    send(Method::POST, &path, locale, None, Some(fields.write())).await
+}
+
+/// Oturumu yeniler; yeni anahtarın kalan saniyesini verir.
+/// Renews the session and gives the seconds left of the new key.
+pub async fn renew(locale: Locale) -> Result<u64, Fault> {
+    let body = account("renew", Fields::new(), locale).await?;
+    match read_step(&body)? {
+        SignInStep::Open(open) => Ok(open.left),
+        _ => Err(Fault::new(Kind::Unexpected)),
+    }
+}
+
+/// Kişinin adı ve hesabı.
+/// The name and the account of the person.
+pub async fn me(locale: Locale) -> Result<Fields, Fault> {
+    Fields::read(&send(Method::GET, "/account/me", locale, None, None).await?)
+}
+
+pub async fn sessions(locale: Locale) -> Result<Vec<SessionInfo>, Fault> {
+    read_sessions(&send(Method::GET, "/account/sessions", locale, None, None).await?)
+}
+
+/// Kişinin kurduğu ikinci adımlar.
+/// The second steps the person has set up.
+pub async fn steps(locale: Locale) -> Result<Fields, Fault> {
+    Fields::read(&send(Method::GET, "/account/steps", locale, None, None).await?)
 }
 
 /// Tablonun istediği kayıtlar.

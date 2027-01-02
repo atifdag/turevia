@@ -9,7 +9,7 @@ use axum::response::Response;
 use gallery_common::{NAME_TAKEN, customer_form, customer_options, customer_table, many_customers};
 use turevia_api::{read_form, read_query, write_answer};
 use turevia_audit::AuditedWork;
-use turevia_axum::{Fail, Language, begin, commit, json};
+use turevia_axum::{Fail, Language, Signed, begin, commit, json};
 use turevia_data::{Answer, Cell, Row, Total};
 use turevia_db::{Column, Db, Error, Filter, Id, Row as Found, Schema, Table, Work, Write};
 use turevia_form::Values;
@@ -18,7 +18,6 @@ use turevia_server::{Listing, Reply};
 use turevia_validation::{Fault, Kind};
 
 use crate::App;
-use crate::changes::who;
 
 // Müşteri bir kişidir; adı onun kişisel verisidir.
 // A customer is a person; the name is their personal data.
@@ -150,16 +149,17 @@ pub async fn one(
 /// A new record. If the connection drops and the request comes again it is not added twice.
 pub async fn add(
     State(app): State<App>,
+    Signed(own): Signed,
     headers: HeaderMap,
     body: String,
 ) -> Result<Response, Fail> {
-    let slot = match begin(&app.keys, "", &headers, &body).await {
+    let slot = match begin(&app.keys, &own.account.to_string(), &headers, &body).await {
         Ok(slot) => slot,
         Err(response) => return Ok(response),
     };
     let values = read_form(&body, |locale| customer_form(locale, None))?;
     let id = Id::new();
-    let mut work = app.trail.begin(&app.db, &who()).await?;
+    let mut work = app.trail.begin(&app.db, &own.who()).await?;
     refuse_taken(&mut work, &values, None).await?;
     work.run(&put(CUSTOMERS.insert().set(&ID, id), &values))
         .await?;
@@ -174,12 +174,13 @@ pub async fn add(
 /// Changes the record.
 pub async fn change(
     State(app): State<App>,
+    Signed(own): Signed,
     Path(id): Path<String>,
     body: String,
 ) -> Result<Response, Fail> {
     let id = read_id(&id)?;
     let values = read_form(&body, |locale| customer_form(locale, None))?;
-    let mut work = app.trail.begin(&app.db, &who()).await?;
+    let mut work = app.trail.begin(&app.db, &own.who()).await?;
     refuse_taken(&mut work, &values, Some(id)).await?;
     // Kayıt bu sırada silindiyse “kayıt bulunamadı” yanıtı gider.
     // If the record was deleted meanwhile, the response is “record not found”.
@@ -199,8 +200,12 @@ pub async fn names(db: &Db, ids: BTreeSet<&str>) -> Result<HashMap<String, Strin
     Ok(found.iter().map(pair).collect())
 }
 
-pub async fn delete(State(app): State<App>, Path(id): Path<String>) -> Result<Response, Fail> {
-    let mut work = app.trail.begin(&app.db, &who()).await?;
+pub async fn delete(
+    State(app): State<App>,
+    Signed(own): Signed,
+    Path(id): Path<String>,
+) -> Result<Response, Fail> {
+    let mut work = app.trail.begin(&app.db, &own.who()).await?;
     work.run(&CUSTOMERS.delete(ID.is(read_id(&id)?))).await?;
     work.commit().await?;
     Ok(json(200, "{}".to_owned()))

@@ -130,6 +130,9 @@ turevia_locale::texts! {
         /// Çok kullanılan veya sızmış parola.\
         /// A common or leaked password.
         leaked_password,
+        /// Doğrulama kodu yanlış veya süresi dolmuş.\
+        /// The verification code is wrong or its time has run out.
+        wrong_one_time_code,
         /// Örnek e-posta adresi.\
         /// Example email address.
         email_example,
@@ -1099,6 +1102,201 @@ turevia_locale::texts! {
         /// Ayarın veya alanın değeri.\
         /// The value of a setting or a field.
         value,
+        /// Girişte sorulan kodun başlığı.\
+        /// The title of the code asked for while signing in.
+        second_step,
+        /// Kodun nereden okunacağı: doğrulama uygulaması.\
+        /// Where to read the code: the authenticator app.
+        code_from_app,
+        /// Kodun nereden okunacağı: telefona gelen ileti.\
+        /// Where to read the code: a message on the phone.
+        code_from_sms,
+        /// Kodun nereden okunacağı: e-posta.\
+        /// Where to read the code: an e-mail.
+        code_from_email,
+        /// Kod kutusunun başlığı.\
+        /// The title of the code box.
+        one_time_code,
+        /// Kodu gönderen düğme.\
+        /// The button that sends the code.
+        verify,
+        /// Kodu bir daha isteyen düğme.\
+        /// The button that asks for the code once more.
+        send_code_again,
+        /// Kodun yola çıktığını söyleyen yazı.\
+        /// The text that says the code is on its way.
+        code_sent,
+        /// Öteki yola geçen düğme.\
+        /// The button that goes to another way.
+        use_app,
+        /// Öteki yola geçen düğme.\
+        /// The button that goes to another way.
+        use_sms,
+        /// Öteki yola geçen düğme.\
+        /// The button that goes to another way.
+        use_email,
+        /// Kurumu seçtiren kartın başlığı.\
+        /// The title of the card that asks for the organization.
+        choose_tenant,
+        /// Kurum seçme başlığının altındaki cümle.\
+        /// The sentence below the heading of choosing the organization.
+        choose_tenant_detail,
+        /// Doğrulama uygulamasını kuran kartın başlığı.\
+        /// The title of the card that sets up the authenticator app.
+        set_up_app,
+        /// Doğrulama uygulamasının nasıl kurulacağı.\
+        /// How to set up the authenticator app.
+        set_up_app_detail,
+        /// Karekodun ekran okuyucudaki adı.\
+        /// The name of the QR code for a screen reader.
+        qr_code,
+        /// Karekod okutulamıyorsa yazılacak anahtar.\
+        /// The key typed when the QR code cannot be scanned.
+        setup_key,
+        /// Yeni parola kutusunun ve kartının başlığı.\
+        /// The title of the new password box and card.
+        new_password,
+        /// Parola değişince ne olacağı.\
+        /// What happens when the password changes.
+        new_password_detail,
+        /// Parola değişti; giriş ekranında görünür.\
+        /// The password changed; it is seen on the sign-in screen.
+        password_changed,
+        /// Davet kartının altındaki cümle; `tenant` davet eden kurumdur.\
+        /// The sentence of the invitation card; `tenant` is the organization that invites.
+        invited_by,
+        /// Daveti kabul eden düğme ve kartın başlığı.\
+        /// The button that accepts the invitation and the title of the card.
+        accept_invite,
+        /// Davet edilenin hesabı varsa görünen cümle.\
+        /// The sentence seen if the invited person has an account.
+        invite_has_account,
+        /// Açık oturumlar listesinin başlığı.\
+        /// The title of the list of open sessions.
+        open_sessions,
+        /// Listedeki kendi oturumu.\
+        /// The own session in the list.
+        this_device,
+        /// Ne olduğu anlaşılmayan cihaz.\
+        /// A device that is not recognized.
+        unknown_device,
+        /// Oturumun son kullanıldığı an.\
+        /// When the session was last used.
+        last_used,
+        /// Bir oturumu kapatan düğme; `device` cihazın adıdır.\
+        /// The button that closes a session; `device` is the name of the device.
+        close_session,
+        /// Bu cihaz dışındaki oturumları kapatan düğme.\
+        /// The button that closes the sessions of other devices.
+        close_other_sessions,
+        /// Değişiklik izinde hesapların bölümü.\
+        /// The section of the accounts in the record of changes.
+        accounts,
+        /// Değişiklik izinde davetlerin bölümü.\
+        /// The section of the invitations in the record of changes.
+        invites,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_signed_in,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_sign_in_failed,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_sessions_closed,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_reset_asked,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_second_added,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_second_removed,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_invited,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_invite_withdrawn,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_invite_accepted,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_identity_added,
+        /// Değişiklik izindeki olay.\
+        /// An event in the record of changes.
+        event_identity_removed,
+        /// Değişiklik izinde kim olduğu bilinmeyen kişi.\
+        /// A person in the record of changes who is not known.
+        not_signed_in,
+        /// Giriş yolunun adı.\
+        /// The name of a way to sign in.
+        way_app,
+        /// Giriş yolunun adı.\
+        /// The name of a way to sign in.
+        way_sms,
+        /// Giriş yolunun adı.\
+        /// The name of a way to sign in.
+        way_external,
+        /// Değişiklik izinde alanın adı.\
+        /// The name of a field in the record of changes.
+        field_method,
+        /// Değişiklik izinde alanın adı.\
+        /// The name of a field in the record of changes.
+        field_way,
+        /// Değişiklik izinde alanın adı.\
+        /// The name of a field in the record of changes.
+        field_device,
+        /// Değişiklik izinde alanın adı.\
+        /// The name of a field in the record of changes.
+        field_address,
+        /// Değişiklik izinde alanın adı.\
+        /// The name of a field in the record of changes.
+        field_tenant,
+        /// Değişiklik izinde alanın adı.\
+        /// The name of a field in the record of changes.
+        field_service,
+        /// Değişiklik izinde alanın adı.\
+        /// The name of a field in the record of changes.
+        field_reason,
+        /// Değişiklik izinde alanın adı.\
+        /// The name of a field in the record of changes.
+        field_count,
+        /// Değişiklik izinde alanın adı.\
+        /// The name of a field in the record of changes.
+        field_open,
+        /// Değişiklik izinde alanın adı.\
+        /// The name of a field in the record of changes.
+        field_system,
+        /// Oturumun neden kapandığı.\
+        /// Why a session was closed.
+        reason_signed_out,
+        /// Oturumun neden kapandığı.\
+        /// Why a session was closed.
+        reason_closed,
+        /// Oturumun neden kapandığı.\
+        /// Why a session was closed.
+        reason_used_twice,
+        /// Oturumun neden kapandığı.\
+        /// Why a session was closed.
+        reason_password_changed,
+        /// Oturumun neden kapandığı.\
+        /// Why a session was closed.
+        reason_account_closed,
+        /// Oturumun neden kapandığı.\
+        /// Why a session was closed.
+        reason_account_ended,
+        /// Oturumun neden kapandığı.\
+        /// Why a session was closed.
+        reason_membership_ended,
+        /// Oturumun neden kapandığı.\
+        /// Why a session was closed.
+        reason_rules_changed,
+        /// Oturumun neden kapandığı.\
+        /// Why a session was closed.
+        reason_service_closed,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",
@@ -1405,6 +1603,31 @@ impl Words {
         let code = fault.code.as_deref()?;
         Some(fill(self.fault_code, locale, &[("code", code.into())]))
     }
+
+    /// Hatanın tek cümlesi: bir alan kabul edilmediyse onun nedeni, yoksa hatanın türü. Giriş kartı gibi tek
+    /// uyarısı olan yerlerde kullanılır.\
+    /// One sentence for a fault: the reason of a field if one was not accepted, otherwise the kind of the fault.
+    /// It is used where there is a single warning, such as the sign-in card.
+    ///
+    /// ```
+    /// use turevia_locale::Locale;
+    /// use turevia_messages::Words;
+    /// use turevia_validation::{Code, Error, Fault, Kind};
+    ///
+    /// let words = Words::of(&Locale::TURKISH);
+    /// let weak = Fault::new(Kind::InvalidInput).field("password", Error::new(Code::LeakedPassword));
+    /// assert!(words.reason(&weak, &Locale::TURKISH).contains("sız"));
+    /// let wrong = Fault::new(Kind::WrongSignIn);
+    /// assert_eq!(words.reason(&wrong, &Locale::TURKISH), words.fault_wrong_sign_in);
+    /// ```
+    #[must_use]
+    pub fn reason(&self, fault: &Fault, locale: &Locale) -> String {
+        let messages = Messages::of(locale);
+        let mut fields = fault.fields.iter();
+        let field = fields.find_map(|(_, error)| messages.text(error, locale));
+        let kind = || self.fault(fault.kind).unwrap_or(self.fault_unexpected);
+        field.unwrap_or_else(|| kind().to_owned())
+    }
 }
 
 impl Messages {
@@ -1445,6 +1668,7 @@ impl Messages {
             Code::WrongFileType => self.wrong_file_type,
             Code::NotAccepted => self.not_accepted,
             Code::LeakedPassword => self.leaked_password,
+            Code::WrongOneTimeCode => self.wrong_one_time_code,
             Code::TooEarly => self.too_early,
             Code::TooLate => self.too_late,
             _ => return None,

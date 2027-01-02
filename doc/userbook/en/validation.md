@@ -226,6 +226,7 @@ assert_eq!(key.check(&typed, now, used), None);
 | `invalid_iban` | The IBAN is incomplete or mistyped |
 | `invalid_tax_number`, `invalid_plate`, `invalid_postal_code`, `invalid_card_number` | The tax number, plate, postal code or card number is mistyped |
 | `invalid_one_time_code` | The one-time code has too few or too many digits |
+| `wrong_one_time_code` | The one-time code is wrong or has expired; the server says so |
 | `invalid_number` | The number does not follow this language's format |
 | `too_small`, `too_large` | The number is outside its limits |
 | `invalid_date` | The day does not exist or is not written correctly |

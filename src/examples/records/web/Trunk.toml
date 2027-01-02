@@ -5,6 +5,9 @@ locked = true
 # Kayıt istekleri örneğin sunucusuna gider.
 # The requests for records go to the server of the example.
 [[proxy]]
+backend = "http://127.0.0.1:8090/account"
+
+[[proxy]]
 backend = "http://127.0.0.1:8090/customers"
 
 [[proxy]]

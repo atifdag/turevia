@@ -71,7 +71,7 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | `turevia-web` | Leptos ile yazılan web parçaları |
 | `turevia-desktop` | Iced ile yazılan masaüstü parçaları; klavye ve ekran okuyucu bağı |
 | `turevia-config` | Uygulamanın açılırken okuduğu ayarlar: dosya, ortam ve komut satırı, gizli değerler; depodan kullanılır |
-| `turevia-api` | Ekran ile sunucunun ortak dili: tablonun sorusu ve yanıtı, formun değerleri, hata yanıtı, hata kodu, istek anahtarı, cihazdaki hatanın bildirilmesi; depodan kullanılır |
+| `turevia-api` | Ekran ile sunucunun ortak dili: tablonun sorusu ve yanıtı, formun değerleri, girişin adımları, hata yanıtı, hata kodu, istek anahtarı, cihazdaki hatanın bildirilmesi; depodan kullanılır |
 | `turevia-log` | Uygulamanın günlüğü: istek numarası, gizli değerlerin yıldızlanması, çalışırken değişen düzey, yazılacak yerler; depodan kullanılır |
 | `turevia-db` | Veritabanı katmanı: tek tanımdan tablolar, yazı yazmadan kurulan sorgular, birlikte yapılan işler, sürümlü tablo değişikliği, kurumların kayıtlarını ayırmak; depodan kullanılır |
 | `turevia-postgres`, `turevia-sqlserver`, `turevia-sqlite` | Veritabanı katmanının PostgreSQL, SQL Server ve SQLite bağlantıları; depodan kullanılır |
@@ -80,7 +80,7 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | `turevia-account` | Hesap, giriş, ikinci adım, davet, parola yenileme ve oturum; henüz bağımsız gözden geçirilmedi, depodan kullanılır |
 | `turevia-privacy` | Kişisel veri: bir kişinin bütün verisini dışa verme ve silme, açık rızanın kaydı; depodan kullanılır |
 | `turevia-server` | Sunucuda sayfa sayfa liste ve yinelenen kayıt isteğinin tanınması; depodan kullanılır |
-| `turevia-axum` | Sunucu parçalarının Axum bağlantısı: hata yanıtı, istek numarası, kullanıcının dili; depodan kullanılır |
+| `turevia-axum` | Sunucu parçalarının Axum bağlantısı: hata yanıtı, istek numarası, kullanıcının dili, giriş ve oturum yolları; depodan kullanılır |
 | `turevia-testing` | Sınama araçları: uydurma veri, geçici veritabanı, elle ilerletilen saat, sahte ileti kutusu, bellekte açılan masaüstü ekranı; depodan kullanılır |
 | `turevia-mobile` | Kuralları ve yazıları UniFFI ile Kotlin'e ve Swift'e açan köprü; depodan kullanılır |
 

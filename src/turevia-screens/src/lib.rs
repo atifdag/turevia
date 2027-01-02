@@ -30,6 +30,9 @@
 //!   [`Moment`] and [`by_day`]: a timeline divided into days.
 //! * [`SettingGroup`] ve [`SettingLine`]: ayar ekranının bölümleri ve satırları.\
 //!   [`SettingGroup`] and [`SettingLine`]: the parts and rows of the settings screen.
+//! * [`SignedDevice`], [`CodeWay`] ve [`QrCode`]: açık oturumlar, doğrulama kodunun yolları ve karekod.\
+//!   [`SignedDevice`], [`CodeWay`] and [`QrCode`]: open sessions, the ways of a verification code and the QR
+//!   code.
 //! * [`Slides`]: yana kayan kartlar.\
 //!   [`Slides`]: cards that slide sideways.
 //! * [`CodeLines`], [`Console`] ve [`Log`]: renklendirilen kod, komut yazılan konsol ve günlük.\
@@ -60,12 +63,14 @@ mod chat;
 mod code;
 mod console;
 mod day;
+mod device;
 mod flow;
 mod log;
 mod mailbox;
 mod moment;
 mod notes;
 mod people;
+mod qr;
 mod setting;
 mod slides;
 mod tasks;
@@ -75,12 +80,14 @@ pub use chat::{Chat, ChatGroup, ChatList, ChatMessage, Delivery};
 pub use code::{CodeLines, CodePart, Language};
 pub use console::{Console, ConsoleKind, Recall};
 pub use day::{DayName, by_day, short_moment};
+pub use device::{CodeWay, SignedDevice, device_name, is_phone};
 pub use flow::{Flow, FlowPlace, FlowStep, StepKind};
 pub use log::{Log, LogLevel, LogLine};
 pub use mailbox::{Folder, Mail, MailAct, MailShow, Mailbox};
 pub use moment::{Change, Moment};
 pub use notes::{Note, NoteAct, NoteList};
 pub use people::{Person, Tag};
+pub use qr::QrCode;
 pub use setting::{SettingGroup, SettingLine};
 pub use slides::Slides;
 pub use tasks::{Priority, TaskBoard, TaskCard, TaskColumn, TaskStep};

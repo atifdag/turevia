@@ -16,7 +16,6 @@ step_send = Sending
 phone = Phone
 phone_help = Outside Turkey, include the country code.
 identity = Turkish ID number
-one_time = Verification code
 password_help = At least 8 characters.
 password_again = Password again
 passwords_differ = The two passwords are not the same.

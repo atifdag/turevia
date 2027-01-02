@@ -205,6 +205,10 @@ pub struct Opened {
     /// Yenilenmezse oturumun kapanacağı an.\
     /// When the session closes if it is not renewed.
     pub renewal_ends: Stamp,
+    /// Kişi “oturum açık kalsın” dedi mi? Demediyse anahtarlar tarayıcı kapanınca unutulan çerezde durur.\
+    /// Did the person choose “stay signed in”? If not the keys are in a cookie that is forgotten when the
+    /// browser closes.
+    pub stay: bool,
 }
 
 impl Accounts {
@@ -336,6 +340,7 @@ impl Accounts {
             access_ends,
             renewal,
             renewal_ends,
+            stay,
         })
     }
 

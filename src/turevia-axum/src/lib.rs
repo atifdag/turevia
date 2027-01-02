@@ -12,6 +12,8 @@
 //!   [`Language`]: the language of the user.
 //! * [`begin`] ve [`commit`]: yeniden gönderilen kayıt isteğini bir kez işlemek.\
 //!   [`begin`] and [`commit`]: doing a save request that is sent again only once.
+//! * `Gate` ve `Signed`: `account` özelliği açılınca hesap ve oturum yolları.\
+//!   `Gate` and `Signed`: the routes of accounts and sessions when the `account` feature is on.
 //!
 //! # Örnek / Example
 //! ```
@@ -55,11 +57,19 @@
 //! }
 //! ```
 
+#[cfg(feature = "account")]
+mod account;
 mod fail;
 mod language;
 mod once;
+#[cfg(feature = "external")]
+mod outside;
 mod requests;
+#[cfg(feature = "account")]
+mod second;
 
+#[cfg(feature = "account")]
+pub use account::{Gate, KEYS_IN_BODY, Signed};
 pub use fail::{Fail, json};
 pub use language::Language;
 pub use once::{begin, commit};

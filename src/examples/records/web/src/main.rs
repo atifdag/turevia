@@ -1,8 +1,9 @@
 //! Kayıt tutan örneğin web ekranı: sunucudan sayfa sayfa gelen müşteriler, ekleme, düzenleme ve
-//! silme; kimin neyi değiştirdiği ve ayarlar. Önce `records-server`, sonra bu klasörde `trunk serve` çalıştırılır.
+//! silme; kimin neyi değiştirdiği, ayarlar, giriş ve açık oturumlar. Önce `records-server`, sonra bu klasörde `trunk serve` çalıştırılır.
 //! The web screen of the example that keeps records: customers that come from the server page by page,
-//! adding, editing and deleting; who changed what, and the settings. First `records-server` is run and then `trunk serve` in this folder.
+//! adding, editing and deleting; who changed what, the settings, signing in and the open sessions. First `records-server` is run and then `trunk serve` in this folder.
 
+mod account;
 mod changes;
 mod server;
 mod settings;
@@ -19,10 +20,13 @@ use turevia::theme::{ButtonKind, Icon, Look, Theme};
 use turevia::validation::{Error, Fault};
 use turevia::web::{
     Actions, Badge, Button, ConfirmDelete, Dialog, ExportRecords, FilterBar, FormField, FormView,
-    Notice, Records, RowAction, TableView, Tabs, ThemeRoot, style, text, use_locale, use_notices,
+    Notice, Progress, Records, RowAction, TableView, Tabs, ThemeRoot, style, text, use_locale,
+    use_notices, use_renewal,
 };
 use turevia::{data::Table, fonts};
+use turevia_api::Fields;
 
+use crate::account::{Entry, Security};
 use crate::changes::Changes;
 use crate::server::Save;
 use crate::settings::Settings;
@@ -38,15 +42,80 @@ fn App() -> impl IntoView {
     view! {
         <style inner_html=fonts::css(&fonts::ALL, "/fonts") + &style(&[Theme::TUREVIA])></style>
         <ThemeRoot theme=Theme::TUREVIA look>
-            <main style="padding: 1rem; display: grid; gap: 1rem">
-                <Pages />
-            </main>
+            <Session />
         </ThemeRoot>
     }
 }
 
-/// Üç sayfa; açılan sayfa verisini sunucudan yeniden ister.
-/// The three pages; the page that is opened asks the server for its data again.
+/// Kişi girmediyse giriş ekranı, girdiyse sayfalar. Oturum arka planda yenilenir.
+/// The sign-in screen if the person is not signed in and the pages if they are. The session is renewed in the
+/// background.
+#[component]
+fn Session() -> impl IntoView {
+    let locale = use_locale();
+    // Sayfa açılınca oturumun sürüp sürmediği bilinmez; yenileme isteği söyler.
+    // When the page opens it is not known whether the session goes on; the renewal request tells.
+    let signed_in = RwSignal::new(None::<bool>);
+    let renewal = use_renewal(
+        move || async move {
+            let left = server::renew(locale.get_untracked()).await;
+            if left.is_ok() && signed_in.get_untracked() != Some(true) {
+                signed_in.set(Some(true));
+            }
+            left
+        },
+        move |_| signed_in.set(Some(false)),
+    );
+    renewal.now();
+    let open = move |left: u64| {
+        renewal.start(left);
+        signed_in.set(Some(true));
+    };
+    let leave = move || {
+        spawn_local(async move {
+            if server::account("sign-out", Fields::new(), locale.get_untracked())
+                .await
+                .is_ok()
+            {
+                renewal.stop();
+                signed_in.set(Some(false));
+            }
+        });
+    };
+    move || match signed_in.get() {
+        None => view! { <Progress label=text(|w: &Words| w.loading) /> }.into_any(),
+        Some(false) => view! { <Entry on_open=open /> }.into_any(),
+        Some(true) => view! {
+            <main style="padding: 1rem; display: grid; gap: 1rem">
+                <Person on_leave=leave />
+                <Pages />
+            </main>
+        }
+        .into_any(),
+    }
+}
+
+/// Giren kişinin adı ve çıkış düğmesi.
+/// The name of the signed-in person and the sign-out button.
+#[component]
+fn Person(#[prop(into)] on_leave: Callback<()>) -> impl IntoView {
+    let locale = use_locale();
+    let name = RwSignal::new(String::new());
+    spawn_local(async move {
+        if let Ok(me) = server::me(locale.get_untracked()).await {
+            name.set(me.text("name").to_owned());
+        }
+    });
+    view! {
+        <div style="display: flex; gap: 1rem; align-items: center; justify-content: end">
+            <span dir="auto">{name}</span>
+            <Button label=text(|w: &Words| w.sign_out) icon=Icon::SignOut on_press=on_leave />
+        </div>
+    }
+}
+
+/// Dört sayfa; açılan sayfa verisini sunucudan yeniden ister.
+/// The four pages; the page that is opened asks the server for its data again.
 #[component]
 fn Pages() -> impl IntoView {
     let (locale, page) = (use_locale(), RwSignal::new("customers"));
@@ -56,6 +125,7 @@ fn Pages() -> impl IntoView {
             ("customers", texts.customers),
             ("changes", texts.stream_changes),
             ("settings", texts.org_settings),
+            ("sessions", Words::of(&locale.get()).open_sessions),
         ];
         names.map(|(id, name)| (id, name.to_owned())).to_vec()
     });
@@ -70,6 +140,7 @@ fn Pages() -> impl IntoView {
             {move || match page.get() {
                 "changes" => view! { <Changes /> }.into_any(),
                 "settings" => view! { <Settings /> }.into_any(),
+                "sessions" => view! { <Security /> }.into_any(),
                 _ => view! { <Customers /> }.into_any(),
             }}
         </Tabs>

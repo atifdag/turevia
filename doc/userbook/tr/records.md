@@ -464,3 +464,5 @@ cargo run -p records-server -- customers.db
 ```bash
 trunk serve
 ```
+
+Örnek girişle açılır: e-posta `ada@example.com`, parola `mavi kedi dokuz tepe`. Parolayı unuttuğunuzda istenen bağlantı, e-posta yerine sunucunun çalıştığı pencereye yazılır.

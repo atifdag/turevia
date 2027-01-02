@@ -147,6 +147,9 @@ codes! {
     /// Parola çok kullanılan veya başka yerde sızmış bir parola.\
     /// The password is a common one or has leaked elsewhere.
     LeakedPassword = "leaked_password",
+    /// Doğrulama kodu yanlış veya süresi dolmuş.\
+    /// The verification code is wrong or its time has run out.
+    WrongOneTimeCode = "wrong_one_time_code",
 }
 
 /// Hata iletisinde gösterebileceğiniz sınırı verir. Örneğin metin fazla uzunsa izin verilen

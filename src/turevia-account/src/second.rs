@@ -363,6 +363,6 @@ pub(crate) fn digits(code: &str) -> String {
 }
 
 pub(crate) fn wrong_code() -> Error {
-    let error = turevia_validation::Error::new(Code::InvalidOneTimeCode);
+    let error = turevia_validation::Error::new(Code::WrongOneTimeCode);
     Error::refused("code", error)
 }

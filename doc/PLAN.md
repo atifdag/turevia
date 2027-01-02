@@ -30,10 +30,10 @@ Yayın: yeni bir paket, bir örnek üründe baştan sona çalıştığı görül
 
 ### Hesap, giriş ve oturum
 
-Kullanıcıyı tanıyan katmandır. Veri erişimine ve kurum ayrımına dayanır. Hesap, parola, ikinci adım, davet, parola yenileme, giriş kuralları, dış hizmetle giriş ve oturumun sunucu tarafı `turevia-account` paketinde bitti; kalanlar aşağıdadır. Şifreleme işleri yazılmaz; bilinen ve denetlenmiş kütüphaneler kullanılır. Paket, örnek üründe çalıştığı görülünce yayımlanır ve bağımsız gözden geçirme bitene kadar “henüz bağımsız gözden geçirilmedi” notunu taşır; not paketin tanıtımında, kılavuz sayfasında ve [güvenlik bildiriminde](../SECURITY.md) durur.
+Kullanıcıyı tanıyan katmandır. Veri erişimine ve kurum ayrımına dayanır. Hesap, parola, ikinci adım, davet, parola yenileme, giriş kuralları, dış hizmetle giriş ve oturumun sunucu tarafı `turevia-account` paketinde, ekranları web'de bitti; kalanlar aşağıdadır. Şifreleme işleri yazılmaz; bilinen ve denetlenmiş kütüphaneler kullanılır. Paket, örnek üründe çalıştığı görülünce yayımlanır ve bağımsız gözden geçirme bitene kadar “henüz bağımsız gözden geçirilmedi” notunu taşır; not paketin tanıtımında, kılavuz sayfasında ve [güvenlik bildiriminde](../SECURITY.md) durur.
 
-- [ ] **Ekran tarafı.** Eldeki giriş ekranına ikinci adım, kurum seçme, parola yenileme ve açık oturumlar ekranları eklenir. Oturumu arka planda yenileyen parça dört ortamda da bulunur; anahtarlar cihazın şifreli kasasında durur, tercihlerin saklandığı yerde durmaz.
-- [ ] **Kabul.** Örnek üründe giriş ekranından oturumun kapanmasına kadar bütün yol denenir. Kılavuza üç dilde sayfa eklenir.
+- [ ] **Masaüstü ve telefon ekranları.** Web'de bulunan ikinci adım, kurum seçme, parola yenileme, davet ve açık oturumlar ekranları masaüstüne, Android'e ve iPhone'a eklenir. Oturumu arka planda yenileyen parça oralarda da bulunur; anahtarlar cihazın şifreli kasasında durur, tercihlerin saklandığı yerde durmaz.
+- [ ] **Kılavuz.** Üç dilde sayfa eklenir.
 
 ### Modül, izin, rol ve menü
 

@@ -35,7 +35,7 @@ fn sides(is_open: Signal<bool>, node: NodeRef<Div>, list: AnyView, open: AnyView
 /// Metni panoya kopyalar; kopyalanınca simgesi onay işaretine döner.\
 /// Copies the text to the clipboard; its icon turns into a check mark when it is copied.
 #[component]
-fn CopyButton(#[prop(into)] value: String) -> impl IntoView {
+pub(crate) fn CopyButton(#[prop(into)] value: String) -> impl IntoView {
     let done = RwSignal::new(false);
     let value = StoredValue::new(value);
     let copy = move || {

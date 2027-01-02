@@ -146,7 +146,6 @@ turevia_locale::texts! {
         phone,
         phone_help,
         identity,
-        one_time,
         password_help,
         password_again,
         passwords_differ,

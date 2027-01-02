@@ -219,6 +219,9 @@ icons! {
     /// Durdur.\
     /// Pause.
     Pause "pause" "M8.5 5v14M15.5 5v14",
+    /// Akıllı telefon.\
+    /// A smartphone.
+    Phone "phone" "M8.5 3.5h7a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19V5a1.5 1.5 0 0 1 1.5-1.5zM11 17.5h2",
     /// Üstte sabitleme.\
     /// Pinning to the top.
     Pin "pin" "M9 4h6l-.8 6 3.3 3.5h-11L9.8 10zM12 13.5V20",

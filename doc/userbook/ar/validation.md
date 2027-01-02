@@ -264,6 +264,7 @@ assert_eq!(key.check(&typed, now, used), None);
 | `invalid_iban` | رقم الآيبان ناقص أو مكتوب بشكل خاطئ |
 | `invalid_tax_number`، `invalid_plate`، `invalid_postal_code`، `invalid_card_number` | الرقم الضريبي أو اللوحة أو الرمز البريدي أو رقم البطاقة مكتوب بشكل خاطئ |
 | `invalid_one_time_code` | خانات الرمز لمرة واحدة ناقصة أو زائدة |
+| `wrong_one_time_code` | الرمز لمرة واحدة خاطئ أو انتهت صلاحيته، والخادم هو من يبلّغ بذلك |
 | `invalid_number` | الرقم لا يتبع طريقة الكتابة في هذه اللغة |
 | `too_small`، `too_large` | الرقم خارج الحدود |
 | `invalid_date` | اليوم غير موجود أو مكتوب بشكل غير صحيح |
