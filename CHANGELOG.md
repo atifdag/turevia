@@ -2,6 +2,12 @@
 
 Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananın ne yapması gerektiğini anlatır. En yeni sürüm üsttedir.
 
+## Sonraki sürüm
+
+### Düzeltilenler
+
+- Masaüstünde tek satırlık yazı kutusunda Arapça gibi sağdan sola yazı seçilince seçimin zemini görünmüyordu.
+
 ## 0.1.3
 
 Bütün paketler aynı sürüme geçer. Birini güncelliyorsanız ötekileri de 0.1.3 yapın.

@@ -1,12 +1,18 @@
 use accesskit::Role;
+use iced::advanced::Renderer as _;
+use iced::advanced::graphics::text::cosmic_text::Cursor;
+use iced::advanced::text::{Paragraph as _, Shaping, Text, Wrapping};
 use iced::advanced::widget::{Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer, text};
-use iced::alignment::Horizontal;
+use iced::alignment::{self, Horizontal};
 use iced::keyboard::{self, Key, key::Named};
 use iced::widget::container;
 use iced::widget::text::LineHeight;
 use iced::widget::text_input::{self, TextInput, Value};
-use iced::{Border, Element, Event, Length, Padding, Point, Rectangle, Size, Theme, Vector, mouse};
+use iced::{
+    Border, Color, Element, Event, Font, Length, Padding, Point, Rectangle, Size, Theme, Vector,
+    mouse,
+};
 use turevia_messages::Words;
 use turevia_theme::{Icon, size};
 use turevia_validation::Input;
@@ -18,7 +24,8 @@ use crate::local::{Local, Wish};
 use crate::part::{Facts, Talk};
 use crate::ui::{Ui, paint};
 
-type Inner = text_input::State<<iced::Renderer as text::Renderer>::Paragraph>;
+type Paragraph = <iced::Renderer as text::Renderer>::Paragraph;
+type Inner = text_input::State<Paragraph>;
 type OnKey<'a, Message> = Box<dyn Fn(Named) -> Option<Message> + 'a>;
 
 /// Kutunun içinde olan.\
@@ -229,6 +236,9 @@ impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message
         } else {
             (start, INSET)
         };
+        let marked = (!own.secret && has_rtl(&own.value.text))
+            .then(|| (ui.font(), paint(colors.accent).scale_alpha(0.35)));
+        let ours = marked.is_some();
         let mut input = TextInput::new(&own.placeholder, &own.value.text)
             .on_input(Typed::Text)
             .on_paste(Typed::Text)
@@ -253,7 +263,11 @@ impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message
                 icon: paint(colors.muted),
                 placeholder: paint(colors.muted),
                 value: paint(colors.text),
-                selection: paint(colors.accent).scale_alpha(0.35),
+                selection: if ours {
+                    Color::TRANSPARENT
+                } else {
+                    paint(colors.accent).scale_alpha(0.35)
+                },
             });
         if own.on_submit.is_some() {
             input = input.on_submit(Typed::Submit);
@@ -278,6 +292,8 @@ impl<'a, Message: Clone + 'a> From<TextBox<'a, Message>> for Element<'a, Message
             value: own.value,
             facts,
             rtl: ui.rtl(),
+            end,
+            marked,
             height,
             casing,
             on_edit: own.on_edit,
@@ -377,6 +393,13 @@ struct Frame<'a, Message> {
     value: Input,
     facts: Facts,
     rtl: bool,
+    /// Yazı sağa mı dayalı?\
+    /// Is the text aligned to the right?
+    end: bool,
+    /// Sağdan sola yazıda seçimin zeminini kutu çizer; yazı tipi ve zeminin rengi.\
+    /// For right to left text the box draws the ground of the selection; the font and the color of
+    /// the ground.
+    marked: Option<(Font, Color)>,
     height: f32,
     casing: Casing,
     on_edit: Box<dyn Fn(Input) -> Message + 'a>,
@@ -664,6 +687,21 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
             .draw(renderer, layout.bounds(), viewport, focused, empty);
         let mut places = layout.children();
         let place = places.next().expect("kutunun yeri");
+        if focused && let Some((font, color)) = self.marked {
+            let words = place.children().next().expect("yazının yeri").bounds();
+            let input: &Inner = tree.children[0].state.downcast_ref();
+            let value = Value::new(&self.value.text);
+            if let text_input::cursor::State::Selection { start, end } =
+                input.cursor().state(&value)
+                && let Some(ground) = selection(&value, [start, end], font, words, self.end)
+            {
+                let ground = renderer::Quad {
+                    bounds: ground,
+                    ..renderer::Quad::default()
+                };
+                renderer.with_layer(words, |renderer| renderer.fill_quad(ground, color));
+            }
+        }
         self.input.as_widget().draw(
             &tree.children[0],
             renderer,
@@ -703,6 +741,55 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Frame<'_, Messag
     }
 }
 
+/// Yazıda sağdan sola yazılan harf var mı?\
+/// Does the text have a letter written from right to left?
+fn has_rtl(text: &str) -> bool {
+    text.chars().any(|letter| {
+        matches!(letter, '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{fefe}')
+    })
+}
+
+/// Seçimin zemininin yeri. Iced yazıyı soldan sağa sayar; sağdan sola yazıda genişlik eksi çıkar ve
+/// zemin görünmez. Yazının yeri Iced'in çizdiği yerle aynıdır.\
+/// The place of the ground of the selection. Iced counts the text from left to right; for right to
+/// left text the width becomes negative and the ground is not seen. The place of the text is the
+/// same as where Iced draws it.
+fn selection(
+    value: &Value,
+    [start, end]: [usize; 2],
+    font: Font,
+    words: Rectangle,
+    right: bool,
+) -> Option<Rectangle> {
+    let content = value.to_string();
+    let drawn = Paragraph::with_text(Text {
+        content: &content,
+        bounds: Size::new(f32::INFINITY, words.height),
+        size: size::TEXT.into(),
+        line_height: LineHeight::Relative(LINE),
+        font,
+        align_x: text::Alignment::Default,
+        align_y: alignment::Vertical::Center,
+        shaping: Shaping::Advanced,
+        wrapping: Wrapping::default(),
+    });
+    let place = |letter: usize| Cursor::new(0, value.until(letter).to_string().len());
+    let run = drawn.buffer().layout_runs().next()?;
+    let (x, width) = run.highlight(place(start.min(end)), place(start.max(end)))?;
+    let room = words.width - drawn.min_width();
+    let shift = if right { room.max(0.0) } else { 0.0 };
+    // Sığmayan yazı, seçimin ucu görünecek kadar kayar.
+    // A text that does not fit moves until the end of the selection is seen.
+    let moved = drawn.grapheme_position(0, end).map_or(0.0, |end| end.x);
+    let moved = (moved + 5.0 - words.width).max(0.0);
+    Some(Rectangle {
+        x: words.x + x + shift - moved,
+        y: words.y,
+        width,
+        height: words.height,
+    })
+}
+
 /// Yazı ve imleç. Iced imleci görünen harf sayısıyla verir; birkaç karakterden oluşan harf tek
 /// sayılır.\
 /// The text and the caret. Iced gives the caret as a number of visible letters; a letter made of
@@ -715,4 +802,33 @@ fn written(text: String, caret: text_input::Cursor) -> Input {
     };
     let before = value.until(place).to_string().chars().count();
     Input::new(text, before)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Neyi: sağdan sola yazıda seçimin zemini. Niçin: genişlik eksi çıkarsa zemin çizilmez ve kişi
+    /// neyi seçtiğini göremez. Nasıl: yazının önce tümü, sonra ilk ve son sözü seçilir; ilk sözün
+    /// zemini sağda, son sözünki solda durmalıdır.
+    /// What: the ground of the selection in right to left text. Why: if the width is negative the
+    /// ground is not drawn and a person cannot see what is selected. How: first the whole text, then
+    /// its first and last word are selected; the ground of the first word must be on the right and
+    /// that of the last one on the left.
+    #[test]
+    fn the_selection_of_right_to_left_text_is_seen() {
+        let text = "مرحبا بالعالم";
+        assert!(has_rtl(text) && !has_rtl("Ada Çelik 12"));
+        let value = Value::new(text);
+        let words = Rectangle::new(Point::new(10.0, 5.0), Size::new(300.0, 20.0));
+        let ground = |range| selection(&value, range, Font::DEFAULT, words, true).expect("zemin");
+        let (all, first) = (ground([0, value.len()]), ground([0, 5]));
+        let last = ground([value.len(), 6]);
+        assert!(all.width > 40.0 && all.x > 150.0);
+        for (one, other) in [(all, words), (first, all)] {
+            assert!((one.x + one.width - other.x - other.width).abs() < 1.0);
+        }
+        assert!((last.x - all.x).abs() < 1.0);
+        assert!(last.width > 10.0 && last.x + last.width < first.x + 1.0);
+    }
 }
