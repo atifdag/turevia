@@ -47,7 +47,7 @@ assert_eq!((query.sort[0].0, query.skip, query.size), ("name", 0, 25));
 - `found` gives the places of the records that pass the search and the filters, in order. `range` is the part of them on the open page.
 - Text is sorted by the alphabet of the chosen language. Empty cells are always last.
 - Give the short name of an option cell, which never changes, and its text on the screen separately; the filter looks at the short name.
-- If the records come from a server page by page, use `query` instead of `found`: it gives the searched text, the filters, the sorting and the place of the wanted records.
+- If the records come from a server page by page, use `Remote` instead of `found`; the query and the answer are told in [Connecting the table and the form to a server](records.md).
 - `layout` turns the column settings into one line of text and `set_layout` reads it back. For where to keep it, see [Preferences and drafts](store.md).
 
 ## On the web
@@ -106,7 +106,7 @@ fn Basket() -> impl IntoView {
 ```
 
 - `heading` gives the heading of a column. For the filter of an option column, also give `options` to `FilterBar`.
-- If you give `total`, the table does not filter or sort; `rows` must then hold only the records of the open page. When `table` changes, ask for the new page with `query`, and give `busy` while waiting.
+- If the records come from a server page by page, give the table `records` instead of `rows`; waiting, errors and pages come ready. See [Connecting the table and the form to a server](records.md).
 - `on_open` turns the name of a row into a button and `on_move` lets rows be moved. Rows are not moved while the table is sorted.
 - `draw` lets you draw a cell as a badge or a link.
 - `remember` keeps the column settings in the browser under this name.
@@ -336,7 +336,7 @@ fn Export(table: RwSignal<Table>, rows: RwSignal<Vec<Row>>) -> impl IntoView {
 ```
 
 - Put the menu in the bar above the table, inside the `TableView` or `SheetView` tag.
-- `Report::of_table` takes the chosen rows, or all that pass the filters if nothing is chosen. If the records come from the server page by page, get all of them yourself and give them with `Report::new`.
+- `Report::of_table` takes the chosen rows, or all that pass the filters if nothing is chosen. If the records come from the server page by page, use [`ExportRecords`](records.md#web) on the web; elsewhere ask for all of them and give them with `Report::of_answer`.
 - `Report::of_sheet` is the report of a sheet.
 - For a PDF the print window of the browser opens; the user chooses “Save as PDF” there.
 - The `export` feature is turned on separately, together with `web`. The menu on the desktop and how the file is given are on the [desktop page](desktop.md#exporting). Elsewhere `Report::xlsx` gives the content of the file and `Report::page` the HTML page to print.

@@ -153,11 +153,12 @@ private fun Framed(texts: GalleryTexts, choices: Choices, page: String, go: (Str
                 }
             }
             "form" -> SampleForm(texts)
-            "data" -> Tabbed(texts.data, texts.customers, texts.prices, texts.documents) { tab ->
+            "data" -> Tabbed(texts.data, texts.customers, texts.prices, texts.documents, texts.largeList) { tab ->
                 when (tab) {
                     0 -> Customers(texts)
                     1 -> Prices(texts)
-                    else -> Documents(texts)
+                    2 -> Documents(texts)
+                    else -> LargeList(texts)
                 }
             }
             "frame" -> Menus(texts)

@@ -458,7 +458,7 @@ struct Items: View {
 - Seçenek sütununun yazılarını Rust'ta `PhoneTable::options` ile verin; filtre de onları kullanır.
 - `actions` kaydın yanına düğme koyar; ikiden çok iş tek düğmenin menüsünde durur. `onOpen` kaydın başlığını düğme yapar. `tools` listenin üstüne “Ekle” gibi bir düğme koyar.
 - `draw` bir değeri rozet gibi başka bir parçayla çizmenizi sağlar; `nil` döndürdüğünüz değer yazı olarak görünür.
-- Kayıtlar sunucudan sayfa sayfa geliyorsa Rust'ta `fill` yerine `fill_page` ile açık sayfayı ve hepsinin sayısını verin. `table.state.asked` her değiştiğinde yeni sayfayı `Table::query` ile isteyin, beklerken `busy` verin.
+- Kayıtlar sunucudan sayfa sayfa geliyorsa Rust'ta `fill` yerine `from_server` kullanın; ekran sayfaları kendisi ister. Ayrıntısı [Tabloyu ve formu sunucuya bağlamak](records.md#android-ve-iphone) sayfasındadır.
 - Kullanıcının seçtiği sütunların sonraki açılışta gelmesi için tabloya ad verin: `TureviaTable(name: "basket") { … }`. Ayrıntısı [Tercihler ve taslaklar](store.md) sayfasındadır.
 
 ## Ağaç ve konum yolu
@@ -633,7 +633,7 @@ struct Report: View {
 - Rapora seçili kayıtlar, seçim yoksa süzülenlerin hepsi girer. Hesap tablosu için `sheet.core.report` kullanın. Rapora nelerin girdiği [veri sayfasında](data.md#dışa-aktarma) yazar.
 - Excel dosyasının yerini kullanıcı telefonun dosya penceresinde seçer. Sonuç, uygulamanın [bildirimlerinde](#geri-bildirim) görünür.
 - PDF için telefonun yazdırma penceresi açılır; kullanıcı orada paylaş düğmesiyle PDF'i kaydeder veya gönderir.
-- Kayıtlar sunucudan sayfa sayfa geliyorsa hepsini Rust'ta getirip `Report::new` ile verin ve `PhoneReport::new` ile döndürün. Bunun için `turevia` bağımlılığında `export` özelliğini açın.
+- Kayıtlar sunucudan sayfa sayfa geliyorsa düğmeye tablonun kendisini verin: `TureviaExport(texts.basket, table: table)`. Seçim yoksa filtreden geçen bütün kayıtlar sunucudan istenir.
 
 ## Uygulama çerçevesi
 

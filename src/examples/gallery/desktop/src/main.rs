@@ -8,6 +8,7 @@ mod documents;
 mod export;
 mod feedback;
 mod frame;
+mod large;
 mod outside;
 mod pages;
 mod prices;
@@ -28,6 +29,7 @@ use crate::customers::Customers;
 use crate::documents::Documents;
 use crate::feedback::Feedback;
 use crate::frame::Frame;
+use crate::large::LargeList;
 use crate::outside::Outside;
 use crate::pages::Page;
 use crate::prices::Prices;
@@ -82,6 +84,7 @@ struct App {
     documents: Documents,
     customers: Customers,
     prices: Prices,
+    large: LargeList,
     board: Board,
     screens: Screens,
 }
@@ -106,6 +109,7 @@ enum Message {
     Documents(documents::Event),
     Customers(customers::Event),
     Prices(prices::Event),
+    Large(large::Event),
     Board(Board),
     Screens(screens::Event),
     Frame(frame::Event),
@@ -138,6 +142,7 @@ impl App {
             documents: Documents::new(&choices.locale),
             customers: Customers::new(&choices.locale),
             prices: Prices::new(&choices.locale),
+            large: LargeList::new(),
             board: overview(),
             screens: Screens::new(&choices.locale),
             org: 0,
@@ -157,7 +162,8 @@ impl App {
         let system = system::theme().map(Message::System);
         let mut app = Self::new();
         app.restore(FileStore::new("turevia-gallery"));
-        (app, Task::batch([open.map(Message::Opened), system]))
+        let large = app.large.load(&app.choices.locale).map(Message::Large);
+        (app, Task::batch([open.map(Message::Opened), system, large]))
     }
 
     /// Önceki açılışta saklananları geri yükler.
@@ -219,12 +225,16 @@ impl App {
                 if let Some(store) = &self.store {
                     choices.keep(&self.choices, store);
                 }
+                let moved = self.choices.locale.id != choices.locale.id;
                 self.choices = *choices;
                 self.sample.change_locale(choices.locale);
                 self.customers.change_locale(&choices.locale);
                 self.prices.change_locale(&choices.locale);
                 self.outside.change_locale(choices.locale);
                 self.screens = Screens::new(&choices.locale);
+                if moved {
+                    return self.large.load(&choices.locale).map(Message::Large);
+                }
             }
             Message::Sample(event) => {
                 let work = self.sample.update(event);
@@ -249,6 +259,10 @@ impl App {
                 return work.map(Message::Customers);
             }
             Message::Prices(event) => self.prices.update(event, &self.choices.locale),
+            Message::Large(event) => {
+                let work = self.large.update(event, &self.choices.locale);
+                return work.map(Message::Large);
+            }
             Message::Board(board) => {
                 if let Some(store) = &self.store {
                     store.write("board", Some(&board.layout()));
@@ -597,6 +611,26 @@ mod tests {
                 Some(place) => draw_pressed(name, &ui, (width, 900.0), page, place),
                 None => draw(name, &ui, (width, 900.0), page()),
             }
+        }
+    }
+
+    /// `SHOTS` klasörüne sunucudan gelen listeyi yazar; gözle bakmak içindir.
+    /// Writes the list that comes from a server into the `SHOTS` folder, for looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_large_list() {
+        let fault = Fault::new(Kind::Temporary);
+        for (name, query, fault) in [
+            ("large", "lang=tr&look=light", None),
+            ("large-fault", "lang=ar&look=dark", Some(fault)),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            app.large = LargeList::shown(&app.choices.locale, fault);
+            let ui = app.ui();
+            let page = app.large.view(&ui).map(Message::Large);
+            let page = container(page).padding(size::GAP * 2.0);
+            draw(name, &ui, (1000.0, 760.0), ui.ground(false, page));
         }
     }
 

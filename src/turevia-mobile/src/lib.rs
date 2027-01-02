@@ -56,6 +56,7 @@ pub use sheet::{PhoneSheet, SheetCell, SheetPressed, SheetRecord, SheetSpot, She
 pub use stream::{StreamChange, StreamDay, StreamRecord, stream_days};
 pub use table::{
     ColumnState, PhoneTable, TableFilter, TableOption, TableRecord, TableState, TableValue,
+    WholeReport,
 };
 pub use tree::{PathStep, PhoneTree, TreeLine};
 

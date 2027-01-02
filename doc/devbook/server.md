@@ -72,6 +72,17 @@ TUREVIA_TEST_SQLSERVER='sqlserver://sa:Turevia-Test-1@localhost:51433/master' ca
 docker stop turevia-test-postgres turevia-test-sqlserver
 ```
 
+## Liste, form ve istek anahtarı
+
+Ekrandaki tablo ve form, sunucuda da aynı tanımla çalışır. Yazıları `turevia-api` hazırlar ve okur, soruyu `turevia-server` veritabanından yanıtlar, `turevia-axum` bunları Axum'a bağlar. Başka bir sunucu kütüphanesi ilk ikisini kendi bağlar.
+
+- **Soru.** Sunucu, tablonun bildirmediği sütunu, süzülmeyen ve sıralanmayan sütunu, en büyük sayfadan büyük sayfayı ve uzun aramayı reddeder. `Listing` ekrandaki her sütunun veritabanındaki karşılığını açılışta denetler; eksik veya türü tutmayan bağ uygulamayı durdurur.
+- **Sıra.** Seçilen sütundan sonra birincil anahtar eklenir; eşit değerli kayıtlar sayfalar arasında yinelenmez ve kaybolmaz.
+- **Sayı.** Uyan kayıtlar en çok 10.000'e kadar sayılır; sınır aşılınca yanıt “bundan çok” der. Sonraki sayfanın olup olmadığı, bir kayıt fazla okunarak anlaşılır.
+- **Form.** Ekran, alanların okunmuş değerini ve dilini gönderir; sunucu kuralları yeniden çalıştırır. Sunucunun bulduğu hata alanın adıyla döner. Form, seçenek listesini bilmez; seçilen değerin listede olduğunu uygulama `check` ile denetler.
+- **İstek anahtarı.** Anahtar, sahibiyle ve isteğin içeriğinin özetiyle saklanır. Aynı anahtar başka içerikle gelirse istek reddedilir. Veritabanında tutulan anahtarın yanıtı kayıtla aynı işte yazılır; iş geri alınırsa anahtar da boşalır.
+- **Kayıt tutan örnek.** `src/examples/records`, aşamanın kabul örneğidir: `server` SQLite'ta 12.500 müşteri tutar, `web` onları listeler ve düzenler. İki taraf da örnek uygulamanın ortak tablosunu ve formunu kullanır.
+
 ## Sınama araçları
 
 `turevia-testing` uygulamayı yazanın sınamaları içindir; bu depodaki masaüstü sınamaları da aynı ekran yardımcısını kullanır.

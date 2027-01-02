@@ -81,8 +81,13 @@ pub fn sample_form(locale: Locale) -> Form {
 /// The sentence for the app's own error code.
 #[must_use]
 pub fn explain(error: Error, locale: &Locale) -> Option<String> {
-    let differ = error.code == Code::Custom("passwords_differ");
-    differ.then(|| GalleryTexts::of(locale).passwords_differ.to_owned())
+    let texts = GalleryTexts::of(locale);
+    let text = match error.code {
+        Code::Custom("passwords_differ") => texts.passwords_differ,
+        crate::NAME_TAKEN => texts.name_taken,
+        _ => return None,
+    };
+    Some(text.to_owned())
 }
 
 /// Alanın etiketi.

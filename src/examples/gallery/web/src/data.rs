@@ -1,12 +1,18 @@
 //! Veri parçaları: müşterilerin tablosu.
 //! The data parts: the table of customers.
 
+use std::cell::Cell;
+use std::future::poll_fn;
+use std::rc::Rc;
+use std::task::Poll;
+use std::time::Duration;
+
 use gallery_common::{
     GalleryTexts, customer_form, customer_heading, customer_in, customer_options, customer_row,
-    customer_table, customers,
+    customer_server, customer_table, customers,
 };
 use leptos::prelude::*;
-use turevia::data::{Cell, Column, Row, Table};
+use turevia::data::{Cell as Value, Column, Remote, Row, Table};
 use turevia::export::Report;
 use turevia::form::{Form, Values, Widget};
 use turevia::locale::{Locale, fill};
@@ -14,8 +20,9 @@ use turevia::messages::Words;
 use turevia::shell::Panel;
 use turevia::theme::{ButtonKind, Icon};
 use turevia::web::{
-    Actions, Badge, Button, Confirm, ConfirmDelete, Details, Dialog, ExportMenu, FilterBar,
-    FormField, FormView, FramePane, Notice, RowAction, TableView, text, use_locale, use_notices,
+    Actions, Badge, Button, Confirm, ConfirmDelete, Details, Dialog, ExportMenu, ExportRecords,
+    FilterBar, FormField, FormView, FramePane, Notice, Records, RowAction, TableView, text,
+    use_locale, use_notices,
 };
 
 /// Veri sayfasındaki müşteriler. Tablo sayfadadır; seçilen kaydın bilgileri ve listenin sonucu
@@ -184,15 +191,15 @@ fn directory_rows(kind: Directory, customers: &[Row], locale: &Locale) -> Vec<Ro
             let mut count = 0_i64;
             let mut active = 0_i64;
             for row in customers {
-                if matches!(&row.cells[1], Cell::Choice(city, _) if city == &id) {
+                if matches!(&row.cells[1], Value::Choice(city, _) if city == &id) {
                     count += 1;
-                    if matches!(row.cells.last(), Some(Cell::Choice(state, _)) if state == "active") {
+                    if matches!(row.cells.last(), Some(Value::Choice(state, _)) if state == "active") {
                         active += 1;
                     }
                 }
             }
             (count > 0).then(|| Row::new(id.clone(), [
-                Cell::choice(id, label), count.into(), active.into(), (count - active).into(),
+                Value::choice(id, label), count.into(), active.into(), (count - active).into(),
             ]))
         }).collect();
     }
@@ -203,11 +210,11 @@ fn directory_rows(kind: Directory, customers: &[Row], locale: &Locale) -> Vec<Ro
         .filter_map(|row| {
             let number = row.id.strip_prefix('c')?.parse::<usize>().ok()?;
             let name = row.cells[0].clone();
-            let Cell::Choice(id, _) = &row.cells[1] else {
+            let Value::Choice(id, _) = &row.cells[1] else {
                 return None;
             };
             let (_, label) = cities.iter().find(|(city, _)| city == id)?;
-            let city = Cell::choice(id, label);
+            let city = Value::choice(id, label);
             let cells = match kind {
                 Directory::Addresses => {
                     let streets = ["Çınar", "Lale", "Pınar", "Güneş", "Bahar"];
@@ -215,12 +222,12 @@ fn directory_rows(kind: Directory, customers: &[Row], locale: &Locale) -> Vec<Ro
                     [
                         name,
                         city,
-                        Cell::Text(format!("{street} Sokak No: {number}")),
+                        Value::Text(format!("{street} Sokak No: {number}")),
                     ]
                 }
                 Directory::Contacts => [
                     name,
-                    Cell::Text(format!("{}.{}@example.com", id, number)),
+                    Value::Text(format!("{}.{}@example.com", id, number)),
                     city,
                 ],
                 Directory::Groups => unreachable!(),
@@ -276,7 +283,7 @@ pub fn Customers(
             let name = all.with_untracked(|all| {
                 let row = all.iter().find(|row| row.id == id)?;
                 match &row.cells[0] {
-                    Cell::Text(name) => Some(name.clone()),
+                    Value::Text(name) => Some(name.clone()),
                     _ => None,
                 }
             });
@@ -295,7 +302,7 @@ pub fn Customers(
         });
     };
     let draw = move |(column, row): (&'static str, Row)| {
-        let Some(Cell::Choice(id, label)) = row.cells.last().cloned() else {
+        let Some(Value::Choice(id, label)) = row.cells.last().cloned() else {
             return None;
         };
         let active = id == "active";
@@ -348,6 +355,66 @@ pub fn Customers(
             />
         </section>
     }
+}
+
+/// Kayıtları sunucuda duran liste. Sunucunun yerine, kısa süre bekleyip yanıt veren bir işlev geçer.
+/// A list whose records are on a server. A function that waits a little and answers stands in for the
+/// server.
+#[component]
+pub fn LargeList() -> impl IntoView {
+    let locale = use_locale();
+    let table = RwSignal::new(customer_table());
+    let records = Records::new(table, Remote::new(), move |query| async move {
+        pause(Duration::from_millis(300)).await;
+        Ok(customer_server(&query, &locale.get_untracked()))
+    });
+    // Seçeneklerin yazısı sunucudan gelir; dil değişince kayıtlar yeniden istenir.
+    // The texts of the options come from the server; the records are asked for again when the language
+    // changes.
+    Effect::new(move |before: Option<&'static str>| {
+        let now = locale.get().id;
+        if before.is_some_and(|before| before != now) {
+            records.reload();
+        }
+        now
+    });
+    let heading = move |column| customer_heading(column, &locale.get()).to_owned();
+    let label = text(|t: &GalleryTexts| t.large_list);
+    view! {
+        <section class="stack">
+            <FilterBar
+                table
+                heading
+                options=move |column| customer_options(column, &locale.get())
+            />
+            <TableView label table records heading pickable=true>
+                <ExportRecords title=label records heading />
+            </TableView>
+        </section>
+    }
+}
+
+async fn pause(time: Duration) {
+    let over = Rc::new(Cell::new(false));
+    let mut started = false;
+    poll_fn(|context| {
+        if over.get() {
+            return Poll::Ready(());
+        }
+        if !started {
+            started = true;
+            let (over, waker) = (Rc::clone(&over), context.waker().clone());
+            set_timeout(
+                move || {
+                    over.set(true);
+                    waker.wake();
+                },
+                time,
+            );
+        }
+        Poll::Pending
+    })
+    .await;
 }
 
 /// Müşterinin eklendiği ve düzenlendiği pencere. Kaydedilmemiş değişiklik varken kapatılırsa

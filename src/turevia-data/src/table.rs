@@ -52,9 +52,10 @@ pub struct Query {
 /// [`set_layout`](Self::set_layout) at the next start.
 ///
 /// Kayıtlar sunucudaysa hepsini indirmek gerekmez: [`query`](Self::query) sunucuya ne
-/// sorulacağını söyler.\
+/// sorulacağını söyler, [`Remote`](crate::Remote) gelen yanıtı ve bekleyen soruyu tutar.\
 /// If the records are on a server there is no need to download them all: [`query`](Self::query)
-/// says what to ask the server.
+/// says what to ask the server, and [`Remote`](crate::Remote) keeps the answer that came and the
+/// query that is waiting.
 ///
 /// ```
 /// use turevia_data::{Column, Table};
@@ -152,6 +153,13 @@ impl Table {
 
     // Sütunlar.
     // Columns.
+
+    /// Bütün sütunlar, tanımlandıkları sırayla; satırın değerleri de bu sıradadır.\
+    /// All columns, in the order in which they were defined; the values of a row are in this order too.
+    #[must_use]
+    pub fn defined(&self) -> &[Column] {
+        &self.columns
+    }
 
     /// Bütün sütunlar, ekrandaki sırayla.\
     /// All columns, in the order on the screen.

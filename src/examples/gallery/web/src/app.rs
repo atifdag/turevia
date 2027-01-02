@@ -415,6 +415,7 @@ pub fn App(
                     |t| t.documents,
                     view! { <documents::Documents /> }.into_any(),
                 ),
+                (|t| t.large_list, view! { <data::LargeList /> }.into_any()),
             ],
         ),
         Page::Frame => tabbed(

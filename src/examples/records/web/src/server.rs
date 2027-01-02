@@ -1,0 +1,110 @@
+//! Sunucuya giden istekler ve yanıtlarının okunması.
+//! The requests that go to the server and reading their responses.
+
+use gallery_common::{NAME_TAKEN, customer_table};
+use gloo_net::http::{Method, RequestBuilder};
+use turevia::data::{Answer, Query, Row};
+use turevia::form::Form;
+use turevia::locale::Locale;
+use turevia::validation::{Fault, Kind};
+use turevia_api::{
+    Own, REQUEST_KEY, new_request_key, read_answer, read_fault, write_form, write_query,
+};
+
+/// Uygulamanın kendi alan hataları; sunucudan gelince tanınsın diye verilir.
+/// The app's own field errors; given so that they are recognized when they come from the server.
+const OWN: Own<'_> = Own {
+    kinds: &[],
+    codes: &[NAME_TAKEN],
+};
+
+/// İsteği gönderir; yanıtın yazısını veya hatayı verir. Yanıt gelmediyse durum sıfırdır.
+/// Sends the request and gives the text of the response or the fault. If no response came the status
+/// is zero.
+async fn send(
+    method: Method,
+    path: &str,
+    locale: Locale,
+    key: Option<&str>,
+    body: Option<String>,
+) -> Result<String, Fault> {
+    let mut request = RequestBuilder::new(path)
+        .method(method)
+        .header("accept-language", locale.id)
+        .header("content-type", "application/json");
+    if let Some(key) = key {
+        request = request.header(REQUEST_KEY, key);
+    }
+    let request = match body {
+        Some(body) => request.body(body),
+        None => request.build(),
+    };
+    let lost = |_| read_fault(0, "", OWN);
+    let response = request.map_err(lost)?.send().await.map_err(lost)?;
+    let (status, text) = (response.status(), response.text().await.map_err(lost)?);
+    if response.ok() {
+        Ok(text)
+    } else {
+        Err(read_fault(status, &text, OWN))
+    }
+}
+
+/// Tablonun istediği kayıtlar.
+/// The records the table wants.
+pub async fn list(query: Query, locale: Locale) -> Result<Answer, Fault> {
+    let body = Some(write_query(&query));
+    let text = send(Method::POST, "/customers/list", locale, None, body).await?;
+    read_answer(&text, &customer_table())
+}
+
+/// Düzenlenecek kaydın sunucudaki son hâli.
+/// The latest state on the server of the record to edit.
+pub async fn one(id: &str, locale: Locale) -> Result<Row, Fault> {
+    let path = format!("/customers/{id}");
+    let text = send(Method::GET, &path, locale, None, None).await?;
+    let answer = read_answer(&text, &customer_table())?;
+    answer
+        .rows
+        .into_iter()
+        .next()
+        .ok_or_else(|| Fault::new(Kind::NotFound))
+}
+
+pub async fn delete(id: &str, locale: Locale) -> Result<(), Fault> {
+    let path = format!("/customers/{id}");
+    send(Method::DELETE, &path, locale, None, None)
+        .await
+        .map(drop)
+}
+
+/// Kaydetme isteği. Yanıt gelmeden bağlantı koparsa aynı değerler aynı anahtarla yeniden gönderilir;
+/// sunucu kaydı ikinci kez eklemez. Değerler değişince anahtar da değişir.
+/// The save request. If the connection drops before the response comes, the same values are sent again
+/// with the same key and the server does not add the record twice. When the values change, so does the
+/// key.
+#[derive(Debug, Clone, Default)]
+pub struct Save {
+    body: String,
+    key: String,
+}
+
+impl Save {
+    pub fn of(&mut self, form: &Form) -> Self {
+        let body = write_form(form);
+        if self.body != body {
+            (self.body, self.key) = (body, new_request_key());
+        }
+        self.clone()
+    }
+
+    /// Kısa adı verilmeyen kayıt yenidir.
+    /// The record without a short name is new.
+    pub async fn send(self, id: Option<String>, locale: Locale) -> Result<(), Fault> {
+        let (method, path) = match id {
+            Some(id) => (Method::PUT, format!("/customers/{id}")),
+            None => (Method::POST, "/customers".to_owned()),
+        };
+        let sent = send(method, &path, locale, Some(&self.key), Some(self.body));
+        sent.await.map(drop)
+    }
+}

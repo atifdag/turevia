@@ -62,9 +62,14 @@ struct Customers: View {
 
     private func fields(_ editing: Editing) -> some View {
         TureviaFormView(editing.form, onSave: {
-            table.change { saveCustomer(table: $0, form: editing.form.core, id: editing.id) }
-            editing.form.finish(true)
-            self.editing = nil
+            if let fault = table.change({ saveCustomer(table: $0, form: editing.form.core, id: editing.id) }) {
+                // Alanın hatası kutunun altına yazılır.
+                // The error of the field is written below the box.
+                _ = editing.form.receive(fault)
+            } else {
+                editing.form.finish(true)
+                self.editing = nil
+            }
         }) {
             TureviaFields {
                 ForEach(customerFields(language: turevia.language), id: \.name) { field in
@@ -78,5 +83,20 @@ struct Customers: View {
             }
             TureviaSubmit(turevia.words.save)
         }
+    }
+}
+
+/// Kayıtlarını sunucudan isteyen büyük liste.
+/// The large list that asks a server for its records.
+struct LargeList: View {
+    @State private var table = TureviaTable { largeTable(language: $0) }
+    let texts: GalleryTexts
+
+    var body: some View {
+        TureviaFilterBar(table)
+        TureviaTableView(
+            texts.largeList, table: table, pickable: true,
+            tools: { TureviaExport(texts.largeList, table: table) }
+        )
     }
 }

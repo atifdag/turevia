@@ -23,6 +23,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -51,7 +52,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Ekrandaki tablo. Kayıtları ve kuralları Rust'taki [core] taşır; [change] ile yapılan değişikliği
@@ -90,6 +93,25 @@ class TureviaTable(val core: PhoneTable, private val name: String? = null, priva
             version++
             val now = core.layout()
             if (name != null && now != before) store?.write(name, now)
+        }
+    }
+
+    /**
+     * Sunucudaki kayıtları yeniden ister; kayıt eklenince, değişince veya silinince çağrılır.
+     * Asks the server for the records again; called when a record is added, changed or deleted.
+     */
+    fun reload() = change { reload() }
+
+    /**
+     * Bekleyen soruyu arka planda sunucuya gönderir ve yanıtı ekrana getirir.
+     * Sends the waiting query to the server in the background and brings the answer to the screen.
+     */
+    internal suspend fun load() {
+        if (!core.state().waiting) return
+        try {
+            withContext(Dispatchers.IO) { core.load() }
+        } finally {
+            version++
         }
     }
 }
@@ -147,8 +169,8 @@ class TureviaRowAction(
  * The work done on each record; if there are more than two they are in the menu of one button.
  * @param pickable kayıtlar seçilebilir mi?
  * Can the records be chosen?
- * @param busy kayıtlar yüklenirken doğru verilir.
- * Given as true while the records are loading.
+ * @param busy kayıtlar yüklenirken doğru verilir; kayıtlarını sunucudan kendisi isteyen tabloda gerekmez.
+ * Given as true while the records are loading; not needed for a table that asks the server itself.
  * @param empty hiç kayıt yokken yazan yazı.
  * The text written when there are no records at all.
  * @param onOpen başlığa basılınca kaydın kısa adını alır.
@@ -176,18 +198,23 @@ fun TureviaTableView(
     val state = table.state
     val words = Turevia.words
     val top = remember { BringIntoViewRequester() }
+    val loading = busy || state.waiting
+    LaunchedEffect(table, state.asked) { table.load() }
     Column(modifier.panel()) {
         Named(label) { TopBar(table, pickable, Modifier.bringIntoViewRequester(top), tools) }
         Box(Modifier.fillMaxWidth().height(2.dp)) {
-            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = words.loading })
+            if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = words.loading })
         }
         for (record in state.records) {
             TureviaSeparator()
             Record(record, table, actions, pickable, onOpen, draw)
         }
-        if (state.records.isEmpty()) {
+        val fault = if (state.failed) remember(state) { table.core.fault() } else null
+        if (fault != null) {
+            TureviaFault(fault, Modifier.padding(TureviaSize.gap * 2), onRetry = { table.change { retry() } })
+        } else if (state.records.isEmpty()) {
             val inside = Modifier.padding(TureviaSize.gap * 2)
-            if (busy) {
+            if (loading) {
                 TureviaSkeleton(5, inside)
             } else {
                 val title = if (state.narrowed) words.noResults else empty ?: words.noRecords
@@ -204,7 +231,7 @@ fun TureviaTableView(
             }
         }
         TureviaSeparator()
-        Pages(table, busy, top)
+        Pages(table, loading, top)
     }
 }
 
@@ -463,11 +490,15 @@ private fun Pages(table: TureviaTable, busy: Boolean, top: BringIntoViewRequeste
             color = Turevia.colors.muted,
             style = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
         )
+        if (state.grows) {
+            if (state.more) TureviaButton(words.showMore, busy = busy) { table.change { loadMore() } }
+            return@FlowRow
+        }
         Row {
             button(TureviaIcon.First, words.firstPage, 0)
             button(TureviaIcon.ChevronStart, words.previousPage, state.page - 1)
             button(TureviaIcon.ChevronEnd, words.nextPage, state.page + 1)
-            button(TureviaIcon.Last, words.lastPage, last)
+            button(TureviaIcon.Last, words.lastPage, if (state.lastKnown) last else state.page)
         }
         if (state.sizes.size > 1) {
             TureviaButton("${words.rowsPerPage}: ${state.size}", kind = TureviaButtonKind.Quiet) { sizing = true }

@@ -14,24 +14,30 @@ name = "shop"
 
 [dependencies]
 gallery-common = { path = "../../src/examples/gallery/common" }
+turevia-data.workspace = true
+turevia-form.workspace = true
+turevia-locale.workspace = true
+turevia-validation.workspace = true
 
 [dev-dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+gloo-net = { version = "0.6.0", default-features = false, features = ["http"] }
 iced = { workspace = true, features = ["thread-pool", "tiny-skia", "wayland", "x11"] }
 leptos.workspace = true
 tracing = "0.1.45"
-tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "net", "rt-multi-thread"] }
 turevia = { path = "../../src/turevia", features = ["desktop", "export", "fonts", "form", "messages", "theme", "web"] }
 turevia-api.workspace = true
+turevia-axum.workspace = true
 turevia-config.workspace = true
 turevia-db.workspace = true
-turevia-locale.workspace = true
 turevia-log = { workspace = true, features = ["database"] }
 turevia-postgres.workspace = true
+turevia-server.workspace = true
 turevia-shell.workspace = true
 turevia-sqlite.workspace = true
 turevia-sqlserver.workspace = true
 turevia-testing = { path = "../../src/turevia-testing", features = ["database", "desktop"] }
-turevia-validation.workspace = true
 
 [lints]
 workspace = true

@@ -114,16 +114,17 @@ fn lint() -> Outcome {
         .current_dir(root().join("src"))
         .args(["fmt", "--all", "--", "--check"]))?;
     let strict = ["--", "-D", "warnings"];
-    let all = "clippy --workspace --exclude gallery-web --all-targets --all-features";
+    let all = "clippy --workspace --exclude gallery-web --exclude records-web --all-targets --all-features";
     run(cargo(all).args(strict))?;
-    let doc = "doc --workspace --exclude gallery-web --all-features --no-deps";
+    let doc =
+        "doc --workspace --exclude gallery-web --exclude records-web --all-features --no-deps";
     run(cargo(doc).env("RUSTDOCFLAGS", "-D warnings"))
 }
 
 fn test() -> Outcome {
     rules::book()?;
     run(&mut cargo(
-        "test --workspace --exclude gallery-web --all-features",
+        "test --workspace --exclude gallery-web --exclude records-web --all-features",
     ))
 }
 
@@ -192,6 +193,9 @@ fn web() -> Outcome {
             .arg(pages.join(mode)))?;
     }
     run(&mut cargo("build -p gallery-web --features ssr"))?;
+    // Kayıt tutan örneğin ekranı yalnız tarayıcı için derlenir.
+    // The screen of the example that keeps records is compiled only for the browser.
+    run(cargo("clippy -p records-web --target").args([WASM, "--", "-D", "warnings"]))?;
 
     // Bilgisayarda olmayan tarayıcılar indirilir; başka projelerin indirdikleri silinmez.
     // Browsers missing from the computer are downloaded; those of other projects are not deleted.

@@ -43,8 +43,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.atifdag.turevia.gallery.customerForm
+import io.github.atifdag.turevia.gallery.customerTable
 import io.github.atifdag.turevia.gallery.sampleFields
 import io.github.atifdag.turevia.gallery.sampleForm
+import io.github.atifdag.turevia.gallery.saveCustomer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -165,6 +168,37 @@ class FormTest {
         assertTrue(name.error()!!.isNotBlank())
         assertEquals(0, form.step)
 
+        name.performTextReplacement("Ada Yılmaz")
+        assertNull(name.error())
+    }
+
+    /**
+     * Neyi: sunucunun bulduğu hatanın doğru alanda, kullanıcının dilinde söylenmesi. Niçin: yalnız
+     * bildirim çıkarsa kullanıcı neyi düzelteceğini bilmez. Nasıl: bir müşterinin adı başka
+     * birininkiyle değiştirilip kaydedilir, sonra düzeltilir.
+     * What: an error found by the server is told at the right field in the language of the user. Why:
+     * with only a notice the user does not know what to correct. How: the name of a customer is
+     * replaced with that of another one and saved, then corrected.
+     */
+    @Test
+    fun anErrorOfTheServerIsToldAtItsField() {
+        val table = customerTable(turkish)
+        val records = table.state().records
+        screen.setContent {
+            Turevia(language = turkish) {
+                val form = rememberTureviaForm { customerForm(it, table, records[1].id) }
+                TureviaFormView(form, onSave = {
+                    saveCustomer(table, form.core, records[1].id)?.let(form::receive)
+                }) {
+                    TureviaFields { TureviaField("name", "Ad soyad") }
+                    TureviaSubmit(Turevia.words.save)
+                }
+            }
+        }
+        val name = box("Ad soyad")
+        name.performTextReplacement(records[0].title)
+        screen.onNodeWithText("Kaydet").performClick()
+        assertEquals("Bu adla kayıtlı bir müşteri var.", name.error())
         name.performTextReplacement("Ada Yılmaz")
         assertNull(name.error())
     }

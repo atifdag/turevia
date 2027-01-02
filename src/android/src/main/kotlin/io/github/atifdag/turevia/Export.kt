@@ -39,43 +39,91 @@ import kotlinx.coroutines.withContext
  * Gives the report; it is called at the moment of exporting.
  */
 @Composable
-fun TureviaExport(modifier: Modifier = Modifier, report: () -> PhoneReport) {
+fun TureviaExport(modifier: Modifier = Modifier, report: () -> PhoneReport) = Exporting(modifier) { report() }
+
+/**
+ * Tablonun “Dışa aktar” düğmesi. Filtreden geçen bütün kayıtlar girer; kayıtlar sunucudaysa bölüm
+ * bölüm istenir ve o sırada düğmeye basılamaz. Yapılamazsa veya kayıtlar sınırı aşarsa bildirim
+ * gösterir.
+ * The “Export” button of a table. All records that pass the filters go in; if they are on a server
+ * they are asked for part by part and the button cannot be pressed meanwhile. If that cannot be done,
+ * or if there are more records than the limit, it shows a notice.
+ *
+ * @param title raporun adı; dosyanın adı da bundan gelir.
+ * The name of the report; the name of the file comes from it too.
+ * @param most sunucudan en çok aktarılacak kayıt sayısı.
+ * The largest number of records to export from the server.
+ */
+@Composable
+fun TureviaExport(title: String, table: TureviaTable, modifier: Modifier = Modifier, most: Int = 50_000) {
+    val notices = Turevia.notices
+    val language = Turevia.language
+    Exporting(modifier) {
+        val whole = withContext(Dispatchers.IO) { table.core.wholeReport(title, most.toUInt()) }
+        whole.fault?.let { notices.show(it, language) }
+        whole.note?.let { notices.show(it, TureviaTone.Warning) }
+        whole.report
+    }
+}
+
+/**
+ * @param make raporu kurar; yapılamadıysa nedenini gösterip `null` döner.
+ * Builds the report; if it could not, it shows the reason and returns `null`.
+ */
+@Composable
+private fun Exporting(modifier: Modifier, make: suspend () -> PhoneReport?) {
     val words = Turevia.words
     val notices = Turevia.notices
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var open by rememberSaveable { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    // Dosyanın yeri sorulurken rapor bellekte tutulur. Telefon uygulamayı o sırada kapattıysa
+    // yeniden kurulur.
+    // The report is kept in memory while the place of the file is asked. If the phone closed the app
+    // meanwhile, it is built again.
+    var kept by remember { mutableStateOf<PhoneReport?>(null) }
     // Yazdırma penceresi kapanana kadar sayfa bellekte tutulur.
     // The page is kept in memory until the print window closes.
     var printed by remember { mutableStateOf<WebView?>(null) }
     val fail = { notices.show(words.fileNotSaved, TureviaTone.Danger) }
     val place = rememberLauncherForActivityResult(NewFile) { uri ->
+        val ready = kept.also { kept = null }
         if (uri == null) return@rememberLauncherForActivityResult
-        val bytes = report().excel
         scope.launch {
+            val bytes = (ready ?: make())?.excel ?: return@launch
             val saved = withContext(Dispatchers.IO) { context.contentResolver.write(uri, bytes) }
             if (saved) notices.show(words.fileSaved) else fail()
         }
     }
-    TureviaIconButton(TureviaIcon.Download, words.export, modifier) { open = true }
+    TureviaIconButton(TureviaIcon.Download, words.export, modifier, enabled = !busy) { open = true }
     if (!open) return
     ListSheet(words.export, { open = false }) { hide ->
-        val row = @Composable { name: String, act: () -> Unit ->
+        val row = @Composable { name: String, act: (PhoneReport) -> Unit ->
             Option(
                 Modifier.clickable(role = Role.Button) {
                     hide()
-                    act()
+                    busy = true
+                    scope.launch {
+                        try {
+                            make()?.let(act)
+                        } finally {
+                            busy = false
+                        }
+                    }
                 },
             ) { Text(name) }
         }
-        row(words.exportExcel) {
+        row(words.exportExcel) { report ->
+            kept = report
             try {
-                place.launch(report())
+                place.launch(report)
             } catch (_: ActivityNotFoundException) {
+                kept = null
                 fail()
             }
         }
-        row(words.exportPdf) { printed = print(context, report()) }
+        row(words.exportPdf) { report -> printed = print(context, report) }
     }
 }
 

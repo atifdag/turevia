@@ -1,0 +1,18 @@
+[package]
+name = "records-web"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+console_error_panic_hook = "0.1.7"
+gallery-common = { path = "../../gallery/common" }
+gloo-net = { version = "0.6.0", default-features = false, features = ["http"] }
+leptos = { workspace = true, features = ["csr"] }
+turevia = { path = "../../../turevia", features = ["export", "fonts", "web"] }
+turevia-api.workspace = true
+
+[lints]
+workspace = true

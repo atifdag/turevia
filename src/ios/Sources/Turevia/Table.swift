@@ -53,6 +53,28 @@ public final class TureviaTable {
         }
         return act(core)
     }
+
+    /// Sunucudaki kayıtları yeniden ister; kayıt eklenince, değişince veya silinince çağrılır.
+    /// Asks the server for the records again; called when a record is added, changed or deleted.
+    public func reload() { change { $0.reload() } }
+
+    /// Bekleyen soruyu arka planda sunucuya gönderir ve yanıtı ekrana getirir.
+    /// Sends the waiting query to the server in the background and brings the answer to the screen.
+    @MainActor
+    func load() async {
+        guard core.state().waiting else { return }
+        let core = core
+        await inBackground { core.load() }
+        version += 1
+    }
+}
+
+/// Bekleten işi kendi kuyruğunda yapar; ortak iş parçacıkları meşgul kalmaz.
+/// Does work that waits in its own queue; the shared threads do not stay busy.
+func inBackground<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
+    await withCheckedContinuation { done in
+        DispatchQueue.global(qos: .userInitiated).async { done.resume(returning: work()) }
+    }
 }
 
 /// Kaydın üstünde yapılan bir iş; `action` kaydın kısa adını alır.
@@ -81,8 +103,9 @@ public struct TureviaRowAction {
 ///   The work done on each record; if there are more than two they are in the menu of one button.
 /// - `pickable`: kayıtlar seçilebilir mi?
 ///   Can the records be chosen?
-/// - `busy`: kayıtlar yüklenirken doğru verilir.
-///   Given as true while the records are loading.
+/// - `busy`: kayıtlar yüklenirken doğru verilir; kayıtlarını sunucudan kendisi isteyen tabloda
+///   gerekmez.
+///   Given as true while the records are loading; not needed for a table that asks the server itself.
 /// - `empty`: hiç kayıt yokken yazan yazı.
 ///   The text written when there are no records at all.
 /// - `onOpen`: başlığa basılınca kaydın kısa adını alır.
@@ -130,10 +153,11 @@ public struct TureviaTableView<Tools: View>: View {
 
     public var body: some View {
         let state = table.state
+        let loading = busy || state.waiting
         let shape = RoundedRectangle(cornerRadius: TureviaSize.panelRadius)
         VStack(alignment: .leading, spacing: 0) {
             TopBar(table: table, state: state, pickable: pickable) { tools }.id(place)
-            if busy {
+            if loading {
                 ProgressView().progressViewStyle(.linear).tint(turevia.colors.accent)
                     .accessibilityLabel(turevia.words.loading)
             }
@@ -141,9 +165,13 @@ public struct TureviaTableView<Tools: View>: View {
                 TureviaSeparator()
                 Record(record: record, table: table, actions: actions, pickable: pickable, onOpen: onOpen, draw: draw)
             }
-            if state.records.isEmpty { nothing(state).padding(TureviaSize.gap * 2) }
+            if state.failed, let fault = table.core.fault() {
+                TureviaFault(fault, onRetry: { table.change { $0.retry() } }).padding(TureviaSize.gap * 2)
+            } else if state.records.isEmpty {
+                nothing(state, loading).padding(TureviaSize.gap * 2)
+            }
             TureviaSeparator()
-            Pages(table: table, state: state, busy: busy, top: place)
+            Pages(table: table, state: state, busy: loading, top: place)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(turevia.colors.surface, in: shape)
@@ -153,12 +181,13 @@ public struct TureviaTableView<Tools: View>: View {
         .onChange(of: turevia.language, initial: true) { _, now in
             table.change { $0.changeLanguage(language: now) }
         }
+        .task(id: state.asked) { await table.load() }
     }
 
     @ViewBuilder
-    private func nothing(_ state: TableState) -> some View {
+    private func nothing(_ state: TableState, _ loading: Bool) -> some View {
         let words = turevia.words
-        if busy {
+        if loading {
             TureviaSkeleton(rows: 5)
         } else if state.narrowed {
             TureviaEmpty(words.noResults, icon: .search) {
@@ -410,13 +439,19 @@ private struct Pages: View {
             Text(state.place)
                 .foregroundStyle(turevia.colors.muted)
                 .environment(\.layoutDirection, .leftToRight)
-            HStack(spacing: 0) {
-                button(.first, words.firstPage, 0)
-                button(.chevronStart, words.previousPage, state.page - 1)
-                button(.chevronEnd, words.nextPage, state.page + 1)
-                button(.last, words.lastPage, state.pages - 1)
+            if state.grows {
+                if state.more {
+                    TureviaButton(words.showMore, busy: busy) { table.change { $0.loadMore() } }
+                }
+            } else {
+                HStack(spacing: 0) {
+                    button(.first, words.firstPage, 0)
+                    button(.chevronStart, words.previousPage, state.page - 1)
+                    button(.chevronEnd, words.nextPage, state.page + 1)
+                    button(.last, words.lastPage, state.lastKnown ? state.pages - 1 : state.page)
+                }
             }
-            if state.sizes.count > 1 {
+            if state.sizes.count > 1 && !state.grows {
                 let size = Binding(get: { state.size }, set: { size in table.change { $0.setSize(size: size) } })
                 Menu {
                     Picker(words.rowsPerPage, selection: size) {

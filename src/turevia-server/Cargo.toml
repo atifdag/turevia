@@ -1,0 +1,29 @@
+[package]
+name = "turevia-server"
+description = "Sunucunun ekrana yanıtı: tablonun sorusunu izin verilen sütunlarla veritabanından yanıtlamak ve aynı kayıt isteğini iki kez işlememek // What the server answers the screen with: reading the query of a table from the database with the allowed columns only, and not doing the same save request twice"
+keywords = ["server", "pagination", "idempotency", "database", "table"]
+categories = ["web-programming", "database"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["rt"] }
+turevia-data.workspace = true
+turevia-db.workspace = true
+turevia-validation.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
+turevia-locale.workspace = true
+turevia-sqlite.workspace = true
+turevia-testing = { path = "../turevia-testing", features = ["database", "postgres", "sqlserver"] }
+
+[lints]
+workspace = true

@@ -1,13 +1,17 @@
 //! Tablonun uydurma müşterileri.
 //! The made-up customers of the table.
 
-use turevia_data::{Cell, Column, Row, Table, TreeItem};
+use turevia_data::{Answer, Cell, Column, Order, Query, Row, Table, Total, TreeItem};
 use turevia_form::{Field, Form, Value, Values};
 use turevia_locale::{Currency, Date, Locale};
 use turevia_messages::{CalendarWords, Words};
-use turevia_validation::{DateRule, MoneyRule, NumberRule, TextRule};
+use turevia_validation::{Code, DateRule, MoneyRule, NumberRule, TextRule};
 
 use crate::GalleryTexts;
+
+/// Aynı adla başka müşteri bulunduğunda sunucunun verdiği hata.
+/// The error the server gives when there is another customer with the same name.
+pub const NAME_TAKEN: Code = Code::Custom("name_taken");
 
 const CUSTOMER_COLUMNS: [&str; 6] = ["name", "city", "orders", "total", "joined", "state"];
 
@@ -70,7 +74,7 @@ pub fn customer_form(locale: Locale, row: Option<&Row>) -> Form {
         locale,
         [
             Field::text_with("name", TextRule::new().min(3).max(60)).required(),
-            Field::choice("city").required(),
+            Field::choice("city").required().check(known_city),
             Field::number("orders", NumberRule::new(0).min(0)),
             Field::money("total", MoneyRule::new(Currency::LIRA).min(0)),
             Field::date("joined", DateRule::new()),
@@ -92,6 +96,17 @@ pub fn customer_form(locale: Locale, row: Option<&Row>) -> Form {
         }
     }
     form
+}
+
+/// Form seçenekleri bilmez; sunucuya gelen isteği de denetlemek için listede olup olmadığına bakılır.
+/// The form does not know the options; whether the choice is in the list is checked so that a request
+/// that reaches the server is checked too.
+fn known_city(value: &Value) -> Option<Code> {
+    let Value::Choice(city) = value else {
+        return None;
+    };
+    let all = customer_options("city", &Locale::ENGLISH);
+    (!all.iter().any(|(id, _)| id == city)).then_some(Code::NotAccepted)
 }
 
 /// Formdan gelen kayıt.
@@ -173,6 +188,58 @@ pub fn customers(locale: &Locale) -> Vec<Row> {
             )
         })
         .collect()
+}
+
+/// İstenen sayıda müşteri; adlarının sonunda sıra numarası bulunur.
+/// The wanted number of customers; each name ends with its number.
+#[must_use]
+pub fn many_customers(count: usize, locale: &Locale) -> Vec<Row> {
+    let few = customers(locale);
+    let one = |at: usize| {
+        let mut row = few[at % few.len()].clone();
+        row.id = format!("s{}", at + 1);
+        if let Cell::Text(name) = &mut row.cells[0] {
+            *name = format!("{name} {}", at + 1);
+        }
+        row
+    };
+    (0..count).map(one).collect()
+}
+
+/// Sunucu yerine geçen işlev: 12.500 müşteriden istenen sayfayı verir ve en çok 10.000 kayıt sayar.
+/// Gerçek uygulamada bu soru sunucuya gider ve veritabanından yanıtlanır.
+/// A function that stands in for a server: it gives the wanted page out of 12,500 customers and counts
+/// at most 10,000 records. In a real app this query goes to the server and is answered from the
+/// database.
+#[must_use]
+pub fn customer_server(query: &Query, locale: &Locale) -> Answer {
+    const COUNTED: usize = 10_000;
+    let rows = many_customers(12_500, locale);
+    let mut table = customer_table();
+    table.search(query.search.clone());
+    for (column, filter) in &query.filters {
+        table.set_filter(column, filter.clone());
+    }
+    for (column, order) in &query.sort {
+        // İlk basış artan, ikinci basış azalan sıralar.
+        // The first press sorts up and the second one down.
+        table.press_heading(column, true);
+        if *order == Order::Down {
+            table.press_heading(column, true);
+        }
+    }
+    let found = table.found(&rows, locale);
+    let page = found.iter().skip(query.skip).take(query.size);
+    let page: Vec<Row> = page.map(|at| rows[*at].clone()).collect();
+    Answer {
+        more: query.skip + page.len() < found.len(),
+        rows: page,
+        total: if found.len() > COUNTED {
+            Total::Over(COUNTED)
+        } else {
+            Total::Exact(found.len())
+        },
+    }
 }
 
 /// Uydurma belge arşivi. Yedekler, dal açılınca yüklenir.

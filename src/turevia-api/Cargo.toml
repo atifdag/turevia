@@ -1,6 +1,6 @@
 [package]
 name = "turevia-api"
-description = "Ekran ile sunucunun ortak dili: hata yanıtı, yeniden denemede aynı işi iki kez yapmayan istek anahtarı ve cihazdan gelen hata bildirimi // The common language of the screen and the server: error responses, request keys that keep a retry from doing the work twice, and error reports from devices"
+description = "Ekran ile sunucunun ortak dili: tablonun sorusu ve sayfası, formun değerleri, hata yanıtı, yeniden denemede aynı işi iki kez yapmayan istek anahtarı ve cihazdan gelen hata bildirimi // The common language of the screen and the server: the query and the page of a table, the values of a form, error responses, request keys that keep a retry from doing the work twice, and error reports from devices"
 keywords = ["api", "error", "retry", "idempotency", "json"]
 categories = ["web-programming"]
 readme = "../../README.md"
@@ -16,6 +16,8 @@ publish = false
 [dependencies]
 getrandom = "0.4.4"
 serde_json = "1.0.157"
+turevia-data.workspace = true
+turevia-form.workspace = true
 turevia-locale.workspace = true
 turevia-shell.workspace = true
 turevia-validation.workspace = true

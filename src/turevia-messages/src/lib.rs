@@ -538,6 +538,9 @@ turevia_locale::texts! {
         /// Yazdırma penceresinden PDF olarak kaydetme seçeneği.\
         /// Menu option for saving a PDF from the print dialog.
         export_pdf,
+        /// Kayıtların yalnız bir bölümünün aktarıldığı; `$count` aktarılanların sayısıdır.\
+        /// That only some of the records were exported; `$count` is the number of those that were.
+        export_cut,
         /// Dosyanın kaydedildiği.\
         /// That the file has been saved.
         file_saved,

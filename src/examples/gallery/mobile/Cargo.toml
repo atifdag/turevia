@@ -11,6 +11,7 @@ gallery-common = { path = "../common" }
 turevia-data.workspace = true
 turevia-mobile.workspace = true
 turevia-screens.workspace = true
+turevia-validation.workspace = true
 uniffi = { workspace = true, features = ["macro-scaffolding"] }
 
 [dev-dependencies]

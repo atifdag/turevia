@@ -21,6 +21,13 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Yeni paket `turevia-api`: sunucunun hata yanıtı, istek anahtarı ve cihazda oluşan hatanın sunucuya bildirilmesi. Şimdilik depodan alınır; kılavuzda [Hata yönetimi](doc/userbook/tr/faults.md) sayfası anlatır.
 - Yeni paket `turevia-db`: tek tanımdan tablolar, yazı yazmadan kurulan sorgular, birlikte yapılan işler ve sürümlü tablo değişikliği. `turevia-postgres`, `turevia-sqlserver` ve `turevia-sqlite` paketleriyle üç veritabanında aynı sonucu verir. Şimdilik depodan alınır; kılavuzda [Veritabanı](doc/userbook/tr/database.md) sayfası anlatır.
 - Yeni paket `turevia-testing`: kurallardan geçen uydurma veri, geçici veritabanı, sahte ileti kutusu, elle ilerletilen saat ve bellekte açılıp ekran okuyucunun gördüğüyle denetlenen masaüstü ekranı. Şimdilik depodan alınır; kılavuzda [Uygulamayı sınamak](doc/userbook/tr/testing.md) sayfası anlatır.
+- Kayıtları sunucuda duran tablo: arama, filtre, sıralama ve sayfa değiştikçe yalnız açık sayfa istenir; bekleme, hata, “Yeniden dene” ve istenirse “Daha fazla göster” düğmesi hazır gelir. Ortak davranış `turevia-data` paketinde `Remote`, `Answer`, `Total` ve `Gather` ile; web'de `Records`, masaüstünde `TableView::remote` ve `ask_records`, telefonlarda `PhoneTable::from_server` ile kullanılır. Kılavuzda [Tabloyu ve formu sunucuya bağlamak](doc/userbook/tr/records.md) sayfası anlatır.
+- Sunucudaki bütün kayıtları dışa aktarma: web'de `ExportRecords`, masaüstünde `all_records`, telefonlarda tablonun kendisini alan `TureviaExport`; rapor `Report::of_answer` ile hazırlanır.
+- Yeni paketler `turevia-server` ve `turevia-axum`: tablonun sorusunu veritabanından yanıtlar, formu sunucuda yeniden denetler, yinelenen kayıt isteğini bir kez işler ve bunları Axum'a bağlar. Şimdilik depodan alınır.
+- `turevia-api` paketinde `write_query`, `read_query`, `write_answer`, `read_answer`, `write_form` ve `read_form`; `turevia-form` paketinde `Form::take`.
+- `turevia-db` paketinde `Filter::chosen`, `Filter::between`, `Filter::days` ve `Filter::search`: tablonun filtrelerini sorguya çevirir.
+- Kayıtlarını SQLite'ta tutan örnek: `src/examples/records`.
+- `export_cut` sözü: dışa aktarma sınırı aşılınca görünür. Cümleleri kendi dilinizde yazıyorsanız bunu da ekleyin.
 - `in_use` hata türü: başka kayıtların kullandığı, bu yüzden silinemeyen kayıt. Cümleleri kendi dilinizde yazıyorsanız `fault_in_use` sözünü de ekleyin.
 - `turevia-locale` paketinde `folded` ve `SortKey::text`: veritabanında aranacak ve sıralanacak yazıyı hazırlar.
 - `not_accepted` hata kodu: sunucunun kabul etmediği, nedeni tanınmayan alan. Hata cümlelerini kendi dilinizde yazıyorsanız bunu ve `fault_…`, `reopen` sözlerini de dosyanıza ekleyin.

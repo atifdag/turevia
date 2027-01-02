@@ -7,6 +7,7 @@ src/turevia*/           Rust paketleri
 src/android/            Kotlin ekran parçaları
 src/ios/                Swift ekran parçaları
 src/examples/gallery/   örnek uygulama: common, web, desktop, mobile (telefonların Rust bölümü), android, ios
+src/examples/records/   ekranından veritabanına kadar çalışan örnek: server, web
 tools/                  bütün araçları çalıştıran xtask, yazı tiplerini üreten paket, telefon hazırlığı, kitap örneklerini derleyen paket, tarayıcı testleri
 doc/devbook/            geliştirme belgeleri, Türkçe
 doc/userbook/           mdBook ile derlenen kullanım kitabı: tr, en, ar
@@ -46,10 +47,12 @@ Seçme, sıralama, taşıma, grafiği yerleştirme ve bir tuşun ne yapacağı g
 | `turevia-desktop` | Iced ile yazılan ekran parçaları | Kurallar, davranış, görünüm | crates.io |
 | `turevia-mobile` | UniFFI ile kuralları, yazıları ve davranışı Kotlin'e ve Swift'e açar | Kurallar, davranış | Yayımlanmaz |
 | `turevia-config` | Uygulamanın açılırken okuduğu ayarları tanımlar, kaynaklardan okur, eksik ve yanlış değeri anlatır | locale, messages | Örnek üründe çalışınca |
-| `turevia-api` | Ekran ile sunucu arasındaki yazıları hazırlar ve okur: hata yanıtı, hata kodu, istek anahtarı, cihazdaki hatanın bildirimi | locale, shell, validation | Örnek üründe çalışınca |
+| `turevia-api` | Ekran ile sunucu arasındaki yazıları hazırlar ve okur: hata yanıtı, hata kodu, istek anahtarı, cihazdaki hatanın bildirimi, tablonun sorusu ve yanıtı, formun değerleri | data, form, locale, shell, validation | Örnek üründe çalışınca |
 | `turevia-log` | `tracing` satırlarına isteğin bilgisini ekler, gizli değerleri yıldızlar, seçilen yerlere yazar | api, config, locale, validation; seçilirse db | Örnek üründe çalışınca |
 | `turevia-db` | Tabloları tanımlar, sorguyu kurar, bağlantıları paylaştırır, tabloları yeni sürüme geçirir | locale, messages, validation | Örnek üründe çalışınca |
 | `turevia-postgres`, `turevia-sqlserver`, `turevia-sqlite` | Sorguyu kendi veritabanının diline çevirir, çalıştırır ve hatasını ortak türe ayırır | db, locale, validation | Örnek üründe çalışınca |
+| `turevia-server` | Tablonun sorusunu veritabanından yanıtlar, yinelenen isteği tanır | data, db, validation | Örnek üründe çalışınca |
+| `turevia-axum` | Axum sunucusunda hatayı yanıta çevirir, isteği numaralar, kullanıcının dilini okur | api, db, locale, log, server, validation | Örnek üründe çalışınca |
 | `turevia-testing` | Uygulamanın sınamalarına uydurma veri, geçici veritabanı, saat, ileti kutusu ve bellekte ekran verir | db, locale; seçilirse desktop ve veritabanları | Örnek üründe çalışınca |
 | `turevia` | Paketleri özellik adıyla açar; kendi kodu yoktur | Seçilenler | crates.io |
 

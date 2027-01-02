@@ -4,7 +4,7 @@
 use std::{fmt, mem};
 
 use turevia_locale::{Date, DateTime, Locale, Time};
-use turevia_validation::{Code, Error, Fault, Input};
+use turevia_validation::{Code, Error, Fault, Input, Kind as Cause, Limit};
 
 use crate::draft::Draft;
 use crate::{Field, File, FileState, Kind, Value, Values};
@@ -923,6 +923,85 @@ impl Form {
         all
     }
 
+    /// Sunucuda kullanılır: gelen değerleri forma koyar ve ekranda çalışan bütün kuralları çalıştırır.
+    /// Ekranı atlayan istek de böylece denetlenir. Formda olmayan ad atlanır; `None`, değerin
+    /// okunamadığını bildirir.\
+    /// Used on the server: puts the values that came into the form and runs all the rules that run on
+    /// the screen, so that a request that skips the screen is checked too. A name that is not in the
+    /// form is skipped; `None` tells that the value could not be read.
+    ///
+    /// Form, seçim alanının seçeneklerini bilmez. Gelen seçeneğin listede bulunduğunu
+    /// [`Field::check`] ile veya kaydederken denetleyin.\
+    /// The form does not know the options of a choice field. Check that the option that came is in the
+    /// list with [`Field::check`] or while saving.
+    ///
+    /// # Errors
+    ///
+    /// Kabul edilmeyen bütün alanları birlikte verir; ekran onları
+    /// [`receive`](Self::receive) ile alanların altına yazar.\
+    /// Gives all the fields that were not accepted together; the screen writes them below the fields
+    /// with [`receive`](Self::receive).
+    ///
+    /// ```
+    /// use turevia_form::{Field, Form, Value};
+    /// use turevia_locale::Locale;
+    /// use turevia_validation::Code;
+    ///
+    /// let new = || Form::new(Locale::ENGLISH, [Field::text("name").required(), Field::email("email")]);
+    /// let email = |text: &str| [("email".to_owned(), Some(Value::from(text)))];
+    /// let fault = new().take(email("ada")).unwrap_err();
+    /// assert_eq!(fault.fields[0].1.code, Code::Required);
+    /// assert_eq!(fault.fields[1].1.code, Code::InvalidEmail);
+    /// ```
+    pub fn take(
+        &mut self,
+        values: impl IntoIterator<Item = (String, Option<Value>)>,
+    ) -> Result<Values, Fault> {
+        let mut wrong: Vec<(String, Error)> = Vec::new();
+        for (name, value) in values {
+            let Some(slot) = self.slots.iter().find(|slot| slot.field.name == name) else {
+                continue;
+            };
+            let error = match value {
+                Some(Value::Files(files)) if matches!(slot.field.kind, Kind::Files(..)) => {
+                    self.take_files(&name, files)
+                }
+                Some(value) => match refusal(&slot.field.kind, &value) {
+                    Some(error) => Some(error),
+                    None => {
+                        self.put(&name, Some(value));
+                        None
+                    }
+                },
+                None => Some(Error::new(Code::NotAccepted)),
+            };
+            wrong.extend(error.map(|error| (name, error)));
+        }
+        let mut fault = Fault::new(Cause::InvalidInput);
+        for slot in &self.slots {
+            let name = slot.field.name;
+            let found = wrong.iter().find(|(one, _)| one == name);
+            let error = found.map(|(_, error)| *error);
+            if let Some(error) = error.or_else(|| self.problem(slot)) {
+                fault = fault.field(name, error);
+            }
+        }
+        if fault.fields.is_empty() {
+            Ok(self.values())
+        } else {
+            Err(fault)
+        }
+    }
+
+    fn take_files(&mut self, name: &str, files: Vec<File>) -> Option<Error> {
+        self.clear(name);
+        let taken = |file: File| self.add_file(name, file.name, file.size).is_some();
+        if files.into_iter().all(taken) {
+            return None;
+        }
+        self.slot(name).refused
+    }
+
     /// Dili değiştirir. Okunabilen yazı yeni dilin yazımına çevrilir; okunamayan yazının hatası
     /// kullanıcı alanı değiştirene kadar kalır.\
     /// Changes the language. Text that can be read is rewritten for the new language; the error of
@@ -956,6 +1035,43 @@ fn is_unreadable(error: Error) -> bool {
         error.code,
         Code::InvalidNumber | Code::InvalidDate | Code::InvalidTime | Code::InvalidDateTime
     )
+}
+
+/// Dışarıdan gelen değerin türü veya sınırı alana uymuyorsa hatası.\
+/// The error of a value from outside whose type or limit does not fit the field.
+fn refusal(kind: &Kind, value: &Value) -> Option<Error> {
+    let fits = match (kind, value) {
+        (Kind::Slider(slider), Value::Number(value)) => {
+            let limit = |value| Limit::Number { value, decimals: 0 };
+            return if *value < slider.min {
+                Some(Error::with_limit(Code::TooSmall, limit(slider.min)))
+            } else if *value > slider.max {
+                Some(Error::with_limit(Code::TooLarge, limit(slider.max)))
+            } else {
+                None
+            };
+        }
+        (Kind::Checkbox, Value::Flag(_))
+        | (Kind::Choice, Value::Choice(_))
+        | (Kind::Choices(_), Value::Choices(_))
+        | (Kind::Number(_) | Kind::Money(_), Value::Number(_))
+        | (Kind::Date(_), Value::Date(_))
+        | (Kind::Time(_), Value::Time(_))
+        | (Kind::DateTime(_), Value::DateTime(_)) => true,
+        (kind, Value::Text(_)) => {
+            let other = matches!(
+                kind,
+                Kind::Number(_)
+                    | Kind::Money(_)
+                    | Kind::Date(_)
+                    | Kind::Time(_)
+                    | Kind::DateTime(_)
+            );
+            kind.rule().is_some() && !other
+        }
+        _ => false,
+    };
+    (!fits).then(|| Error::new(Code::NotAccepted))
 }
 
 /// Uygulamanın verdiği değerin kutudaki hali.\

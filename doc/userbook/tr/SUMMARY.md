@@ -31,4 +31,5 @@
 - [Günlük tutmak](log.md)
 - [Hata yönetimi](faults.md)
 - [Veritabanı](database.md)
+- [Tabloyu ve formu sunucuya bağlamak](records.md)
 - [Uygulamayı sınamak](testing.md)

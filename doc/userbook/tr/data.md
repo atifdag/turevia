@@ -47,7 +47,7 @@ assert_eq!((query.sort[0].0, query.skip, query.size), ("name", 0, 25));
 - `found`, aramadan ve filtrelerden geçen kayıtların yerlerini sıralı verir. `range` bunların açık sayfada kalan bölümüdür.
 - Metin, seçili dilin alfabesine göre sıralanır. Boş hücreler hep sondadır.
 - Seçenek hücresinin değişmeyen kısa adını ve ekrandaki yazısını ayrı verin; filtre kısa ada bakar.
-- Kayıtlar sunucudan sayfa sayfa geliyorsa `found` yerine `query` kullanın: aranan yazıyı, filtreleri, sıralamayı ve istenen kayıtların yerini verir.
+- Kayıtlar sunucudan sayfa sayfa geliyorsa `found` yerine `Remote` kullanın; soruyu ve yanıtı [Tabloyu ve formu sunucuya bağlamak](records.md) sayfası anlatır.
 - `layout` sütun ayarlarını tek satır yazıya çevirir, `set_layout` geri okur. Nerede saklanacağı [Tercihler ve taslaklar](store.md) sayfasındadır.
 
 ## Web'de
@@ -106,7 +106,7 @@ fn Basket() -> impl IntoView {
 ```
 
 - `heading` sütunun başlığını verir. Seçenek sütununun filtresi için `FilterBar` parçasına `options` da verin.
-- `total` verirseniz tablo süzmez ve sıralamaz; `rows` yalnız açık sayfanın kayıtları olmalıdır. `table` değişince `query` ile yeni sayfayı isteyin, beklerken `busy` verin.
+- Kayıtlar sunucudan sayfa sayfa geliyorsa tabloya `rows` yerine `records` verin; bekleme, hata ve sayfalar hazır gelir. Ayrıntısı [Tabloyu ve formu sunucuya bağlamak](records.md) sayfasındadır.
 - `on_open` satırın adını düğme yapar, `on_move` satırların taşınmasını açar. Tablo sıralıyken satır taşınmaz.
 - `draw` bir hücreyi rozet veya bağlantı olarak çizmenizi sağlar.
 - `remember` sütun ayarlarını tarayıcıda bu adla saklar.
@@ -336,7 +336,7 @@ fn Export(table: RwSignal<Table>, rows: RwSignal<Vec<Row>>) -> impl IntoView {
 ```
 
 - Menüyü tablonun üst şeridine, `TableView` veya `SheetView` etiketinin içine koyun.
-- `Report::of_table` seçili satırları, seçim yoksa süzülenlerin hepsini alır. Kayıtlar sunucudan sayfa sayfa geliyorsa hepsini kendiniz getirip `Report::new` ile verin.
+- `Report::of_table` seçili satırları, seçim yoksa süzülenlerin hepsini alır. Kayıtlar sunucudan sayfa sayfa geliyorsa web'de [`ExportRecords`](records.md#web) kullanın; öteki ortamlarda hepsini isteyip `Report::of_answer` ile verin.
 - `Report::of_sheet` hesap tablosunun raporudur.
 - PDF için tarayıcının yazdırma penceresi açılır; kullanıcı orada “PDF olarak kaydet” seçer.
 - `export` özelliği `web` ile birlikte ayrıca açılır. Masaüstünde menü ve dosyanın verilmesi [masaüstü sayfasındadır](desktop.md#dışa-aktarma). Başka yerde `Report::xlsx` dosyanın içeriğini, `Report::page` yazdırılacak HTML sayfasını verir.

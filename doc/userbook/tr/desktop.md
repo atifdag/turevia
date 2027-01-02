@@ -581,7 +581,7 @@ impl Basket {
 - Seçenek sütununun filtresi için `FilterBar` parçasına `options` verin.
 - `action` satırın sonuna düğme koyar. `on_open` satırın adını düğme yapar, satıra çift tıklamak da aynı iletiyi gönderir. `on_move` satırların taşınmasını açar; tablo sıralıyken satır taşınmaz.
 - `draw` bir hücreyi rozet olarak çizmenizi sağlar, `tool` üst şeridin sonuna “Ekle” gibi bir düğme koyar. Seçilenleri `Table::picked` verir.
-- Kayıtlar sunucudan sayfa sayfa geliyorsa `total` ile hepsinin sayısını verin; satırlar yalnız açık sayfanın kayıtları olsun. `query` ile yeni sayfayı isteyin, beklerken `busy` verin.
+- Kayıtlar sunucudan sayfa sayfa geliyorsa `remote` ile verin; bekleme, hata ve sayfalar hazır gelir. Ayrıntısı [Tabloyu ve formu sunucuya bağlamak](records.md#masaüstü) sayfasındadır.
 - Sütun ayarlarını `Table::layout` ile alıp `FileStore` ile saklayın, açılışta `set_layout` ile geri verin. Örneği [Tercihler ve taslaklar](store.md) sayfasındadır.
 - Silmeden önce `Dialog::delete` ile sorun; kaydın adını verin, cümleyi ve düğmeleri kütüphane yazar.
 

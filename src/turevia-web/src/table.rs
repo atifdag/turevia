@@ -2,7 +2,7 @@ use leptos::ev::{KeyboardEvent, PointerEvent};
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use turevia_data::{Cell, Column, Order, Row, Table};
+use turevia_data::{Cell, Column, Order, Remote, Row, Table, Total};
 use turevia_locale::{Direction, fill};
 use turevia_messages::Words;
 use turevia_theme::Icon;
@@ -11,7 +11,8 @@ use web_sys::Element;
 use crate::css::{Css, css};
 use crate::keep::keep;
 use crate::{
-    Button, Checkbox, EmptyState, IconButton, IconView, PopupButton, Skeleton, text, use_locale,
+    Button, Checkbox, EmptyState, FaultView, IconButton, IconView, PopupButton, Records, Skeleton,
+    text, use_locale,
 };
 
 /// Satırın sonunda duran düğme.\
@@ -72,10 +73,17 @@ pub fn TableView(
     /// Tablonun durumu.\
     /// The state of the table.
     table: RwSignal<Table>,
-    /// Kayıtlar. `total` verilirse yalnız açık sayfanın kayıtları.\
-    /// The records. If `total` is given, only the ones on the open page.
-    #[prop(into)]
+    /// Kayıtlar. `total` verilirse yalnız açık sayfanın kayıtları; `records` verilirse gerekmez.\
+    /// The records. If `total` is given, only the ones on the open page; not needed if `records` is
+    /// given.
+    #[prop(optional, into)]
     rows: Signal<Vec<Row>>,
+    /// Kayıtları sunucuda duran tablonun bağı. Kayıtları, sayıyı, beklemeyi ve hatayı kendisi
+    /// verir.\
+    /// The link of a table whose records are on a server. It gives the records, the number, the
+    /// waiting and the fault itself.
+    #[prop(optional)]
+    records: Option<Records>,
     /// Sütunun başlığı.\
     /// The heading of the column.
     #[prop(into)]
@@ -136,6 +144,18 @@ pub fn TableView(
     if let Some(name) = remember {
         keep(name, table, Table::layout, Table::set_layout);
     }
+    let (rows, total, busy) = match records {
+        Some(Records { state, .. }) => (
+            Signal::derive(move || state.with(|state| state.rows().to_vec())),
+            Some(Signal::derive(move || state.with(Remote::count))),
+            Signal::derive(move || state.with(Remote::is_busy)),
+        ),
+        None => (rows, total, busy),
+    };
+    let fault = Memo::new(move |_| {
+        let state = records.map(|records| records.state);
+        state.and_then(|state| state.with(|state| state.fault().cloned()))
+    });
     // Seçim ve sayfa değişince kayıtlar yeniden süzülmez.
     // The records are not filtered again when the selection or the page changes.
     let asked = Memo::new(move |_| {
@@ -239,7 +259,7 @@ pub fn TableView(
                             key=Clone::clone
                             children=move |row| view! { <TableRow shared row /> }
                         />
-                        <Show when=move || open.with(Vec::is_empty)>
+                        <Show when=move || open.with(Vec::is_empty) && fault.with(Option::is_none)>
                             <tr class="tv-table-empty">
                                 <td colspan=move || width().to_string()>
                                     {move || {
@@ -255,7 +275,11 @@ pub fn TableView(
                     </tbody>
                 </table>
             </div>
-            <Pages table count=count busy />
+            {move || {
+                let retry = move || records.into_iter().for_each(Records::retry);
+                fault.get().map(|fault| view! { <FaultView fault on_retry=retry /> })
+            }}
+            <Pages table count=count busy records />
         </div>
     }
     .into_any()
@@ -866,7 +890,10 @@ fn Pages(
     table: RwSignal<Table>,
     #[prop(into)] count: Signal<usize>,
     busy: Signal<bool>,
+    records: Option<Records>,
 ) -> impl IntoView {
+    let state = records.map(|records| records.state);
+    let grows = state.is_some_and(|state| state.with_untracked(Remote::grows));
     let locale = use_locale();
     let node = NodeRef::<Div>::new();
     let page = Memo::new(move |_| table.with(|table| table.page(count.get())));
@@ -878,21 +905,36 @@ fn Pages(
         locale.get().numbers.format(number, 0)
     };
     let place = move || {
-        let range = table.with(|table| table.range(count.get()));
-        let first = if range.is_empty() { 0 } else { range.start + 1 };
-        format!(
-            "{}-{} / {}",
-            write(first),
-            write(range.end),
-            write(count.get())
-        )
+        let locale = locale.get();
+        table.with(|table| match state {
+            Some(state) => state.with(|state| state.place(table, &locale)),
+            None => {
+                let count = count.get();
+                Total::Exact(count).place(&table.range(count), &locale)
+            }
+        })
     };
     let open = move |page: usize| table.update(|table| table.open_page(page));
     let first = Signal::derive(move || busy.get() || page.get() == 0);
     let end = Signal::derive(move || busy.get() || page.get() == last.get());
+    // Toplam tam bilinmiyorsa son sayfanın yeri de bilinmez.
+    // If the total is not known exactly, the place of the last page is not known either.
+    let unknown = move || {
+        state.is_some_and(|state| {
+            state.with(|state| state.has_more() && matches!(state.total(), Total::Over(_)))
+        })
+    };
+    let far = Signal::derive(move || end.get() || unknown());
+    let more = move || {
+        let has_more = state.is_some_and(|state| state.with(Remote::has_more));
+        has_more.then(|| {
+            let load = move || records.into_iter().for_each(Records::load_more);
+            view! { <Button label=text(|w: &Words| w.show_more) busy on_press=load /> }
+        })
+    };
     view! {
         <div class="tv-pages" node_ref=node>
-            {(sizes.len() > 1)
+            {(sizes.len() > 1 && !grows)
                 .then(|| {
                     view! {
                         <label class="tv-page-size">
@@ -922,32 +964,35 @@ fn Pages(
                     }
                 })} <span class="tv-page-place" dir="ltr" role="status">
                 {place}
-            </span> <div class="tv-page-buttons">
-                <IconButton
-                    icon=Icon::First
-                    label=text(|w: &Words| w.first_page)
-                    disabled=first
-                    on_press=move || open(0)
-                />
-                <IconButton
-                    icon=Icon::ChevronStart
-                    label=text(|w: &Words| w.previous_page)
-                    disabled=first
-                    on_press=move || open(page.get_untracked().saturating_sub(1))
-                />
-                <IconButton
-                    icon=Icon::ChevronEnd
-                    label=text(|w: &Words| w.next_page)
-                    disabled=end
-                    on_press=move || open(page.get_untracked() + 1)
-                />
-                <IconButton
-                    icon=Icon::Last
-                    label=text(|w: &Words| w.last_page)
-                    disabled=end
-                    on_press=move || open(last.get_untracked())
-                />
-            </div>
+            </span> {more}
+            <Show when=move || !grows>
+                <div class="tv-page-buttons">
+                    <IconButton
+                        icon=Icon::First
+                        label=text(|w: &Words| w.first_page)
+                        disabled=first
+                        on_press=move || open(0)
+                    />
+                    <IconButton
+                        icon=Icon::ChevronStart
+                        label=text(|w: &Words| w.previous_page)
+                        disabled=first
+                        on_press=move || open(page.get_untracked().saturating_sub(1))
+                    />
+                    <IconButton
+                        icon=Icon::ChevronEnd
+                        label=text(|w: &Words| w.next_page)
+                        disabled=end
+                        on_press=move || open(page.get_untracked() + 1)
+                    />
+                    <IconButton
+                        icon=Icon::Last
+                        label=text(|w: &Words| w.last_page)
+                        disabled=far
+                        on_press=move || open(last.get_untracked())
+                    />
+                </div>
+            </Show>
         </div>
     }
     .into_any()

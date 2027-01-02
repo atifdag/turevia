@@ -19,4 +19,5 @@ Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 - [Günlük tutmak](log.md): uygulamanın ne yaptığını istek numarasıyla yazmak, gizli değerleri korumak, yazılacak yeri seçmek
 - [Hata yönetimi](faults.md): hatayı dört ortamda aynı türle göstermek, kodunu günlükte bulmak, beklenmeyen hatayı yakalamak, yeniden denemek
 - [Veritabanı](database.md): tablo tanımlamak, kayıt eklemek, aramak ve listelemek, tabloyu yeni sürümde değiştirmek; PostgreSQL, SQL Server ve SQLite
+- [Tabloyu ve formu sunucuya bağlamak](records.md): sayfa sayfa gelen liste, sunucuda denetlenen form, yinelenen isteği tanımak, Axum
 - [Uygulamayı sınamak](testing.md): uydurma veri, geçici veritabanı, elle ilerletilen saat, sahte ileti kutusu, ekranı bellekte açmak

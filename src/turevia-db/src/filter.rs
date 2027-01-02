@@ -1,5 +1,7 @@
+use turevia_locale::{Date, DateTime, Time};
+
 use crate::sql::Script;
-use crate::{Bind, Value};
+use crate::{AnyColumn, Bind, Type, Value};
 
 /// Hangi kayıtların geleceğini söyleyen koşul. Sütunlardan kurulur ve birleştirilir; değerler
 /// komutun yazısına eklenmez, ayrı gönderilir.\
@@ -73,6 +75,94 @@ impl Filter {
     #[allow(clippy::should_implement_trait)]
     pub fn not(self) -> Self {
         Self(Node::Not(Box::new(self)))
+    }
+
+    /// Türü çalışırken belli olan sütunda seçilen değerler; ekrandaki seçim filtresi bununla çevrilir.
+    /// Değerler yazı olarak gelir ve sütunun türüne göre okunur. Okunamayan değer hiçbir kayda
+    /// uymaz.\
+    /// The chosen values in a column whose type is known only at run time; a choice filter on the
+    /// screen is turned into this. The values come as text and are read by the type of the column. A
+    /// value that cannot be read matches no record.
+    pub fn chosen(column: &dyn AnyColumn, values: &[String]) -> Self {
+        let about = column.about();
+        let read = |text: &String| match about.kind {
+            Type::Flag => text.parse().ok().map(Value::Flag),
+            Type::Number(_) => text.parse().ok().map(Value::Number),
+            Type::Text(_) => Some(Value::Text(
+                text.trim_end_matches(' ').replace('\0', "\u{FFFD}"),
+            )),
+            Type::Id => text.parse().ok().map(Value::Id),
+            _ => None,
+        };
+        let values = values.iter().filter_map(read);
+        let binds = values.map(|value| Bind {
+            value,
+            kind: about.kind,
+        });
+        Self(Node::OneOf(about.name.to_owned(), binds.collect()))
+    }
+
+    /// Türü çalışırken belli olan sayı sütununda iki uç, uçlar içinde.\
+    /// Two ends in a number column whose type is known only at run time, the ends included.
+    ///
+    /// # Panics
+    ///
+    /// Sütun sayı değilse durur.\
+    /// Stops if the column is not a number.
+    pub fn between(column: &dyn AnyColumn, first: Option<i64>, last: Option<i64>) -> Self {
+        let about = column.about();
+        let fits = matches!(about.kind, Type::Number(_));
+        assert!(fits, "{} sütunu sayı değil", about.name);
+        let end = |sign| move |value| about.compare(sign, Value::Number(value));
+        let first = first.map(end(Sign::AtLeast));
+        Self::all(first.into_iter().chain(last.map(end(Sign::AtMost))))
+    }
+
+    /// Türü çalışırken belli olan tarih sütununda iki gün, günler içinde. Saat de taşıyan sütunda son
+    /// günün tamamı girer.\
+    /// Two days in a date column whose type is known only at run time, the days included. In a column
+    /// that carries a time too, the whole last day is in.
+    ///
+    /// # Panics
+    ///
+    /// Sütun tarih değilse durur. Dünya saatiyle saklanan an da kabul edilmez; gün, bölgenin saatine
+    /// göre değişir.\
+    /// Stops if the column is not a date. A moment stored in world time is not accepted either; its day
+    /// depends on the time of the region.
+    pub fn days(column: &dyn AnyColumn, first: Option<Date>, last: Option<Date>) -> Self {
+        let about = column.about();
+        let start = |day| DateTime::new(day, Time::new(0, 0).expect("gece yarısı"));
+        let ends = match about.kind {
+            Type::Date => [
+                first.map(|day| (Sign::AtLeast, Value::Date(day))),
+                last.map(|day| (Sign::AtMost, Value::Date(day))),
+            ],
+            Type::DateTime => {
+                // Takvimin son gününden sonrası yoktur; o zaman üst uç aranmaz.
+                // There is nothing after the last day of the calendar; no upper end is needed then.
+                let next = last.and_then(|day| day.add_days(1));
+                [
+                    first.map(|day| (Sign::AtLeast, Value::DateTime(start(day)))),
+                    next.map(|day| (Sign::Less, Value::DateTime(start(day)))),
+                ]
+            }
+            _ => panic!("{} sütunu tarih değil", about.name),
+        };
+        let ends = ends.into_iter().flatten();
+        Self::all(ends.map(|(sign, value)| about.compare(sign, value)))
+    }
+
+    /// Yazı, verilen sütunlardan aranabilenlerin birinde geçiyor. Aranabilen sütun yoksa hiçbir kayıt
+    /// uymaz; boş yazı hepsini getirir.\
+    /// The text occurs in one of the given columns that can be searched. If none can be, no record
+    /// matches; an empty text brings all.
+    pub fn search(columns: &[&dyn AnyColumn], text: &str) -> Self {
+        if text.trim().is_empty() {
+            return Self::all([]);
+        }
+        let all = columns.iter().map(|column| column.about());
+        let searched = all.filter(|column| column.searched.is_some());
+        Self::any(searched.map(|column| column.find(text, false)))
     }
 
     /// Her kayıt gelir mi?\

@@ -39,4 +39,18 @@ final class TableTests: GalleryCase {
         let count = NSPredicate(format: "label CONTAINS %@", "10 seçili")
         XCTAssertTrue(app.staticTexts.matching(count).firstMatch.waitForExistence(timeout: 5))
     }
+
+    /// Neyi: kayıtlarını sunucudan isteyen listenin dolması ve sonraki sayfayı açması. Niçin: soru
+    /// arka planda gider; ekran yanıtı duymazsa liste sonsuza dek bekler. Nasıl: büyük liste açılır ve
+    /// sayfa çevrilir.
+    /// What: a list that asks a server for its records fills and opens the next page. Why: the query
+    /// goes in the background; if the screen does not hear the answer the list waits forever. How: the
+    /// large list is opened and the page is turned.
+    func testTheListAsksTheServerForEachPage() {
+        reach(app.buttons["Büyük liste"]).tap()
+        XCTAssertTrue(app.staticTexts["1-10 / 10.000+"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Son sayfa"].isEnabled)
+        reach(app.buttons["Sonraki sayfa"]).tap()
+        XCTAssertTrue(app.staticTexts["11-20 / 10.000+"].waitForExistence(timeout: 5))
+    }
 }

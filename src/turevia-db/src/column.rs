@@ -145,6 +145,15 @@ impl About {
         all
     }
 
+    pub(crate) fn compare(&self, sign: Sign, value: Value) -> Filter {
+        let kind = self.kind;
+        Filter(Node::Compare(
+            self.name.to_owned(),
+            sign,
+            Bind { value, kind },
+        ))
+    }
+
     pub(crate) const SORT_TYPE: Type = Type::Text(4 * SORTED as u16);
 
     pub(crate) const fn lives(&self, version: u32) -> bool {
@@ -521,6 +530,18 @@ pub(crate) mod sealed {
 /// Türü ne olursa olsun bir sütun; [`Table::new`] listesinde kullanılır.\
 /// A column whatever its type is; it is used in the list of [`Table::new`].
 pub trait AnyColumn: Sync + sealed::Sealed {
+    /// Veritabanındaki adı.\
+    /// Its name in the database.
+    fn id(&self) -> &'static str {
+        self.about().name
+    }
+
+    /// Veritabanındaki türü.\
+    /// Its type in the database.
+    fn kind(&self) -> Type {
+        self.about().kind
+    }
+
     #[doc(hidden)]
     fn about(&self) -> About;
 }

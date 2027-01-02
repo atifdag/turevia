@@ -13,6 +13,10 @@
 //! # Paketin bölümleri / What is inside
 //! * [`Table`]: arama, filtre, sıralama, sayfalar, seçilen satırlar ve sütun ayarları.\
 //!   [`Table`]: search, filters, sorting, pages, chosen rows and column settings.
+//! * [`Remote`]: kayıtları sunucuda duran tablonun gelen sayfası, bekleyen sorusu ve hatası;
+//!   [`Gather`] hepsini parça parça toplar.\
+//!   [`Remote`]: the page that came, the waiting query and the fault of a table whose records are on a
+//!   server; [`Gather`] collects them all part by part.
 //! * [`Chart`]: sütun, çubuk, çizgi, alan ve halka grafiklerinin ölçüleri ve okunan değerleri.\
 //!   [`Chart`]: the measures and the read values of column, bar, line, area and ring charts.
 //! * [`Tree`]: açılıp kapanan dallar ve klavyeyle gezinme; [`path`] konum yolunu verir.\
@@ -72,6 +76,7 @@ mod chart;
 mod clip;
 mod column;
 mod filter;
+mod remote;
 mod sheet;
 mod sheet_work;
 mod summary;
@@ -83,6 +88,7 @@ pub use cell::{Cell, Row};
 pub use chart::{Bar, Chart, ChartKind, Entry, MOST_SERIES, Run, Series, Slice, Tick};
 pub use column::{Column, ColumnKind};
 pub use filter::Filter;
+pub use remote::{Answer, Ask, Gather, Remote, Total};
 pub use sheet::{Sheet, SheetChanges, SheetColumn, SheetKey, SheetKind, SheetPlace};
 pub use sheet_work::{SheetHeld, SheetWork};
 pub use summary::{Change, trend};

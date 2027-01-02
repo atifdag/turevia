@@ -131,6 +131,7 @@ new_record = سجل جديد
 export = تصدير
 export_excel = ملف Excel (.xlsx)
 export_pdf = مستند PDF (.pdf)
+export_cut = السجلات كثيرة، لذلك تم تصدير أول { $count } سجل فقط.
 file_saved = تم حفظ الملف.
 file_not_saved = تعذر حفظ الملف. اختر مكانًا آخر وحاول من جديد.
 expanded = موسّع

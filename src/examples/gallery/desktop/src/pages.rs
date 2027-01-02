@@ -268,11 +268,17 @@ impl App {
                 })
             }
             Page::Data => {
-                let names = [texts.customers, texts.prices, texts.documents];
+                let names = [
+                    texts.customers,
+                    texts.prices,
+                    texts.documents,
+                    texts.large_list,
+                ];
                 self.tabbed(ui, texts.data, &names, |tab| match tab {
                     0 => self.customers.view(ui).map(Message::Customers),
                     1 => self.prices.view(ui).map(Message::Prices),
-                    _ => self.documents.view(ui).map(Message::Documents),
+                    2 => self.documents.view(ui).map(Message::Documents),
+                    _ => self.large.view(ui).map(Message::Large),
                 })
             }
             Page::Frame => {

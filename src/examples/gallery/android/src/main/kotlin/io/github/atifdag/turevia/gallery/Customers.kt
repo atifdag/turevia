@@ -67,14 +67,31 @@ internal fun Customers(texts: GalleryTexts) {
     }
 }
 
+/**
+ * Kayıtlarını sunucudan isteyen büyük liste.
+ * The large list that asks a server for its records.
+ */
+@Composable
+internal fun LargeList(texts: GalleryTexts) {
+    val table = rememberTureviaTable(::largeTable)
+    TureviaFilterBar(table)
+    TureviaTableView(texts.largeList, table, pickable = true) { TureviaExport(texts.largeList, table) }
+}
+
 @Composable
 private fun EditCustomer(texts: GalleryTexts, table: TureviaTable, id: String?, close: () -> Unit) {
     val form = rememberTureviaForm { customerForm(it, table.core, id) }
     TureviaDialog(if (id == null) texts.addCustomer else texts.editCustomer, close) {
         TureviaFormView(form, onSave = {
-            table.change { saveCustomer(this, form.core, id) }
-            form.finish(true)
-            close()
+            val fault = table.change { saveCustomer(this, form.core, id) }
+            if (fault == null) {
+                form.finish(true)
+                close()
+            } else {
+                // Alanın hatası kutunun altına yazılır.
+                // The error of the field is written below the box.
+                form.receive(fault)
+            }
         }) {
             TureviaFields {
                 for (field in customerFields(Turevia.language)) {

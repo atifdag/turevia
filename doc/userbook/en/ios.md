@@ -458,7 +458,7 @@ struct Items: View {
 - Give the texts of an option column in Rust with `PhoneTable::options`; the filter uses them too.
 - `actions` puts buttons next to a record; more than two are in the menu of one button. `onOpen` turns the title of a record into a button. `tools` puts a button such as “Add” above the list.
 - `draw` lets you draw a value with another part, such as a badge; a value for which you return `nil` is seen as text.
-- If the records come from a server page by page, give the open page and the number of all of them in Rust with `fill_page` instead of `fill`. Each time `table.state.asked` changes, ask for the new page with `Table::query`, and give `busy` while waiting.
+- If the records come from a server page by page, use `from_server` instead of `fill` in Rust; the screen asks for the pages itself. See [Connecting the table and the form to a server](records.md#android-and-iphone).
 - To bring back the columns the user chose at the next start, give the table a name: `TureviaTable(name: "basket") { … }`. See [Preferences and drafts](store.md).
 
 ## Tree and path bar
@@ -633,7 +633,7 @@ struct Report: View {
 - The chosen records go into the report, or all that pass the filters if nothing is chosen. For a sheet use `sheet.core.report`. What goes into the report is on the [data page](data.md#exporting).
 - The user chooses the place of the Excel file in the file window of the phone. The result is seen in the [notices](#feedback) of the app.
 - For a PDF the print window of the phone opens; the user saves or sends the PDF there with the share button.
-- If the records come from the server page by page, get all of them in Rust, give them with `Report::new` and return them with `PhoneReport::new`. For this turn on the `export` feature of the `turevia` dependency.
+- If the records come from the server page by page, give the button the table itself: `TureviaExport(texts.basket, table: table)`. If nothing is chosen, all records that pass the filters are asked for from the server.
 
 ## App frame
 

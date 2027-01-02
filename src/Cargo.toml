@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["turevia*", "examples/gallery/*", "../tools/book", "../tools/fonts", "../tools/phone", "../tools/xtask"]
+members = ["turevia*", "examples/gallery/*", "examples/records/*", "../tools/book", "../tools/fonts", "../tools/phone", "../tools/xtask"]
 exclude = ["examples/gallery/android", "examples/gallery/ios"]
 
 [workspace.package]
@@ -21,6 +21,7 @@ uniffi = { version = "0.33.0", default-features = false }
 web-sys = "0.3.108"
 wgpu = { version = "27.0.1", default-features = false, features = ["parking_lot"] }
 turevia-api = { path = "turevia-api", version = "0.1.4" }
+turevia-axum = { path = "turevia-axum", version = "0.1.4" }
 turevia-config = { path = "turevia-config", version = "0.1.4" }
 turevia-data = { path = "turevia-data", version = "0.1.4" }
 turevia-db = { path = "turevia-db", version = "0.1.4" }
@@ -33,6 +34,7 @@ turevia-log = { path = "turevia-log", version = "0.1.4" }
 turevia-mobile = { path = "turevia-mobile", version = "0.1.4" }
 turevia-postgres = { path = "turevia-postgres", version = "0.1.4" }
 turevia-screens = { path = "turevia-screens", version = "0.1.4" }
+turevia-server = { path = "turevia-server", version = "0.1.4" }
 turevia-shell = { path = "turevia-shell", version = "0.1.4" }
 turevia-sqlite = { path = "turevia-sqlite", version = "0.1.4" }
 turevia-sqlserver = { path = "turevia-sqlserver", version = "0.1.4" }

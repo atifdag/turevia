@@ -2,18 +2,19 @@ use std::cell::RefCell;
 use std::time::Duration;
 
 use leptos::prelude::*;
+use leptos::task::spawn_local;
 use leptos::wasm_bindgen::prelude::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use turevia_export::{EXCEL_TYPE, Report};
-use turevia_locale::{Direction, Locale};
+use turevia_locale::{Direction, Locale, fill};
 use turevia_messages::Words;
-use turevia_theme::{ButtonKind, Icon};
+use turevia_theme::{ButtonKind, Icon, Tone};
 use web_sys::{
     AddEventListenerOptions, Blob, BlobPropertyBag, CssStyleSheet, Element, HtmlAnchorElement,
     HtmlElement, Url,
 };
 
-use crate::{PopupButton, text, use_locale};
+use crate::{Notice, PopupButton, Records, text, use_locale, use_notices};
 
 /// Kayıtları Excel dosyası olarak indiren veya PDF olarak saklamak üzere yazdıran menü.\
 /// A menu that downloads the records as an Excel file or prints them to be kept as a PDF.
@@ -33,15 +34,92 @@ pub fn ExportMenu(
     disabled: Signal<bool>,
 ) -> impl IntoView {
     let locale = use_locale();
+    let choose = Callback::new(move |work: Work| {
+        let (report, locale) = (report.run(()), locale.get_untracked());
+        // Yazdırma penceresi sayfayı durdurur; önce menü kapansın.
+        // The print window stops the page; the menu should close first.
+        set_timeout(move || work(&report, &locale), Duration::from_millis(50));
+    });
+    view! { <Menu choose only_icon disabled /> }
+}
+
+/// Kayıtları sunucuda duran tablonun dışa aktarma menüsü. Filtreden geçen bütün kayıtları sunucudan
+/// ister, görünen sütunları yazar; istek sürerken basılamaz. Yapılamazsa veya kayıtlar sınırı aşarsa
+/// bildirim gösterir.\
+/// The export menu of a table whose records are on a server. It asks the server for all records that
+/// pass the filters and writes the visible columns; it cannot be pressed while asking. If that cannot
+/// be done, or if there are more records than the limit, it shows a notice.
+#[component]
+pub fn ExportRecords(
+    /// Raporun adı; dosyanın adı da bundan gelir.\
+    /// The name of the report; the name of the file comes from it too.
+    #[prop(into)]
+    title: Signal<String>,
+    /// Tablonun sunucuyla bağı.\
+    /// The link of the table with the server.
+    records: Records,
+    /// Sütunun başlığını verir.\
+    /// Gives the heading of a column.
+    #[prop(into)]
+    heading: Callback<&'static str, String>,
+    /// En çok aktarılacak kayıt sayısı.\
+    /// The largest number of records to export.
+    #[prop(default = 50_000)]
+    most: usize,
+    /// Dışa aktarma düğmesinde yalnız simgeyi gösterir.\
+    /// Shows only the icon on the export button.
+    #[prop(optional)]
+    only_icon: bool,
+) -> impl IntoView {
+    let (locale, notices) = (use_locale(), use_notices());
+    let busy = RwSignal::new(false);
+    let choose = Callback::new(move |work: Work| {
+        busy.set(true);
+        spawn_local(async move {
+            let answer = records.all(most).await;
+            // Sayfa bu sırada kapanmış olabilir.
+            // The page may have closed meanwhile.
+            if busy.try_set(false).is_some() {
+                return;
+            }
+            let locale = locale.get_untracked();
+            let answer = match answer {
+                Ok(answer) => answer,
+                Err(fault) => {
+                    notices.show(Notice::fault(&fault, &locale));
+                    return;
+                }
+            };
+            let report = records.table.with_untracked(|table| {
+                let heading = |id| heading.run(id);
+                Report::of_answer(title.get_untracked(), table, &answer.rows, heading)
+            });
+            if answer.more {
+                let count = i64::try_from(answer.rows.len()).unwrap_or(i64::MAX);
+                let count = [("count", count.into())];
+                let told = fill(Words::of(&locale).export_cut, &locale, &count);
+                notices.show(Notice::new(Tone::Warning, told));
+            }
+            work(&report, &locale);
+        });
+    });
+    view! { <Menu choose only_icon disabled=busy /> }
+}
+
+type Work = fn(&Report, &Locale);
+
+#[component]
+fn Menu(
+    choose: Callback<Work>,
+    only_icon: bool,
+    #[prop(into)] disabled: Signal<bool>,
+) -> impl IntoView {
+    let locale = use_locale();
     let open = RwSignal::new(false);
-    let row = move |name: &'static str, work: fn(&Report, &Locale)| {
+    let row = move |name: &'static str, work: Work| {
         let press = move |_| {
             open.set(false);
-            let report = report.run(());
-            // Yazdırma penceresi sayfayı durdurur; önce menü kapansın.
-            // The print window stops the page; the menu should close first.
-            let locale = locale.get_untracked();
-            set_timeout(move || work(&report, &locale), Duration::from_millis(50));
+            choose.run(work);
         };
         view! {
             <button type="button" class="tv-row" on:click=press>

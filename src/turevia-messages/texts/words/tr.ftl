@@ -131,6 +131,7 @@ new_record = Yeni kayıt
 export = Dışa aktar
 export_excel = Excel dosyası (.xlsx)
 export_pdf = PDF belgesi (.pdf)
+export_cut = Çok kayıt olduğu için yalnız ilk { $count } kayıt aktarıldı.
 file_saved = Dosya kaydedildi.
 file_not_saved = Dosya kaydedilemedi. Başka bir yer seçip yeniden deneyin.
 expanded = Açık

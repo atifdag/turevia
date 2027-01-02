@@ -45,10 +45,33 @@ impl Report {
         heading: impl Fn(&'static str) -> String,
         locale: &Locale,
     ) -> Self {
+        let found = table.found(rows, locale).into_iter().map(|at| &rows[at]);
+        Self::with_rows(title, table, found, heading)
+    }
+
+    /// Sunucudan gelen kayıtların raporu. Süzmeyi ve sıralamayı sunucu yapmıştır; kayıtlar geldikleri
+    /// sırayla girer. Seçili satır varsa yalnız onlar yazılır.\
+    /// The report of records that came from a server. The server has done the filtering and the
+    /// sorting; the records go in as they came. If there are chosen rows only they are written.
+    #[must_use]
+    pub fn of_answer(
+        title: impl Into<String>,
+        table: &Table,
+        rows: &[Row],
+        heading: impl Fn(&'static str) -> String,
+    ) -> Self {
+        Self::with_rows(title, table, rows.iter(), heading)
+    }
+
+    fn with_rows<'a>(
+        title: impl Into<String>,
+        table: &Table,
+        rows: impl Iterator<Item = &'a Row>,
+        heading: impl Fn(&'static str) -> String,
+    ) -> Self {
         let columns: Vec<_> = table.visible().collect();
         let all = table.picked().len() == 0;
-        let found = table.found(rows, locale).into_iter().map(|at| &rows[at]);
-        let found = found.filter(|row| all || table.is_picked(&row.id));
+        let found = rows.filter(|row| all || table.is_picked(&row.id));
         let cells = |row: &Row| {
             let own = |(at, _): &(usize, _)| row.cells.get(*at).cloned().unwrap_or_default();
             columns.iter().map(own).collect()

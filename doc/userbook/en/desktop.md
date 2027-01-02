@@ -581,7 +581,7 @@ impl Basket {
 - For the filter of an option column, give `options` to `FilterBar`.
 - `action` puts a button at the end of a row. `on_open` turns the name of a row into a button, and double-clicking the row sends the same message. `on_move` lets rows be moved; rows are not moved while the table is sorted.
 - `draw` lets you draw a cell as a badge, and `tool` puts a button such as “Add” at the end of the top bar. `Table::picked` gives the chosen rows.
-- If the records come from a server page by page, give the number of all of them with `total`; the rows must then be only the records of the open page. Ask for the new page with `query`, and give `busy` while waiting.
+- If the records come from a server page by page, give them with `remote`; waiting, errors and pages come ready. See [Connecting the table and the form to a server](records.md#desktop).
 - Take the column settings with `Table::layout`, keep them with `FileStore` and give them back with `set_layout` when the app opens. There is an example in [Preferences and drafts](store.md).
 - Ask with `Dialog::delete` before deleting; give the name of the record, and the library writes the sentence and the buttons.
 

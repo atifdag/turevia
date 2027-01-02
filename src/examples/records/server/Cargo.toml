@@ -1,0 +1,28 @@
+[package]
+name = "records-server"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+gallery-common = { path = "../../gallery/common" }
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "net", "rt-multi-thread", "time"] }
+turevia-api.workspace = true
+turevia-axum.workspace = true
+turevia-data.workspace = true
+turevia-db.workspace = true
+turevia-form.workspace = true
+turevia-locale.workspace = true
+turevia-log.workspace = true
+turevia-server.workspace = true
+turevia-sqlite.workspace = true
+turevia-validation.workspace = true
+
+[dev-dependencies]
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+
+[lints]
+workspace = true

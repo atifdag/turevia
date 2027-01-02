@@ -7,6 +7,12 @@
 //! reads the texts.
 //!
 //! # Bölümler / Parts
+//! * [`write_query`] ve [`read_answer`]: ekrandaki tablonun sorusu ve gelen sayfa; karşıda
+//!   [`read_query`] ve [`write_answer`] durur.\
+//!   [`write_query`] and [`read_answer`]: the query of the table on the screen and the page that
+//!   comes; [`read_query`] and [`write_answer`] are at the other end.
+//! * [`write_form`] ve [`read_form`]: formun değerleri; sunucu aynı kuralları yeniden çalıştırır.\
+//!   [`write_form`] and [`read_form`]: the values of a form; the server runs the same rules again.
 //! * [`write_fault`], [`read_fault`] ve [`status`]: sunucunun hata yanıtı.\
 //!   [`write_fault`], [`read_fault`] and [`status`]: the error response of the server.
 //! * [`new_request_key`] ve [`new_code`]: yeniden denenen isteğin anahtarı ve hata kodu.\
@@ -36,11 +42,15 @@
 //! ```
 
 mod fault;
+mod form;
 mod id;
+mod query;
 mod report;
 
 pub use fault::{Own, read_fault, status, write_fault};
-pub use id::{new_code, new_request_key};
+pub use form::{read_form, write_form};
+pub use id::{REQUEST_KEY, new_code, new_request_key};
+pub use query::{read_answer, read_query, write_answer, write_query};
 pub use report::{
     LARGEST_REPORTS, Report, add_report, drop_reports, keep_report, read_reports, reports_sent,
     waiting_reports,

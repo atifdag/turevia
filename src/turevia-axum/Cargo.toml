@@ -1,0 +1,34 @@
+[package]
+name = "turevia-axum"
+description = "Turevia'nın Axum bağlantısı: hata yanıtı, istek numarası, beklenmeyen hatada ayakta kalan sunucu, kullanıcının dili ve bir kez işlenen kayıt isteği // The Axum connection of Turevia: fault responses, request numbers, a server that stays up after an unexpected error, the language of the user and save requests that are done once"
+keywords = ["axum", "error", "request-id", "idempotency", "server"]
+categories = ["web-programming::http-server"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false }
+tracing = { version = "0.1.45", default-features = false }
+turevia-api.workspace = true
+turevia-db.workspace = true
+turevia-locale.workspace = true
+turevia-log.workspace = true
+turevia-server.workspace = true
+turevia-validation.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+turevia-data.workspace = true
+turevia-messages.workspace = true
+turevia-sqlite.workspace = true
+
+[lints]
+workspace = true

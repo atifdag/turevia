@@ -3,16 +3,21 @@
 //! Opens the table to the phone's screen. The screen draws the records as a list and passes the
 //! events on; filtering, sorting, selection and pages are in Rust.
 
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread;
 
-use turevia_data::{Cell, Column, ColumnKind, Filter, Order, Row, Table};
+use turevia_data::{
+    Answer, Ask, Cell, Column, ColumnKind, Filter, Gather, Order, Query, Remote, Row, Table, Total,
+};
 use turevia_export::Report;
 use turevia_form::Form;
-use turevia_locale::Locale;
+use turevia_locale::{Locale, fill};
 use turevia_messages::Words;
+use turevia_validation::{Fault, Kind};
 
 use crate::chart::number;
-use crate::{Language, PhoneForm, PhoneReport};
+use crate::{Language, PhoneFault, PhoneForm, PhoneReport};
 
 /// Kısa adı ve ekrandaki yazısı olan bir seçenek.
 /// An option with a short name and a text on the screen.
@@ -160,9 +165,40 @@ pub struct TableState {
     /// Grows each time the query changes; if the records come from a server they are asked for
     /// again.
     pub asked: i32,
+    /// Sunucudan kayıt bekleniyor mu?
+    /// Are records awaited from the server?
+    pub waiting: bool,
+    /// Kayıtlar sunucudan alınamadı mı? Nedeni `fault` ile okunur.
+    /// Could the records not be taken from the server? The reason is read with `fault`.
+    pub failed: bool,
+    /// Liste sayfa numarası yerine “Daha fazla göster” düğmesiyle mi uzuyor?
+    /// Does the list grow with a “Show more” button instead of page numbers?
+    pub grows: bool,
+    /// Listenin devamı var mı?
+    /// Is there more of the list?
+    pub more: bool,
+    /// Son sayfanın yeri biliniyor mu? Sunucu hepsini saymadıysa bilinmez.
+    /// Is the place of the last page known? It is not if the server did not count them all.
+    pub last_known: bool,
+}
+
+/// Bütün kayıtların raporu veya neden alınamadığı.
+/// The report of all records, or why it could not be made.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct WholeReport {
+    /// Rapor; yapılamadıysa yoktur.
+    /// The report; it is missing if it could not be made.
+    pub report: Option<PhoneReport>,
+    /// Yapılamadıysa nedeni.
+    /// The reason, if it could not be made.
+    pub fault: Option<Arc<PhoneFault>>,
+    /// Kayıtların yalnız bir bölümü girdiyse gösterilecek cümle.
+    /// The sentence to show if only some of the records are in it.
+    pub note: Option<String>,
 }
 
 type Heading = Box<dyn Fn(&'static str, &Locale) -> String + Send + Sync>;
+type Fetch = Box<dyn Fn(Query) -> Result<Answer, Fault> + Send + Sync>;
 type Options = Box<dyn Fn(&'static str, &Locale) -> Vec<(String, String)> + Send + Sync>;
 
 struct Inner {
@@ -173,6 +209,12 @@ struct Inner {
     /// If the records come from a server page by page, the number of those that match the query.
     total: Option<usize>,
     asked: usize,
+    /// Kayıtları tablo sunucudan kendisi istiyorsa onların durumu.
+    /// If the table asks the server for the records itself, their state.
+    remote: Option<Remote>,
+    /// Gönderilmeyi bekleyen soru.
+    /// The query waiting to be sent.
+    ask: Option<Ask>,
 }
 
 /// Telefondaki tablo. Uygulamanın Rust bölümü kurar, ekran çizer.
@@ -182,6 +224,10 @@ pub struct PhoneTable {
     inner: Mutex<Inner>,
     heading: Heading,
     options: Options,
+    fetch: Option<Fetch>,
+    /// Sunucudan yanıt gelince haber verir.
+    /// Tells when an answer comes from the server.
+    answered: Condvar,
 }
 
 impl std::fmt::Debug for PhoneTable {
@@ -210,10 +256,33 @@ impl PhoneTable {
                 rows: Vec::new(),
                 total: None,
                 asked: 0,
+                remote: None,
+                ask: None,
             }),
             heading: Box::new(move |id, locale| heading(id, locale).into()),
             options: Box::new(|_, _| Vec::new()),
+            fetch: None,
+            answered: Condvar::new(),
         }
+    }
+
+    /// Kayıtları sunucudan kendisi isteyen tablo. `remote` sayfa numarasını veya “Daha fazla göster”
+    /// düğmesini seçer, `fetch` soruyu sunucuya gönderir ve yanıtı bekler. Ekran onu arka planda
+    /// çağırır; kullanıcı yazarken bekler ve geç kalan yanıtı yok sayar.
+    /// A table that asks the server for the records itself. `remote` chooses page numbers or the
+    /// “Show more” button; `fetch` sends the query to the server and waits for the answer. The screen
+    /// calls it in the background, waits while the user types and ignores an answer that comes late.
+    #[must_use]
+    pub fn from_server(
+        mut self,
+        mut remote: Remote,
+        fetch: impl Fn(Query) -> Result<Answer, Fault> + Send + Sync + 'static,
+    ) -> Self {
+        let inner = self.inner.get_mut().unwrap_or_else(PoisonError::into_inner);
+        inner.ask = remote.ask(&inner.table);
+        inner.remote = Some(remote);
+        self.fetch = Some(Box::new(fetch));
+        self
     }
 
     /// Seçenek sütunlarının seçeneklerini verir: kısa adı ve verilen dildeki yazısı.
@@ -251,7 +320,13 @@ impl PhoneTable {
         let inner = &mut *self.lock();
         let before = inner.table.query();
         let done = act(&mut inner.table, &mut inner.rows);
-        inner.asked += usize::from(before != inner.table.query());
+        match &mut inner.remote {
+            Some(remote) => {
+                let ask = remote.ask(&inner.table);
+                inner.want(ask);
+            }
+            None => inner.asked += usize::from(before != inner.table.query()),
+        }
         done
     }
 
@@ -297,9 +372,20 @@ fn written(cell: &Cell, kind: ColumnKind, options: &[(String, String)], locale: 
 }
 
 impl Inner {
+    /// Gönderilecek yeni soru varsa ekranın görmesini sağlar.
+    /// Lets the screen see it if there is a new query to send.
+    fn want(&mut self, ask: Option<Ask>) {
+        if ask.is_some() {
+            (self.ask, self.asked) = (ask, self.asked + 1);
+        }
+    }
+
     /// Açık sayfanın kayıtları ve sorguya uyanların sayısı.
     /// The records of the open page and the number of those that match the query.
     fn open(&self) -> (Vec<&Row>, usize) {
+        if let Some(remote) = &self.remote {
+            return (remote.rows().iter().collect(), remote.count());
+        }
         if let Some(total) = self.total {
             return (self.rows.iter().collect(), total);
         }
@@ -388,9 +474,12 @@ impl PhoneTable {
             .columns()
             .filter(|one| one.is_filtered() && table.filter(one.id()).is_none());
         let ids: Vec<&str> = open.iter().map(|row| row.id.as_str()).collect();
-        let range = table.range(total);
-        let first = if range.is_empty() { 0 } else { range.start + 1 };
-        let write = |count| locale.numbers.format(i64::from(number(count)), 0);
+        let remote = inner.remote.as_ref();
+        let place = match remote {
+            Some(remote) => remote.place(table, locale),
+            None => Total::Exact(total).place(&table.range(total), locale),
+        };
+        let more = remote.is_some_and(Remote::has_more);
         TableState {
             search: table.searched().to_owned(),
             narrowed: table.is_filtered(),
@@ -407,11 +496,94 @@ impl PhoneTable {
             page_picked: table.is_page_picked(&ids),
             page: number(table.page(total)),
             pages: number(table.pages(total)),
-            place: format!("{}-{} / {}", write(first), write(range.end), write(total)),
+            place,
             size: number(table.size()),
             sizes: table.sizes().iter().copied().map(number).collect(),
             asked: number(inner.asked),
+            waiting: remote.is_some_and(Remote::is_busy),
+            failed: remote.is_some_and(|remote| remote.fault().is_some()),
+            grows: remote.is_some_and(Remote::grows),
+            more,
+            last_known: !more
+                || remote.is_some_and(|remote| matches!(remote.total(), Total::Exact(_))),
         }
+    }
+
+    /// Bekleyen soruyu sunucuya gönderir ve yanıt işlenince döner. Çağıran iş parçacığını bekletir;
+    /// ekran bunu `asked` her değiştiğinde arka planda çağırır ve ardından kendini yeniler.
+    /// Sends the waiting query to the server and returns when the answer is handled. It keeps the
+    /// calling thread waiting; the screen calls it in the background each time `asked` changes and
+    /// then refreshes itself.
+    pub fn load(&self) {
+        let Some(fetch) = &self.fetch else {
+            return;
+        };
+        loop {
+            let ask = {
+                let mut inner = self.lock();
+                loop {
+                    if let Some(ask) = inner.ask.take() {
+                        break ask;
+                    }
+                    if !inner.remote.as_ref().is_some_and(Remote::is_busy) {
+                        return;
+                    }
+                    // Soruyu başka iş parçacığı gönderdi; ekran onun yanıtını bekler.
+                    // Another thread sent the query; the screen waits for its answer.
+                    inner = self
+                        .answered
+                        .wait(inner)
+                        .unwrap_or_else(PoisonError::into_inner);
+                }
+            };
+            thread::sleep(ask.after);
+            if !ask.is_current() {
+                continue;
+            }
+            // Uygulamanın kodu durursa tablo sonsuza dek beklemesin.
+            // The table must not wait forever if the code of the app stops.
+            let answer = catch_unwind(AssertUnwindSafe(|| fetch(ask.query.clone())));
+            let answer = answer.unwrap_or_else(|_| Err(Fault::new(Kind::Unexpected)));
+            let inner = &mut *self.lock();
+            if let Some(remote) = &mut inner.remote {
+                let next = remote.receive(&mut inner.table, &ask, answer);
+                inner.want(next);
+            }
+            self.answered.notify_all();
+        }
+    }
+
+    /// Aynı kayıtları yeniden ister; kayıt eklenince, değişince veya silinince çağrılır.
+    /// Asks for the same records again; called when a record is added, changed or deleted.
+    pub fn reload(&self) {
+        let inner = &mut *self.lock();
+        let table = &inner.table;
+        let ask = inner.remote.as_mut().and_then(|one| one.reload(table));
+        inner.want(ask);
+    }
+
+    /// Yanıtlanamayan soruyu yeniden sorar.
+    /// Asks the query that could not be answered again.
+    pub fn retry(&self) {
+        let inner = &mut *self.lock();
+        let ask = inner.remote.as_mut().and_then(Remote::retry);
+        inner.want(ask);
+    }
+
+    /// Listenin devamını ister.
+    /// Asks for the rest of the list.
+    pub fn load_more(&self) {
+        let inner = &mut *self.lock();
+        let ask = inner.remote.as_mut().and_then(Remote::load_more);
+        inner.want(ask);
+    }
+
+    /// Kayıtların neden alınamadığı.
+    /// Why the records could not be taken.
+    pub fn fault(&self) -> Option<Arc<PhoneFault>> {
+        let inner = self.lock();
+        let fault = inner.remote.as_ref().and_then(Remote::fault);
+        fault.cloned().map(PhoneFault::new).map(Arc::new)
     }
 
     /// Kayıtları arar.
@@ -550,9 +722,58 @@ impl PhoneTable {
     /// only they are in it, otherwise the filtered records of all pages.
     pub fn report(&self, title: String) -> PhoneReport {
         let inner = &*self.lock();
-        let heading = |id| (self.heading)(id, &inner.locale);
-        let report = Report::of_table(title, &inner.table, &inner.rows, heading, &inner.locale);
-        PhoneReport::new(&report, &inner.locale)
+        let (table, locale) = (&inner.table, &inner.locale);
+        let heading = |id| (self.heading)(id, locale);
+        let report = match &inner.remote {
+            Some(remote) => Report::of_answer(title, table, remote.rows(), heading),
+            None if inner.total.is_some() => Report::of_answer(title, table, &inner.rows, heading),
+            None => Report::of_table(title, table, &inner.rows, heading, locale),
+        };
+        PhoneReport::new(&report, locale)
+    }
+
+    /// Filtreden geçen bütün kayıtların raporu. Kayıtlar sunucudaysa bölüm bölüm istenir ve en çok
+    /// `most` kayıt girer; çağıran iş parçacığını bekletir, ekran bunu arka planda çağırır.
+    /// The report of all records that pass the filters. If the records are on a server they are asked
+    /// for part by part and at most `most` of them go in; it keeps the calling thread waiting and the
+    /// screen calls it in the background.
+    pub fn whole_report(&self, title: String, most: u32) -> WholeReport {
+        let Some(fetch) = &self.fetch else {
+            return WholeReport {
+                report: Some(self.report(title)),
+                fault: None,
+                note: None,
+            };
+        };
+        let (table, locale) = {
+            let inner = self.lock();
+            (inner.table.clone(), inner.locale)
+        };
+        let most = usize::try_from(most).unwrap_or(usize::MAX);
+        let mut gather = Gather::new(&table, most);
+        while let Some(query) = gather.next() {
+            let answer = catch_unwind(AssertUnwindSafe(|| fetch(query)));
+            match answer.unwrap_or_else(|_| Err(Fault::new(Kind::Unexpected))) {
+                Ok(answer) => gather.add(answer),
+                Err(fault) => {
+                    return WholeReport {
+                        report: None,
+                        fault: Some(Arc::new(PhoneFault::new(fault))),
+                        note: None,
+                    };
+                }
+            }
+        }
+        let answer = gather.finish();
+        let heading = |id| (self.heading)(id, &locale);
+        let report = Report::of_answer(title, &table, &answer.rows, heading);
+        let count = [("count", i64::from(number(answer.rows.len())).into())];
+        let note = || fill(Words::of(&locale).export_cut, &locale, &count);
+        WholeReport {
+            report: Some(PhoneReport::new(&report, &locale)),
+            fault: None,
+            note: answer.more.then(note),
+        }
     }
 
     /// Yazıları ve değerlerin yazımını verilen dile çevirir.
@@ -690,5 +911,74 @@ mod tests {
         let report = table.report("Kişiler: Aralık".to_owned());
         assert_eq!(report.file_name, "Kişiler- Aralık.xlsx");
         assert!(report.excel.starts_with(b"PK") && report.page.contains("Umut"));
+    }
+
+    /// Neyi: kayıtlarını sunucudan isteyen tablonun beklemesi, hatası, devamı ve raporu. Niçin: ekran
+    /// yalnız bu durumu çizer; kaybolan bir haber, listeyi sonsuza dek beklerken bırakır. Nasıl: önce
+    /// hata veren, sonra beş kaydı ikişer ikişer veren bir sunucuyla liste sonuna kadar uzatılır.
+    /// What: the waiting, the fault, the rest and the report of a table that asks a server for its
+    /// records. Why: the screen draws only this state; a lost signal would leave the list waiting
+    /// forever. How: with a server that first fails and then gives five records two by two, the list
+    /// is grown to its end.
+    #[test]
+    fn a_table_asks_the_server_for_its_records() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let calls = Arc::new(AtomicUsize::new(0));
+        let seen = Arc::clone(&calls);
+        let server = move |query: Query| {
+            match seen.fetch_add(1, Ordering::SeqCst) {
+                0 => panic!("uygulamanın kodu durdu"),
+                1 => return Err(Fault::new(Kind::Temporary)),
+                _ => {}
+            }
+            let rows = (query.skip..(query.skip + query.size).min(5))
+                .map(|at| Row::new(at.to_string(), [Cell::from(format!("Kayıt {at}"))]));
+            Ok(Answer {
+                rows: rows.collect(),
+                total: Total::Over(4),
+                more: query.skip + query.size < 5,
+            })
+        };
+        let table = Table::new([Column::text("name")]).with_sizes([2]);
+        let table = PhoneTable::new(table, Locale::TURKISH, |id, _| id);
+        let table = Arc::new(table.from_server(Remote::growing(), server));
+        assert!(table.state().waiting);
+        table.load();
+        let fault = table.fault().expect("hata gösterilir");
+        assert_eq!(fault.fault().kind, Kind::Unexpected);
+        table.retry();
+        table.load();
+        assert!(table.state().failed && !table.state().waiting);
+
+        // Ekran kapanıp açılırsa aynı yanıtı iki iş parçacığı bekler; ikisi de döner.
+        // If the screen closes and opens, two threads wait for the same answer; both return.
+        table.retry();
+        let other = Arc::clone(&table);
+        let other = thread::spawn(move || other.load());
+        table.load();
+        other.join().expect("bekleyen de döner");
+        assert_eq!(titles(&table), ["Kayıt 0", "Kayıt 1"]);
+        let state = table.state();
+        assert!(state.grows && state.more && !state.last_known);
+
+        let asked = state.asked;
+        for _ in 0..3 {
+            table.load_more();
+            table.load();
+        }
+        let state = table.state();
+        assert_eq!((state.records.len(), state.more), (5, false));
+        assert!(state.asked > asked);
+        table.pick("1");
+        assert_eq!(table.state().asked, state.asked);
+        table.clear_picked();
+
+        let whole = table.whole_report("Kişiler".to_owned(), 100);
+        assert!(
+            whole.note.is_none() && whole.report.is_some_and(|one| one.page.contains("Kayıt 4"))
+        );
+        let whole = table.whole_report("Kişiler".to_owned(), 3);
+        let note = whole.note.expect("eksik olduğu söylenir");
+        assert!(note.contains('3'), "{note}");
     }
 }

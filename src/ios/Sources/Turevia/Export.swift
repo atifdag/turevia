@@ -7,25 +7,51 @@ import WebKit
 /// The “Export” button; it opens the Excel and PDF options. The phone's own window asks where the
 /// file goes, and the PDF is stored from the phone's print window.
 ///
-/// `report` raporu verir; dışa aktarılacağı anda çağrılır.
-/// `report` gives the report; it is called at the moment of exporting.
+/// `report` raporu verir; dışa aktarılacağı anda çağrılır. Tablo verilirse filtreden geçen bütün
+/// kayıtlar girer; kayıtlar sunucudaysa bölüm bölüm istenir ve o sırada düğmeye basılamaz.
+/// `report` gives the report; it is called at the moment of exporting. If a table is given, all
+/// records that pass the filters go in; if they are on a server they are asked for part by part and
+/// the button cannot be pressed meanwhile.
 @MainActor
 public struct TureviaExport: View {
     @Environment(\.turevia) private var turevia
     @State private var file: ExcelFile?
     @State private var printer = Printer()
-    private let report: () -> PhoneReport
+    @State private var busy = false
+    private let make: @MainActor () async -> WholeReport
 
     public init(_ report: @escaping () -> PhoneReport) {
-        self.report = report
+        make = { WholeReport(report: report(), fault: nil, note: nil) }
+    }
+
+    /// `title` raporun ve dosyanın adıdır. Sunucudan en çok `most` kayıt aktarılır; sınır aşılırsa
+    /// bildirim gösterilir.
+    /// `title` is the name of the report and of the file. At most `most` records are exported from the
+    /// server; if there are more, a notice is shown.
+    public init(_ title: String, table: TureviaTable, most: UInt32 = 50_000) {
+        make = {
+            let core = table.core
+            return await inBackground { core.wholeReport(title: title, most: most) }
+        }
+    }
+
+    private func give(_ act: @escaping @MainActor (PhoneReport) -> Void) {
+        busy = true
+        Task {
+            let whole = await make()
+            busy = false
+            if let fault = whole.fault { turevia.notices.show(fault, language: turevia.language) }
+            if let note = whole.note { turevia.notices.show(note, tone: .warning) }
+            if let report = whole.report { act(report) }
+        }
     }
 
     public var body: some View {
         let words = turevia.words
         let saving = Binding(get: { file != nil }, set: { if !$0 { file = nil } })
         Menu {
-            Button(words.exportExcel) { file = ExcelFile(report: report()) }
-            Button(words.exportPdf) { printer.print(report()) }
+            Button(words.exportExcel) { give { file = ExcelFile(report: $0) } }
+            Button(words.exportPdf) { give { printer.print($0) } }
         } label: {
             TureviaSymbol(.download)
                 .foregroundStyle(turevia.colors.text)
@@ -33,6 +59,7 @@ public struct TureviaExport: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(words.export)
+        .disabled(busy)
         .fileExporter(
             isPresented: saving,
             document: file,

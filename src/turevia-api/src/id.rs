@@ -1,3 +1,7 @@
+/// İstek anahtarını taşıyan başlığın adı.\
+/// The name of the header that carries the request key.
+pub const REQUEST_KEY: &str = "idempotency-key";
+
 /// Okunup söylenebilen yeni numara: 12 işaret; kolay karışan I, L, O ve U harfleri yoktur. İstek
 /// numarası ve hata kodu bununla üretilir; gizli değildir, yetki vermez.\
 /// A new number that can be read out loud: 12 signs, without the letters I, L, O and U, which are

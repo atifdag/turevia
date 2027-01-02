@@ -9,6 +9,10 @@ Iced 0.15 yayımlanınca başlar; 0.15 henüz geliştirme sürümüdür.
 - [ ] `iced`, `iced_test` ve `resvg` birlikte yükseltilir. Iced 0.14, SVG çizimi için `rustybuzz` paketini getirir; paketin bakımı bitmiştir ([RUSTSEC-2026-0206](https://rustsec.org/advisories/RUSTSEC-2026-0206.html)). Bilinen bir güvenlik açığı yoktur. `resvg` 0.48'den başlayarak yerine bakımı süren `harfrust` paketini kullanır.
 - [ ] Yükseltmeden sonra `cargo tree -i rustybuzz` ve `cargo tree -i ttf-parser` ile iki paketin kalıp kalmadığına bakılır. `ttf-parser` paketinin de bakımı bitmiştir ([RUSTSEC-2026-0192](https://rustsec.org/advisories/RUSTSEC-2026-0192.html)); Iced 0.15'in onu bırakıp bırakmadığı bilinmiyor.
 
+## iPhone'da açma düğmesi
+
+- [ ] iOS 26'da müşteri düzenleme penceresindeki açma düğmesinin sağ kenarı bir iki nokta kesik çizilir. Kayan bölümü genişletmek düzeltmedi; nedeni bulunur ve parçada düzeltilir.
+
 ## Arayüzün ötesi
 
 Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygulamalar için bir SDK olmaktır: ekran yönetiminin yanında veri erişimi, kurum ayrımı, hesap ve yetki yönetimi, değişiklik izi, ayarlar, günlük tutma ve hata yönetimi gibi her kurumsal uygulamanın yeniden yazdığı işleri hazır verir. Ölçüt şudur: bir kaynak planlama, müşteri ilişkileri veya insan kaynakları uygulaması, bir sanal mağaza, bir telefon uygulaması bir veritabanı yönetim aracı, içinde akış ve onay bulunan bir belge yönetim sistemi ve bir talep yönetim sistemi gibi birbirinden farklı ürünler, hem ekranları hem sunucu tarafıyla bu SDK kullanılarak yazılabilmelidir. Buraya yalnız onaylanan konular yazılır.
@@ -17,11 +21,10 @@ Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygul
 
 ### Aşamalar
 
-Konular beş aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
+Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 1. Sunucunun temeli | Tabloyu ve formu sunucuya bağlamak | Ekranından veritabanına kadar kayıt tutan, tek kurumlu ve girişsiz uygulama |
 | 2. Kurum ve kullanıcı | Kurumları ayırmak, değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
 | 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
@@ -80,18 +83,6 @@ Bir işlem üç koşul birlikte tutarsa yapılır: kurumda modül açıktır, ku
 - [ ] **Ayarlar.** Her ayarın adı, türü, varsayılanı ve sınırı kodda tanımlıdır; modül kendi ayarlarını bildirir, tanımı olmayan ayar yazılamaz ve okunamaz. Değer üç katmandan okunur: kurumun değeri, yoksa sistemin değeri, o da yoksa koddaki varsayılan. Kurum, sistemin çizdiği sınırın dışına çıkamaz; sınırın dışında kalan eski değer uygulanmaz. Gizli ayar şifreli durur, ayrı yoldan yazılır ve hiçbir çıktıda açık görünmez. Her değişiklik ize yazılır.
 - [ ] **Ekran tarafı.** Filtrelenebilen iz listesi ve tanımdan kendiliğinden üretilen ayar formu.
 - [ ] **Kabul.** İzi yazılamayan değişiklik de geri alınır; elle silinen veya değiştirilen iz kaydı denetimde yakalanır; sınırın dışındaki ayar reddedilir. Kılavuza üç dilde sayfa eklenir.
-
-### Tabloyu ve formu sunucuya bağlamak
-
-Bugün ekrandaki tablo, kayıtların hepsi elindeyken çalışır. Büyük listede tablonun durumu sunucuya sorulur ve yalnız istenen sayfa gelir. Veri erişimine dayanır; kayda göre izin varsa liste ve sayı ona göre süzülür.
-
-- [ ] **Ortak soru ve yanıt.** Tablonun araması, filtreleri, sıralaması ve sayfası tek bir soru biçimine; kayıtlar, toplam ve sonraki sayfanın yeri tek bir yanıt biçimine çevrilir. Biçim tek yerde tanımlıdır; web, masaüstü, Android ve iPhone aynısını kullanır. Sunucu, soruda yalnız tablonun bildirdiği sütunlarda aramaya, süzmeye ve sıralamaya izin verir; bildirilmeyen sütun adı reddedilir.
-- [ ] **Sayfalama.** İki yol sunulur: sayfa numarası ve “daha fazla yükle”. Varsayılan sayfa numarasıdır. Çok büyük listede toplam, üst sınıra kadar sayılır ve sınır aşılınca “şu kadardan çok” diye gösterilir.
-- [ ] **Ekrandaki tablo.** Tablo, kayıtlarını getiren işi uygulamadan alır; yüklenirken, boşken ve hata verdiğinde eldeki durumlarını gösterir. Kullanıcı yazarken her harfte soru gitmez, yazma durunca gider; eskiyen yanıt yok sayılır. Dışa aktarma, filtreden geçen bütün kayıtları sunucudan ister.
-- [ ] **Form.** Sunucu, ekrandaki formun tanımını ve kurallarını aynen çalıştırır; tarayıcıyı atlayan istek de denetlenir. Sunucunun bulduğu hata alanın adıyla döner ve ekranda o alanın altına, kullanıcının dilinde yazılır.
-- [ ] **İstek anahtarı.** Kayıt ekleyen istek anahtarını başlıkta taşır; sunucu aynı anahtarla ikinci kez gelen isteği işlemez, ilk yanıtı döndürür. Anahtarlar bellekte veya veritabanında, belli süre tutulur; kullanmak uygulamanın seçimidir.
-- [ ] **Sunucu tarafı.** Çekirdek hiçbir sunucu kütüphanesine bağlanmaz. Axum için hazır bağlantı ayrı paket olarak gelir; başka kütüphane kullanan aynı çekirdeği kendi bağlar.
-- [ ] **Kabul.** Aynı soru üç veritabanında aynı sayfayı verir; bildirilmeyen sütunla gelen soru reddedilir; sunucunun bulduğu hata dört ortamda doğru alanın altında görünür. Kılavuza üç dilde sayfa eklenir.
 
 ### İçe aktarma
 

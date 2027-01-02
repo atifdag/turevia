@@ -2,10 +2,14 @@
 //! The parts as drawn on the server. With scripts turned off this is all there is on the page.
 
 use leptos::prelude::*;
+use turevia_data::{Column, Remote, Table};
 use turevia_form::{Field, Form};
 use turevia_locale::Locale;
 use turevia_theme::{Icon, Look, Theme};
-use turevia_web::{Button, FormField, FormView, IconButton, Segments, ThemeRoot, style};
+use turevia_validation::{Fault, Kind};
+use turevia_web::{
+    Button, FormField, FormView, IconButton, Records, Segments, TableView, ThemeRoot, style,
+};
 
 fn html<V: IntoView + 'static>(view: impl FnOnce() -> V) -> String {
     Owner::new().with(|| view().into_view().to_html())
@@ -207,4 +211,31 @@ fn the_empty_row_is_optional_and_its_text_is_given() {
         hidden.contains(" hidden") && hidden.contains(" disabled"),
         "{hidden}"
     );
+}
+
+/// Neyi: kayıtları sunucuda duran tablonun ilk çizimde bekler görünmesi. Niçin: soru sayfa tarayıcıda
+/// açılınca gider; o ana kadar “kayıt yok” yazarsa kullanıcı listeyi boş sanır. Nasıl: tablo sunucuda
+/// çizilir, yazılarına bakılır.
+/// What: a table whose records are on a server looks like it is waiting in the first drawing. Why: the
+/// query goes when the page opens in the browser; if it said “no records” until then, the user would
+/// think the list is empty. How: the table is drawn on the server and its texts are checked.
+#[test]
+fn a_table_waits_for_the_server_in_the_first_drawing() {
+    let page = html(|| {
+        let table = RwSignal::new(Table::new([Column::text("name")]));
+        view! {
+            <ThemeRoot theme=Theme::TUREVIA look=Look::Light locale=Locale::TURKISH>
+                {move || {
+                    let records = Records::new(
+                        table,
+                        Remote::new(),
+                        async |_| Err(Fault::new(Kind::Temporary)),
+                    );
+                    view! { <TableView label="Liste" table records heading=|_| "Ad".to_owned() /> }
+                }}
+            </ThemeRoot>
+        }
+    });
+    assert!(page.contains("aria-busy=\"true\""), "{page}");
+    assert!(!page.contains("Kayıt yok"));
 }

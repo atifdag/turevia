@@ -131,6 +131,7 @@ new_record = New record
 export = Export
 export_excel = Excel workbook (.xlsx)
 export_pdf = PDF document (.pdf)
+export_cut = There are many records, so only the first { $count } were exported.
 file_saved = The file has been saved.
 file_not_saved = The file could not be saved. Choose another place and try again.
 expanded = Expanded

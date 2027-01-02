@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.atifdag.turevia.gallery.customerTable
+import io.github.atifdag.turevia.gallery.largeTable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -167,5 +168,36 @@ class TableTest {
         name.assert(isHeading())
         val height = name.fetchSemanticsNode().size.height
         assertTrue(height in 1..with(screen.density) { (TureviaSize.touch * 2).roundToPx() })
+    }
+
+    /**
+     * Neyi: kayıtlarını sunucudan isteyen listenin beklemesi, dolması, sonraki sayfayı açması ve
+     * aranması. Niçin: soru arka planda gider; ekran yanıtı duymazsa liste sonsuza dek bekler.
+     * Nasıl: örnek uygulamanın büyük listesi açılır, sayfa çevrilir ve arama yazılır.
+     * What: a list that asks a server for its records waits, fills, opens the next page and is
+     * searched. Why: the query goes in the background; if the screen does not hear the answer the list
+     * waits forever. How: the large list of the example app is opened, the page is turned and a search
+     * is typed.
+     */
+    @Test
+    fun theListAsksTheServerForEachPage() {
+        screen.setContent {
+            Turevia(language = chooseLanguage("tr")) {
+                table = rememberTureviaTable(::largeTable)
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    TureviaFilterBar(table)
+                    TureviaTableView("Büyük liste", table)
+                }
+            }
+        }
+        fun waitFor(text: String) =
+            screen.waitUntil(5_000) { screen.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        waitFor("1-10 / 10.000+")
+        screen.onNodeWithContentDescription("Son sayfa").performScrollTo().assertIsNotEnabled()
+        press("Sonraki sayfa")
+        waitFor("11-20 / 10.000+")
+        screen.onAllNodes(hasSetTextAction()).onFirst().performScrollTo().performTextInput("yalman 125")
+        waitFor("1-4 / 4")
+        screen.runOnIdle { assertTrue(table.state.records.all { "Yalman 125" in it.title }) }
     }
 }

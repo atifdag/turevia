@@ -5,16 +5,20 @@ mod screens;
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::thread;
+use std::time::Duration;
 
 use gallery_common::{
-    GalleryTexts, LANGUAGES, PEOPLE, STEPS, customer_heading, customer_options, customer_row,
-    documents, explain, field_help, field_label, field_options, kept_prices, looks, price_heading,
-    summary, themes,
+    GalleryTexts, LANGUAGES, NAME_TAKEN, PEOPLE, STEPS, customer_heading, customer_options,
+    customer_row, customer_server, documents, explain, field_help, field_label, field_options,
+    kept_prices, looks, price_heading, summary, themes,
 };
-use turevia_data::Tree;
+use turevia_data::{Cell, Query, Remote, Row, Tree};
 use turevia_mobile::{
-    Language, PhoneChange, PhoneChart, PhoneForm, PhoneSheet, PhoneTable, PhoneTree, texts,
+    Language, PhoneChange, PhoneChart, PhoneFault, PhoneForm, PhoneSheet, PhoneTable, PhoneTree,
+    texts,
 };
+use turevia_validation::{Error, Fault, Kind};
 
 uniffi::setup_scaffolding!();
 
@@ -248,6 +252,24 @@ pub fn customer_table(language: &Language) -> Arc<PhoneTable> {
     Arc::new(table)
 }
 
+/// Kayıtlarını sunucudan isteyen büyük liste. Sunucunun yerine, kısa süre bekleyip yanıt veren bir
+/// işlev geçer.
+/// The large list that asks a server for its records. A function that waits a little and answers stands
+/// in for the server.
+#[must_use]
+#[uniffi::export]
+pub fn large_table(language: &Language) -> Arc<PhoneTable> {
+    let locale = language.locale();
+    let fetch = move |query: Query| {
+        thread::sleep(Duration::from_millis(300));
+        Ok(customer_server(&query, &locale))
+    };
+    let table = PhoneTable::new(gallery_common::customer_table(), locale, customer_heading)
+        .options(customer_options)
+        .from_server(Remote::new(), fetch);
+    Arc::new(table)
+}
+
 /// Müşterinin eklendiği veya düzenlendiği form; kısa adı verilmeyen yeni müşteridir.
 /// The form where a customer is added or edited; the one without a short name is a new customer.
 #[must_use]
@@ -261,7 +283,7 @@ pub fn customer_form(
         let row = rows.iter().find(|row| Some(&row.id) == id.as_ref());
         gallery_common::customer_form(language.locale(), row)
     });
-    Arc::new(PhoneForm::new(form))
+    Arc::new(PhoneForm::new(form).explain(explain))
 }
 
 /// Müşteri formunun alanları.
@@ -280,12 +302,24 @@ pub fn customer_fields(language: &Language) -> Vec<SampleField> {
     fields.into()
 }
 
-/// Formdaki müşteriyi listeye yazar; yeni müşteri başa eklenir.
-/// Writes the customer in the form into the list; a new customer is added at the start.
+/// Formdaki müşteriyi listeye yazar; yeni müşteri başa eklenir. Aynı adla başka müşteri varsa, sunucunun
+/// yapacağı gibi alanın hatasını döndürür.
+/// Writes the customer in the form into the list; a new customer is added at the start. If there is
+/// another customer with the same name it returns the error of the field, as a server would.
 #[uniffi::export]
-pub fn save_customer(table: &PhoneTable, form: &PhoneForm, id: Option<String>) {
+pub fn save_customer(
+    table: &PhoneTable,
+    form: &PhoneForm,
+    id: Option<String>,
+) -> Option<Arc<PhoneFault>> {
     let (values, locale) = form.with(|form| (form.values(), *form.locale()));
     table.with(|_, rows| {
+        let name = values.text("name").map(Cell::from);
+        let same = |row: &Row| row.cells.first() == name.as_ref() && Some(&row.id) != id.as_ref();
+        if rows.iter().any(same) {
+            let fault = Fault::new(Kind::InvalidInput).field("name", Error::new(NAME_TAKEN));
+            return Some(Arc::new(PhoneFault::new(fault)));
+        }
         let place = rows.iter().position(|row| Some(&row.id) == id.as_ref());
         let id = id.unwrap_or_else(|| format!("new-{}", rows.len()));
         let row = customer_row(id, &values, &locale);
@@ -293,7 +327,8 @@ pub fn save_customer(table: &PhoneTable, form: &PhoneForm, id: Option<String>) {
             Some(place) => rows[place] = row,
             None => rows.insert(0, row),
         }
-    });
+        None
+    })
 }
 
 /// Müşteriyi listeden siler.

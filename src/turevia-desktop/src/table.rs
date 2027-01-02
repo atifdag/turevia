@@ -11,10 +11,11 @@ use iced::advanced::{Clipboard, Layout, Shell, Widget};
 use iced::keyboard::{self, key::Named};
 use iced::widget::{Space, button, container};
 use iced::{Border, Element, Event, Length, Rectangle, Theme, mouse, touch};
-use turevia_data::{Cell as Value, Column, Order, Row, Table};
+use turevia_data::{Cell as Value, Column, Order, Remote, Row, Table, Total};
 use turevia_locale::fill;
 use turevia_messages::Words;
 use turevia_theme::{Icon, size};
+use turevia_validation::Fault;
 
 use crate::cells::{Cells, Edge, Head, Kind, Line, Roomy};
 use crate::choice::{Mark, tick};
@@ -55,7 +56,24 @@ pub struct TableView<'a, Message> {
     on_move: Option<OnMove<'a, Message>>,
     busy: bool,
     empty: Option<String>,
+    remote: Option<Link<Message>>,
     tools: Vec<Element<'a, Message>>,
+}
+
+/// Sunucudan gelen kayıtların tabloda görünen durumu.\
+/// The state of the records from a server, as seen in the table.
+struct Link<Message> {
+    place: String,
+    fault: Option<Fault>,
+    grows: bool,
+    /// Listenin devamı var mı?\
+    /// Is there more of the list?
+    more: bool,
+    /// Son sayfanın yeri biliniyor mu?\
+    /// Is the place of the last page known?
+    known: bool,
+    on_retry: Message,
+    on_more: Message,
 }
 
 impl<'a, Message: Clone + 'a> TableView<'a, Message> {
@@ -84,6 +102,7 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
             on_move: None,
             busy: false,
             empty: None,
+            remote: None,
             tools: Vec::new(),
         }
     }
@@ -95,6 +114,30 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
     #[must_use]
     pub fn total(mut self, total: usize) -> Self {
         self.total = Some(total);
+        self
+    }
+
+    /// Kayıtları sunucuda duran tablo; kayıt olarak [`Remote::rows`] verilir. Sayıyı, beklemeyi,
+    /// hatayı ve “Daha fazla göster” düğmesini kendisi gösterir. `on_retry` iletisinde
+    /// [`Remote::retry`], `on_more` iletisinde [`Remote::load_more`] çağrılır; sorular
+    /// [`ask_records`](crate::ask_records) ile gönderilir.\
+    /// A table whose records are on a server; [`Remote::rows`] is given as its records. It shows the
+    /// number, the waiting, the fault and the “Show more” button itself. [`Remote::retry`] is called at
+    /// the `on_retry` message and [`Remote::load_more`] at `on_more`; the queries are sent with
+    /// [`ask_records`](crate::ask_records).
+    #[must_use]
+    pub fn remote(mut self, remote: &Remote, on_retry: Message, on_more: Message) -> Self {
+        self.total = Some(remote.count());
+        self.busy = remote.is_busy();
+        self.remote = Some(Link {
+            place: remote.place(&self.table, &self.ui.locale),
+            fault: remote.fault().cloned(),
+            grows: remote.grows(),
+            more: remote.has_more(),
+            known: !remote.has_more() || matches!(remote.total(), Total::Exact(_)),
+            on_retry,
+            on_more,
+        });
         self
     }
 
@@ -500,12 +543,14 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
             let number = i64::try_from(number).unwrap_or(i64::MAX);
             ui.locale.numbers.format(number, 0)
         };
-        let (table, range) = (&self.table, self.table.range(total));
-        let first = if range.is_empty() { 0 } else { range.start + 1 };
-        let place = [write(first), write(range.end), write(total)];
-        let place = format!("{}-{} / {}", place[0], place[1], place[2]);
+        let table = &self.table;
+        let place = match &self.remote {
+            Some(link) => link.place.clone(),
+            None => Total::Exact(total).place(&table.range(total), &ui.locale),
+        };
+        let grows = self.remote.as_ref().is_some_and(|link| link.grows);
         let mut start: Vec<Element<'a, Message>> = Vec::new();
-        if table.sizes().len() > 1 {
+        if table.sizes().len() > 1 && !grows {
             let items = table.sizes().iter().map(|&one| {
                 MenuItem::new(write(one))
                     .checked(one == table.size())
@@ -527,15 +572,26 @@ impl<'a, Message: Clone + 'a> TableView<'a, Message> {
             }
         };
         let (at_first, at_last) = (page == 0, page == last);
+        let known = self.remote.as_ref().is_none_or(|link| link.known);
         let before = page.saturating_sub(1);
         let buttons = ui.row(vec![
             turn(Icon::First, words.first_page, 0, at_first),
             turn(Icon::ChevronStart, words.previous_page, before, at_first),
             turn(Icon::ChevronEnd, words.next_page, page + 1, at_last),
-            turn(Icon::Last, words.last_page, last, at_last),
+            turn(Icon::Last, words.last_page, last, at_last || !known),
         ]);
         let told = Part::new(Role::Status, place.clone(), ui.muted(place)).live();
-        let end = ui.row(vec![told.into(), buttons.spacing(0).into()]);
+        let mut end = vec![told.into()];
+        match &self.remote {
+            Some(link) if link.grows => {
+                if link.more {
+                    let more = Button::new(ui, words.show_more).busy(self.busy);
+                    end.push(more.on_press(link.on_more.clone()).into());
+                }
+            }
+            _ => end.push(buttons.spacing(0).into()),
+        }
+        let end = ui.row(end);
         let bar = ui.row(vec![ui.row(start).into(), end.into()]).apart();
         container(bar).padding([size::GAP, size::GAP * 2.0]).into()
     }
@@ -587,7 +643,11 @@ impl<'a, Message: Clone + 'a> From<TableView<'a, Message>> for Element<'a, Messa
             Space::new().height(LINE).into()
         };
         let pages = own.pages(total);
-        let below = open.is_empty().then(|| own.nothing());
+        let fault = own.remote.as_ref().and_then(|link| {
+            let fault = link.fault.as_ref()?;
+            Some(ui.fault(fault, None, Some(link.on_retry.clone())))
+        });
+        let below = fault.or_else(|| open.is_empty().then(|| own.nothing()));
         let area = ui.wide_scroll(own.grid(&open)).width(Length::Fill);
         let table = Part::new(Role::Table, own.label.clone(), Roomy(area.into()));
         let mut parts: Vec<Element<'a, Message>> =

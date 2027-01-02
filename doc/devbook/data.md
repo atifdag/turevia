@@ -26,7 +26,14 @@ let found = table.found(&rows, &Locale::TURKISH);
 let open = &found[table.range(found.len())];
 ```
 
-`Table` yalnız kullanıcının seçimlerini tutar; kayıtlar uygulamadadır. Kayıtlar uygulamanın elindeyse `found` süzer ve sıralar. Sunucudan sayfa sayfa geliyorsa uygulama `query` ile aranan, süzülen, sıralanan ve istenen sayfayı okur, sunucuya sorar ve toplam sayıyı ekrana verir.
+`Table` yalnız kullanıcının seçimlerini tutar; kayıtlar uygulamadadır. Kayıtlar uygulamanın elindeyse `found` süzer ve sıralar. Sunucudan sayfa sayfa geliyorsa gelen sayfayı ve bekleyen soruyu `Remote` tutar; ağ isteğini uygulama yapar.
+
+- Soru, `query` sonucu değişince doğar. Satır seçmek ve sütun gizlemek soru doğurmaz. Arama yazısı değişince 300 milisaniye beklenir; öteki değişiklikler hemen sorulur.
+- Her soru öncekini geçersiz kılar. Ekran, yanıtı beklenirken geçersizleşen soruyu göndermez, geç gelen yanıtı işlemez.
+- Yenileme sırasında eldeki satırlar yerinde kalır. Hata gelince satırların yerinde cümlesi ve “Yeniden dene” düğmesi durur.
+- Açık sayfa silinen kayıtlar yüzünden boş kalırsa son dolu sayfa istenir.
+- “Daha fazla göster” yolunda araya giren yeni kayıt yüzünden iki kez gelen satır bir kez gösterilir.
+- Dışa aktarma, `Gather` ile bütün kayıtları parça parça ister; sınır aşılırsa kullanıcıya dosyanın eksik olduğu söylenir.
 
 ### Sütunlar ve hücreler
 
