@@ -11,11 +11,11 @@ Iced 0.15 yayımlanınca başlar; 0.15 henüz geliştirme sürümüdür.
 
 ## Arayüzün ötesi
 
-Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygulamalar için bir SDK olmaktır: ekran yönetiminin yanında veri erişimi, kurum ayrımı, hesap ve yetki yönetimi, değişiklik izi, ayarlar, günlük tutma ve hata yönetimi gibi her kurumsal uygulamanın yeniden yazdığı işleri hazır verir. Buraya yalnız onaylanan konular yazılır.
+Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygulamalar için bir SDK olmaktır: ekran yönetiminin yanında veri erişimi, kurum ayrımı, hesap ve yetki yönetimi, değişiklik izi, ayarlar, günlük tutma ve hata yönetimi gibi her kurumsal uygulamanın yeniden yazdığı işleri hazır verir. Ölçüt şudur: bir kaynak planlama, müşteri ilişkileri veya insan kaynakları uygulaması, bir sanal mağaza, bir telefon uygulaması ve bir veritabanı yönetim aracı gibi birbirinden farklı ürünler, hem ekranları hem sunucu tarafıyla bu SDK kullanılarak yazılabilmelidir. Buraya yalnız onaylanan konular yazılır.
 
 İlke: Turevia seçenek sunar, uygulama seçer. Bir işin birden çok geçerli yolu varsa yollar birlikte sunulur; her seçeneğin bir varsayılanı vardır ve sunulan her yol sınanır. Uygulama yalnız istediği parçayı kullanır; bir parça, gerçekten dayandığı parçanın dışında hiçbir şeyi zorunlu kılmaz.
 
-Sıra: küçük parçalar ve tercihleri saklamak hiçbir şeye dayanmaz, ilk onlar yapılır. Sunucu tarafı şu sırayla kurulur: veri erişimi, kurumları ayırmak, değişiklik izi ve ayarlar, hesap ve oturum, modül ve izin, tabloyu sunucuya bağlamak. İçe aktarma ve başlangıç komutu bu sıradan bağımsızdır.
+Sıra: küçük parçalar ve tercihleri saklamak hiçbir şeye dayanmaz, ilk onlar yapılır. Sunucu tarafı şu sırayla kurulur: günlük tutma ve hata yönetimi, veri erişimi, kurumları ayırmak, değişiklik izi ve ayarlar, hesap ve oturum, modül ve izin, tabloyu sunucuya bağlamak. İçe aktarma ve başlangıç komutu bu sıradan bağımsızdır.
 
 ### Küçük ve bağımsız parçalar
 
@@ -126,3 +126,28 @@ Eldeki doğrulama, form ve Excel parçalarına dayanır; sunucuda da ekranda da 
 - [ ] **Sonradan eklemek.** Aynı komut var olan uygulamaya yeni bir ortam veya dil ekler; elle değiştirilmiş dosyanın üstüne yazmaz, farkı gösterir.
 - [ ] **Sunucu parçaları.** Veri erişimi, giriş ve izin paketleri yayımlandıkça komut onları da seçenek olarak sunar.
 - [ ] **Kabul.** Komutun kurduğu uygulama her denetimde, seçeneklerin her biriyle derlenir. Sıfırdan başlama sayfası komutu anlatacak biçimde üç dilde güncellenir; elle kurma adımları sayfada kalır.
+
+### Günlük tutma
+
+Uygulamanın çalışırken tuttuğu teknik kayıttır. Değişiklik izinden ayrıdır: iz kimin neyi değiştirdiğini kalıcı olarak tutar, günlük sistemin ne yaptığını ve nerede takıldığını bir süre tutar. Yaygın `tracing` kütüphanesinin üstüne kurulur; günlük yeniden yazılmaz.
+
+- [ ] **İstek numarası.** Her istek bir numara alır. Numara, o isteğin sunucudaki bütün günlük satırlarında, hata yanıtında ve kullanıcıya gösterilen hata kodunda aynıdır.
+- [ ] **Kendiliğinden gelen bilgi.** Her satır kullanıcıyı, kurumu ve modülü taşır; yazılımcı bunları elle eklemez.
+- [ ] **Gizli bilgi.** Formda ve ayarda gizli diye işaretlenen alanın değeri günlüğe yazılmaz. Parola, anahtar ve kimlik numarası gibi bilinen adlar kendiliğinden yıldızlanır.
+- [ ] **Düzey.** Ayrıntı düzeyi uygulama durdurulmadan, ayardan ve modül başına değişir.
+- [ ] **Yazılacak yer.** Dört yer sunulur, uygulama seçer; varsayılan ilkidir. Ekran ve dönen dosya. Veritabanı: saklama süresi ayardan gelir, eldeki günlük ekranı düzeye, istek numarasına, kullanıcıya ve zamana göre arar. Dış toplama hizmeti: günlük, izleme hizmetlerinin ortak kuralıyla gönderilir. Cihazdan sunucuya: tarayıcıda, masaüstünde ve telefonda oluşan hatalar sunucunun günlüğüne gider; bağlantı yokken sıraya girer, sayısı ve boyutu sınırlıdır.
+- [ ] **Biçim.** Düz yazı ve makinenin okuduğu biçim sunulur.
+- [ ] **Kabul.** Bir isteğin numarasıyla bütün satırları bulunur; gizli alanın değeri hiçbir yerde görünmez; cihazdan gelen hata sunucuda aynı numarayla bulunur. Kılavuza üç dilde sayfa eklenir.
+
+### Hata yönetimi
+
+Hatalar tek düzenle sınıflanır, kullanıcıya sade gösterilir ve günlüğe ayrıntısıyla yazılır. Sunucuda, web'de, masaüstünde ve telefonda aynı türler kullanılır.
+
+- [ ] **Ortak türler.** Geçersiz girdi, giriş gerekli, izin yok, kayıt bulunamadı, kayıt zaten var, başkası değiştirdi, çok istek, geçici hata ve beklenmeyen hata. Uygulama kendi türünü ekler.
+- [ ] **İki yüz.** Kullanıcı sade bir cümle ve hata kodunu görür; hata kodu isteğin numarasıdır. Tablo adı, sorgu ve iç adres gibi teknik ayrıntı yalnız günlüğe yazılır, hiçbir yanıtta bulunmaz.
+- [ ] **Ortak yanıt.** Sunucunun hata yanıtı tek biçimdedir: tür, alan hataları ve hata kodu. Hazır sunucu bağlantısı türü yanıtın durumuna çevirir.
+- [ ] **Cümleler.** Her türün cümlesi üç dilde hazırdır; uygulama kendi cümlesini verebilir.
+- [ ] **Gösterim.** Her türün dört ortamda hazır gösterimi vardır: alan hatası alanın altında, kısa süren hata bildirimde, sayfanın yüklenemediği durum “yeniden dene” düğmesiyle sayfada. Oturum düştüyse giriş ekranı açılır ve kullanıcı kaldığı yere döner.
+- [ ] **Yeniden deneme.** Yalnız geçici hatada, artan beklemeyle ve sınırlı sayıda yapılır. Kayıt ekleyen iş, aynı isteğin iki kez işlenmesini önleyen istek anahtarıyla yeniden denenir; anahtarı kullanmak uygulamanın seçimidir.
+- [ ] **Çökme.** Beklenmeyen hata yakalanır ve günlüğe yazılır; uygulama kapanmaz, hata ekranını ve hata kodunu gösterir.
+- [ ] **Kabul.** Her tür dört ortamda doğru yerde ve doğru dilde görünür; beklenmeyen hatanın ayrıntısı yanıtta bulunmaz; aynı anahtarla iki kez gelen istek bir kez işlenir. Kılavuza üç dilde sayfa eklenir.
