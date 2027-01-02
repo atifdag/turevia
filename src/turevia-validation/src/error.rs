@@ -144,6 +144,9 @@ codes! {
     /// Sunucu değeri, bu sürümün tanımadığı bir nedenle kabul etmedi.\
     /// The server did not accept the value, for a reason this version does not know.
     NotAccepted = "not_accepted",
+    /// Parola çok kullanılan veya başka yerde sızmış bir parola.\
+    /// The password is a common one or has leaked elsewhere.
+    LeakedPassword = "leaked_password",
 }
 
 /// Hata iletisinde gösterebileceğiniz sınırı verir. Örneğin metin fazla uzunsa izin verilen

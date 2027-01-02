@@ -27,4 +27,5 @@ too_many = Choose { $limit } or fewer.
 file_too_large = Choose a file of { $limit } or less.
 wrong_file_type = This type of file is not accepted. Choose another file.
 not_accepted = This value was not accepted.
+leaked_password = This password is too common or has leaked elsewhere. Write another one.
 email_example = name@example.com

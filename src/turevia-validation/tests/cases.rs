@@ -197,6 +197,9 @@ fn every_code_has_a_case() {
         // Yalnız sunucunun yanıtı okunurken oluşur.
         // It arises only while reading the response of a server.
         Code::NotAccepted,
+        // Parola listesi yalnız sunucuda bulunur.
+        // The list of passwords is only on the server.
+        Code::LeakedPassword,
     ];
     for code in Code::ALL.iter().filter(|code| !chosen.contains(code)) {
         let expected = format!("!{}", code.id());

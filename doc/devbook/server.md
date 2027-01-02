@@ -140,3 +140,16 @@ cargo test -p turevia-testing --all-features --test database -- --include-ignore
 ```
 
 - **Masaüstü ekranı.** `turevia-desktop` bu pakete yalnız sınamalarında, sürüm yazmadan yol ile bağlanır; iki paket birbirini beklemeden yayımlanır.
+
+## Hesap ve oturum
+
+`turevia-account` ana veritabanında durur; kurum ayrımı olan uygulamada hesap kurumlara `turevia_members` tablosuyla bağlanır. Kararların nedenleri:
+
+- **Anahtar yerine özeti.** Giriş ve yenileme anahtarı, yarım giriş, davet, parola yenileme ve kod tablolarda yalnız SHA-256 özetiyle durur. Anahtarlar 32 rastgele bayttır, bu yüzden yavaş özet gerekmez; altı haneli kod ise kısa ömrü ve deneme sınırıyla korunur. Özetin başına amacı yazılır; bir iş için verilen anahtar başka işte geçmez.
+- **Yavaş özet yalnız parolada.** Argon2id, varsayılanı 19 MiB ve iki tur. Aynı anda hesaplanan özet sayısı çekirdek sayısıyla sınırlıdır; yoksa giriş sayfası sunucunun belleğini bitirmek için kullanılır. Hesap bulunmasa da örnek bir özet hesaplanır, süre farkı hesabı ele vermez.
+- **Deneme, denenmeden önce sayılır.** `tries::take` sayacı karşılaştırıp yazar, sonra parolaya bakılır. Aynı anda gelen yüz istek bu yüzden sınırı aşamaz. Anahtar özetlenir; yazılan e-posta tabloda durmaz.
+- **Yenileme anahtarı bir kez geçer.** İkinci kez gelen anahtar çalınmış sayılır ve oturum kapanır. Bağlantısı sık kopan telefonlar için `Times::repeat` kısa bir pencere açar; o pencerede bile yalnız henüz kullanılmamış yeni anahtarın yerine yenisi verilir.
+- **Adımlar sunucuda.** `turevia_half_sign_ins` bitmemiş girişi tutar, ekran yalnız anahtarını bilir. `Accounts::next` her adımdan sonra kuralları baştan okur ve eksik adımı söyler; oturum yalnız oradan açılır.
+- **İkinci adımı kurmak.** `setting_up`, kişi kodunu başka yoldan alabiliyorsa hata verir. Yoksa parolayı bilen saldırgan, e-posta koduna uğramadan kendi telefonunu ekleyebilirdi.
+- **Kurallar yalnız sıkılaşır.** Kurumun kuralı sistemin kuralıyla kesiştirilerek okunur; sistem sonradan daralırsa kurumun eski satırı onu genişletemez.
+- **Sınama.** `tests/suite.rs` üç veritabanında aynı takımı koşar: beş ayrı nedenle başarısız girişin aynı yanıtı, aynı anda gelen denemeler, yenileme anahtarının ikinci kullanımı, ikinci adımı atlatma yolları ve kullanılmış bağlantılar.

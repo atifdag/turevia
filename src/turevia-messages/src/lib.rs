@@ -127,6 +127,9 @@ turevia_locale::texts! {
         /// Sunucu değeri kabul etmedi.\
         /// The server did not accept the value.
         not_accepted,
+        /// Çok kullanılan veya sızmış parola.\
+        /// A common or leaked password.
+        leaked_password,
         /// Örnek e-posta adresi.\
         /// Example email address.
         email_example,
@@ -976,6 +979,9 @@ turevia_locale::texts! {
         /// Kaydı başka kayıtlar kullanıyor; silinemez.\
         /// Other records use this one; it cannot be deleted.
         fault_in_use,
+        /// E-postası veya parolası yanlış giriş.\
+        /// A sign-in with a wrong e-mail or password.
+        fault_wrong_sign_in,
         /// Kaydı başkası değiştirmiş.\
         /// Someone else changed the record.
         fault_changed_by_other,
@@ -1383,6 +1389,7 @@ impl Words {
             Kind::NotFound => self.fault_not_found,
             Kind::AlreadyExists => self.fault_already_exists,
             Kind::InUse => self.fault_in_use,
+            Kind::WrongSignIn => self.fault_wrong_sign_in,
             Kind::ChangedByOther => self.fault_changed_by_other,
             Kind::TooManyRequests => self.fault_too_many_requests,
             Kind::Temporary => self.fault_temporary,
@@ -1437,6 +1444,7 @@ impl Messages {
             Code::FileTooLarge => self.file_too_large,
             Code::WrongFileType => self.wrong_file_type,
             Code::NotAccepted => self.not_accepted,
+            Code::LeakedPassword => self.leaked_password,
             Code::TooEarly => self.too_early,
             Code::TooLate => self.too_late,
             _ => return None,

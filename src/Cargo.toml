@@ -20,6 +20,7 @@ resvg = { version = "0.45.1", default-features = false }
 uniffi = { version = "0.33.0", default-features = false }
 web-sys = "0.3.108"
 wgpu = { version = "27.0.1", default-features = false, features = ["parking_lot"] }
+turevia-account = { path = "turevia-account", version = "0.1.4" }
 turevia-api = { path = "turevia-api", version = "0.1.4" }
 turevia-audit = { path = "turevia-audit", version = "0.1.4" }
 turevia-axum = { path = "turevia-axum", version = "0.1.4" }
@@ -51,6 +52,14 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# Parola özeti iyileştirilmeden derlenirse her giriş saniyeler sürer.
+# Built without optimization the digest of a password takes seconds for every sign-in.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
 
 # Dağıtılan program: hızlı ve küçük.
 # The program to be handed out: fast and small.

@@ -47,6 +47,9 @@ kinds! {
     /// Giriş yapılmamış veya oturum kapanmış.\
     /// The user has not signed in or the session has ended.
     SignInRequired = "sign_in_required",
+    /// E-posta veya parola yanlış. Hesabın bulunup bulunmadığı ayrıca söylenmez.\
+    /// The e-mail or the password is wrong. Whether there is such an account is not told.
+    WrongSignIn = "wrong_sign_in",
     /// Kullanıcının bu işe izni yok.\
     /// The user is not allowed to do this.
     NotAllowed = "not_allowed",

@@ -1,5 +1,6 @@
 use std::error::Error as StdError;
 use std::fmt;
+use std::time::Duration;
 
 use turevia_validation::{Fault, Kind};
 
@@ -19,6 +20,7 @@ struct Inner {
     kind: Kind,
     column: Option<String>,
     field: Option<turevia_validation::Error>,
+    wait: Option<Duration>,
     cause: Box<dyn StdError + Send + Sync>,
 }
 
@@ -32,6 +34,7 @@ impl Error {
             kind,
             column: None,
             field: None,
+            wait: None,
             cause: cause.into(),
         }))
     }
@@ -41,6 +44,14 @@ impl Error {
     #[must_use]
     pub fn column(mut self, name: impl Into<String>) -> Self {
         self.0.column = Some(name.into());
+        self
+    }
+
+    /// Yeniden denemeden önce beklenecek süre; kullanıcıya gidecek hatada da bulunur.\
+    /// The time to wait before trying again; it is in the fault that goes to the user too.
+    #[must_use]
+    pub fn wait(mut self, time: Duration) -> Self {
+        self.0.wait = Some(time);
         self
     }
 
@@ -111,7 +122,8 @@ impl From<&Error> for Fault {
     /// Kullanıcıya gidecek hata; ayrıntı taşımaz.\
     /// The fault that goes to the user; it carries no details.
     fn from(error: &Error) -> Self {
-        let fault = Self::new(error.kind());
+        let mut fault = Self::new(error.kind());
+        fault.wait = error.0.wait;
         match (&error.0.column, error.0.field) {
             (Some(column), Some(error)) => fault.field(column.clone(), error),
             _ => fault,

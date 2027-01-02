@@ -282,6 +282,26 @@ impl Tenants {
         Ok(rows.iter().map(read).collect())
     }
 
+    /// Numaraları verilen kurumlar; kapalı olanlar da. Kişinin üye olduğu kurumları listelemek içindir.\
+    /// The tenants with the given numbers, including the closed ones. It is for listing the tenants a person
+    /// is a member of.
+    ///
+    /// # Errors
+    ///
+    /// Veritabanına ulaşılamazsa.\
+    /// If the database cannot be reached.
+    pub async fn some(&self, ids: &[Id]) -> Result<Vec<Tenant>> {
+        let mut all = Vec::new();
+        // Bir komuta sığacak kadar parça parça okunur.
+        // They are read in parts that fit into one command.
+        for part in ids.chunks(500) {
+            let part = ID.is_one_of(part.iter().copied());
+            let part = TENANTS.select().filter(part).up(&ADDRESS);
+            all.extend(self.db.read(&part).await?.iter().map(read));
+        }
+        Ok(all)
+    }
+
     /// Bir kurum adına erişim açar. Kurumun kaydı her seferinde veritabanından okunur; böylece kapatılan
     /// kurum hemen erişilmez olur.\
     /// Opens an access in the name of a tenant. The record of the tenant is read from the database every

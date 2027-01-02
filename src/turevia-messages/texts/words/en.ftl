@@ -280,6 +280,7 @@ fault_not_allowed = You are not allowed to do this.
 fault_not_found = The record was not found.
 fault_already_exists = This record already exists.
 fault_in_use = Other records use this record; it cannot be deleted.
+fault_wrong_sign_in = The e-mail or the password is wrong.
 fault_changed_by_other = Someone else changed the record after you opened it. Refresh and try again.
 fault_too_many_requests = You tried too often. Wait a little and try again.
 fault_temporary = It cannot connect right now. Try again in a little while.

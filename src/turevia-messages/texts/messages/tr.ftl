@@ -27,4 +27,5 @@ too_many = En çok { $limit } seçim yapın.
 file_too_large = En çok { $limit } boyutunda bir dosya seçin.
 wrong_file_type = Bu türde dosya kabul edilmiyor. Başka bir dosya seçin.
 not_accepted = Bu değer kabul edilmedi.
+leaked_password = Bu parola çok kullanılıyor veya başka bir yerde sızmış. Başka bir parola yazın.
 email_example = ad@ornek.com

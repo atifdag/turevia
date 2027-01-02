@@ -27,4 +27,5 @@ too_many = الحد الأقصى للاختيارات: { $limit }
 file_too_large = اختر ملفًا لا يزيد حجمه على { $limit }.
 wrong_file_type = هذا النوع من الملفات غير مقبول. اختر ملفًا آخر.
 not_accepted = لم تُقبل هذه القيمة.
+leaked_password = كلمة المرور هذه شائعة أو سُرّبت في مكان آخر. اكتب كلمة مرور أخرى.
 email_example = name@example.com

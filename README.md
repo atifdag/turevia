@@ -77,6 +77,7 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | `turevia-postgres`, `turevia-sqlserver`, `turevia-sqlite` | Veritabanı katmanının PostgreSQL, SQL Server ve SQLite bağlantıları; depodan kullanılır |
 | `turevia-audit` | Değişiklik izi: kimin neyi neyden neye değiştirdiği, oynanmış kaydın bulunması; depodan kullanılır |
 | `turevia-settings` | Ayarlar: tek tanım, kurumun ve sistemin değeri, sınırlar, kendiliğinden çıkan form; depodan kullanılır |
+| `turevia-account` | Hesap, giriş, ikinci adım, davet, parola yenileme ve oturum; henüz bağımsız gözden geçirilmedi, depodan kullanılır |
 | `turevia-privacy` | Kişisel veri: bir kişinin bütün verisini dışa verme ve silme, açık rızanın kaydı; depodan kullanılır |
 | `turevia-server` | Sunucuda sayfa sayfa liste ve yinelenen kayıt isteğinin tanınması; depodan kullanılır |
 | `turevia-axum` | Sunucu parçalarının Axum bağlantısı: hata yanıtı, istek numarası, kullanıcının dili; depodan kullanılır |

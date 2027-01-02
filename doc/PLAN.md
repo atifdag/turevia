@@ -30,18 +30,11 @@ Yayın: yeni bir paket, bir örnek üründe baştan sona çalıştığı görül
 
 ### Hesap, giriş ve oturum
 
-Kullanıcıyı tanıyan katmandır. Veri erişimine ve kurum ayrımına dayanır. Şifreleme işleri yazılmaz; bilinen ve denetlenmiş kütüphaneler kullanılır. Paket, örnek üründe çalıştığı görülünce yayımlanır ve bağımsız gözden geçirme bitene kadar “henüz bağımsız gözden geçirilmedi” notunu taşır; not paketin tanıtımında, kılavuz sayfasında ve [güvenlik bildiriminde](../SECURITY.md) durur.
+Kullanıcıyı tanıyan katmandır. Veri erişimine ve kurum ayrımına dayanır. Hesap, parola, ikinci adım, davet, parola yenileme, giriş kuralları ve oturumun sunucu tarafı `turevia-account` paketinde bitti; kalanlar aşağıdadır. Şifreleme işleri yazılmaz; bilinen ve denetlenmiş kütüphaneler kullanılır. Paket, örnek üründe çalıştığı görülünce yayımlanır ve bağımsız gözden geçirme bitene kadar “henüz bağımsız gözden geçirilmedi” notunu taşır; not paketin tanıtımında, kılavuz sayfasında ve [güvenlik bildiriminde](../SECURITY.md) durur.
 
-- [ ] **Hesap ve üyelik.** Kişinin kurulum genelinde tek hesabı vardır; bir e-posta adresi tek hesaba aittir. Hesap kurumlara üyelikle bağlanır ve üyeliği olmayan kurumda hiçbir iş yapamaz. Üyelik yöneticinin e-postayla gönderdiği tek kullanımlık ve süreli davetle kurulur. Kurum yöneticisi üyeliği sonlandırır ama kişinin parolasını değiştiremez; böylece öteki kurumlardaki oturumları ele geçiremez.
-- [ ] **Parolayla giriş.** Parolanın kendisi saklanmaz. Parola en kısa uzunluk ve sızmış parola listesiyle denetlenir. Kayıtlı olmayan, kapatılmış veya üye olmayan hesapta da aynı yanıt aynı sürede döner. Yanlış denemeler hesap ve gelen adres başına sayılır, sınırı aşan bekletilir.
-- [ ] **İkinci adım.** Telefondaki doğrulama uygulamasının kodu, SMS kodu ve e-posta kodu. Kullanılmış kod ikinci kez geçmez. Çok adımlı giriş sunucuda tutulan yarım giriş kaydıyla yürür; bütün adımlar bitmeden oturum açılmaz. SMS ve e-postayı uygulamanın bağladığı hizmet gönderir.
-- [ ] **Yöntemi seçmek ve eklemek.** Her giriş yöntemi ayrı açılır; uygulama kullanmadığı yöntemi derlemeye almaz. Yöntemlerin uyduğu kural açıktır; uygulama kurum dizini veya parolasız giriş gibi kendi yöntemini ekler ve deneme sınırı, giriş kuralları ve değişiklik izi ona da kendiliğinden uygulanır.
 - [ ] **Dış giriş hizmeti.** Microsoft, Google ve aynı kuralı konuşan öteki hizmetlerle giriş. Bir kuruma birden çok hizmet tanımlanır. Dıştan gelen kimlik, eldeki hesapla kendiliğinden birleştirilmez.
-- [ ] **Giriş kuralları.** Sistem hangi yöntemlerin açık olduğunu ve en düşük güvenlik düzeyini belirler; kurum bu kümeden seçer ve yalnız sıkılaştırır. Kapatılan yöntemle açılmış oturumlar düşer.
-- [ ] **Parolayı yenilemek.** E-postaya giden tek kullanımlık bağlantıyla yapılır. Bağlantı ikinci adımı atlatmaz ve oturum açmaz; bütün açık oturumları kapatır.
-- [ ] **Oturum.** Kısa ömürlü bir giriş anahtarı ve her kullanımda yenisiyle değişen bir yenileme anahtarıyla sürer. Yenileme anahtarı ikinci kez gelirse aynı girişten doğan bütün oturumlar kapanır. Çıkış, parola değişimi, üyeliğin sonlanması ve yönetici kapatması oturumu düşürür. Kişi açık oturumlarını görür ve tek tek kapatır. İzin kararı anahtarın içindeki bilgiyle değil sunucudaki kayıtla verilir.
 - [ ] **Ekran tarafı.** Eldeki giriş ekranına ikinci adım, kurum seçme, parola yenileme ve açık oturumlar ekranları eklenir. Oturumu arka planda yenileyen parça dört ortamda da bulunur; anahtarlar cihazın şifreli kasasında durur, tercihlerin saklandığı yerde durmaz.
-- [ ] **Kabul.** Her yöntemin girişi, yanlış kod ve süresi dolmuş kod, çalınan yenileme anahtarının ikinci kullanımı ve hesabın varlığını ele vermeyen yanıt sınanır. Kılavuza üç dilde sayfa eklenir.
+- [ ] **Kabul.** Dış hizmetle giriş ve sahte imzalı yanıt sınanır; örnek üründe giriş ekranından oturumun kapanmasına kadar bütün yol denenir. Kılavuza üç dilde sayfa eklenir.
 
 ### Modül, izin, rol ve menü
 

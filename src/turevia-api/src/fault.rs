@@ -185,6 +185,7 @@ mod tests {
             // Two kinds have the same status number; the first is taken if the text cannot be read.
             let bare = match kind {
                 Kind::InUse => Kind::AlreadyExists,
+                Kind::WrongSignIn => Kind::InvalidInput,
                 kind => *kind,
             };
             assert_eq!(read_fault(status(*kind), "", Own::default()).kind, bare);
