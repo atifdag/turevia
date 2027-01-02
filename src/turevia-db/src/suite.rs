@@ -16,8 +16,8 @@ use turevia_locale::{Date, DateTime, Locale, Time};
 use turevia_validation::Kind;
 
 use crate::{
-    Across, AnyTable, Column, Db, Filter, Fixed, Id, Index, Result, Schema, Select, Sql, Stamp,
-    Stop, Table, TenantDb, TenantTable, Tenants, Write,
+    Across, AnyTable, Column, Db, Error, Filter, Fixed, Id, Index, Result, Schema, Select, Sql,
+    Stamp, Stop, Table, TenantDb, TenantTable, Tenants, Write,
 };
 
 /// Bütün sınamaları sırayla çalıştırır. Veritabanı boş olmalıdır; kurulan tablolar içinde kalır.\
@@ -742,7 +742,18 @@ async fn separated(tenants: &Tenants) -> Result<()> {
     assert_eq!(closed, refused(tenants.open(Across::Address("yok")).await));
     assert_eq!(refused(tenants.open(Across::Record(id)).await), closed);
     let reason = "talep 41";
-    let support = Across::Support { tenant: id, reason };
+    let support = Across::Support {
+        tenant: id,
+        who: "destek-3",
+        reason,
+    };
+    // Açılışı yazılamayan kurum açılmaz.
+    // A tenant whose opening cannot be written is not opened.
+    let unwritten = tenants.clone().watched(async |opening| {
+        assert_eq!(opening.who, "destek-3");
+        Err(Error::new(Kind::Temporary, "iz yazılamadı"))
+    });
+    assert_eq!(refused(unwritten.open(support).await).0, Kind::Temporary);
     let seen = tenants.open(support).await?;
     assert!(seen.count(&STAFF_1.select()).await? > 0);
     let several = refused(tenants.only("Tek").await);

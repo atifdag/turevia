@@ -116,7 +116,7 @@ Bir kurumun kayıtlarına yalnız üç yoldan ulaşılır; listeye yeni yol ekle
 | --- | --- |
 | `Across::Address` | İsteğin adresinden, giriş ekranından |
 | `Across::Record` | Sunucunun sakladığı bir kayıttan: oturum veya sıradaki iş gibi |
-| `Across::Support` | Destek veren kişi bakarken; nedeni günlüğe yazılır |
+| `Across::Support` | Destek veren kişi bakarken; kim olduğu ve nedeni günlüğe yazılır, istenirse [değişiklik izine](audit.md) de |
 
 - Ekrandan veya istekten gelen kurum numarasını `Across::Record` ile kullanmayın; kullanıcı numarayı değiştirip başka kurumu açabilir.
 - Adresten bulunan kurum, kişinin o kurumda çalışabileceği anlamına gelmez. Kişinin o kurumun kullanıcısı olduğunu ayrıca denetleyin.

@@ -50,6 +50,7 @@
 
 mod access;
 mod address;
+mod change;
 mod clock;
 mod column;
 mod db;
@@ -73,6 +74,7 @@ mod write;
 
 pub use access::{Access, Together};
 pub use address::{Address, ParseAddressError};
+pub use change::{Change, ChangeKind, FieldChange};
 pub use clock::Clock;
 pub use column::{AnyColumn, Column, Fixed};
 pub use db::{Db, Work};
@@ -88,6 +90,6 @@ pub use sql::Sql;
 pub use stamp::Stamp;
 pub use table::{AnyTable, Index, Table, TenantTable};
 pub use tenant::{Tenant, TenantDb, TenantWork};
-pub use tenants::{Across, TenantUpgrade, TenantVersion, Tenants};
+pub use tenants::{Across, Opening, TenantUpgrade, TenantVersion, Tenants};
 pub use value::{Bind, Shape, Stored, Type, Value};
 pub use write::Write;

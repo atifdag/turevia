@@ -20,5 +20,6 @@
 - [Handling errors](faults.md): showing errors with the same kinds in four environments, finding their code in the log, catching unexpected errors, trying again
 - [Database](database.md): defining a table, adding, searching and listing records, changing a table in a new version; PostgreSQL, SQL Server and SQLite
 - [Keeping tenants apart](tenants.md): not showing a record of one organization to another, shared tables or separate databases, finding the tenant from the address, an app with a single tenant
+- [Record of changes](audit.md): writing who changed what from what to what together with the change, the app's own events, finding an entry that was tampered with
 - [Connecting the table and the form to a server](records.md): a list that comes page by page, a form checked on the server, recognizing a repeated request, Axum
 - [Testing the app](testing.md): made-up data, a temporary database, a clock moved by hand, a fake mailbox, opening a screen in memory

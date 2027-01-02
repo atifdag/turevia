@@ -67,6 +67,7 @@ pub struct About {
     pub(crate) default: Option<Fixed>,
     pub(crate) unique: bool,
     pub(crate) version: bool,
+    pub(crate) secret: bool,
     pub(crate) link: Option<&'static Plan>,
     /// Aramanın ve sıralamanın eklendiği sürüm; 0, sütunla birlikte demektir.\
     /// The version search and sorting were added in; 0 means together with the column.
@@ -197,6 +198,7 @@ impl<T: Stored> Column<T> {
                 default: None,
                 unique: false,
                 version: false,
+                secret: false,
                 link: None,
                 searched: None,
                 sorted: None,
@@ -325,6 +327,18 @@ impl<T: Stored> Column<T> {
     #[must_use]
     pub const fn unique(mut self) -> Self {
         self.about.unique = true;
+        self
+    }
+
+    /// Değeri gizlidir; değişiklik izine yalnız değiştiği yazılır, neyden neye değiştiği yazılmaz.
+    /// Parolanın özeti, kimlik numarası ve sağlık bilgisi gibi sütunlarda kullanılır. Değer veritabanında
+    /// açık durur.\
+    /// Its value is secret; the record of changes only says that it changed, not from what to what. It is
+    /// used for columns such as a password digest, an identity number and health information. The value is
+    /// not encrypted in the database.
+    #[must_use]
+    pub const fn secret(mut self) -> Self {
+        self.about.secret = true;
         self
     }
 

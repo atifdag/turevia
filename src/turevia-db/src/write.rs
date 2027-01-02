@@ -130,22 +130,32 @@ impl<S: Scope> Write<S> {
             all.push((TENANT.name().to_owned(), Bind { value, kind }));
         }
         for column in self.table.now() {
-            let given = self
-                .sets
-                .iter()
-                .rev()
-                .find(|(one, _)| one.name == column.name);
-            let value = match given {
-                Some((_, Set::To(value))) => value.clone(),
-                Some((_, Set::Add(by))) => Value::Number(*by),
-                None => column.default.map_or(Value::Empty, |fixed| fixed.value()),
-            };
+            let value = self.given(column, None);
             let bind = column.checked(value)?;
             let beside = column.beside(&bind.value);
             all.push((column.name.to_owned(), bind));
             all.extend(beside);
         }
         Ok(all)
+    }
+
+    /// Sütunun yazıldıktan sonraki değeri. `old`, değişen kayıttaki değeridir; kayıt ekleniyorsa `None`.\
+    /// The value of a column after the write. `old` is its value in the record being changed; `None` if a
+    /// record is being added.
+    pub(crate) fn given(&self, column: About, old: Option<&Value>) -> Value {
+        let mut value = old.cloned();
+        for (_, set) in self.sets.iter().filter(|(one, _)| one.name == column.name) {
+            value = Some(match (set, old) {
+                (Set::To(value), _) => value.clone(),
+                (Set::Add(by), Some(Value::Number(old))) => Value::Number(old.saturating_add(*by)),
+                // Boş sayıya eklemek veritabanında da boş kalır.
+                // Adding to an empty number stays empty in the database too.
+                (Set::Add(_), Some(_)) => Value::Empty,
+                (Set::Add(by), None) => Value::Number(*by),
+            });
+        }
+        let default = || column.default.map_or(Value::Empty, |fixed| fixed.value());
+        value.unwrap_or_else(default)
     }
 
     fn known(&self) -> Result<()> {

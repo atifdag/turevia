@@ -1,0 +1,321 @@
+//! Değişiklik izinin sınaması; aynı takım üç veritabanında koşulur.\
+//! Tests of the record of changes; the same tests run on three databases.
+
+use std::time::Duration;
+
+use turevia_audit::{
+    Broken, Checked, Entry, Event, Field, Mark, Trail, Who, column, schema, tenant_schema,
+};
+use turevia_db::{
+    Access, Across, Column, Db, Id, Result, Schema, Sql, Table, TenantDb, TenantTable, Tenants,
+};
+use turevia_testing::{TestDatabase, clock};
+use turevia_validation::Kind;
+
+const ID: Column<Id> = Column::new("id");
+const NAME: Column<String> = Column::text("name", 120);
+const LIMIT: Column<Option<i64>> = Column::decimal("credit_limit", 2);
+const IBAN: Column<Option<String>> = Column::text("iban", 34).secret();
+const VISITS: Column<i64> = Column::new("visits");
+const VERSION: Column<i64> = Column::version("version");
+const PEOPLE: Table = Table::new("people", &[&ID, &NAME, &LIMIT, &IBAN, &VISITS, &VERSION]);
+const NOTES: TenantTable = TenantTable::new("notes", &[&ID, &NAME]);
+
+fn shop() -> Schema {
+    Schema::new("shop", &[&PEOPLE])
+}
+
+fn ada() -> Who {
+    Who::user("user-7").request("req-41")
+}
+
+async fn all<A: Access>(trail: &Trail, db: &A) -> Vec<Entry> {
+    let rows = db.read(&trail.entries().up(&column::NUMBER)).await;
+    let mut all: Vec<_> = rows.expect("iz okunur").iter().map(Entry::from).collect();
+    all.reverse();
+    all
+}
+
+fn told(field: &Field) -> (&str, Option<&str>, Option<&str>) {
+    (&field.name, field.before.as_deref(), field.after.as_deref())
+}
+
+/// Neden: iz eksik veya yanlış değer yazarsa anlaşmazlıkta işe yaramaz; gizli değeri yazarsa kendisi bir
+/// açık olur. Nasıl: bir kayıt eklenir, değişir ve silinir; her adımın yazdığı alanlara bakılır.\
+/// Why: if the record misses a value or writes a wrong one it is of no use in a dispute, and if it writes a
+/// secret one it becomes a leak itself. How: a record is added, changed and deleted, and the fields written
+/// by each step are looked at.
+async fn changes_are_written_by_themselves(db: &TestDatabase) {
+    let clock = clock();
+    let trail = Trail::new().with_clock(clock.clone());
+    let id = Id::new();
+    let mut work = trail.begin::<Db>(db, &ada()).await.expect("iş açılır");
+    let add = PEOPLE
+        .insert()
+        .set(&ID, id)
+        .set(&NAME, "Ada ")
+        .set(&VISITS, 1);
+    let add = add.set(&LIMIT, 1250).set(&IBAN, "gizli-1".to_owned());
+    work.run(&add).await.expect("eklenir");
+    let change = PEOPLE.update(ID.is(id)).version(1).add(&VISITS, 2);
+    let change = change.set(&NAME, "Ada").set(&LIMIT, None);
+    let change = change.set(&IBAN, "gizli-2".to_owned());
+    work.run(&change).await.expect("değişir");
+    // Değeri aynı kalan kayıt ize girmez.
+    // A record whose values stay the same is not recorded.
+    let same = PEOPLE.update(ID.is(id)).set(&NAME, "Ada");
+    work.run(&same).await.expect("değişmez");
+    work.run(&PEOPLE.delete(ID.is(id))).await.expect("silinir");
+    work.note(
+        Event::new("report_read")
+            .about("reports", "sales")
+            .with("month", "2027-01"),
+    );
+    work.commit().await.expect("yazılır");
+
+    let found = all::<Db>(&trail, db).await;
+    let [added, changed, deleted, read] = found.as_slice() else {
+        panic!("dört kayıt beklenir: {found:?}");
+    };
+    assert_eq!(
+        (added.number, added.at, &added.who),
+        (1, clock.now(), &ada())
+    );
+    assert_eq!(
+        (added.action.as_str(), added.subject.as_str()),
+        ("added", "people")
+    );
+    assert_eq!(added.record, id.to_string());
+    let text = id.to_string();
+    let fields: Vec<_> = added.fields.iter().map(told).collect();
+    let expected = [
+        ("id", None, Some(text.as_str())),
+        ("name", None, Some("Ada")),
+        ("credit_limit", None, Some("12.50")),
+        ("iban", None, None),
+        ("visits", None, Some("1")),
+    ];
+    assert_eq!(fields, expected);
+    assert!(added.fields[3].secret);
+    let fields: Vec<_> = changed.fields.iter().map(told).collect();
+    let expected = [
+        ("credit_limit", Some("12.50"), None),
+        ("iban", None, None),
+        ("visits", Some("1"), Some("3")),
+    ];
+    assert_eq!(fields, expected);
+    assert_eq!((deleted.number, deleted.action.as_str()), (3, "deleted"));
+    assert_eq!(told(&deleted.fields[1]), ("name", Some("Ada"), None));
+    assert_eq!(
+        (read.action.as_str(), read.record.as_str()),
+        ("report_read", "sales")
+    );
+    assert_eq!(told(&read.fields[0]), ("month", None, Some("2027-01")));
+
+    let quiet = Trail::new().without_values();
+    let mut work = quiet
+        .begin::<Db>(db, &Who::job("night"))
+        .await
+        .expect("iş açılır");
+    work.run(&add).await.expect("eklenir");
+    work.commit().await.expect("yazılır");
+    let last = all::<Db>(&quiet, db).await.pop().expect("iz vardır");
+    assert_eq!((last.record, last.fields), (id.to_string(), Vec::new()));
+}
+
+/// Neden: izi yazılamayan değişiklik de kalmamalıdır. Nasıl: kişinin numarası sütuna sığmayacak kadar uzun
+/// verilir, bir de iş yazılmadan bırakılır; ikisinde de kaydın ve izin eklenmediğine bakılır.\
+/// Why: a change whose record cannot be written must not remain either. How: a person number too long for
+/// its column is given, and another piece of work is let go without being written; in both the record and
+/// its entry must be absent.
+async fn without_a_record_there_is_no_change(db: &TestDatabase) {
+    let trail = Trail::new();
+    let count = async || {
+        let people = db.count(&PEOPLE.select()).await.expect("sayılır");
+        (people, all::<Db>(&trail, db).await.len())
+    };
+    let before = count().await;
+    let add = PEOPLE
+        .insert()
+        .set(&ID, Id::new())
+        .set(&NAME, "Bob")
+        .set(&VISITS, 0);
+    let long = Who::user("x".repeat(101));
+    let mut work = trail.begin::<Db>(db, &long).await.expect("iş açılır");
+    work.run(&add).await.expect("eklenir");
+    let error = work.commit().await.expect_err("iz yazılamaz");
+    assert_eq!(error.kind(), Kind::InvalidInput);
+    assert_eq!(count().await, before);
+
+    let mut work = trail.begin::<Db>(db, &ada()).await.expect("iş açılır");
+    work.run(&add).await.expect("eklenir");
+    drop(work);
+    assert_eq!(count().await, before);
+}
+
+/// Neden: iki istek aynı numarayı alırsa zincir kopar, numara atlanırsa silinmiş kayıt gibi görünür. Nasıl:
+/// iki kurumda sekizer iş aynı anda yapılır; numaraların boşluksuz ve zincirin bütün olduğuna bakılır.\
+/// Why: if two requests take the same number the chain breaks, and a skipped number looks like a deleted
+/// entry. How: eight pieces of work are done at once in two tenants; the numbers must leave no gaps and the
+/// chain must be whole.
+async fn numbers_leave_no_gaps(north: &TenantDb, south: &TenantDb) {
+    let trail = Trail::new();
+    let one = async |db: TenantDb, trail: Trail| -> Result<()> {
+        let mut work = trail.begin(&db, &ada()).await?;
+        work.run(&NOTES.insert().set(&ID, Id::new()).set(&NAME, "a"))
+            .await?;
+        work.run(&NOTES.insert().set(&ID, Id::new()).set(&NAME, "b"))
+            .await?;
+        work.commit().await
+    };
+    let mut jobs = Vec::new();
+    for at in 0..16 {
+        let db = if at % 2 == 0 {
+            north.clone()
+        } else {
+            south.clone()
+        };
+        jobs.push(tokio::spawn(one(db, trail.clone())));
+    }
+    for job in jobs {
+        job.await.expect("biter").expect("yazılır");
+    }
+    for db in [north, south] {
+        let numbers: Vec<_> = all(&trail, db).await.iter().map(|one| one.number).collect();
+        assert_eq!(numbers, (1..=16).collect::<Vec<_>>());
+        let Checked::Whole(mark) = trail.check(db, None).await.expect("okunur") else {
+            panic!("iz bütün olmalı");
+        };
+        assert_eq!(mark.number(), 16);
+    }
+}
+
+/// Neden: izin değeri, sonradan oynandığının anlaşılmasındadır. Nasıl: kayıtlar veritabanında elle
+/// değiştirilir, silinir ve baştan yazılır; denetimin her birini doğru yerde bulduğuna bakılır.\
+/// Why: the worth of the record is that tampering can be noticed. How: entries are changed, deleted and
+/// written again by hand in the database; the check must find each one at the right place.
+async fn tampering_is_found(db: &TestDatabase) {
+    let trail = Trail::new();
+    let run = async |text: &'static str| {
+        db.run_sql(&Sql::new(text)).await.expect("komut çalışır");
+    };
+    let check = async |kept: Option<&Mark>| trail.check::<Db>(db, kept).await.expect("okunur");
+    let write = async |count: usize| {
+        for _ in 0..count {
+            let event = Event::new("seen").with("page", "1");
+            trail.note::<Db>(db, &ada(), event).await.expect("yazılır");
+        }
+    };
+    run("DELETE FROM turevia_audit").await;
+    run("DELETE FROM turevia_audit_head").await;
+    write(4).await;
+    let Checked::Whole(mark) = check(None).await else {
+        panic!("iz bütün olmalı");
+    };
+    let kept: Mark = mark.to_string().parse().expect("nokta okunur");
+    assert_eq!(kept, mark);
+    assert!("41:x".parse::<Mark>().is_err());
+
+    run("UPDATE turevia_audit SET who = 'user-8' WHERE number = 2").await;
+    assert_eq!(check(None).await, Checked::Broken(Broken::Changed(2)));
+    run("UPDATE turevia_audit SET who = 'user-7' WHERE number = 2").await;
+    run("UPDATE turevia_audit SET digest = NULL WHERE number = 4").await;
+    assert_eq!(check(None).await, Checked::Broken(Broken::Changed(4)));
+    run("DELETE FROM turevia_audit WHERE number = 4").await;
+    assert_eq!(check(None).await, Checked::Broken(Broken::Missing(4)));
+    run("DELETE FROM turevia_audit WHERE number = 2").await;
+    assert_eq!(check(None).await, Checked::Broken(Broken::Missing(2)));
+
+    // Bütün izi baştan yazan kişiyi yalnız dışarıda saklanan nokta yakalar.
+    // Only a mark kept outside catches a person who writes the whole record again.
+    run("DELETE FROM turevia_audit").await;
+    run("DELETE FROM turevia_audit_head").await;
+    write(3).await;
+    assert!(matches!(check(None).await, Checked::Whole(_)));
+    assert_eq!(
+        check(Some(&kept)).await,
+        Checked::Broken(Broken::Rewritten(4))
+    );
+    write(2).await;
+    assert_eq!(
+        check(Some(&kept)).await,
+        Checked::Broken(Broken::Rewritten(4))
+    );
+}
+
+/// Neden: destek veren kişinin kuruma baktığı o kurumun izinde görünmelidir. Nasıl: kurum destek için
+/// açılır ve izine bakılır; öteki kurumun izi değişmemelidir.\
+/// Why: that a support person looked at a tenant must be seen in the record of that tenant. How: a tenant
+/// is opened for support and its record is looked at; the record of the other tenant must not change.
+async fn support_is_recorded(tenants: &Tenants, north: &TenantDb, south: &TenantDb) {
+    let trail = Trail::new().without_values();
+    let (before, other) = (
+        all(&trail, north).await.len(),
+        all(&trail, south).await.len(),
+    );
+    let support = Across::Support {
+        tenant: north.tenant().id(),
+        who: "person-3",
+        reason: "talep 41",
+    };
+    trail
+        .watch(tenants.clone())
+        .open(support)
+        .await
+        .expect("açılır");
+    let found = all(&trail, north).await;
+    assert_eq!(found.len(), before + 1);
+    let last = found.last().expect("iz vardır");
+    assert_eq!(
+        (last.action.as_str(), &last.who),
+        ("support_opened", &Who::support("person-3"))
+    );
+    assert_eq!(told(&last.fields[0]), ("reason", None, Some("talep 41")));
+    assert_eq!(all(&trail, south).await.len(), other);
+}
+
+async fn suite(db: TestDatabase) {
+    schema().upgrade(&db).await.expect("iz tabloları kurulur");
+    let tenants = Tenants::shared(&db);
+    for schema in [Schema::new("notes", &[&NOTES]), tenant_schema()] {
+        for one in tenants.upgrade(&schema).await.expect("kurumlar gezilir") {
+            one.done.expect("tablolar kurulur");
+        }
+    }
+    let mut open = Vec::new();
+    for name in ["kuzey", "guney"] {
+        tenants.add(name, name).await.expect("eklenir");
+        open.push(tenants.open(Across::Address(name)).await.expect("açılır"));
+    }
+    changes_are_written_by_themselves(&db).await;
+    without_a_record_there_is_no_change(&db).await;
+    let time = Duration::from_secs(60);
+    let all = numbers_leave_no_gaps(&open[0], &open[1]);
+    tokio::time::timeout(time, all)
+        .await
+        .expect("işler birbirini kilitlemez");
+    support_is_recorded(&tenants, &open[0], &open[1]).await;
+    tampering_is_found(&db).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn sqlite() {
+    suite(TestDatabase::memory(&shop()).await).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "TUREVIA_TEST_POSTGRES ister"]
+async fn postgres() {
+    server("TUREVIA_TEST_POSTGRES").await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "TUREVIA_TEST_SQLSERVER ister"]
+async fn sqlserver() {
+    server("TUREVIA_TEST_SQLSERVER").await;
+}
+
+async fn server(name: &str) {
+    let address = std::env::var(name).expect("sunucunun adresi verilmeli");
+    suite(TestDatabase::server(&address, &shop()).await).await;
+}

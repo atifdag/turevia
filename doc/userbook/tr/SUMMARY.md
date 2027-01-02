@@ -32,5 +32,6 @@
 - [Hata yönetimi](faults.md)
 - [Veritabanı](database.md)
 - [Kurumları ayırmak](tenants.md)
+- [Değişiklik izi](audit.md)
 - [Tabloyu ve formu sunucuya bağlamak](records.md)
 - [Uygulamayı sınamak](testing.md)

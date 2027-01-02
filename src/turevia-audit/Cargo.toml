@@ -1,0 +1,28 @@
+[package]
+name = "turevia-audit"
+description = "Değişiklik izi: kimin, neyi, ne zaman ve neyden neye değiştirdiğini değişiklikle aynı işte yazmak ve sonradan oynanmış kaydı yakalamak // A record of changes: writing who changed what, when and from what to what in the same work as the change, and catching a record that was tampered with later"
+keywords = ["audit", "history", "database", "multi-tenant"]
+categories = ["database"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[dependencies]
+serde_json = "1.0.157"
+sha2 = { version = "0.11.3", default-features = false }
+turevia-db.workspace = true
+turevia-validation.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
+turevia-sqlite.workspace = true
+turevia-testing = { path = "../turevia-testing", features = ["database", "postgres", "sqlserver"] }
+
+[lints]
+workspace = true

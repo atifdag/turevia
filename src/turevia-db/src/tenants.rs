@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::fmt;
+use std::pin::Pin;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use turevia_validation::{Code, Kind};
@@ -55,8 +56,10 @@ const TENANTS: Table = Table::new("turevia_tenants", &[&ID, &ADDRESS, &NAME, &OP
 pub struct Tenants {
     db: Db,
     own: Option<Arc<Own>>,
+    watch: Option<Arc<Watch>>,
 }
 
+type Watch = dyn Fn(Opening) -> Pin<Box<dyn Future<Output = Result<()>> + Send>> + Send + Sync;
 type Open = dyn Fn(&Tenant) -> Result<Db> + Send + Sync;
 
 /// Kurumların kendi veritabanları; her biri ilk gerektiğinde açılır.\
@@ -88,17 +91,37 @@ pub enum Across<'a> {
     /// The number of the tenant comes from a record the server itself keeps, such as a session or a
     /// waiting job. A number that came with a request is not used here.
     Record(Id),
-    /// Destek veren kişi kurumun kayıtlarına bakıyor. Kapalı kurum da açılır. Nedeni günlüğe yazılır.\
+    /// Destek veren kişi kurumun kayıtlarına bakıyor. Kapalı kurum da açılır. Nedeni günlüğe ve
+    /// [`Tenants::watched`] ile seçilen yere yazılır.\
     /// A person who gives support looks at the records of the tenant. A closed tenant opens too. The
-    /// reason is written to the log.
+    /// reason is written to the log and to the place chosen with [`Tenants::watched`].
     Support {
         /// Bakılan kurum.\
         /// The tenant that is looked at.
         tenant: Id,
+        /// Bakan kişinin kayıt numarası.\
+        /// The record number of the person who looks.
+        who: &'a str,
         /// Neden bakıldığı, örneğin talebin numarası.\
         /// Why it is looked at, for example the number of the request.
         reason: &'a str,
     },
+}
+
+/// Destek için açılmak üzere olan kurum; [`Tenants::watched`] görür.\
+/// A tenant that is about to be opened for support; [`Tenants::watched`] sees it.
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub struct Opening {
+    /// Kurum adına erişim.\
+    /// The access in the name of the tenant.
+    pub db: TenantDb,
+    /// Bakan kişinin kayıt numarası.\
+    /// The record number of the person who looks.
+    pub who: String,
+    /// Neden bakıldığı.\
+    /// Why it is looked at.
+    pub reason: String,
 }
 
 /// Güncellenen bir veritabanı.\
@@ -137,6 +160,7 @@ impl Tenants {
         Self {
             db: db.clone(),
             own: None,
+            watch: None,
         }
     }
 
@@ -165,7 +189,21 @@ impl Tenants {
         Self {
             db: db.clone(),
             own: Some(Arc::new(own)),
+            watch: None,
         }
+    }
+
+    /// Kurum destek için her açıldığında önce bu iş yapılır; yapılamazsa kurum açılmaz. Değişiklik izi
+    /// tutan uygulama bunu izin kendisiyle bağlar.\
+    /// This work is done first every time a tenant is opened for support; if it cannot be done the tenant
+    /// is not opened. An app that keeps a record of changes connects this to that record.
+    #[must_use]
+    pub fn watched<F>(mut self, watch: impl Fn(Opening) -> F + Send + Sync + 'static) -> Self
+    where
+        F: Future<Output = Result<()>> + Send + 'static,
+    {
+        self.watch = Some(Arc::new(move |opening| Box::pin(watch(opening))));
+        self
     }
 
     /// Kurumların listesini tutan tablo. [`upgrade`](Self::upgrade) onu kendisi kurar.\
@@ -251,14 +289,16 @@ impl Tenants {
     ///
     /// # Errors
     ///
-    /// Kurum yoksa veya kapalıysa aynı “bulunamadı” hatası; veritabanına ulaşılamazsa da hata.\
+    /// Kurum yoksa veya kapalıysa aynı “bulunamadı” hatası; veritabanına ulaşılamazsa veya destek açılışı
+    /// [`watched`](Self::watched) ile yazılamazsa da hata.\
     /// The same “not found” error if there is no such tenant or it is closed; also an error if the
-    /// database cannot be reached.
+    /// database cannot be reached or an opening for support cannot be written with
+    /// [`watched`](Self::watched).
     pub async fn open(&self, across: Across<'_>) -> Result<TenantDb> {
-        let (way, reason) = match across {
-            Across::Address(_) => ("address", ""),
-            Across::Record(_) => ("record", ""),
-            Across::Support { reason, .. } => ("support", reason),
+        let way = match across {
+            Across::Address(_) => "address",
+            Across::Record(_) => "record",
+            Across::Support { .. } => "support",
         };
         let one = match across {
             Across::Address(address) => ADDRESS.is(plain(address)),
@@ -270,12 +310,18 @@ impl Tenants {
         let Some(tenant) = found.filter(|tenant| tenant.open || closed_too) else {
             return Err(Error::new(Kind::NotFound, "no such open tenant"));
         };
-        if closed_too {
-            tracing::info!(tenant = %tenant.id, way, reason, "a tenant was opened");
+        let db = TenantDb::new(self.place(&tenant)?, tenant);
+        let tenant = db.tenant().id();
+        if let Across::Support { who, reason, .. } = across {
+            tracing::info!(%tenant, way, who, reason, "a tenant was opened");
+            if let Some(watch) = &self.watch {
+                let (db, who, reason) = (db.clone(), who.to_owned(), reason.to_owned());
+                watch(Opening { db, who, reason }).await?;
+            }
         } else {
-            tracing::debug!(tenant = %tenant.id, way, "a tenant was opened");
+            tracing::debug!(%tenant, way, "a tenant was opened");
         }
-        Ok(TenantDb::new(self.place(&tenant)?, tenant))
+        Ok(db)
     }
 
     /// Kurum ayrımı istemeyen uygulamanın tek kurumu. Yoksa verilen adla eklenir; sonra hep aynı kurum

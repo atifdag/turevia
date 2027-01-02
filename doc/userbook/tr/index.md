@@ -20,5 +20,6 @@ Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 - [Hata yönetimi](faults.md): hatayı dört ortamda aynı türle göstermek, kodunu günlükte bulmak, beklenmeyen hatayı yakalamak, yeniden denemek
 - [Veritabanı](database.md): tablo tanımlamak, kayıt eklemek, aramak ve listelemek, tabloyu yeni sürümde değiştirmek; PostgreSQL, SQL Server ve SQLite
 - [Kurumları ayırmak](tenants.md): bir kurumun kaydını ötekine göstermemek, ortak tablolar veya kuruma ayrı veritabanı, kurumu adresinden bulmak, tek kurumlu uygulama
+- [Değişiklik izi](audit.md): kimin neyi neyden neye değiştirdiğini değişiklikle birlikte yazmak, uygulamanın kendi olayları, oynanmış kaydı bulmak
 - [Tabloyu ve formu sunucuya bağlamak](records.md): sayfa sayfa gelen liste, sunucuda denetlenen form, yinelenen isteği tanımak, Axum
 - [Uygulamayı sınamak](testing.md): uydurma veri, geçici veritabanı, elle ilerletilen saat, sahte ileti kutusu, ekranı bellekte açmak

@@ -17,11 +17,11 @@ Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygul
 
 ### Aşamalar
 
-Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. İkinci aşamanın ilk konusu olan kurum ayrımı da bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
+Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan uygulama, bitti. İkinci aşamadan kurum ayrımı ve değişiklik izinin sunucu tarafı da bitti. Kalan konular dört aşamada yapılır; her aşama bir öncekinin üstüne kurulur. Bir aşamanın içindeki konular sırayla bitirilir. Her aşamada üç iş sürer: örnek ürünler, başlangıç komutu ve kılavuz.
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 2. Kurum ve kullanıcı | Değişiklik izi ve ayarlar, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
+| 2. Kurum ve kullanıcı | Ayarlar ve izin ekranı, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
 | 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
 | 5. Cihaz ve dağıtım | Cihaz yetenekleri, çevrimdışı çalışma, paketleme ve güncelleme, yedek ve veri taşıma | Sahada çalışan telefon uygulaması; müşterinin sunucusuna kurulan ürün |
@@ -58,16 +58,13 @@ Bir işlem üç koşul birlikte tutarsa yapılır: kurumda modül açıktır, ku
 - [ ] **Ekran tarafı.** İzne göre gizlenen menü satırı ve düğme dört ortamda bulunur. Hazır ekranlar: kurumun modülleri, roller ve rolün izinleri, üyeler ve davet, birim ağacı, menü düzenleme.
 - [ ] **Kabul.** Kapalı modülün işlemi, tanımı olmayan işlem, başka kurumun rolü, kişinin kendinde olmayan izni vermesi ve kapsam dışındaki kayıt reddedilir; yazımdan hemen önce geri alınan rol yazımı durdurur. Kılavuza üç dilde sayfa eklenir.
 
-### Değişiklik izi ve ayarlar
+### Ayarlar
 
-İkisi de veri erişimine ve kurum ayrımına dayanır; hesap ve izin katmanları bunları kullanır.
+Veri erişimine, kurum ayrımına ve değişiklik izine dayanır; hesap ve izin katmanları bunu kullanır.
 
-- [ ] **Değişiklik izi.** Önemli her değişiklik, anlattığı değişiklikle aynı işin içinde kaydedilir; değişiklik yapılıp izi yazılmamış bir durum oluşmaz. Kayıt kuruma bağlıdır ve sıra numarası boşluksuz artar. Uygulama içinden ize yalnız ekleme ve okuma yapılır; silme ve değiştirme yolu yoktur. Kurumlar üstü yolların (`Across`) her kullanımı da ize yazılır; bugün yalnız günlüğe yazılıyor.
-- [ ] **İzin içeriği.** Varsayılan olarak kim, ne, ne zaman ve hangi alanın neyden neye değiştiği yazılır. Gizli alanların değeri yazılmaz. Uygulama değerleri yazmamayı seçebilir; o zaman yalnız olayın kendisi kalır.
-- [ ] **Zincir.** Her kayıt bir öncekinin özetini taşır; aradan bir kaydın silinmesi veya değiştirilmesi zinciri bozar ve denetleyen komutla anlaşılır. Varsayılan olarak açıktır, uygulama kapatabilir.
 - [ ] **Ayarlar.** Her ayarın adı, türü, varsayılanı ve sınırı kodda tanımlıdır; modül kendi ayarlarını bildirir, tanımı olmayan ayar yazılamaz ve okunamaz. Değer üç katmandan okunur: kurumun değeri, yoksa sistemin değeri, o da yoksa koddaki varsayılan. Kurum, sistemin çizdiği sınırın dışına çıkamaz; sınırın dışında kalan eski değer uygulanmaz. Gizli ayar şifreli durur, ayrı yoldan yazılır ve hiçbir çıktıda açık görünmez. Her değişiklik ize yazılır.
 - [ ] **Ekran tarafı.** Filtrelenebilen iz listesi ve tanımdan kendiliğinden üretilen ayar formu.
-- [ ] **Kabul.** İzi yazılamayan değişiklik de geri alınır; elle silinen veya değiştirilen iz kaydı denetimde yakalanır; sınırın dışındaki ayar reddedilir. Kılavuza üç dilde sayfa eklenir.
+- [ ] **Kabul.** Sınırın dışındaki ayar reddedilir; değişen her ayarın izi vardır. Kılavuza üç dilde sayfa eklenir.
 
 ### İçe aktarma
 

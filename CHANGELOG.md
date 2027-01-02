@@ -27,6 +27,8 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - `turevia-api` paketinde `write_query`, `read_query`, `write_answer`, `read_answer`, `write_form` ve `read_form`; `turevia-form` paketinde `Form::take`.
 - `turevia-db` paketinde `Filter::chosen`, `Filter::between`, `Filter::days` ve `Filter::search`: tablonun filtrelerini sorguya çevirir.
 - `turevia-db` paketinde kurum ayrımı: `TenantTable` ile tanımlanan tabloya yalnız bir kurum adına açılan `TenantDb` ile ulaşılır, kurumu belli olmayan sorgu derlenmez. Kurumlar ortak tabloları paylaşır veya her birinin kendi veritabanı olur; uygulamanın kodu değişmez. Liste ve istek anahtarları da kurum adına çalışır. Kılavuzda [Kurumları ayırmak](doc/userbook/tr/tenants.md) sayfası anlatır.
+- Yeni paket `turevia-audit`: kimin, neyi, ne zaman ve neyden neye değiştirdiğini değişiklikle aynı işte yazar; iz yazılamazsa değişiklik de geri alınır. Kayıtlar birbirine bağlıdır, sonradan silinen veya değiştirilen kayıt denetimde bulunur. Kılavuzda [Değişiklik izi](doc/userbook/tr/audit.md) sayfası anlatır. Şimdilik depodan alınır.
+- `turevia-db` paketinde `Column::secret`: değeri izde görünmeyecek sütun. `Write::before` ve `Write::change` bir yazmanın kayıtta neyi değiştireceğini söyler.
 - Kayıtlarını SQLite'ta tutan örnek: `src/examples/records`.
 - `export_cut` sözü: dışa aktarma sınırı aşılınca görünür. Cümleleri kendi dilinizde yazıyorsanız bunu da ekleyin.
 - `in_use` hata türü: başka kayıtların kullandığı, bu yüzden silinemeyen kayıt. Cümleleri kendi dilinizde yazıyorsanız `fault_in_use` sözünü de ekleyin.

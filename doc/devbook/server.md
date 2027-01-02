@@ -84,6 +84,16 @@ Kurum ayrımı `turevia-db` içindedir; sorguyu kuran ve tabloyu kuran kod aynı
 - **Kurumu açmak.** `Tenant` yalnız `turevia_tenants` tablosundan okunan kayıttan kurulur. Yollar `Across` türündedir; yeni yol eklemek bu depoda yapılan bir karardır.
 - **Sınama.** `suite::tenants`, aynı senaryoyu ortak tabloda ve ayrı veritabanlarında koşar. Kurum kayıtlarına dokunan yeni her parça iki kurumlu sınamayla gelir.
 
+## Değişiklik izi
+
+İzi `turevia-audit` tutar. `turevia-db` yalnız bir yazmanın kayıtta ne yaptığını söyler (`Write::before`, `Write::change`); nereye yazılacağını bilmez.
+
+- **Eski değer.** Yazmadan önce aynı işin içinde okunur. Etkilenen kayıt sayısı okunanla aynı değilse araya izsiz bir değişiklik girmiştir ve iş geri alınır.
+- **Sıra.** Her kurumun tek satırlık bir baş kaydı (`turevia_tenant_audit_head`) vardır. İş başlarken bu satırı değiştirir ve bitene kadar tutar; aynı kurumun izli işleri böylece sıraya girer. Kilit iş başlarken alınır; sonradan alınsaydı iki iş birbirini bekleyip kalabilirdi.
+- **Özet.** Kayıtta yazılan yazıların SHA-256 özetidir; önceki özet ve her parçanın uzunluğu da katılır. İlk kaydın önceki özeti kurumun numarasıdır. Sütun eklenecekse yalnız sona ve boş değeri özete katılmadan eklenir; yoksa eski kayıtlar bozuk görünür.
+- **Yazılar.** Özet, veritabanından okununca değişmeyen yazılar üzerinden alınır. Bu yüzden sondaki boşluk önceden atılır.
+- **Destek.** `Tenants::watched`, destek açılışını izin yazıldığı yere bağlar. Adresten ve kayıttan açılış her istekte olduğu için yalnız günlüğe yazılır.
+
 ## Liste, form ve istek anahtarı
 
 Ekrandaki tablo ve form, sunucuda da aynı tanımla çalışır. Yazıları `turevia-api` hazırlar ve okur, soruyu `turevia-server` veritabanından yanıtlar, `turevia-axum` bunları Axum'a bağlar. Başka bir sunucu kütüphanesi ilk ikisini kendi bağlar.

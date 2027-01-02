@@ -116,7 +116,7 @@ The records of a tenant are reached in only three ways; no way can be added to t
 | --- | --- |
 | `Across::Address` | From the address of a request, from the sign-in screen |
 | `Across::Record` | From a record the server keeps, such as a session or a waiting job |
-| `Across::Support` | While a person who gives support is looking; the reason is written to the log |
+| `Across::Support` | While a person who gives support is looking; who it is and the reason are written to the log and, if wanted, to the [record of changes](audit.md) |
 
 - Do not use a tenant number that came from the screen or a request with `Across::Record`; the user could change the number and open another tenant.
 - Finding a tenant from the address does not mean that the person may work in it. Check separately that the person is a user of that tenant.

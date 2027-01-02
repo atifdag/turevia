@@ -1,6 +1,8 @@
 use std::fmt;
 
-use crate::{Common, Db, Result, Row, Scope, Select, TenantDb, TenantWork, Tenanted, Work, Write};
+use crate::{
+    Common, Db, Id, Result, Row, Scope, Select, TenantDb, TenantWork, Tenanted, Work, Write,
+};
 
 /// [`Db`] ile [`TenantDb`]'nin ortak yanı. Hem kurumlu hem kurumsuz uygulamada çalışacak bir parça
 /// yazarken kullanılır; uygulamanın kendisi ikisinden birini doğrudan kullanır.\
@@ -13,6 +15,14 @@ pub trait Access: Clone + fmt::Debug + Send + Sync + sealed::Sealed + 'static {
     /// Birlikte yapılan işinin türü.\
     /// The type of its work done together.
     type Work: Together<Scope = Self::Scope>;
+
+    /// Adına çalışılan kurum; kurum ayrımı yoksa `None`.\
+    /// The tenant in whose name the work is done; `None` if tenants are not separated.
+    fn owner(&self) -> Option<Id>;
+
+    /// [`Db::begin`] gibi.\
+    /// Like [`Db::begin`].
+    fn begin(&self) -> impl Future<Output = Result<Self::Work>> + Send;
 
     /// [`Db::read`] gibi.\
     /// Like [`Db::read`].
@@ -45,9 +55,23 @@ pub trait Together: fmt::Debug + Send + sealed::Sealed + 'static {
     /// The kind of tables it reaches.
     type Scope: Scope;
 
+    /// [`Work::read`] gibi.\
+    /// Like [`Work::read`].
+    fn read(
+        &mut self,
+        select: &Select<Self::Scope>,
+    ) -> impl Future<Output = Result<Vec<Row>>> + Send;
+
     /// [`Work::run`] gibi.\
     /// Like [`Work::run`].
     fn run(&mut self, write: &Write<Self::Scope>) -> impl Future<Output = Result<u64>> + Send;
+
+    /// [`Work::insert_all`] gibi.\
+    /// Like [`Work::insert_all`].
+    fn insert_all(
+        &mut self,
+        rows: &[Write<Self::Scope>],
+    ) -> impl Future<Output = Result<u64>> + Send;
 
     /// [`Work::commit`] gibi.\
     /// Like [`Work::commit`].
@@ -55,10 +79,19 @@ pub trait Together: fmt::Debug + Send + sealed::Sealed + 'static {
 }
 
 macro_rules! shared {
-    ($db:ident, $work:ident, $scope:ident) => {
+    ($db:ident, $work:ident, $scope:ident, $owner:expr) => {
         impl Access for $db {
             type Scope = $scope;
             type Work = $work;
+
+            fn owner(&self) -> Option<Id> {
+                let owner: fn(&Self) -> Option<Id> = $owner;
+                owner(self)
+            }
+
+            async fn begin(&self) -> Result<$work> {
+                Self::begin(self).await
+            }
 
             async fn read(&self, select: &Select<$scope>) -> Result<Vec<Row>> {
                 Self::read(self, select).await
@@ -80,6 +113,14 @@ macro_rules! shared {
         impl Together for $work {
             type Scope = $scope;
 
+            async fn read(&mut self, select: &Select<$scope>) -> Result<Vec<Row>> {
+                Self::read(self, select).await
+            }
+
+            async fn insert_all(&mut self, rows: &[Write<$scope>]) -> Result<u64> {
+                Self::insert_all(self, rows).await
+            }
+
             async fn run(&mut self, write: &Write<$scope>) -> Result<u64> {
                 Self::run(self, write).await
             }
@@ -94,8 +135,8 @@ macro_rules! shared {
     };
 }
 
-shared!(Db, Work, Common);
-shared!(TenantDb, TenantWork, Tenanted);
+shared!(Db, Work, Common, |_| None);
+shared!(TenantDb, TenantWork, Tenanted, |db| Some(db.tenant().id()));
 
 mod sealed {
     pub trait Sealed {}

@@ -5878,6 +5878,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "turevia-audit"
+version = "0.1.4"
+dependencies = [
+ "serde_json",
+ "sha2 0.11.3",
+ "tokio",
+ "turevia-db",
+ "turevia-sqlite",
+ "turevia-testing",
+ "turevia-validation",
+]
+
+[[package]]
 name = "turevia-axum"
 version = "0.1.4"
 dependencies = [
@@ -5909,6 +5922,7 @@ dependencies = [
  "tracing",
  "turevia",
  "turevia-api",
+ "turevia-audit",
  "turevia-axum",
  "turevia-config",
  "turevia-data",
