@@ -243,13 +243,17 @@ Uygulamayı işleten kişinin ve dış sistemlerin kullandığı yollardır.
 - [ ] **Belge numarası.** Seri; ön ek, yıl ve basamak sayısıyla tanımlanır, kurum ve yıl başına ilerler. İki yol sunulur. Boşluksuz (varsayılan): numara kayıtla aynı işin içinde alınır, geri alınan iş numara harcamaz. Hızlı: numara önceden alınır, arada boşluk kalabilir.
 - [ ] **Kabul.** Aynı anda gelen yüz kayıt yüz ardışık numara alır; tatile denk gelen vade sonraki iş gününe kayar. Kılavuza üç dilde sayfa eklenir.
 
-### Onay süreci
+### İş akışı ve onay
 
-- [ ] **Tanım.** Süreç adımlardan oluşur. Her adımı kimin onaylayacağı role, birimin yöneticisine veya belli bir kişiye göre belirlenir; adım bir koşula bağlanabilir, örneğin tutar bir sınırı aşınca. Süreç kodda tanımlanır ya da uygulama yöneticinin ekrandan düzenlemesine açar.
-- [ ] **İşlemler.** Onaylamak, gerekçesiyle geri çevirmek, düzeltme istemek ve devretmek. Süre dolunca hatırlatma gider ve iş üst kişiye geçer. Kişinin kendi talebini onaylayıp onaylayamayacağını uygulama seçer; varsayılan onaylayamamasıdır.
-- [ ] **Kayıt.** Her adım ize yazılır; onay bekleyen kişiye bildirim gider.
-- [ ] **Ekran tarafı.** Eldeki akış ekranı sürece bağlanır; bekleyen onaylar listesi eklenir.
-- [ ] **Kabul.** Koşullu adım, geri çevirme, süre dolunca devretme ve yetkisiz onayın reddi sınanır. Kılavuza üç dilde sayfa eklenir.
+Bir kaydın belli durumlardan geçmesini, birine atanmasını ve onaylanmasını yönetir. Onay, iş akışının bir adım türüdür. Talep yönetimi ve belge onayı gibi ürünlerin çekirdeğidir.
+
+- [ ] **Durumlar ve geçişler.** Akış durumlardan ve aralarındaki geçişlerden oluşur: “Açık, İnceleniyor, Çözüldü, Kapandı” gibi. Hangi durumdan hangisine geçileceği, geçişi kimin yapabileceği ve geçişte hangi alanların dolu olması gerektiği tanımlıdır; tanımlı olmayan geçiş reddedilir. Akış kodda tanımlanır ya da uygulama yöneticinin ekrandan düzenlemesine açar. Süren kayıtlar, başladıkları akış sürümüyle tamamlanır.
+- [ ] **Atama.** Kayıt bir kişiye veya ekibe atanır; ekipteki biri işi üstüne alır. “Bana atananlar” ve “ekibimin işleri” listeleri bulunur. Atama kuralı seçilebilir: elle, sırayla ya da en az işi olana.
+- [ ] **Onay adımı.** Adımı kimin onaylayacağı role, birimin yöneticisine veya belli bir kişiye göre belirlenir; birden çok onaylayan varsa hepsinin mi, birinin mi onayının yeteceği seçilir. Adım bir koşula bağlanabilir, örneğin tutar bir sınırı aşınca. İşlemler: onaylamak, gerekçesiyle geri çevirmek, düzeltme istemek ve devretmek. Kişinin kendi talebini onaylayıp onaylayamayacağını uygulama seçer; varsayılan onaylayamamasıdır.
+- [ ] **Süre hedefi.** Duruma veya önceliğe göre süre tanımlanır: “acil talep dört saatte yanıtlanır”. Süre, kurumun iş günü ve saatlerine göre işler. Dolmak üzereyken uyarı gider, dolunca iş üst kişiye geçer.
+- [ ] **Kayıt.** Her geçiş, atama ve onay ize yazılır; ilgili kişiye bildirim gider.
+- [ ] **Ekran tarafı.** Eldeki akış ekranı ve iş panosu akışa bağlanır; bekleyen onaylar ve atanan işler listeleri, yönetici için akış düzenleme ekranı eklenir.
+- [ ] **Kabul.** Tanımsız geçiş, yetkisiz onay ve eksik alanla geçiş reddedilir; koşullu adım, geri çevirme ve süre dolunca devretme sınanır. Kılavuza üç dilde sayfa eklenir.
 
 ### Özet ve rapor
 
@@ -317,6 +321,40 @@ Uygulamayı işleten kişinin ve dış sistemlerin kullandığı yollardır.
 
 Hedefin ölçütünü sınar: SDK ile birbirinden farklı ürünler yazılabilmelidir.
 
-- [ ] **Üç küçük ürün.** Müşteri takibi: kurum, rol, liste, form ve içe aktarma. Küçük mağaza: ürün, sepet, sipariş, bildirim ve belge. Saha uygulaması: telefon, çevrimdışı çalışma ve kamera.
+- [ ] **Dört küçük ürün.** Müşteri takibi: kurum, rol, liste, form ve içe aktarma. Küçük mağaza: ürün, sepet, sipariş, bildirim ve belge. Saha uygulaması: telefon, çevrimdışı çalışma ve kamera. Talep ve belge yönetimi: yöneticinin kurduğu form, iş akışı ve onay, belge sürümü, yorum.
 - [ ] **Kural.** Her biri yalnız yayımlanan paketlerle yazılır. Üründe eksik çıkan şey üründe değil SDK'da giderilir.
 - [ ] **Bakım.** Ürünler denetimde derlenir ve sınanır; kılavuz örneklerini onlardan alır. Yeni bir katman bitince ilgili ürüne eklenir.
+
+### Belge özellikleri
+
+Dosya deposunun üstüne gelir; belge yönetim sistemi yazmak için gerekenlerdir. Her biri ayrı açılır.
+
+- [ ] **Sürüm.** Aynı belgeye yapılan her yükleme yeni bir sürüm olur; eski sürümler durur, görülür ve geri getirilir. Sürümü kimin ne zaman yüklediği ve notu kaydedilir. Kaç sürümün saklanacağını uygulama seçer.
+- [ ] **Kilit.** Belgeyi düzenlemeye alan kişi bırakana kadar başkası yeni sürüm yükleyemez. Kilit süreyle düşer; yetkili kişi kilidi kaldırır.
+- [ ] **Önizleme.** PDF ve resim indirilmeden ekranda açılır; dört ortamda bulunur. Başka türlerin önizlemesi için uygulamanın bağlayacağı bir yer vardır. Önizleme de indirmeyle aynı izinden geçer.
+- [ ] **İçinde arama.** Belgenin içindeki yazı çıkarılır ve genel aramaya katılır; arama izinleri burada da geçerlidir. Taranmış belgede yazıyı okuyan hizmeti uygulama bağlar.
+- [ ] **Saklama süresi.** Belge türüne göre süre tanımlanır. Süre dolunca iki yol sunulur: arşive almak (varsayılan) ve silmek. Silme, yetkilinin onayından sonra yapılır ve ize yazılır; hukuki nedenle bekletilen belge silinmez.
+- [ ] **Ekran tarafı.** Sürüm geçmişi, önizleme penceresi ve belgenin bilgilerini gösteren yan panel.
+- [ ] **Kabul.** Eski sürüme dönüş, kilitli belgeye yüklemenin reddi, izni olmayanın önizleyememesi ve süresi dolan belgenin onaysız silinmemesi sınanır. Kılavuza üç dilde sayfa eklenir.
+
+### Yöneticinin kurduğu form ve özel alan
+
+Yazılımcı gerekmeden yeni form ve alan tanımlamaktır. Eldeki form ve doğrulama paketlerine dayanır; kurulan form, kodda yazılmış formla aynı kurallardan geçer.
+
+- [ ] **Form kurucu.** Yönetici ekrandan form kurar: alanları seçer, sıralar, zorunlu yapar, kuralını ve seçeneklerini verir. Alan türleri eldeki alan türleridir. Bir alan, başka bir alanın değerine göre görünür. Form üç dilde adlandırılır.
+- [ ] **Özel alan.** Kurum, var olan bir kayıt türüne kendi alanını ekler: müşteriye “bayi kodu” gibi. Özel alan listede sütun, filtrede ölçüt ve dışa aktarmada sütun olur.
+- [ ] **Saklama.** Kurulan formun tanımı ve doldurulan değerler veritabanında durur; tablo değişikliği gerektirmez. Form değişince eski kayıtlar doldurulduğu sürümle okunur.
+- [ ] **Bağlantılar.** Kurulan form bir iş akışına bağlanır; doldurulan değerler aranır, raporlanır ve içe aktarılır.
+- [ ] **Ekran tarafı.** Form kurma ekranı web'de ve masaüstünde; kurulan formu doldurma dört ortamda bulunur.
+- [ ] **Kabul.** Kurulan form dört ortamda aynı kurallarla denetlenir; sunucu da aynı tanımla denetler; form değiştikten sonra eski kayıt okunur. Kılavuza üç dilde sayfa eklenir.
+
+### Kayda bağlı yorum ve etkinlik
+
+Her kaydın altında yazışmayı ve olayların akışını tutar; belge, talep ve müşteri gibi her kayıt türüne eklenir.
+
+- [ ] **Yorum.** Kayda yorum yazılır, dosya eklenir ve kişi anılır; anılan kişiye bildirim gider. Yorumu yalnız kaydı görebilen görür. Yorumun düzenlenip silinebileceği süreyi uygulama seçer.
+- [ ] **İç not.** Yorum yalnız ekibin göreceği iç not olarak işaretlenebilir; talebi açan kişi iç notu görmez.
+- [ ] **Etkinlik akışı.** Kaydın başına gelenler sırayla görünür: oluşturuldu, atandı, durumu değişti, onaylandı, belge eklendi. Akış değişiklik izinden beslenir; ayrı bir kayıt tutulmaz.
+- [ ] **İzleme.** Kişi bir kaydı izlemeye alır ve değişikliklerinden haberdar olur.
+- [ ] **Ekran tarafı.** Eldeki akış ve yazışma ekranları kayda bağlanır; dört ortamda bulunur.
+- [ ] **Kabul.** Kaydı göremeyen yorumu göremez; iç not talebi açana görünmez; anılan kişi bildirim alır. Kılavuza üç dilde sayfa eklenir.
