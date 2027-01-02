@@ -10,10 +10,10 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 
-# Ekranı neyin çizeceğini uygulama seçer. `gpu`, hedef sistemin ekran kartı sürücülerini açar; kart
-# kullanılamazsa işlemci çizer.
-# The app chooses what draws the screen. `gpu` turns on the graphics drivers of the target system; if
-# the card cannot be used, the processor draws.
+# Ekranı işlemci çizer. `gpu`, hedef sistemin ekran kartı sürücülerini de açar; kart kullanılamazsa yine
+# işlemci çizer.
+# The processor draws the screen. `gpu` turns on the graphics drivers of the target system too; if the
+# card cannot be used, the processor draws again.
 #
 # `web-colors`, ekran kartının yarı saydam renkleri web'deki ve işlemcinin çizdiği gibi karıştırmasını
 # sağlar. Açılmazsa cam, temanın hesapladığından açık görünür ve açık renkli zeminde hiç fark edilmez.
@@ -22,7 +22,7 @@ homepage.workspace = true
 # ground.
 [features]
 default = []
-gpu = ["dep:wgpu", "iced/tiny-skia", "iced/wgpu-bare", "iced/web-colors"]
+gpu = ["dep:wgpu", "iced/wgpu-bare", "iced/web-colors"]
 export = ["dep:turevia-export", "windows-sys/Win32_System_Com", "windows-sys/Win32_UI_Shell"]
 
 [dependencies]
@@ -33,7 +33,7 @@ etcetera = "0.11.0"
 # Iced, yürütücüsü seçilmeden derlenmez. Uygulama `tokio` veya `smol` seçerse o kullanılır.
 # Iced does not compile unless an executor is chosen. If the app picks `tokio` or `smol`, that one
 # is used.
-iced = { workspace = true, features = ["advanced", "svg", "thread-pool"] }
+iced = { workspace = true, features = ["advanced", "svg", "thread-pool", "tiny-skia"] }
 turevia-data.workspace = true
 turevia-export = { workspace = true, optional = true }
 turevia-form.workspace = true
@@ -69,7 +69,6 @@ iced = { workspace = true, features = ["linux-theme-detection", "wayland", "x11"
 wgpu = { workspace = true, features = ["gles", "vulkan"], optional = true }
 
 [dev-dependencies]
-iced = { workspace = true, features = ["tiny-skia"] }
 iced_test.workspace = true
 turevia-testing = { path = "../turevia-testing", features = ["desktop"] }
 

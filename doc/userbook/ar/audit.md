@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-turevia-audit = { git = "https://github.com/atifdag/turevia" }
+turevia-audit = { git = "https://github.com/atifdag/turevia", features = ["database"] }
 turevia-db = { git = "https://github.com/atifdag/turevia" }
 turevia-sqlite = { git = "https://github.com/atifdag/turevia" }
 ```
@@ -124,7 +124,95 @@ async fn look(tenants: Tenants, trail: &Trail, tenant: Id, who: &str) -> Result<
 }
 ```
 
-## القائمة والطلب المكرر
+## الإجابة عن القائمة على الخادم
 
-- يُنشأ `Listing` بالاستعلام `trail.entries()`، وتُعطى أعمدة `turevia_audit::column` للتصفية والترتيب.
-- التطبيق الذي يستخدم مفاتيح الطلبات ينهي العمل بـ `work.seal()` ويكتب ما يعود منه مع الجواب: `commit(slot, work.seal().await?, reply)`. وهكذا يثبت السجل وقيده والجواب معًا.
+تُصفّى القائمة الجاهزة حسب الشخص والعملية والقسم والسجل واليوم. وتستخدم الشاشة والخادم التعريف نفسه: `History::table`.
+
+```rust
+use turevia_api::{read_query, write_answer};
+use turevia_audit::{Entry, History, LISTED, Told, Trail, name_rows};
+use turevia_axum::Fail;
+use turevia_db::{Db, Zone};
+use turevia_server::Listing;
+
+// الأوقات وتصفية اليوم بتوقيت هذه المنطقة: متقدم على التوقيت العالمي بثلاث ساعات.
+const ZONE: Zone = Zone::fixed(3 * 60);
+
+async fn changes(db: &Db, trail: &Trail, body: &str) -> Result<String, Fail> {
+    let listing = Listing::new(History::table(), trail.entries(), LISTED).zone(ZONE);
+    let query = read_query(body, listing.table())?;
+    let mut answer = listing.answer(db, &query, |row| Entry::from(row).row(ZONE)).await?;
+    // لا يحتوي سجل التغييرات إلا على الأرقام. يقرأ التطبيق الأسماء من جدوله ويكتبها.
+    name_rows(&mut answer.rows, |told| match told {
+        Told::User("user-7") => Some("Ada".to_owned()),
+        _ => None,
+    });
+    Ok(write_answer(&answer, listing.table()))
+}
+```
+
+- يعطي `people_in` و`records_in` الأرقام الموجودة في الصفوف، فتُقرأ الأسماء باستعلام واحد.
+- لعرض تاريخ سجل واحد ضيّق القائمة على الخادم: `listing.only(column::SUBJECT.is("customers").and(column::RECORD.is(id)))`. فتصفية الشاشة لا تقوم مقام الصلاحية.
+- في تطبيق بمؤسسات تعمل الشفرة نفسها مع `TenantDb` بدل `Db`، ولا تعرض القائمة إلا تغييرات تلك المؤسسة.
+- استخدم `Zone::changing` لمنطقة تطبق التوقيت الصيفي، و`Zone::fixed` لمنطقة لا تتغير ساعتها.
+
+## عرض القائمة
+
+استخدم الحزمة على الشاشة من غير الخاصية `database`. يعطي التطبيق النص المقروء للأسماء القصيرة، وما لا يعرفه يظهر بنصه الجاهز، فإن لم يوجد ظهر الاسم القصير.
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Answer, Query, Remote, Row};
+use turevia::validation::{Fault, Kind};
+use turevia::web::{HistoryView, Records, use_locale};
+use turevia_audit::{History, Told};
+
+fn history() -> History {
+    let history = History::new(|told, _| {
+        let text = match told {
+            Told::Subject("customers") => "العملاء",
+            Told::Field { name: "credit_limit", .. } => "حد الائتمان",
+            _ => return None,
+        };
+        Some(text.to_owned())
+    });
+    // الأقسام التي تبقى في المصفاة ولو لم تكن في القائمة الآن.
+    history.subjects(&["customers"])
+}
+
+// يُرسل الطلب هنا.
+async fn ask(query: Query) -> Result<Answer, Fault> {
+    let _ = query;
+    Err(Fault::new(Kind::Temporary))
+}
+
+#[component]
+fn Changes() -> impl IntoView {
+    let locale = use_locale();
+    let table = RwSignal::new(History::table());
+    let records = Records::new(table, Remote::growing(), ask);
+    let options = move |column: &'static str| {
+        let rows = records.with(|remote| remote.rows().to_vec());
+        table.with(|table| history().options(column, table, &rows, &locale.get()))
+    };
+    let moments = move |rows: Vec<Row>| history().moments(&rows, &locale.get());
+    let heading = move |column: &'static str| History::heading(column, &locale.get());
+    view! { <HistoryView records moments heading options /> }
+}
+```
+
+| البيئة | الجزء |
+| --- | --- |
+| الويب | `HistoryView` |
+| سطح المكتب | `HistoryView::new(…).filters(heading, options)` |
+| أندرويد | `TureviaHistory(table)` |
+| آيفون | `TureviaHistory(table)` |
+
+- أوقف التصفية في صفحة السجل الواحد: أعطِ `filters` القيمة `false` في الويب والهاتف، ولا تستدعِ `filters` على سطح المكتب.
+- يعطي `on_open` السجل الذي ضُغط عليه، ويقسمه `History::pressed` إلى القسم والرقم.
+- يُبنى الجدول في الهاتف من جهة Rust بـ `PhoneTable::new(History::table(), …).moments(…).from_server(…)`.
+- لعرض تغييرات الإعدادات بنص مقروء استخدم [`Settings::history_text`](settings.md).
+
+## الطلب المكرر
+
+التطبيق الذي يستخدم مفاتيح الطلبات ينهي العمل بـ `work.seal()` ويكتب ما يعود منه مع الجواب: `commit(slot, work.seal().await?, reply)`. وهكذا يثبت السجل وقيده والجواب معًا.

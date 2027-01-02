@@ -17,7 +17,9 @@ use turevia_messages::Words;
 use turevia_validation::{Fault, Kind};
 
 use crate::chart::number;
-use crate::{Language, PhoneFault, PhoneForm, PhoneReport};
+use turevia_screens::Moment;
+
+use crate::{Day, Language, PhoneFault, PhoneForm, PhoneReport, StreamDay, stream_days};
 
 /// Kısa adı ve ekrandaki yazısı olan bir seçenek.
 /// An option with a short name and a text on the screen.
@@ -199,6 +201,7 @@ pub struct WholeReport {
 
 type Heading = Box<dyn Fn(&'static str, &Locale) -> String + Send + Sync>;
 type Fetch = Box<dyn Fn(Query) -> Result<Answer, Fault> + Send + Sync>;
+type Moments = Box<dyn Fn(&[Row], &Locale) -> Vec<Moment> + Send + Sync>;
 type Options = Box<dyn Fn(&'static str, &Locale) -> Vec<(String, String)> + Send + Sync>;
 
 struct Inner {
@@ -224,6 +227,7 @@ pub struct PhoneTable {
     inner: Mutex<Inner>,
     heading: Heading,
     options: Options,
+    moments: Option<Moments>,
     fetch: Option<Fetch>,
     /// Sunucudan yanıt gelince haber verir.
     /// Tells when an answer comes from the server.
@@ -261,6 +265,7 @@ impl PhoneTable {
             }),
             heading: Box::new(move |id, locale| heading(id, locale).into()),
             options: Box::new(|_, _| Vec::new()),
+            moments: None,
             fetch: None,
             answered: Condvar::new(),
         }
@@ -294,6 +299,21 @@ impl PhoneTable {
     ) -> Self {
         Self {
             options: Box::new(options),
+            ..self
+        }
+    }
+
+    /// Kayıtları liste yerine akış olarak gösterir: `moments`, satırları verilen dilde akışın kayıtlarına
+    /// çevirir. Ekranda `TureviaHistory` çizer.
+    /// Shows the records as a timeline instead of a list: `moments` turns the rows into the records of the
+    /// timeline in the given language. `TureviaHistory` draws it on the screen.
+    #[must_use]
+    pub fn moments(
+        self,
+        moments: impl Fn(&[Row], &Locale) -> Vec<Moment> + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            moments: Some(Box::new(moments)),
             ..self
         }
     }
@@ -507,6 +527,18 @@ impl PhoneTable {
             last_known: !more
                 || remote.is_some_and(|remote| matches!(remote.total(), Total::Exact(_))),
         }
+    }
+
+    /// Açık kayıtların akıştaki günleri; yeni gün üsttedir. Akış olarak kurulmayan tabloda boştur.
+    /// The days of the open records in the timeline with the new day on top. It is empty in a table that is
+    /// not built as a timeline.
+    pub fn days(&self, today: Day) -> Vec<StreamDay> {
+        let inner = &*self.lock();
+        let (Some(moments), Some(today)) = (&self.moments, today.date()) else {
+            return Vec::new();
+        };
+        let rows: Vec<Row> = inner.open().0.into_iter().cloned().collect();
+        stream_days(&moments(&rows, &inner.locale), today, &inner.locale)
     }
 
     /// Bekleyen soruyu sunucuya gönderir ve yanıt işlenince döner. Çağıran iş parçacığını bekletir;

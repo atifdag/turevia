@@ -1208,7 +1208,7 @@ impl Office {
 
 ## Ekran kartı ve dağıtım
 
-`gpu` özelliği ekranı ekran kartına çizdirir. Program yalnız derlendiği sistemin sürücülerini taşır: Windows'ta Vulkan ve DirectX 12, macOS'te Metal, Linux'ta Vulkan ve OpenGL. Kart kullanılamazsa işlemci çizer. Iced'in kendi varsayılanlarını kapatın; açık kalırsa programa kullanılmayan sürücüler de girer. `gpu` seçilmezse Iced'in `wgpu` veya `tiny-skia` özelliğini kendiniz açın.
+`gpu` özelliği ekranı ekran kartına çizdirir. Program yalnız derlendiği sistemin sürücülerini taşır: Windows'ta Vulkan ve DirectX 12, macOS'te Metal, Linux'ta Vulkan ve OpenGL. Kart kullanılamazsa işlemci çizer. Iced'in kendi varsayılanlarını kapatın; açık kalırsa programa kullanılmayan sürücüler de girer. `gpu` seçilmezse ekranı işlemci çizer.
 
 Bilgisayarda iki kart varsa güçlü olan seçilir. Pili korumak için programı `WGPU_POWER_PREF=low` ortam değişkeniyle, işlemciyle çizimi denemek için `ICED_BACKEND=tiny-skia` ile başlatın. İşlemciyle çizimde parçaların gölgesi olmaz.
 

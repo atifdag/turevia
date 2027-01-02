@@ -29,7 +29,12 @@ pub fn FilterBar(
     /// Shows only the icon on the add-filter button.
     #[prop(optional)]
     only_icon: bool,
+    /// Arama kutusu görünsün mü? Yazıyla aranamayan listede görünmez.\
+    /// Is the search box seen? It is not in a list that cannot be searched by text.
+    #[prop(default = true)]
+    search: bool,
 ) -> impl IntoView {
+    let has_search = search;
     let search = text(|w: &Words| w.search);
     let filterable: Vec<Column> = table.with_untracked(|table| {
         let columns = table.columns().filter(|column| column.is_filtered());
@@ -77,20 +82,25 @@ pub fn FilterBar(
     };
     view! {
         <div class="tv-card tv-filters">
-            <div class="tv-box">
-                <IconView icon=Icon::Search />
-                <input
-                    type="search"
-                    dir="auto"
-                    placeholder=move || search.get()
-                    aria-label=move || search.get()
-                    prop:value=move || table.with(|table| table.searched().to_owned())
-                    on:input=move |event| {
-                        let typed = event_target_value(&event);
-                        table.update(|table| table.search(typed));
+            {has_search
+                .then(|| {
+                    view! {
+                        <div class="tv-box">
+                            <IconView icon=Icon::Search />
+                            <input
+                                type="search"
+                                dir="auto"
+                                placeholder=move || search.get()
+                                aria-label=move || search.get()
+                                prop:value=move || table.with(|table| table.searched().to_owned())
+                                on:input=move |event| {
+                                    let typed = event_target_value(&event);
+                                    table.update(|table| table.search(typed));
+                                }
+                            />
+                        </div>
                     }
-                />
-            </div>
+                })}
             {columns
                 .with_value(|all| !all.is_empty())
                 .then(|| {
@@ -189,7 +199,7 @@ fn FilterTag(
 /// The two boxes for the lower and the upper limit.
 #[component]
 fn Limits(table: RwSignal<Table>, column: Column, filter: Option<Filter>) -> impl IntoView {
-    let days = column.kind() == ColumnKind::Date;
+    let days = column.kind().is_day();
     let locale = use_locale().get_untracked();
     let form = filter.and_then(|filter| filter.form(column.kind(), locale));
     let form = form.unwrap_or_else(|| Form::new(locale, []));

@@ -5,6 +5,69 @@ import { readFileSync } from "node:fs";
 
 import { expect, focused, open, reload, test } from "./page.js";
 
+test.describe("değişiklikler ve ayarlar", () => {
+  const show = async (page, name) => {
+    await open(page, "/hydrate/?page=data&lang=tr");
+    await page.getByRole("tab", { name }).click();
+  };
+
+  // Neyi: izin sunucudan bölüm bölüm gelmesi ve işe göre süzülmesi. Niçin: aranamayan listede duran arama
+  // kutusu hep boş sonuç verir; gelmeyen bölüm ise eski kayıtları gizler. Nasıl: eskiler düğmeyle istenir,
+  // sonra yalnız silinenler seçilir ve süzgeç temizlenir.
+  // What: the record of changes comes from the server part by part and is filtered by action. Why: a search
+  // box in a list that cannot be searched always gives nothing, and a part that does not come hides the old
+  // records. How: the older ones are asked for with the button, then only the deleted ones are chosen and
+  // the filter is cleared.
+  test("iz bölüm bölüm gelir ve işe göre süzülür", async ({ page }) => {
+    await show(page, "Değişiklikler");
+    const records = page.locator(".tv-history .tv-timeline li");
+    await expect(records).toHaveCount(25);
+    await expect(page.locator(".tv-history").getByRole("searchbox")).toHaveCount(0);
+    await expect(page.locator(".tv-history h3").first()).toHaveText("Bugün");
+    await page.getByRole("button", { name: "Daha fazla göster" }).click();
+    await expect(records).toHaveCount(50);
+    await page.getByRole("button", { name: "Filtre ekle" }).click();
+    await page.locator(".tv-window").getByRole("button", { name: "İşlem" }).click();
+    await page.getByRole("checkbox", { name: "Silme" }).check();
+    await expect(records).toHaveCount(25);
+    await expect(records.filter({ hasText: "kaydı sildi" })).toHaveCount(25);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Temizle", exact: true }).click();
+    await expect(records.filter({ hasText: "kaydı değiştirdi" }).first()).toBeVisible();
+  });
+
+  // Neyi: değerin nereden geldiği, varsayılana dönüş ve kurumlara sınır. Niçin: yönetici neyin kendi değeri
+  // olduğunu göremezse yanlış ayarı değiştirir; düğme kalkınca odak da kaybolursa klavyeyle gezen kişi
+  // sayfanın başına düşer. Nasıl: vade kaydedilir, klavyeyle geri bırakılır, sonra pencerede sınır çizilir.
+  // What: where the value comes from, going back to the default and a limit for the tenants. Why: an
+  // administrator who cannot see which values are their own changes the wrong setting; if the focus is lost
+  // when the button goes away, someone using the keyboard falls to the top of the page. How: the due days
+  // are saved, let go of with the keyboard, and then a limit is set in the window.
+  test("ayarın kaynağı yazar, değeri bırakılır ve sınırı çizilir", async ({ page }) => {
+    await show(page, "Kurum ayarları");
+    const line = page.locator(".tv-setting-line").first();
+    const due = line.getByRole("textbox", { name: "Vade günü" });
+    await due.fill("400");
+    await page.getByRole("button", { name: "Kaydet" }).click();
+    await expect(due).toHaveAttribute("aria-invalid", "true");
+    await due.fill("45");
+    await page.getByRole("button", { name: "Kaydet" }).click();
+    await expect(line.locator(".tv-setting-foot small")).toHaveText("Sistemin değeri");
+    await line.getByRole("button", { name: "Varsayılana dön" }).press("Enter");
+    await expect(line.locator(".tv-setting-foot small")).toHaveText("Varsayılan değer");
+    await expect(due).toHaveValue("30");
+    await expect(due).toBeFocused();
+
+    await line.getByRole("button", { name: "Kurumlar için sınır" }).click();
+    const window = page.getByRole("dialog", { name: "Kurumlar için sınır: Vade günü" });
+    await window.getByRole("textbox", { name: "En az" }).fill("10");
+    await window.getByRole("textbox", { name: "En çok" }).fill("60");
+    await window.getByRole("button", { name: "Kaydet" }).click();
+    await expect(window).toBeHidden();
+    await expect(line.locator(".tv-setting-foot small")).toHaveText("Varsayılan değer · Kurumlarda 10 ile 60 arası");
+  });
+});
+
 test.describe("tablo", () => {
   const table = (page) => page.getByRole("table", { name: "Müşteriler" });
   const names = (page) => table(page).locator("tbody th");

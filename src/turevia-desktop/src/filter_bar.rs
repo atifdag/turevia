@@ -7,7 +7,7 @@ use std::sync::Arc;
 use iced::Element;
 use iced::advanced::widget::Id;
 use iced::widget::container;
-use turevia_data::{Column, ColumnKind, Filter, Table};
+use turevia_data::{Column, Filter, Table};
 use turevia_form::Form;
 use turevia_messages::Words;
 use turevia_theme::{ButtonKind, Icon, size};
@@ -36,6 +36,7 @@ pub struct FilterBar<'a, Message> {
     ui: Ui,
     heading: Heading<'a>,
     options: Option<OptionsOf<'a>>,
+    search: bool,
     change: Change<'a, Message>,
 }
 
@@ -54,6 +55,7 @@ impl<'a, Message: Clone + 'a> FilterBar<'a, Message> {
             ui: *ui,
             heading: Box::new(heading),
             options: None,
+            search: true,
             change: Change {
                 table: Rc::new(table.clone()),
                 on_change: Rc::new(on_change),
@@ -69,6 +71,14 @@ impl<'a, Message: Clone + 'a> FilterBar<'a, Message> {
         self
     }
 
+    /// Arama kutusunu göstermez; yazıyla aranamayan listede kullanılır.\
+    /// Does not show the search box; used in a list that cannot be searched by text.
+    #[must_use]
+    pub const fn without_search(mut self) -> Self {
+        self.search = false;
+        self
+    }
+
     fn view(&self, state: &State) -> Element<'a, Event<Message>> {
         let ui = &self.ui;
         let (words, table) = (Words::of(&ui.locale), &self.change.table);
@@ -77,7 +87,10 @@ impl<'a, Message: Clone + 'a> FilterBar<'a, Message> {
             .placeholder(words.search)
             .icon(Icon::Search);
         let search = container(search).max_width(SEARCH);
-        let mut tops: Vec<Element<'a, Event<Message>>> = vec![search.into()];
+        let mut tops: Vec<Element<'a, Event<Message>>> = Vec::new();
+        if self.search {
+            tops.push(search.into());
+        }
         let columns: Vec<&Column> = table.columns().filter(|one| one.is_filtered()).collect();
         if !columns.is_empty() {
             let left = columns
@@ -231,7 +244,7 @@ fn limits<'a, Message: Clone + 'a>(
     change: Change<'a, Message>,
 ) -> Element<'a, Message> {
     let words = Words::of(&ui.locale);
-    let labels = if column.kind() == ColumnKind::Date {
+    let labels = if column.kind().is_day() {
         [words.first_day, words.last_day]
     } else {
         [words.at_least, words.at_most]

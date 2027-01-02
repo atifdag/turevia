@@ -11,7 +11,6 @@ icons = Simgeler
 people = Kişiler
 about = Bütün kayıtlar uydurmadır; hiçbir yere bilgi gönderilmez.
 form = Form
-step_person = Kişi
 step_work = Çalışma
 step_send = Gönderme
 phone = Telefon
@@ -426,3 +425,11 @@ items = { $count ->
     [0] Sepetiniz boş
    *[other] { $count } ürün
 }
+org_settings = Kurum ayarları
+rule_due = Vade günü
+rule_due_help = Yeni faturanın son ödeme gününü belirler.
+rule_currency = Para birimi
+rule_prefix = Fatura numarasının başı
+rule_prefix_help = Örneğin FTR-2026-118.
+rule_remind = Ödeme hatırlatması
+rule_remind_help = Son ödeme gününden bir gün önce gönderilir.

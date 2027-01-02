@@ -127,33 +127,46 @@ async fn save(
 }
 ```
 
-Ekranda paketi `database` özelliği olmadan kullanın. Web örneği:
+## Ayar ekranı
+
+Hazır ekran ayarları modüllere ayırır. Her ayarın altında değerin nereden geldiği, kendi değerini bırakma düğmesi ve sistem yöneticisi için sınır düğmesi durur. Ekranda paketi `database` özelliği olmadan kullanın.
 
 ```rust
 use leptos::prelude::*;
-use turevia::web::{FormField, FormView, use_locale};
-use turevia_settings::Settings;
+use turevia::form::Values;
+use turevia::web::{SettingsView, use_locale};
+use turevia_settings::{Current, Settings, Told};
 
-// Başlıkları uygulama verir; kendi yazı takımınızdan okuyun.
-fn title(name: &str) -> &'static str {
-    match name {
-        "invoice.due_days" => "Vade (gün)",
-        "mail.remind" => "Hatırlatma iletisi",
-        _ => "Öteki ayar",
-    }
+// Yazıları uygulama verir; kendi yazı takımınızdan okuyun.
+fn text(told: Told<'_>) -> Option<String> {
+    let text = match told {
+        Told::Module("invoice") => "Fatura",
+        Told::Setting("invoice.due_days") => "Vade (gün)",
+        Told::Help("invoice.due_days") => "Yeni faturada önerilir.",
+        _ => return None,
+    };
+    Some(text.to_owned())
 }
 
-// Gönderme, başka her formdaki gibidir.
+// `sent`, sunucunun gönderdiği değerlerdir.
 #[component]
-fn SettingsForm(settings: Settings, sent: String, on_save: Callback<()>) -> Option<impl IntoView> {
+fn Screen(settings: Settings, sent: String, on_save: Callback<Values>, on_back: Callback<&'static str>) -> Option<impl IntoView> {
     let locale = use_locale();
-    let form = settings.current(&sent)?.form(locale.get_untracked());
-    let names: Vec<_> = form.fields().map(|field| field.name()).collect();
-    let form = RwSignal::new(form);
-    let fields = names.into_iter().map(|name| view! { <FormField name label=title(name) /> });
-    Some(view! { <FormView id="settings" form on_submit=move |_| on_save.run(())>{fields.collect_view()}</FormView> })
+    let now: Current = settings.current(&sent)?;
+    let form = RwSignal::new(now.form(locale.get_untracked()));
+    let groups = Signal::derive(move || now.groups(&locale.get(), text));
+    Some(view! { <SettingsView id="settings" form groups on_submit=on_save on_back /> })
 }
 ```
 
-- Seçenekli ayarda `FormField` parçasına `options` da verilir. Seçilebilecek kısa adları `current.options(&CURRENCY)` söyler.
-- Masaüstü ve telefonda da [form](form.md) parçaları aynı `Form` değeriyle çizilir.
+| İş | Ekranda | Sunucuda |
+| --- | --- | --- |
+| Kaydetmek | `on_submit` | `now.changes(&values)` |
+| Kendi değerini bırakmak | `on_back` | `settings.reset(name)` |
+| Kurumlara sınır çizmek | `on_limit`, `now.limit_form(name, locale)` | `now.limits(name, &values)` |
+
+- Sunucu her yazmadan sonra yeni değerleri gönderirse ekran kaynağı ve sınırı hemen gösterir. Kendi değeri bırakılınca `now.refresh(&mut form, name)` yalnız o alanı yeniler; kaydedilmemiş öteki alanlar durur.
+- `on_back` veya `on_limit` verilmezse düğmesi görünmez. Kurum yöneticisine sınır düğmesi vermeyin; yetkiyi sunucu denetler.
+- Masaüstünde `SettingsView::new(ui, FormView, &groups)`, telefonlarda `TureviaSettings` aynı ekranı çizer. Telefonda bölümler Rust tarafında `setting_parts(groups)` ile hazırlanır.
+- Kendi ekranınızı çizmek için [form](form.md) parçaları aynı `Form` değeriyle çalışır. Seçilebilecek kısa adları `current.options(&CURRENCY)` söyler.
+- [İz listesinde](audit.md) ayar değişikliğinin adı ve değeri `settings.history_text(told, locale, tell)` ile okunur yazılır. Bu işlev yalnız ayar tablolarını tanır, öteki satırda `None` verir.

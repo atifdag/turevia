@@ -2,17 +2,22 @@ import SwiftUI
 
 /// Tablonun üstündeki arama kutusu ve filtreler. Yazılan ve işaretlenen listeyi hemen süzer.
 /// The search box and the filters above a table. What is typed and ticked narrows the list at once.
+///
+/// - `search`: yazıyla aranamayan listede yanlış verilir ve arama kutusu görünmez.
+///   Given as false for a list that cannot be searched by text, and the search box is not seen.
 public struct TureviaFilterBar: View {
     @Environment(\.turevia) private var turevia
     @State private var editing: Editing?
     private let table: TureviaTable
+    private let searched: Bool
 
     /// Değerleri seçilen filtrenin sütunu.
     /// The column of the filter whose values are chosen.
     private struct Editing: Identifiable { let id: String }
 
-    public init(_ table: TureviaTable) {
+    public init(_ table: TureviaTable, search: Bool = true) {
         self.table = table
+        searched = search
     }
 
     public var body: some View {
@@ -20,7 +25,7 @@ public struct TureviaFilterBar: View {
         let state = table.state
         let search = Binding(get: { table.state.search }, set: { text in table.change { $0.search(text: text) } })
         TureviaCard {
-            TureviaTextBox(TureviaNaming(words.search), text: search)
+            if searched { TureviaTextBox(TureviaNaming(words.search), text: search) }
             TureviaWrap {
                 ForEach(state.filters, id: \.id) { filter in
                     FilterTag(filter: filter, table: table) { editing = Editing(id: filter.id) }

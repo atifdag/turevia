@@ -1,7 +1,7 @@
-//! Kayıt tutan örneğin sunucusu. Müşterileri veritabanında tutar; ekranın tablosunu ve formunu
-//! yanıtlar.
-//! The server of the example that keeps records. It keeps the customers in a database and answers the
-//! table and the form of the screen.
+//! Kayıt tutan örneğin sunucusu. Müşterileri, ayarları ve kimin neyi değiştirdiğini veritabanında tutar;
+//! ekranın listelerini ve formlarını yanıtlar.
+//! The server of the example that keeps records. It keeps the customers, the settings and who changed what
+//! in a database and answers the lists and the forms of the screen.
 //!
 //! ```bash
 //! cargo run -p records-server
@@ -11,13 +11,16 @@
 //! Dosya adı verilmezse kayıtlar bellekte durur ve sunucu kapanınca silinir.
 //! If no file name is given the records are in memory and are deleted when the server closes.
 
+mod changes;
 mod customers;
+mod settings;
 
 use std::error::Error;
 use std::time::Duration;
 
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::{Router, middleware};
+use turevia_audit::Trail;
 use turevia_axum::requests;
 use turevia_db::{Db, Options};
 use turevia_log::{Format, Levels, Screen, Setup};
@@ -30,6 +33,8 @@ struct App {
     db: Db,
     keys: Keys,
     customers: Listing,
+    trail: Trail,
+    changes: Listing,
 }
 
 #[tokio::main]
@@ -55,10 +60,15 @@ async fn main() -> Result<(), Box<dyn Error>> {
 async fn open(db: Db) -> Result<App, Box<dyn Error>> {
     customers::schema().upgrade(&db).await?;
     turevia_server::schema().upgrade(&db).await?;
+    turevia_audit::schema().upgrade(&db).await?;
+    turevia_settings::schema().upgrade(&db).await?;
     customers::fill(&db).await?;
+    let trail = Trail::new();
     Ok(App {
         keys: Keys::database(&db, Duration::from_secs(24 * 60 * 60)),
         customers: customers::listing(),
+        changes: changes::listing(&trail),
+        trail,
         db,
     })
 }
@@ -73,6 +83,11 @@ fn routes(app: App) -> Router {
                 .put(customers::change)
                 .delete(customers::delete),
         )
+        .route("/customers/{id}/changes", post(changes::of_customer))
+        .route("/changes/list", post(changes::list))
+        .route("/settings", get(settings::read).put(settings::save))
+        .route("/settings/{name}/back", post(settings::back))
+        .route("/settings/{name}/limit", put(settings::limit))
         .layer(middleware::from_fn(requests))
         .with_state(app)
 }
@@ -81,12 +96,15 @@ fn routes(app: App) -> Router {
 mod tests {
     use axum::body::{Body, to_bytes};
     use axum::http::Request;
-    use gallery_common::{NAME_TAKEN, customer_form, customer_table};
+    use gallery_common::{
+        DUE_DAYS, History, NAME_TAKEN, customer_form, customer_table, history, rules,
+    };
     use tower::ServiceExt;
     use turevia_api::{Own, REQUEST_KEY, read_answer, read_fault, write_form, write_query};
     use turevia_data::{Filter, Total};
     use turevia_form::Value;
     use turevia_locale::Locale;
+    use turevia_settings::Source;
     use turevia_validation::{Code, Kind};
 
     use super::*;
@@ -159,5 +177,67 @@ mod tests {
         let (status, body) = list(r#"{"sort":[["password","up"]]}"#.to_owned()).await;
         let fault = read_fault(status, &body, own);
         assert_eq!(fault.fields[0].1.code, Code::NotAccepted);
+    }
+    /// Neyi: müşteride ve ayarda yapılan değişikliğin iz listesine düşmesi. Niçin: ekran, sunucu ve iz ayrı
+    /// ayrı doğruyken adları tutmazsa liste boş veya okunmaz kalır. Nasıl: bir müşteri eklenip değiştirilir,
+    /// ayar değiştirilip sınır çizilir ve geri alınır; ardından bütün liste ve tek müşterinin geçmişi ekranın
+    /// diliyle okunur.
+    /// What: a change made in a customer and in a setting appears in the list of changes. Why: even if the
+    /// screen, the server and the record are each right, the list stays empty or unreadable when their names
+    /// do not match. How: a customer is added and changed, a setting is changed, limited and let go of; then
+    /// the whole list and the history of the single customer are read in the language of the screen.
+    #[tokio::test]
+    async fn changes_are_seen_in_the_list() {
+        let app = routes(open(turevia_sqlite::memory()).await.expect("sunucu açılır"));
+        let locale = Locale::TURKISH;
+        let mut form = customer_form(locale, None);
+        form.write("name", "Umut Ürün");
+        form.set("city", Value::Choice("konya".to_owned()));
+        let (_, body) = ask(&app, "POST", "/customers", write_form(&form)).await;
+        let id = body.split('"').nth(3).expect("numara").to_owned();
+        form.set("city", Value::Choice("izmir".to_owned()));
+        let path = format!("/customers/{id}");
+        assert_eq!(ask(&app, "PUT", &path, write_form(&form)).await.0, 200);
+
+        let read = |body: String| rules().current(&body).expect("ayarlar okunur");
+        let now = read(ask(&app, "GET", "/settings", String::new()).await.1);
+        let mut form = now.form(locale);
+        form.set("invoice.due_days", Value::Number(45));
+        let now = read(ask(&app, "PUT", "/settings", write_form(&form)).await.1);
+        assert_eq!(now.source(&DUE_DAYS), Source::System);
+        let mut form = now.limit_form(DUE_DAYS.name(), locale).expect("sınır");
+        form.set("least", Value::Number(50));
+        let limit = "/settings/invoice.due_days/limit";
+        let (status, body) = ask(&app, "PUT", limit, write_form(&form)).await;
+        assert_eq!(
+            status, 422,
+            "sistemin değeri sınırın dışında kalamaz: {body}"
+        );
+        form.set("least", Value::Number(10));
+        assert_eq!(ask(&app, "PUT", limit, write_form(&form)).await.0, 200);
+        let back = "/settings/invoice.due_days/back";
+        let now = read(ask(&app, "POST", back, String::new()).await.1);
+        assert_eq!(now.source(&DUE_DAYS), Source::Default);
+
+        let table = History::table();
+        let query = write_query(&table.query());
+        let told = |body: &str| {
+            let answer = read_answer(body, &table).expect("yanıt okunur");
+            history().moments(&answer.rows, &locale)
+        };
+        let (_, body) = ask(&app, "POST", "/changes/list", query.clone()).await;
+        let all = told(&body);
+        assert_eq!(all.len(), 5);
+        let limited = &all[1];
+        assert_eq!(limited.record.as_ref().expect("ayar").1, "Vade günü");
+        assert_eq!(limited.changes[0].after, "Kurumlarda 10 ile 365 arası");
+
+        let (_, body) = ask(&app, "POST", &format!("{path}/changes"), query).await;
+        let own = told(&body);
+        assert_eq!(own.len(), 2);
+        assert_eq!(own[0].person.as_ref().expect("kişi").name, "Ada Brook");
+        assert_eq!(own[0].record.as_ref().expect("müşteri").1, "Umut Ürün");
+        let city = &own[0].changes[0];
+        assert_eq!((&*city.before, &*city.after), ("Konya", "İzmir"));
     }
 }

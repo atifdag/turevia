@@ -16,14 +16,16 @@ publish = false
 [features]
 # Ayarları veritabanında tutar; yalnız sunucuda açılır.
 # Keeps the settings in a database; it is turned on only on the server.
-database = ["dep:turevia-audit", "dep:turevia-db"]
+database = ["dep:turevia-db", "turevia-audit/database"]
 
 [dependencies]
 serde_json = "1.0.157"
-turevia-audit = { workspace = true, optional = true }
+turevia-audit.workspace = true
 turevia-db = { workspace = true, optional = true }
 turevia-form.workspace = true
 turevia-locale.workspace = true
+turevia-messages.workspace = true
+turevia-screens.workspace = true
 turevia-validation.workspace = true
 
 [dev-dependencies]

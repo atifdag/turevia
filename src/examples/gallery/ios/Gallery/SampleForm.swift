@@ -17,7 +17,7 @@ struct SampleForm: View {
                 onRetry: { imitate($0, .done) },
                 onSave: save
             ) {
-                TureviaSteps([texts.stepPerson, texts.stepWork, texts.stepSend])
+                TureviaSteps([turevia.words.who, texts.stepWork, texts.stepSend])
                 TureviaFields {
                     let fields = sampleFields(step: Int32(form.step), language: turevia.language)
                     ForEach(fields, id: \.name) { field in

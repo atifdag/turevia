@@ -90,7 +90,7 @@ impl Sample {
         let (texts, words) = (GalleryTexts::of(&locale), Words::of(&locale));
         let view = FormView::new(ui, &self.form, "job", Event::Form)
             .explain(move |error| explain(error, &locale));
-        let steps = [texts.step_person, texts.step_work, texts.step_send];
+        let steps = [words.who, texts.step_work, texts.step_send];
         let fields = STEPS[self.form.step()].iter().map(|&name| {
             let mut field = view
                 .field(name, field_label(name, &locale))

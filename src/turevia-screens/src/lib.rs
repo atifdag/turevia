@@ -28,6 +28,8 @@
 //!   [`NoteList`]: notes that are pinned, labelled and archived.
 //! * [`Moment`] ve [`by_day`]: günlere bölünen zaman çizelgesi.\
 //!   [`Moment`] and [`by_day`]: a timeline divided into days.
+//! * [`SettingGroup`] ve [`SettingLine`]: ayar ekranının bölümleri ve satırları.\
+//!   [`SettingGroup`] and [`SettingLine`]: the parts and rows of the settings screen.
 //! * [`Slides`]: yana kayan kartlar.\
 //!   [`Slides`]: cards that slide sideways.
 //! * [`CodeLines`], [`Console`] ve [`Log`]: renklendirilen kod, komut yazılan konsol ve günlük.\
@@ -64,6 +66,7 @@ mod mailbox;
 mod moment;
 mod notes;
 mod people;
+mod setting;
 mod slides;
 mod tasks;
 
@@ -78,5 +81,6 @@ pub use mailbox::{Folder, Mail, MailAct, MailShow, Mailbox};
 pub use moment::{Change, Moment};
 pub use notes::{Note, NoteAct, NoteList};
 pub use people::{Person, Tag};
+pub use setting::{SettingGroup, SettingLine};
 pub use slides::Slides;
 pub use tasks::{Priority, TaskBoard, TaskCard, TaskColumn, TaskStep};

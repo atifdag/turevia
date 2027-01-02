@@ -1,14 +1,20 @@
 //! Değişiklik izinin sınaması; aynı takım üç veritabanında koşulur.\
 //! Tests of the record of changes; the same tests run on three databases.
+#![cfg(feature = "database")]
 
 use std::time::Duration;
 
 use turevia_audit::{
-    Broken, Checked, Entry, Event, Field, Mark, Trail, Who, column, schema, tenant_schema,
+    Broken, Checked, Entry, Event, Field, History, LISTED, Mark, Told, Trail, Who, column,
+    name_rows, people_in, records_in, schema, tenant_schema,
 };
+use turevia_data::Filter;
 use turevia_db::{
-    Access, Across, Column, Db, Id, Result, Schema, Sql, Table, TenantDb, TenantTable, Tenants,
+    Access, Across, Clock, Column, Db, Id, Result, Schema, Sql, Stamp, Table, TenantDb,
+    TenantTable, Tenants, Zone,
 };
+use turevia_locale::Locale;
+use turevia_server::Listing;
 use turevia_testing::{TestDatabase, clock};
 use turevia_validation::Kind;
 
@@ -86,17 +92,15 @@ async fn changes_are_written_by_themselves(db: &TestDatabase) {
         ("added", "people")
     );
     assert_eq!(added.record, id.to_string());
-    let text = id.to_string();
     let fields: Vec<_> = added.fields.iter().map(told).collect();
     let expected = [
-        ("id", None, Some(text.as_str())),
         ("name", None, Some("Ada")),
         ("credit_limit", None, Some("12.50")),
         ("iban", None, None),
         ("visits", None, Some("1")),
     ];
     assert_eq!(fields, expected);
-    assert!(added.fields[3].secret);
+    assert!(added.fields[2].secret);
     let fields: Vec<_> = changed.fields.iter().map(told).collect();
     let expected = [
         ("credit_limit", Some("12.50"), None),
@@ -105,7 +109,7 @@ async fn changes_are_written_by_themselves(db: &TestDatabase) {
     ];
     assert_eq!(fields, expected);
     assert_eq!((deleted.number, deleted.action.as_str()), (3, "deleted"));
-    assert_eq!(told(&deleted.fields[1]), ("name", Some("Ada"), None));
+    assert_eq!(told(&deleted.fields[0]), ("name", Some("Ada"), None));
     assert_eq!(
         (read.action.as_str(), read.record.as_str()),
         ("report_read", "sales")
@@ -274,6 +278,90 @@ async fn support_is_recorded(tenants: &Tenants, north: &TenantDb, south: &Tenant
     assert_eq!(all(&trail, south).await.len(), other);
 }
 
+/// Neden: gece yarısına yakın iş, dünya saatine bakılırsa yanlış günde listelenir; süzgeç de yanlış kaydı
+/// gösterir. Nasıl: Türkiye saatiyle 3 Ocak 00.30'da yapılan iş, ekranın gönderdiği gün ve kişi süzgeciyle
+/// aranır, adlar yazılır ve akıştaki yazılara bakılır.\
+/// Why: work done near midnight is listed on the wrong day if world time is used, and the filter shows the
+/// wrong record. How: work done at 00:30 on 3 January in the time of Türkiye is looked for with the day and
+/// person filters the screen sends, the names are written and the texts of the timeline are looked at.
+async fn the_list_follows_the_clock_of_the_region(db: &Db) {
+    let night = "2027-01-02T21:30".parse::<turevia_locale::DateTime>();
+    let clock = Clock::stopped(Stamp::from(night.expect("an")));
+    let trail = Trail::new().with_clock(clock);
+    let id = Id::new();
+    let mut work = trail
+        .begin(db, &Who::support("umut-9"))
+        .await
+        .expect("iş açılır");
+    let add = PEOPLE
+        .insert()
+        .set(&ID, id)
+        .set(&NAME, "Lina")
+        .set(&VISITS, 1);
+    work.run(&add).await.expect("eklenir");
+    let change = PEOPLE
+        .update(ID.is(id))
+        .set(&LIMIT, 700)
+        .set(&IBAN, "TR".to_owned());
+    work.run(&change).await.expect("değişir");
+    work.commit().await.expect("yazılır");
+
+    let zone = Zone::fixed(180);
+    let list = Listing::new(History::table(), trail.entries(), LISTED).zone(zone);
+    let day = |text: &str| Some(text.parse().expect("gün"));
+    let mut table = History::table();
+    table.set_filter("who", Filter::OneOf(vec!["umut-9".to_owned()]));
+    for (first, count) in [("2027-01-03", 2), ("2027-01-04", 0)] {
+        table.set_filter("at", Filter::Days(day(first), day("2027-01-04")));
+        let query = table.query();
+        let found = list.answer(db, &query, |row| Entry::from(row).row(zone));
+        assert_eq!(found.await.expect("okunur").rows.len(), count, "{first}");
+    }
+
+    let id = id.to_string();
+    let table = History::of_record("people", &id);
+    let query = table.query();
+    let found = list.answer(db, &query, |row| Entry::from(row).row(zone));
+    let mut rows = found.await.expect("okunur").rows;
+    assert_eq!(people_in(&rows).len(), 1);
+    assert!(records_in(&rows, "people").contains(id.as_str()));
+    name_rows(&mut rows, |told| match told {
+        Told::Support("umut-9") => Some("Umut".to_owned()),
+        Told::Record {
+            subject: "people", ..
+        } => Some("Lina".to_owned()),
+        _ => None,
+    });
+    let history = History::new(|told, _| match told {
+        Told::Subject("people") => Some("Kişiler".to_owned()),
+        Told::Field { name: "iban", .. } => Some("IBAN".to_owned()),
+        _ => None,
+    });
+    let moments = history.moments(&rows, &Locale::TURKISH);
+    let [changed, added] = moments.as_slice() else {
+        panic!("iki kayıt beklenir: {moments:?}");
+    };
+    assert_eq!(changed.at.to_string(), "2027-01-03T00:30");
+    assert_eq!(
+        changed.person.as_ref().map(|one| one.name.as_str()),
+        Some("Umut (destek)")
+    );
+    assert_eq!(
+        changed.record,
+        Some((format!("people/{id}"), "Lina".to_owned()))
+    );
+    assert_eq!(added.title, "Kişiler bölümünde kayıt ekledi");
+    let told: Vec<_> = changed
+        .changes
+        .iter()
+        .map(|one| [one.label.as_str(), &one.before, &one.after])
+        .collect();
+    assert!(told.contains(&["credit_limit", "Boş", "7.00"]), "{told:?}");
+    assert!(told.contains(&["IBAN", "", "Gizli"]), "{told:?}");
+    let options = history.options("record", &table, &rows, &Locale::TURKISH);
+    assert_eq!(options, [(id, "Lina".to_owned())]);
+}
+
 async fn suite(db: TestDatabase) {
     schema().upgrade(&db).await.expect("iz tabloları kurulur");
     let tenants = Tenants::shared(&db);
@@ -295,6 +383,7 @@ async fn suite(db: TestDatabase) {
         .await
         .expect("işler birbirini kilitlemez");
     support_is_recorded(&tenants, &open[0], &open[1]).await;
+    the_list_follows_the_clock_of_the_region(&db).await;
     tampering_is_found(&db).await;
 }
 

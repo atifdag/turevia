@@ -1,7 +1,7 @@
 //! Sunucuya giden istekler ve yanıtlarının okunması.
 //! The requests that go to the server and reading their responses.
 
-use gallery_common::{NAME_TAKEN, customer_table};
+use gallery_common::{Current, History, NAME_TAKEN, customer_table, rules};
 use gloo_net::http::{Method, RequestBuilder};
 use turevia::data::{Answer, Query, Row};
 use turevia::form::Form;
@@ -75,6 +75,56 @@ pub async fn delete(id: &str, locale: Locale) -> Result<(), Fault> {
     send(Method::DELETE, &path, locale, None, None)
         .await
         .map(drop)
+}
+
+/// Kimin neyi değiştirdiği; `customer` verilirse yalnız onun geçmişi.
+/// Who changed what; only the history of `customer` if it is given.
+pub async fn changes(
+    query: Query,
+    customer: Option<String>,
+    locale: Locale,
+) -> Result<Answer, Fault> {
+    let path = match customer {
+        Some(id) => format!("/customers/{id}/changes"),
+        None => "/changes/list".to_owned(),
+    };
+    let body = Some(write_query(&query));
+    let text = send(Method::POST, &path, locale, None, body).await?;
+    read_answer(&text, &History::table())
+}
+
+/// Ayarların sunucudaki değerleri.
+/// The values of the settings on the server.
+pub async fn settings(locale: Locale) -> Result<Current, Fault> {
+    change_settings(Method::GET, "/settings", None, locale).await
+}
+
+pub async fn save_settings(form: String, locale: Locale) -> Result<Current, Fault> {
+    change_settings(Method::PUT, "/settings", Some(form), locale).await
+}
+
+/// Ayarın sistemdeki değerini bırakır.
+/// Lets go of the value of the setting in the system.
+pub async fn leave_setting(name: &str, locale: Locale) -> Result<Current, Fault> {
+    let path = format!("/settings/{name}/back");
+    change_settings(Method::POST, &path, None, locale).await
+}
+
+pub async fn save_limit(name: &str, form: String, locale: Locale) -> Result<Current, Fault> {
+    let path = format!("/settings/{name}/limit");
+    change_settings(Method::PUT, &path, Some(form), locale).await
+}
+
+async fn change_settings(
+    method: Method,
+    path: &str,
+    body: Option<String>,
+    locale: Locale,
+) -> Result<Current, Fault> {
+    let text = send(method, path, locale, None, body).await?;
+    rules()
+        .current(&text)
+        .ok_or_else(|| Fault::new(Kind::Unexpected))
 }
 
 /// Kaydetme isteği. Yanıt gelmeden bağlantı koparsa aynı değerler aynı anahtarla yeniden gönderilir;

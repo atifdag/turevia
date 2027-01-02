@@ -3,22 +3,22 @@
 //! The settings of an app. The name, type, default and limit of each setting are defined once in the code;
 //! its value is read from the tenant, otherwise from the system, otherwise from the default in the code.
 //!
-//! Tanımlar, değerler ve form ekranda da çalışır. Veritabanı bölümü `database` özelliğiyle yalnız sunucuda
+//! Tanımlar, değerler, form ve ayar ekranının bölümleri ekranda da çalışır. Veritabanı bölümü `database` özelliğiyle yalnız sunucuda
 //! açılır.\
-//! The definitions, the values and the form work on the screen too. The database part is turned on only on
+//! The definitions, the values, the form and the parts of the settings screen work on the screen too. The database part is turned on only on
 //! the server with the `database` feature.
 //!
 //! # Bölümler / Parts
 //! * [`Setting`] ve [`Settings`]: ayarın tanımı ve uygulamanın ayar listesi.\
 //!   [`Setting`] and [`Settings`]: the definition of a setting and the list of settings of the app.
-//! * [`Current`]: okunan değerler ve onların formu.\
-//!   [`Current`]: the values that were read and their form.
+//! * [`Current`]: okunan değerler, onların formu ve ayar ekranı.\
+//!   [`Current`]: the values that were read, their form and the settings screen.
+//! * [`Changes`]: yapılacak değişiklikler ve sistemin kurumlara çizdiği sınırlar.\
+//!   [`Changes`]: the changes to be made and the limits the system sets for the tenants.
 
 #![cfg_attr(
     feature = "database",
-    doc = r#"* [`Changes`]: yapılacak değişiklikler ve sistemin kurumlara çizdiği sınırlar.\
-  [`Changes`]: the changes to be made and the limits the system sets for the tenants.
-
+    doc = r#"
 # Örnek / Example
 ```
 use turevia_audit::{Trail, Who};
@@ -53,18 +53,18 @@ assert_eq!(refused.column_name(), Some("invoice.due_days"));
 "#
 )]
 
-#[cfg(feature = "database")]
 mod changes;
 mod current;
+mod screen;
 mod setting;
 #[cfg(feature = "database")]
 mod store;
 
 use setting::About;
 
-#[cfg(feature = "database")]
 pub use changes::Changes;
 pub use current::{Current, Source};
+pub use screen::Told;
 pub use setting::{AnySetting, Kept, Setting};
 #[cfg(feature = "database")]
 pub use store::{schema, tenant_schema};

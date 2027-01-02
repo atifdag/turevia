@@ -33,7 +33,7 @@ impl Filter {
     pub(crate) fn empty(kind: ColumnKind) -> Self {
         match kind {
             ColumnKind::Number(_) | ColumnKind::Money(_) => Self::Between(None, None),
-            ColumnKind::Date => Self::Days(None, None),
+            ColumnKind::Date | ColumnKind::DateTime => Self::Days(None, None),
             _ => Self::OneOf(Vec::new()),
         }
     }
@@ -64,6 +64,9 @@ impl Filter {
             }
             (Self::Days(first, last), Cell::Date(day)) => {
                 between(day, first.as_ref(), last.as_ref())
+            }
+            (Self::Days(first, last), Cell::DateTime(moment)) => {
+                between(&moment.date, first.as_ref(), last.as_ref())
             }
             _ => false,
         }
@@ -146,7 +149,7 @@ impl Filter {
     #[must_use]
     pub fn written(kind: ColumnKind, form: &Form) -> Self {
         let values = form.values();
-        if kind == ColumnKind::Date {
+        if kind.is_day() {
             Self::Days(values.date("first"), values.date("last"))
         } else {
             Self::Between(values.number("first"), values.number("last"))
@@ -177,6 +180,12 @@ mod tests {
         let days = Filter::Days(None, Date::new(2026, 3, 1));
         let form = days.form(ColumnKind::Date, Locale::ENGLISH).unwrap();
         assert_eq!(Filter::written(ColumnKind::Date, &form), days);
+        // Gün ile saat, saatine bakılmadan günle süzülür.
+        // A day with a time is filtered by day, without looking at the time.
+        let late = Cell::DateTime("2026-03-01T23:59".parse().unwrap());
+        assert_eq!(Filter::written(ColumnKind::DateTime, &form), days);
+        assert!(days.passes(&late));
+        assert!(!Filter::Days(Date::new(2026, 3, 2), None).passes(&late));
         let choice = Filter::empty(ColumnKind::Choice);
         assert!(choice.form(ColumnKind::Choice, Locale::ENGLISH).is_none());
     }

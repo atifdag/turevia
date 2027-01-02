@@ -1,7 +1,7 @@
 use turevia_locale::{Date, DateTime, Time};
 
 use crate::sql::Script;
-use crate::{AnyColumn, Bind, Type, Value};
+use crate::{AnyColumn, Bind, Type, Value, Zone};
 
 /// Hangi kayıtların geleceğini söyleyen koşul. Sütunlardan kurulur ve birleştirilir; değerler
 /// komutun yazısına eklenmez, ayrı gönderilir.\
@@ -126,9 +126,9 @@ impl Filter {
     /// # Panics
     ///
     /// Sütun tarih değilse durur. Dünya saatiyle saklanan an da kabul edilmez; gün, bölgenin saatine
-    /// göre değişir.\
+    /// göre değişir ve [`days_in`](Self::days_in) ile aranır.\
     /// Stops if the column is not a date. A moment stored in world time is not accepted either; its day
-    /// depends on the time of the region.
+    /// depends on the time of the region and is looked for with [`days_in`](Self::days_in).
     pub fn days(column: &dyn AnyColumn, first: Option<Date>, last: Option<Date>) -> Self {
         let about = column.about();
         let start = |day| DateTime::new(day, Time::new(0, 0).expect("gece yarısı"));
@@ -150,6 +150,33 @@ impl Filter {
         };
         let ends = ends.into_iter().flatten();
         Self::all(ends.map(|(sign, value)| about.compare(sign, value)))
+    }
+
+    /// [`days`](Self::days) gibi; dünya saatiyle saklanan an sütununda günler verilen bölgeye göre
+    /// sayılır.\
+    /// Like [`days`](Self::days); in a column of moments stored in world time, the days are counted by the
+    /// given region.
+    ///
+    /// # Panics
+    ///
+    /// Sütun tarih veya an değilse durur.\
+    /// Stops if the column is not a date or a moment.
+    pub fn days_in(
+        column: &dyn AnyColumn,
+        first: Option<Date>,
+        last: Option<Date>,
+        zone: Zone,
+    ) -> Self {
+        let about = column.about();
+        if about.kind != Type::Stamp {
+            return Self::days(column, first, last);
+        }
+        let midnight = Time::new(0, 0).expect("gece yarısı");
+        let start = |day| Value::Stamp(zone.stamp(DateTime::new(day, midnight)));
+        let first = first.map(|day| about.compare(Sign::AtLeast, start(day)));
+        let next = last.and_then(|day| day.add_days(1));
+        let next = next.map(|day| about.compare(Sign::Less, start(day)));
+        Self::all(first.into_iter().chain(next))
     }
 
     /// Yazı, verilen sütunlardan aranabilenlerin birinde geçiyor. Aranabilen sütun yoksa hiçbir kayıt

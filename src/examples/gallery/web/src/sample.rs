@@ -22,7 +22,7 @@ pub fn SampleForm() -> impl IntoView {
     let steps = Signal::derive(move || {
         let texts = GalleryTexts::of(&locale.get());
         vec![
-            texts.step_person.to_owned(),
+            Words::of(&locale.get()).who.to_owned(),
             texts.step_work.to_owned(),
             texts.step_send.to_owned(),
         ]

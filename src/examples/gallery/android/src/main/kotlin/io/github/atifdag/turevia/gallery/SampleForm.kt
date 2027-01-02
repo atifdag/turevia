@@ -61,7 +61,7 @@ internal fun SampleForm(texts: GalleryTexts) = TureviaCard {
             }
         },
     ) {
-        TureviaSteps(listOf(texts.stepPerson, texts.stepWork, texts.stepSend))
+        TureviaSteps(listOf(Turevia.words.who, texts.stepWork, texts.stepSend))
         TureviaFields {
             for (field in sampleFields(form.step, language)) {
                 TureviaField(

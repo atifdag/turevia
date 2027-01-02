@@ -11,6 +11,7 @@ axum = { version = "0.8.9", default-features = false, features = ["http1", "toki
 gallery-common = { path = "../../gallery/common" }
 tokio = { version = "1.55.1", default-features = false, features = ["macros", "net", "rt-multi-thread", "time"] }
 turevia-api.workspace = true
+turevia-audit = { workspace = true, features = ["database"] }
 turevia-axum.workspace = true
 turevia-data.workspace = true
 turevia-db.workspace = true
@@ -18,6 +19,7 @@ turevia-form.workspace = true
 turevia-locale.workspace = true
 turevia-log.workspace = true
 turevia-server.workspace = true
+turevia-settings = { workspace = true, features = ["database"] }
 turevia-sqlite.workspace = true
 turevia-validation.workspace = true
 

@@ -213,9 +213,18 @@ pub fn many_customers(count: usize, locale: &Locale) -> Vec<Row> {
 /// database.
 #[must_use]
 pub fn customer_server(query: &Query, locale: &Locale) -> Answer {
+    answer(
+        customer_table(),
+        &many_customers(12_500, locale),
+        query,
+        locale,
+    )
+}
+
+/// Sorunun yanıtı: istenen sayfa ve uyanların sayısı.
+/// The answer of the query: the wanted page and the number of those that match.
+pub(crate) fn answer(mut table: Table, rows: &[Row], query: &Query, locale: &Locale) -> Answer {
     const COUNTED: usize = 10_000;
-    let rows = many_customers(12_500, locale);
-    let mut table = customer_table();
     table.search(query.search.clone());
     for (column, filter) in &query.filters {
         table.set_filter(column, filter.clone());
@@ -228,7 +237,7 @@ pub fn customer_server(query: &Query, locale: &Locale) -> Answer {
             table.press_heading(column, true);
         }
     }
-    let found = table.found(&rows, locale);
+    let found = table.found(rows, locale);
     let page = found.iter().skip(query.skip).take(query.size);
     let page: Vec<Row> = page.map(|at| rows[*at].clone()).collect();
     Answer {

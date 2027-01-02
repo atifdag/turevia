@@ -11,7 +11,6 @@ icons = الأيقونات
 people = الأشخاص
 about = كل السجلات مختلقة، ولا تُرسل أي معلومات.
 form = النموذج
-step_person = الشخص
 step_work = العمل
 step_send = الإرسال
 phone = الهاتف
@@ -430,3 +429,11 @@ items = { $count ->
     [many] { $count } منتجًا
    *[other] { $count } منتج
 }
+org_settings = إعدادات المؤسسة
+rule_due = أيام السداد
+rule_due_help = يحدد آخر يوم لسداد الفاتورة الجديدة.
+rule_currency = العملة
+rule_prefix = بداية رقم الفاتورة
+rule_prefix_help = مثال: INV-2026-118.
+rule_remind = تذكير بالدفع
+rule_remind_help = يرسل قبل يوم من آخر موعد للسداد.

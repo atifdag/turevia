@@ -13,16 +13,30 @@ homepage.workspace = true
 # The package is published once it is seen to work end to end in an example product.
 publish = false
 
+[features]
+# İzi veritabanında tutar; yalnız sunucuda açılır.
+# Keeps the record in a database; it is turned on only on the server.
+database = ["dep:sha2", "dep:turevia-db", "dep:turevia-validation"]
+
 [dependencies]
 serde_json = "1.0.157"
-sha2 = { version = "0.11.3", default-features = false }
-turevia-db.workspace = true
-turevia-validation.workspace = true
+sha2 = { version = "0.11.3", default-features = false, optional = true }
+turevia-data.workspace = true
+turevia-db = { workspace = true, optional = true }
+turevia-locale.workspace = true
+turevia-messages.workspace = true
+turevia-screens.workspace = true
+turevia-theme.workspace = true
+turevia-validation = { workspace = true, optional = true }
 
 [dev-dependencies]
 tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
+turevia-server.workspace = true
 turevia-sqlite.workspace = true
 turevia-testing = { path = "../turevia-testing", features = ["database", "postgres", "sqlserver"] }
+
+[package.metadata.docs.rs]
+all-features = true
 
 [lints]
 workspace = true

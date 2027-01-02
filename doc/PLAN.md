@@ -21,7 +21,7 @@ Yol haritasının ilk aşaması, kaydını ekranından veritabanına kadar tutan
 
 | Aşama | Konular | Bitince yazılabilen |
 | --- | --- | --- |
-| 2. Kurum ve kullanıcı | İz ve ayar ekranları, şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
+| 2. Kurum ve kullanıcı | Şifreli alan ve kişisel veri, hesap ve oturum, modül, izin, rol ve menü, önbellek, belge numarası, ortak kayıtlar | Çok kurumlu, girişli ve rollü iş uygulaması |
 | 3. İş yapan parçalar | Arka plan ve zamanlı işler, bildirim ve ileti, dosya deposu, içe aktarma, özet ve rapor, genel arama, izleme ve dış bağlantı, dış bağlantı belgesi ve olay bildirimi | Sanal mağaza; kaynak planlama ve insan kaynakları ekranlarının çoğu |
 | 4. Süreç ve belge | İş akışı ve onay, kayda bağlı yorum ve etkinlik, yöneticinin kurduğu form ve özel alan, belge özellikleri, belge ve barkod | Talep yönetimi ve belge yönetimi |
 | 5. Cihaz ve dağıtım | Cihaz yetenekleri, çevrimdışı çalışma, paketleme ve güncelleme, yedek ve veri taşıma | Sahada çalışan telefon uygulaması; müşterinin sunucusuna kurulan ürün |
@@ -57,14 +57,6 @@ Bir işlem üç koşul birlikte tutarsa yapılır: kurumda modül açıktır, ku
 - [ ] **Menü.** Menü satırı bir modüle aittir ve bir izne bağlanır. Hazır satırlar modülün bildiriminden gelir. Uygulama menüyü yalnız kodda tutabilir ya da yöneticinin düzenlemesine açabilir. Açarsa yönetici ekrandan satırların sırasını, açık kapalı olmasını ve bağlı izni değiştirir; hazır satırı silemez. Menü yalnız görünürlüğü belirler, erişim kararını izin verir. Kullanıcının göreceği menü sunucuda hesaplanır ve eldeki menü parçasına verilir.
 - [ ] **Ekran tarafı.** İzne göre gizlenen menü satırı ve düğme dört ortamda bulunur. Hazır ekranlar: kurumun modülleri, roller ve rolün izinleri, üyeler ve davet, birim ağacı, menü düzenleme.
 - [ ] **Kabul.** Kapalı modülün işlemi, tanımı olmayan işlem, başka kurumun rolü, kişinin kendinde olmayan izni vermesi ve kapsam dışındaki kayıt reddedilir; yazımdan hemen önce geri alınan rol yazımı durdurur. Kılavuza üç dilde sayfa eklenir.
-
-### İz ve ayar ekranları
-
-Değişiklik izi ve ayarlar sunucuda çalışıyor, ayar formu tanımdan kendiliğinden çıkıyor; hazır ekranları eksik.
-
-- [ ] **İz listesi.** Kişiye, işe, tabloya, kayda ve zamana göre süzülen hazır liste; satırın altında alanların eski ve yeni değeri. Aynı parça bir kaydın sayfasında yalnız o kaydın geçmişini gösterir.
-- [ ] **Ayar ekranı.** Modüllere ayrılmış ayarlar; değerin nereden geldiği, sistemin değerine dönme düğmesi ve sistem yöneticisi için sınır çizme.
-- [ ] **Kabul.** İki ekran dört ortamda ve örnek uygulamada çalışır.
 
 ### İçe aktarma
 

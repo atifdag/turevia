@@ -172,7 +172,7 @@ private fun team() = remember { sampleTeam() }
  * In an example where a press has nothing to open, it only tells the name.
  */
 @Composable
-private fun say(): (String) -> Unit {
+internal fun say(): (String) -> Unit {
     val notices = Turevia.notices
     return { notices.show(it) }
 }

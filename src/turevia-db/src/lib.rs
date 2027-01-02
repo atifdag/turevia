@@ -71,6 +71,7 @@ mod tenant;
 mod tenants;
 mod value;
 mod write;
+mod zone;
 
 pub use access::{Access, Together};
 pub use address::{Address, ParseAddressError};
@@ -93,3 +94,4 @@ pub use tenant::{Tenant, TenantDb, TenantWork};
 pub use tenants::{Across, Opening, TenantUpgrade, TenantVersion, Tenants};
 pub use value::{Bind, Shape, Stored, Type, Value};
 pub use write::Write;
+pub use zone::Zone;

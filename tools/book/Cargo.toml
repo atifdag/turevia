@@ -28,7 +28,7 @@ tracing = "0.1.45"
 tokio = { version = "1.55.1", default-features = false, features = ["macros", "net", "rt-multi-thread"] }
 turevia = { path = "../../src/turevia", features = ["desktop", "export", "fonts", "form", "messages", "theme", "web"] }
 turevia-api.workspace = true
-turevia-audit.workspace = true
+turevia-audit = { workspace = true, features = ["database"] }
 turevia-axum.workspace = true
 turevia-config.workspace = true
 turevia-db.workspace = true

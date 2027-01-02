@@ -1,14 +1,10 @@
 use serde_json::{Value as Json, json};
-#[cfg(feature = "database")]
-use turevia_form::Values;
-use turevia_form::{Field, Form, Value};
+use turevia_form::{Field, Form, Value, Values};
 use turevia_locale::Locale;
-use turevia_validation::{NumberRule, TextRule};
+use turevia_validation::{Code, Error, NumberRule, TextRule};
 
-#[cfg(feature = "database")]
-use crate::Changes;
 use crate::setting::{About, Bound, Held, Shape, bounds};
-use crate::{AnySetting, Kept, Setting, Settings};
+use crate::{AnySetting, Changes, Kept, Setting, Settings};
 
 /// Değerin nereden geldiği.\
 /// Where a value comes from.
@@ -25,16 +21,6 @@ pub enum Source {
     Tenant,
 }
 
-impl Source {
-    const fn id(self) -> &'static str {
-        match self {
-            Self::Default => "default",
-            Self::System => "system",
-            Self::Tenant => "tenant",
-        }
-    }
-}
-
 /// Ayarların bir andaki değerleri. [`Settings`] verir; okunduktan sonra değişmez.\
 /// The values of the settings at one moment. [`Settings`] gives it; it does not change after it was read.
 #[derive(Debug, Clone)]
@@ -45,19 +31,17 @@ pub struct Current {
     pub(crate) tenant: bool,
 }
 
+/// Bir ayar ve katmanlardaki değerleri. Sınırın dışında kalmış değer katmanda durmaz.\
+/// A setting and its values in the layers. A value left outside the limit is not in its layer.
 #[derive(Debug, Clone)]
 pub(crate) struct One {
     pub(crate) about: About,
-    pub(crate) held: Held,
-    pub(crate) source: Source,
+    pub(crate) system: Option<Held>,
+    pub(crate) tenant: Option<Held>,
     pub(crate) bound: Option<Bound>,
 }
 
 impl One {
-    /// Değeri bulur: kurumun değeri, yoksa sistemin değeri, o da yoksa koddaki varsayılan. Sınırın dışında
-    /// kalmış değer atlanır.\
-    /// Finds the value: the one of the tenant, otherwise the one of the system, otherwise the default in
-    /// the code. A value left outside the limit is skipped.
     pub(crate) fn find(
         about: About,
         system: Option<&str>,
@@ -70,25 +54,35 @@ impl One {
             Some(held)
         };
         let closed = about.system || bound == Some(Bound::Fixed);
-        let own = tenant.filter(|_| !closed);
-        let own = own.and_then(|text| Some((fits(text, bound.as_ref())?, Source::Tenant)));
-        let shared = || Some((fits(system?, None)?, Source::System));
-        let (held, source) = own
-            .or_else(shared)
-            .unwrap_or_else(|| (about.shape.default(), Source::Default));
+        let tenant = tenant.filter(|_| !closed);
         Self {
             about,
-            held,
-            source,
+            system: system.and_then(|text| fits(text, None)),
+            tenant: tenant.and_then(|text| fits(text, bound.as_ref())),
             bound,
         }
     }
 
-    fn is_open(&self, tenant: bool) -> bool {
+    /// Kurumun değeri, yoksa sistemin değeri, o da yoksa koddaki varsayılan.\
+    /// The value of the tenant, otherwise the one of the system, otherwise the default in the code.
+    pub(crate) fn held(&self) -> Held {
+        let found = self.tenant.as_ref().or(self.system.as_ref());
+        found.cloned().unwrap_or_else(|| self.about.shape.default())
+    }
+
+    pub(crate) const fn source(&self) -> Source {
+        match (&self.tenant, &self.system) {
+            (Some(_), _) => Source::Tenant,
+            (None, Some(_)) => Source::System,
+            (None, None) => Source::Default,
+        }
+    }
+
+    pub(crate) fn is_open(&self, tenant: bool) -> bool {
         !tenant || !(self.about.system || self.bound == Some(Bound::Fixed))
     }
 
-    fn options(&self, tenant: bool) -> Vec<&'static str> {
+    pub(crate) fn options(&self, tenant: bool) -> Vec<&'static str> {
         let Shape::Choice { options, .. } = self.about.shape else {
             return Vec::new();
         };
@@ -126,13 +120,13 @@ impl One {
         }
     }
 
-    fn value(&self) -> Option<Value> {
-        Some(match (&self.held, self.about.shape) {
-            (Held::Flag(flag), _) => Value::Flag(*flag),
-            (Held::Number(number), _) => Value::Number(*number),
-            (Held::Text(text), Shape::Choice { .. }) => Value::Choice(text.clone()),
+    pub(crate) fn value(&self) -> Option<Value> {
+        Some(match (self.held(), self.about.shape) {
+            (Held::Flag(flag), _) => Value::Flag(flag),
+            (Held::Number(number), _) => Value::Number(number),
+            (Held::Text(text), Shape::Choice { .. }) => Value::Choice(text),
             (Held::Text(text), _) if text.is_empty() => return None,
-            (Held::Text(text), _) => Value::Text(text.clone()),
+            (Held::Text(text), _) => Value::Text(text),
         })
     }
 }
@@ -152,7 +146,7 @@ impl Current {
     /// Stops if the setting is not in the [`Settings`] list; it is an error of the code.
     #[must_use]
     pub fn get<T: Kept>(&self, setting: &Setting<T>) -> T {
-        let held = T::give(&self.one(setting.name()).held);
+        let held = T::give(&self.one(setting.name()).held());
         held.unwrap_or_else(|| panic!("{} ayarı listede başka türde", setting.name()))
     }
 
@@ -165,7 +159,7 @@ impl Current {
     /// Like [`get`](Self::get).
     #[must_use]
     pub fn source(&self, setting: &dyn AnySetting) -> Source {
-        self.one(setting.about().name).source
+        self.one(setting.about().name).source()
     }
 
     /// Seçilebilecek seçenekler; sistem bazılarını kapattıysa yalnız kalanlar.\
@@ -202,10 +196,11 @@ impl Current {
     #[must_use]
     pub fn write(&self) -> String {
         let one = |one: &One| {
+            let text = |held: &Option<Held>| held.as_ref().map(|held| one.about.shape.write(held));
             json!({
                 "name": one.about.name,
-                "value": one.about.shape.write(&one.held),
-                "source": one.source.id(),
+                "system": text(&one.system),
+                "tenant": text(&one.tenant),
                 "limit": one.bound.as_ref().map(Bound::text),
             })
         };
@@ -214,7 +209,6 @@ impl Current {
     }
 }
 
-#[cfg(feature = "database")]
 impl Current {
     /// Formdaki değerlerden yalnız değişenler. Değişmeyen ayar yazılmaz; sistemin değeri sonradan
     /// değişirse kurumda da değişir.\
@@ -235,15 +229,91 @@ impl Current {
                 None if matches!(one.about.shape, Shape::Text { .. }) => Held::Text(String::new()),
                 _ => continue,
             };
-            if held != one.held {
+            if held != one.held() {
                 changes.put(name, Some(held));
             }
         }
         changes
     }
+
+    /// Değişikliği uygulanmış değerler. Ekran, sunucunun yanıtını beklemeden yeni değeri bununla gösterir;
+    /// veritabanı olmayan uygulama da değerlerini [`write`](Self::write) yazısıyla bir dosyada tutup
+    /// bununla değiştirir.\
+    /// The values with the changes made. The screen shows the new value with this without waiting for the
+    /// answer of the server; an app without a database keeps its values in a file as the text of
+    /// [`write`](Self::write) and changes them with this.
+    ///
+    /// # Errors
+    ///
+    /// Ayar değiştirilemiyorsa veya değer sınırın dışındaysa; ayarın adı ve hatası.\
+    /// If the setting cannot be changed or the value is outside the limit; the name of the setting and the
+    /// error.
+    ///
+    /// ```
+    /// use turevia_settings::{Changes, Setting, Settings, Source};
+    ///
+    /// const DUE_DAYS: Setting<i64> = Setting::number("invoice.due_days", 30).range(1, 365);
+    ///
+    /// let now = Settings::new(&[&DUE_DAYS]).defaults();
+    /// let next = now.change(&Changes::new().set(&DUE_DAYS, 45)).unwrap();
+    /// assert_eq!((next.get(&DUE_DAYS), next.source(&DUE_DAYS)), (45, Source::System));
+    /// assert!(now.change(&Changes::new().set(&DUE_DAYS, 400)).is_err());
+    /// ```
+    pub fn change(&self, changes: &Changes) -> Result<Self, (&'static str, Error)> {
+        let mut next = self.clone();
+        let refused = |name: &&'static str| (*name, Error::new(Code::NotAccepted));
+        for (name, held) in &changes.values {
+            let one = next.all.iter_mut().find(|one| one.about.name == *name);
+            let one = one.filter(|one| one.is_open(self.tenant));
+            let one = one.ok_or(refused(name))?;
+            let layer = if self.tenant {
+                &mut one.tenant
+            } else {
+                &mut one.system
+            };
+            layer.clone_from(held);
+        }
+        for (name, bound) in &changes.bounds {
+            let one = next.all.iter_mut().find(|one| one.about.name == *name);
+            let one = one.filter(|_| !self.tenant).ok_or(refused(name))?;
+            one.bound.clone_from(bound);
+        }
+        // Değer de sınır da değişmiş olabilir; son hâlleri birbirine uymalıdır.
+        // Both the value and the limit may have changed; they must fit each other as they are in the end.
+        let bounded = changes.bounds.iter().map(|(name, _)| *name);
+        for name in changes.values.iter().map(|(name, _)| *name).chain(bounded) {
+            let one = next.one(name);
+            let check = one.about.shape.check(&one.held(), one.bound.as_ref());
+            check.map_err(|error| (name, error))?;
+        }
+        Ok(next)
+    }
 }
 
 impl Settings {
+    /// Hiçbir değeri verilmemiş sistem: bütün ayarlar koddaki varsayılanındadır.\
+    /// A system with no values given: every setting is at its default in the code.
+    #[must_use]
+    pub fn defaults(&self) -> Current {
+        let one = |about| One::find(about, None, None, None);
+        Current {
+            all: self.abouts().map(one).collect(),
+            tenant: false,
+        }
+    }
+
+    /// Adı verilen ayarın kendi değerini bırakan değişiklik; “sistemin değerine dön” düğmesinin isteği
+    /// sunucuda bununla okunur. Böyle bir ayar yoksa `None`.\
+    /// The change that lets go of the own value of the named setting; the request of the “go back to the
+    /// system value” button is read with this on the server. `None` if there is no such setting.
+    #[must_use]
+    pub fn reset(&self, name: &str) -> Option<Changes> {
+        let about = self.abouts().find(|about| about.name == name)?;
+        let mut changes = Changes::new();
+        changes.put(about.name, None);
+        Some(changes)
+    }
+
     /// Sunucunun [`Current::write`] ile gönderdiği değerler; yazı bozuksa `None`.\
     /// The values the server sent with [`Current::write`]; `None` if the text is broken.
     #[must_use]
@@ -251,30 +321,17 @@ impl Settings {
         let sent: Json = serde_json::from_str(text).ok()?;
         let tenant = sent.get("tenant")?.as_bool()?;
         let sent = sent.get("settings")?.as_array()?;
-        let mut all = Vec::new();
-        for about in self.abouts() {
-            let named = |one: &&Json| one.get("name").and_then(Json::as_str) == Some(about.name);
+        let one = |about: About| {
             // Ekran sunucudan yeniyse sunucunun bilmediği ayar varsayılanında kalır.
             // If the screen is newer than the server, a setting the server does not know stays at its
             // default.
-            let Some(one) = sent.iter().find(named) else {
-                all.push(One::find(about, None, None, None));
-                continue;
-            };
-            let text = |name: &str| one.get(name).and_then(Json::as_str);
-            let held = about.shape.read(text("value")?)?;
-            let source = match text("source")? {
-                "tenant" => Source::Tenant,
-                "system" => Source::System,
-                _ => Source::Default,
-            };
-            all.push(One {
-                about,
-                held,
-                source,
-                bound: text("limit").map(Bound::read),
-            });
-        }
+            let named = |one: &&Json| one.get("name").and_then(Json::as_str) == Some(about.name);
+            let one = sent.iter().find(named);
+            let text = |name: &str| one?.get(name)?.as_str();
+            let bound = text("limit").map(Bound::read);
+            One::find(about, text("system"), bound, text("tenant"))
+        };
+        let all = self.abouts().map(one).collect();
         Some(Current { all, tenant })
     }
 }

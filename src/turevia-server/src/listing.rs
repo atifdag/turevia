@@ -1,7 +1,9 @@
 use std::fmt;
 
 use turevia_data::{Answer, Column, ColumnKind, Filter as Chosen, Order, Query, Row, Table, Total};
-use turevia_db::{Access, AnyColumn, Common, Filter, Result, Row as Found, Scope, Select, Type};
+use turevia_db::{
+    Access, AnyColumn, Common, Filter, Result, Row as Found, Scope, Select, Type, Zone,
+};
 
 /// Ekrandaki tablo ile veritabanındaki tablonun bağı. Program açılırken bir kez kurulur; ekranın
 /// tanımı ile sütunlar birbirini tutmuyorsa o anda durur.\
@@ -54,6 +56,7 @@ pub struct Listing<S: Scope = Common> {
     select: Select<S>,
     columns: Vec<(&'static str, &'static dyn AnyColumn)>,
     most: usize,
+    zone: Zone,
 }
 
 impl<S: Scope> fmt::Debug for Listing<S> {
@@ -105,6 +108,7 @@ impl<S: Scope> Listing<S> {
             select,
             columns: columns.to_vec(),
             most: 10_000,
+            zone: Zone::UTC,
         }
     }
 
@@ -115,6 +119,16 @@ impl<S: Scope> Listing<S> {
     #[must_use]
     pub const fn count_to(mut self, most: usize) -> Self {
         self.most = most;
+        self
+    }
+
+    /// Dünya saatiyle saklanan an sütunu güne göre süzülürken günün hangi bölgeye göre başlayıp biteceği.
+    /// Varsayılan dünya saatidir. Kurumların bölgesi ayrıysa istek başına verilir.\
+    /// The region by which a day starts and ends when a column of moments stored in world time is filtered
+    /// by day. The default is world time. If tenants are in different regions it is given for each request.
+    #[must_use]
+    pub const fn zone(mut self, zone: Zone) -> Self {
+        self.zone = zone;
         self
     }
 
@@ -151,7 +165,7 @@ impl<S: Scope> Listing<S> {
             select = select.filter(match filter {
                 Chosen::OneOf(all) => Filter::chosen(column, all),
                 Chosen::Between(first, last) => Filter::between(column, *first, *last),
-                Chosen::Days(first, last) => Filter::days(column, *first, *last),
+                Chosen::Days(first, last) => Filter::days_in(column, *first, *last, self.zone),
             });
         }
         for (name, order) in &query.sort {
@@ -227,8 +241,8 @@ fn fits(column: &Column, kind: Type) -> bool {
         (ColumnKind::Number(decimals), Type::Number(own)) => decimals == own,
         (ColumnKind::Money(currency), Type::Number(own)) => currency.decimals == own,
         (ColumnKind::Number(_) | ColumnKind::Money(_), _) => false,
-        (ColumnKind::Date, own) if column.is_filtered() => {
-            matches!(own, Type::Date | Type::DateTime)
+        (ColumnKind::Date | ColumnKind::DateTime, own) if column.is_filtered() => {
+            matches!(own, Type::Date | Type::DateTime | Type::Stamp)
         }
         (ColumnKind::Choice, own) if column.is_filtered() => {
             matches!(own, Type::Text(_) | Type::Id | Type::Number(_) | Type::Flag)

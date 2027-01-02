@@ -8,10 +8,12 @@ mod documents;
 mod export;
 mod feedback;
 mod frame;
+mod history;
 mod large;
 mod outside;
 mod pages;
 mod prices;
+mod rules;
 mod sample;
 mod screens;
 
@@ -85,6 +87,8 @@ struct App {
     customers: Customers,
     prices: Prices,
     large: LargeList,
+    changes: history::Changes,
+    rules: rules::OrgRules,
     board: Board,
     screens: Screens,
 }
@@ -110,6 +114,8 @@ enum Message {
     Customers(customers::Event),
     Prices(prices::Event),
     Large(large::Event),
+    Changes(history::Event),
+    Rules(rules::Event),
     Board(Board),
     Screens(screens::Event),
     Frame(frame::Event),
@@ -143,6 +149,8 @@ impl App {
             customers: Customers::new(&choices.locale),
             prices: Prices::new(&choices.locale),
             large: LargeList::new(),
+            changes: history::Changes::new(),
+            rules: rules::OrgRules::new(&choices.locale),
             board: overview(),
             screens: Screens::new(&choices.locale),
             org: 0,
@@ -163,7 +171,12 @@ impl App {
         let mut app = Self::new();
         app.restore(FileStore::new("turevia-gallery"));
         let large = app.large.load(&app.choices.locale).map(Message::Large);
-        (app, Task::batch([open.map(Message::Opened), system, large]))
+        let changes = app.changes.load(&app.choices.locale);
+        let changes = changes.map(Message::Changes);
+        (
+            app,
+            Task::batch([open.map(Message::Opened), system, large, changes]),
+        )
     }
 
     /// Önceki açılışta saklananları geri yükler.
@@ -230,6 +243,7 @@ impl App {
                 self.sample.change_locale(choices.locale);
                 self.customers.change_locale(&choices.locale);
                 self.prices.change_locale(&choices.locale);
+                self.rules.change_locale(&choices.locale);
                 self.outside.change_locale(choices.locale);
                 self.screens = Screens::new(&choices.locale);
                 if moved {
@@ -262,6 +276,18 @@ impl App {
             Message::Large(event) => {
                 let work = self.large.update(event, &self.choices.locale);
                 return work.map(Message::Large);
+            }
+            Message::Changes(event) => {
+                let work = self.changes.update(event, &self.choices.locale);
+                return work.map(Message::Changes);
+            }
+            Message::Rules(event) => {
+                let (work, said) = self.rules.update(event, &self.choices.locale);
+                let said = said.map_or_else(Task::none, |text| {
+                    let say = feedback::Event::Say(text.to_owned());
+                    self.feedback.update(say, &self.choices.locale)
+                });
+                return Task::batch([work.map(Message::Rules), said.map(Message::Feedback)]);
             }
             Message::Board(board) => {
                 if let Some(store) = &self.store {
@@ -631,6 +657,41 @@ mod tests {
             let page = app.large.view(&ui).map(Message::Large);
             let page = container(page).padding(size::GAP * 2.0);
             draw(name, &ui, (1000.0, 760.0), ui.ground(false, page));
+        }
+    }
+
+    /// `SHOTS` klasörüne değişiklik izini ve kurumun ayarlarını yazar; gözle bakmak içindir.
+    /// Writes the record of changes and the settings of the organization into the `SHOTS` folder, for
+    /// looking at by eye.
+    #[test]
+    #[ignore = "görüntü dosyası yazar"]
+    fn draw_the_changes_and_the_rules() {
+        for (name, query, width) in [
+            ("tr", "lang=tr&look=light", 1000.0),
+            ("ar", "lang=ar&look=dark", 1000.0),
+            ("narrow", "lang=en&look=light", 420.0),
+        ] {
+            let mut app = App::new();
+            app.choices = Choices::read(query, app.choices.locale);
+            let locale = app.choices.locale;
+            app.changes = history::Changes::shown(&locale);
+            app.rules = rules::OrgRules::new(&locale);
+            let ui = app.ui();
+            let page = app.changes.view(&ui).map(Message::Changes);
+            let page = container(page).padding(size::GAP * 2.0);
+            let history = format!("history-{name}");
+            draw(&history, &ui, (width, 800.0), ui.ground(false, page));
+            let _ = app
+                .rules
+                .update(rules::Event::Limit("invoice.due_days"), &locale);
+            let page = app.rules.view(&ui).map(Message::Rules);
+            let page = container(page).padding(size::GAP * 2.0);
+            let rules = format!("rules-{name}");
+            draw(&rules, &ui, (width, 900.0), ui.ground(false, page));
+            let back = container("").height(Length::Fill).width(Length::Fill);
+            let page = ui.with_dialog(back, app.rules.dialog(&ui, Message::Rules));
+            let limit = format!("limit-{name}");
+            draw(&limit, &ui, (width, 500.0), ui.ground(false, page));
         }
     }
 

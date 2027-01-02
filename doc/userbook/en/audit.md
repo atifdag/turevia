@@ -4,7 +4,7 @@ The record of changes keeps who changed which record, when and from what to what
 
 ```toml
 [dependencies]
-turevia-audit = { git = "https://github.com/atifdag/turevia" }
+turevia-audit = { git = "https://github.com/atifdag/turevia", features = ["database"] }
 turevia-db = { git = "https://github.com/atifdag/turevia" }
 turevia-sqlite = { git = "https://github.com/atifdag/turevia" }
 ```
@@ -124,7 +124,95 @@ async fn look(tenants: Tenants, trail: &Trail, tenant: Id, who: &str) -> Result<
 }
 ```
 
-## Lists and repeated requests
+## Answering the list on the server
 
-- A `Listing` is built with the `trail.entries()` query; the columns in `turevia_audit::column` are given for filtering and sorting.
-- An app that uses request keys ends the work with `work.seal()` and writes what it returns together with the response: `commit(slot, work.seal().await?, reply)`. So the record, its entry and the response last together.
+The ready list is filtered by person, action, section, record and day. The screen and the server use the same definition: `History::table`.
+
+```rust
+use turevia_api::{read_query, write_answer};
+use turevia_audit::{Entry, History, LISTED, Told, Trail, name_rows};
+use turevia_axum::Fail;
+use turevia_db::{Db, Zone};
+use turevia_server::Listing;
+
+// The times and the day filter are in the clock of this region: three hours ahead of world time.
+const ZONE: Zone = Zone::fixed(3 * 60);
+
+async fn changes(db: &Db, trail: &Trail, body: &str) -> Result<String, Fail> {
+    let listing = Listing::new(History::table(), trail.entries(), LISTED).zone(ZONE);
+    let query = read_query(body, listing.table())?;
+    let mut answer = listing.answer(db, &query, |row| Entry::from(row).row(ZONE)).await?;
+    // Only numbers are in the record of changes. The app reads the names from its own table and writes them.
+    name_rows(&mut answer.rows, |told| match told {
+        Told::User("user-7") => Some("Ada".to_owned()),
+        _ => None,
+    });
+    Ok(write_answer(&answer, listing.table()))
+}
+```
+
+- `people_in` and `records_in` give the numbers in the rows, so the names are read with one query.
+- For the history of a single record narrow the list on the server: `listing.only(column::SUBJECT.is("customers").and(column::RECORD.is(id)))`. A filter of the screen does not stand in for permission.
+- In an app with tenants the same code works with a `TenantDb` instead of `Db`; the list shows only the changes of that tenant.
+- Use `Zone::changing` for a region with summer time and `Zone::fixed` for one whose clock does not change.
+
+## Showing the list
+
+On the screen use the package without the `database` feature. The app gives the readable text of the short names; for what it does not know the ready text is seen, and if there is none, the short name.
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Answer, Query, Remote, Row};
+use turevia::validation::{Fault, Kind};
+use turevia::web::{HistoryView, Records, use_locale};
+use turevia_audit::{History, Told};
+
+fn history() -> History {
+    let history = History::new(|told, _| {
+        let text = match told {
+            Told::Subject("customers") => "Customers",
+            Told::Field { name: "credit_limit", .. } => "Credit limit",
+            _ => return None,
+        };
+        Some(text.to_owned())
+    });
+    // The sections that are in the filter even if they are not in the list at the moment.
+    history.subjects(&["customers"])
+}
+
+// The request is sent here.
+async fn ask(query: Query) -> Result<Answer, Fault> {
+    let _ = query;
+    Err(Fault::new(Kind::Temporary))
+}
+
+#[component]
+fn Changes() -> impl IntoView {
+    let locale = use_locale();
+    let table = RwSignal::new(History::table());
+    let records = Records::new(table, Remote::growing(), ask);
+    let options = move |column: &'static str| {
+        let rows = records.with(|remote| remote.rows().to_vec());
+        table.with(|table| history().options(column, table, &rows, &locale.get()))
+    };
+    let moments = move |rows: Vec<Row>| history().moments(&rows, &locale.get());
+    let heading = move |column: &'static str| History::heading(column, &locale.get());
+    view! { <HistoryView records moments heading options /> }
+}
+```
+
+| Platform | Part |
+| --- | --- |
+| Web | `HistoryView` |
+| Desktop | `HistoryView::new(…).filters(heading, options)` |
+| Android | `TureviaHistory(table)` |
+| iPhone | `TureviaHistory(table)` |
+
+- On the page of a record turn the filters off: give `filters` as `false` on the web and on phones, and do not call `filters` on the desktop.
+- `on_open` gives the record that was pressed; `History::pressed` splits it into the section and the number.
+- On a phone the table is built on the Rust side with `PhoneTable::new(History::table(), …).moments(…).from_server(…)`.
+- To show the changes of settings in a readable way use [`Settings::history_text`](settings.md).
+
+## Repeated requests
+
+An app that uses request keys ends the work with `work.seal()` and writes what it returns together with the response: `commit(slot, work.seal().await?, reply)`. So the record, its entry and the response last together.

@@ -1,11 +1,11 @@
-use serde_json::{Map, Value as Json};
 use sha2::{Digest, Sha256};
-use turevia_db::{FieldChange, Row, Scope, Stamp, Type, Value, Write};
+use turevia_data::{Cell, Row as Shown};
+use turevia_db::{FieldChange, Row, Scope, Stamp, Type, Value, Write, Zone};
 
 use crate::table::{
     ACTION, AT, DIGEST, FIELDS, NUMBER, RECORD, REQUEST, SUBJECT, WHO, WHO_KIND, entries,
 };
-use crate::{Who, WhoKind};
+use crate::{Field, Who, WhoKind, field};
 
 /// Uzun bir metnin ize yazılan en çok harfi; ekli bir belge izi şişirmesin.\
 /// The most letters of a long text written to the record, so that an attached document does not swell it.
@@ -43,25 +43,6 @@ pub struct Entry {
     pub fields: Vec<Field>,
 }
 
-/// Değişen bir alan.\
-/// A field that changed.
-#[derive(Debug, Clone, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct Field {
-    /// Sütunun adı.\
-    /// The name of the column.
-    pub name: String,
-    /// Değeri gizli olduğu için yalnız değiştiği mi yazıldı?\
-    /// Was only the fact that it changed written, because its value is secret?
-    pub secret: bool,
-    /// Eski değer; yoksa veya gizliyse `None`.\
-    /// The old value; `None` if there is none or it is secret.
-    pub before: Option<String>,
-    /// Yeni değer; yoksa veya gizliyse `None`.\
-    /// The new value; `None` if there is none or it is secret.
-    pub after: Option<String>,
-}
-
 impl From<FieldChange> for Field {
     fn from(change: FieldChange) -> Self {
         // Ham bilginin okunur bir yazısı yoktur; yalnız değiştiği yazılır.
@@ -87,38 +68,10 @@ fn shown(text: &str, most: usize) -> String {
     }
 }
 
-impl Field {
-    fn json(&self) -> Json {
-        let mut all = Map::new();
-        all.insert("name".to_owned(), self.name.clone().into());
-        if self.secret {
-            all.insert("secret".to_owned(), true.into());
-        }
-        for (name, value) in [("before", &self.before), ("after", &self.after)] {
-            if let Some(value) = value {
-                all.insert(name.to_owned(), value.clone().into());
-            }
-        }
-        Json::Object(all)
-    }
-
-    fn read(json: &Json) -> Self {
-        let text = |name: &str| json.get(name).and_then(Json::as_str).map(str::to_owned);
-        Self {
-            name: text("name").unwrap_or_default(),
-            secret: json.get("secret").and_then(Json::as_bool) == Some(true),
-            before: text("before"),
-            after: text("after"),
-        }
-    }
-}
-
 impl From<&Row> for Entry {
     /// İzin [`Trail::entries`](crate::Trail::entries) ile okunan kaydı.\
     /// The entry read with [`Trail::entries`](crate::Trail::entries).
     fn from(row: &Row) -> Self {
-        let fields = row.get(&FIELDS);
-        let fields = fields.and_then(|text| serde_json::from_str::<Vec<Json>>(&text).ok());
         Self {
             number: row.get(&NUMBER),
             at: row.get(&AT),
@@ -130,8 +83,33 @@ impl From<&Row> for Entry {
             action: row.get(&ACTION),
             subject: row.get(&SUBJECT),
             record: row.get(&RECORD),
-            fields: fields.unwrap_or_default().iter().map(Field::read).collect(),
+            fields: field::read(row.get(&FIELDS).as_deref().unwrap_or_default()),
         }
+    }
+}
+
+impl Entry {
+    /// Ekrandaki listenin satırı; [`History`](crate::History) okur. Zaman, verilen bölgenin saatiyle yazar.
+    /// Kişi ve kayıt numaralarıyla gider; adları [`name_rows`](crate::name_rows) ekler.\
+    /// A row of the list on the screen; [`History`](crate::History) reads it. The time is written in the
+    /// clock of the given region. The person and the record go with their numbers;
+    /// [`name_rows`](crate::name_rows) adds the names.
+    #[must_use]
+    pub fn row(&self, zone: Zone) -> Shown {
+        let named = |id: &str| Cell::choice(id, "");
+        let at = zone.date_time(self.at).map_or(Cell::Empty, Cell::DateTime);
+        Shown::new(
+            self.number.to_string(),
+            [
+                at,
+                named(&self.who.id),
+                named(&self.action),
+                named(&self.subject),
+                named(&self.record),
+                Cell::Text(self.who.kind.id().to_owned()),
+                Cell::Text(field::write(&self.fields)),
+            ],
+        )
     }
 }
 
@@ -182,8 +160,7 @@ impl Line {
 
     pub(crate) fn fields(mut self, fields: &[Field]) -> Self {
         if !fields.is_empty() {
-            let all: Vec<_> = fields.iter().map(Field::json).collect();
-            self.fields = Some(Json::Array(all).to_string());
+            self.fields = Some(field::write(fields));
         }
         self
     }

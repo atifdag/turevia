@@ -4,7 +4,7 @@ Değişiklik izi; kimin, hangi kaydı, ne zaman ve neyden neye değiştirdiğini
 
 ```toml
 [dependencies]
-turevia-audit = { git = "https://github.com/atifdag/turevia" }
+turevia-audit = { git = "https://github.com/atifdag/turevia", features = ["database"] }
 turevia-db = { git = "https://github.com/atifdag/turevia" }
 turevia-sqlite = { git = "https://github.com/atifdag/turevia" }
 ```
@@ -124,7 +124,95 @@ async fn look(tenants: Tenants, trail: &Trail, tenant: Id, who: &str) -> Result<
 }
 ```
 
-## Liste ve yinelenen istek
+## Listeyi sunucuda yanıtlamak
 
-- `Listing`, `trail.entries()` sorgusuyla kurulur; süzmek ve sıralamak için `turevia_audit::column` sütunları verilir.
-- İstek anahtarı kullanan uygulama işi `work.seal()` ile bitirir ve dönen işi yanıtla birlikte yazar: `commit(slot, work.seal().await?, reply)`. Böylece kayıt, izi ve yanıtı birlikte kalıcı olur.
+Hazır liste kişiye, işleme, bölüme, kayda ve güne göre süzülür. Ekran ve sunucu aynı tanımı kullanır: `History::table`.
+
+```rust
+use turevia_api::{read_query, write_answer};
+use turevia_audit::{Entry, History, LISTED, Told, Trail, name_rows};
+use turevia_axum::Fail;
+use turevia_db::{Db, Zone};
+use turevia_server::Listing;
+
+// Saatler ve gün süzgeci bu bölgenin saatiyledir: dünya saatinden üç saat ileri.
+const ZONE: Zone = Zone::fixed(3 * 60);
+
+async fn changes(db: &Db, trail: &Trail, body: &str) -> Result<String, Fail> {
+    let listing = Listing::new(History::table(), trail.entries(), LISTED).zone(ZONE);
+    let query = read_query(body, listing.table())?;
+    let mut answer = listing.answer(db, &query, |row| Entry::from(row).row(ZONE)).await?;
+    // İzde yalnız numaralar durur. Adları uygulama kendi tablosundan okuyup yazar.
+    name_rows(&mut answer.rows, |told| match told {
+        Told::User("user-7") => Some("Ada".to_owned()),
+        _ => None,
+    });
+    Ok(write_answer(&answer, listing.table()))
+}
+```
+
+- `people_in` ve `records_in`, satırlarda geçen numaraları verir; adlar böylece tek sorguyla okunur.
+- Tek kaydın geçmişi için listeyi sunucuda daraltın: `listing.only(column::SUBJECT.is("customers").and(column::RECORD.is(id)))`. Ekranın süzgeci yetki yerine geçmez.
+- Kurumlu uygulamada aynı kod `Db` yerine `TenantDb` ile çalışır; liste yalnız o kurumun izini gösterir.
+- Yaz saati uygulanan bölge için `Zone::changing`, saati değişmeyen bölge için `Zone::fixed` kullanın.
+
+## Listeyi göstermek
+
+Ekranda paketi `database` özelliği olmadan kullanın. Kısa adların okunur yazısını uygulama verir; bilmediğinde hazır yazı, o da yoksa kısa ad görünür.
+
+```rust
+use leptos::prelude::*;
+use turevia::data::{Answer, Query, Remote, Row};
+use turevia::validation::{Fault, Kind};
+use turevia::web::{HistoryView, Records, use_locale};
+use turevia_audit::{History, Told};
+
+fn history() -> History {
+    let history = History::new(|told, _| {
+        let text = match told {
+            Told::Subject("customers") => "Müşteriler",
+            Told::Field { name: "credit_limit", .. } => "Kredi sınırı",
+            _ => return None,
+        };
+        Some(text.to_owned())
+    });
+    // Listede o an geçmese de süzgeçte duran bölümler.
+    history.subjects(&["customers"])
+}
+
+// İstek burada gönderilir.
+async fn ask(query: Query) -> Result<Answer, Fault> {
+    let _ = query;
+    Err(Fault::new(Kind::Temporary))
+}
+
+#[component]
+fn Changes() -> impl IntoView {
+    let locale = use_locale();
+    let table = RwSignal::new(History::table());
+    let records = Records::new(table, Remote::growing(), ask);
+    let options = move |column: &'static str| {
+        let rows = records.with(|remote| remote.rows().to_vec());
+        table.with(|table| history().options(column, table, &rows, &locale.get()))
+    };
+    let moments = move |rows: Vec<Row>| history().moments(&rows, &locale.get());
+    let heading = move |column: &'static str| History::heading(column, &locale.get());
+    view! { <HistoryView records moments heading options /> }
+}
+```
+
+| Ortam | Parça |
+| --- | --- |
+| Web | `HistoryView` |
+| Masaüstü | `HistoryView::new(…).filters(başlık, seçenekler)` |
+| Android | `TureviaHistory(table)` |
+| iPhone | `TureviaHistory(table)` |
+
+- Bir kaydın sayfasında süzgeçleri kapatın: web'de ve telefonlarda `filters` değerini `false` verin, masaüstünde `filters` çağırmayın.
+- `on_open` basılan kaydı verir; `History::pressed` onu bölüm ve numara olarak ayırır.
+- Telefonda tablo `PhoneTable::new(History::table(), …).moments(…).from_server(…)` ile Rust tarafında kurulur.
+- Ayarların değişikliklerini okunur göstermek için [`Settings::history_text`](settings.md) kullanın.
+
+## Yinelenen istek
+
+İstek anahtarı kullanan uygulama işi `work.seal()` ile bitirir ve dönen işi yanıtla birlikte yazar: `commit(slot, work.seal().await?, reply)`. Böylece kayıt, izi ve yanıtı birlikte kalıcı olur.

@@ -68,10 +68,11 @@ impl<S: Scope> Write<S> {
     }
 
     /// Yazmanın bir kayıttaki değişikliği. `before`, [`before`](Self::before) sorgusunun o kaydı okuduğu
-    /// satırdır; kayıt ekleniyorsa `None` verilir. Sürüm sütunu ve aynı kalan değerler sayılmaz.\
+    /// satırdır; kayıt ekleniyorsa `None` verilir. Sürüm sütunu, aynı kalan değerler ve eklenen veya silinen
+    /// kaydın anahtarı sayılmaz.\
     /// What the write changes in a record. `before` is the row in which the [`before`](Self::before) query
-    /// read that record; `None` is given if a record is being added. The version column and the values that
-    /// stay the same do not count.
+    /// read that record; `None` is given if a record is being added. The version column, the values that stay
+    /// the same and the key of a record that is added or deleted do not count.
     ///
     /// ```
     /// use turevia_db::{ChangeKind, Column, Id, Table, Value};
@@ -84,7 +85,7 @@ impl<S: Scope> Write<S> {
     /// let add = CUSTOMERS.insert().set(&ID, Id::new()).set(&NAME, "Ada");
     /// let change = add.change(None)?;
     /// assert_eq!(change.kind, ChangeKind::Added);
-    /// assert_eq!(change.fields[1].after, Value::Text("Ada".to_owned()));
+    /// assert_eq!(change.fields[0].after, Value::Text("Ada".to_owned()));
     /// # Ok(())
     /// # }
     /// ```
@@ -112,7 +113,8 @@ impl<S: Scope> Write<S> {
                 ChangeKind::Added => column.checked(self.given(column, None))?.value,
                 ChangeKind::Changed => column.checked(self.given(column, Some(&old)))?.value,
             };
-            if self.table.keys().contains(&column.name) {
+            let key = self.table.keys().contains(&column.name);
+            if key {
                 let known = if kind == ChangeKind::Added {
                     &new
                 } else {
@@ -120,7 +122,10 @@ impl<S: Scope> Write<S> {
                 };
                 keys.push((column.name, known.written(column.kind)));
             }
-            if old != new && !column.version {
+            // Eklenen ve silinen kaydın anahtarı `record` içinde yazar; alanlar arasında yinelenmez.
+            // The key of an added or a deleted record is in `record`; it is not repeated among the fields.
+            let told = key && kind != ChangeKind::Changed;
+            if old != new && !column.version && !told {
                 fields.push(FieldChange {
                     name: column.name,
                     kind: column.kind,

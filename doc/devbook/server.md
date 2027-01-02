@@ -92,6 +92,7 @@ Kurum ayrımı `turevia-db` içindedir; sorguyu kuran ve tabloyu kuran kod aynı
 - **Sıra.** Her kurumun tek satırlık bir baş kaydı (`turevia_tenant_audit_head`) vardır. İş başlarken bu satırı değiştirir ve bitene kadar tutar; aynı kurumun izli işleri böylece sıraya girer. Kilit iş başlarken alınır; sonradan alınsaydı iki iş birbirini bekleyip kalabilirdi.
 - **Özet.** Kayıtta yazılan yazıların SHA-256 özetidir; önceki özet ve her parçanın uzunluğu da katılır. İlk kaydın önceki özeti kurumun numarasıdır. Sütun eklenecekse yalnız sona ve boş değeri özete katılmadan eklenir; yoksa eski kayıtlar bozuk görünür.
 - **Yazılar.** Özet, veritabanından okununca değişmeyen yazılar üzerinden alınır. Bu yüzden sondaki boşluk önceden atılır.
+- **Ekran.** Paketin liste bölümü veritabanı olmadan derlenir; tablolar ve yazma `database` özelliğinin arkasındadır. Ekran parçaları (`HistoryView`, `SettingsView`) bu pakete bağlı değildir: hazır kayıtları alır, izi ve ayarları onlara uygulama bağlar. Adlar sunucuda yazılır; izde yalnız numaralar durur.
 - **Destek.** `Tenants::watched`, destek açılışını izin yazıldığı yere bağlar. Adresten ve kayıttan açılış her istekte olduğu için yalnız günlüğe yazılır.
 
 ## Ayarlar

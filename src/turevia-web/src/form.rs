@@ -160,7 +160,7 @@ pub fn FormView(
 
 /// Sayfa yeni hâline gelince alanın kutusuna odaklanır.\
 /// Focuses the box of the field once the page has its new state.
-fn focus_later(id: StoredValue<String>, name: &'static str) {
+pub(crate) fn focus_later(id: StoredValue<String>, name: &'static str) {
     let id = id.with_value(|id| format!("{id}-{name}"));
     set_timeout(
         move || {

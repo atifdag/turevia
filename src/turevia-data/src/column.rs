@@ -32,6 +32,13 @@ pub enum ColumnKind {
 }
 
 impl ColumnKind {
+    /// Gün taşır mı? Günle süzülen sütun budur.\
+    /// Does it carry a day? This is the column filtered by day.
+    #[must_use]
+    pub const fn is_day(self) -> bool {
+        matches!(self, Self::Date | Self::DateTime)
+    }
+
     /// Sayı gibi sona mı yaslanır?\
     /// Is it aligned to the end, like a number?
     #[must_use]
@@ -125,11 +132,13 @@ impl Column {
     ///
     /// # Panics
     ///
-    /// Seçenek, sayı, para ve gün dışındaki sütunun filtresi yoktur; onlarda durur.\
-    /// Columns other than options, numbers, money and days have no filter; stops on them.
+    /// Seçenek, sayı, para, gün ve gün ile saat dışındaki sütunun filtresi yoktur; onlarda durur. Gün ile saat
+    /// de günle süzülür.\
+    /// Columns other than options, numbers, money, days and days with times have no filter; stops on them. A
+    /// day with a time is filtered by day too.
     #[must_use]
     pub const fn filtered(mut self) -> Self {
-        let known = matches!(self.kind, ColumnKind::Choice | ColumnKind::Date);
+        let known = matches!(self.kind, ColumnKind::Choice) || self.kind.is_day();
         assert!(known || self.kind.is_number(), "bu sütunun filtresi yok");
         self.filters = true;
         self

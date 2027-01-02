@@ -127,33 +127,46 @@ async fn save(
 }
 ```
 
-استخدم الحزمة على الشاشة من غير الخاصية `database`. مثال للويب:
+## شاشة الإعدادات
+
+تقسم الشاشة الجاهزة الإعدادات إلى وحدات. وتحت كل إعداد يظهر مصدر قيمته وزر ترك القيمة الخاصة، ولمدير النظام زر الحد. استخدم الحزمة على الشاشة من غير الخاصية `database`.
 
 ```rust
 use leptos::prelude::*;
-use turevia::web::{FormField, FormView, use_locale};
-use turevia_settings::Settings;
+use turevia::form::Values;
+use turevia::web::{SettingsView, use_locale};
+use turevia_settings::{Current, Settings, Told};
 
-// يعطي التطبيق العناوين؛ اقرأها من مجموعة نصوصك.
-fn title(name: &str) -> &'static str {
-    match name {
-        "invoice.due_days" => "الأجل (بالأيام)",
-        "mail.remind" => "رسالة التذكير",
-        _ => "إعداد آخر",
-    }
+// يعطي التطبيق النصوص؛ اقرأها من مجموعة نصوصك.
+fn text(told: Told<'_>) -> Option<String> {
+    let text = match told {
+        Told::Module("invoice") => "الفاتورة",
+        Told::Setting("invoice.due_days") => "الأجل (بالأيام)",
+        Told::Help("invoice.due_days") => "يُقترح في الفاتورة الجديدة.",
+        _ => return None,
+    };
+    Some(text.to_owned())
 }
 
-// الإرسال كما في أي نموذج آخر.
+// `sent` هي القيم التي أرسلها الخادم.
 #[component]
-fn SettingsForm(settings: Settings, sent: String, on_save: Callback<()>) -> Option<impl IntoView> {
+fn Screen(settings: Settings, sent: String, on_save: Callback<Values>, on_back: Callback<&'static str>) -> Option<impl IntoView> {
     let locale = use_locale();
-    let form = settings.current(&sent)?.form(locale.get_untracked());
-    let names: Vec<_> = form.fields().map(|field| field.name()).collect();
-    let form = RwSignal::new(form);
-    let fields = names.into_iter().map(|name| view! { <FormField name label=title(name) /> });
-    Some(view! { <FormView id="settings" form on_submit=move |_| on_save.run(())>{fields.collect_view()}</FormView> })
+    let now: Current = settings.current(&sent)?;
+    let form = RwSignal::new(now.form(locale.get_untracked()));
+    let groups = Signal::derive(move || now.groups(&locale.get(), text));
+    Some(view! { <SettingsView id="settings" form groups on_submit=on_save on_back /> })
 }
 ```
 
-- في الإعداد ذي الخيارات تُعطى `options` أيضًا للجزء `FormField`. ويخبر `current.options(&CURRENCY)` بالأسماء القصيرة التي يمكن اختيارها.
-- وعلى سطح المكتب والهاتف تُرسم أجزاء [النموذج](form.md) بقيمة `Form` نفسها.
+| العمل | على الشاشة | على الخادم |
+| --- | --- | --- |
+| الحفظ | `on_submit` | `now.changes(&values)` |
+| ترك القيمة الخاصة | `on_back` | `settings.reset(name)` |
+| وضع حد للمؤسسات | `on_limit`، `now.limit_form(name, locale)` | `now.limits(name, &values)` |
+
+- إذا أرسل الخادم القيم الجديدة بعد كل كتابة عرضت الشاشة المصدر والحد فورًا. وعند ترك القيمة الخاصة يحدّث `now.refresh(&mut form, name)` ذلك الحقل وحده، وتبقى الحقول الأخرى غير المحفوظة كما هي.
+- إن لم يُعطَ `on_back` أو `on_limit` فلا يظهر زره. لا تعطِ زر الحد لمدير المؤسسة؛ والخادم هو من يتحقق من الصلاحية.
+- يرسم `SettingsView::new(ui, FormView, &groups)` على سطح المكتب و`TureviaSettings` في الهاتف الشاشة نفسها. وتُجهَّز الأقسام في الهاتف من جهة Rust بـ `setting_parts(groups)`.
+- لرسم شاشتك الخاصة تعمل أجزاء [النموذج](form.md) بقيمة `Form` نفسها. ويخبر `current.options(&CURRENCY)` بالأسماء القصيرة التي يمكن اختيارها.
+- في [قائمة التغييرات](audit.md) يُكتب اسم الإعداد المتغير وقيمته بنص مقروء بـ `settings.history_text(told, locale, tell)`. وهو لا يعرف إلا جداول الإعدادات ويعطي `None` لغيرها.

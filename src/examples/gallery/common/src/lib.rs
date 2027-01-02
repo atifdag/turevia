@@ -10,6 +10,8 @@ mod help;
 mod office;
 mod prices;
 mod quote;
+mod record;
+mod rules;
 mod work;
 
 pub use charts::*;
@@ -20,7 +22,12 @@ pub use help::*;
 pub use office::*;
 pub use prices::*;
 pub use quote::*;
+pub use record::*;
+pub use rules::*;
 pub use work::*;
+
+pub use turevia_audit::History;
+pub use turevia_settings::{Changes, Current};
 
 use turevia_locale::Locale;
 use turevia_messages::Words;
@@ -134,7 +141,6 @@ turevia_locale::texts! {
         people,
         about,
         form,
-        step_person,
         step_work,
         step_send,
         phone,
@@ -546,6 +552,14 @@ turevia_locale::texts! {
         basket,
         tax_included,
         items,
+        org_settings,
+        rule_due,
+        rule_due_help,
+        rule_currency,
+        rule_prefix,
+        rule_prefix_help,
+        rule_remind,
+        rule_remind_help,
     }
     "tr" = "texts/tr.ftl",
     "en" = "texts/en.ftl",

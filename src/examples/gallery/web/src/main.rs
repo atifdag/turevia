@@ -19,6 +19,7 @@ mod parts;
 mod prices;
 mod profile;
 mod quote;
+mod rules;
 mod sample;
 mod tasks;
 mod work;

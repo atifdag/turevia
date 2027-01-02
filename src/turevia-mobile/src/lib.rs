@@ -18,6 +18,7 @@ mod notes;
 mod notice;
 mod people;
 mod report;
+mod setting;
 mod sheet;
 mod stream;
 mod table;
@@ -52,6 +53,7 @@ pub use notice::{
 };
 pub use people::{PhonePerson, PhoneTag, StateMark, cards_beside};
 pub use report::PhoneReport;
+pub use setting::{SettingPart, SettingRow, setting_parts};
 pub use sheet::{PhoneSheet, SheetCell, SheetPressed, SheetRecord, SheetSpot, SheetState};
 pub use stream::{StreamChange, StreamDay, StreamRecord, stream_days};
 pub use table::{

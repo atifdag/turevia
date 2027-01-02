@@ -48,6 +48,10 @@ impl Changes {
         replace(&mut self.values, name, value);
     }
 
+    pub(crate) fn bound(&mut self, name: &'static str, bound: Option<Bound>) {
+        replace(&mut self.bounds, name, bound);
+    }
+
     /// Ayara yeni değer verir.\
     /// Gives a setting a new value.
     pub fn set<T: Kept>(mut self, setting: &Setting<T>, value: impl Into<T>) -> Self {

@@ -30,9 +30,15 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Yeni paket `turevia-audit`: kimin, neyi, ne zaman ve neyden neye değiştirdiğini değişiklikle aynı işte yazar; iz yazılamazsa değişiklik de geri alınır. Kayıtlar birbirine bağlıdır, sonradan silinen veya değiştirilen kayıt denetimde bulunur. Kılavuzda [Değişiklik izi](doc/userbook/tr/audit.md) sayfası anlatır. Şimdilik depodan alınır.
 - `turevia-db` paketinde `Column::secret`: değeri izde görünmeyecek sütun. `Write::before` ve `Write::change` bir yazmanın kayıtta neyi değiştireceğini söyler.
 - Yeni paket `turevia-settings`: uygulamanın çalışırken değişen ayarları. Her ayar kodda bir kez tanımlanır; değeri kurumdan, yoksa sistemden, o da yoksa varsayılandan okunur, sistem kurumlara sınır çizer, formu tanımdan kendiliğinden çıkar ve her değişikliğin izi tutulur. Kılavuzda [Ayarlar](doc/userbook/tr/settings.md) sayfası anlatır. Şimdilik depodan alınır.
+- Hazır değişiklik listesi: kişiye, işleme, bölüme, kayda ve güne göre süzülür, her satırda alanların eski ve yeni değeri görünür; bir kaydın sayfasında yalnız o kaydın geçmişini gösterir. Web'de ve masaüstünde `HistoryView`, telefonlarda `TureviaHistory`. `turevia-audit` paketinde `History`, sunucu için `LISTED` ve `name_rows`; veritabanı bölümü artık `database` özelliğiyle açılır.
+- Hazır ayar ekranı: modüllere ayrılmış ayarlar, değerin nereden geldiği, kendi değerini bırakma ve kurumlara sınır çizme düğmeleri. Web'de ve masaüstünde `SettingsView`, telefonlarda `TureviaSettings`. `turevia-settings` paketinde `Current::groups`, `limit_form` ve `limits`; iz listesinde ayarların okunur yazısı için `Settings::history_text`.
+- `turevia-db` paketinde `Zone`: bir bölgenin saati. `Listing::zone` ile sunucudaki liste o bölgenin gününe göre süzülür.
+- Gün ve saat sütunu (`Column::date_time`) günle süzülebilir; `ColumnKind::is_day` eklendi.
+- Filtre çubuğu arama kutusu olmadan kullanılabilir: web'de, Android'de ve iPhone'da `search`, masaüstünde `without_search`.
 - Sekiz simge: `Icon::Card`, `Contacts`, `Link`, `Money`, `Restaurant`, `Shield`, `SignOut` ve `Users`. Simge adlarını tek tek eşleştiren kodunuz varsa bunları da ekleyin.
 - Menüde basılamayan başlık ve satırın altında küçük yazı: web'de ve masaüstünde `MenuItem::heading` ile `detail`, telefonlarda `TureviaMenuItem.heading` ve `detail`. Hesap menüsünün üstüne kişinin adı ve adresi yazılabilir.
 - Kayıtlarını SQLite'ta tutan örnek: `src/examples/records`.
+- İz ve ayar ekranlarının sözleri (`who`, `when`, `action`, `subject`, `did_change`, `from_default`, `tenant_limit` ve ötekiler). Cümleleri kendi dilinizde yazıyorsanız `turevia-messages` paketindeki `words` dosyasının yeni satırlarını ekleyin.
 - `export_cut` sözü: dışa aktarma sınırı aşılınca görünür. Cümleleri kendi dilinizde yazıyorsanız bunu da ekleyin.
 - `in_use` hata türü: başka kayıtların kullandığı, bu yüzden silinemeyen kayıt. Cümleleri kendi dilinizde yazıyorsanız `fault_in_use` sözünü de ekleyin.
 - `turevia-locale` paketinde `folded` ve `SortKey::text`: veritabanında aranacak ve sıralanacak yazıyı hazırlar.
@@ -50,6 +56,7 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 
 ### Düzeltilenler
 
+- Masaüstü paketi `gpu` açılmadan da derlenir; o zaman ekranı işlemci çizer. Iced'in `tiny-skia` özelliğini ayrıca açmanız gerekmez.
 - iPhone'da form penceresi gibi kayan bir bölümdeki açma düğmesinin sağ kenarı kesik çizilmez.
 - Web'de “sayfaya geç” bağlantısı adresi değiştirmez; yolunu `#/…` ile yazan uygulamada başka sayfaya geçilmez.
 - Web'de üst çubuktaki ve giriş ekranındaki geniş amblem kareye sıkıştırılmaz: yüksekliği sabittir, eni kendi biçiminden gelir.

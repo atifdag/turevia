@@ -394,7 +394,7 @@ pub fn LargeList() -> impl IntoView {
     }
 }
 
-async fn pause(time: Duration) {
+pub async fn pause(time: Duration) {
     let over = Rc::new(Cell::new(false));
     let mut started = false;
     poll_fn(|context| {

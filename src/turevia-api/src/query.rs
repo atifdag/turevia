@@ -174,7 +174,7 @@ fn read_filter(column: &Column, value: &Value) -> Option<Filter> {
             all.collect::<Option<_>>().map(Filter::OneOf)
         }
         _ if !value.is_object() => None,
-        ColumnKind::Date => {
+        kind if kind.is_day() => {
             let day = |one: &Value| one.as_str()?.parse().ok();
             let (first, last) = (limit(&value["first"], day)?, limit(&value["last"], day)?);
             Some(Filter::Days(first, last))

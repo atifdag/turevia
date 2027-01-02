@@ -3,9 +3,9 @@ use std::fmt;
 use turevia_db::{Access, ChangeKind, Clock, Error, Result, Row, Select, Together, Write};
 use turevia_validation::Kind;
 
-use crate::entry::{Field, Line};
+use crate::entry::Line;
 use crate::table::{LAST, LAST_DIGEST, NAME, OWN, heads};
-use crate::{Event, Trail, Who};
+use crate::{Event, Field, Trail, Who};
 
 /// İzi kendiliğinden tutulan iş. [`Trail::begin`] ile başlar, [`commit`](Self::commit) ile yazılır;
 /// yazılmadan bırakılırsa değişiklik de izi de geri alınır.\

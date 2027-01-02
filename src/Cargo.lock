@@ -2013,11 +2013,13 @@ dependencies = [
 name = "gallery-common"
 version = "0.1.4"
 dependencies = [
+ "turevia-audit",
  "turevia-data",
  "turevia-form",
  "turevia-locale",
  "turevia-messages",
  "turevia-screens",
+ "turevia-settings",
  "turevia-shell",
  "turevia-theme",
  "turevia-validation",
@@ -4434,6 +4436,7 @@ dependencies = [
  "tokio",
  "tower",
  "turevia-api",
+ "turevia-audit",
  "turevia-axum",
  "turevia-data",
  "turevia-db",
@@ -4441,6 +4444,7 @@ dependencies = [
  "turevia-locale",
  "turevia-log",
  "turevia-server",
+ "turevia-settings",
  "turevia-sqlite",
  "turevia-validation",
 ]
@@ -5884,9 +5888,15 @@ dependencies = [
  "serde_json",
  "sha2 0.11.3",
  "tokio",
+ "turevia-data",
  "turevia-db",
+ "turevia-locale",
+ "turevia-messages",
+ "turevia-screens",
+ "turevia-server",
  "turevia-sqlite",
  "turevia-testing",
+ "turevia-theme",
  "turevia-validation",
 ]
 
@@ -6135,6 +6145,8 @@ dependencies = [
  "turevia-db",
  "turevia-form",
  "turevia-locale",
+ "turevia-messages",
+ "turevia-screens",
  "turevia-sqlite",
  "turevia-testing",
  "turevia-validation",

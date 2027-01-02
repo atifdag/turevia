@@ -1,9 +1,11 @@
 //! Kayıt tutan örneğin web ekranı: sunucudan sayfa sayfa gelen müşteriler, ekleme, düzenleme ve
-//! silme. Önce `records-server`, sonra bu klasörde `trunk serve` çalıştırılır.
+//! silme; kimin neyi değiştirdiği ve ayarlar. Önce `records-server`, sonra bu klasörde `trunk serve` çalıştırılır.
 //! The web screen of the example that keeps records: customers that come from the server page by page,
-//! adding, editing and deleting. First `records-server` is run and then `trunk serve` in this folder.
+//! adding, editing and deleting; who changed what, and the settings. First `records-server` is run and then `trunk serve` in this folder.
 
+mod changes;
 mod server;
+mod settings;
 
 use gallery_common::{
     GalleryTexts, customer_form, customer_heading, customer_options, customer_table, explain,
@@ -17,11 +19,13 @@ use turevia::theme::{ButtonKind, Icon, Look, Theme};
 use turevia::validation::{Error, Fault};
 use turevia::web::{
     Actions, Badge, Button, ConfirmDelete, Dialog, ExportRecords, FilterBar, FormField, FormView,
-    Notice, Records, RowAction, TableView, ThemeRoot, style, text, use_locale, use_notices,
+    Notice, Records, RowAction, TableView, Tabs, ThemeRoot, style, text, use_locale, use_notices,
 };
 use turevia::{data::Table, fonts};
 
+use crate::changes::Changes;
 use crate::server::Save;
+use crate::settings::Settings;
 
 fn main() {
     console_error_panic_hook::set_once();
@@ -35,10 +39,40 @@ fn App() -> impl IntoView {
         <style inner_html=fonts::css(&fonts::ALL, "/fonts") + &style(&[Theme::TUREVIA])></style>
         <ThemeRoot theme=Theme::TUREVIA look>
             <main style="padding: 1rem; display: grid; gap: 1rem">
-                <h1>{text(|t: &GalleryTexts| t.customers)}</h1>
-                <Customers />
+                <Pages />
             </main>
         </ThemeRoot>
+    }
+}
+
+/// Üç sayfa; açılan sayfa verisini sunucudan yeniden ister.
+/// The three pages; the page that is opened asks the server for its data again.
+#[component]
+fn Pages() -> impl IntoView {
+    let (locale, page) = (use_locale(), RwSignal::new("customers"));
+    let options = Signal::derive(move || {
+        let texts = GalleryTexts::of(&locale.get());
+        let names = [
+            ("customers", texts.customers),
+            ("changes", texts.stream_changes),
+            ("settings", texts.org_settings),
+        ];
+        names.map(|(id, name)| (id, name.to_owned())).to_vec()
+    });
+    view! {
+        <Tabs
+            id="pages"
+            label=text(|t: &GalleryTexts| t.title)
+            options
+            selected=page
+            on_select=move |id| page.set(id)
+        >
+            {move || match page.get() {
+                "changes" => view! { <Changes /> }.into_any(),
+                "settings" => view! { <Settings /> }.into_any(),
+                _ => view! { <Customers /> }.into_any(),
+            }}
+        </Tabs>
     }
 }
 
@@ -198,6 +232,18 @@ fn Customers() -> impl IntoView {
                     />
                 </Actions>
             </FormView>
+            // Kayıtlı müşterinin altında onun geçmişi durur.
+            // The history of a saved customer stands below it.
+            {move || {
+                let customer = editing.get().flatten()?;
+                let title = text(|w: &Words| w.history);
+                Some(
+                    view! {
+                        <h3>{title}</h3>
+                        <Changes customer />
+                    },
+                )
+            }}
         </Dialog>
         <ConfirmDelete asked=deleting on_delete=delete />
     }

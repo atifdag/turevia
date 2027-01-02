@@ -262,6 +262,12 @@ impl<'a, Message: Clone + 'a> FormView<'a, Message> {
         })
     }
 
+    /// Alanın türü.\
+    /// The kind of the field.
+    pub(crate) fn kind(&self, name: &str) -> &Kind {
+        self.form.field(name).kind()
+    }
+
     /// Formun bir alanı: türüne uygun kutusu, açıklaması ve hatasıyla.\
     /// A field of the form with the box that fits its kind, its explanation and its error.
     pub fn field(&self, name: &'static str, label: impl Into<String>) -> FormField<'a, Message> {

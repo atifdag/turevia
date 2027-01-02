@@ -11,7 +11,6 @@ icons = Icons
 people = People
 about = All records are made up; nothing is sent anywhere.
 form = Form
-step_person = Person
 step_work = Work
 step_send = Sending
 phone = Phone
@@ -427,3 +426,11 @@ items = { $count ->
     [one] { $count } item
    *[other] { $count } items
 }
+org_settings = Organization settings
+rule_due = Days to pay
+rule_due_help = Sets the last payment day of a new invoice.
+rule_currency = Currency
+rule_prefix = Start of the invoice number
+rule_prefix_help = For example INV-2026-118.
+rule_remind = Payment reminder
+rule_remind_help = Sent one day before the last payment day.

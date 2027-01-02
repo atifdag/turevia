@@ -1208,7 +1208,7 @@ impl Office {
 
 ## The graphics card and distribution
 
-The `gpu` feature lets the graphics card draw the screen. The program carries only the drivers of the system it is built on: Vulkan and DirectX 12 on Windows, Metal on macOS, Vulkan and OpenGL on Linux. If the card cannot be used, the processor draws. Turn off Iced's own defaults; if they stay on, drivers that are not used go into the program too. If you do not choose `gpu`, turn on Iced's `wgpu` or `tiny-skia` feature yourself.
+The `gpu` feature lets the graphics card draw the screen. The program carries only the drivers of the system it is built on: Vulkan and DirectX 12 on Windows, Metal on macOS, Vulkan and OpenGL on Linux. If the card cannot be used, the processor draws. Turn off Iced's own defaults; if they stay on, drivers that are not used go into the program too. If you do not choose `gpu`, the processor draws the screen.
 
 If the computer has two cards, the stronger one is chosen. To save the battery, start the program with the environment variable `WGPU_POWER_PREF=low`; to try drawing with the processor, start it with `ICED_BACKEND=tiny-skia`. The parts have no shadows when the processor draws.
 

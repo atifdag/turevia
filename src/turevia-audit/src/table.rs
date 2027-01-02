@@ -41,6 +41,20 @@ const COLUMNS: &[&dyn AnyColumn] = &[
 ];
 const INDEXES: &[Index] = &[Index::on(&["at"]), Index::on(&["subject", "record"])];
 
+/// Ekrandaki listenin sütunlarının veritabanındaki karşılığı; sunucunun liste bağı
+/// [`History::table`](crate::History::table), [`Trail::entries`](crate::Trail::entries) ve bununla
+/// kurulur.\
+/// What the columns of the list on the screen stand for in the database; the list link of the server is
+/// built with [`History::table`](crate::History::table), [`Trail::entries`](crate::Trail::entries) and
+/// this.
+pub const LISTED: &[(&str, &dyn AnyColumn)] = &[
+    ("at", &AT),
+    ("who", &WHO),
+    ("action", &ACTION),
+    ("subject", &SUBJECT),
+    ("record", &RECORD),
+];
+
 /// İzin son numarasını ve özetini tutan tek satır. İzi tutulan işler önce bu satırı alır; böylece aynı
 /// kurumda sırayla yapılırlar ve numara boşluk bırakmaz.\
 /// The single row that holds the last number and digest. Recorded work takes this row first, so it is done

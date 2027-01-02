@@ -1257,6 +1257,14 @@ button.tv-heading:hover bdi { text-decoration: underline; text-underline-offset:
 .tv-setting + .tv-setting { border-block-start: 1px solid var(--tv-line); }
 .tv-setting-text { display: grid; flex: 1 1 14rem; }
 .tv-setting-text small { color: var(--tv-muted); font-size: var(--tv-small-text); }
+.tv-setting-part { display: grid; gap: var(--tv-gap); }
+.tv-form:has(> .tv-setting-part) { max-inline-size: 48rem; }
+.tv-setting-part > h2 { margin: 0; }
+.tv-setting-line { padding-block: calc(var(--tv-gap) * 2); }
+.tv-setting-line + .tv-setting-line { border-block-start: 1px solid var(--tv-line); }
+.tv-setting-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--tv-gap); }
+.tv-setting-foot small { flex: 1 1 14rem; color: var(--tv-muted); font-size: var(--tv-small-text); }
+.tv-history { display: grid; gap: calc(var(--tv-gap) * 2); }
 .tv-about { display: grid; gap: var(--tv-gap); max-inline-size: 48rem; }
 .tv-about-head { display: flex; align-items: center; gap: calc(var(--tv-gap) * 2); margin-block-end: var(--tv-gap); }
 .tv-about :is(h2, h3, p) { margin: 0; }

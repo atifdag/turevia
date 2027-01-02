@@ -217,6 +217,7 @@ impl App {
             .window(self.maximized, Message::Window)
             .dialog(editing)
             .dialog(leaving)
+            .dialog(self.rules.dialog(ui, Message::Rules))
             .dialog(self.feedback.dialog(ui, Message::Feedback))
             .glass(self.glass);
         if customer_page {
@@ -276,12 +277,16 @@ impl App {
                     texts.prices,
                     texts.documents,
                     texts.large_list,
+                    texts.stream_changes,
+                    texts.org_settings,
                 ];
                 self.tabbed(ui, texts.data, &names, |tab| match tab {
                     0 => self.customers.view(ui).map(Message::Customers),
                     1 => self.prices.view(ui).map(Message::Prices),
                     2 => self.documents.view(ui).map(Message::Documents),
-                    _ => self.large.view(ui).map(Message::Large),
+                    3 => self.large.view(ui).map(Message::Large),
+                    4 => self.changes.view(ui).map(Message::Changes),
+                    _ => self.rules.view(ui).map(Message::Rules),
                 })
             }
             Page::Frame => {

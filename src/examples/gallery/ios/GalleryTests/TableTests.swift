@@ -53,4 +53,30 @@ final class TableTests: GalleryCase {
         reach(app.buttons["Sonraki sayfa"]).tap()
         XCTAssertTrue(app.staticTexts["11-20 / 10.000+"].waitForExistence(timeout: 5))
     }
+    /// Neyi: değişiklik izinin sunucudan gelmesi, arama kutusunun görünmemesi ve ayarın sınırının pencerede
+    /// çizilmesi. Niçin: soru arka planda gider, sınır ise ekrandaki yazıya dönüşür; biri kopuksa kullanıcı
+    /// boş veya eski bir ekran görür. Nasıl: iki sekme açılır, vadeye en az ve en çok değer yazılır.
+    /// What: the record of changes comes from the server, the search box is not seen and the limit of a
+    /// setting is set in a window. Why: the query goes in the background and the limit turns into a text on
+    /// the screen; if one is broken the user sees an empty or an old screen. How: the two tabs are opened and
+    /// a least and a most value are typed for the due days.
+    func testTheHistoryComesAndALimitIsSet() {
+        reach(app.buttons["Değişiklikler"]).tap()
+        XCTAssertTrue(app.staticTexts["Bugün"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["Ara"].exists)
+        reach(app.buttons["Kurum ayarları"]).tap()
+        reach(app.buttons.matching(identifier: "Kurumlar için sınır").firstMatch).tap()
+        for (name, value) in [("En az", "10"), ("En çok", "60")] {
+            let box = app.textFields[name].firstMatch
+            XCTAssertTrue(box.waitForExistence(timeout: 5))
+            box.tap()
+            box.typeText(value)
+        }
+        // Arkada kalan ayar formunun da “Kaydet” düğmesi vardır; yalnız penceredekine basılabilir.
+        // The settings form behind has a “Kaydet” button too; only the one in the window can be pressed.
+        let save = app.buttons.matching(identifier: "Kaydet").allElementsBoundByIndex
+        save.first { $0.isHittable }?.tap()
+        let told = NSPredicate(format: "label CONTAINS %@", "Kurumlarda 10 ile 60 arası")
+        XCTAssertTrue(app.staticTexts.matching(told).firstMatch.waitForExistence(timeout: 5))
+    }
 }

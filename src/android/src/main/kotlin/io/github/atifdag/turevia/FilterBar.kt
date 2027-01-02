@@ -31,9 +31,12 @@ import androidx.compose.ui.text.input.TextFieldValue
 /**
  * Tablonun üstündeki arama kutusu ve filtreler. Yazılan ve işaretlenen listeyi hemen süzer.
  * The search box and the filters above a table. What is typed and ticked narrows the list at once.
+ *
+ * @param search yazıyla aranamayan listede yanlış verilir ve arama kutusu görünmez.
+ * Given as false for a list that cannot be searched by text, and the search box is not seen.
  */
 @Composable
-fun TureviaFilterBar(table: TureviaTable, modifier: Modifier = Modifier) {
+fun TureviaFilterBar(table: TureviaTable, modifier: Modifier = Modifier, search: Boolean = true) {
     val state = table.state
     val words = Turevia.words
     var typed by rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -45,9 +48,11 @@ fun TureviaFilterBar(table: TureviaTable, modifier: Modifier = Modifier) {
     var adding by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     TureviaCard(modifier) {
-        SearchBox(words.search, typed, Modifier.fillMaxWidth()) {
-            typed = it
-            if (it.text != table.state.search) table.change { search(it.text) }
+        if (search) {
+            SearchBox(words.search, typed, Modifier.fillMaxWidth()) {
+                typed = it
+                if (it.text != table.state.search) table.change { search(it.text) }
+            }
         }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(TureviaSize.gap),

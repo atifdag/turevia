@@ -220,18 +220,28 @@ pub const fn check_known(entries: &[Entry], keys: &[&str]) {
 }
 
 /// Aramaya son bulunandan sonraki yazıdan başlar: dosya alanların sırasındaysa her yazı ilk bakışta
-/// bulunur.\
+/// bulunur. Dosyanın bittiği yerden sonraki boş yerlere bakmaz; yalnız birkaç yazıyı değiştiren dosyada
+/// derleme böylece kısa sürer.\
 /// Starts looking at the text after the one found last: if the file is in the order of the fields,
-/// every text is found at the first look.
+/// every text is found at the first look. It does not look at the empty places after the end of the file,
+/// which keeps the build short for a file that changes only a few texts.
 const fn lookup(entries: &[Entry], next: &mut usize, key: &str) -> Option<&'static str> {
-    let mut looked = 0;
-    while looked < entries.len() {
-        let at = (*next + looked) % entries.len();
+    let start = *next;
+    let mut at = start;
+    while at < entries.len() && !entries[at].0.is_empty() {
         if same(entries[at].0, key) {
             *next = at + 1;
             return Some(entries[at].1);
         }
-        looked += 1;
+        at += 1;
+    }
+    at = 0;
+    while at < start {
+        if same(entries[at].0, key) {
+            *next = at + 1;
+            return Some(entries[at].1);
+        }
+        at += 1;
     }
     None
 }

@@ -1,11 +1,14 @@
 //! Müşteriler: tablosu, listesi ve kaydı.
 //! The customers: their table, the list and the record.
 
+use std::collections::{BTreeSet, HashMap};
+
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use axum::response::Response;
 use gallery_common::{NAME_TAKEN, customer_form, customer_options, customer_table, many_customers};
 use turevia_api::{read_form, read_query, write_answer};
+use turevia_audit::AuditedWork;
 use turevia_axum::{Fail, Language, begin, commit, json};
 use turevia_data::{Answer, Cell, Row, Total};
 use turevia_db::{Column, Db, Error, Filter, Id, Row as Found, Schema, Table, Work, Write};
@@ -15,6 +18,7 @@ use turevia_server::{Listing, Reply};
 use turevia_validation::{Fault, Kind};
 
 use crate::App;
+use crate::changes::who;
 
 const ID: Column<Id> = Column::new("id");
 const NAME: Column<String> = Column::text("name", 60)
@@ -152,11 +156,14 @@ pub async fn add(
     };
     let values = read_form(&body, |locale| customer_form(locale, None))?;
     let id = Id::new();
-    let mut work = app.db.begin().await?;
+    let mut work = app.trail.begin(&app.db, &who()).await?;
     refuse_taken(&mut work, &values, None).await?;
     work.run(&put(CUSTOMERS.insert().set(&ID, id), &values))
         .await?;
     let body = format!("{{\"id\":\"{id}\"}}");
+    // İz, kayıt ve isteğin yanıtı aynı işte yazılır.
+    // The record of changes, the customer and the response of the request are written in the same work.
+    let work = work.seal().await?;
     commit(slot, work, Reply { status: 201, body }).await
 }
 
@@ -169,7 +176,7 @@ pub async fn change(
 ) -> Result<Response, Fail> {
     let id = read_id(&id)?;
     let values = read_form(&body, |locale| customer_form(locale, None))?;
-    let mut work = app.db.begin().await?;
+    let mut work = app.trail.begin(&app.db, &who()).await?;
     refuse_taken(&mut work, &values, Some(id)).await?;
     // Kayıt bu sırada silindiyse “kayıt bulunamadı” yanıtı gider.
     // If the record was deleted meanwhile, the response is “record not found”.
@@ -178,8 +185,21 @@ pub async fn change(
     Ok(json(200, "{}".to_owned()))
 }
 
+/// Verilen numaralı müşterilerin adları; silinmiş olan bulunmaz.
+/// The names of the customers with the given numbers; one that was deleted is not found.
+pub async fn names(db: &Db, ids: BTreeSet<&str>) -> Result<HashMap<String, String>, Error> {
+    let ids = ids.into_iter().filter_map(|id| id.parse::<Id>().ok());
+    let found = db
+        .read(&CUSTOMERS.select().filter(ID.is_one_of(ids)))
+        .await?;
+    let pair = |row: &Found| (row.get(&ID).to_string(), row.get(&NAME));
+    Ok(found.iter().map(pair).collect())
+}
+
 pub async fn delete(State(app): State<App>, Path(id): Path<String>) -> Result<Response, Fail> {
-    app.db.run(&CUSTOMERS.delete(ID.is(read_id(&id)?))).await?;
+    let mut work = app.trail.begin(&app.db, &who()).await?;
+    work.run(&CUSTOMERS.delete(ID.is(read_id(&id)?))).await?;
+    work.commit().await?;
     Ok(json(200, "{}".to_owned()))
 }
 
@@ -187,11 +207,15 @@ pub async fn delete(State(app): State<App>, Path(id): Path<String>) -> Result<Re
 /// görünür.
 /// A rule only the server can know: there is no second customer with the same name. The error is seen
 /// below the name box.
-async fn refuse_taken(work: &mut Work, values: &Values, own: Option<Id>) -> Result<(), Fail> {
+async fn refuse_taken(
+    work: &mut AuditedWork<Work>,
+    values: &Values,
+    own: Option<Id>,
+) -> Result<(), Fail> {
     let name = values.text("name").unwrap_or_default();
     let others = own.map_or_else(|| Filter::all([]), |id| ID.is(id).not());
     let same = CUSTOMERS.select().filter(NAME.is(name).and(others));
-    match work.first(&same).await? {
+    match work.read(&same).await?.first() {
         Some(_) => Err(Fault::new(Kind::InvalidInput)
             .field("name", turevia_validation::Error::new(NAME_TAKEN))
             .into()),

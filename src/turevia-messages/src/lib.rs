@@ -994,6 +994,90 @@ turevia_locale::texts! {
         /// Duran uygulamayı yeniden açan düğme.\
         /// The button that opens the stopped app again.
         reopen,
+        /// Bir kaydın veya uygulamanın geçmişi.\
+        /// The history of a record or of the app.
+        history,
+        /// Değişiklik izinde işi yapan.\
+        /// The one who did it, in the record of changes.
+        who,
+        /// Değişiklik izinde ne yapıldığı.\
+        /// What was done, in the record of changes.
+        action,
+        /// Değişiklik izinde kaydın bölümü.\
+        /// The section of the record, in the record of changes.
+        subject,
+        /// Değişiklik izindeki kayıt.\
+        /// The record, in the record of changes.
+        record,
+        /// Değişiklik izinde işin zamanı.\
+        /// The time of the work, in the record of changes.
+        when,
+        /// Kayıt ekleme işinin adı.\
+        /// The name of the work of adding a record.
+        action_added,
+        /// Kayıt değiştirme işinin adı.\
+        /// The name of the work of changing a record.
+        action_changed,
+        /// Kayıt silme işinin adı.\
+        /// The name of the work of deleting a record.
+        action_deleted,
+        /// Kurumu destek için açma işinin adı.\
+        /// The name of the work of opening a tenant for support.
+        action_support,
+        /// Kişinin adından sonra gelen cümle; `{ $subject }` bölümün adıdır.\
+        /// The sentence after the name of the person; `{ $subject }` is the name of the section.
+        did_add,
+        /// Kişinin adından sonra gelen cümle; `{ $subject }` bölümün adıdır.\
+        /// The sentence after the name of the person; `{ $subject }` is the name of the section.
+        did_change,
+        /// Kişinin adından sonra gelen cümle; `{ $subject }` bölümün adıdır.\
+        /// The sentence after the name of the person; `{ $subject }` is the name of the section.
+        did_delete,
+        /// Destek veren kişinin adından sonra gelen cümle.\
+        /// The sentence after the name of the person who gives support.
+        did_support,
+        /// Destek veren kişinin adı.\
+        /// The name of a person who gives support.
+        support_person,
+        /// Kendiliğinden çalışan işin adı.\
+        /// The name of a job that runs by itself.
+        background_job,
+        /// Değişiklik izinde değeri yazılmayan alan.\
+        /// A field whose value is not written in the record of changes.
+        hidden_value,
+        /// Ayarın değerinin nereden geldiği.\
+        /// Where the value of a setting comes from.
+        from_default,
+        /// Ayarın değerinin nereden geldiği.\
+        /// Where the value of a setting comes from.
+        from_system,
+        /// Ayarın değerinin nereden geldiği.\
+        /// Where the value of a setting comes from.
+        from_tenant,
+        /// Ayarın kendi değerini bırakan düğme.\
+        /// The button that lets go of the own value of a setting.
+        back_to_default,
+        /// Ayarın kendi değerini bırakan düğme.\
+        /// The button that lets go of the own value of a setting.
+        back_to_system,
+        /// Sistem yöneticisinin kurumlara sınır çizdiği düğme ve pencere.\
+        /// The button and window where the system administrator sets a limit for tenants.
+        tenant_limit,
+        /// Kurumlara kapatılan ayar.\
+        /// A setting closed to the tenants.
+        closed_to_tenants,
+        /// Kurumlara açık bırakılan seçenekler.\
+        /// The options left open to the tenants.
+        open_options,
+        /// Kurumlara çizilen sayı sınırı.\
+        /// The number limit set for the tenants.
+        tenants_between,
+        /// Kurumlara açık bırakılan seçeneklerin yazısı.\
+        /// The text of the options left open to the tenants.
+        tenants_only,
+        /// Ayarın veya alanın değeri.\
+        /// The value of a setting or a field.
+        value,
     }
     "tr" = "texts/words/tr.ftl",
     "en" = "texts/words/en.ftl",

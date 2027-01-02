@@ -127,33 +127,46 @@ async fn save(
 }
 ```
 
-On the screen use the package without the `database` feature. An example for the web:
+## The settings screen
+
+The ready screen splits the settings into modules. Below each setting stand where its value comes from, a button that lets go of the own value and, for the system administrator, a limit button. On the screen use the package without the `database` feature.
 
 ```rust
 use leptos::prelude::*;
-use turevia::web::{FormField, FormView, use_locale};
-use turevia_settings::Settings;
+use turevia::form::Values;
+use turevia::web::{SettingsView, use_locale};
+use turevia_settings::{Current, Settings, Told};
 
-// The app gives the titles; read them from your own set of texts.
-fn title(name: &str) -> &'static str {
-    match name {
-        "invoice.due_days" => "Due days",
-        "mail.remind" => "Reminder message",
-        _ => "Other setting",
-    }
+// The app gives the texts; read them from your own set of texts.
+fn text(told: Told<'_>) -> Option<String> {
+    let text = match told {
+        Told::Module("invoice") => "Invoice",
+        Told::Setting("invoice.due_days") => "Due days",
+        Told::Help("invoice.due_days") => "Suggested on a new invoice.",
+        _ => return None,
+    };
+    Some(text.to_owned())
 }
 
-// Sending is as in every other form.
+// `sent` are the values the server sent.
 #[component]
-fn SettingsForm(settings: Settings, sent: String, on_save: Callback<()>) -> Option<impl IntoView> {
+fn Screen(settings: Settings, sent: String, on_save: Callback<Values>, on_back: Callback<&'static str>) -> Option<impl IntoView> {
     let locale = use_locale();
-    let form = settings.current(&sent)?.form(locale.get_untracked());
-    let names: Vec<_> = form.fields().map(|field| field.name()).collect();
-    let form = RwSignal::new(form);
-    let fields = names.into_iter().map(|name| view! { <FormField name label=title(name) /> });
-    Some(view! { <FormView id="settings" form on_submit=move |_| on_save.run(())>{fields.collect_view()}</FormView> })
+    let now: Current = settings.current(&sent)?;
+    let form = RwSignal::new(now.form(locale.get_untracked()));
+    let groups = Signal::derive(move || now.groups(&locale.get(), text));
+    Some(view! { <SettingsView id="settings" form groups on_submit=on_save on_back /> })
 }
 ```
 
-- For a setting with options, `options` is given to the `FormField` part too. `current.options(&CURRENCY)` tells the short names that can be chosen.
-- On the desktop and the phone the [form](form.md) parts are drawn with the same `Form` value as well.
+| Work | On the screen | On the server |
+| --- | --- | --- |
+| Saving | `on_submit` | `now.changes(&values)` |
+| Letting go of the own value | `on_back` | `settings.reset(name)` |
+| Setting a limit for the tenants | `on_limit`, `now.limit_form(name, locale)` | `now.limits(name, &values)` |
+
+- If the server sends the new values after every change, the screen shows the source and the limit at once. When the own value is let go of, `now.refresh(&mut form, name)` brings only that field up to date; the other fields that are not saved stay.
+- If `on_back` or `on_limit` is not given its button is not seen. Do not give the limit button to the administrator of a tenant; the server checks the permission.
+- `SettingsView::new(ui, FormView, &groups)` on the desktop and `TureviaSettings` on phones draw the same screen. On a phone the parts are prepared on the Rust side with `setting_parts(groups)`.
+- To draw your own screen, the [form](form.md) parts work with the same `Form` value. `current.options(&CURRENCY)` tells the short names that can be chosen.
+- In the [list of changes](audit.md) the name and the value of a changed setting are written in a readable way with `settings.history_text(told, locale, tell)`. It knows only the tables of the settings and gives `None` for other rows.
