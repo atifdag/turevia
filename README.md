@@ -71,6 +71,7 @@ assert_eq!(require(PhoneRule.read(&locale, "").unwrap()).unwrap_err().code.id(),
 | `turevia-web` | Leptos ile yazılan web parçaları |
 | `turevia-desktop` | Iced ile yazılan masaüstü parçaları; klavye ve ekran okuyucu bağı |
 | `turevia-config` | Uygulamanın açılırken okuduğu ayarlar: dosya, ortam ve komut satırı, gizli değerler; depodan kullanılır |
+| `turevia-log` | Uygulamanın günlüğü: istek numarası, gizli değerlerin yıldızlanması, çalışırken değişen düzey, yazılacak yerler; depodan kullanılır |
 | `turevia-mobile` | Kuralları ve yazıları UniFFI ile Kotlin'e ve Swift'e açan köprü; depodan kullanılır |
 
 Android parçaları Jetpack Compose ile yazılmıştır ve [`src/android`](https://github.com/atifdag/turevia/blob/main/src/android) klasöründedir; iPhone parçaları SwiftUI ile yazılmıştır ve [`src/ios`](https://github.com/atifdag/turevia/blob/main/src/ios) klasöründedir.

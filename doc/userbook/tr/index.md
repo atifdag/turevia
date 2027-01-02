@@ -16,3 +16,4 @@ Türkçe | [English](../en/index.md) | [العربية](../ar/index.md)
 - [Uygulama çerçevesi](shell.md): gezinme menüsü, menüler, komut paleti, paneller, giriş ve açılış ekranları
 - [Hazır ekranlar](screens.md): iş panosu, takvim, akış, sohbet, e-posta, notlar ve kayan kartlar
 - [Kurulum ayarları](config.md): uygulamanın açılırken okuduğu değerler, gizli değerler ve örnek ayar dosyası
+- [Günlük tutmak](log.md): uygulamanın ne yaptığını istek numarasıyla yazmak, gizli değerleri korumak, yazılacak yeri seçmek

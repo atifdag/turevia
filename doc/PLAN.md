@@ -123,15 +123,10 @@ Eldeki doğrulama, form ve Excel parçalarına dayanır; sunucuda da ekranda da 
 
 ### Günlük tutma
 
-Uygulamanın çalışırken tuttuğu teknik kayıttır. Değişiklik izinden ayrıdır: iz kimin neyi değiştirdiğini kalıcı olarak tutar, günlük sistemin ne yaptığını ve nerede takıldığını bir süre tutar. Yaygın `tracing` kütüphanesinin üstüne kurulur; günlük yeniden yazılmaz.
+Günlüğün kendisi [sunucu belgesindedir](devbook/server.md); kalan iki yer öteki parçalara dayanır.
 
-- [ ] **İstek numarası.** Her istek bir numara alır. Numara, o isteğin sunucudaki bütün günlük satırlarında, hata yanıtında ve kullanıcıya gösterilen hata kodunda aynıdır.
-- [ ] **Kendiliğinden gelen bilgi.** Her satır kullanıcıyı, kurumu ve modülü taşır; yazılımcı bunları elle eklemez.
-- [ ] **Gizli bilgi.** Formda ve ayarda gizli diye işaretlenen alanın değeri günlüğe yazılmaz. Parola, anahtar ve kimlik numarası gibi bilinen adlar kendiliğinden yıldızlanır.
-- [ ] **Düzey.** Ayrıntı düzeyi uygulama durdurulmadan, ayardan ve modül başına değişir.
-- [ ] **Yazılacak yer.** Dört yer sunulur, uygulama seçer; varsayılan ilkidir. Ekran ve dönen dosya. Veritabanı: saklama süresi ayardan gelir, eldeki günlük ekranı düzeye, istek numarasına, kullanıcıya ve zamana göre arar. Dış toplama hizmeti: günlük, izleme hizmetlerinin ortak kuralıyla gönderilir. Cihazdan sunucuya: tarayıcıda, masaüstünde ve telefonda oluşan hatalar sunucunun günlüğüne gider; bağlantı yokken sıraya girer, sayısı ve boyutu sınırlıdır.
-- [ ] **Biçim.** Düz yazı ve makinenin okuduğu biçim sunulur.
-- [ ] **Kabul.** Bir isteğin numarasıyla bütün satırları bulunur; gizli alanın değeri hiçbir yerde görünmez; cihazdan gelen hata sunucuda aynı numarayla bulunur. Kılavuza üç dilde sayfa eklenir.
+- [ ] **Veritabanına yazmak.** Saklama süresi ayardan gelir; eldeki günlük ekranı düzeye, istek numarasına, kullanıcıya ve zamana göre arar. Veri erişimine dayanır.
+- [ ] **Cihazdan sunucuya.** Tarayıcıda, masaüstünde ve telefonda oluşan hatalar sunucunun günlüğüne gider; bağlantı yokken sıraya girer, sayısı ve boyutu sınırlıdır. Cihazdan gelen hata sunucuda aynı numarayla bulunur. Hata yönetimiyle birlikte yapılır.
 
 ### Hata yönetimi
 

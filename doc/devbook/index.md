@@ -12,7 +12,7 @@ Turevia'nın geçerli kuralları bu klasördedir. Her kuralın tek yeri vardır;
 | [Veri davranışı](data.md) | Tablonun sütunları, sıralaması, filtreleri, sayfaları ve seçimi; grafiğin ölçüleri, ağaç, konum yolu, pano, hesap tablosu ve dışa aktarma |
 | [Uygulama çerçevesi davranışı](shell.md) | Gezinme, menü, kısayollar, komut paleti, paneller ve bildirimlerin sırası |
 | [Hazır ekranların davranışı](screens.md) | İş panosu, takvim, akış, onay akışı, sohbet, e-posta, notlar ve kayan kartlar |
-| [Sunucu](server.md) | Uygulamanın sunucu tarafındaki parçaların davranışı: kurulum ayarları |
+| [Sunucu](server.md) | Uygulamanın sunucu tarafındaki parçaların davranışı: kurulum ayarları, günlük |
 | [Görünüm](appearance.md) | Temalar, renk görevleri, cam, yazı tipi, simgeler ve web sözleşmesi |
 | [Ekran parçaları](components.md) | Parçaların listesi, kabul koşulları, davranışları, klavye ve ekran okuyucu |
 | [Platformlar](platforms.md) | Kullanılan kütüphaneler, deneme yeri ve deneme yolu |

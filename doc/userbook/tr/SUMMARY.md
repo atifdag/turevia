@@ -28,3 +28,4 @@
 # Sunucu
 
 - [Kurulum ayarları](config.md)
+- [Günlük tutmak](log.md)

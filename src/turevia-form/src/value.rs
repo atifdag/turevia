@@ -80,8 +80,20 @@ impl fmt::Debug for Value {
 
 /// Formun okunmuş değerleri. Boş bırakılan alan `None` verir.\
 /// The values read from the form. A field left empty gives `None`.
-#[derive(Clone, PartialEq, Eq, Debug, Default)]
+#[derive(Clone, PartialEq, Eq, Default)]
 pub struct Values(pub(crate) Vec<(&'static str, Option<Value>)>);
+
+/// Yalnız alanların adı yazılır; kullanıcının yazdığı, günlüğe düşmesin diye görünmez.\
+/// Only the names of the fields are written; what the user typed is not shown, so that it does not
+/// fall into a log.
+impl std::fmt::Debug for Values {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let names = self.0.iter().map(|(name, _)| name);
+        f.debug_tuple("Values")
+            .field(&names.collect::<Vec<_>>())
+            .finish()
+    }
+}
 
 macro_rules! getters {
     ($($(#[$doc:meta])* $name:ident $kind:ident $type:ty = $value:ident => $give:expr;)*) => {

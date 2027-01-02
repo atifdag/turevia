@@ -16,3 +16,4 @@
 - [Application frame](shell.md): navigation menu, menus, command search, panels, sign in and splash screens
 - [Ready screens](screens.md): the task board, calendar, timeline, chat, email, notes and sliding cards
 - [Startup settings](config.md): the values the app reads when it starts, secret values and the sample settings file
+- [Keeping a log](log.md): writing what the app does with a request number, protecting secret values, choosing where to write

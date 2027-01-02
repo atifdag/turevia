@@ -27,6 +27,7 @@ turevia-export = { path = "turevia-export", version = "0.1.4" }
 turevia-fonts = { path = "turevia-fonts", version = "0.1.4" }
 turevia-form = { path = "turevia-form", version = "0.1.4" }
 turevia-locale = { path = "turevia-locale", version = "0.1.4" }
+turevia-log = { path = "turevia-log", version = "0.1.4" }
 turevia-mobile = { path = "turevia-mobile", version = "0.1.4" }
 turevia-screens = { path = "turevia-screens", version = "0.1.4" }
 turevia-shell = { path = "turevia-shell", version = "0.1.4" }

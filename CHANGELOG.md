@@ -15,12 +15,17 @@ Tamamlanan işlerin kaydıdır. Her sürümde neyin değiştiğini ve kullananı
 - Android ve iPhone'da tabloya ad verilince sütunlar ve sayfa boyu saklanır.
 - Form taslağı: yarım kalan form saklanır ve sonraki açılışta kullanıcıya sorulur; kapalı gelir. Parola, tek kullanımlık kod, kart numarası ve dosyalar saklanmaz; başka alanı `Field::private` ile dışarıda bırakırsınız. `remove_drafts` bütün taslakları siler.
 - Yeni paket `turevia-config`: uygulamanın açılırken okuduğu ayarlar. Değer komut satırından, ortamdan, gizli bilgi hizmetinden veya ayar dosyasından gelir; eksik ve yanlış değerlerin hepsi birlikte, üç dilde söylenir. Örnek ayar dosyası kodla üretilir. Paket şimdilik depodan alınır; kılavuzda [Kurulum ayarları](doc/userbook/tr/config.md) sayfası anlatır.
+- Yeni paket `turevia-log`: `tracing` satırlarına istek numarasını, kullanıcıyı, kurumu ve modülü ekler, gizli değerleri yıldızlar; düzey çalışırken modül başına değişir; ekrana, dönen dosyaya veya OpenTelemetry toplayıcısına yazar. Şimdilik depodan alınır; kılavuzda [Günlük tutmak](doc/userbook/tr/log.md) sayfası anlatır.
 - Yer tutuculu yazıya `String` de verilebilir.
 - Kılavuzda [Tercihler ve taslaklar](doc/userbook/tr/store.md) sayfası.
 - Tek kullanımlık kod: `OneTimeCodeRule` kuralı ve `Field::one_time_code` alanı. Telefon ve tarayıcı, SMS'le gelen kodu önerir.
 - Doğrulama uygulamasının kodu: `AuthenticatorKey` kodu sunucuda hesaplar ve denetler, karekoda konacak bağlantıyı verir. Bu parça henüz bağımsız gözden geçirilmedi.
 - `invalid_iban`, `invalid_tax_number`, `invalid_plate`, `invalid_postal_code`, `invalid_card_number` ve `invalid_one_time_code` hata kodları. Hata cümlelerini kendi dilinizde yazıyorsanız bunları da dosyanıza ekleyin.
 - `Keyboard` ve telefonlardaki `FieldKeyboard` türüne `Capitals` ile `Code`. Kotlin'de veya Swift'te `FieldKeyboard` değerlerini tek tek ele alıyorsanız bu ikisini de ekleyin.
+
+### Değişenler
+
+- Formun okunmuş değerleri (`Values`) hata ayıklama yazımında (`{:?}`) yalnız alan adlarını gösterir; kullanıcının yazdığı günlüğe düşmez.
 
 ## 0.1.4
 

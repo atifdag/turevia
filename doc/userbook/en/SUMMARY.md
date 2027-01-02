@@ -28,3 +28,4 @@
 # Server
 
 - [Startup settings](config.md)
+- [Keeping a log](log.md)

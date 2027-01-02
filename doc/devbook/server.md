@@ -15,3 +15,16 @@ Uygulamanın sunucu tarafını kuran paketlerin sözleşmesidir. Turevia seçene
 - **Örnek dosya.** Tanımlardan üretilir ve yine aynı okuyucuyla okunur. Varsayılanı olan satırlar kapalı, zorunlu satırlar boş ve açıktır; boş bırakılan zorunlu ayar verilmemiş sayılır.
 
 Kuran kişinin gördüğü bütün cümleler `turevia-messages` paketindeki `SetupWords` takımındadır ve üç dilde hazırdır.
+
+## Günlük
+
+`turevia-log`, `tracing` ile yazılan satırları toplar; kendi yazma yolunu kurmaz, böylece kullanılan öteki kütüphanelerin satırları da aynı günlüğe girer. Kimin neyi değiştirdiğinin kalıcı kaydı değildir.
+
+- **İstek numarası.** 12 işaretlidir ve karışan harfleri içermez, çünkü kullanıcı onu telefonda okuyabilir. Dışarıdan gelen numara yalnız harf, rakam ve `-` taşıyorsa kabul edilir. Gizli değildir, yetki vermez.
+- **Kendiliğinden gelen bilgi.** İstek, kullanıcı, kurum ve modül işin başında verilir, içindeki satırlara eklenir; içteki değer dıştakinin yerine geçer. Yalnız hatalar yazılırken de bu bilgi kalır. Kullanıcı ve kurum, kaydın numarasıyla yazılır; ad ve e-posta yazılmaz.
+- **Gizli değer.** Bilinen adlar ve uygulamanın verdiği adlar, değer saklanmadan önce yıldızlanır. Yazının içindeki `ad=değer` ve adresteki parola da temizlenir. Formun değerleri hata ayıklama yazımında görünmez.
+- **Düzey.** Genel düzey ve kod yolu başına düzey vardır; en uzun uyan yol geçerlidir. Uygulama durdurulmadan değişir.
+- **Yazma.** Satırlar ayrı bir işte yazılır; istek yazmayı beklemez. Yer kalmazsa satır bırakılır ve kaç satırın yazılamadığı günlüğe geçer. Yazılamayan yer uygulamayı durdurmaz.
+- **Biçim.** Düz yazı ve JSON. Satır sonu, denetim işareti ve yazının yönünü değiştiren işaret görünür yazılır; dışarıdan gelen bir yazı yeni satır ekleyemez. Zaman her yerde UTC'dir.
+- **Dosya.** Her gün ve dosya dolunca yenisi açılır, belirlenen sayıdan eskisi silinir; klasördeki başka dosyaya dokunulmaz. Dosyayı yalnız uygulamanın kullanıcısı okur.
+- **Dış toplama hizmeti.** OpenTelemetry'nin JSON yazımıyla gönderilir. Hizmet kapalıyken satırlar sınırlı sayıda bekletilir.
