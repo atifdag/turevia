@@ -252,12 +252,42 @@ impl Schema {
     /// errors of the code and are seen the first time the app runs.
     #[must_use]
     pub fn new(name: &'static str, tables: &[&dyn AnyTable]) -> Self {
+        Self::after(name, &[], tables)
+    }
+
+    /// [`new`](Self::new) gibi; tabloları başka takımların tablolarına da bağlanabilir. O takımlar önce
+    /// kurulur.\
+    /// Like [`new`](Self::new); its tables can also link to the tables of other sets. Those sets are made
+    /// first.
+    ///
+    /// ```
+    /// use turevia_db::{Column, Id, Schema, Table};
+    ///
+    /// const ID: Column<Id> = Column::new("id");
+    /// const UNITS: Table = Table::new("units", &[&ID]);
+    /// const UNIT: Column<Option<Id>> = Column::new("unit").links(&UNITS);
+    /// const CUSTOMERS: Table = Table::new("customers", &[&ID, &UNIT]);
+    ///
+    /// let units = Schema::new("units", &[&UNITS]);
+    /// let shop = Schema::after("shop", &[&units], &[&CUSTOMERS]);
+    /// # let _ = shop;
+    /// ```
+    ///
+    /// # Panics
+    ///
+    /// [`new`](Self::new) gibi.\
+    /// Like [`new`](Self::new).
+    #[must_use]
+    pub fn after(name: &'static str, others: &[&Self], tables: &[&dyn AnyTable]) -> Self {
         check_name(name);
         let tables: Vec<Plan> = tables.iter().map(|table| table.plan()).collect();
-        for (at, table) in tables.iter().enumerate() {
+        let others = others.iter().flat_map(|one| one.tables.iter().copied());
+        let mut before: Vec<Plan> = others.collect();
+        for table in &tables {
             let same = |one: &Plan| one.name == table.name;
-            assert!(!tables[..at].iter().any(same), "{} iki kez var", table.name);
-            check_table(table, &tables[..at]);
+            assert!(!before.iter().any(same), "{} iki kez var", table.name);
+            check_table(table, &before);
+            before.push(*table);
         }
         Self {
             name,

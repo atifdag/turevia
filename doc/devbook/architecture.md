@@ -54,6 +54,7 @@ Seçme, sıralama, taşıma, grafiği yerleştirme ve bir tuşun ne yapacağı g
 | `turevia-audit` | Değişikliğin izini değişiklikle aynı işte yazar, oynanmış kaydı bulur | db, validation | Örnek üründe çalışınca |
 | `turevia-settings` | Ayarı tanımlar, kurum, sistem ve varsayılan sırasıyla okur, formunu çıkarır; tablolar `database` özelliğindedir | config, form, validation; `database` ile audit, db | Örnek üründe çalışınca |
 | `turevia-account` | Hesap, kurum üyeliği, giriş yöntemleri, ikinci adım, davet, parola yenileme, giriş kuralları ve oturum | audit, config, db, locale, validation | Örnek üründe çalışınca |
+| `turevia-access` | Modül, izin, rol, birim, paylaşım ve menü; karar ve rollü davet | audit, db, validation; `account` özelliğiyle account |
 | `turevia-privacy` | Kişisel sütunlar üzerinden kişinin verisini dışa verir ve siler, rızayı kaydeder | audit, db | Örnek üründe çalışınca |
 | `turevia-server` | Tablonun sorusunu veritabanından yanıtlar, yinelenen isteği tanır | data, db, validation | Örnek üründe çalışınca |
 | `turevia-axum` | Axum sunucusunda hatayı yanıta çevirir, isteği numaralar, kullanıcının dilini okur; `account` özelliğiyle giriş yollarını ve çerezleri yönetir | account, api, db, locale, log, server, validation | Örnek üründe çalışınca |

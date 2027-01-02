@@ -1,6 +1,8 @@
 //! E-postayla gönderilen tek kullanımlık anahtarlar: davet ve parola yenileme.\
 //! Keys for one use sent by e-mail: invitations and password renewal.
 
+use std::pin::Pin;
+use std::sync::Arc;
 use std::time::Duration;
 
 use turevia_audit::{AuditedWork, Event, Who};
@@ -86,11 +88,42 @@ pub struct Invited {
     pub has_account: bool,
 }
 
+/// Kabul edilen bir davet.\
+/// An accepted invitation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Accepted {
+    /// Kabul eden hesap.\
+    /// The account that accepted it.
+    pub account: Id,
+    /// Davetin numarası.\
+    /// The number of the invitation.
+    pub invite: Id,
+    /// Davet edilen kurum.\
+    /// The tenant the person was invited to.
+    pub tenant: Option<Id>,
+}
+
+type After =
+    Arc<dyn Fn(Accepted) -> Pin<Box<dyn Future<Output = Result<()>> + Send>> + Send + Sync>;
+
+/// Kabul edilen davetten sonra yapılacak işler.\
+/// The work to be done after an accepted invitation.
+#[derive(Clone, Default)]
+pub(crate) struct Followers(Vec<After>);
+
+impl std::fmt::Debug for Followers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Followers({})", self.0.len())
+    }
+}
+
 impl Accounts {
     /// Kişiyi kuruma davet eder ve bağlantıyı e-postayla gönderir. Aynı adrese yapılan önceki davet geçersiz
-    /// olur. Adresin hesabı olup olmadığı davet edene söylenmez.\
+    /// olur. Davetin numarasını verir; adresin hesabı olup olmadığı davet edene söylenmez.\
     /// Invites a person to the tenant and sends the link by e-mail. An invitation made before to the same
-    /// address becomes invalid. Whether the address has an account is not told to the one who invites.
+    /// address becomes invalid. It gives the number of the invitation; whether the address has an account is not
+    /// told to the one who invites.
     ///
     /// # Errors
     ///
@@ -102,7 +135,7 @@ impl Accounts {
         email: &str,
         language: &str,
         tenant: Option<Id>,
-    ) -> Result<()> {
+    ) -> Result<Id> {
         let email = read_email(email)?;
         let (key, id, now) = (fresh()?, Id::new(), self.clock.now());
         let old = PURPOSE.is(INVITE).and(EMAIL.is(email.as_str()));
@@ -123,7 +156,8 @@ impl Accounts {
         work.note(event("invited", id, tenant));
         work.commit().await?;
         let about = About::Invite { key, tenant };
-        self.send(By::Email(email), language, about).await
+        self.send(By::Email(email), language, about).await?;
+        Ok(id)
     }
 
     /// Kurumun bekleyen davetleri, yenisi önde.\
@@ -298,7 +332,37 @@ impl Accounts {
         }
         work.note(event("invite_accepted", invite.id, invite.tenant));
         work.commit().await?;
+        self.tell_accepted(id, &invite).await;
         Ok(id)
+    }
+
+    /// Kabul edilen davetten sonra yapılacak işi ekler; daveti kabul eden kişiye rollerini vermek gibi. Davet
+    /// kabul edilmiş sayılır; iş yapılamazsa hatası günlüğe yazılır ve kişi yine girer. Birden çok iş
+    /// eklenebilir.\
+    /// Adds work to be done after an invitation is accepted, such as giving the person their roles. The
+    /// invitation counts as accepted; if the work cannot be done its error is written to the log and the
+    /// person can still sign in. Several can be added.
+    pub fn accepted_by<F>(mut self, done: impl Fn(Accepted) -> F + Send + Sync + 'static) -> Self
+    where
+        F: Future<Output = Result<()>> + Send + 'static,
+    {
+        let next: After = Arc::new(move |accepted| Box::pin(done(accepted)));
+        self.after.0.push(next);
+        self
+    }
+
+    async fn tell_accepted(&self, account: Id, invite: &Invite) {
+        for next in &self.after.0 {
+            let accepted = Accepted {
+                account,
+                invite: invite.id,
+                tenant: invite.tenant,
+            };
+            if let Err(cause) = next(accepted).await {
+                let cause: &dyn std::error::Error = &cause;
+                tracing::error!(cause, "the work after an accepted invitation failed");
+            }
+        }
     }
 
     /// Anahtarı geçersiz kılar; aynı anda gelen iki istekten yalnız biri sürer.\

@@ -515,6 +515,10 @@ async fn queries(db: &Db) -> Result<()> {
     assert_eq!(found(C_LIMIT.is_not(10)).await?.len(), 6);
     assert_eq!(found(C_LIMIT.is_one_of([10, 20])).await?.len(), 3);
     assert_eq!(found(C_LIMIT.is_one_of(Vec::<i64>::new())).await?.len(), 0);
+    let same = C_LIMIT.is_in(&CITIES, &C_LIMIT, C_NAME.is("İpek"));
+    assert_eq!(found(same).await?, ["Çağla", "İpek"]);
+    let mixed = C_NAME.is_in(&STAFF_1, &T_NAME, Filter::all([]));
+    assert_eq!(refused(found(mixed).await).0, Kind::Unexpected);
     assert_eq!(found(Filter::any([])).await?.len(), 0);
 
     let only = all.clone().only(&[&C_NAME]).first(1).up(&C_NAME);
@@ -1053,6 +1057,12 @@ async fn linked(db: &TenantDb, theirs: Id, ours: Id) -> Result<()> {
     let (_, other) = worker("Filiz");
     let rows = [chief, below.set(&T_ABOVE, above), other.set(&T_ABOVE, ours)];
     assert_eq!(db.insert_all(&rows).await?, 3);
+    // Başka tabloya bakan koşul da kurumun içinde kalır: öteki kurumun kaydı koşula uysa bile sayılmaz.
+    // A condition that looks at another table stays within the tenant too: a record of the other tenant does
+    // not count even if it fits the condition.
+    let led = |name: &str| T_ABOVE.is_in(&STAFF_1, &T_ID, T_NAME.is(name));
+    assert_eq!(db.count(&STAFF_1.select().filter(led("Derya"))).await?, 1);
+    assert_eq!(db.count(&STAFF_1.select().filter(led("Ege"))).await?, 0);
     let gone = STAFF_1.delete(T_ID.is(above));
     assert_eq!(refused(db.run(&gone).await).0, Kind::InUse);
     Ok(())
@@ -1070,6 +1080,12 @@ async fn alone(north: &TenantDb, south: &TenantDb, theirs: Id) -> Result<()> {
     assert_eq!(south.count(&STAFF_1.select()).await?, 4);
     assert_eq!(south.run(&UNITS_1.delete_all(Filter::all([]))).await?, 1);
     assert_eq!(north.count(&UNITS_1.select()).await?, 1);
+    let like = T_VERSION.is_in(&STAFF_1, &T_VERSION, T_NAME.is("Derya"));
+    let like = STAFF_1.select().filter(like);
+    assert_eq!(
+        (south.count(&like).await?, north.count(&like).await?),
+        (3, 0)
+    );
     let row = north.one(&STAFF_1.select().filter(T_ID.is(theirs))).await?;
     assert_eq!(row.get(&T_NAME), "Ada");
     assert_eq!(row.get(&T_VERSION), 1);

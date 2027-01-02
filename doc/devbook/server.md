@@ -161,3 +161,16 @@ cargo test -p turevia-testing --all-features --test database -- --include-ignore
 - **Başka sitenin isteği.** `GET` dışındaki her istekte `Sec-Fetch-Site`, o yoksa `Origin` ile `Host` karşılaştırılır. Çerezin `SameSite` ayarı alt alan adlarını ayırmadığı için yetmez.
 - **Önemli iş yeniden sorulur.** İkinci adımı eklemek, kaldırmak ve dış kimliği değiştirmek için oturum son on dakikada açılmış olmalıdır; değilse parola istenir.
 - **Sınama.** `tests/service.rs` sahte bir hizmetle imzayı, alıcıyı, süreyi ve karışık dönüşleri dener. `tests/suite.rs` üç veritabanında aynı takımı koşar: beş ayrı nedenle başarısız girişin aynı yanıtı, aynı anda gelen denemeler, yenileme anahtarının ikinci kullanımı, ikinci adımı atlatma yolları ve kullanılmış bağlantılar.
+
+## İzin, rol ve menü
+
+`turevia-access` kararı `Guard` ile tek yerde verir. Tabloların iki kopyası vardır: kurumlarınki kurumun veritabanında, kurum ayrımı olmayan uygulamanın ve sistem yöneticilerininki ortak veritabanındadır. Kararların nedenleri:
+
+- **Karar yazımla aynı işte.** `Guard::begin` izi tutulan işi başlatır, kişinin rollerini o işin içinde okur. Rolleri değiştiren işler de izli olduğu için aynı kurumda sıraya girerler; geri alınan rolle yazım yapılamaz. Roller bu yüzden ortak veritabanında değil kurumun veritabanında durur.
+- **Kodda ad, veritabanında yalnız atama.** İzin, modül ve hazır rol kodda tanımlıdır; tabloda yalnız adları durur. Tanımı kalkan izin sayılmaz, modülü kapalı olan rol kişide durur ama geçmez.
+- **Kimse kendinde olmayanı veremez.** `Tree::may_give` rolün her iznini verenin izniyle ve kapsamıyla karşılaştırır. Birim kapsamı, rolü alacak kişinin birimiyle denetlenir; rolün izinleri genişletilirken o rolü taşıyan herkes, kişinin birimi değiştirilirken bütün rolleri yeniden karşılaştırılır. Yoksa dar yetkili yönetici, rolü veya birimi dolaşarak geniş yetki verebilirdi.
+- **Birim ağacı hazır durur.** Hangi birimin hangisinin altında olduğu `turevia_tenant_unit_tree` tablosundadır ve birim değişince yeniden kurulur. Liste, birimlerin numaraları gönderilmeden `Column::is_in` ile süzülür; birim sayısı arttıkça sorgu büyümez.
+- **Paylaşım rolün yerine geçmez.** Paylaşılan kayıt yalnız kapsamı genişletir; kişinin rolü izni vermiyorsa kayıt kapalı kalır. Her izin ayrı satırdır.
+- **Üyelik iki yerde.** Giriş, kişinin kurumlarını ortak veritabanından bilmek zorundadır; rol ise kurumdadır. Önce roller yazılır, sonra üyelik uydurulur. Arada kesilirse kişi ya giremez ya da girip hiçbir şey yapamaz; fazladan yetki oluşmaz ve aynı istek yinelenince düzelir.
+- **Davetin rolleri.** Davet ortak veritabanında, rolleri kurumun veritabanında bekler ve `Accounts::accepted_by` ile kişiye geçer. Rollerin verilebilirliği davet edilirken denetlenir.
+- **Sınama.** `tests/suite.rs` üç veritabanında aynı takımı koşar: eksik koşulların her biri, yetkisini aşan atamalar, kapsam dışındaki kaydın listede ve sayıda görünmemesi, birimin taşınması, geri alınan rol ve menü.

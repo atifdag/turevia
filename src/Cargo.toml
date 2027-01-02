@@ -20,6 +20,7 @@ resvg = { version = "0.45.1", default-features = false }
 uniffi = { version = "0.33.0", default-features = false }
 web-sys = "0.3.108"
 wgpu = { version = "27.0.1", default-features = false, features = ["parking_lot"] }
+turevia-access = { path = "turevia-access", version = "0.1.4" }
 turevia-account = { path = "turevia-account", version = "0.1.4" }
 turevia-api = { path = "turevia-api", version = "0.1.4" }
 turevia-audit = { path = "turevia-audit", version = "0.1.4" }

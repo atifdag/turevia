@@ -13,6 +13,7 @@ use turevia_db::{
 };
 use turevia_validation::{Code, EmailRule, Kind, Rule};
 
+use crate::link::Followers;
 use crate::message::Sender;
 #[cfg(feature = "password")]
 use crate::password::Passwords;
@@ -168,6 +169,7 @@ pub struct Accounts {
     pub(crate) trail: Trail,
     pub(crate) clock: Clock,
     pub(crate) sender: Option<Sender>,
+    pub(crate) after: Followers,
     #[cfg(feature = "external")]
     pub(crate) fetch: Fetch,
     #[cfg(feature = "external")]
@@ -190,6 +192,7 @@ impl Accounts {
             trail: Trail::new(),
             clock: Clock::system(),
             sender: None,
+            after: Followers::default(),
             #[cfg(feature = "external")]
             fetch: Fetch::default(),
             #[cfg(feature = "external")]

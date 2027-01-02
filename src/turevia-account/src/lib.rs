@@ -67,7 +67,7 @@ pub use account::{Account, Accounts, NewAccount, schema};
 pub use external::{Arrived, Identity, NewService, Service, Trip};
 #[cfg(feature = "external")]
 pub use fetch::Ask;
-pub use link::{Invite, Invited};
+pub use link::{Accepted, Invite, Invited};
 pub use message::{About, By, Message};
 #[cfg(feature = "password")]
 pub use password::Passwords;

@@ -1,0 +1,44 @@
+[package]
+name = "turevia-access"
+description = "Modüller, izinler, roller, birimler ve menü: kimin neyi yapabileceğine sunucuda tek yerde karar verir // Modules, permissions, roles, units and the menu: decides on the server, in one place, who can do what"
+keywords = ["permissions", "roles", "rbac", "authorization", "multi-tenant"]
+categories = ["authentication", "database"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# Paket, bir örnek üründe baştan sona çalıştığı görülünce yayımlanır.
+# The package is published once it is seen to work end to end in an example product.
+publish = false
+
+[features]
+# Kararı veren bölüm; yalnız sunucuda açılır.
+# The part that decides; it is turned on only on the server.
+database = ["dep:turevia-audit", "dep:turevia-db", "dep:turevia-validation"]
+# Hesap paketiyle bağlantı: oturumdan karar, üyelik ve rollü davet.
+# The connection with the account package: a decision from a session, membership and invitations with roles.
+account = ["database", "dep:tracing", "dep:turevia-account"]
+
+[dependencies]
+tracing = { version = "0.1.45", optional = true, default-features = false, features = ["std"] }
+turevia-account = { workspace = true, optional = true }
+turevia-audit = { workspace = true, optional = true, features = ["database"] }
+turevia-db = { workspace = true, optional = true }
+turevia-validation = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt-multi-thread"] }
+turevia-sqlite.workspace = true
+turevia-testing = { path = "../turevia-testing", features = ["database", "postgres", "sqlserver"] }
+
+[[test]]
+name = "suite"
+required-features = ["account"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

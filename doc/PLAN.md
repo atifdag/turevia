@@ -34,18 +34,13 @@ Yayın: yeni bir paket, bir örnek üründe baştan sona çalıştığı görül
 
 ### Modül, izin, rol ve menü
 
-Kullanıcının neyi yapabileceğine karar veren katmandır. Kurum, modül, izin, rol, kullanıcı ve menü tek bir yapıdır ve birlikte tasarlanır. Hesap, giriş ve oturuma dayanır.
+Kullanıcının neyi yapabileceğine karar veren katmandır. Kurum, modül, izin, rol, kullanıcı ve menü tek bir yapıdır ve birlikte tasarlanır. Hesap, giriş ve oturuma dayanır. Sunucu tarafı, kabulündeki sınamalarla birlikte `turevia-access` paketinde bitti; kalan iş aşağıdadır.
 
 Bir işlem üç koşul birlikte tutarsa yapılır: kurumda modül açıktır, kullanıcının rollerinden biri izni verir ve kayıt kullanıcının kapsamındadır. Bir menü satırı; modül açıksa, kullanıcının izni varsa ve yönetici satırı kapatmadıysa görünür.
 
-- [ ] **Modül.** Uygulamanın bir bölümüdür. Her modül kendi izinlerini, menü satırlarını ve hazır rollerini kodda bildirir. Bir kurumda hangi modüllerin açık olduğunu varsayılan olarak sistem yöneticisi belirler; uygulama bu işi kurum yöneticisine de açabilir. Modül ayrımı istemeyen uygulama tek modülle çalışır. Kapalı modülün işlemleri çalışmaz, menüsü kimseye görünmez ve rolleri atanamaz. Modülün neden açıldığı (ödeme, abonelik, lisans) uygulamanın işidir; burada yalnız açık olup olmadığı durur.
-- [ ] **İzin.** Her işlem kodda bir kez, kalıcı bir adla tanımlanır ve bir modüle aittir; adı, ekranın adresi değişse de değişmez. Tanımı olmayan işlem çalışmaz. İzin kararı tek bir yerde verilir ve kayıt yazılmadan hemen önce, aynı işin içinde yeniden verilir. Web, telefon ve dış bağlantı aynı karardan geçer.
-- [ ] **Rol.** İzinlerin kümesidir ve kuruma aittir; bir kurumun rolü başka kurumda geçmez. Hazır roller modülden gelir ve her kurumda atanabilir. Rol atayan kişi yalnız kendi düzeyinin altındaki rolü ve kendi izinlerinin içinde kalan izinleri verir.
-- [ ] **Kullanıcı.** Hesabın kurumdaki üyeliği, o kurumdaki rolleridir; rolü olmayan hesap üye değildir.
-- [ ] **Kayda göre izin.** İsteğe bağlıdır; uygulama hangi kapsamları kullanacağını seçer, hiçbirini seçmezse izin işlem düzeyinde kalır. İzin üç kapsamla daraltılır. Kaydı oluşturan: kişi yalnız kendi girdiği kayıtta işlem yapar. Birim: kişi kendi biriminin ve altındaki birimlerin kayıtlarını görür; birimler kurumun içinde bir ağaçtır. Paylaşım: kaydın sahibi onu seçtiği kişilere açar. Kapsam listeyi de süzer; kişi kapsamı dışındaki kaydı listede görmez ve sayısını öğrenemez. İlk kaydı oluşturan ve birim yazılır; paylaşım onlardan sonra gelir.
-- [ ] **Menü.** Menü satırı bir modüle aittir ve bir izne bağlanır. Hazır satırlar modülün bildiriminden gelir. Uygulama menüyü yalnız kodda tutabilir ya da yöneticinin düzenlemesine açabilir. Açarsa yönetici ekrandan satırların sırasını, açık kapalı olmasını ve bağlı izni değiştirir; hazır satırı silemez. Menü yalnız görünürlüğü belirler, erişim kararını izin verir. Kullanıcının göreceği menü sunucuda hesaplanır ve eldeki menü parçasına verilir.
 - [ ] **Ekran tarafı.** İzne göre gizlenen menü satırı ve düğme dört ortamda bulunur. Hazır ekranlar: kurumun modülleri, roller ve rolün izinleri, üyeler ve davet, birim ağacı, menü düzenleme.
-- [ ] **Kabul.** Kapalı modülün işlemi, tanımı olmayan işlem, başka kurumun rolü, kişinin kendinde olmayan izni vermesi ve kapsam dışındaki kayıt reddedilir; yazımdan hemen önce geri alınan rol yazımı durdurur. Kılavuza üç dilde sayfa eklenir.
+- [ ] **Sunucu yolları.** `turevia-axum` paketinde kişinin izinlerini ve menüsünü veren, yönetim ekranlarının isteklerini karşılayan hazır yollar bulunur.
+- [ ] **Örnek ve kılavuz.** Kayıt tutan örnek izinlerle çalışır. Kılavuza üç dilde sayfa eklenir.
 
 ### İçe aktarma
 

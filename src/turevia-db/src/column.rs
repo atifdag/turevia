@@ -3,11 +3,11 @@ use std::marker::PhantomData;
 use turevia_locale::{Locale, search};
 use turevia_validation::{Code, Limit};
 
-use crate::filter::{Node, Sign};
+use crate::filter::{Inner, Node, Sign};
 use crate::seal::Place;
 use crate::table::Plan;
 use crate::{
-    Bind, Error, Filter, Id, Keyring, Result, Shape, Stored, Table, TenantTable, Type, Value,
+    Bind, Error, Filter, Id, Keyring, Result, Scope, Shape, Stored, Table, TenantTable, Type, Value,
 };
 
 /// Bir sütunun tanımı: adı, türü ve davranışı. Tablonun tek tanımı bunlardan oluşur; sorgular ve
@@ -730,6 +730,52 @@ impl<T: Stored> Column<T> {
     pub fn is_one_of<V: Into<T::Plain>>(&self, values: impl IntoIterator<Item = V>) -> Filter {
         let values = values.into_iter().map(|value| self.plain(value).value);
         self.about.one_of(values.collect())
+    }
+
+    /// Değer, başka bir tablonun koşula uyan kayıtlarından birinde geçiyor. İki tablo da ya kurumların ya da
+    /// ortak olmalıdır; karışırsa sorgu çalışmaz.\
+    /// The value occurs in one of the records of another table that fit the condition. Both tables must belong
+    /// to tenants or both must be common; a query that mixes them does not run.
+    ///
+    /// ```
+    /// use turevia_db::{Column, Id, Table};
+    ///
+    /// const ID: Column<Id> = Column::new("id");
+    /// const CITY: Column<String> = Column::text("city", 60);
+    /// const CUSTOMERS: Table = Table::new("customers", &[&ID, &CITY]);
+    ///
+    /// const ORDER: Column<Id> = Column::new("id");
+    /// const CUSTOMER: Column<Id> = Column::new("customer");
+    /// const ORDERS: Table = Table::new("orders", &[&ORDER, &CUSTOMER]);
+    ///
+    /// // Konya'daki müşterilerin siparişleri.
+    /// // The orders of the customers in Konya.
+    /// let orders = ORDERS.select().filter(CUSTOMER.is_in(&CUSTOMERS, &ID, CITY.is("Konya")));
+    /// # let _ = orders;
+    /// ```
+    ///
+    /// # Panics
+    ///
+    /// Sütunlardan biri şifreliyse durur; şifreli değer iki tabloda aynı görünmez.\
+    /// Stops if one of the columns is sealed; an encrypted value does not look the same in two tables.
+    pub fn is_in<U, S>(&self, table: &Table<S>, column: &Column<U>, filter: Filter) -> Filter
+    where
+        U: Stored<Plain = T::Plain>,
+        S: Scope,
+    {
+        for one in [&self.about, &column.about] {
+            assert!(
+                !one.sealed,
+                "şifreli `{}` sütunu karşılaştırılmaz",
+                one.name
+            );
+        }
+        let inner = Inner {
+            table: table.plan,
+            column: column.about.name,
+            filter,
+        };
+        Filter(Node::Within(self.about.name.to_owned(), Box::new(inner)))
     }
 
     /// Boş.\

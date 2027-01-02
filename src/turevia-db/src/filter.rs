@@ -1,8 +1,12 @@
 use turevia_locale::{Date, DateTime, Time};
 
+use turevia_validation::Kind;
+
 use crate::column::About;
+use crate::select::within;
 use crate::sql::Script;
-use crate::{AnyColumn, Bind, Type, Value, Zone};
+use crate::table::Plan;
+use crate::{AnyColumn, Bind, Error, Type, Value, Zone};
 
 /// Hangi kayıtların geleceğini söyleyen koşul. Sütunlardan kurulur ve birleştirilir; değerler
 /// komutun yazısına eklenmez, ayrı gönderilir.\
@@ -48,7 +52,28 @@ pub(crate) enum Node {
     All(Vec<Filter>),
     Any(Vec<Filter>),
     Not(Box<Filter>),
+    /// Değer, başka bir tablonun koşula uyan kayıtlarından birinde geçiyor.\
+    /// The value occurs in one of the records of another table that fit the condition.
+    Within(String, Box<Inner>),
 }
+
+/// Başka bir tabloya bakan koşulun iç sorgusu.\
+/// The inner query of a condition that looks at another table.
+#[derive(Debug, Clone)]
+pub(crate) struct Inner {
+    pub table: Plan,
+    pub column: &'static str,
+    pub filter: Filter,
+}
+
+impl PartialEq for Inner {
+    fn eq(&self, other: &Self) -> bool {
+        (self.table.name, self.column) == (other.table.name, other.column)
+            && self.filter == other.filter
+    }
+}
+
+impl Eq for Inner {}
 
 impl Filter {
     /// Hepsi birden; liste boşsa bütün kayıtlar gelir.\
@@ -267,6 +292,26 @@ impl Filter {
                 script.push("CASE WHEN ");
                 filter.write(script);
                 script.push(" THEN 1 ELSE 0 END = 0");
+            }
+            Node::Within(name, inner) => {
+                let (table, owner) = (script.around.table, script.around.owner);
+                // Kurumun tablosu yalnız kurum adına çalışan sorgudan okunur; yoksa bütün kurumların kayıtları
+                // karışırdı.
+                // The table of a tenant is read only from a query made in the name of a tenant; otherwise the
+                // records of all tenants would mix.
+                if inner.table.owned != owner.is_some() {
+                    let text =
+                        format!("{} and {table} are not of the same owner", inner.table.name);
+                    return script.fail(Error::new(Kind::Unexpected, text));
+                }
+                script.name(name);
+                script.push(" IN (SELECT ");
+                script.name(inner.column);
+                script.push(" FROM ");
+                script.name(inner.table.name);
+                within(&inner.table, &inner.filter, owner, script);
+                script.push(")");
+                (script.around.table, script.around.owner) = (table, owner);
             }
         }
     }

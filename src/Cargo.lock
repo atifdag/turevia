@@ -6237,6 +6237,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "turevia-access"
+version = "0.1.4"
+dependencies = [
+ "tokio",
+ "tracing",
+ "turevia-account",
+ "turevia-audit",
+ "turevia-db",
+ "turevia-sqlite",
+ "turevia-testing",
+ "turevia-validation",
+]
+
+[[package]]
 name = "turevia-account"
 version = "0.1.4"
 dependencies = [
