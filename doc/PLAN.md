@@ -15,7 +15,7 @@ Turevia bugün ağırlıkla ekran parçalarından oluşur. Hedef, kurumsal uygul
 
 İlke: Turevia seçenek sunar, uygulama seçer. Bir işin birden çok geçerli yolu varsa yollar birlikte sunulur; her seçeneğin bir varsayılanı vardır ve sunulan her yol sınanır. Uygulama yalnız istediği parçayı kullanır; bir parça, gerçekten dayandığı parçanın dışında hiçbir şeyi zorunlu kılmaz.
 
-Sıra: küçük parçalar ve tercihleri saklamak hiçbir şeye dayanmaz, ilk onlar yapılır. Sunucu tarafı şu sırayla kurulur: günlük tutma ve hata yönetimi, veri erişimi, kurumları ayırmak, değişiklik izi ve ayarlar, hesap ve oturum, modül ve izin, tabloyu sunucuya bağlamak. İçe aktarma ve başlangıç komutu bu sıradan bağımsızdır.
+Sıra: küçük parçalar ve tercihleri saklamak hiçbir şeye dayanmaz, ilk onlar yapılır. Sunucu tarafı şu sırayla kurulur: günlük tutma ve hata yönetimi, veri erişimi, kurumları ayırmak, değişiklik izi ve ayarlar, hesap ve oturum, modül ve izin, tabloyu sunucuya bağlamak, arka plan işleri, bildirim, dosya deposu, izleme ve dış bağlantı. İçe aktarma ve başlangıç komutu bu sıradan bağımsızdır.
 
 ### Küçük ve bağımsız parçalar
 
@@ -151,3 +151,49 @@ Hatalar tek düzenle sınıflanır, kullanıcıya sade gösterilir ve günlüğe
 - [ ] **Yeniden deneme.** Yalnız geçici hatada, artan beklemeyle ve sınırlı sayıda yapılır. Kayıt ekleyen iş, aynı isteğin iki kez işlenmesini önleyen istek anahtarıyla yeniden denenir; anahtarı kullanmak uygulamanın seçimidir.
 - [ ] **Çökme.** Beklenmeyen hata yakalanır ve günlüğe yazılır; uygulama kapanmaz, hata ekranını ve hata kodunu gösterir.
 - [ ] **Kabul.** Her tür dört ortamda doğru yerde ve doğru dilde görünür; beklenmeyen hatanın ayrıntısı yanıtta bulunmaz; aynı anahtarla iki kez gelen istek bir kez işlenir. Kılavuza üç dilde sayfa eklenir.
+
+### Arka plan ve zamanlı işler
+
+Kullanıcıyı bekletmeden arkada yapılan ve belli saatte çalışan işlerdir. Veri erişimine dayanır; her iş kurumunu, başlatan kullanıcıyı ve istek numarasını taşır.
+
+- [ ] **İş sırası.** İş sıraya yazılır ve arkada çalışır; sıraya yazma, onu doğuran değişiklikle aynı işin içindedir, biri olup öteki olmaz. Sıra iki yerde durabilir: veritabanında (ek kurulum istemez, varsayılan) ya da uygulamanın bağladığı sıra hizmetinde.
+- [ ] **Tek sahip.** Birden çok sunucu çalışırken bir işi yalnız biri alır. İşi alan sunucu kapanırsa iş bir süre sonra yeniden alınabilir olur.
+- [ ] **Yeniden deneme.** Başarısız iş artan beklemeyle sınırlı sayıda yeniden denenir; sonunda da olmazsa başarısız işler listesine düşer. Yönetici listeden nedeni görür, işi yeniden başlatır veya siler.
+- [ ] **Zamanlı iş.** İş belli saatte veya belli aralıkla çalışır; saat, kurumun saat dilimine göre okunur. Sunucu kapalıyken kaçan çalışmanın sonradan yapılıp yapılmayacağını uygulama seçer.
+- [ ] **İlerleme.** Uzun iş yüzdesini bildirir; kullanıcı ekranda ilerlemeyi görür, işi iptal eder ve bitince bildirim alır.
+- [ ] **Ekran tarafı.** Süren, bekleyen ve başarısız işlerin listesi.
+- [ ] **Kabul.** İki sunucuyla aynı iş bir kez çalışır; yarıda kesilen iş yeniden alınır; üç veritabanında sınanır. Kılavuza üç dilde sayfa eklenir.
+
+### Bildirim ve ileti gönderme
+
+Kullanıcıya haber ulaştırmanın ortak yoludur. Gönderim arka plan işiyle yapılır; gönderen hizmetler uygulamanın bağladığı parçalardır.
+
+- [ ] **Şablon.** İleti tek şablondan üretilir; şablon üç dilde yazılır ve alıcının diline göre seçilir. Sayı, tutar ve tarih alıcının diline göre yazılır.
+- [ ] **E-posta ve SMS.** Gönderimin ortak çağrısı verilir; e-posta ve SMS hizmetini uygulama bağlar. Gönderilemeyen ileti yeniden denenir ve sonucu kaydedilir.
+- [ ] **Uygulama içi bildirim.** Bildirim kuruma ve kullanıcıya bağlı kaydedilir. Ekranda zil simgesi, okunmamış sayısı ve bildirim listesi bulunur; bildirim ilgili kayda götürür.
+- [ ] **Tercihler.** Kullanıcı hangi tür bildirimi hangi yoldan alacağını seçer. Güvenlikle ilgili bildirimler kapatılamaz.
+- [ ] **Canlı bağlantı.** Bildirim ve sohbet iletisi sayfa yenilenmeden düşer. Bağlantı kopunca kendiliğinden yeniden kurulur ve arada kaçanlar alınır. Birden çok sunucuda çalışır. Eldeki sohbet ekranı buna bağlanır.
+- [ ] **Telefon bildirimi.** Uygulama kapalıyken Android ve iPhone'a bildirim gider. Cihazın kaydı, kullanıcı çıkış yapınca silinir. Bildirime basınca ilgili ekran açılır.
+- [ ] **Kabul.** Aynı bildirim, tercihe göre doğru yollardan ve alıcının dilinde gider; kopan canlı bağlantıdan sonra kaçan ileti gelir. Kılavuza üç dilde sayfa eklenir.
+
+### Dosya deposu
+
+Yüklenen dosyaların saklanması ve yetkiyle verilmesidir. Veri erişimine ve izin katmanına dayanır.
+
+- [ ] **Saklama yeri.** İki yer sunulur: sunucunun klasörü (varsayılan) ve bulut deposu. Uygulama kendi yerini de bağlar.
+- [ ] **Yükleme kuralı.** Boyut, tür ve sayı sınırı eldeki dosya kuralıyla aynıdır ve sunucuda yeniden denetlenir. Tür, uzantıya değil içeriğe bakılarak belirlenir. Dosya adı saklanacak yere yol olarak kullanılmaz.
+- [ ] **Yetkiyle vermek.** Dosya bir kayda bağlıdır; onu yalnız o kaydı görmeye izni olan indirir. İndirme bağlantısı süreli ve tek kullanıcıya özeldir. Bir kurumun dosyası başka kuruma verilmez.
+- [ ] **Büyük dosya.** Yükleme parça parça yapılır, yarıda kalan kaldığı yerden sürer; ekranda ilerleme görünür.
+- [ ] **Temizlik.** Hiçbir kayda bağlanmamış dosya bir süre sonra silinir; silinen kaydın dosyası da silinir. Zararlı yazılım taraması için uygulamanın bağlayacağı bir yer bulunur.
+- [ ] **Kabul.** Uzantısı değiştirilmiş dosya reddedilir; başka kurumun ve izni olmayanın indirmesi reddedilir; iki saklama yerinde sınanır. Kılavuza üç dilde sayfa eklenir.
+
+### İzleme ve dış bağlantı
+
+Uygulamayı işleten kişinin ve dış sistemlerin kullandığı yollardır.
+
+- [ ] **Sağlık denetimi.** İki ayrı soru yanıtlanır: uygulama çalışıyor mu, istek almaya hazır mı. Veritabanına ulaşılamıyorsa veya tablolar beklenen sürümde değilse hazır değildir. Modül ve uygulama kendi denetimini ekler. Yanıt iç ayrıntı taşımaz.
+- [ ] **Ölçümler.** İstek sayısı, süre ve hata oranı; bekleyen ve başarısız iş sayısı; veritabanı bağlantılarının durumu. İzleme hizmetlerinin ortak kuralıyla verilir. Ölçüm kişisel veri taşımaz.
+- [ ] **Bağlantı anahtarı.** Dış sisteme verilen anahtar bir kuruma bağlıdır ve yalnız seçilen izinleri taşır; veren kişi kendinde olmayan izni veremez. Anahtarın kendisi saklanmaz, yalnız bir kez gösterilir. Süresi olabilir, istenince iptal edilir; her kullanımı ve iptali ize yazılır.
+- [ ] **Hız sınırı.** Kişi, kurum, anahtar ve gelen adres başına istek sınırı; sınırlar ayardan gelir. Aşan istek, ne zaman yeniden denenebileceğini söyleyen “çok istek” hatasını alır. Birden çok sunucuda ortak sayılır.
+- [ ] **Ekran tarafı.** Bağlantı anahtarlarının yönetimi ve sistemin durumunu gösteren sayfa.
+- [ ] **Kabul.** Veritabanı kesilince hazır yanıtı değişir; iptal edilen anahtar reddedilir; sınırı aşan istek reddedilir, öteki kullanıcının isteği geçer. Kılavuza üç dilde sayfa eklenir.
